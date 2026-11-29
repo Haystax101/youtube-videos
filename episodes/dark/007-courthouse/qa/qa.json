@@ -1,0 +1,70 @@
+{
+ "video": "episodes/dark/007-courthouse/video.fixed.mp4",
+ "duration": 126.4,
+ "result": "FAIL",
+ "checks": [
+  {
+   "check": "black",
+   "status": "FAIL",
+   "detail": "patched -> video.fixed.mp4 (deliver that file). one-frame black glitch at 57.97-58.07s (65% dark) -> rerun with --fix, or re-render those chunks"
+  },
+  {
+   "check": "dark",
+   "status": "WARN",
+   "detail": "dark stretch at 38.03-38.03s (57% dark), 56.87-57.03s (67% dark), 57.20-57.40s (69% dark), 57.57-57.70s (69% dark), 92.97-93.27s (100% dark), 123.37-123.70s (100% dark): fine if the shot is meant to be dark, a bug if the camera is inside a wall or prop"
+  },
+  {
+   "check": "freeze",
+   "status": "PASS",
+   "detail": "picture keeps moving"
+  },
+  {
+   "check": "loudness",
+   "status": "PASS",
+   "detail": "-14.9 LUFS, true peak -4.2 dBTP (want -14 +/- 1.5, <= -1)"
+  },
+  {
+   "check": "clipping",
+   "status": "PASS",
+   "detail": "AUDIO OK"
+  },
+  {
+   "check": "hiss",
+   "status": "PASS",
+   "detail": "no broadband static"
+  },
+  {
+   "check": "silence",
+   "status": "PASS",
+   "detail": "no dead air"
+  },
+  {
+   "check": "balance",
+   "status": "PASS",
+   "detail": "narration -18.4 LUFS, music+SFX -28.0 LUFS: voice 9.6 LU on top (want >= 8)"
+  },
+  {
+   "check": "flicker",
+   "status": "FAIL",
+   "detail": "3 big one-frame pop(s) at 63.60s, 56.67s, 63.50s (z-fighting / a surface vanishing: see the No glitching in motion rules in make-set-video). 77 one-frame pop(s), worst at 63.60s, 56.67s, 63.50s, 63.40s, 63.07s, 63.83s, 70.27s, 70.60s -> look at qa/flicker.jpg (before / pop / after): a flashing facade, vanishing ground or swimming shadow is a FAIL; snow, sparks or a cut are fine"
+  },
+  {
+   "check": "vanish",
+   "status": "PASS",
+   "detail": "nothing blinks out for a frame"
+  },
+  {
+   "check": "length",
+   "status": "PASS",
+   "detail": "126.4 s (daily Shorts aim for 25-31 s; set videos up to 3 min)"
+  },
+  {
+   "check": "overlap",
+   "status": "FAIL",
+   "detail": "24.4-  26.8  c5's body inside #3a2a2a 0.50x0.10x0.50 at (-399.4,0.5,-1.8) (up to 11 cm) | 24.4-  26.8  c5's body inside #1c1417 0.50x0.10x0.50 at (-399.4,0.5,-1.8) (up to 11 cm) |  | 2 on-screen overlap(s) -> full list in qa/overlap.txt"
+  }
+ ],
+ "contact_sheet": "episodes/dark/007-courthouse/qa/contact.jpg",
+ "review": null,
+ "review_mtime": 1795979286.6701138
+}

@@ -180,8 +180,8 @@ export function car(o = {}) {   // stylised sedan/SUV: extruded side profile, gl
   ink(g, 0.012); g.traverse(m => { if (m.isMesh && m.userData.ink) m.castShadow = false; });
   return g; }
 // flash a sheriff car's light bar (k = 0 off .. 1 on)
-export function flash(c, t, k = 1) { const b = c.userData.bar; if (!b) return; const p = (t * 2.6 + b.ph) % 1; const r = (p < 0.5 && (p * 8 | 0) % 2 === 0) ? 1 : 0, bl = (p >= 0.5 && (p * 8 | 0) % 2 === 0) ? 1 : 0;
-  b.red.emissiveIntensity = 4 * r * k + 0.15; b.blue.emissiveIntensity = 5 * bl * k + 0.15; b.pr.intensity = 30 * r * k; b.pb.intensity = 40 * bl * k; }
+export function flash(c, t, k = 1) { const b = c.userData.bar; if (!b) return; const p = (t * 1.3 + b.ph) % 1, hump = Math.sin(((p * 2) % 1) * Math.PI) ** 2; const r = p < 0.5 ? hump : 0, bl = p >= 0.5 ? hump : 0;   // smooth alternating pulses, no frame strobe
+  b.red.emissiveIntensity = 4 * r * k + 0.15; b.blue.emissiveIntensity = 5 * bl * k + 0.15; b.pr.intensity = 14 * r * k; b.pb.intensity = 18 * bl * k; }
 function bench(p, x, z, ry = 0, wood = '#8a5a34') { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; p.add(g); const w = std(wood, { roughness: 0.7 }), iron = std('#24282c', { roughness: 0.5, metalness: 0.4 });
   for (let i = 0; i < 3; i++) box(1.8, 0.05, 0.12, w, 0, 0.45, -0.15 + i * 0.15, g, 0.015); for (let i = 0; i < 2; i++) box(1.8, 0.1, 0.04, w, 0, 0.62 + i * 0.16, -0.28, g, 0.015);
   for (const s of [-1, 1]) { box(0.06, 0.45, 0.5, iron, s * 0.8, 0.22, -0.05, g, 0.01); box(0.06, 0.5, 0.06, iron, s * 0.8, 0.7, -0.3, g, 0.01); } ink(g, 0.008); return g; }

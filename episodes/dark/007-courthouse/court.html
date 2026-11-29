@@ -212,7 +212,7 @@ shot(WT(2, 'then'), 'office', 'office', move(frame(Of(0.1, 0.4, 1.15), 2.4, 125,
 shot(BS(3), 'office', 'office', move(frame(Of(0.9, -0.9, 0.95), 1.3, 20, 40, 36), frame(Of(0.9, -0.9, 0.95), 1.05, 10, 44, 36), 0.6),
   (u, t) => { place(OFFICIAL, Of(1.1, -2.0), RY(0), 'hold', 'focus', t, { still: true }); holdIn(OFFICIAL, PEN, 'r', { p: [0, 0.03, 0.03], r: [0.9, 0, 0] }); CONTRACT.visible = true; scene.add(CONTRACT); CONTRACT.position.copy(Of(0.85, -1.05, 0.825)); CONTRACT.rotation.set(-Math.PI / 2, 0, 0.1); }, { sunYaw: 30 });
 shot(WT(3, 'letter'), 'office', 'office', move(frame(Of(0.65, -0.65, 1.35), 2.6, 72, 4, 40), frame(Of(0.65, -0.65, 1.35), 2.2, 80, 4, 40), 0.7),
-  (u, t) => { place(OFFICIAL, Of(0.9, -1.72), RY(-10), 'hold', 'happy', t); place(GARY, Of(0.4, 0.4), RY(170), 'read', 'grin', t); holdIn(GARY, LETTER, 'r', { p: [-0.1, 0.06, 0.02], r: [-0.25, 0, 0] }); }, { sunYaw: 30, desk: 'hide' });
+  (u, t) => { place(OFFICIAL, Of(1.15, -2.0), RY(-10), 'hold', 'happy', t); place(GARY, Of(0.4, 0.4), RY(170), 'read', 'grin', t); holdIn(GARY, LETTER, 'r', { p: [-0.1, 0.06, 0.02], r: [-0.25, 0, 0] }); }, { sunYaw: 30, desk: 'hide' });
 // ---- 4 NIGHT: the drive in, the steps, the unlocked door
 shot(BS(4), 'night', 'town', move(frame(Tn(0, 8, 8), 26, -22, 16, 46), frame(Tn(0, 8, 7), 22, -12, 14, 46), 0),
   (u, t) => { drive(RENTAL, [-30, 24.6], [-5, 24.6], u, 0, 0.8, 0); TG.userData.clock(0.25); }, { sunYaw: -30 });
@@ -292,7 +292,7 @@ shot(WT(10, 'men', 2), 'jail', 'jail', move(frame(Jl(-2.5, 0.25, 1.4), 3.2, 192,
 // ---- 11 DROPPED: the papers
 shot(BS(11), 'day', 'town', move(frame(TG_(-1, 18.6).add(V(0, 1.3, 0)), 5.2, 20, 4, 42), frame(TG_(-1, 18.6).add(V(0, 1.3, 0)), 4.4, 10, 4, 42), 0.3),
   (u, t) => { walkTo(GARY, TG_(-6, 19.5), TG_(2, 19.5), u, 0, 1, RY(90), 'idle', 'happy', t, { town: 1 }); walkTo(JUSTIN, TG_(-7, 18.7), TG_(1, 18.7), u, 0, 1, RY(90), 'idle', 'grin', t, { town: 1 }); }, { sunYaw: 30 });
-shot(WT(11, 'But'), 'day', 'town', move(frame(TG_(4.45, 13.85).add(V(0, 1.2, 0)), 3.4, -70, 4, 40), frame(TG_(4.45, 13.85).add(V(0, 1.2, 0)), 2.9, -78, 4, 40), 0.5),
+shot(WT(11, 'But'), 'day', 'town', move(frame(TG_(4.45, 13.85).add(V(0, 1.2, 0)), 3.4, -58, 5, 40), frame(TG_(4.45, 13.85).add(V(0, 1.2, 0)), 2.9, -64, 5, 40), 0.5),
   (u, t) => { place(TOWNS[0], TG_(4.75, 13), RY(-90), 'sit', 'shock', t, { seat: 0.47, hl: [-0.15, 0.98, 0.36], hr: [0.15, 0.98, 0.36] }); holdIn(TOWNS[0], PAPER, 'r', { p: [-0.15, 0.08, 0.04], r: [-0.2, 0, 0] });
     place(TOWNS[1], TG_(4.2, 14.7), RY(-80), 'read', 'sceptical', t); holdIn(TOWNS[1], PAPER2, 'r', { p: [-0.15, 0.08, 0.04], r: [-0.2, 0, 0] }); }, { sunYaw: 40 });
 shot(WT(11, 'men'), 'day', 'town', move(frame(TG_(0.5, 19.2).add(V(0, 1.5, 0)), 3.4, -150, 2, 40), frame(TG_(0.5, 19.2).add(V(0, 1.5, 0)), 2.9, -160, 2, 40), 0.5),
@@ -317,7 +317,7 @@ shot(BS(14), 'dusk', 'town', move(frame(TG_(0.1, 6.9).add(V(0, 1.4, 0)), 3.8, 14
   (u, t) => { place(GARY, TG_(-0.5, 6.8), RY(10), 'read', 'focus', t); holdIn(GARY, LETTER, 'r', { p: [-0.1, 0.06, 0.02], r: [-0.25, 0, 0] }); place(JUSTIN, TG_(0.7, 6.9), RY(-20), 'point', 'grin', t); TG.userData.clock(5.8); }, { sunYaw: 30 });
 shot(WT(14, 'owns'), 'dusk', 'town', move(frame(DOOR(0.6).add(V(0.8, 1.5, 0)), 2.6, -20, 2, 40), frame(DOOR(0.6).add(V(0.8, 1.5, 0)), 2.2, -30, 2, 40), 0.6),
   (u, t) => { TG.userData.doorL.rotation.y = -ease(0.2, 0.8, u) * 0.9; place(SHERIFF, TG_(0.45, 6.3), RY(10), 'hips', 'sceptical', t, { k2c: 0.6 }); place(GARY, TG_(1.4, 6.6), RY(-60), 'hold', 'smug', t); holdIn(GARY, LETTER, 'r', { p: [-0.1, 0.06, 0.02], r: [-0.25, 0, 0] }); }, { sunYaw: -30 });
-shot(WT(14, 'Follow'), 'dusk', 'town', move(frame(Tn(0, 10, 3.0), 10, 10, 6, 44), frame(Tn(0, 9, 9), 28, 8, 16, 46), 0.0),
+shot(WT(14, 'Follow'), 'dusk', 'town', move(frame(Tn(0, 10, 3.0), 10, 10, 6, 44), frame(Tn(0, 8, 9), 22, 8, 26, 46), 0.0),
   (u, t) => { TG.userData.clock(5.9); walkTo(GARY, TG_(-0.6, 9.5), TG_(-0.6, 18.5), u, 0, 1, RY(0), 'idle', 'happy', t, { town: 1 }); walkTo(JUSTIN, TG_(0.6, 9.2), TG_(0.6, 18.2), u, 0.03, 1, RY(0), 'idle', 'grin', t, { town: 1 }); }, { sunYaw: 20, noFit: true });
 
 // ---------- camera fit: pull in front of anything between the lens and the subject ----------
