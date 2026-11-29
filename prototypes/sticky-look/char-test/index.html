@@ -1,0 +1,111 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}#stage{position:relative;width:1080px;height:1920px;overflow:hidden}canvas{position:absolute;inset:0}
+#lab{position:absolute;inset:0;pointer-events:none;font:700 28px sans-serif;color:#fff;text-shadow:0 2px 3px #000}#lab div{position:absolute}</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><canvas id="out" width="1080" height="1920" style="display:none"></canvas><div id="lab"></div></div>
+<script type="module">
+// Sticky character bench: the 021 cast (exact specs from hats.html) on a sunlit deck, rendered through look.js.
+// ?test=0 full cast, 1 two-shot like the MiloQ still, 2 expressions, 3 poses, 4 bare heads (hats off), 5 back/side 3/4
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { makeLook } from '../../smol-look/look.js';
+import { makeSticky } from '../sticky.js';
+import * as K from '../kit.js';
+import * as PR from '../props.js';
+import { addInk } from '../../smol-look/bighead.js';
+const W = 1080, H = 1920, TEST = +(new URLSearchParams(location.search).get('test') || 0);
+const V = (x, y, z) => new THREE.Vector3(x, y, z), D = (a) => a * Math.PI / 180;
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.05, 4000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass }, exposure: 1.0, sat: 1.12, warm: 0.02, bloom: 0.32 });
+const renderer = L.renderer; L.bloomPass.threshold = 0.96; L.bloomPass.strength = 0.28;
+const SUND = V(-0.55, 0.42, 0.72).normalize();
+const sky = K.skyDome(THREE, { top: '#3f86d8', mid: '#94c6f0', horizon: '#f4e6c8', glow: '#ffe0a0', sunDir: SUND }); scene.add(sky);
+scene.environment = K.envFrom(THREE, renderer, sky);
+scene.add(new THREE.HemisphereLight('#d4e6ff', '#a8865a', 1.35));
+const sun = new THREE.DirectionalLight('#ffe2b0', 3.0); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.02;
+{ const c = sun.shadow.camera; c.left = c.bottom = -7; c.right = c.top = 7; c.near = 0.5; c.far = 60; } scene.add(sun, sun.target);
+sun.position.copy(SUND).multiplyScalar(25);
+const fill = new THREE.DirectionalLight('#9cc0ff', 0.55); fill.position.set(30, 20, 40); scene.add(fill);
+const P = K.planks(THREE, { base: '#9a6a42', n: 10, rx: 8, ry: 8 });
+const deck = new THREE.Mesh(new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ ...P, roughness: 0.8, envMapIntensity: 0.5 })); deck.receiveShadow = true; scene.add(deck);
+// a back wall (bulwark) so heads read against wood, like a deck shot
+const wall = new THREE.Mesh(new THREE.BoxGeometry(30, 1.2, 0.2), new THREE.MeshStandardMaterial({ ...K.planks(THREE, { base: '#7a5234', n: 6, rx: 10, ry: 1, seed: 3 }), roughness: 0.8 })); wall.position.set(0, 0.6, -3); wall.receiveShadow = wall.castShadow = true; scene.add(wall);
+
+// ---- the cast, exactly as hats.html builds it ----
+const drawPatch = (x, S) => { const k = S / 512, cx = S / 2 + 70 * k, cy = S * 0.55; x.fillStyle = '#1a1316'; x.beginPath(); x.ellipse(cx, cy, 42 * k, 46 * k, 0, 0, 7); x.fill(); x.lineWidth = 7 * k; x.strokeStyle = '#1a1316'; x.beginPath(); x.moveTo(S / 2 - 160 * k, cy - 90 * k); x.lineTo(cx, cy - 20 * k); x.lineTo(S / 2 + 170 * k, cy + 10 * k); x.stroke(); };
+const HORN = makeSticky(THREE, { seed: 1, costume: { base: '#d8c6a0', coat: '#8a1e2c', trim: '#e0b84a', buttons: '#f2d27a', cravat: '#f6f2ea' }, hat: 'captain', hatC: '#1e1a22', trimC: '#e0b84a', plume: '#f4efe6', wig: '#e9e6e0', tache: true, tacheC: '#5a4a40', boots: '#3a2418', brows: 'thick', wide: 1.08 });
+const TEACH = makeSticky(THREE, { seed: 2, costume: { base: '#3a2a22', coat: '#26222a', sash: '#c0302a', belt: '#2a1a12', buttons: '#c8a050', shirt: '#efe8da' }, hat: 'tricorn', hatC: '#2a2226', trimC: '#8a6a40', beard: '#1c1618', hair: '#1c1618', boots: '#2a1a14' });
+const CREW = [
+  makeSticky(THREE, { seed: 3, costume: { base: '#f0ece2', stripes: '#2a4a8a', stripeN: 8, belt: '#4a2c1a', buckle: '#c9a24a' }, hat: 'bandana', hatC: '#c43a2e', dots: '#f6efe4', hair: '#8a4a22', legC: '#1a1416' }),
+  makeSticky(THREE, { seed: 4, costume: { base: '#d8c39a', vest: '#5a3a24', vestStripe: '#7a5236', neckerchief: '#2e7a5a' }, hat: 'knit', hatC: '#a8322c', trimC: '#e8d8b8', hair: '#3a2a1e', stubble: true, drawExtra: drawPatch }),
+  makeSticky(THREE, { seed: 5, costume: { base: '#7a8a5a', braces: '#3a2a1e', patch: '#a89268', belt: '#3a2416' }, hat: 'straw', hatC: '#d8b870', trimC: '#7a3a2a', hair: '#c8862e' }),
+  makeSticky(THREE, { seed: 6, costume: { base: '#f0ece2', stripes: '#b8322a', stripeN: 9, sash: '#2a5a9a' }, hat: 'tricorn', hatC: '#4a3426', trimC: '#3a2a1e', hair: '#1c1618', tache: true }),
+  makeSticky(THREE, { seed: 7, costume: { base: '#5a7a9a', vest: '#c8a050', buttons: '#5a3a1e' }, hat: 'bandana', hatC: '#2a5a9a', dots: '#f6efe4', hair: '#5a3a24', beard: '#5a3a24' }),
+  makeSticky(THREE, { seed: 8, costume: { base: '#e8dcc0', braces: '#8a2a22', belt: '#3a2416' }, hat: 'knit', hatC: '#2a3a5a', trimC: '#c8c8c8', hair: '#d8a050', stubble: true }),
+];
+const MCAP = makeSticky(THREE, { seed: 9, costume: { base: '#f2eee6', coat: '#2a4a7a', trim: '#c8a050', buttons: '#e8c86a', cravat: '#ffffff' }, hat: 'tricorn', hatC: '#1e1a22', trimC: '#c8a050', wig: '#d8d2c8', glasses: true, boots: '#2a1a14' });
+const SAILORS = [
+  makeSticky(THREE, { seed: 10, costume: { base: '#e8e2d6', stripes: '#3a6aa8', stripeN: 10, belt: '#4a2c1a' }, hat: 'knit', hatC: '#3a6a9a', trimC: '#f0e8d8', hair: '#6a4426' }),
+  makeSticky(THREE, { seed: 11, costume: { base: '#b8a27a', vest: '#7a3a2a', neckerchief: '#e8c04a' }, hat: 'straw', hatC: '#e2c47e', trimC: '#2a5a9a', hair: '#2a1e18' }),
+  makeSticky(THREE, { seed: 12, costume: { base: '#7a9ab8', braces: '#5a3a24', belt: '#3a2416' }, hat: 'knit', hatC: '#c88a2a', trimC: '#7a3a2a', hair: '#c8862e', tache: true }),
+];
+const PASS = makeSticky(THREE, { seed: 13, costume: { base: '#f2eee6', coat: '#6a4a32', trim: '#3a2a1e', buttons: '#c8a050', cravat: '#ffffff', vest: '#c8a878' }, hat: 'tricorn', hatC: '#16141a', trimC: '#16141a', wig: '#f0ece4', boots: '#1e1719' });
+const CAST = [HORN, TEACH, ...CREW, MCAP, ...SAILORS, PASS];
+const NAMES = ['HORN', 'TEACH', 'CREW0', 'CREW1', 'CREW2', 'CREW3', 'CREW4', 'CREW5', 'MCAP', 'SAIL0', 'SAIL1', 'SAIL2', 'PASS'];
+CAST.forEach(c => { scene.add(c.root); c.root.visible = false; });
+const tris = (o) => { let n = 0; o.traverse(m => { if (m.isMesh && !m.userData.ink && m.visible) { const g = m.geometry; n += (g.index ? g.index.count : g.attributes.position.count) / 3; } }); return n | 0; };
+window.TRIS = CAST.map((c, i) => NAMES[i] + ' ' + tris(c.root) + (c.hat ? '/hat ' + tris(c.hat) : '')).join(', ');
+const MUG = PR.tankard(THREE); MUG.scale.setScalar(1.15); addInk(THREE, MUG, 0.004);
+const SWORD = PR.cutlass(THREE); addInk(THREE, SWORD, 0.004);
+
+function place(c, x, z, ry, pose = 'idle', expr = 'neutral', t = 1.3, o = {}) { c.root.visible = true; c.root.position.set(x, 0, z); c.root.rotation.set(0, ry, 0); c.pose(pose, t, o); c.face(expr, t, o.talk || 0); }
+function look(tg, dist, az, el, fov = 30) { cam.fov = fov; cam.aspect = W / H; cam.updateProjectionMatrix(); cam.position.set(tg.x + Math.sin(D(az)) * Math.cos(D(el)) * dist, tg.y + Math.sin(D(el)) * dist, tg.z + Math.cos(D(az)) * Math.cos(D(el)) * dist); cam.lookAt(tg); }
+const BB = new URLSearchParams(location.search).get('bb') !== '0';
+const bb = () => { if (BB) CAST.forEach(c => { if (c.root.visible) c.face2cam(cam); }); };
+const hideAll = () => CAST.forEach(c => (c.root.visible = false));
+const out = document.getElementById('out'), ox = out.getContext('2d'), gl = document.getElementById('gl'), lab = document.getElementById('lab');
+const label = (x, y, t) => { const d = document.createElement('div'); d.style.left = x + 12 + 'px'; d.style.top = y + 8 + 'px'; d.textContent = t; lab.appendChild(d); };
+// render the full frame through look.js and copy its centre (aspect of the tile) into a tile of the output canvas
+function tile(x, y, w, h, text) { bb(); L.render(); const a = w / h, sh = Math.min(H, W / a), sw = sh * a; ox.drawImage(gl, (W - sw) / 2, (H - sh) / 2, sw, sh, x, y, w, h); if (text) label(x, y, text); }
+const EXPRS = ['neutral', 'smug', 'happy', 'grin', 'worried', 'shock', 'angry', 'talk'];
+window.renderFrame = () => {
+  lab.innerHTML = ''; hideAll(); L.dof(0, 0);
+  if (TEST === 0) { const rows = [[0, 5], [5, 9], [9, 13]]; CAST.forEach((c, i) => { const row = i < 5 ? 0 : i < 9 ? 1 : 2, j = i - rows[row][0], n = rows[row][1] - rows[row][0];
+      place(c, (j - (n - 1) / 2) * 1.12 + (row % 2) * 0.3, 0.9 - row * 1.5, D((j - (n - 1) / 2) * -6), 'idle', ['grin', 'smug', 'happy', 'neutral'][i % 4], 1 + i * 0.37, { ph: i }); });
+    look(V(0.1, 1.0, -0.8), 12.5, 0, 15, 40); bb(); L.render(); label(10, 10, window.TRIS); return; }
+  if (TEST === 1) { place(HORN, -0.55, 0, D(28), 'hold', 'smug', 1.3, { hr: [0.32, 1.12, 0.22], hl: [-0.33, 0.86, 0.04] }); HORN.hand('r').add(MUG);
+    place(CREW[2], 0.62, -0.25, D(-26), 'hips', 'grin', 1.3); look(V(0.05, 1.12, 0), 6.0, 4, 3, 30); bb(); L.render(); return; }
+  if (TEST === 6) {   // 3/4 camera: the same two-shot from 40 degrees to the side, top; the group from -35 degrees, bottom (billboarded)
+    out.style.display = 'block';
+    place(HORN, -0.55, 0, D(28), 'hold', 'smug', 1.3, { hr: [0.32, 1.12, 0.22], hl: [-0.33, 0.86, 0.04] }); HORN.hand('r').add(MUG);
+    place(CREW[2], 0.62, -0.25, D(-26), 'hips', 'grin', 1.3); look(V(0.05, 1.12, 0), 6.0, 40, 4, 30); tile(0, 0, 1080, 960, '3/4 camera, 40 deg');
+    hideAll(); CAST.forEach((c, i) => { if (i > 6) return; place(c, (i - 3) * 0.95, (i % 2) * -0.8, D(i * 30 - 90), i % 3 ? 'walk' : 'idle', 'grin', 0.6 + i * 0.3, { ph: i }); });
+    look(V(0, 1.0, -0.4), 9.5, -35, 8, 34); tile(0, 960, 1080, 960, 'group, camera -35 deg, mixed facings'); return; }
+  out.style.display = 'block'; ox.fillStyle = '#222'; ox.fillRect(0, 0, W, H);
+  if (TEST === 2) { const who = [CREW[2], HORN, TEACH, CREW[0], MCAP, CREW[1], SAILORS[0], PASS];
+    EXPRS.forEach((e, i) => { hideAll(); const c = who[i]; const talk = e === 'talk' ? 0.85 : 0; place(c, 0, 0, 0, 'idle', e === 'talk' ? 'neutral' : e, 1.3, { talk }); c.root.updateMatrixWorld(true);
+      const hp = c.head.getWorldPosition(V(0, 0, 0)); look(hp.add(V(0, 0.04, 0)), 2.3, 0, 4, 30); tile((i % 2) * 540, Math.floor(i / 2) * 480, 540, 480, e); }); }
+  if (TEST === 3) { const poses = ['walk', 'cheer', 'drink', 'point', 'sword', 'hips']; const who = [CREW[0], CREW[3], HORN, MCAP, TEACH, CREW[4]];
+    poses.forEach((p, i) => { hideAll(); const c = who[i]; place(c, 0, 0, D(22), p, p === 'drink' ? 'happy' : p === 'sword' ? 'angry' : 'grin', 0.4); if (p === 'drink') c.hand('r').add(MUG); if (p === 'sword') c.hand('r').add(SWORD);
+      look(V(0, 1.02, 0), 7.2, 0, 6, 30); tile((i % 2) * 540, Math.floor(i / 2) * 640, 540, 640, p); }); }
+  if (TEST === 4) { const who = [CREW[0], CREW[2], TEACH, MCAP, SAILORS[1], CREW[5], HORN, CREW[4]];
+    who.forEach((c, i) => { hideAll(); place(c, 0, 0, D(i % 2 ? -35 : 35), 'idle', 'neutral', 1.3); if (c.hat) c.hat.visible = false; const hp = c.head.getWorldPosition(V(0, 0, 0)); look(hp.add(V(0, -0.05, 0)), 3.4, 0, 8, 30); tile((i % 2) * 540, Math.floor(i / 2) * 480, 540, 480, 'bare ' + i); if (c.hat) c.hat.visible = true; }); }
+  if (TEST === 7) {   // living face: 8 frames 0.1 s apart (continuous time), neutral then smug from frame 5 (0.15 s blend)
+    const c = CREW[2], T0 = +(new URLSearchParams(location.search).get('t0') || 4.78); for (let i = -3; i < 8; i++) { const t = T0 + i * 0.1, e = i < 5 ? 'neutral' : 'smug';
+      hideAll(); place(c, 0, 0, 0, 'idle', e, t); if (i < 0) continue; c.root.updateMatrixWorld(true); const hp = c.head.getWorldPosition(V(0, 0, 0)); look(hp.add(V(0, 0.02, 0)), 2.0, 12, 4, 30);
+      tile((i % 2) * 540, Math.floor(i / 2) * 480, 540, 480, 'f' + i + '  t=' + t.toFixed(2) + '  ' + e); } }
+  if (TEST === 8) {   // turn strip: one character at -90, -45, 0, 45, 90 degrees to the camera (billboarded), plus two at 45 with a full body
+    const c = CREW[2], ang = [-90, -45, 0, 45, 90]; ang.forEach((a, i) => { hideAll(); place(c, 0, 0, D(a), 'idle', 'grin', 1.3); look(V(0, 1.47, 0), 1.9, 0, 3, 30); tile(i * 216, 0, 216, 384, a + ' deg'); });
+    ang.forEach((a, i) => { hideAll(); place(HORN, 0, 0, D(a), 'idle', 'smug', 1.3); look(V(0, 1.47, 0), 1.9, 0, 3, 30); tile(i * 216, 384, 216, 384, a + ' deg'); });
+    ang.forEach((a, i) => { hideAll(); place(TEACH, 0, 0, D(a), 'idle', 'neutral', 1.3); look(V(0, 1.0, 0), 5.2, 0, 4, 30); tile(i * 216, 768, 216, 576, a + ' deg'); });
+    ang.forEach((a, i) => { hideAll(); place(CREW[3], 0, 0, D(a), 'hips', 'happy', 1.3); look(V(0, 1.0, 0), 5.2, 0, 4, 30); tile(i * 216, 1344, 216, 576, a + ' deg'); }); }
+  if (TEST === 5) { const who = [HORN, TEACH, CREW[2], MCAP]; const ang = [150, 90, 200, 270];
+    who.forEach((c, i) => { hideAll(); place(c, 0, 0, 0, 'idle', 'grin', 1.3); look(V(0, 1.15, 0), 5.0, ang[i], 10, 30); tile((i % 2) * 540, Math.floor(i / 2) * 960, 540, 960, 'yaw ' + ang[i]); }); }
+};
+window.READY = true;
+</script></body></html>
