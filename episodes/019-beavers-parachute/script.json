@@ -1,0 +1,155 @@
+{
+ "title": "They dropped beavers out of planes by parachute",
+ "style": "set3d",
+ "look": "smol",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael",
+  "heter": "am_puck"
+ },
+ "speed": 1.2,
+ "cb_speed": 1.2,
+ "tail": 0.8,
+ "music": {
+  "mood": "epic"
+ },
+ "pronounce": {},
+ "label": "BEAVERS. *BY PARACHUTE.*",
+ "beats": [
+  {
+   "id": "hook",
+   "hook": true,
+   "label": "BEAVERS. *BY PARACHUTE.*",
+   "lines": [
+    {
+     "text": "Would you jump out of a plane in a box? This beaver did."
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "id": "problem",
+   "label": "1948",
+   "lines": [
+    {
+     "text": "In nineteen forty eight, beavers were damming up an Idaho town."
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "id": "horses",
+   "label": "THE PLAN",
+   "lines": [
+    {
+     "text": "Moving them by horse failed. The beavers overheated."
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "id": "box",
+   "label": "TEST DROP",
+   "lines": [
+    {
+     "text": "So a warden built a box that pops open when it lands. His test pilot? A beaver called Geronimo."
+    },
+    {
+     "text": "Off you go, Geronimo!",
+     "speaker": "heter"
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "id": "again",
+   "label": "AND AGAIN",
+   "lines": [
+    {
+     "text": "They dropped him again and again. He kept climbing back in."
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "id": "drop",
+   "label": "AUGUST 1948",
+   "lines": [
+    {
+     "text": "Then seventy six beavers parachuted into the wild. Seventy five landed safely."
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "id": "payoff",
+   "label": "1949",
+   "lines": [
+    {
+     "text": "A year later, they had built dams and started families."
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "id": "cta",
+   "cta": true,
+   "lines": [
+    {
+     "text": "Comment what you want to know next."
+    }
+   ],
+   "hold": 0.1
+  }
+ ],
+ "experiment": {
+  "fish": "#304 (in 1948 Idaho dropped beavers by parachute)",
+  "hypothesis": "Dare hook ('Would you...?') over the most absurd image (a beaver under a parachute); faster Chatterbox pacing (cb_speed 1.2) after 1.18-1.2 held best on Kokoro; epic score; animal true-history story with a happy ending.",
+  "vars": {
+   "music": "epic",
+   "ending_cta": "comment_next",
+   "narrator": "chatterbox_michael",
+   "speed": "cb_1.2",
+   "hook_form": "dare",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "better",
+   "look": "smol",
+   "style": "set3d",
+   "character": "bighead",
+   "character_voice": "chatterbox_am_puck"
+  },
+  "facts": [
+   {
+    "claim": "In 1948 the Idaho Department of Fish and Game moved nuisance beavers from around McCall and Payette Lake to the remote Chamberlain Basin, dropping them by parachute in boxes designed by Elmo Heter.",
+    "sources": [
+     "https://www.smithsonianmag.com/smart-news/time-beavers-parachuted-idahos-backcountry-180953918/",
+     "https://www.boisestatepublicradio.org/environment/2015-01-14/parachuting-beavers-into-idahos-wilderness-yes-it-really-happened"
+    ]
+   },
+   {
+    "claim": "Overland transport by horse, mule and truck was too slow across the mountains and the beavers overheated in their boxes; Heter wrote that horses and mules became 'spooky and quarrelsome' with live beavers aboard.",
+    "sources": [
+     "https://www.smithsonianmag.com/air-space-magazine/beavers-on-parachutes-144129480/",
+     "https://en.wikipedia.org/wiki/Beaver_drop"
+    ]
+   },
+   {
+    "claim": "The boxes were held shut by ropes and opened automatically on landing. A male beaver nicknamed Geronimo was dropped again and again on the airfield as the test subject; Heter wrote he became resigned and would crawl back into his box ready to go aloft again.",
+    "sources": [
+     "https://www.washingtontimes.com/news/2014/dec/20/geronimo-idahos-parachuting-backcountry-beaver/",
+     "https://www.smithsonianmag.com/air-space-magazine/beavers-on-parachutes-144129480/"
+    ]
+   },
+   {
+    "claim": "76 beavers were dropped and 75 survived (one fell or jumped from its box about 75 feet up); by 1949 they had built dams and lodges and started colonies.",
+    "sources": [
+     "https://www.scientificamerican.com/blog/running-ponies/why-76-beavers-were-forced-to-skydive-into-the-idaho-wilderness-in-1948/",
+     "https://en.wikipedia.org/wiki/Beaver_drop",
+     "https://www.popsci.com/environment/beaver-drop-idaho/"
+    ]
+   }
+  ]
+ }
+}

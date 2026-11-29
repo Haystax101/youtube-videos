@@ -35,19 +35,6 @@
       "why": "george 2026-11-25: which call to action earns follows/comments without losing the end of the video",
       "metric": "subs_per_1k"
     },
-    "narrator": {
-      "arms": [
-        "am_michael",
-        "am_fenrir",
-        "bm_george",
-        "af_heart",
-        "af_bella",
-        "bf_emma"
-      ],
-      "set_by": "script.voices.narrator",
-      "since": "2026-11-25",
-      "why": "only am_michael has been used on lowpoly; voice is a big part of retention in faceless Shorts | 2026-11-25: george wants women's and softer voices A/B tested: added af_bella (warm US female), af_nicole (soft, breathy US female) and bf_emma (British female). | af_nicole dropped 27 Nov: george said it sounded like whispering."
-    },
     "speed": {
       "arms": [
         1.12,
@@ -212,6 +199,19 @@
       "set_by": "script.character.poly",
       "since": "2026-11-25",
       "why": "george 2026-11-25: switched Shorts to the cel look; A/B Gary at different poly levels (chunky = big facets and square limbs, low = original Gary, smooth = rounded high-detail) | paused 2026-11-26: daily Shorts moved to the smol look (big-head characters), where lowpoly poly levels don't apply."
+    },
+    "narrator": {
+      "arms": [
+        "am_michael",
+        "am_fenrir",
+        "bm_george",
+        "af_heart",
+        "af_bella",
+        "bf_emma"
+      ],
+      "set_by": "script.voices.narrator",
+      "since": "2026-11-25",
+      "why": "only am_michael has been used on lowpoly; voice is a big part of retention in faceless Shorts | 2026-11-25: george wants women's and softer voices A/B tested: added af_bella (warm US female), af_nicole (soft, breathy US female) and bf_emma (British female). | af_nicole dropped 27 Nov: george said it sounded like whispering. | paused 2026-11-29: george chose Chatterbox michael for all Shorts narration (28 Nov), so Kokoro narrator arms no longer apply."
     }
   }
 }
