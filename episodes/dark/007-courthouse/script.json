@@ -1,0 +1,60 @@
+{
+  "title": "They were hired to break in. Then they got arrested for it.",
+  "channel": "dark-stories",
+  "style": "set3d",
+  "look": "sticky",
+  "narrator_engine": "chatterbox",
+  "voices": { "narrator": "am_michael", "deputy": "am_eric" },
+  "speed": 1.12,
+  "cb_speed": 1.12,
+  "tail": 1.0,
+  "music": { "mood": "suspense" },
+  "pronounce": { "Adel": "uh dell", "Coalfire": "coal fire", "Wynn": "win" },
+  "label": "HIRED TO *BREAK IN*",
+  "experiment": {
+    "vars": {
+      "format": "dark_story",
+      "look": "sticky",
+      "style": "set3d",
+      "character": "sticky",
+      "narrator": "chatterbox_michael",
+      "speed": "cb_1.12",
+      "character_voice": "chatterbox_am_eric",
+      "music": "suspense",
+      "hook_form": "statement",
+      "premise": "true_history",
+      "ending": "better",
+      "topic": "darknet_diaries",
+      "ending_cta": "follow"
+    },
+    "hypothesis": "First dark-story Short in the sticky (MiloQ) look: a night-time small-town courthouse set, patrol cars and a jail, told with lots of character movement and rich night ambience. A twist story with a clear villain turn (the sheriff) and a payoff (the settlement) should hold viewers past the midpoint.",
+    "source_lead": "Darknet Diaries episode 59, The Courthouse (and 179, The Courthouse Revisited)",
+    "facts": [
+      { "claim": "The Iowa Judicial Branch (State Court Administration) hired Coalfire to test courthouse security; Gary DeMercurio and Justin Wynn were arrested in the early hours of 11 September 2019 at the Dallas County Courthouse in Adel, Iowa.", "sources": ["https://iowacapitaldispatch.com/2023/06/23/lawsuit-over-authorized-break-in-at-county-courthouse-moves-to-federal-court/", "https://www.theregister.com/2019/09/13/pentest_arrest_coalfire/"] },
+      { "claim": "They found the front door unlocked, closed it, and reopened it with a plastic cutting board to set off the alarm and test the response.", "sources": ["https://arstechnica.com/ (County pays $600,000 to pentesters it arrested for assessing courthouse security, Jan 2026)", "https://byteiota.com/dallas-county-pays-600k-for-arresting-pentesters/"] },
+      { "claim": "Deputies reviewed their authorization letter, made verification calls and told them they were free to leave; Sheriff Chad Leonard arrived, said the county controlled the courthouse, and ordered both men arrested.", "sources": ["https://www.kcci.com/article/two-men-sue-dallas-county-sheriff-for-negligence-false-arrest-defamation/37193446", "https://breached.company/a-chilling-precedent-for-cybersecurity-professionals-the-coalfire-settlement-and-what-it-means-for-penetration-testers/"] },
+      { "claim": "They were charged with third-degree burglary and possession of burglary tools; bail was 100,000 dollars, which Coalfire posted; they were held for roughly 20 hours.", "sources": ["https://www.techspot.com/news/82740-iowa-hired-cybersecurity-firm-do-penetration-testing-arrested.html", "https://www.scworld.com/brief/cybersecurity-experts-arrested-during-assessment-settle-for-600000"] },
+      { "claim": "State court administration said the men were hired but were not supposed to physically break in; the county argued the state had no authority to permit entry to a county-owned courthouse.", "sources": ["https://abovethelaw.com/2019/12/how-a-physical-security-assessment-of-an-iowa-courthouse-broke-the-legal-system/", "https://iowacapitaldispatch.com/2023/11/14/lawsuit-over-authorized-courthouse-burglary-bounces-back-to-state-court/"] },
+      { "claim": "Charges were reduced to trespass and dismissed in January 2020.", "sources": ["https://krebsonsecurity.com/2020/01/iowa-prosecutors-drop-charges-against-men-hired-to-test-their-security/", "https://www.infosecurity-magazine.com/news/coalfire-pen-testers-not-burglars/"] },
+      { "claim": "In July 2021 they sued the county and the sheriff for false arrest, abuse of process, defamation, emotional distress and malicious prosecution.", "sources": ["https://www.kcci.com/article/two-men-sue-dallas-county-sheriff-for-negligence-false-arrest-defamation/37193446"] },
+      { "claim": "In January 2026, days before jury selection, Dallas County agreed to pay 600,000 dollars without admitting liability; County Attorney Matt Schultz said he would still prosecute similar incidents.", "sources": ["https://www.kcci.com/article/coalfire-contractors-settle-dallas-county-lawsuit/70179636", "https://www.scworld.com/brief/cybersecurity-experts-arrested-during-assessment-settle-for-600000", "https://it.slashdot.org/story/26/02/08/1933223/after-six-years-two-pentesters-arrested-in-iowa-receive-600000-settlement"] }
+    ]
+  },
+  "beats": [
+    { "id": "hook", "hook": true, "label": "HIRED TO *BREAK IN*", "hold": 0.2, "lines": [ { "text": "They were paid to break into this courthouse. Then they got arrested for it." } ] },
+    { "id": "iowa", "label": "IOWA, *2019*", "lines": [ { "text": "Twenty nineteen. Iowa's court system wants to know something. Could a stranger get into its courthouses at night? So it hires a security company called Coalfire to find out." } ] },
+    { "id": "team", "label": "THE *TESTERS*", "lines": [ { "text": "Coalfire sends two men, Gary and Justin. Their job is a penetration test. Break in the way a real criminal would, then write up everything that went wrong." } ] },
+    { "id": "letter", "label": "THE *LETTER*", "lines": [ { "text": "They carry a signed contract, and a letter that says these men are allowed to be here." } ] },
+    { "id": "night", "label": "JUST AFTER *MIDNIGHT*", "lines": [ { "text": "September the eleventh, just after midnight. They reach the Dallas County Courthouse, in the small town of Adel. The front door is unlocked." } ] },
+    { "id": "alarm", "label": "TEST THE *ALARM*", "lines": [ { "text": "That's already a fail. But they want to test the alarm too. So they shut the door, and pop it open again with a plastic cutting board. The alarm goes off. They don't run. They wait, to see how fast help arrives." } ] },
+    { "id": "deputies", "label": "DEPUTIES *ARRIVE*", "lines": [ { "text": "Deputies pull up. The two men walk out and hand over the letter. The deputies read it, and call the people who signed it. Everything checks out." }, { "speaker": "deputy", "text": "Alright. You're free to go." } ] },
+    { "id": "sheriff", "label": "THEN THE *SHERIFF*", "lines": [ { "text": "Then the sheriff arrives. Chad Leonard. And he doesn't care what the letter says. This courthouse belongs to the county, not the state. And nobody asked him." } ] },
+    { "id": "arrest", "label": "*ARRESTED*", "lines": [ { "text": "He orders both men arrested. The charge is burglary. Plus possession of burglary tools. The same kit they were hired to use." } ] },
+    { "id": "jail", "label": "*BEHIND BARS*", "lines": [ { "text": "Bail is set at one hundred thousand dollars. They spend almost a whole day behind bars before their company gets them out." } ] },
+    { "id": "gap", "label": "WHOSE *DOOR?*", "lines": [ { "text": "The whole mess comes down to one gap. The state hired them. But the county owns the building. Court officials now say the men were never meant to physically break in. The men say the job allowed it." } ] },
+    { "id": "dropped", "label": "*DROPPED*", "lines": [ { "text": "By January twenty twenty, the charges are cut to trespassing, then dropped. But their names are already in the news, as the men who broke into a courthouse." } ] },
+    { "id": "sue", "label": "THEY *SUE*", "lines": [ { "text": "So they sue the county and the sheriff, for false arrest and defamation. The case drags on for more than four years." } ] },
+    { "id": "settle", "label": "*$600,000*", "lines": [ { "text": "January twenty twenty six. Days before the trial, the county settles. Six hundred thousand dollars, with no admission of wrongdoing. And the county attorney says he would still press charges if it happened again." } ] },
+    { "id": "lesson", "label": "ASK *THE OWNER*", "lines": [ { "text": "So if you ever test security, get permission from whoever actually owns the door, not just whoever pays you to open it. Follow for more true hacker stories." } ] }
+  ]
+}
