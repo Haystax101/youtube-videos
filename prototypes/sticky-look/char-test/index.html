@@ -89,7 +89,7 @@ window.renderFrame = () => {
   out.style.display = 'block'; ox.fillStyle = '#222'; ox.fillRect(0, 0, W, H);
   if (TEST === 2) { const who = [CREW[2], HORN, TEACH, CREW[0], MCAP, CREW[1], SAILORS[0], PASS];
     EXPRS.forEach((e, i) => { hideAll(); const c = who[i]; const talk = e === 'talk' ? 0.85 : 0; place(c, 0, 0, 0, 'idle', e === 'talk' ? 'neutral' : e, 1.3, { talk }); c.root.updateMatrixWorld(true);
-      const hp = c.head.getWorldPosition(V(0, 0, 0)); look(hp.add(V(0, 0.04, 0)), 2.3, 18, 4, 30); tile((i % 2) * 540, Math.floor(i / 2) * 480, 540, 480, e); }); }
+      const hp = c.head.getWorldPosition(V(0, 0, 0)); look(hp.add(V(0, 0.04, 0)), 2.3, 0, 4, 30); tile((i % 2) * 540, Math.floor(i / 2) * 480, 540, 480, e); }); }
   if (TEST === 3) { const poses = ['walk', 'cheer', 'drink', 'point', 'sword', 'hips']; const who = [CREW[0], CREW[3], HORN, MCAP, TEACH, CREW[4]];
     poses.forEach((p, i) => { hideAll(); const c = who[i]; place(c, 0, 0, D(22), p, p === 'drink' ? 'happy' : p === 'sword' ? 'angry' : 'grin', 0.4); if (p === 'drink') c.hand('r').add(MUG); if (p === 'sword') c.hand('r').add(SWORD);
       look(V(0, 1.02, 0), 7.2, 0, 6, 30); tile((i % 2) * 540, Math.floor(i / 2) * 640, 540, 640, p); }); }
@@ -99,6 +99,11 @@ window.renderFrame = () => {
     const c = CREW[2], T0 = +(new URLSearchParams(location.search).get('t0') || 4.78); for (let i = -3; i < 8; i++) { const t = T0 + i * 0.1, e = i < 5 ? 'neutral' : 'smug';
       hideAll(); place(c, 0, 0, 0, 'idle', e, t); if (i < 0) continue; c.root.updateMatrixWorld(true); const hp = c.head.getWorldPosition(V(0, 0, 0)); look(hp.add(V(0, 0.02, 0)), 2.0, 12, 4, 30);
       tile((i % 2) * 540, Math.floor(i / 2) * 480, 540, 480, 'f' + i + '  t=' + t.toFixed(2) + '  ' + e); } }
+  if (TEST === 8) {   // turn strip: one character at -90, -45, 0, 45, 90 degrees to the camera (billboarded), plus two at 45 with a full body
+    const c = CREW[2], ang = [-90, -45, 0, 45, 90]; ang.forEach((a, i) => { hideAll(); place(c, 0, 0, D(a), 'idle', 'grin', 1.3); look(V(0, 1.47, 0), 1.9, 0, 3, 30); tile(i * 216, 0, 216, 384, a + ' deg'); });
+    ang.forEach((a, i) => { hideAll(); place(HORN, 0, 0, D(a), 'idle', 'smug', 1.3); look(V(0, 1.47, 0), 1.9, 0, 3, 30); tile(i * 216, 384, 216, 384, a + ' deg'); });
+    ang.forEach((a, i) => { hideAll(); place(TEACH, 0, 0, D(a), 'idle', 'neutral', 1.3); look(V(0, 1.0, 0), 5.2, 0, 4, 30); tile(i * 216, 768, 216, 576, a + ' deg'); });
+    ang.forEach((a, i) => { hideAll(); place(CREW[3], 0, 0, D(a), 'hips', 'happy', 1.3); look(V(0, 1.0, 0), 5.2, 0, 4, 30); tile(i * 216, 1344, 216, 576, a + ' deg'); }); }
   if (TEST === 5) { const who = [HORN, TEACH, CREW[2], MCAP]; const ang = [150, 90, 200, 270];
     who.forEach((c, i) => { hideAll(); place(c, 0, 0, 0, 'idle', 'grin', 1.3); look(V(0, 1.15, 0), 5.0, ang[i], 10, 30); tile((i % 2) * 540, Math.floor(i / 2) * 960, 540, 960, 'yaw ' + ang[i]); }); }
 };

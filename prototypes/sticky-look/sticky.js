@@ -110,8 +110,8 @@ const FX = {
   pain: { eyes: 'squeeze', brow: [-0.45, 0.02], mouth: 'grit' },
   kind: { eyes: 'arc', brow: [-0.25, 0.04], mouth: 'smile' },
 };
-const EX = 0.29, EY = -0.075, MY = 0.27;      // eye x offset, eye height, mouth height (face units)
-const EW = 0.096, EH = 0.125;                   // dot eye half-width / half-height (1.3x taller than wide)
+const EX = 0.32, EY = -0.09, MY = 0.27;      // eye x offset, eye height, mouth height (face units)
+const EW = 0.06, EH = 0.08;   // MiloQ: eye height ~0.09 of head height                   // dot eye half-width / half-height (1.3x taller than wide)
 const h01 = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 const ease = (k) => k * k * (3 - 2 * k);
 const F_SWEAT = (e) => !!(FX[e] && FX[e].sweat);
@@ -224,7 +224,10 @@ function ovalPt(th, g = 0) { const c = Math.cos(th), s = Math.sin(th); return [(
 function ovalPath(x, g = 0, n = 96) { x.beginPath(); for (let i = 0; i <= n; i++) { const [a, b] = ovalPt((i / n) * Math.PI * 2, g); i ? x.lineTo(a, b) : x.moveTo(a, b); } x.closePath(); }
 function hex(THREE, c, k = 1, toward = null, kt = 0) { const C = new THREE.Color(c); if (toward) C.lerp(new THREE.Color(toward), kt); C.multiplyScalar(k); return '#' + C.getHexString(); }
 
-function paintHead(THREE, x, S, spec, back = false) {
+// part: 'all' (the back of the head), or one front layer: 'hb' hair behind the head, 'head' the oval, 'hf' hair cap / wig crown
+// over it, 'beard'. The front layers are separate so a turned head can slide its hair one way and its face the other.
+function paintHead(THREE, x, S, spec, back = false, part = 'all') {
+  const on = (p) => part === 'all' || part === p;
   const R = spec._R, k = S / HS, T = INK_T / R;   // canvas px per R, ink width in R units
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, S, S); x.setTransform(k, 0, 0, k, S / 2, S / 2);
   x.lineJoin = 'round'; x.lineCap = 'round';
@@ -242,34 +245,34 @@ function paintHead(THREE, x, S, spec, back = false) {
   const lock = (bx, by, tx, ty, w, bend, col) => { const dx = tx - bx, dy = ty - by, L = Math.hypot(dx, dy), px = -dy / L * w, py = dx / L * w, mx = (bx + tx) / 2 - py * bend * 0, my = (by + ty) / 2;
     x.beginPath(); x.moveTo(bx + px, by + py); x.quadraticCurveTo(mx + px * 0.6 + bend * -dy, my + py * 0.6 + bend * dx, tx, ty); x.quadraticCurveTo(mx - px * 0.4 + bend * -dy, my - py * 0.4 + bend * dx, bx - px, by - py); x.closePath(); inkP(col); };
   const hairHi = hair ? hex(THREE, hair, 1.25, '#ffffff', 0.12) : null;
-  if (hair && !wig) for (const sd of [-1, 1]) { const n = back ? 4 : 3;
+  if (on('hb') && hair && !wig) for (const sd of [-1, 1]) { const n = back ? 4 : 3;
     for (let i = 0; i < n; i++) { const th = -0.3 * Math.PI + i * 0.13 * Math.PI + r() * 0.04, [bx, by] = ovalPt(th, -0.18), L = 0.38 + r() * 0.12, a = th + 0.25 + r() * 0.2;
       lock(sd * bx, by, sd * (bx + Math.cos(a) * L), by + Math.sin(a) * L, 0.13, sd * (0.15 + r() * 0.1), hair); } }
-  if (wig) { const puffs = []; for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) puffs.push([sd * (0.96 + 0.05 * i), -0.3 + i * 0.34, 0.25 + (i === 1 ? 0.02 : 0)]);
+  if (on('hb') && wig) { const puffs = []; for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) puffs.push([sd * (0.96 + 0.05 * i), -0.3 + i * 0.34, 0.25 + (i === 1 ? 0.02 : 0)]);
     if (back) puffs.push([0, -0.05, 0.85]);
     x.lineWidth = T * 2; x.strokeStyle = INK; for (const [px, py, pr] of puffs) { x.beginPath(); x.arc(px, py, pr, 0, 7); x.stroke(); }
     x.fillStyle = wig; for (const [px, py, pr] of puffs) { x.beginPath(); x.arc(px, py, pr, 0, 7); x.fill(); }
     x.strokeStyle = wigD; x.lineWidth = T * 0.7; for (const [px, py, pr] of puffs) { if (pr > 0.5) continue; x.beginPath(); x.arc(px - Math.sign(px) * 0.03, py + 0.02, pr * 0.55, Math.PI * (px > 0 ? -0.2 : 0.3), Math.PI * (px > 0 ? 0.7 : 1.2)); x.stroke(); } }
 
   // --- the head: a slightly wide oval, pure pearly white, crisp even ink line ---
-  ovalPath(x); x.fillStyle = skin; x.fill(); shadeIn(() => ovalPath(x), skin, shadeC); ovalPath(x); inkP(null);
+  if (on('head')) { ovalPath(x); x.fillStyle = skin; x.fill(); shadeIn(() => ovalPath(x), skin, shadeC); ovalPath(x); inkP(null); }
 
   // --- hair cap painted over the top of the head (sits under the hat brim, never through it) ---
-  if (hair && !wig) {
+  if (on('hf') && hair && !wig) {
     if (back) { x.beginPath(); const N = 40, a0 = 0.12 * Math.PI, a1 = -1.12 * Math.PI; for (let i = 0; i <= N; i++) { const [px, py] = ovalPt(a0 + (a1 - a0) * i / N, 0.03); i ? x.lineTo(px, py) : x.moveTo(px, py); }
       const [lx] = ovalPt(a1, 0.03), [rx] = ovalPt(a0, 0.03); const m = 9; for (let i = 1; i < m; i++) { const u = lx + (rx - lx) * i / m; x.lineTo(u, 0.3 + (i % 2 ? 0.12 : 0) + r() * 0.04); } x.closePath(); inkP(hair); }
     else { const hl = hatLow ? -0.62 : -0.46; x.beginPath(); const N = 36, a0 = 1.06 * Math.PI, a1 = 1.94 * Math.PI; for (let i = 0; i <= N; i++) { const [px, py] = ovalPt(a0 + (a1 - a0) * i / N, 0.03); i ? x.lineTo(px, py) : x.moveTo(px, py); }
       x.lineTo(0.9, hl + 0.32); x.lineTo(0.8, hl + 0.06); const m = 7; for (let i = 0; i <= m; i++) { const u = 0.72 - 1.44 * i / m; x.lineTo(u, hl + (i % 2 ? 0.1 : -0.02)); } x.lineTo(-0.8, hl + 0.06); x.lineTo(-0.9, hl + 0.32); x.closePath(); inkP(hair);
       if (!hatLow) for (let i = 0; i < 4; i++) { const u = -0.5 + i * 0.33 + (r() - 0.5) * 0.08; lock(u, hl - 0.1, u + 0.06 + (i - 1.5) * 0.06, hl + 0.26 + r() * 0.08, 0.12, (i - 1.5) * 0.1, hair); } }
   }
-  if (wig) { // crown of the wig (under the hat), smooth wavy hairline; on the back it covers the head, with a black ribbon queue
+  if (on('hf') && wig) { // crown of the wig (under the hat), smooth wavy hairline; on the back it covers the head, with a black ribbon queue
     if (back) { x.save(); ovalPath(x, 0.02); x.fillStyle = wig; x.fill(); x.strokeStyle = wigD; x.lineWidth = T * 0.7; for (let i = 0; i < 4; i++) { x.beginPath(); x.arc(0, -0.2, 0.3 + i * 0.18, 0.25 * Math.PI, 0.75 * Math.PI); x.stroke(); } x.restore(); ovalPath(x, 0.02); inkP(null);
       x.beginPath(); x.roundRect(-0.09, 0.6, 0.18, 0.62, 0.08); inkP(wig); for (const sd of [-1, 1]) { x.beginPath(); x.ellipse(sd * 0.14, 0.72, 0.14, 0.08, sd * 0.3, 0, 7); inkP('#1e1a22'); } }
     else { x.beginPath(); const N = 36, a0 = 1.04 * Math.PI, a1 = 1.96 * Math.PI; for (let i = 0; i <= N; i++) { const [px, py] = ovalPt(a0 + (a1 - a0) * i / N, 0.03); i ? x.lineTo(px, py) : x.moveTo(px, py); }
-      for (let i = 0; i <= 8; i++) { const u = 0.95 - 1.9 * i / 8; x.quadraticCurveTo(u + 0.12, -0.5, u, -0.46 - 0.05 * Math.cos(u * 1.5)); } x.closePath(); inkP(wig); }
+      for (let i = 0; i <= 8; i++) { const u = 0.95 - 1.9 * i / 8; x.quadraticCurveTo(u + 0.12, -0.56 + 0.3 * u * u, u, -0.5 + 0.34 * u * u); } x.closePath(); inkP(wig); }
   }
   // --- beard round the jaw (the mouth is drawn over it on the face layer) ---
-  if (spec.beard && !back) { const bc = hex(THREE, spec.beard, 1.0, '#6a5a50', 0.18); x.beginPath(); const N = 30, a0 = 0.1 * Math.PI, a1 = 0.9 * Math.PI;
+  if (on('beard') && spec.beard && !back) { const bc = hex(THREE, spec.beard, 1.0, '#6a5a50', 0.18); x.beginPath(); const N = 30, a0 = 0.1 * Math.PI, a1 = 0.9 * Math.PI;
     for (let i = 0; i <= N; i++) { const th = a0 + (a1 - a0) * i / N, [px, py] = ovalPt(th, 0.05); const pt = Math.sin(th * 1) > 0.9 ? 0.08 * Math.max(0, Math.cos(i * 1.3)) : 0; x[i ? 'lineTo' : 'moveTo'](px, py + pt); }
     x.lineTo(-0.82, 0.3); x.quadraticCurveTo(-0.45, 0.62, 0, 0.58); x.quadraticCurveTo(0.45, 0.62, 0.82, 0.3); x.closePath(); inkP(bc);
     x.strokeStyle = 'rgba(255,255,255,.12)'; x.lineWidth = T * 0.6; for (const u of [-0.45, -0.15, 0.15, 0.45]) { x.beginPath(); x.moveTo(u, 0.6); x.lineTo(u * 1.1, 0.85); x.stroke(); } }
@@ -277,11 +280,12 @@ function paintHead(THREE, x, S, spec, back = false) {
 }
 // a flat mesh cut to the painted silhouette: a fan from the centre to where the canvas alpha ends on each ray (+ margin)
 function cutoutGeo(THREE, cv, size, n = 96) {
-  const S = cv.width, d = cv.getContext('2d').getImageData(0, 0, S, S).data, c = S / 2, pos = [0, 0, 0], uv = [0.5, 0.5], idx = [];
+  let any = false; const S = cv.width, d = cv.getContext('2d').getImageData(0, 0, S, S).data, c = S / 2, pos = [0, 0, 0], uv = [0.5, 0.5], idx = [];
   for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a); let rr = 0;
-    for (let q = c - 2; q > 2; q--) { const px = Math.round(c + dx * q), py = Math.round(c + dy * q); if (px < 0 || py < 0 || px >= S || py >= S) continue; if (d[(py * S + px) * 4 + 3] > 8) { rr = q; break; } }
+    for (let q = c - 2; q > 2; q--) { const px = Math.round(c + dx * q), py = Math.round(c + dy * q); if (px < 0 || py < 0 || px >= S || py >= S) continue; if (d[(py * S + px) * 4 + 3] > 8) { rr = q; any = true; break; } }
     rr = Math.min(c - 1, rr + S * 0.008); const px = c + dx * rr, py = c + dy * rr;
     pos.push((px / S - 0.5) * size, (0.5 - py / S) * size, 0); uv.push(px / S, 1 - py / S); }
+  if (!any) return null;
   for (let i = 0; i < n; i++) idx.push(0, 1 + i, 1 + ((i + 1) % n));
   // fan winds clockwise in canvas space (+y down) = counter-clockwise in mesh space? check: we flip y, so reverse
   for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; }
@@ -315,11 +319,11 @@ export function makeSticky(THREE, spec = {}) {
   spec.costume = { seed: spec.seed || 3, ...spec.costume };
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const add = (m, x, y, z, p = body) => { m.position.set(x, y, z); m.castShadow = false; m.receiveShadow = false; p.add(m); return m; };
-  const R = 0.245, HIP = 0.74, TOP = 1.42, HC = TOP + 0.18, FT = 0.26, FZ = 0.55, HZ = 0.055;   // FT torso depth, FZ limb depth, HZ head layer in front of the torso
+  const R = 0.245, HIP = 0.81, TOP = 1.29, HC = TOP + 0.18, FT = 0.26, FZ = 0.55, HZ = 0.055;   // FT torso depth, FZ limb depth, HZ head layer in front of the torso
   const INKM = inkMaterial(THREE, INK_T, 0.6);   // one ink weight on every 3D part (world-space, like the painted head line)
   const inked = (m) => { const h = new THREE.Mesh(m.geometry, INKM); h.userData.noInk = h.userData.ink = true; h.castShadow = h.receiveShadow = false; h.frustumCulled = m.frustumCulled; m.add(h); return m; };
   // torso: a tunic / jacket - a tall rounded rectangle, rounded shoulders, narrowing a little to a flat hem
-  const tw = spec.wide || 1, BW = 0.19 * tw, prof = [], NP = 30, RT = 0.075, RB = 0.03, BWb = BW * 0.9;
+  const tw = spec.wide || 1, BW = 0.135 * tw, prof = [], NP = 30, RT = 0.055, RB = 0.022, BWb = BW * 0.9;
   const torsoR = (y) => { const v = (y - HIP) / (TOP - HIP); let r = BWb + (BW - BWb) * Math.min(1, v / 0.75);
     if (y > TOP - RT) r = r - RT + Math.sqrt(Math.max(0, RT * RT - (y - (TOP - RT)) ** 2));
     if (y < HIP + RB) r = r - RB + Math.sqrt(Math.max(0, RB * RB - (HIP + RB - y) ** 2)); return Math.max(0.002, r); };
@@ -327,7 +331,7 @@ export function makeSticky(THREE, spec = {}) {
   for (let i = 0; i <= NP; i++) { const y = HIP + (i / NP) * (TOP - HIP); prof.push(new THREE.Vector2(torsoR(y), y)); }
   prof.push(new THREE.Vector2(0.002, TOP));
   const torsoGeo = new THREE.LatheGeometry(prof, 28);
-  const ctex = costumeTex(THREE, spec.costume);   // bright 2-step toon: mostly self-lit colour, the sun adds one clean light step
+  const ctex = costumeTex(THREE, spec.costume); ctex.wrapS = THREE.RepeatWrapping;   // bright 2-step toon: mostly self-lit colour, the sun adds one clean light step
   const step2 = grad(THREE, 'step2', [205, 255]); step2.minFilter = step2.magFilter = THREE.NearestFilter; step2.needsUpdate = true;
   const torso = inked(add(new THREE.Mesh(torsoGeo, new THREE.MeshToonMaterial({ color: '#5a5a5a', map: ctex, emissive: '#f4f4f4', emissiveMap: ctex, gradientMap: step2 })), 0, 0, 0)); torso.rotation.y = Math.PI; torso.scale.z = FT;
   if (spec.costume.coat && spec.tails === true) { const tg = new THREE.CylinderGeometry(BW * 0.9, BW, 0.2, 24, 1, true, Math.PI * 0.62, Math.PI * 1.76);
@@ -345,7 +349,7 @@ export function makeSticky(THREE, spec = {}) {
     g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.55, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); G.shadowTex = new THREE.CanvasTexture(c); }
   const footShadow = () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.2), new THREE.MeshBasicMaterial({ map: G.shadowTex, color: '#1a1420', transparent: true, opacity: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
     m.rotation.x = -Math.PI / 2; m.renderOrder = 1; m.userData.noCheck = m.userData.noDepth = m.userData.noInk = true; root.add(m); return m; };
-  const legs = [-1, 1].map((s) => ({ s, hip: new THREE.Vector3(s * 0.075 * tw, HIP + 0.05, 0), tube: tube(0.0085, 0.0075, legM),
+  const legs = [-1, 1].map((s) => ({ s, hip: new THREE.Vector3(s * 0.058 * tw, HIP + 0.04, 0), tube: tube(0.0085, 0.0075, legM),
     boot: spec.boots ? tube(0.0135, 0.012, shoeM) : null,
     shoe: inked(add(new THREE.Mesh(shoeG, shoeM), 0, 0, 0)), shadow: footShadow() }));
   const sleeveM = spec.sleeve ? cloth(THREE, spec.sleeve) : null;
@@ -353,11 +357,11 @@ export function makeSticky(THREE, spec = {}) {
   // shoulder caps take the costume colour right where they sit on the jacket (sampled from the painted texture)
   const capMat = (u) => { const cv = ctex.image, S = cv.width, d = cv.getContext('2d').getImageData(Math.round(u * S), Math.round(S * (1 - (1 + 0.85 * NP) / (NP + 2))), 1, 1).data;
     const c = new THREE.Color().setRGB(d[0] / 255, d[1] / 255, d[2] / 255, THREE.SRGBColorSpace); return new THREE.MeshToonMaterial({ color: c.clone().multiplyScalar(0.35), emissive: c.clone().multiplyScalar(0.95), gradientMap: step2 }); };
-  const capG = new THREE.SphereGeometry(0.034, 14, 10).scale(1.0, 0.9, 0.6);
+  const capG = new THREE.SphereGeometry(0.028, 14, 10).scale(1.0, 0.9, 0.6);
   const arms = {}; for (const s of ['l', 'r']) { const sg = s === 'l' ? -1 : 1;
     const tb = tube(0.0068, 0.0062, legM), sl = sleeveM ? tube(0.02, 0.017, sleeveM) : null;
     const hand = inked(add(new THREE.Mesh(handG, legM), 0, 0, 0)); const grip = new THREE.Group(); hand.add(grip);
-    const shY = HIP + 0.85 * (TOP - HIP), sh = new THREE.Vector3(sg * (torsoR(shY) - 0.014), shY, 0);
+    const shY = HIP + 0.85 * (TOP - HIP), sh = new THREE.Vector3(sg * (torsoR(shY) - 0.01), shY, 0);
     const cap = inked(add(new THREE.Mesh(capG, capMat(sg > 0 ? 0.75 : 0.25)), sh.x + sg * 0.004, sh.y, 0));   // a small rounded shoulder cap so the arm joins the jacket on purpose
     arms[s] = { tube: tb, sleeve: sl, hand, grip, sh, sg, cap }; }
   // soft elliptical contact shadow (stays flat on the ground and world-aligned; face2cam counter-turns it)
@@ -371,17 +375,18 @@ export function makeSticky(THREE, spec = {}) {
   const sd = spec.seed || 0;
   const paintSpec = { ...spec, _R: R };
   const size = HS * R, headMat = (tex) => new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(1, 1, 1).multiplyScalar(spec.glow ?? 1.0), alphaToCoverage: true, alphaTest: 0.02 });
-  const mkLayer = (S, back) => { const cv = document.createElement('canvas'); cv.width = cv.height = S; paintHead(THREE, cv.getContext('2d'), S, paintSpec, back);
-    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; const m = new THREE.Mesh(cutoutGeo(THREE, cv, size), headMat(tex)); m.userData.noInk = true; return m; };
-  const headMesh = add(mkLayer(1024, false), 0, 0, 0, flat);
-  const headBack = add(mkLayer(512, true), 0, 0, -0.008, flat); headBack.rotation.y = Math.PI;
+  const mkLayer = (S, back, part, z) => { const cv = document.createElement('canvas'); cv.width = cv.height = S; paintHead(THREE, cv.getContext('2d'), S, paintSpec, back, part);
+    const geo = cutoutGeo(THREE, cv, size); if (!geo) return null;
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; const m = add(new THREE.Mesh(geo, headMat(tex)), 0, 0, z, flat); m.userData.noInk = true; return m; };
+  const hairBack = mkLayer(768, false, 'hb', -0.002), headMesh = mkLayer(1024, false, 'head', 0), hairFront = mkLayer(768, false, 'hf', 0.0015), beardM = mkLayer(768, false, 'beard', 0.0025);
+  const headBack = mkLayer(512, true, 'all', -0.008); headBack.rotation.y = Math.PI;
   const FS = 1024, fc = document.createElement('canvas'); fc.width = fc.height = FS; const fx = fc.getContext('2d');
   const ftex = new THREE.CanvasTexture(fc); ftex.colorSpace = THREE.SRGBColorSpace; ftex.anisotropy = 8;
   // the face layer: the head oval (inset) with UVs in the face frame (1 radian = RK * R)
   const fg = (() => { const sh = new THREE.Shape(), n = 64; for (let i = 0; i <= n; i++) { const [a, b] = ovalPt((i / n) * Math.PI * 2, -0.02); i ? sh.lineTo(a * R, -b * R) : sh.moveTo(a * R, -b * R); }
     const g = new THREE.ShapeGeometry(sh, 4), p = g.attributes.position, uv = g.attributes.uv, Wf = SPAN * RK * R; for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / Wf, 0.5 + p.getY(i) / Wf); return g; })();
   const decal = add(new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ map: ftex, transparent: true, depthWrite: false, color: new THREE.Color(1, 1, 1).multiplyScalar(spec.glow ?? 1.0) })), 0, 0, 0.004, flat);
-  decal.renderOrder = 2; decal.userData.noDepth = true; decal.userData.noCheck = true;
+  decal.renderOrder = 2; decal.userData.noDepth = true; decal.userData.noCheck = true; decal.position.z = 0.004;
   const faceSpec = { skin: spec.skin, brows: spec.brows || 'thick', browC: spec.browC, tache: spec.tache, tacheC: spec.tacheC || (spec.wig ? '#e8e4dc' : null), glasses: spec.glasses, stubble: spec.stubble, wig: spec.wig, smudge: spec.smudge ?? [3, 5, 8, 10, 12].includes(sd) };
   const extraFace = spec.drawExtra;   // (ctx, S) extra drawing on the face (scars, eye patch), in the old 512-unit face frame
 
@@ -397,7 +402,7 @@ export function makeSticky(THREE, spec = {}) {
 
   // ---------- rig ----------
   const tmp = new THREE.Vector3(), mid = new THREE.Vector3(), tmpW = new THREE.Vector3(), T3 = new THREE.Vector3(), P3 = new THREE.Vector3(), E3 = new THREE.Vector3(), M2 = new THREE.Vector3();
-  const THI = 0.39, SHIN = 0.39, UP = 0.31, LO = 0.31, FOOT = 0.028;   // FOOT: the ankle sits this much lower than the pose's foot y (shoe height)
+  const THI = 0.425, SHIN = 0.425, UP = 0.32, LO = 0.32, FOOT = 0.028;   // FOOT: the ankle sits this much lower than the pose's foot y (shoe height)
   function leg(i, foot, lift = 0) {   // foot: [x, y, z] of the ankle in body space
     const l = legs[i]; T3.set(foot[0], foot[1] - FOOT, foot[2] * FZ); const end = ik2(THREE, l.hip, T3, THI, SHIN, P3.set(0, 0, 1), mid);
     l.tube.userData.tube.update(l.hip, mid, end);
@@ -405,13 +410,22 @@ export function makeSticky(THREE, spec = {}) {
     const gy = end.y + body.position.y - 0.02; l.shadow.position.set(end.x + body.position.x + l.s * 0.006, 0.006, end.z + 0.016); l.shadow.material.opacity = 0.42 * Math.max(0, 1 - gy * 5); l.shadow.rotation.z = l.s * 0.3;
     if (l.boot) l.boot.userData.tube.update(l.hip, mid, end, 0.72, 1.0);
   }
-  function arm(s, hand, pole = [0, -0.6, -0.6]) { const A = arms[s]; T3.set(hand[0], hand[1], hand[2] * FZ); P3.set(pole[0] + A.sg * 0.45, pole[1], pole[2]).normalize();
+  // hand targets are written for the original body (head centre 1.60, wide torso); map them onto the lankier one
+  const handY = (y) => (y < 0.9 ? y + 0.02 * Math.max(0, (y - 0.5) / 0.4) : y + 0.02 - 0.15 * Math.min(1, (y - 0.9) / 0.5));
+  function arm(s, hand, pole = [0, -0.6, -0.6]) { const A = arms[s]; T3.set(hand[0] * 0.8, handY(hand[1]), hand[2] * FZ); P3.set(pole[0] + A.sg * 0.45, pole[1], pole[2]).normalize();
     const end = ik2(THREE, A.sh, T3, UP, LO, P3, mid); E3.copy(end); M2.copy(mid);
     A.tube.userData.tube.update(A.sh, M2, E3); if (A.sleeve) A.sleeve.userData.tube.update(A.sh, M2, E3, 0, 0.45); A.hand.position.copy(E3);
     tmp.subVectors(E3, M2); A.hand.rotation.z = Math.atan2(tmp.x, -tmp.y) * 0.8; }
-  let lastFace = '', fCur = null, fFrom = null, fT0 = 0, fLastT = null;
+  let lastFace = '', fCur = null, fFrom = null, fT0 = 0, fLastT = null, autoTurn = 0, turnDone = NaN;
+  // 3/4 cheat (MiloQ): turned figures slide the face across the head toward where they look, hair and wig the other way,
+  // and the jacket's front a little. tu -1..1 (+ = facing the viewer's right); api.turn overrides the automatic value
+  const WF = SPAN * RK * R;
+  function applyTurn() { const tu = THREE.MathUtils.clamp(api.turn ?? autoTurn, -1, 1); if (Math.abs(tu - turnDone) < 1e-4) return; turnDone = tu;
+    const shift = tu * 0.28 * R, rp = 1 + 0.1 * Math.abs(tu); ftex.repeat.set(rp, 1); ftex.offset.set(0.5 - rp * (0.5 + shift / WF), 0);
+    if (hairBack) hairBack.position.x = -tu * 0.14 * R; if (hairFront) hairFront.position.x = -tu * 0.1 * R; if (beardM) beardM.position.x = tu * 0.16 * R;
+    ctex.offset.x = -0.06 * tu; if (hat && hat.children[0] && hat.children[0].userData.isHat) hat.children[0].rotation.y = tu * 0.45; }
   const api = {
-    root, body, head, arms, legs, spec, decal, R, TOP,
+    root, body, head, arms, legs, spec, decal, R, TOP, turn: null,
     get hat() { return hat; },
     hand: (s) => arms[s].grip,
     handWorld(s, v = new THREE.Vector3()) { root.updateMatrixWorld(true); return arms[s].hand.getWorldPosition(v); },
@@ -420,7 +434,7 @@ export function makeSticky(THREE, spec = {}) {
     putHat(h) { head.attach(h); h.position.set(0, R * 0.78 + (h.userData.dy || 0), -0.01); h.rotation.set(0, 0, 0); hat = h; },
     // the face lives on its own (deterministic from t and the seed): blinks, glances, brow lifts, mouth shifts; a new
     // expression blends in over 0.15 s when time runs on continuously (a jump in t snaps, so stills stay stable)
-    face(expr, t = 0, talk = 0) { const tq = Math.round(talk * 6);
+    face(expr, t = 0, talk = 0) { applyTurn(); const tq = Math.round(talk * 6);
       const cont = fLastT !== null && t >= fLastT && t - fLastT < 0.25;
       if (expr !== fCur) { fFrom = cont && fCur ? fCur : null; fT0 = t; fCur = expr; } else if (!cont) fFrom = null;
       fLastT = t; let k = fFrom ? (t - fT0) / 0.15 : 1; if (k >= 1) { fFrom = null; k = 1; }
@@ -435,15 +449,15 @@ export function makeSticky(THREE, spec = {}) {
     // (1 - k) of the character's own facing so walks and turns still read as a 3/4 cheat. A character facing more
     // than ~125 degrees away keeps its back to the camera instead. Call every frame after place()/root.rotation is set.
     face2cam(cam, k = 0.8) { const P = root.getWorldPosition(tmpW), own = root.rotation.y, to = Math.atan2(cam.position.x - P.x, cam.position.z - P.z);
-      const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)); let base = to, d = wrap(own - to); if (Math.abs(d) > 2.2) { base = to + Math.PI; d = wrap(own - base); }
-      root.rotation.y = base + d * (1 - k); shadowG.rotation.y = -root.rotation.y; root.updateMatrixWorld(true); return root.rotation.y; },
+      const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)); let base = to, d = wrap(own - to); autoTurn = Math.sin(d); if (Math.abs(d) > 2.2) { base = to + Math.PI; d = wrap(own - base); autoTurn = 0; }
+      root.rotation.y = base + d * (1 - k); applyTurn(); shadowG.rotation.y = -root.rotation.y; root.updateMatrixWorld(true); return root.rotation.y; },
     look(cam, max = 0.7) { root.updateMatrixWorld(true); const local = root.worldToLocal(cam.position.clone()); const ang = Math.atan2(local.x, local.z);
       head.rotation.y = THREE.MathUtils.clamp(ang, -max, max) * 0.4; head.rotation.x = THREE.MathUtils.clamp(-Math.atan2(local.y - HC, Math.hypot(local.x, local.z)) * 0.2, -0.15, 0.15); },
     // poses. t in seconds. o.k = progress 0..1 for one-shot actions, o.ph = phase offset
     pose(name, t = 0, o = {}) {
       const ph = o.ph || 0, br = Math.sin(t * 2.1 + ph);
       body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); head.position.set(0, HC, 0);
-      let fl = [-0.115, 0.05, 0.0], fr = [0.115, 0.05, 0.0], hl = [-0.28, 0.66 + br * 0.01, 0.05], hr = [0.28, 0.66 + br * 0.01, 0.05];
+      let fl = [-0.1, 0.05, 0.0], fr = [0.1, 0.05, 0.0], hl = [-0.28, 0.66 + br * 0.01, 0.05], hr = [0.28, 0.66 + br * 0.01, 0.05];
       body.position.y = br * 0.004; let lift = [0, 0];
       if (name === 'walk' || name === 'run') { const f = (name === 'run' ? 9.5 : 6.4) * (o.speed || 1), a = t * f + ph, st = name === 'run' ? 0.22 : 0.15;
         for (const [i, s] of [[0, 1], [1, -1]]) { const c = Math.sin(a * 1 + (i ? Math.PI : 0)); const up = Math.max(0, Math.cos(a + (i ? Math.PI : 0))) * (name === 'run' ? 0.13 : 0.08);
