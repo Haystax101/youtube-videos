@@ -163,8 +163,8 @@ const LIVELY = new Set(['idle', 'hips', 'shrug', 'point', 'raise', 'head', 'hold
 function place(c, p, ry = 0, pose = 'idle', expr = 'neutral', t = 0, o = {}) { c.root.visible = true; c.root.position.copy(p);
   if (LIVELY.has(pose) && !o.still) { const ph = CAST.indexOf(c) * 1.93 + (o.ph || 0), a = t * 0.9 + ph;
     ry += (Math.sin(a) * 0.5 + Math.sin(a * 2.3 + 1.1) * 0.3) * 0.42 * (o.look ?? 1);
-    const sh = Math.sin(t * 1.3 + ph) * 0.035; c.root.position.x += sh * Math.cos(ry); c.root.position.z -= sh * Math.sin(ry); }
-  c.root.rotation.set(0, ry, 0); c.pose(pose, t, o); c.face(expr, t, o.talk || 0); c.face2cam(cam, o.k2c ?? 0.8); }
+    const sh = Math.sin(t * 1.3 + ph) * 0.05; c.root.position.x += sh * Math.cos(ry); c.root.position.z -= sh * Math.sin(ry); }
+  c.root.rotation.set(0, ry, 0); c.pose(pose, t, pose === 'idle' && !o.still ? { gest: 1, ph: CAST.indexOf(c) * 1.93, ...o } : o); c.face(expr, t, o.talk || 0); c.face2cam(cam, o.k2c ?? 0.8); }
 // walk from a to b between shot fractions u0..u1 (facing the way it walks); in the town the feet follow steps and kerbs
 function walkTo(c, a, b, u, u0, u1, ry, pose, expr, t, o = {}) { const k = ease(u0, u1, u), moving = u > u0 && u < u1;
   const p = a.clone().lerp(b, k), d = b.clone().sub(a); if (o.town) p.y = gy(p.x - TOWN.position.x, p.z - TOWN.position.z);
@@ -298,7 +298,7 @@ shot(WT(11, 'But'), 'day', 'town', move(frame(TG_(4.45, 13.85).add(V(0, 1.2, 0))
 shot(WT(11, 'men'), 'day', 'town', move(frame(TG_(0.5, 19.2).add(V(0, 1.5, 0)), 3.4, -150, 2, 40), frame(TG_(0.5, 19.2).add(V(0, 1.5, 0)), 2.9, -160, 2, 40), 0.5),
   (u, t) => { place(GARY, TG_(0.0, 19.4), RY(-150), 'idle', 'worried', t); place(JUSTIN, TG_(1.1, 19.0), RY(-170), 'idle', 'sad', t); place(TOWNS[2], TG_(-1.6, 17.6), RY(30), 'read', 'shock', t); holdIn(TOWNS[2], PAPER3, 'r', { p: [-0.15, 0.08, 0.04], r: [-0.2, 0, 0] }); }, { sunYaw: -140 });
 // ---- 12 THEY SUE
-shot(BS(12), 'court', 'court', move(frame(Ct(-2.4, 1.4, 1.2), 4.4, 25, 8, 42), frame(Ct(-2.4, 1.4, 1.2), 3.8, 15, 8, 42), 0.4),
+shot(BS(12), 'court', 'court', move(frame(Ct(-2.4, 1.2, 1.0), 4.4, 25, 26, 42), frame(Ct(-2.4, 1.2, 1.0), 3.8, 15, 24, 42), 0.4),
   (u, t) => { place(LAWYER, Ct(-2.4, 1.55), RY(180), 'sit', 'focus', t, { seat: 0.5 }); place(GARY, Ct(-3.2, 1.55), RY(180), 'sit', 'neutral', t, { seat: 0.5 }); place(JUSTIN, Ct(-1.6, 1.55), RY(180), 'sit', 'neutral', t, { seat: 0.5 }); place(ATTORNEY, Ct(2.4, 1.55), RY(180), 'sit', 'sceptical', t, { seat: 0.5 }); }, { sunYaw: 40, sunEl: 30 });
 shot(WT(12, 'case'), 'court', 'court', move(frame(Ct(-2.4, 1.2, 1.05), 1.6, 150, 20, 38), frame(Ct(-2.4, 1.2, 1.05), 1.35, 160, 22, 38), 0.7),
   (u, t) => { place(LAWYER, Ct(-2.4, 1.55), RY(180), 'type', 'focus', t, { seat: 0.5 }); place(GARY, Ct(-3.2, 1.55), RY(180), 'sit', 'bored', t, { seat: 0.5 }); place(JUSTIN, Ct(-1.6, 1.55), RY(180), 'sit', 'sleepy', t, { seat: 0.5 }); }, { sunYaw: 120, sunEl: 30, pile: 1 });
@@ -320,6 +320,63 @@ shot(WT(14, 'owns'), 'dusk', 'town', move(frame(DOOR(0.6).add(V(0.8, 1.5, 0)), 2
 shot(WT(14, 'Follow'), 'dusk', 'town', move(frame(Tn(0, 10, 3.0), 10, 10, 6, 44), frame(Tn(0, 8, 9), 22, 8, 26, 46), 0.0),
   (u, t) => { TG.userData.clock(5.9); walkTo(GARY, TG_(-0.6, 9.5), TG_(-0.6, 18.5), u, 0, 1, RY(0), 'idle', 'happy', t, { town: 1 }); walkTo(JUSTIN, TG_(0.6, 9.2), TG_(0.6, 18.2), u, 0.03, 1, RY(0), 'idle', 'grin', t, { town: 1 }); }, { sunYaw: 20, noFit: true });
 
+// ---------- background life (george 29 Nov: "a moving camera in a bustling scene", not a still one) ----------
+// a pool of extras shared by every set (only one set shows at a time), traffic on the street, swaying trees, moths at the lamps
+const XC = [['#6a8a5a', '#3a3a48', '#8a6a4a'], ['#c8503a', '#2a3a5a', '#2a1a14'], ['#e8d8b0', '#4a3a2a', '#d8b070'], ['#3a5a8a', '#2a2a30', '#5a3a24'], ['#8a3a6a', '#3a3a48', '#1a1a1e'],
+  ['#d8a03a', '#3a4a5a', '#7a5a3a'], ['#4a7a7a', '#2e2e34', '#c8c0b0'], ['#7a4a3a', '#2a3448', '#3a2a1e'], ['#e0e0d8', '#5a4a3a', '#9a7a5a'], ['#5a4a8a', '#2a2a2a', '#d0a060'], ['#2a5a3a', '#4a4a52', '#5a5a60'], ['#b86a4a', '#2a3040', '#2a1e18'], ['#9a8a6a', '#3a3a40', '#4a3a2a'], ['#3a4a6a', '#2a2a34', '#e0c890'], ['#c87a8a', '#3a3040', '#6a4a2a'], ['#6a6a3a', '#2a2e3a', '#1e1a18']];
+const EXTRAS = XC.map(([base, trousers, hair], i) => makeSticky(THREE, { seed: 60 + i, costume: { base, trousers, belt: '#2a1e16', buckle: '#b8a070', pockets: i % 3 === 0 ? base : undefined, stripes: i % 4 === 1 ? '#f2ead8' : undefined, stripeN: 5 },
+  hair, glasses: i % 5 === 2, tache: i % 4 === 3, beard: i % 6 === 5 ? hair : undefined, stubble: i % 7 === 4, hat: i === 0 ? 'straw' : i === 7 ? 'knit' : undefined, hatC: i === 0 ? '#d8c08a' : '#3a4a6a', trimC: '#3a2a1e', pom: false }));
+EXTRAS.forEach(c => { scene.add(c.root); c.root.visible = false; CAST.push(c); });
+const TRAFFIC = [ST.car({ color: '#c8a03a' }), ST.car({ color: '#5a2a3a', suv: true }), ST.car({ color: '#2a5a5a' })]; TRAFFIC.forEach(c => { TOWN.add(c); c.visible = false; CARS.push(c); });
+const wrap = (v, a, b) => a + ((((v - a) % (b - a)) + (b - a)) % (b - a));
+// walk a character along x at depth z, looping between x0 and x1 (dir +1/-1), facing the way it goes
+function stroll(c, z, x0, x1, speed, off, t, expr = 'neutral', setF = Tn, y = 0) { const dir = Math.sign(speed), x = wrap(off + speed * t, x0, x1); c.root.visible = true; c.root.position.copy(setF(x, z, y));
+  c.root.rotation.set(0, dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0); c.pose('walk', t + off, {}); c.face(expr, t, 0); c.face2cam(cam); c._pose = 'walk'; }
+// back and forth between x0 and x1 (turns at the ends), for paths that end at hedges
+function pace(c, z, x0, x1, speed, off, t, expr = 'neutral', setF = Tn, y = 0) { const L = x1 - x0, ph = wrap(off + Math.abs(speed) * t, 0, 2 * L), fwd = ph < L, x = fwd ? x0 + ph : x1 - (ph - L);
+  c.root.visible = true; c.root.position.copy(setF(x, z, y)); c.root.rotation.set(0, fwd ? Math.PI / 2 : -Math.PI / 2, 0); c.pose('walk', t + off, {}); c.face(expr, t, 0); c.face2cam(cam); c._pose = 'walk'; }
+// extras never stand right in front of the lens: hide any whose spot is within r of where this shot's camera starts or ends
+const nearLens = (s, p, r = 2.2) => { const fk = s.noFit ? 1 : fitShot(S.indexOf(s)); return [0, 1].some(u => { const c = s.camf(u); return c.p.clone().sub(c.l).multiplyScalar(fk).add(c.l).distanceTo(p) < r; }); };
+function idleAt(c, p, ry, pose, expr, t, o = {}) { place(c, p, RY(ry), pose, expr, t, { ph: o.ph ?? 0, ...o }); }
+// moths: a few specks circling each walk lamp at night
+const MOTH_N = 7, LH = TG.userData.lampHeads, mothGeo = new THREE.BufferGeometry(); mothGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(LH.length * MOTH_N * 3), 3));
+const MOTHS = new THREE.Points(mothGeo, new THREE.PointsMaterial({ color: '#fff4d8', size: 0.05, transparent: true, opacity: 0.9, depthWrite: false, fog: false })); TG.add(MOTHS); MOTHS.frustumCulled = false;
+function ambient(s, t) {
+  const town = s.set === 'town', night = s.env === 'night';
+  TG.userData.trees.forEach((tr, i) => { tr.rotation.z = Math.sin(t * 0.9 + i * 1.7) * 0.018; tr.rotation.x = Math.sin(t * 0.7 + i) * 0.012; });
+  MOTHS.visible = town && night;
+  if (MOTHS.visible) { const a = mothGeo.attributes.position; LH.forEach(([x, y, z], li) => { for (let k = 0; k < MOTH_N; k++) { const ph = k * 2.3 + li, r = 0.35 + 0.18 * Math.sin(t * 1.3 + ph);
+      a.setXYZ(li * MOTH_N + k, x + Math.cos(t * (2.2 + k * 0.3) + ph) * r, y + Math.sin(t * 3.1 + ph * 1.3) * 0.25, z + Math.sin(t * (2.6 + k * 0.2) + ph) * r); } }); a.needsUpdate = true; }
+  const E = EXTRAS; let n = 0; const take = () => E[n++];
+  if (town) {
+    // traffic: day = steady both ways; night = one car now and then, slower
+    const lanes = night ? [[29.2, 9, 0, 190]] : [[27.0, 11, 0, 150], [29.4, -10, 70, 150], [27.0, 11, 85, 150]];
+    lanes.forEach(([z, v, off, L], i) => { const c = TRAFFIC[i], x = wrap(off + v * t, -L / 2, L / 2); c.visible = true; c.position.set(x, 0, z); c.rotation.set(0, v > 0 ? 0 : Math.PI, 0); });
+    if (!night) {   // a busy small-town day: people on both pavements
+      stroll(take(), 35.6, -44, 44, 1.3, 0, t, 'happy'); stroll(take(), 36.4, -44, 44, -1.2, 20, t, 'neutral'); stroll(take(), 35.6, -44, 44, 1.1, 50, t, 'neutral');
+      stroll(take(), 36.4, -44, 44, -1.4, 70, t, 'happy'); pace(take(), 20.6, -9, 9, 1.2, 2, t, 'neutral', Tn, 0.15); pace(take(), 21.1, -10, 8, 1.1, 13, t, 'happy', Tn, 0.15);
+      pace(take(), 9.6, -12.5, -1.6, 1.0, 3, t, 'happy', Tn, 0.0); pace(take(), 10.2, 1.6, 12.5, 1.1, 9, t, 'neutral', Tn, 0.0);
+      idleAt(take(), Tn(-12.6, 36.2), 160, 'read', 'focus', t, { ph: 1 }); idleAt(take(), Tn(14.5, 35.8), 200, 'hips', 'happy', t, { ph: 2 }); idleAt(take(), Tn(15.6, 36.3), 150, 'point', 'grin', t, { ph: 3 });
+    } else if (s.t >= BS(6)) {   // the police lights draw neighbours out onto the far pavement
+      idleAt(take(), Tn(-6.4, 20.9, 0.15), 160, 'point', 'shock', t, { ph: 1 }); idleAt(take(), Tn(-5.2, 21.3, 0.15), 180, 'head', 'worried', t, { ph: 2 });
+      idleAt(take(), Tn(5.4, 20.9, 0.15), 200, 'hips', 'sceptical', t, { ph: 3 }); idleAt(take(), Tn(6.6, 21.4, 0.15), 190, 'cross', 'surprised', t, { ph: 4 });
+      idleAt(take(), Tn(-12.0, 35.6), 170, 'phone', 'surprised', t, { ph: 5 }); idleAt(take(), Tn(11.0, 35.8), 190, 'point', 'shock', t, { ph: 6 });
+      stroll(take(), 36.6, -44, 44, 0.9, 0, t, 'surprised');
+    } else stroll(take(), 35.8, -44, 44, -1.0, 15, t, 'sleepy');   // midnight: one late walker
+  }
+  if (s.set === 'office') {   // staff at work around the testers
+    idleAt(take(), Of(2.2, -2.2), 80, 'read', 'focus', t, { ph: 1 }); idleAt(take(), Of(-2.55, -0.1), -80, 'raise', 'neutral', t, { ph: 2 });
+  }
+  if (s.set === 'jail') {   // the next cell is not empty, and a guard walks the corridor
+    const a = take(); place(a, Jl(3.5, -1.5), RY(-90), 'sit', 'bored', t, { seat: 0.6 }); idleAt(take(), Jl(2.0, 0.35), 0, 'cross', 'sceptical', t, { ph: 3 }); idleAt(take(), Jl(-4.1, -0.3), 90, 'cross', 'bored', t, { ph: 5 });
+    stroll(take(), 4.1, -4.0, 4.4, 0.9, 1.0, t, 'bored', Jl);
+  }
+  if (s.set === 'court') {   // a full public gallery, a court reporter and a bailiff
+    const seats = []; for (const z of [3.8, 5.0]) for (const sx of [-1, 1]) for (const dx of [1.5, 3.0, 4.5]) seats.push([sx * dx, z - 0.02]);
+    pace(take(), -1.5, -3.2, 3.2, 0.7, 1, t, 'focus', Ct); idleAt(take(), Ct(4.7, -3.2), -30, 'hips', 'neutral', t, { ph: 2 }); idleAt(take(), Ct(-4.7, -3.0), 30, 'read', 'focus', t, { ph: 4 });
+    seats.forEach(([x, z], i) => { if (nearLens(s, Ct(x, z, 1.2), 3.6)) return; const c = take(); if (!c) return; place(c, Ct(x, z), RY(180), 'sit', ['neutral', 'focus', 'sceptical', 'surprised', 'happy'][i % 5], t, { seat: 0.47 }); });
+  }
+}
 // ---------- camera fit: pull in front of anything between the lens and the subject ----------
 const ray = new THREE.Raycaster(), fitCache = new Map();
 function fitShot(si) { if (fitCache.has(si)) return fitCache.get(si); const s = S[si]; let k = 1;
@@ -367,7 +424,7 @@ window.renderFrame = (t) => {
   const c = s.camf(un); const fk = TEST != null || s.noFit ? 1 : fitShot(si);
   if (fk < 0.999) { c.p.sub(c.l).multiplyScalar(fk).add(c.l); c.fov = Math.min(80, 2 * Math.atan(Math.tan(c.fov * D2R / 2) / fk) / D2R); }
   cam.position.copy(c.p); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.lookAt(c.l);
-  s.act(un, t);
+  s.act(un, t); ambient(s, t);
   // light bars (after the act parked the cars)
   for (const car of [PC1, PC2, SHC]) ST.flash(car, t, car.visible && s.flash ? s.flash : 0);
   // whip pan into the shot

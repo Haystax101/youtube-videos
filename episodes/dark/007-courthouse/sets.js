@@ -308,8 +308,8 @@ export function buildTown(THREE_, set) { THREE = THREE_;
   ink(C, 0.03);
   // ---- lawn dressing: trees, benches, flag pole, memorial, hedges, lamp posts along the walk
   const TP = [[-18, 10, 1.2, 1], [-24, 0, 1.4, 2], [-22, -18, 1.3, 3], [18, 11, 1.25, 4], [24, -1, 1.35, 5], [22, -19, 1.3, 6], [-10, 14, 0.9, 7], [12, 15, 0.85, 8], [-27, 14, 1.1, 9], [27, 14, 1.15, 10]];
-  for (const [x, z, s, sd] of TP) tree(g, x, z, s, sd, sd % 3 ? '#4f8a34' : '#5f9a3a');
-  for (const s of [-1, 1]) { lamppost(set, g, s * 3.2, 11.5, 4.0); lamppost(set, g, s * 3.2, 16.5, 4.0); }
+  g.userData.trees = TP.map(([x, z, s, sd]) => tree(g, x, z, s, sd, sd % 3 ? '#4f8a34' : '#5f9a3a'));
+  g.userData.lampHeads = []; for (const s of [-1, 1]) { lamppost(set, g, s * 3.2, 11.5, 4.0); lamppost(set, g, s * 3.2, 16.5, 4.0); g.userData.lampHeads.push([s * 3.2, 4.3, 11.5], [s * 3.2, 4.3, 16.5]); }
   for (const s of [-1, 1]) for (const z of [13, 15]) bench(g, s * 4.8, z, -s * Math.PI / 2);
   const hedge = std('#3e7a2e', { roughness: 0.9 }); for (const s of [-1, 1]) { box(9, 0.9, 1.0, hedge, s * 9.5, 0.45, 4.5, g, 0.3); box(1.0, 0.9, 6, hedge, s * 14, 0.45, 7.5, g, 0.3); }
   const FP = flagpole(g, 7.5, 12, 11, usFlag()); g.userData.flags = [FP.userData.flag];

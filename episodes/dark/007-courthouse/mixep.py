@@ -43,7 +43,7 @@ def fade(x, a=0.3):
     if x is None: return None
     k = min(len(x) // 3, int(a * SR)); x = x.copy(); x[:k] *= np.linspace(0, 1, k); x[-k:] *= np.linspace(1, 0, k); return x
 # folders this episode asked for in sfx-keywords.txt, with stand-ins from the library while a fetch is pending
-FALL = {'office': ['hospital'], 'court': ['hospital'], 'door': ['creak'], 'steps': ['footsteps_hard'], 'cuffs': ['metal'], 'cell': ['metal'],
+FALL = {'office': ['hospital'], 'court': ['office', 'hospital'], 'door': ['creak'], 'steps': ['footsteps_hard'], 'cuffs': ['metal'], 'cell': ['metal'],
         'cardoor': ['impact'], 'typing': ['projector'], 'paper': ['sheets'], 'alarm': ['clock']}
 def _alt(folder): return [folder] + [f for f in FALL.get(folder, []) if not os.path.isdir(f'{REPO}/assets/sfx/{folder}')]
 _get, _bed, _seg = lib.get, lib.bed, lib.segment
@@ -75,16 +75,21 @@ for a, b in night: bed('crickets', a, b, 0.75); bed('wind', a, b, 0.2)
 for a, b in day: bed('birds', a, b, 0.45); bed('street', a, b, 0.35)
 bed('office', B_(1) + 2.3, B_(2), 0.5); bed('office', B_(3), B_(4), 0.5); bed('office', WT(10, 'The', 2), WT(10, 'county'), 0.5); bed('office', WT(10, 'Court'), WT(10, 'men', 2), 0.5)
 bed('court', B_(12), B_(14), 0.5); bed('office', B_(9), B_(10), 0.35)
+# the bustle on screen: a murmuring gallery, neighbours on the pavement during the arrest, traffic going by
+bed('crowd', B_(12), B_(14), 0.3); bed('crowd', B_(6) + 1.0, B_(9), 0.16)
+for k in range(1, 7):   # the night car (court.html: x = wrap(9 t, -95, 95)) passes the square every 190/9 s
+    at = k * 190 / 9 - 1.5
+    if B_(4) < at < B_(9): place(first('car', maxlen=3.0), at, 0.18)
 place(first('dog', maxlen=2.0), B_(4) + 1.0, 0.25); place(first('train', maxlen=5.0), B_(5) + 1.0, 0.22); place(first('dog', maxlen=2.0), B_(7) + 2.0, 0.2)
 place(first('bell', maxlen=3.0), B_(4) + 0.2, 0.3)   # the clock tower strikes
 # ---- hook: light bars, a siren whoop, cuffs
 place(first('siren', maxlen=1.2), 0.1, 0.4); place(first('radio', maxlen=2.0), 0.9, 0.35); place(first('cuffs', maxlen=0.6), WT(0, 'arrested') - 0.1, 0.55)
 # ---- the job: phone, footsteps, the bag, typing, the signature
-place(first('door', maxlen=1.0), WT(1, 'So') + 0.4, 0.35); seg('steps', WT(1, 'So') + 0.6, WT(1, 'So') + 2.4, 0.35)
+place(first('door', maxlen=1.0), WT(1, 'So') + 0.4, 0.35); seg('footsteps_hard', WT(1, 'So') + 0.6, WT(1, 'So') + 2.4, 0.35)
 place(first('cuffs', maxlen=0.6), WT(2, 'Their') + 0.3, 0.3); seg('typing', WT(2, 'then'), B_(3), 0.45); place(first('paper', maxlen=1.0), B_(3) + 0.2, 0.5)
 # ---- night: the car, doors, steps up, the door swings
 seg('car', B_(4), WT(4, 'Dallas'), 0.5); place(first('cardoor', maxlen=0.7), WT(4, 'Dallas') - 0.3, 0.45); place(first('cardoor', maxlen=0.7), WT(4, 'Dallas') + 0.1, 0.4)
-seg('steps', WT(4, 'Dallas'), WT(4, 'The', 3), 0.4); place(first('door', maxlen=1.5), WT(4, 'The', 3) + 0.4, 0.55)
+seg('footsteps_hard', WT(4, 'Dallas'), WT(4, 'The', 3), 0.4); place(first('door', maxlen=1.5), WT(4, 'The', 3) + 0.4, 0.55)
 # ---- the alarm: door shut, the board, the alarm rings on; waiting
 place(first('door', maxlen=1.0), WT(5, 'So') + 0.2, 0.5); place(first('cuffs', maxlen=0.4), WT(5, 'pop'), 0.3)
 seg('alarm', WT(5, 'alarm', 2), B_(6) + 1.6, 0.55)
@@ -92,7 +97,7 @@ seg('alarm', WT(5, 'alarm', 2), B_(6) + 1.6, 0.55)
 seg('car', B_(6), B_(6) + 2.2, 0.55); place(first('siren', maxlen=1.0), B_(6) + 0.2, 0.45); place(first('cardoor', maxlen=0.7), B_(6) + 1.9, 0.5); place(first('cardoor', maxlen=0.7), B_(6) + 2.2, 0.45)
 place(first('radio', maxlen=2.5), WT(6, 'The') + 0.8, 0.35); place(first('paper', maxlen=0.8), WT(6, 'read'), 0.45); place(first('radio', maxlen=2.0), WT(6, 'call') + 0.5, 0.3)
 # ---- the sheriff: his car, a door slam, boots
-seg('car', B_(7), B_(7) + 1.6, 0.55); place(first('siren', maxlen=1.0), B_(7) + 0.1, 0.5); place(first('cardoor', maxlen=0.8), WT(7, 'Chad') - 0.4, 0.6); seg('steps', WT(7, 'Chad'), WT(7, "doesn't"), 0.35)
+seg('car', B_(7), B_(7) + 1.6, 0.55); place(first('siren', maxlen=1.0), B_(7) + 0.1, 0.5); place(first('cardoor', maxlen=0.8), WT(7, 'Chad') - 0.4, 0.6)
 place(first('paper', maxlen=0.7), WT(7, "doesn't") + 0.3, 0.4); place(first('radio', maxlen=2.0), WT(7, 'This') + 0.5, 0.3)
 # ---- arrested: cuffs, the kit, the cruiser door
 place(first('cuffs', maxlen=0.7), WT(8, 'arrested'), 0.6); place(first('cuffs', maxlen=0.7), WT(8, 'arrested') + 0.6, 0.5); place(first('impact', maxlen=0.4), WT(8, 'Plus') + 0.3, 0.4)

@@ -508,6 +508,10 @@ export function makeSticky(THREE, spec = {}) {
         const a = Math.sin(t * 14 + ph); hl = [-0.14, 0.82 + Math.max(0, a) * 0.03, 0.42]; hr = [0.14, 0.82 + Math.max(0, -a) * 0.03, 0.42]; }
       if (name === 'crouch') { body.position.y = -0.38; body.rotation.x = 0.18; fl = [-0.13, 0.43, 0.22]; fr = [0.13, 0.43, -0.14]; hr = [0.12, 1.02, 0.42]; hl = [-0.14, 1.06, 0.4]; }
       if (name === 'watch') { hl = [-0.04, 1.2, 0.3]; hr = [0.12, 1.1, 0.26]; head.rotation.x = 0.18; }
+      // talking hands (o.gest 0..1 on idle): each hand drifts up into a smooth gesture and back down, never snapping (dark 007, 29 Nov)
+      if (o.gest && name === 'idle') { const g = o.gest, mixv = (A, B, k) => A.map((v, i) => v + (B[i] - v) * k);
+        const er = Math.max(0, Math.sin(t * 0.62 + ph * 1.7)) ** 1.5 * g, el = Math.max(0, Math.sin(t * 0.47 + ph * 2.9 + 2.0)) ** 1.5 * g * 0.8;
+        hr = mixv(hr, [0.34 + Math.sin(t * 2.3 + ph) * 0.05, 1.1 + Math.sin(t * 3.1 + ph) * 0.07, 0.3], er); hl = mixv(hl, [-0.34 + Math.sin(t * 2.0 + ph) * 0.05, 1.06 + Math.sin(t * 2.7 + ph) * 0.06, 0.28], el); }
       if (o.hl) hl = o.hl; if (o.hr) hr = o.hr;
       leg(0, fl, lift[0]); leg(1, fr, lift[1]); arm('l', hl); arm('r', hr);
     },
