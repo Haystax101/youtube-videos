@@ -58,11 +58,11 @@ scene.fog = new THREE.Fog('#cfe0ee', 60, 900);
 const ENV = {
   night: { sky: 1, top: '#0b1636', mid: '#1e3266', horizon: '#3e5490', glow: '#9fb4ff', fog: ['#1a2650', 45, 300], hemi: ['#8ea6ec', '#4a3a48', 1.55], sun: ['#bccbff', 2.4], fill: 0.55, exp: 1.42, sunDir: V(0.3, 0.6, -0.7), env: 0.5, lamps: 1, sunEl: 38 },
   day: { sky: 1, top: '#3f86dc', mid: '#a8d2f4', horizon: '#f2e8cc', glow: '#ffe2a8', fog: ['#d8e6f0', 80, 700], hemi: ['#d8e8ff', '#a08a6a', 1.5], sun: ['#ffe8c4', 2.7], fill: 0.7, exp: 1.0, sunDir: V(-0.5, 0.5, 0.7), env: 0.9, lamps: 0, sunEl: 40 },
-  dusk: { sky: 1, top: '#3a5aa8', mid: '#e0a0a0', horizon: '#ffcc8a', glow: '#ffb060', fog: ['#e8b8a0', 70, 600], hemi: ['#ffd8c0', '#7a5a5a', 1.4], sun: ['#ffc080', 2.6], fill: 0.6, exp: 1.05, sunDir: V(0.7, 0.2, -0.6), env: 0.9, lamps: 0.6, sunEl: 16 },
-  hall: { sky: 0, hemi: ['#7488c8', '#4a3430', 1.5], sun: ['#a8b8ff', 1.6], fill: 0.35, exp: 1.5, env: 0.4, lamps: 1, sunEl: 40, fog: ['#141a30', 30, 200] },
-  office: { sky: 0, hemi: ['#fff2dc', '#8a6a50', 1.7], sun: ['#fff0d0', 2.3], fill: 0.6, exp: 1.0, env: 0.8, lamps: 1, sunEl: 34, fog: ['#e8e0d0', 40, 300] },
+  dusk: { sky: 1, top: '#3a5aa8', mid: '#e0a0a0', horizon: '#ffcc8a', glow: '#ffb060', fog: ['#e8b8a0', 70, 600], hemi: ['#ffd8c0', '#8a6a6a', 1.9], sun: ['#ffc080', 2.8], fill: 0.85, exp: 1.18, sunDir: V(0.7, 0.2, -0.6), env: 0.9, lamps: 0.6, sunEl: 16 },
+  hall: { sky: 0, hemi: ['#b8b0b8', '#4a3430', 1.3], sun: ['#b8c0f0', 1.0], fill: 0.4, exp: 1.3, env: 0.4, lamps: 1, sunEl: 40, fog: ['#141a30', 30, 200] },
+  office: { sky: 0, hemi: ['#fff2dc', '#8a6a50', 1.35], sun: ['#fff0d0', 2.1], fill: 0.5, exp: 0.88, env: 0.8, lamps: 1, sunEl: 34, fog: ['#e8e0d0', 40, 300] },
   jail: { sky: 0, hemi: ['#dce8ff', '#6a6a72', 1.6], sun: ['#e8f0ff', 1.4], fill: 0.45, exp: 1.12, env: 0.6, lamps: 1, sunEl: 50, fog: ['#c8d0d8', 30, 200] },
-  court: { sky: 0, hemi: ['#fff0d8', '#8a6040', 1.6], sun: ['#fff0d8', 2.2], fill: 0.55, exp: 1.02, env: 0.8, lamps: 1, sunEl: 36, fog: ['#e8dcc8', 40, 300] },
+  court: { sky: 0, hemi: ['#fff0d8', '#8a6040', 1.25], sun: ['#fff0d8', 1.6], fill: 0.45, exp: 0.8, env: 0.8, lamps: 1, sunEl: 36, fog: ['#e8dcc8', 40, 300] },
 };
 const ENVMAPS = {};
 function envMapFor(name) { const E = ENV[name], key = E.sky ? name : 'indoor'; if (!ENVMAPS[key]) { SKY.material.userData.set(E.sky ? E : ENV.day); ENVMAPS[key] = K.envFrom(THREE, renderer, SKY); } return ENVMAPS[key]; }
@@ -168,8 +168,9 @@ function place(c, p, ry = 0, pose = 'idle', expr = 'neutral', t = 0, o = {}) { c
 // walk from a to b between shot fractions u0..u1 (facing the way it walks); in the town the feet follow steps and kerbs
 function walkTo(c, a, b, u, u0, u1, ry, pose, expr, t, o = {}) { const k = ease(u0, u1, u), moving = u > u0 && u < u1;
   const p = a.clone().lerp(b, k), d = b.clone().sub(a); if (o.town) p.y = gy(p.x - TOWN.position.x, p.z - TOWN.position.z);
-  if (moving) { const yaw = Math.atan2(d.x, d.z); c.root.visible = true; c.root.position.copy(p); c.root.rotation.set(0, yaw, 0); c.pose(o.run ? 'run' : 'walk', t, o); c.face(expr, t, 0); c.face2cam(cam); }
+  if (moving) { const yaw = Math.atan2(d.x, d.z); c._pose = 'walk'; c.root.visible = true; c.root.position.copy(p); c.root.rotation.set(0, yaw, 0); c.pose(o.run ? 'run' : 'walk', t, o); c.face(expr, t, 0); c.face2cam(cam); }
   else place(c, p, u <= u0 ? (o.ry0 ?? ry) : ry, u <= u0 ? (o.pose0 || pose) : pose, expr, t, o); }
+const _place = place; place = (c, p, ry, pose, ...r) => { c._pose = pose; return _place(c, p, ry, pose, ...r); };
 const S = []; const shot = (t, env, set, camf, act, o = {}) => S.push({ t, env, set, camf, act, ...o });
 const RY = (deg) => deg * D2R;
 // spoken-line mouth: talk while a speaker's word is being said
@@ -182,7 +183,7 @@ function drive(c, a, b, u, u0, u1, hd) { const k = ease(u0, u1, u); park(c, lerp
 // TOWN: courthouse front door at town (0, 1.2, 5.55), landing z 5.5-6.4, steps down to z 8.8, walk to z 17.5, kerb z 21, street z 21-33.
 const DOOR = (dz = 0.6) => TG_(0, 5.55 + dz);
 // ---- 0 HOOK: night, light bars flashing, the two men in cuffs on the courthouse steps
-shot(0, 'night', 'town', move(frame(Tn(0, 9.5, 2.6), 9.5, 14, 6, 44), frame(Tn(0, 9.0, 2.4), 7.5, 6, 4, 44), 0.15),
+shot(0, 'night', 'town', move(frame(Tn(0, 9.2, 2.2), 6.4, 12, 3, 44), frame(Tn(0, 9.0, 2.2), 5.4, 4, 2, 44), 0.15),
   (u, t) => { park(PC1, -4.5, 24.5, 15); park(PC2, 5.5, 23.6, -160); park(SHC, 1.2, 26.6, 180); ['PC1', 'PC2', 'SHC'].forEach(() => 0);
     place(GARY, TG_(-0.9, 8.2), RY(10), 'cuffed', 'shock', t); place(JUSTIN, TG_(0.9, 8.0), RY(-10), 'cuffed', 'worried', t);
     place(DEP1, TG_(-1.9, 9.6), RY(30), 'idle', 'angry', t); place(DEP2, TG_(2.0, 9.4), RY(-30), 'hips', 'neutral', t);
@@ -195,44 +196,44 @@ shot(WT(0, 'Then'), 'night', 'town', move(frame(Tn(0.0, 8.1, 2.95), 2.6, -12, 2,
 shot(BS(1), 'day', 'town', move(frame(Tn(0, 4, 13), 46, 18, 6, 46), frame(Tn(0, 4, 12), 40, 8, 4, 46), 0),
   (u, t) => { walkTo(TOWNS[0], TG_(-9, 19), TG_(-2, 19), u, 0, 1, RY(90), 'idle', 'happy', t, { town: 1 }); walkTo(TOWNS[1], TG_(6, 12), TG_(1.2, 12), u, 0, 1, RY(-90), 'idle', 'neutral', t, { town: 1 }); park(RENTAL, 12, 31.4, 180); }, { cars: 0, sunYaw: 40 });
 shot(WT(1, 'court'), 'office', 'office', move(frame(Of(0.6, -1.5, 1.35), 2.6, 18, 6, 40), frame(Of(0.6, -1.5, 1.35), 2.2, 8, 6, 40), 0.6),
-  (u, t) => { place(OFFICIAL, Of(0.6, -1.75), RY(0), 'phone', 'focus', t); holdIn(OFFICIAL, PHONE, 'r', { p: [0, 0.02, 0.02], r: [0, 0, 0.3] }); }, { sunYaw: 60 });
+  (u, t) => { place(OFFICIAL, Of(1.15, -2.05), RY(0), 'phone', 'focus', t); holdIn(OFFICIAL, PHONE, 'r', { p: [0, 0.02, 0.02], r: [0, 0, 0.3] }); }, { sunYaw: 60 });
 shot(WT(1, 'Could'), 'hall', 'hall', move(frame(Hl(0, 4, 1.6), 5.0, 0, 4, 44), frame(Hl(0, 1, 1.6), 4.6, 0, 4, 44), 0.2),
   (u, t) => { }, { sunYaw: -60 });
-shot(WT(1, 'So'), 'office', 'office', move(frame(Of(0.5, -0.4, 1.35), 4.0, 25, 6, 42), frame(Of(0.5, -0.4, 1.35), 3.4, 15, 5, 42), 0.4),
-  (u, t) => { place(OFFICIAL, Of(0.9, -1.75), RY(0), 'idle', 'happy', t); walkTo(GARY, Of(2.5, 2.2), Of(0.3, 0.6), u, 0, 0.6, RY(180), 'idle', 'happy', t); walkTo(JUSTIN, Of(3.2, 2.4), Of(1.4, 0.8), u, 0.05, 0.7, RY(190), 'idle', 'grin', t); }, { sunYaw: 50 });
+shot(WT(1, 'So'), 'office', 'office', move(frame(Of(-0.2, 0.6, 1.35), 4.6, 70, 6, 42), frame(Of(0.4, 0.4, 1.35), 3.8, 58, 5, 42), 0.4),
+  (u, t) => { place(OFFICIAL, Of(1.1, -2.0), RY(0), 'idle', 'happy', t); walkTo(GARY, Of(-2.4, 1.8), Of(0.45, 1.15), u, 0, 0.6, RY(150), 'idle', 'happy', t); walkTo(JUSTIN, Of(-2.6, 2.9), Of(1.6, 1.5), u, 0.15, 0.75, RY(200), 'idle', 'grin', t); }, { sunYaw: 50 });
 // ---- 2 THE TESTERS
-shot(BS(2), 'office', 'office', move(frame(Of(0.85, 0.7, 1.4), 2.6, 160, 4, 40), frame(Of(0.85, 0.7, 1.4), 2.2, 170, 4, 40), 0.6),
-  (u, t) => { place(GARY, Of(0.3, 0.7), RY(160), 'hips', 'smug', t); place(JUSTIN, Of(1.4, 0.8), RY(200), 'idle', 'grin', t); holdIn(JUSTIN, BAG, 'r', { p: [0, -0.02, 0] }); place(OFFICIAL, Of(0.9, -1.75), RY(0), 'idle', 'neutral', t); }, { sunYaw: -40 });
-shot(WT(2, 'Their'), 'night', 'town', move(frame(TG_(0, 6.6).add(V(0, 0.9, 0)), 2.0, 30, 10, 38), frame(TG_(0, 6.6).add(V(0, 0.9, 0)), 1.6, 20, 8, 38), 0.6),
-  (u, t) => { place(JUSTIN, TG_(0.55, 6.3), RY(180), 'crouch', 'focus', t, { k2c: 0.3 }); holdIn(JUSTIN, KIT, 'l', { p: [0, 0, 0.05] }); place(GARY, TG_(-0.7, 6.9), RY(160), 'idle', 'worried', t); holdIn(GARY, TORCH, 'r', { p: [0, 0, 0.05], r: [0.35, -0.5, 0] }); }, { sunYaw: 70, lampOn: 1 });
-shot(WT(2, 'then'), 'office', 'office', move(frame(Of(-0.2, 0.3, 1.1), 1.8, 40, 12, 38), frame(Of(-0.2, 0.3, 1.1), 1.5, 30, 10, 38), 0.6),
-  (u, t) => { place(GARY, Of(-0.2, 0.25), RY(180), 'type', 'focus', t, { seat: 0.5 }); LAPTOP.visible = true; LAPTOP.position.copy(Of(-0.2, -0.32, 0.84)); LAPTOP.rotation.set(0, Math.PI, 0); place(JUSTIN, Of(0.8, 0.9), RY(200), 'point', 'grin', t); }, { sunYaw: 40, desk: 'front' });
+shot(BS(2), 'office', 'office', move(frame(Of(0.85, 0.9, 1.4), 2.4, 14, 4, 42), frame(Of(0.85, 0.9, 1.4), 2.0, 6, 4, 42), 0.6),
+  (u, t) => { place(GARY, Of(0.3, 0.9), RY(10), 'hips', 'smug', t); place(JUSTIN, Of(1.4, 1.0), RY(-15), 'idle', 'grin', t); holdIn(JUSTIN, BAG, 'r', { p: [0, -0.02, 0] }); place(OFFICIAL, Of(1.1, -2.0), RY(0), 'idle', 'neutral', t); }, { sunYaw: -40 });
+shot(WT(2, 'Their'), 'night', 'town', move(frame(TG_(0, 6.6).add(V(0, 1.0, 0)), 2.6, 55, 8, 38), frame(TG_(0, 6.6).add(V(0, 1.0, 0)), 2.2, 48, 8, 38), 0.6),
+  (u, t) => { place(JUSTIN, TG_(0.55, 6.3), RY(85), 'crouch', 'focus', t, { k2c: 0.6 }); holdIn(JUSTIN, KIT, 'l', { p: [0, 0, 0.05] }); place(GARY, TG_(-0.7, 6.9), RY(60), 'idle', 'worried', t); holdIn(GARY, TORCH, 'r', { p: [0, 0, 0.05], r: [0.35, -0.5, 0] }); }, { sunYaw: 70, lampOn: 1 });
+shot(WT(2, 'then'), 'office', 'office', move(frame(Of(0.1, 0.4, 1.15), 2.4, 125, 16, 38), frame(Of(0.1, 0.4, 1.15), 2.0, 118, 14, 38), 0.6),
+  (u, t) => { place(GARY, Of(-0.2, 0.25), RY(180), 'type', 'focus', t, { seat: 0.5 }); LAPTOP.visible = true; LAPTOP.position.copy(Of(-0.2, -0.32, 0.84)); LAPTOP.rotation.set(0, Math.PI, 0); place(JUSTIN, Of(1.1, 1.3), RY(200), 'point', 'grin', t); }, { sunYaw: 40, desk: 'front' });
 // ---- 3 THE LETTER
 shot(BS(3), 'office', 'office', move(frame(Of(0.9, -0.9, 0.95), 1.3, 20, 40, 36), frame(Of(0.9, -0.9, 0.95), 1.05, 10, 44, 36), 0.6),
-  (u, t) => { place(OFFICIAL, Of(0.9, -1.75), RY(0), 'hold', 'focus', t, { still: true }); holdIn(OFFICIAL, PEN, 'r', { p: [0, 0.03, 0.03], r: [0.9, 0, 0] }); CONTRACT.visible = true; scene.add(CONTRACT); CONTRACT.position.copy(Of(0.85, -1.05, 0.825)); CONTRACT.rotation.set(-Math.PI / 2, 0, 0.1); }, { sunYaw: 30 });
-shot(WT(3, 'letter'), 'office', 'office', move(frame(Of(0.6, -0.2, 1.3), 1.5, 70, 4, 38), frame(Of(0.6, -0.2, 1.3), 1.25, 78, 4, 38), 0.7),
-  (u, t) => { place(OFFICIAL, Of(0.9, -1.1), RY(-10), 'hold', 'happy', t); place(GARY, Of(0.4, 0.4), RY(170), 'read', 'grin', t); holdIn(GARY, LETTER, 'r', { p: [-0.1, 0.06, 0.02], r: [-0.25, 0, 0] }); }, { sunYaw: 30, desk: 'hide' });
+  (u, t) => { place(OFFICIAL, Of(1.1, -2.0), RY(0), 'hold', 'focus', t, { still: true }); holdIn(OFFICIAL, PEN, 'r', { p: [0, 0.03, 0.03], r: [0.9, 0, 0] }); CONTRACT.visible = true; scene.add(CONTRACT); CONTRACT.position.copy(Of(0.85, -1.05, 0.825)); CONTRACT.rotation.set(-Math.PI / 2, 0, 0.1); }, { sunYaw: 30 });
+shot(WT(3, 'letter'), 'office', 'office', move(frame(Of(0.65, -0.65, 1.35), 2.6, 72, 4, 40), frame(Of(0.65, -0.65, 1.35), 2.2, 80, 4, 40), 0.7),
+  (u, t) => { place(OFFICIAL, Of(0.9, -1.72), RY(-10), 'hold', 'happy', t); place(GARY, Of(0.4, 0.4), RY(170), 'read', 'grin', t); holdIn(GARY, LETTER, 'r', { p: [-0.1, 0.06, 0.02], r: [-0.25, 0, 0] }); }, { sunYaw: 30, desk: 'hide' });
 // ---- 4 NIGHT: the drive in, the steps, the unlocked door
-shot(BS(4), 'night', 'town', move(frame(Tn(0, 6, 9), 34, -24, 9, 46), frame(Tn(0, 6, 8), 28, -14, 7, 46), 0),
+shot(BS(4), 'night', 'town', move(frame(Tn(0, 8, 8), 26, -22, 16, 46), frame(Tn(0, 8, 7), 22, -12, 14, 46), 0),
   (u, t) => { drive(RENTAL, [-30, 24.6], [-5, 24.6], u, 0, 0.8, 0); TG.userData.clock(0.25); }, { sunYaw: -30 });
-shot(WT(4, 'Dallas'), 'night', 'town', move(frame(Tn(0, 9.8, 3.4), 9.0, 160, 4, 44), frame(Tn(0, 9.0, 3.0), 7.6, 168, 2, 44), 0.2),
+shot(WT(4, 'Dallas'), 'night', 'town', move(frame(Tn(0, 11.5, 1.8), 6.4, 14, 5, 44), frame(Tn(0, 10.0, 2.2), 5.6, 6, 4, 44), 0.2),
   (u, t) => { park(RENTAL, -5, 24.6, 0); walkTo(GARY, TG_(-0.6, 16), TG_(-0.55, 6.2), u, 0, 1, RY(180), 'idle', 'focus', t, { town: 1 }); walkTo(JUSTIN, TG_(0.7, 17), TG_(0.6, 7.0), u, 0.05, 1, RY(180), 'idle', 'focus', t, { town: 1 }); holdIn(JUSTIN, BAG, 'r'); }, { sunYaw: 160 });
-shot(WT(4, 'The', 3), 'night', 'town', move(frame(DOOR(0.4).add(V(0, 1.4, 0)), 2.6, 25, 4, 40), frame(DOOR(0.4).add(V(0, 1.4, 0)), 2.1, 15, 3, 40), 0.6),
-  (u, t) => { const k = ease(0.2, 0.7, u); TG.userData.doorL.rotation.y = -k * 1.1; place(GARY, TG_(-0.55, 6.25), RY(190), u < 0.3 ? 'grab' : 'shrug', u > 0.55 ? 'surprised' : 'focus', t, { k: 0.4, k2c: 0.4 }); place(JUSTIN, TG_(0.8, 6.6), RY(200), 'idle', 'surprised', t); }, { sunYaw: 60 });
+shot(WT(4, 'The', 3), 'night', 'town', move(frame(DOOR(0.4).add(V(0.3, 1.5, 0)), 3.2, -8, 8, 42), frame(DOOR(0.4).add(V(0.3, 1.5, 0)), 2.8, 4, 7, 42), 0.5),
+  (u, t) => { const k = ease(0.2, 0.7, u); TG.userData.doorL.rotation.y = -k * 1.1; place(GARY, TG_(0.3, 6.45), RY(u < 0.35 ? 200 : -15), u < 0.35 ? 'grab' : 'shrug', u > 0.55 ? 'surprised' : 'focus', t, { k: 0.4, k2c: u < 0.35 ? 0.7 : 0.9 }); place(JUSTIN, TG_(1.25, 6.85), RY(-25), 'idle', 'surprised', t); }, { sunYaw: 60 });
 // ---- 5 ALARM: a fail already; shut, cutting board, the alarm, waiting
-shot(BS(5), 'night', 'town', move(frame(TG_(0, 6.4).add(V(0, 1.45, 0)), 1.9, -30, 2, 38), frame(TG_(0, 6.4).add(V(0, 1.45, 0)), 1.55, -20, 2, 38), 0.7),
+shot(BS(5), 'night', 'town', move(frame(TG_(0.1, 6.45).add(V(0, 1.45, 0)), 2.8, -15, 3, 40), frame(TG_(0.1, 6.45).add(V(0, 1.45, 0)), 2.4, -8, 3, 40), 0.7),
   (u, t) => { TG.userData.doorL.rotation.y = -1.1; place(GARY, TG_(-0.4, 6.4), RY(-20), 'shrug', 'smug', t); place(JUSTIN, TG_(0.6, 6.5), RY(-30), 'idle', 'grin', t); }, { sunYaw: -50 });
-shot(WT(5, 'So'), 'night', 'town', move(frame(DOOR(0.3).add(V(-0.3, 1.2, 0)), 1.6, 40, 6, 38), frame(DOOR(0.3).add(V(-0.3, 1.2, 0)), 1.3, 30, 6, 38), 0.7),
+shot(WT(5, 'So'), 'night', 'town', move(frame(TG_(0.5, 6.4).add(V(0, 0.95, 0)), 2.4, 40, 8, 38), frame(TG_(0.5, 6.4).add(V(0, 0.95, 0)), 2.0, 32, 8, 38), 0.7),
   (u, t) => { const k = ease(0.0, 0.25, u), k2 = ease(0.55, 0.85, u); TG.userData.doorL.rotation.y = -1.1 * (1 - k) - 0.35 * k2;
-    place(JUSTIN, TG_(-0.1, 6.2), RY(190), u < 0.4 ? 'idle' : 'crouch', 'focus', t, { k2c: 0.35 }); if (u > 0.35) holdIn(JUSTIN, BOARD, 'r', { p: [0.0, 0.02, 0.05], r: [0, 1.2, 0] }); place(GARY, TG_(-1.0, 6.6), RY(170), 'idle', 'focus', t); holdIn(GARY, TORCH, 'r', { p: [0, 0, 0.05], r: [0.25, 0.5, 0] }); }, { sunYaw: 70 });
-shot(WT(5, 'alarm', 2), 'hall', 'hall', move(frame(Hl(1.6, 10.5, 1.6), 2.4, 200, 8, 42), frame(Hl(1.6, 10.5, 1.6), 1.9, 205, 6, 42), 0.5),
+    place(JUSTIN, TG_(0.35, 6.2), RY(85), u < 0.4 ? 'idle' : 'crouch', 'focus', t, { k2c: 0.6 }); if (u > 0.35) holdIn(JUSTIN, BOARD, 'r', { p: [0.0, 0.02, 0.05], r: [0, 1.2, 0] }); place(GARY, TG_(-1.1, 7.3), RY(150), 'idle', 'focus', t); holdIn(GARY, TORCH, 'r', { p: [0, 0, 0.05], r: [0.25, 0.5, 0] }); }, { sunYaw: 70 });
+shot(WT(5, 'alarm', 2), 'hall', 'hall', move(frame(Hl(1.6, 10.9, 1.6), 1.5, 200, 4, 40), frame(Hl(1.6, 10.9, 1.6), 1.2, 206, 4, 40), 0.5),
   (u, t) => { HG.userData.doorL.rotation.y = 0.35; }, { sunYaw: -40, alarm: 1 });
-shot(WT(5, 'They', 3), 'hall', 'hall', move(frame(Hl(0, 5.5, 1.3), 4.6, 160, 6, 42), frame(Hl(0, 5.5, 1.3), 4.0, 170, 5, 42), 0.3),
+shot(WT(5, 'They', 3), 'hall', 'hall', move(frame(Hl(-1.8, 4.0, 1.2), 4.0, 150, 6, 42), frame(Hl(-1.8, 4.0, 1.2), 3.4, 140, 5, 42), 0.3),
   (u, t) => { HG.userData.doorL.rotation.y = 0; place(GARY, Hl(-2.55, 3.4), RY(90), 'sit', 'neutral', t, { seat: 0.47 }); place(JUSTIN, Hl(-1.4, 4.6), RY(-60), 'watch', 'focus', t); }, { sunYaw: 60, alarm: 1 });
 shot(WT(5, 'how'), 'hall', 'hall', move(frame(Hl(-1.4, 4.6, 1.55), 1.2, 230, 0, 36), frame(Hl(-1.4, 4.6, 1.55), 1.0, 236, 0, 36), 0.8),
   (u, t) => { place(JUSTIN, Hl(-1.4, 4.6), RY(-60), 'watch', 'focus', t, { still: true }); place(GARY, Hl(-2.55, 3.4), RY(90), 'sit', 'bored', t, { seat: 0.47 }); }, { sunYaw: 30, alarm: 1 });
 // ---- 6 DEPUTIES: they pull up, the letter, the phone call, free to go
-shot(BS(6), 'night', 'town', move(frame(Tn(0, 22, 1.8), 16, 200, 4, 44), frame(Tn(0, 22, 1.8), 13, 192, 4, 44), 0.1),
+shot(BS(6), 'night', 'town', move(frame(Tn(-3, 23.5, 1.0), 9.5, 195, 6, 44), frame(Tn(-3, 23.5, 1.0), 8.4, 188, 5, 44), 0.1),
   (u, t) => { park(RENTAL, -5, 24.6, 0); drive(PC1, [-30, 24.5], [-12.5, 24.0], u, 0, 0.65, 15); drive(PC2, [30, 23.6], [8.5, 23.6], u, 0.1, 0.75, 180);
     if (u > 0.7) { walkTo(DEP1, TG_(-11, 22.5), TG_(-6, 20), u, 0.7, 1, RY(110), 'idle', 'angry', t, { town: 1 }); } }, { cars: 1, flash: 1, sunYaw: 200 });
 shot(WT(6, 'The'), 'night', 'town', move(frame(TG_(0, 15).add(V(0, 1.4, 0)), 6.0, 20, 4, 42), frame(TG_(0, 14.5).add(V(0, 1.4, 0)), 5.0, 10, 4, 42), 0.3),
@@ -245,17 +246,17 @@ shot(WT(6, 'call'), 'night', 'town', move(frame(TG_(1.6, 15.9).add(V(0, 1.5, 0))
 shot(WT(6, 'Everything'), 'night', 'town', move(frame(TG_(0, 15).add(V(0, 1.45, 0)), 3.6, 10, 3, 40), frame(TG_(0, 15).add(V(0, 1.45, 0)), 3.0, 0, 3, 40), 0.5),
   (u, t) => { park(PC1, -12.5, 24.0, 15); park(PC2, 8.5, 23.6, 180); place(DEP1, TG_(-1.2, 15.7), RY(160), 'hold', 'happy', t); holdIn(DEP1, LETTER, 'r', { p: [-0.1, 0.06, 0.02], r: [-0.25, 0, 0] }); place(DEP2, TG_(1.6, 15.9), RY(200), 'idle', 'neutral', t);
     place(GARY, TG_(-0.5, 14.1), RY(0), 'idle', 'happy', t); place(JUSTIN, TG_(0.7, 13.9), RY(0), 'idle', 'grin', t); }, { cars: 1, flash: 1, sunYaw: 20 });
-shot(WT(6, 'Alright'), 'night', 'town', move(frame(TG_(-1.2, 15.7).add(V(0, 1.55, 0)), 1.6, 150, 0, 36), frame(TG_(-1.2, 15.7).add(V(0, 1.55, 0)), 1.3, 158, 0, 36), 0.8),
-  (u, t) => { park(PC1, -12.5, 24.0, 15); park(PC2, 8.5, 23.6, 180); place(DEP1, TG_(-1.2, 15.7), RY(170), 'shrug', 'happy', t, { talk: talkOf('deputy', t) }); place(GARY, TG_(-0.5, 14.1), RY(0), 'idle', 'grin', t); }, { cars: 1, flash: 0.6, sunYaw: 150 });
+shot(WT(6, 'Alright'), 'night', 'town', move(frame(TG_(-1.2, 15.7).add(V(0, 1.55, 0)), 1.7, 205, 0, 36), frame(TG_(-1.2, 15.7).add(V(0, 1.55, 0)), 1.4, 198, 0, 36), 0.8),
+  (u, t) => { park(PC1, -12.5, 24.0, 15); park(PC2, 8.5, 23.6, 180); place(DEP1, TG_(-1.2, 15.7), RY(170), 'shrug', 'happy', t, { talk: talkOf('deputy', t) }); place(GARY, TG_(0.5, 14.3), RY(-20), 'idle', 'grin', t); }, { cars: 1, flash: 0.6, sunYaw: 150 });
 // ---- 7 THE SHERIFF arrives
-shot(BS(7), 'night', 'town', move(frame(Tn(-6, 24, 1.4), 9, 150, 2, 42), frame(Tn(-6, 24, 1.4), 7.5, 140, 2, 42), 0.2),
-  (u, t) => { park(PC1, -12.5, 24.0, 15); park(PC2, 8.5, 23.6, 180); drive(SHC, [-34, 26], [-4.5, 25.6], u, 0, 0.55, 0); walkTo(SHERIFF, TG_(-4.0, 24.2), TG_(-3.0, 21.2), u, 0.6, 1, RY(150), 'idle', 'angry', t, { town: 1 }); }, { cars: 1, flash: 1, sunYaw: 120 });
+shot(BS(7), 'night', 'town', move(frame(Tn(-1.0, 24.5, 1.3), 8.0, 160, 4, 42), frame(Tn(-1.0, 24.0, 1.3), 6.8, 152, 4, 42), 0.2),
+  (u, t) => { park(PC1, -12.5, 24.0, 15); park(PC2, 8.5, 23.6, 180); drive(SHC, [-34, 26.6], [1.2, 26.6], u, 0, 0.55, 0); if (u > 0.58) walkTo(SHERIFF, TG_(0.4, 25.0), TG_(-2.0, 21.4), u, 0.6, 1, RY(150), 'idle', 'angry', t, { town: 1 }); else SHERIFF.root.visible = false; }, { cars: 1, flash: 1, sunYaw: 120 });
 shot(WT(7, 'Chad'), 'night', 'town', move(frame(TG_(-2.6, 20.4).add(V(0, 1.55, 0)), 1.6, 200, -6, 36), frame(TG_(-2.6, 20.4).add(V(0, 1.55, 0)), 1.25, 192, -6, 36), 0.8),
   (u, t) => { park(SHC, -4.5, 25.6, 0); park(PC1, -12.5, 24.0, 15); place(SHERIFF, TG_(-2.6, 20.4), RY(190), 'hips', 'angry', t); }, { cars: 1, flash: 1, sunYaw: 200 });
 shot(WT(7, "doesn't"), 'night', 'town', move(frame(TG_(-1.6, 17).add(V(0, 1.4, 0)), 4.2, 120, 4, 42), frame(TG_(-1.6, 17).add(V(0, 1.4, 0)), 3.6, 112, 4, 42), 0.3),
   (u, t) => { park(SHC, -4.5, 25.6, 0); park(PC1, -12.5, 24.0, 15); park(PC2, 8.5, 23.6, 180); place(SHERIFF, TG_(-2.0, 18.0), RY(170), 'idle', 'angry', t); holdIn(SHERIFF, LETTER, 'r', { p: [-0.1, 0.06, 0.02], r: [-0.25, 0, 0] });
     place(DEP1, TG_(-1.0, 16.4), RY(-20), 'shrug', 'worried', t); place(GARY, TG_(-0.4, 14.6), RY(20), 'idle', 'worried', t); }, { cars: 1, flash: 1, sunYaw: 100 });
-shot(WT(7, 'This'), 'night', 'town', move(frame(Tn(-2, 12, 5.0), 14, 205, -4, 44), frame(Tn(-2, 12, 5.0), 12, 212, -4, 44), 0.15),
+shot(WT(7, 'This'), 'night', 'town', move(frame(Tn(-0.5, 16.5, 1.3), 9, 120, 8, 44), frame(Tn(-0.5, 16.5, 1.3), 7.8, 112, 7, 44), 0.15),
   (u, t) => { park(SHC, -4.5, 25.6, 0); park(PC1, -12.5, 24.0, 15); park(PC2, 8.5, 23.6, 180); place(SHERIFF, TG_(-2.0, 18.0), RY(180), 'point', 'angry', t); place(DEP1, TG_(-1.0, 16.4), RY(170), 'idle', 'worried', t); place(DEP2, TG_(1.6, 15.9), RY(190), 'idle', 'sceptical', t);
     place(GARY, TG_(-0.4, 14.6), RY(0), 'idle', 'shock', t); place(JUSTIN, TG_(0.8, 14.3), RY(10), 'idle', 'worried', t); }, { cars: 1, flash: 1, sunYaw: 200 });
 shot(WT(7, 'nobody'), 'night', 'town', move(frame(TG_(-2.0, 18.0).add(V(0, 1.6, 0)), 1.4, 160, -4, 36), frame(TG_(-2.0, 18.0).add(V(0, 1.6, 0)), 1.15, 168, -4, 36), 0.8),
@@ -264,7 +265,7 @@ shot(WT(7, 'nobody'), 'night', 'town', move(frame(TG_(-2.0, 18.0).add(V(0, 1.6, 
 shot(BS(8), 'night', 'town', move(frame(TG_(0.1, 14.4).add(V(0, 1.3, 0)), 3.0, 30, 6, 40), frame(TG_(0.1, 14.4).add(V(0, 1.3, 0)), 2.5, 20, 6, 40), 0.5),
   (u, t) => { park(PC1, -12.5, 24.0, 15); park(PC2, 8.5, 23.6, 180); park(SHC, -4.5, 25.6, 0); place(GARY, TG_(-0.4, 14.4), RY(20), u > 0.3 ? 'cuffed' : 'handsup', 'shock', t); place(JUSTIN, TG_(0.8, 14.3), RY(-10), 'cuffed', 'worried', t);
     place(DEP1, TG_(-0.9, 13.6), RY(40), 'grab', 'sad', t, { k: 0.4 }); place(DEP2, TG_(1.4, 13.5), RY(-30), 'grab', 'neutral', t, { k: 0.4 }); }, { cars: 1, flash: 1, sunYaw: 40 });
-shot(WT(8, 'burglary'), 'night', 'town', move(frame(TG_(-2.0, 18.0).add(V(0, 1.4, 0)), 2.2, 150, 2, 38), frame(TG_(-2.0, 18.0).add(V(0, 1.4, 0)), 1.8, 160, 2, 38), 0.7),
+shot(WT(8, 'burglary'), 'night', 'town', move(frame(TG_(-2.0, 18.0).add(V(0, 1.4, 0)), 2.4, -30, 2, 38), frame(TG_(-2.0, 18.0).add(V(0, 1.4, 0)), 2.0, -40, 2, 38), 0.7),
   (u, t) => { park(SHC, -4.5, 25.6, 0); place(SHERIFF, TG_(-2.0, 18.0), RY(170), 'point', 'smug', t); place(GARY, TG_(-1.1, 16.4), RY(-10), 'cuffed', 'shock', t); }, { cars: 1, flash: 1, sunYaw: 140 });
 shot(WT(8, 'Plus'), 'night', 'town', move(frame(TG_(1.4, 16.2).add(V(0, 1.6, 0)), 1.5, 30, 4, 38), frame(TG_(1.4, 16.2).add(V(0, 1.6, 0)), 1.2, 22, 4, 38), 0.8),
   (u, t) => { park(PC2, 8.5, 23.6, 180); place(DEP2, TG_(1.4, 16.2), RY(10), 'raise', 'sceptical', t); holdIn(DEP2, KIT, 'r', { p: [0, 0.05, 0], r: [1.3, 0, 0] }); place(JUSTIN, TG_(0.4, 15.4), RY(20), 'cuffed', 'sad', t); }, { cars: 1, flash: 1, sunYaw: 30 });
@@ -273,27 +274,27 @@ shot(WT(8, 'The', 2), 'night', 'town', move(frame(Tn(-12.5, 24.0, 1.4), 5.4, 140
 // ---- 9 JAIL
 shot(BS(9), 'jail', 'jail', move(frame(Jl(0, -0.6, 1.4), 5.4, 0, 4, 42), frame(Jl(0, -0.4, 1.4), 4.6, 6, 4, 42), 0.2),
   (u, t) => { place(GARY, Jl(-3.6, -1.4), RY(90), 'sit', 'sad', t, { seat: 0.58 }); walkTo(JUSTIN, Jl(-1.6, -0.2), Jl(-1.6, -2.2), (u * 2) % 1, 0.1, 0.9, RY(180), 'idle', 'worried', t, { ph: 1 }); walkTo(JAILER, Jl(2.5, 2.4), Jl(-1.0, 2.0), u, 0.1, 0.9, RY(-90), 'idle', 'bored', t); }, { sunYaw: 20 });
-shot(WT(9, 'They'), 'jail', 'jail', move(frame(Jl(-3.2, -1.2, 1.2), 2.0, 30, 4, 38), frame(Jl(-3.2, -1.2, 1.2), 1.65, 20, 4, 38), 0.7),
-  (u, t) => { place(GARY, Jl(-3.6, -1.4), RY(90), 'slump', 'sad', t, { seat: 0.58 }); GARY.pose('sit', t, { seat: 0.58 }); place(JUSTIN, Jl(-2.2, -0.4), RY(-120), 'head', 'worried', t); }, { sunYaw: 40 });
+shot(WT(9, 'They'), 'jail', 'jail', move(frame(Jl(-3.1, -1.2, 1.0), 2.6, 38, 10, 40), frame(Jl(-3.1, -1.2, 1.0), 2.2, 30, 10, 40), 0.7),
+  (u, t) => { place(GARY, Jl(-3.4, -1.6), RY(90), 'sit', 'sad', t, { seat: 0.6 }); place(JUSTIN, Jl(-3.1, 0.3), RY(150), 'head', 'worried', t); }, { sunYaw: 40 });
 shot(WT(9, 'company'), 'jail', 'jail', move(frame(Jl(-1.2, 1.6, 1.45), 3.2, 20, 4, 40), frame(Jl(-1.2, 1.6, 1.45), 2.7, 12, 4, 40), 0.6),
-  (u, t) => { walkTo(GARY, Jl(-1.4, 0.2), Jl(-1.6, 2.2), u, 0.1, 0.7, RY(10), 'idle', 'happy', t); walkTo(JUSTIN, Jl(-0.6, 0.1), Jl(-0.6, 2.2), u, 0.2, 0.8, RY(-10), 'idle', 'happy', t); place(JAILER, Jl(0.6, 1.9), RY(-60), 'hold', 'bored', t); }, { sunYaw: 30, cellOpen: 1 });
+  (u, t) => { walkTo(GARY, Jl(-1.15, -0.4), Jl(-1.3, 2.9), u, 0.05, 0.55, RY(10), 'idle', 'happy', t); walkTo(JUSTIN, Jl(-0.8, -1.0), Jl(-1.25, 2.0), u, 0.4, 0.95, RY(-10), 'idle', 'happy', t); place(JAILER, Jl(0.6, 1.9), RY(-60), 'hold', 'bored', t); }, { sunYaw: 30, cellOpen: 1 });
 // ---- 10 THE GAP: state hired them, county owns the building, court officials, the men
-shot(BS(10), 'day', 'town', move(frame(Tn(0, 6, 9), 30, 25, 6, 46), frame(Tn(0, 6, 9), 26, 15, 6, 46), 0.0),
+shot(BS(10), 'day', 'town', move(frame(Tn(0, 6, 8), 24, 22, 16, 46), frame(Tn(0, 6, 8), 21, 12, 15, 46), 0.0),
   (u, t) => { TG.userData.clock(3.3); }, { sunYaw: 30 });
-shot(WT(10, 'The', 2), 'office', 'office', move(frame(Of(0.9, -1.6, 1.4), 2.0, 10, 2, 38), frame(Of(0.9, -1.6, 1.4), 1.7, 2, 2, 38), 0.6),
-  (u, t) => { place(OFFICIAL, Of(0.9, -1.6), RY(0), 'point', 'happy', t); }, { sunYaw: 40 });
+shot(WT(10, 'The', 2), 'office', 'office', move(frame(Of(1.1, -2.0, 1.4), 2.0, 10, 2, 38), frame(Of(1.1, -2.0, 1.4), 1.7, 2, 2, 38), 0.6),
+  (u, t) => { place(OFFICIAL, Of(1.1, -2.0), RY(0), 'point', 'happy', t); }, { sunYaw: 40 });
 shot(WT(10, 'county'), 'day', 'town', move(frame(TG_(0, 10).add(V(0, 1.5, 0)), 2.4, 20, 0, 38), frame(TG_(0, 10).add(V(0, 1.5, 0)), 2.0, 10, 0, 38), 0.4),
   (u, t) => { place(SHERIFF, TG_(0, 10), RY(10), 'cross', 'smug', t); }, { sunYaw: 40 });
-shot(WT(10, 'Court'), 'office', 'office', move(frame(Of(0.9, -1.6, 1.4), 1.6, -20, 0, 36), frame(Of(0.9, -1.6, 1.4), 1.35, -28, 0, 36), 0.7),
-  (u, t) => { place(OFFICIAL, Of(0.9, -1.6), RY(10), 'shrug', 'sceptical', t); }, { sunYaw: -30 });
-shot(WT(10, 'men', 2), 'jail', 'jail', move(frame(Jl(-2.6, -0.6, 1.45), 2.6, -10, 2, 40), frame(Jl(-2.6, -0.6, 1.45), 2.2, -2, 2, 40), 0.6),
-  (u, t) => { place(GARY, Jl(-3.0, -0.5), RY(20), 'point', 'angry', t); place(JUSTIN, Jl(-2.0, -0.7), RY(-20), 'cross', 'sceptical', t); }, { sunYaw: -20 });
+shot(WT(10, 'Court'), 'office', 'office', move(frame(Of(1.1, -2.0, 1.4), 1.6, -20, 0, 36), frame(Of(1.1, -2.0, 1.4), 1.35, -28, 0, 36), 0.7),
+  (u, t) => { place(OFFICIAL, Of(1.1, -2.0), RY(10), 'shrug', 'sceptical', t); }, { sunYaw: -30 });
+shot(WT(10, 'men', 2), 'jail', 'jail', move(frame(Jl(-2.5, 0.25, 1.4), 3.2, 192, 6, 40), frame(Jl(-2.5, 0.25, 1.4), 2.8, 184, 6, 40), 0.6),
+  (u, t) => { place(GARY, Jl(-3.0, 0.2), RY(200), 'point', 'angry', t); place(JUSTIN, Jl(-2.0, 0.3), RY(160), 'cross', 'sceptical', t); }, { sunYaw: -20 });
 // ---- 11 DROPPED: the papers
 shot(BS(11), 'day', 'town', move(frame(TG_(-1, 18.6).add(V(0, 1.3, 0)), 5.2, 20, 4, 42), frame(TG_(-1, 18.6).add(V(0, 1.3, 0)), 4.4, 10, 4, 42), 0.3),
   (u, t) => { walkTo(GARY, TG_(-6, 19.5), TG_(2, 19.5), u, 0, 1, RY(90), 'idle', 'happy', t, { town: 1 }); walkTo(JUSTIN, TG_(-7, 18.7), TG_(1, 18.7), u, 0, 1, RY(90), 'idle', 'grin', t, { town: 1 }); }, { sunYaw: 30 });
-shot(WT(11, 'But'), 'day', 'town', move(frame(TG_(4.8, 13).add(V(0, 1.2, 0)), 3.6, 40, 6, 40), frame(TG_(4.8, 13).add(V(0, 1.2, 0)), 3.0, 30, 6, 40), 0.5),
-  (u, t) => { place(TOWNS[0], TG_(4.8, 13).add(V(0, 0, 0)), RY(-90), 'sit', 'shock', t, { seat: 0.47 }); place(TOWNS[0], TG_(4.8, 13), RY(-90), 'read', 'shock', t, { seat: 0.47 }); TOWNS[0].pose('read', t); TOWNS[0].root.position.y += 0; holdIn(TOWNS[0], PAPER, 'r', { p: [-0.15, 0.08, 0.04], r: [-0.2, 0, 0] });
-    place(TOWNS[1], TG_(3.3, 13.4), RY(-80), 'read', 'sceptical', t); holdIn(TOWNS[1], PAPER2, 'r', { p: [-0.15, 0.08, 0.04], r: [-0.2, 0, 0] }); }, { sunYaw: 40 });
+shot(WT(11, 'But'), 'day', 'town', move(frame(TG_(4.45, 13.85).add(V(0, 1.2, 0)), 3.4, -70, 4, 40), frame(TG_(4.45, 13.85).add(V(0, 1.2, 0)), 2.9, -78, 4, 40), 0.5),
+  (u, t) => { place(TOWNS[0], TG_(4.75, 13), RY(-90), 'sit', 'shock', t, { seat: 0.47, hl: [-0.15, 0.98, 0.36], hr: [0.15, 0.98, 0.36] }); holdIn(TOWNS[0], PAPER, 'r', { p: [-0.15, 0.08, 0.04], r: [-0.2, 0, 0] });
+    place(TOWNS[1], TG_(4.2, 14.7), RY(-80), 'read', 'sceptical', t); holdIn(TOWNS[1], PAPER2, 'r', { p: [-0.15, 0.08, 0.04], r: [-0.2, 0, 0] }); }, { sunYaw: 40 });
 shot(WT(11, 'men'), 'day', 'town', move(frame(TG_(0.5, 19.2).add(V(0, 1.5, 0)), 3.4, -150, 2, 40), frame(TG_(0.5, 19.2).add(V(0, 1.5, 0)), 2.9, -160, 2, 40), 0.5),
   (u, t) => { place(GARY, TG_(0.0, 19.4), RY(-150), 'idle', 'worried', t); place(JUSTIN, TG_(1.1, 19.0), RY(-170), 'idle', 'sad', t); place(TOWNS[2], TG_(-1.6, 17.6), RY(30), 'read', 'shock', t); holdIn(TOWNS[2], PAPER3, 'r', { p: [-0.15, 0.08, 0.04], r: [-0.2, 0, 0] }); }, { sunYaw: -140 });
 // ---- 12 THEY SUE
@@ -302,21 +303,21 @@ shot(BS(12), 'court', 'court', move(frame(Ct(-2.4, 1.4, 1.2), 4.4, 25, 8, 42), f
 shot(WT(12, 'case'), 'court', 'court', move(frame(Ct(-2.4, 1.2, 1.05), 1.6, 150, 20, 38), frame(Ct(-2.4, 1.2, 1.05), 1.35, 160, 22, 38), 0.7),
   (u, t) => { place(LAWYER, Ct(-2.4, 1.55), RY(180), 'type', 'focus', t, { seat: 0.5 }); place(GARY, Ct(-3.2, 1.55), RY(180), 'sit', 'bored', t, { seat: 0.5 }); place(JUSTIN, Ct(-1.6, 1.55), RY(180), 'sit', 'sleepy', t, { seat: 0.5 }); }, { sunYaw: 120, sunEl: 30, pile: 1 });
 // ---- 13 SETTLE: 600,000
-shot(BS(13), 'court', 'court', move(frame(Ct(0, 0.6, 1.6), 7.6, 180, 6, 44), frame(Ct(0, 0.6, 1.6), 6.6, 172, 6, 44), 0.2),
+shot(BS(13), 'court', 'court', move(frame(Ct(0, -0.5, 1.2), 7, 10, 16, 50), frame(Ct(0, -0.5, 1.2), 6.2, 4, 14, 50), 0.2),
   (u, t) => { place(LAWYER, Ct(-2.4, 1.55), RY(180), 'sit', 'focus', t, { seat: 0.5 }); place(GARY, Ct(-3.2, 1.55), RY(180), 'sit', 'neutral', t, { seat: 0.5 }); place(JUSTIN, Ct(-1.6, 1.55), RY(180), 'sit', 'neutral', t, { seat: 0.5 }); place(ATTORNEY, Ct(2.4, 1.55), RY(180), 'sit', 'sceptical', t, { seat: 0.5 }); }, { sunYaw: 200, sunEl: 30 });
 shot(WT(13, 'Six'), 'court', 'court', move(frame(Ct(0, 1.8, 1.4), 2.6, 10, 6, 40), frame(Ct(0, 1.8, 1.4), 2.2, 0, 6, 40), 0.6),
   (u, t) => { const k = ease(0.1, 0.6, u); place(ATTORNEY, Ct(0.6, 1.8), RY(-90), 'hold', 'sceptical', t); holdIn(ATTORNEY, CHEQUE, 'r', { p: [-0.05, 0.05, 0.06], r: [-0.3, 0, 0] }); place(LAWYER, Ct(-0.6, 1.8), RY(90), u > 0.5 ? 'grab' : 'idle', 'happy', t, { k: 0.5 });
-    place(GARY, Ct(-1.5, 2.0), RY(70), 'idle', 'grin', t); place(JUSTIN, Ct(-1.9, 1.3), RY(60), 'idle', 'happy', t); }, { sunYaw: 20, sunEl: 30 });
+    place(GARY, Ct(-1.5, 2.0), RY(70), 'idle', 'grin', t); place(JUSTIN, Ct(-2.5, 2.2), RY(60), 'idle', 'happy', t); }, { sunYaw: 20, sunEl: 30 });
 shot(WT(13, 'no'), 'court', 'court', move(frame(Ct(-1.7, 1.7, 1.4), 2.6, 40, 4, 40), frame(Ct(-1.7, 1.7, 1.4), 2.2, 30, 4, 40), 0.6),
-  (u, t) => { place(GARY, Ct(-1.5, 2.0), RY(40), 'cheer', 'grin', t); place(JUSTIN, Ct(-2.2, 1.4), RY(30), 'idle', 'happy', t); place(LAWYER, Ct(-0.6, 1.8), RY(-30), 'hold', 'happy', t); holdIn(LAWYER, CHEQUE, 'r', { p: [-0.05, 0.05, 0.06], r: [-0.3, 0, 0] }); }, { sunYaw: 40, sunEl: 30 });
+  (u, t) => { place(GARY, Ct(-1.5, 2.0), RY(40), 'cheer', 'grin', t); place(JUSTIN, Ct(-2.55, 2.2), RY(30), 'idle', 'happy', t); place(LAWYER, Ct(-0.6, 1.8), RY(-30), 'hold', 'happy', t); holdIn(LAWYER, CHEQUE, 'r', { p: [-0.05, 0.05, 0.06], r: [-0.3, 0, 0] }); }, { sunYaw: 40, sunEl: 30 });
 shot(WT(13, 'And'), 'court', 'court', move(frame(Ct(0.6, 1.8, 1.55), 1.5, -30, 0, 36), frame(Ct(0.6, 1.8, 1.55), 1.25, -38, 0, 36), 0.8),
   (u, t) => { place(ATTORNEY, Ct(0.6, 1.8), RY(-20), 'cross', 'angry', t); }, { sunYaw: -40, sunEl: 30 });
 // ---- 14 LESSON: dusk, the door; follow
-shot(BS(14), 'dusk', 'town', move(frame(DOOR(0.6).add(V(0, 1.5, 0)), 2.8, 18, 2, 40), frame(DOOR(0.6).add(V(0, 1.5, 0)), 2.3, 8, 2, 40), 0.5),
-  (u, t) => { place(GARY, TG_(-0.5, 6.3), RY(200), 'read', 'focus', t); holdIn(GARY, LETTER, 'r', { p: [-0.1, 0.06, 0.02], r: [-0.25, 0, 0] }); place(JUSTIN, TG_(0.7, 6.4), RY(160), 'point', 'grin', t); TG.userData.clock(5.8); }, { sunYaw: 30 });
-shot(WT(14, 'owns'), 'dusk', 'town', move(frame(DOOR(0.6).add(V(0.6, 1.5, 0)), 2.4, -20, 2, 40), frame(DOOR(0.6).add(V(0.6, 1.5, 0)), 2.0, -30, 2, 40), 0.6),
-  (u, t) => { TG.userData.doorL.rotation.y = -ease(0.2, 0.8, u) * 0.9; place(SHERIFF, TG_(0.1, 6.15), RY(10), 'hips', 'sceptical', t, { k2c: 0.6 }); place(GARY, TG_(1.0, 6.5), RY(-60), 'hold', 'smug', t); holdIn(GARY, LETTER, 'r', { p: [-0.1, 0.06, 0.02], r: [-0.25, 0, 0] }); }, { sunYaw: -30 });
-shot(WT(14, 'Follow'), 'dusk', 'town', move(frame(Tn(0, 8, 5.0), 16, 14, 4, 46), frame(Tn(0, 9, 10), 40, 8, 6, 46), 0.0),
+shot(BS(14), 'dusk', 'town', move(frame(TG_(0.1, 6.9).add(V(0, 1.4, 0)), 3.8, 14, 4, 42), frame(TG_(0.1, 6.9).add(V(0, 1.4, 0)), 3.2, 6, 4, 42), 0.5),
+  (u, t) => { place(GARY, TG_(-0.5, 6.8), RY(10), 'read', 'focus', t); holdIn(GARY, LETTER, 'r', { p: [-0.1, 0.06, 0.02], r: [-0.25, 0, 0] }); place(JUSTIN, TG_(0.7, 6.9), RY(-20), 'point', 'grin', t); TG.userData.clock(5.8); }, { sunYaw: 30 });
+shot(WT(14, 'owns'), 'dusk', 'town', move(frame(DOOR(0.6).add(V(0.8, 1.5, 0)), 2.6, -20, 2, 40), frame(DOOR(0.6).add(V(0.8, 1.5, 0)), 2.2, -30, 2, 40), 0.6),
+  (u, t) => { TG.userData.doorL.rotation.y = -ease(0.2, 0.8, u) * 0.9; place(SHERIFF, TG_(0.45, 6.3), RY(10), 'hips', 'sceptical', t, { k2c: 0.6 }); place(GARY, TG_(1.4, 6.6), RY(-60), 'hold', 'smug', t); holdIn(GARY, LETTER, 'r', { p: [-0.1, 0.06, 0.02], r: [-0.25, 0, 0] }); }, { sunYaw: -30 });
+shot(WT(14, 'Follow'), 'dusk', 'town', move(frame(Tn(0, 10, 3.0), 10, 10, 6, 44), frame(Tn(0, 9, 9), 28, 8, 16, 46), 0.0),
   (u, t) => { TG.userData.clock(5.9); walkTo(GARY, TG_(-0.6, 9.5), TG_(-0.6, 18.5), u, 0, 1, RY(0), 'idle', 'happy', t, { town: 1 }); walkTo(JUSTIN, TG_(0.6, 9.2), TG_(0.6, 18.2), u, 0.03, 1, RY(0), 'idle', 'grin', t, { town: 1 }); }, { sunYaw: 20, noFit: true });
 
 // ---------- camera fit: pull in front of anything between the lens and the subject ----------
@@ -358,7 +359,7 @@ window.renderFrame = (t) => {
   // cars: hidden unless a shot parks them; light bars flash in the shots that say so
   if (s.set === 'town') { CARS.forEach(c => (c.visible = false)); park(RENTAL, -5, 24.6, 0); RENTAL.visible = s.env === 'night' && s.t >= BS(4) && s.t < BS(9); TG.userData.doorL.rotation.y = 0; TG.userData.clock(0.42); }
   else CARS.forEach(c => (c.visible = false));
-  HG.userData.doorL.rotation.y = 0;
+  HG.userData.doorL.rotation.y = 0; JAIL.children[0].userData.cellDoor.position.x = -1.15 + (s.cellOpen ? ease(0, 0.25, un) * 1.1 : 0);
   // alarm: the keypad LED and the strobe flash
   const al = s.alarm ? (Math.floor(t * 4) % 2) : 0; HG.userData.led.emissiveIntensity = s.alarm ? 0.3 + 4 * al : 0.2; HG.userData.strobe.m.emissiveIntensity = s.alarm ? 0.2 + 6 * al : 0.1; HG.userData.strobe.l.intensity = s.alarm ? 18 * al : 0;
   for (const f of FLAGS) { const fp = f.geometry.attributes.position; if (!f.userData.base) f.userData.base = fp.array.slice(); const b = f.userData.base; for (let i = 0; i < fp.count; i++) { const x = b[i * 3] + 1.2; fp.setZ(i, Math.sin(x * 2.4 - t * 5) * 0.1 * x / 2.4); } fp.needsUpdate = true; f.geometry.computeVertexNormals(); }
@@ -383,7 +384,7 @@ window.renderFrame = (t) => {
   if (window.NODRAW) return;
   L.render();
 };
-window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, root: c.root, head: c.head, seat: null })).filter(a => a.root.visible) };
+window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, root: c.root, head: c.head, seat: ['sit', 'type'].includes(c._pose) ? [TOWN, HALL, OFFICE, JAIL, COURT] : null })).filter(a => a.root.visible) };
 window.DURATION = DUR; window.SHOTS = S.map(s => s.t);
 renderFrame(0); window.READY = true; window.DONE = true;
 </script></body></html>

@@ -37,7 +37,7 @@ function ashlarTex({ base = '#c99a6a', seed = 2, rows = 6, cols = 3 } = {}) {
         x0 += bw; } }
     K.blotch(x, w, h, r, 90, ['rgb(60,40,30)', 'rgb(255,240,220)'], 0.03, 0.07, 30, 120); }, { strength: 2.8 });
 }
-function tileTex({ a = '#ece4d4', b = '#2a2a32', n = 8, seed = 3 } = {}) {
+function tileTex({ a = '#ece0c8', b = '#8a3a2a', n = 8, seed = 3 } = {}) {
   return K.paint(THREE, 1024, 1024, (x, hx, w, h) => { const r = rng(seed), s = w / n; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { x.fillStyle = shade((i + j) % 2 ? a : b, 0.92 + r() * 0.12); x.fillRect(i * s, j * s, s, s);
       // marble veins
       x.strokeStyle = (i + j) % 2 ? 'rgba(120,110,100,.18)' : 'rgba(255,255,255,.08)'; x.lineWidth = 2; x.beginPath(); let px = i * s + r() * s, py = j * s; x.moveTo(px, py); for (let k = 0; k < 6; k++) { px += (r() - 0.5) * s * 0.4; py += s / 6; x.lineTo(px, py); } x.stroke();
@@ -71,7 +71,7 @@ function grassTex({ base = '#5f9a3c', seed = 7 } = {}) {
       hx.strokeStyle = lt ? 'rgba(230,0,0,.3)' : 'rgba(30,0,0,.3)'; hx.beginPath(); hx.moveTo(px, py); hx.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); hx.stroke(); } }, { strength: 1.4 });
 }
 function plasterTex({ base = '#e8dcc2', seed = 8 } = {}) {
-  return K.paint(THREE, 512, 512, (x, hx, w, h) => { const r = rng(seed); x.fillStyle = base; x.fillRect(0, 0, w, h); K.blotch(x, w, h, r, 120, ['rgb(120,100,80)', 'rgb(255,255,250)'], 0.03, 0.06, 20, 90);
+  return K.paint(THREE, 512, 512, (x, hx, w, h) => { const r = rng(seed); x.fillStyle = base; x.fillRect(0, 0, w, h); K.blotch(x, w, h, r, 40, ['rgb(120,100,80)', 'rgb(255,255,250)'], 0.006, 0.012, 20, 70);
     for (let i = 0; i < 3000; i++) { hx.fillStyle = `rgba(${r() < 0.5 ? '255,0,0' : '0,0,0'},.15)`; hx.fillRect(r() * w, r() * h, 3, 3); } }, { strength: 0.8 });
 }
 function roofTex({ base = '#a8432e', seed = 9 } = {}) {   // clay tile rows
@@ -172,7 +172,7 @@ export function car(o = {}) {   // stylised sedan/SUV: extruded side profile, gl
     box(0.32, 0.1, Wd - 0.5, std('#1a1a1e', { roughness: 0.4 }), 0, 0, 0, bar, 0.04);
     const red = new THREE.MeshStandardMaterial({ color: '#ff2020', emissive: '#ff1010', emissiveIntensity: 0, roughness: 0.2 }), blue = new THREE.MeshStandardMaterial({ color: '#2a5aff', emissive: '#1a4aff', emissiveIntensity: 0, roughness: 0.2 });
     const lr = box(0.3, 0.12, (Wd - 0.6) / 2 - 0.04, red, 0, 0.07, (Wd - 0.6) / 4 + 0.02, bar, 0.03), lb = box(0.3, 0.12, (Wd - 0.6) / 2 - 0.04, blue, 0, 0.07, -(Wd - 0.6) / 4 - 0.02, bar, 0.03); lr.castShadow = lb.castShadow = false;
-    const pr = new THREE.PointLight('#ff2a2a', 0, 14, 1.6), pb = new THREE.PointLight('#3a6aff', 0, 14, 1.6); pr.position.set(0, 0.4, 0.6); pb.position.set(0, 0.4, -0.6); bar.add(pr, pb);
+    const pr = new THREE.PointLight('#ff2a2a', 0, 30, 1.2), pb = new THREE.PointLight('#3a6aff', 0, 30, 1.2); pr.position.set(0, 0.4, 0.6); pb.position.set(0, 0.4, -0.6); bar.add(pr, pb);
     g.userData.bar = { red, blue, pr, pb, ph: o.ph || 0 };
     // push bar
     const pbm = std('#18181c', { roughness: 0.5 }); for (const s of [-1, 1]) box(0.08, 0.5, 0.08, pbm, L / 2 + 0.25, 0.65, s * 0.45, g, 0.02); box(0.08, 0.08, 1.1, pbm, L / 2 + 0.25, 0.88, 0, g, 0.02);
@@ -258,6 +258,7 @@ export function buildTown(THREE_, set) { THREE = THREE_;
   const ped = new THREE.Shape(); ped.moveTo(-3.9, 0); ped.lineTo(3.9, 0); ped.lineTo(0, 2.2); ped.closePath(); const pm = add(new THREE.Mesh(new THREE.ExtrudeGeometry(ped, { depth: 2.8, bevelEnabled: false }), texM(T.roof)), 0, H2 + 1.5, -0.2, PV);
   const pedF = add(new THREE.Mesh(new THREE.ShapeGeometry(ped), trim), 0, H2 + 1.5, 2.62, PV); pedF.scale.set(0.96, 0.92, 1);
   const nameS = sign('DALLAS COUNTY COURT HOUSE', { w: 6.2, h: 0.55, bg: '#e8d6b4', fg: '#5a3a22', border: null, px: 0.55 }); add(nameS, 0, 6.95, 2.52, PV).castShadow = false;
+  pointLight(set, '#ffd89a', 5, 9, 0, 3.4, 4.6, PV, 'lamp');   // warm light over the doors
   // great arch + recessed doorway
   const FL = 1.2; const arch = add(new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.42, 8, 28, Math.PI), trim), 0, 3.6 + FL, 2.45, PV); arch.scale.z = 1.2;
   box(4.0, 3.6, 0.5, std('#3a2a22', { roughness: 0.9 }), 0, 1.8 + FL, 2.35, PV, 0); add(new THREE.Mesh(new THREE.CircleGeometry(2.0, 24, 0, Math.PI), std('#3a2a22', { roughness: 0.9 })), 0, 3.6 + FL, 2.45, PV);
@@ -269,7 +270,7 @@ export function buildTown(THREE_, set) { THREE = THREE_;
   const DL = new THREE.Group(); DL.position.set(-1.3, FL, 2.55); PV.add(DL); box(1.3, 3.5, 0.12, doorM, 0.65, 1.75, 0, DL, 0.02); box(0.06, 0.3, 0.08, std('#d8a640', { metalness: 0.9, roughness: 0.25 }), 1.15, 1.6, 0.08, DL, 0.02);
   const DR = new THREE.Group(); DR.position.set(1.3, FL, 2.55); PV.add(DR); box(1.3, 3.5, 0.12, doorM, -0.65, 1.75, 0, DR, 0.02); box(0.06, 0.3, 0.08, std('#d8a640', { metalness: 0.9, roughness: 0.25 }), -1.15, 1.6, 0.08, DR, 0.02);
   // inside the door: a warm glow of the hall (seen when the door opens)
-  const inside = add(new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.5), glowMat('#c89a5a', 0.55)), 0, 1.75 + FL, 2.15, PV); inside.castShadow = false;
+  const inside = add(new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.5), glowMat('#ffc070', 1.1)), 0, 1.75 + FL, 2.15, PV); inside.castShadow = false;
   g.userData.doorL = DL; g.userData.doorR = DR;
   // columns either side of the arch, carved capitals
   for (const s of [-1, 1]) { cyl(0.32, 0.36, 4.6, std('#c88a64', { roughness: 0.4, metalness: 0.1 }), s * 2.75, 2.3 + FL, 2.75, PV, 18); box(0.95, 0.4, 0.95, trim, s * 2.75, 4.8 + FL, 2.75, PV, 0.06); box(0.95, 0.3, 0.95, trim, s * 2.75, 0.15 + FL, 2.75, PV, 0.04); }
@@ -374,7 +375,9 @@ export function buildHall(THREE_, set) { THREE = THREE_;
   const dr = new THREE.Group(); dr.position.set(1.25, 0, 0); FD.add(dr); box(1.25, 3.2, 0.12, doorM, -0.625, 1.6, 0, dr, 0.02);
   g.userData.doorL = dl;
   const night = add(new THREE.Mesh(new THREE.PlaneGeometry(2.5, 3.2), glowMat('#3a5aa0', 0.5)), 0, 1.6, 0.12, FD); night.castShadow = false;   // the night outside (seen when the door opens)
-  add(new THREE.Mesh(new THREE.CircleGeometry(1.2, 20, 0, Math.PI), glowMat('#4a6ab8', 0.6)), 0, 3.25, -0.02, FD).rotation.y = Math.PI;
+  add(new THREE.Mesh(new THREE.CircleGeometry(1.2, 20, 0, Math.PI), glowMat('#24345e', 0.35)), 0, 3.25, -0.02, FD).rotation.y = Math.PI;
+  for (let k = 0; k <= 6; k++) { const sp = box(0.05, 1.2, 0.04, std('#e8e0d0'), Math.cos(k / 6 * Math.PI) * 0.6, 3.25 + Math.sin(k / 6 * Math.PI) * 0.6, -0.05, FD, 0); sp.rotation.z = k / 6 * Math.PI - Math.PI / 2; }
+  box(2.6, 0.12, 0.08, std('#e8e0d0'), 0, 3.25, -0.05, FD, 0.01);
   const kp = new THREE.Group(); kp.position.set(2.0, 1.45, -0.04); kp.rotation.y = Math.PI; FD.add(kp); box(0.22, 0.3, 0.05, std('#e8e6e0', { roughness: 0.5 }), 0, 0, 0, kp, 0.015);
   add(new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.06), std('#3a5a3a', { emissive: '#4aff6a', emissiveIntensity: 0.4 })), 0, 0.08, 0.03, kp);
   for (let r2 = 0; r2 < 4; r2++) for (let c = 0; c < 3; c++) box(0.035, 0.025, 0.02, std('#b8b4ac'), -0.045 + c * 0.045, 0.0 - r2 * 0.035, 0.03, kp, 0.005);
@@ -399,8 +402,9 @@ export function buildOffice(THREE_, set) { THREE = THREE_;
   const T = { carpet: K.paint(THREE, 512, 512, (x, hx, w, h) => { const r = rng(41); x.fillStyle = '#5a2a2e'; x.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { x.fillStyle = `rgba(${r() < 0.5 ? '0,0,0' : '255,220,200'},${0.05 + r() * 0.06})`; x.fillRect(r() * w, r() * h, 2, 2); }
       x.strokeStyle = 'rgba(220,180,90,.25)'; x.lineWidth = 4; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.beginPath(); x.moveTo(i * 128 + 64, j * 128 + 30); x.lineTo(i * 128 + 98, j * 128 + 64); x.lineTo(i * 128 + 64, j * 128 + 98); x.lineTo(i * 128 + 30, j * 128 + 64); x.closePath(); x.stroke(); } }, { strength: 0.6 }),
     wall: plasterTex({ base: '#e6dcc4', seed: 44 }), wood: woodPanelTex({ base: '#8a5432', seed: 45 }), desk: K.planks(THREE, { base: '#7a4a2a', n: 4, seed: 46, butt: false, nails: false }) };
-  tbox(W, 0.2, D, T.carpet, 1.5, 0, -0.1, 0, g, { roughness: 0.95 });
-  tbox(W, Ht, 0.2, T.wall, 2, 0, Ht / 2, -D / 2, g); tbox(0.2, Ht, D, T.wall, 2, -W / 2, Ht / 2, 0, g); tbox(0.2, Ht, D, T.wall, 2, W / 2, Ht / 2, 0, g); tbox(W, 0.2, D, T.wall, 2, 0, Ht + 0.1, 0, g);
+  // the room runs on past z = +3 (behind the cameras) so wide shots stay inside it
+  tbox(W, 0.2, D + 7, T.carpet, 1.5, 0, -0.1, 3.5, g, { roughness: 0.95 });
+  tbox(W, Ht, 0.2, T.wall, 2, 0, Ht / 2, -D / 2, g); tbox(0.2, Ht, D + 7, T.wall, 2, -W / 2, Ht / 2, 3.5, g); tbox(0.2, Ht, D + 7, T.wall, 2, W / 2, Ht / 2, 3.5, g); tbox(W, 0.2, D + 7, T.wall, 2, 0, Ht + 0.1, 3.5, g);
   const wM = texM(rep(T.wood, 6, 1), { roughness: 0.55 }); box(W - 0.2, 1.0, 0.05, wM, 0, 0.5, -D / 2 + 0.12, g, 0); for (const s of [-1, 1]) box(0.05, 1.0, D, wM, s * (W / 2 - 0.12), 0.5, 0, g, 0);
   box(W, 0.12, 0.25, std('#f2ece0'), 0, Ht - 0.06, -D / 2 + 0.15, g, 0.02);
   // big window on the back wall with blinds half up, the capitol dome outside
@@ -436,7 +440,7 @@ export function buildOffice(THREE_, set) { THREE = THREE_;
   frameArt(g, 2.4, 2.2, -D / 2 + 0.12, 0, 0.8, 0.8, (x, Wc, Hc) => { x.fillStyle = '#f2ead8'; x.fillRect(0, 0, Wc, Hc); x.strokeStyle = '#8a6a2a'; x.lineWidth = 8; x.beginPath(); x.arc(Wc / 2, Hc / 2, Wc * 0.4, 0, 7); x.stroke(); x.fillStyle = '#2a4a8a'; x.beginPath(); x.arc(Wc / 2, Hc / 2, Wc * 0.3, 0, 7); x.fill(); x.fillStyle = '#f2d27a'; x.font = '800 26px Poppins'; x.textAlign = 'center'; x.fillText('IOWA', Wc / 2, Hc / 2 + 4); x.font = '700 14px Poppins'; x.fillText('JUDICIAL BRANCH', Wc / 2, Hc / 2 + 26); });
   standFlag(g, -2.7, -2.4, usFlag()); standFlag(g, -2.0, -2.5, iowaFlag());
   // ceiling lights (on: daytime office)
-  for (const [x, z] of [[-1.5, 0], [1.5, 0]]) { box(1.2, 0.06, 0.4, glowMat('#fff6e0', 1.2), x, Ht - 0.04, z, g, 0.01).castShadow = false; }
+  for (const [x, z] of [[-1.5, 0], [1.5, 0]]) { box(1.2, 0.06, 0.4, glowMat('#fff6e0', 0.5), x, Ht - 0.04, z, g, 0.01).castShadow = false; }
   pointLight(set, '#fff0d8', 4, 10, 0, Ht - 0.4, 0.5, g, 'office');
   ink(g, 0.01); return g; }
 
@@ -444,13 +448,20 @@ export function buildOffice(THREE_, set) { THREE = THREE_;
 export function buildJail(THREE_, set) { THREE = THREE_;
   const g = new THREE.Group(); set.add(g); const W = 9, D = 6, Ht = 3.2;
   const T = { block: blockTex(), floor: K.paint(THREE, 512, 512, (x, hx, w, h) => { const r = rng(61); x.fillStyle = '#8a8c88'; x.fillRect(0, 0, w, h); K.blotch(x, w, h, r, 120, ['rgb(60,60,60)', 'rgb(200,200,190)'], 0.05, 0.1, 20, 90); x.strokeStyle = 'rgba(40,40,40,.4)'; x.lineWidth = 3; x.strokeRect(0, 0, w, h); }, { strength: 0.6 }) };
-  tbox(W, 0.2, D, T.floor, 2, 0, -0.1, 0, g, { roughness: 0.4, envMapIntensity: 0.6 });
-  tbox(W, Ht, 0.3, T.block, 1.6, 0, Ht / 2, -D / 2, g, { roughness: 0.8 }); for (const s of [-1, 1]) tbox(0.3, Ht, D, T.block, 1.6, s * W / 2, Ht / 2, 0, g, { roughness: 0.8 }); tbox(W, 0.2, D, T.block, 2, 0, Ht + 0.1, 0, g);
+  tbox(W, 0.2, D + 8, T.floor, 2, 0, -0.1, 4, g, { roughness: 0.4, envMapIntensity: 0.6 });
+  tbox(W, Ht, 0.3, T.block, 1.6, 0, Ht / 2, -D / 2, g, { roughness: 0.8 }); for (const s of [-1, 1]) tbox(0.3, Ht, D + 8, T.block, 1.6, s * W / 2, Ht / 2, 4, g, { roughness: 0.8 }); tbox(W, 0.2, D + 8, T.block, 2, 0, Ht + 0.1, 4, g);
+  tbox(W, Ht, 0.3, T.block, 1.6, 0, Ht / 2, D / 2 + 8, g, { roughness: 0.8 });
   // two cells side by side, separated by a block wall; bars across the front at z = 0.8
   tbox(0.25, Ht, 3.8, T.block, 1.6, 0, Ht / 2, -1.1, g, { roughness: 0.8 });
   const bar = std('#4a5058', { metalness: 0.7, roughness: 0.35 }), bz = 0.8;
-  for (let x = -W / 2 + 0.2; x < W / 2 - 0.1; x += 0.16) cyl(0.022, 0.022, Ht, bar, x, Ht / 2, bz, g, 8);
-  for (const y of [0.1, 1.05, 2.1, Ht - 0.1]) box(W, 0.08, 0.06, bar, 0, y, bz, g, 0.01);
+  for (let x = -W / 2 + 0.2; x < W / 2 - 0.1; x += 0.16) if (x < -1.75 || x > -0.55) cyl(0.022, 0.022, Ht, bar, x, Ht / 2, bz, g, 8);
+  // the left cell's sliding door (slides +x behind the fixed bars when open)
+  const cd = new THREE.Group(); cd.position.set(-1.15, 0, bz + 0.07); g.add(cd); g.userData.cellDoor = cd;
+  for (let x = -0.56; x <= 0.56; x += 0.16) cyl(0.022, 0.022, Ht - 0.3, bar, x, (Ht - 0.3) / 2 + 0.05, 0, cd, 8);
+  for (const y of [0.15, 1.05, 2.05, Ht - 0.3]) box(1.24, 0.07, 0.06, bar, 0, y, 0, cd, 0.01);
+  box(0.12, 0.2, 0.1, std('#2a2e34', { metalness: 0.6, roughness: 0.4 }), 0.55, 1.1, 0.05, cd, 0.01);
+  for (const y of [0.1, 1.05, 2.1, Ht - 0.1]) for (const [x0, x1] of [[-W / 2, -1.75], [-0.55, W / 2]]) box(x1 - x0, 0.08, 0.06, bar, (x0 + x1) / 2, y, bz, g, 0.01);
+  box(W, 0.1, 0.08, bar, 0, Ht - 0.1, bz, g, 0.01);
   // cell furniture: steel bunk with a thin mattress, a small steel table, a high barred window
   for (const s of [-1, 1]) { const cx = s * 2.3; const bk = new THREE.Group(); bk.position.set(cx + s * 1.3, 0, -1.4); g.add(bk);
     box(0.8, 0.06, 2.0, std('#7a8088', { metalness: 0.5, roughness: 0.4 }), 0, 0.45, 0, bk, 0.01); box(0.74, 0.1, 1.9, std('#d8b860', { roughness: 0.9 }), 0, 0.53, 0, bk, 0.04); for (const z of [-0.95, 0.95]) box(0.06, 0.45, 0.06, std('#7a8088', { metalness: 0.5 }), 0.35, 0.22, z, bk, 0.01);
@@ -470,7 +481,7 @@ export function buildJail(THREE_, set) { THREE = THREE_;
 // ---------------- 5. THE COURTROOM (day) ----------------
 export function buildCourt(THREE_, set) { THREE = THREE_;
   const g = new THREE.Group(); set.add(g); const W = 12, D = 13, Ht = 6;
-  const T = { wood: woodPanelTex({ base: '#6a3a1e', seed: 71 }), wall: plasterTex({ base: '#efe4cc', seed: 72 }), floor: K.planks(THREE, { base: '#a0683a', n: 10, seed: 73, nails: false }), carpet: K.paint(THREE, 256, 256, (x, hx, w, h) => { const r = rng(74); x.fillStyle = '#2a3a6a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 3000; i++) { x.fillStyle = `rgba(${r() < 0.5 ? '0,0,0' : '255,255,255'},.05)`; x.fillRect(r() * w, r() * h, 2, 2); } }, { strength: 0.4 }) };
+  const T = { wood: woodPanelTex({ base: '#6a3a1e', seed: 71 }), wall: plasterTex({ base: '#d6c4a2', seed: 72 }), floor: K.planks(THREE, { base: '#a0683a', n: 10, seed: 73, nails: false }), carpet: K.paint(THREE, 256, 256, (x, hx, w, h) => { const r = rng(74); x.fillStyle = '#2a3a6a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 3000; i++) { x.fillStyle = `rgba(${r() < 0.5 ? '0,0,0' : '255,255,255'},.05)`; x.fillRect(r() * w, r() * h, 2, 2); } }, { strength: 0.4 }) };
   tbox(W, 0.2, D, T.floor, 3, 0, -0.1, 0, g, { roughness: 0.5 });
   tbox(W, Ht, 0.3, T.wall, 3, 0, Ht / 2, -D / 2, g); for (const s of [-1, 1]) tbox(0.3, Ht, D, T.wall, 3, s * W / 2, Ht / 2, 0, g); tbox(W, 0.3, D, T.wall, 3, 0, Ht + 0.15, 0, g); tbox(W, Ht, 0.3, T.wall, 3, 0, Ht / 2, D / 2, g);
   const wM = texM(rep(T.wood, 8, 1), { roughness: 0.45 }); box(W - 0.4, 2.0, 0.08, wM, 0, 1.0, -D / 2 + 0.2, g, 0); for (const s of [-1, 1]) box(0.08, 1.4, D, wM, s * (W / 2 - 0.2), 0.7, 0, g, 0);

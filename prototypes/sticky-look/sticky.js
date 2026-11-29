@@ -500,7 +500,7 @@ export function makeSticky(THREE, spec = {}) {
       // modern poses (dark-story 007): hands cuffed behind, phone at the ear, reading a paper held up, hands up, arms crossed,
       // typing (use with sit), crouching at a lock, checking a wristwatch
       if (name === 'cuffed') { hl = [-0.07, 0.92, -0.2]; hr = [0.07, 0.92, -0.2]; body.rotation.x = 0.06; }
-      if (name === 'phone') { hr = [0.17, 1.6, 0.1]; hl = [-0.28, 0.7, 0.05]; }
+      if (name === 'phone') { hr = [0.27, 1.56, -0.02]; hl = [-0.28, 0.7, 0.05]; }
       if (name === 'read') { hl = [-0.15, 1.22 + br * 0.01, 0.36]; hr = [0.15, 1.22 + br * 0.01, 0.36]; head.rotation.x = 0.12; }
       if (name === 'handsup') { hl = [-0.42, 1.72, 0.12]; hr = [0.42, 1.72, 0.12]; }
       if (name === 'cross') { hl = [0.1, 1.08, 0.24]; hr = [-0.1, 1.12, 0.26]; }

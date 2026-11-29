@@ -373,7 +373,7 @@ function straw(THREE, o) {
 
 // ---- modern hats (dark-story 007, 29 Nov): police peaked cap and a sheriff's cattleman hat ----
 function police(THREE, o) {
-  const g = new THREE.Group(), body = new THREE.Group(); g.add(body); body.position.set(0, 0.07, 0.0); body.rotation.x = -0.08;
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body); body.position.set(0, 0.15, 0.0); body.rotation.x = -0.16;
   const cm = mat(THREE, o.color, feltTex(THREE), { roughness: 0.7, ns: 0.6 });
   // crown: a short band flaring out to a wide, slightly forward-tilted flat top
   const prof = [[0.225, 0], [0.228, 0.06], [0.262, 0.105], [0.285, 0.13], [0.27, 0.15], [0.16, 0.158], [0.0, 0.16]];
@@ -382,10 +382,9 @@ function police(THREE, o) {
   const band = new THREE.Mesh(new THREE.CylinderGeometry(0.231, 0.229, 0.055, 48, 1, true).translate(0, 0.03, 0), mat(THREE, o.trim || '#1a1a20', null, { roughness: 0.5, side: THREE.DoubleSide })); body.add(band);
   // gold cord over the band
   const cord = new THREE.Mesh(new THREE.TorusGeometry(0.234, 0.006, 6, 48).rotateX(Math.PI / 2), gold(THREE, o.gold || '#d8a640')); cord.position.y = 0.045; cord.scale.z = 1.0; body.add(cord);
-  // visor: a glossy black half-oval sheet, angled down at the front
-  const vis = (u, v) => { const th = (u - 0.5) * Math.PI * 1.05, r0 = 0.228, r = r0 + v * 0.085 * Math.pow(Math.cos(th), 0.6);
-    return new THREE.Vector3(Math.sin(th) * r, -0.006 - v * 0.045, Math.cos(th) * r); };
-  body.add(new THREE.Mesh(sheet(THREE, vis, 30, 4, { thick: 0.008, closedU: false }), mat(THREE, '#121216', null, { roughness: 0.22, metalness: 0.1 })));
+  // visor: a glossy black half-ring in front, tipped down
+  { const vg = new THREE.RingGeometry(0.2, 0.3, 32, 1, 0, Math.PI); const p = vg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setXYZ(i, x, 0, y * 0.55 + 0.0); } vg.computeVertexNormals();
+    const vm = mat(THREE, '#121216', null, { roughness: 0.5, metalness: 0.0, side: THREE.DoubleSide }); const v = new THREE.Mesh(vg, vm); v.position.set(0, -0.005, 0.03); v.rotation.x = 0.12; body.add(v); }
   // badge on the front of the crown
   const bd = new THREE.Shape(); bd.moveTo(0, 0.035); bd.quadraticCurveTo(0.03, 0.03, 0.028, 0.0); bd.quadraticCurveTo(0.024, -0.03, 0, -0.04); bd.quadraticCurveTo(-0.024, -0.03, -0.028, 0); bd.quadraticCurveTo(-0.03, 0.03, 0, 0.035);
   const b = new THREE.Mesh(new THREE.ExtrudeGeometry(bd, { depth: 0.006, bevelEnabled: false }), gold(THREE, o.gold || '#e0b04a')); b.position.set(0, 0.09, 0.262); b.rotation.x = -0.35; body.add(b);
