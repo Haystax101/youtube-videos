@@ -48,7 +48,7 @@ def first(*folders, **kw):
         if x is not None: return x
 def bed(folder, a, b, g):
     x = lib.bed(folder, b - a) if b > a else None
-    if x is not None: place(fade(x), a, g * 0.3)
+    if x is not None: place(fade(x), a, g * 0.4)
 def seg(folder, a, b, g):
     x = lib.segment(folder, b - a) if b > a else None
     if x is not None: place(fade(x, 0.15), a, g)
@@ -97,8 +97,8 @@ for i, at in enumerate(cuts):
 # ---- level and mix
 def lp(x, k): return np.convolve(x, np.ones(k) / k, 'same')
 venv = lp(np.abs(pad(voice)), 2400); duck = 1 - 0.55 * np.clip(venv / (venv.max() * 0.25), 0, 1)
-sfx = 0.15 * np.tanh(fx[:N] * 0.09 / 0.15)
-mix = pad(voice) + pad(m) * 0.046 * duck + sfx
+sfx = 0.24 * np.tanh(fx[:N] * 0.15 / 0.24)   # george 29 Nov: effects a little louder (was 0.09/0.15)
+mix = pad(voice) + pad(m) * 0.042 * duck + sfx
 g = 1 / (np.abs(mix).max() * 1.05); mix *= g
 sf.write(f'{here}/audio.sfx.wav', (sfx * g).astype(np.float32), SR); sf.write(f'{here}/audio.voice.wav', (pad(voice) * g).astype(np.float32), SR)
 sf.write(f'{here}/audio.mix.wav', mix.astype(np.float32), SR); print('audio', round(N / SR, 2), 's', len(cuts) + 1, 'shots')
