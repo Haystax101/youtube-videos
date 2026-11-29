@@ -70,11 +70,16 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
    No poo/toilet topics. Move the idea into the log.
 4. Write `episodes/NNN-slug/script.json` (next number) with the `write-short-script` skill
    (`.claude/skills/write-short-script/SKILL.md`; read `writing/competitors.md` once per run):
-   research sourced facts first, choose the ending, five-move arc, 72-82 words, self-score.
+   research sourced facts first, choose the ending, viral explainer arc, self-score.
    Rules from george:
-   - Beat 1 is a hook beat (`"hook": true`): a clickbait question to the VIEWER in the first
-     2 seconds, e.g. "If you wore a face mask every single day, how long would it take for
-     you to die?" On-screen label like `HOW LONG UNTIL YOU *DIE?*` (`*word*` turns red).
+   - **Viral script structure (george, 2026-11-29 23:16: "we should follow the same viral script structure with
+     oxymoronic opening, payoffs etc."):** every Short follows the Ricks Clips spine in section 3 of the skill:
+     paradox/oxymoron hook stated as fact, setting, escalation (story and stakes, explanation held back), a mystery
+     question, the "You see," pivot to the mechanism, an everyday analogy, and an ironic payoff that ends the video
+     on its last word. About 3.6 words/s, sentences of 11-15 words, no dead air.
+   - Beat 1 is a hook beat (`"hook": true`): the paradox line in the first 2-4 seconds, e.g. "They
+     buried a man alive with a bell tied to his finger." or, for a "you" premise, "Put two magnets in
+     your mouth and a surgeon has to cut them out of you." On-screen label like `BURIED *ALIVE*` (`*word*` turns red).
      **Hooks must carry the content (george, 2026-11-26 20:20):** our facts are the edge, so the
      hook is a bold claim or challenge to "you" over the most striking image, never a soft yes/no
      question about a fact ("Did Darwin invent the office chair?" was too weak). Follow the rules
@@ -88,15 +93,16 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
      a cold open, sourced facts and an escalating arc; the ending skips the ghost/"You died"
      line and closes on the payoff plus the assigned CTA. Record `format` (gary_you / no_gary)
      in `experiment.vars`. Use it where it fits the fact, not as a quota.
-   - Time labels escalate: DAY 1, WEEK 1, MONTH 1, YEAR 1...
+   - Time labels escalate where the story has time jumps: DAY 1, WEEK 1, MONTH 1, YEAR 1...
    - Facts must be real, with sources in `experiment.facts`; one myth-bust beat is good.
    - Every Short needs a real "wait, what?" fact and a real arc with a turn (see the skill).
-   - Last beat: close on the payoff image (the outcome, or the "you" character alive/better/dead as
-     the facts say) with a short outcome line, then the CTA. The old lowpoly ghost/void scene is retired.
+   - Last beat: the ironic payoff line over the payoff image, then the assigned CTA (none for the `none` arm).
+     The old lowpoly ghost/void scene is retired.
    - **Ending CTA** (an active test, george 2026-11-25): use the assigned arm, exactly:
      `shenanigans` "Comment what stupid shenanigans Gary should try tomorrow." (in a `noGary` Short say "we" instead of "Gary"; the voice lint stops on it) /
      `follow` "Follow for more interesting cartoons." /
-     `comment_next` "Comment what you want to know next."
+     `comment_next` "Comment what you want to know next." /
+     `none` no CTA: the video ends 0.3 s after the payoff word, as every Ricks Clips Short does.
    - **Music** (active test): set `"music": {"mood": ARM}`. george (2026-11-25): these are
      high-stakes videos, so music is always upbeat or dramatic; the arms are epic, hype,
      suspense and chiptune (all synthesised in `pipeline/mix.py`, nothing to license). Don't
@@ -115,10 +121,10 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
    - Record `experiment.vars`: every assigned arm plus `ending` (dies / survives / better),
      `premise` (life_change / beneficial / absurd_event / true_history) and `style`, and fill
      the LOG's Ending / CTA column.
-   - Target 25-31 s of audio (72-82 words) (george's best Veo Shorts were 24-31 s at 70-95% viewed; ours at
-     43-48 s did worse). Cut slow early beats; every beat must escalate.
-   - Cold open: beat 1 shows the most extreme/absurd moment (the death or the craziest image)
-     while the hook question is asked, then the story rewinds to DAY 1.
+   - **Length** (active test `length`): `short` ~100-115 words (~30 s) / `long` ~190-215 words (~55-60 s, Ricks
+     length). Our viewers watch 18-26 s whatever the length, so judge this test on average view duration x views,
+     not % viewed. Cut escalation beats to fit, never the mystery, pivot or payoff.
+   - Cold open: beat 1 shows the strangest moment while the paradox is said; then the story runs forwards.
    - Mix in single absurd-event premises ("What happens if you're bitten by 10,000 snakes",
      "you swallow a magnet") alongside life-change ones; at least one of each per day. For
      an absurd event, time labels run SECOND 1, MINUTE 1, HOUR 1, DAY 2. Hook label can name

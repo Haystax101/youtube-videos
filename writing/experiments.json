@@ -28,11 +28,12 @@
       "arms": [
         "shenanigans",
         "follow",
-        "comment_next"
+        "comment_next",
+        "none"
       ],
       "set_by": "closing line (exact wording in CLAUDE.md)",
       "since": "2026-11-25",
-      "why": "george 2026-11-25: which call to action earns follows/comments without losing the end of the video",
+      "why": "george 2026-11-25: which call to action earns follows/comments without losing the end of the video | 2026-11-29: arm none added (Ricks Clips Shorts end on the payoff word with no CTA).",
       "metric": "subs_per_1k"
     },
     "speed": {
@@ -57,6 +58,16 @@
       "since": "2026-11-25",
       "why": "question 'What happens if you...?' / statement 'You just got struck by lightning.' / number first '1,000 bees. 30 seconds.' / dare 'Would you...?' / he_statement (george 27 Nov, RicksClips style, for told-straight stories) 'He got shot in the chest, then did a speech straight after.'",
       "metric": "retention_3s"
+    },
+    "length": {
+      "arms": [
+        "short",
+        "long"
+      ],
+      "set_by": "word count: short ~100-115 words (~30 s), long ~190-215 (~55-60 s)",
+      "since": "2026-11-29",
+      "why": "george 2026-11-29 adopted the Ricks Clips viral script structure (paradox hook, You see pivot, payoff); Ricks Shorts run 55-65 s, ours 25-31 s. Our viewers watch 18-26 s regardless of length, so % viewed is biased against long: judge on averageViewDuration x views.",
+      "metric": "averageViewDuration"
     }
   },
   "content_vars": {
