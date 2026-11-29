@@ -1,0 +1,137 @@
+{
+ "title": "A snake fell from the sky onto her arm",
+ "style": "set3d",
+ "look": "smol",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael",
+  "peggy": "af_heart"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 0.8,
+ "music": {
+  "mood": "hype"
+ },
+ "pronounce": {},
+ "label": "SNAKE. *FROM THE SKY.*",
+ "beats": [
+  {
+   "id": "hook",
+   "hook": true,
+   "label": "SNAKE. *FROM THE SKY.*",
+   "lines": [
+    {
+     "text": "A snake fell out of the sky, right onto her arm."
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "id": "setup",
+   "label": "SUMMER 2023",
+   "lines": [
+    {
+     "text": "Peggy Jones was mowing her lawn in Texas when it landed on her."
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "id": "squeeze",
+   "label": "SECOND 5",
+   "lines": [
+    {
+     "text": "It wrapped around her arm and squeezed. It struck at her face, and hit her glasses."
+    },
+    {
+     "text": "Help me!",
+     "speaker": "peggy"
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "id": "hawk",
+   "label": "SECOND 20",
+   "lines": [
+    {
+     "text": "Then a hawk dived out of the sky. Experts think it had dropped the snake, and it wanted it back."
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "id": "tug",
+   "label": "MINUTE 1",
+   "lines": [
+    {
+     "text": "It swooped four times, claws out, until it ripped the snake away."
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "id": "payoff",
+   "label": "HOSPITAL",
+   "lines": [
+    {
+     "text": "Cuts and bruises, but no snake bite. She was fine."
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "id": "cta",
+   "cta": true,
+   "lines": [
+    {
+     "text": "Comment what stupid shenanigans Gary should try tomorrow."
+    }
+   ],
+   "hold": 0.1
+  }
+ ],
+ "experiment": {
+  "fish": "#505 (a woman was hit by a snake that fell from the sky, then attacked by a hawk)",
+  "hypothesis": "Plain statement hook over the most absurd image (a snake dropping onto a woman's arm); a human-danger true story with a survives ending; hype score; Chatterbox at the default cb_speed 1.12; Peggy's cry in its own voice with a moving mouth.",
+  "vars": {
+   "music": "hype",
+   "ending_cta": "shenanigans",
+   "narrator": "chatterbox_michael",
+   "speed": "cb_1.12",
+   "hook_form": "statement",
+   "format": "no_gary",
+   "premise": "absurd_event",
+   "ending": "survives",
+   "look": "smol",
+   "style": "set3d",
+   "character": "bighead",
+   "character_voice": "chatterbox_af_heart"
+  },
+  "facts": [
+   {
+    "claim": "In July 2023 Peggy Jones was mowing her lawn in Silsbee, Texas, when a snake (about four feet long) fell from the sky and wrapped around her arm, squeezing tighter as she tried to pull it off; it struck at her face and hit her glasses.",
+    "sources": [
+     "https://www.cbsnews.com/news/snake-hawk-attack-texas-peggy-jones-silsbee",
+     "https://abc13.com/texas-woman-mowing-lawn-attacked-by-snake-and-hawk-attack-silsbee-peggy-jones/13623300/"
+    ]
+   },
+   {
+    "claim": "A hawk then swooped down repeatedly (she said four times) to get the snake back, clawing her arm, and finally flew off with it. A snake expert said the hawk had most likely caught the snake and dropped it.",
+    "sources": [
+     "https://www.nbcnews.com/news/us-news/hawk-appears-drop-snake-texas-woman-attacking-get-back-rcna98946",
+     "https://www.click2houston.com/news/texas/2023/08/04/snake-falls-out-of-sky-and-lands-on-woman-both-attacked-by-a-hawk"
+    ]
+   },
+   {
+    "claim": "Her husband took her to the emergency room; she had cuts and severe bruising, and doctors found she had not been bitten by the snake.",
+    "sources": [
+     "https://www.wafb.com/2023/08/09/graphic-hawk-drops-snake-woman-both-animals-attack-her/",
+     "https://www.cbsnews.com/news/snake-hawk-attack-texas-peggy-jones-silsbee"
+    ]
+   }
+  ]
+ }
+}
