@@ -1,7 +1,8 @@
-// "Sticky" characters (george, 29 Nov: look exactly like @heymiloq's figures): a huge, nearly round pearly-white head
-// (a touch wider at the top, as tall as the torso) with a big drawn face, a rounded bean torso in a detailed costume,
-// very long thin dark stick legs with small flat dark feet, thin dark noodle arms with small dark knob hands, chunky
-// 3D hair/wigs and real hats (hats.js). 3D parts are toon-shaded with ink outlines so they read as drawn figures in a lit set.
+// "Sticky" characters (george, 29 Nov: look exactly like @heymiloq's figures). 2D cut-outs in a 3D set: a big flat
+// pearly-white oval head (painted canvas: even ink line, painted hair / wig / beard, drawn face on its own layer),
+// a flat bright 2-step-toon bean torso in a detailed costume, long thin dark noodle limbs (one smooth tube each),
+// mitten hands, small flat shoes, real hats (hats.js, squashed, in front of the head) and the same ink weight on
+// every part. Heads never take shadows; each figure has a soft contact shadow instead.
 //
 //   import { makeSticky } from '../../prototypes/sticky-look/sticky.js';
 //   const p = makeSticky(THREE, { costume: { base: '#7a1f22', vest: '#e0b04a', buttons: '#f2d27a' }, hat: 'tricorn', hair: '#3a2416' });
@@ -12,22 +13,22 @@
 // Units: metres, about 1.83 tall without a hat, ~1.95 with one (feet at y = 0, facing +z). Head radius R = 0.245
 // (centre at TOP + 0.18 = 1.60). The worn hat Group sits R*0.78 above the head centre, as before.
 
-import { inkMaterial, addInk } from '../smol-look/bighead.js';
+import { inkMaterial } from '../smol-look/bighead.js';
 import { makeHat } from './hats.js';
 
 const G = {};
-function grad(THREE, key, stops) {   // soft toon ramp
+function grad(THREE, key, stops) {   // toon ramp
   if (G[key]) return G[key];
   const d = new Uint8Array(stops.length * 4); stops.forEach((v, i) => d.set([v, v, v, 255], i * 4));
   const t = new THREE.DataTexture(d, stops.length, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
   return (G[key] = t);
 }
-// cloth/hat toon: a soft ramp (light shapes the form, like the reference's figures) and a little self-light so shadows stay coloured
+// cloth/hat toon: a soft ramp and a little self-light so shadows stay coloured
 export function cloth(THREE, color, extra = {}) {
   return new THREE.MeshToonMaterial({ color, gradientMap: grad(THREE, 'c', [110, 140, 190, 222, 236]), emissive: new THREE.Color(color).multiplyScalar(0.10), ...extra });
 }
 const INK = '#1a1316';
-const LIMB = '#46404e';   // MiloQ's limbs: dark charcoal, not pure black (the lit side still reads as a round stick)
+const LIMB = '#5a5466';   // MiloQ's limbs: dark charcoal, not pure black
 
 // ---------- costume texture (front of the torso is u = 0.5 after the lathe is turned round) ----------
 const TROUSERS = ['#3f5a7a', '#5a4a3a', '#3f6a6a', '#4a4058'];
@@ -104,7 +105,7 @@ const FX = {
   pain: { eyes: 'squeeze', brow: [-0.45, 0.02], mouth: 'grit' },
   kind: { eyes: 'arc', brow: [-0.25, 0.04], mouth: 'smile' },
 };
-const EX = 0.36, EY = -0.04, MY = 0.27;   // eye x offset, eye height, mouth height (radians)
+const EX = 0.32, EY = -0.04, MY = 0.27;   // eye x offset, eye height, mouth height (radians)
 export function drawStickyFace(x, S, spec, expr, t = 0, talk = 0) {
   const F = FX[expr] || FX.neutral, k = S / SPAN;
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, S, S); x.setTransform(k, 0, 0, k, S / 2, S / 2);
@@ -156,66 +157,123 @@ export function drawStickyFace(x, S, spec, expr, t = 0, talk = 0) {
   x.setTransform(1, 0, 0, 1, 0, 0);
 }
 
-// ---------- two-bone IK ----------
+// ---------- two-bone IK (scratch vectors, no per-frame allocations) ----------
+const IK = {};
 function ik2(THREE, A, T, l1, l2, pole, outMid) {
-  const d = new THREE.Vector3().subVectors(T, A); let L = d.length(); L = Math.min(L, (l1 + l2) * 0.999); L = Math.max(L, Math.abs(l1 - l2) + 1e-3);
+  if (!IK.d) { IK.d = new THREE.Vector3(); IK.p = new THREE.Vector3(); IK.e = [new THREE.Vector3(), new THREE.Vector3()]; IK.i = 0; }
+  const d = IK.d.subVectors(T, A); let L = d.length(); L = Math.min(L, (l1 + l2) * 0.999); L = Math.max(L, Math.abs(l1 - l2) + 1e-3);
   d.normalize(); const a = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
-  const p = pole.clone().sub(d.clone().multiplyScalar(pole.dot(d))).normalize();
+  const p = IK.p.copy(pole).addScaledVector(d, -pole.dot(d)).normalize();
   outMid.copy(A).addScaledVector(d, a).addScaledVector(p, h);
-  return new THREE.Vector3().copy(A).addScaledVector(d, L);
+  const e = IK.e[(IK.i = 1 - IK.i)]; return e.copy(A).addScaledVector(d, L);
 }
 
-// head shape: nearly round, a little wider at the top, slightly flattened front to back
-function headShape(geo, R) { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), f = 1 + 0.07 * (y / R);
-  p.setXYZ(i, p.getX(i) * f, y * 0.95, p.getZ(i) * f * 0.93); } geo.computeVertexNormals(); return geo; }
-// pearly head material: mostly self-lit white with a soft light ramp, light tint pulled toward neutral, soft grey rim
-function headMaterial(THREE, skin, glow, lit = 0.5, key = 'stickyHead', hatchK = 0.13, edge = 0.26) {
-  const c = new THREE.Color(skin);
-  const m = new THREE.MeshLambertMaterial({ color: c.clone().multiplyScalar(lit), emissive: c.clone().multiplyScalar(glow) });
-  // The head is a flattened slab, so its real normals face the camera and shade flat (the drawn look). The painted
-  // edge shading comes from a "round" normal (the unsquashed sphere normal, rotation only) against the sun: a soft
-  // grey band with pencil cross-hatch on the side away from the light; the lit side stays clean and pearly.
-  m.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj; varying vec3 vRound;')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>
-        vObj = position; mat3 rm = mat3(modelMatrix); rm[0] = normalize(rm[0]); rm[1] = normalize(rm[1]); rm[2] = normalize(rm[2]);
-        vRound = mat3(viewMatrix) * (rm * normalize(position));`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj; varying vec3 vRound;').replace('#include <opaque_fragment>', `{
-      float ndl = 0.6;
-      #if NUM_DIR_LIGHTS > 0
-        ndl = dot(normalize(vRound), directionalLights[0].direction);
-      #endif
-      vec3 rn = normalize(vRound); float shade = (1.0 - smoothstep(-0.25, 0.5, ndl)) * smoothstep(0.35, 0.9, length(rn.xy));   // only toward the disc edge
-      float lum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
-      outgoingLight = mix(outgoingLight, vec3(lum) * vec3(1.0, 0.99, 0.95), 0.55);
-      outgoingLight *= 1.0 - ${edge.toFixed(3)} * shade;
-      if (shade > 0.001) {
-        float h = 0.0;
-        for (int k = 0; k < 2; k++) {
-          vec3 dir = k == 0 ? vec3(0.62, 0.78, 0.1) : vec3(-0.55, 0.8, 0.25);
-          float v = dot(vObj, dir) * 72.0; float w = fwidth(v);
-          float dl = abs(fract(v) - 0.5);
-          float ln = 1.0 - smoothstep(0.06, 0.06 + w * 1.3, dl);
-          ln = mix(ln, 0.12, smoothstep(0.25, 0.6, w));   // far away: an even grey instead of moire
-          h += ln * (k == 0 ? smoothstep(0.15, 0.5, shade) : smoothstep(0.6, 0.95, shade));
-        }
-        outgoingLight *= 1.0 - ${hatchK.toFixed(3)} * min(h, 1.3);
-      }
-      float rim = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));
-      outgoingLight *= 1.0 - 0.18 * smoothstep(0.6, 1.0, rim);
-    }
-    #include <opaque_fragment>`);
-  };
-  m.customProgramCacheKey = () => key + hatchK + edge;
-  return m;
+// ---------- the cut-out head (MiloQ's figures are drawn: a flat white oval with an even ink line, painted hair) ----------
+// Head, hair, wig and beard are painted on one canvas (R units, (0,0) = head centre, +y down) and shown on a flat
+// mesh cut to the painted silhouette (so the depth pass and DOF see the head's true outline, not a square). The face
+// is a second layer just in front, drawn by drawStickyFace. A back canvas shows the back of the head.
+const INK_T = 0.0062;            // the one ink weight (metres, visible line) used on every part: canvas strokes and 3D hulls
+const HS = 3.0;                  // painted canvas spans HS * R each way
+const OW = 1.06, OH = 0.95, OTOP = 0.065;   // head oval half-width / half-height (R) and how much wider the top is (~1.12:1)
+const RK = 1.08;                 // face frame: 1 radian of the old sphere decal = RK * R on the flat head
+function ovalPt(th, g = 0) { const c = Math.cos(th), s = Math.sin(th); return [(OW + g) * (1 - OTOP * s) * c, (OH + g) * s]; }
+function ovalPath(x, g = 0, n = 96) { x.beginPath(); for (let i = 0; i <= n; i++) { const [a, b] = ovalPt((i / n) * Math.PI * 2, g); i ? x.lineTo(a, b) : x.moveTo(a, b); } x.closePath(); }
+function hex(THREE, c, k = 1, toward = null, kt = 0) { const C = new THREE.Color(c); if (toward) C.lerp(new THREE.Color(toward), kt); C.multiplyScalar(k); return '#' + C.getHexString(); }
+
+function paintHead(THREE, x, S, spec, back = false) {
+  const R = spec._R, k = S / HS, T = INK_T / R;   // canvas px per R, ink width in R units
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, S, S); x.setTransform(k, 0, 0, k, S / 2, S / 2);
+  x.lineJoin = 'round'; x.lineCap = 'round';
+  const inkP = (fill, w = T) => { if (fill) { x.fillStyle = fill; x.fill(); } x.lineWidth = w; x.strokeStyle = INK; x.stroke(); };
+  const r = ((s) => () => ((s = (s * 16807) % 2147483647) / 2147483647))((spec.seed || 0) * 131 + 17);
+  const skin = spec.skin, shadeC = hex(THREE, skin, 0.93, '#bcc4d4', 0.4);
+  const hair = spec.hair, wig = spec.wig ? hex(THREE, spec.wig, 0.86, '#9aa0ac', 0.15) : null, wigD = spec.wig ? hex(THREE, spec.wig, 0.62, '#6a7080', 0.2) : null;
+  const hatLow = ['bandana', 'knit'].includes(spec.hat);
+  // painted soft shade + light pencil hatch on the side away from the key (mirrored on the back), lit side clean
+  const shadeIn = (pathFn, base, sc, mir = back ? 1 : -1) => { x.save(); pathFn(); x.clip(); x.fillStyle = sc; x.fillRect(-2, -2, 4, 4);
+    x.strokeStyle = 'rgba(70,74,92,.045)'; x.lineWidth = 0.012; x.beginPath(); for (let u = -2; u < 2; u += 0.055) { x.moveTo(u, 1.6); x.lineTo(u + 0.9, -1.6); } x.stroke();
+    x.filter = `blur(${(S * 0.012).toFixed(1)}px)`; x.fillStyle = base; x.beginPath(); x.ellipse(-0.1 * mir, -0.08, OW * 0.99, OH * 0.97, 0, 0, 7); x.fill(); x.filter = 'none'; x.restore(); };
+
+  // --- hair: big chunky pointed locks bursting out at the sides under the hat (behind the head) ---
+  const lock = (bx, by, tx, ty, w, bend, col) => { const dx = tx - bx, dy = ty - by, L = Math.hypot(dx, dy), px = -dy / L * w, py = dx / L * w, mx = (bx + tx) / 2 - py * bend * 0, my = (by + ty) / 2;
+    x.beginPath(); x.moveTo(bx + px, by + py); x.quadraticCurveTo(mx + px * 0.6 + bend * -dy, my + py * 0.6 + bend * dx, tx, ty); x.quadraticCurveTo(mx - px * 0.4 + bend * -dy, my - py * 0.4 + bend * dx, bx - px, by - py); x.closePath(); inkP(col); };
+  const hairHi = hair ? hex(THREE, hair, 1.25, '#ffffff', 0.12) : null;
+  if (hair && !wig) for (const sd of [-1, 1]) { const n = back ? 4 : 3;
+    for (let i = 0; i < n; i++) { const th = -0.3 * Math.PI + i * 0.13 * Math.PI + r() * 0.04, [bx, by] = ovalPt(th, -0.18), L = 0.38 + r() * 0.12, a = th + 0.25 + r() * 0.2;
+      lock(sd * bx, by, sd * (bx + Math.cos(a) * L), by + Math.sin(a) * L, 0.13, sd * (0.15 + r() * 0.1), hair); } }
+  if (wig) { const puffs = []; for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) puffs.push([sd * (0.96 + 0.05 * i), -0.3 + i * 0.34, 0.25 + (i === 1 ? 0.02 : 0)]);
+    if (back) puffs.push([0, -0.05, 0.85]);
+    x.lineWidth = T * 2; x.strokeStyle = INK; for (const [px, py, pr] of puffs) { x.beginPath(); x.arc(px, py, pr, 0, 7); x.stroke(); }
+    x.fillStyle = wig; for (const [px, py, pr] of puffs) { x.beginPath(); x.arc(px, py, pr, 0, 7); x.fill(); }
+    x.strokeStyle = wigD; x.lineWidth = T * 0.7; for (const [px, py, pr] of puffs) { if (pr > 0.5) continue; x.beginPath(); x.arc(px - Math.sign(px) * 0.03, py + 0.02, pr * 0.55, Math.PI * (px > 0 ? -0.2 : 0.3), Math.PI * (px > 0 ? 0.7 : 1.2)); x.stroke(); } }
+
+  // --- the head: a slightly wide oval, pure pearly white, crisp even ink line ---
+  ovalPath(x); x.fillStyle = skin; x.fill(); shadeIn(() => ovalPath(x), skin, shadeC); ovalPath(x); inkP(null);
+
+  // --- hair cap painted over the top of the head (sits under the hat brim, never through it) ---
+  if (hair && !wig) {
+    if (back) { x.beginPath(); const N = 40, a0 = 0.12 * Math.PI, a1 = -1.12 * Math.PI; for (let i = 0; i <= N; i++) { const [px, py] = ovalPt(a0 + (a1 - a0) * i / N, 0.03); i ? x.lineTo(px, py) : x.moveTo(px, py); }
+      const [lx] = ovalPt(a1, 0.03), [rx] = ovalPt(a0, 0.03); const m = 9; for (let i = 1; i < m; i++) { const u = lx + (rx - lx) * i / m; x.lineTo(u, 0.3 + (i % 2 ? 0.12 : 0) + r() * 0.04); } x.closePath(); inkP(hair); }
+    else { const hl = hatLow ? -0.62 : -0.46; x.beginPath(); const N = 36, a0 = 1.06 * Math.PI, a1 = 1.94 * Math.PI; for (let i = 0; i <= N; i++) { const [px, py] = ovalPt(a0 + (a1 - a0) * i / N, 0.03); i ? x.lineTo(px, py) : x.moveTo(px, py); }
+      x.lineTo(0.9, hl + 0.32); x.lineTo(0.8, hl + 0.06); const m = 7; for (let i = 0; i <= m; i++) { const u = 0.72 - 1.44 * i / m; x.lineTo(u, hl + (i % 2 ? 0.1 : -0.02)); } x.lineTo(-0.8, hl + 0.06); x.lineTo(-0.9, hl + 0.32); x.closePath(); inkP(hair);
+      if (!hatLow) for (let i = 0; i < 4; i++) { const u = -0.5 + i * 0.33 + (r() - 0.5) * 0.08; lock(u, hl - 0.1, u + 0.06 + (i - 1.5) * 0.06, hl + 0.26 + r() * 0.08, 0.12, (i - 1.5) * 0.1, hair); } }
+  }
+  if (wig) { // crown of the wig (under the hat), smooth wavy hairline; on the back it covers the head, with a black ribbon queue
+    if (back) { x.save(); ovalPath(x, 0.02); x.fillStyle = wig; x.fill(); x.strokeStyle = wigD; x.lineWidth = T * 0.7; for (let i = 0; i < 4; i++) { x.beginPath(); x.arc(0, -0.2, 0.3 + i * 0.18, 0.25 * Math.PI, 0.75 * Math.PI); x.stroke(); } x.restore(); ovalPath(x, 0.02); inkP(null);
+      x.beginPath(); x.roundRect(-0.09, 0.6, 0.18, 0.62, 0.08); inkP(wig); for (const sd of [-1, 1]) { x.beginPath(); x.ellipse(sd * 0.14, 0.72, 0.14, 0.08, sd * 0.3, 0, 7); inkP('#1e1a22'); } }
+    else { x.beginPath(); const N = 36, a0 = 1.04 * Math.PI, a1 = 1.96 * Math.PI; for (let i = 0; i <= N; i++) { const [px, py] = ovalPt(a0 + (a1 - a0) * i / N, 0.03); i ? x.lineTo(px, py) : x.moveTo(px, py); }
+      for (let i = 0; i <= 8; i++) { const u = 0.95 - 1.9 * i / 8; x.quadraticCurveTo(u + 0.12, -0.5, u, -0.46 - 0.05 * Math.cos(u * 1.5)); } x.closePath(); inkP(wig); }
+  }
+  // --- beard round the jaw (the mouth is drawn over it on the face layer) ---
+  if (spec.beard && !back) { const bc = hex(THREE, spec.beard, 1.0, '#6a5a50', 0.18); x.beginPath(); const N = 30, a0 = 0.1 * Math.PI, a1 = 0.9 * Math.PI;
+    for (let i = 0; i <= N; i++) { const th = a0 + (a1 - a0) * i / N, [px, py] = ovalPt(th, 0.05); const pt = Math.sin(th * 1) > 0.9 ? 0.08 * Math.max(0, Math.cos(i * 1.3)) : 0; x[i ? 'lineTo' : 'moveTo'](px, py + pt); }
+    x.lineTo(-0.82, 0.3); x.quadraticCurveTo(-0.45, 0.62, 0, 0.58); x.quadraticCurveTo(0.45, 0.62, 0.82, 0.3); x.closePath(); inkP(bc);
+    x.strokeStyle = 'rgba(255,255,255,.12)'; x.lineWidth = T * 0.6; for (const u of [-0.45, -0.15, 0.15, 0.45]) { x.beginPath(); x.moveTo(u, 0.6); x.lineTo(u * 1.1, 0.85); x.stroke(); } }
+  x.setTransform(1, 0, 0, 1, 0, 0);
+}
+// a flat mesh cut to the painted silhouette: a fan from the centre to where the canvas alpha ends on each ray (+ margin)
+function cutoutGeo(THREE, cv, size, n = 96) {
+  const S = cv.width, d = cv.getContext('2d').getImageData(0, 0, S, S).data, c = S / 2, pos = [0, 0, 0], uv = [0.5, 0.5], idx = [];
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a); let rr = 0;
+    for (let q = c - 2; q > 2; q--) { const px = Math.round(c + dx * q), py = Math.round(c + dy * q); if (px < 0 || py < 0 || px >= S || py >= S) continue; if (d[(py * S + px) * 4 + 3] > 8) { rr = q; break; } }
+    rr = Math.min(c - 1, rr + S * 0.008); const px = c + dx * rr, py = c + dy * rr;
+    pos.push((px / S - 0.5) * size, (0.5 - py / S) * size, 0); uv.push(px / S, 1 - py / S); }
+  for (let i = 0; i < n; i++) idx.push(0, 1 + i, 1 + ((i + 1) % n));
+  // fan winds clockwise in canvas space (+y down) = counter-clockwise in mesh space? check: we flip y, so reverse
+  for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+// limb tube on a quadratic curve (through hip-knee-ankle or shoulder-elbow-wrist), rebuilt in place each pose (no allocations)
+function makeTube(THREE, r0, r1, rings = 11, rad = 8) {
+  const N = rings * (rad + 1), P = new Float32Array(N * 3), Nn = new Float32Array(N * 3), idx = [];
+  for (let i = 0; i < rings - 1; i++) for (let j = 0; j < rad; j++) { const a = i * (rad + 1) + j, b = a + rad + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(Nn, 3)); g.setIndex(idx);
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2);
+  const p = new THREE.Vector3(), t = new THREE.Vector3(), n = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), tmp = new THREE.Vector3();
+  function update(A, M, B, t0 = 0, t1 = 1) {   // the curve passes through M at its middle
+    c.copy(M).multiplyScalar(2).addScaledVector(A, -0.5).addScaledVector(B, -0.5);
+    n.set(0, 0, 1);
+    for (let i = 0; i < rings; i++) { const u = t0 + (t1 - t0) * i / (rings - 1), w = 1 - u;
+      p.copy(A).multiplyScalar(w * w).addScaledVector(c, 2 * w * u).addScaledVector(B, u * u);
+      t.copy(c).sub(A).multiplyScalar(2 * w).addScaledVector(tmp.copy(B).sub(c), 2 * u); if (t.lengthSq() < 1e-10) t.set(0, 1, 0); t.normalize();
+      n.addScaledVector(t, -n.dot(t)); if (n.lengthSq() < 1e-6) n.set(1, 0, 0).addScaledVector(t, -t.x); n.normalize(); b.crossVectors(t, n);
+      const r = r0 + (r1 - r0) * u;
+      for (let j = 0; j <= rad; j++) { const a = (j / rad) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), o = (i * (rad + 1) + j) * 3;
+        const nx = n.x * ca + b.x * sa, ny = n.y * ca + b.y * sa, nz = n.z * ca + b.z * sa;
+        Nn[o] = nx; Nn[o + 1] = ny; Nn[o + 2] = nz; P[o] = p.x + nx * r; P[o + 1] = p.y + ny * r; P[o + 2] = p.z + nz * r; } }
+    g.attributes.position.needsUpdate = true; g.attributes.normal.needsUpdate = true;
+  }
+  return { geo: g, update };
 }
 
 export function makeSticky(THREE, spec = {}) {
-  spec = { skin: '#f4f3f0', costume: { base: '#3f5a7a' }, hat: 'none', hatC: '#2a2226', trimC: '#d9b24a', hair: null, shoe: '#1e1719', boots: null, legC: '#1a1416', ...spec };
+  spec = { skin: '#fbfbf8', costume: { base: '#3f5a7a' }, hat: 'none', hatC: '#2a2226', trimC: '#d9b24a', hair: null, shoe: '#1e1719', boots: null, legC: '#1a1416', ...spec };
   spec.costume = { seed: spec.seed || 3, ...spec.costume };
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-  const add = (m, x, y, z, p = body) => { m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; p.add(m); return m; };
-  const R = 0.245, HIP = 0.74, TOP = 1.42, HC = TOP + 0.18, FD = 0.22, FT = 0.26, FZ = 0.55;   // FD/FT head/torso depth, FZ limb depth
+  const add = (m, x, y, z, p = body) => { m.position.set(x, y, z); m.castShadow = false; m.receiveShadow = false; p.add(m); return m; };
+  const R = 0.245, HIP = 0.74, TOP = 1.42, HC = TOP + 0.18, FT = 0.26, FZ = 0.55, HZ = 0.055;   // FT torso depth, FZ limb depth, HZ head layer in front of the torso
+  const INKM = inkMaterial(THREE, INK_T, 0.6);   // one ink weight on every 3D part (world-space, like the painted head line)
+  const inked = (m) => { const h = new THREE.Mesh(m.geometry, INKM); h.userData.noInk = h.userData.ink = true; h.castShadow = h.receiveShadow = false; h.frustumCulled = m.frustumCulled; m.add(h); return m; };
   // torso: a rounded bean (flat-ish front, full rounded bottom, softer shoulders), a little under head width
   const tw = spec.wide || 1, BW = 0.196 * tw, prof = [], NP = 26, cb = 0.22, ct = 0.14;
   for (let i = 0; i <= NP; i++) { const v = i / NP, y = HIP + v * (TOP - HIP);
@@ -224,106 +282,77 @@ export function makeSticky(THREE, spec = {}) {
     if (v > 1 - ct) r *= Math.sqrt(Math.max(0, 1 - ((v - (1 - ct)) / ct) ** 2));
     prof.push(new THREE.Vector2(Math.max(0.002, r), y)); }
   const torsoGeo = new THREE.LatheGeometry(prof, 28);
-  const ctex = costumeTex(THREE, spec.costume);   // flat drawn look: mostly self-lit colour (emissive map), light adds only a little
-  const torso = add(new THREE.Mesh(torsoGeo, new THREE.MeshToonMaterial({ color: '#c4c4c4', map: ctex, emissive: '#9c9c9c', emissiveMap: ctex, gradientMap: grad(THREE, 'f', [120, 200, 235, 250]) })), 0, 0, 0); torso.rotation.y = Math.PI; torso.scale.z = FT;
-  // a skirted coat tail (pirate captains) hangs below the torso
+  const ctex = costumeTex(THREE, spec.costume);   // bright 2-step toon: mostly self-lit colour, the sun adds one clean light step
+  const step2 = grad(THREE, 'step2', [205, 255]); step2.minFilter = step2.magFilter = THREE.NearestFilter; step2.needsUpdate = true;
+  const torso = inked(add(new THREE.Mesh(torsoGeo, new THREE.MeshToonMaterial({ color: '#5a5a5a', map: ctex, emissive: '#f4f4f4', emissiveMap: ctex, gradientMap: step2 })), 0, 0, 0)); torso.rotation.y = Math.PI; torso.scale.z = FT;
   if (spec.costume.coat && spec.tails === true) { const tg = new THREE.CylinderGeometry(BW * 0.9, BW, 0.2, 24, 1, true, Math.PI * 0.62, Math.PI * 1.76);
-    const tail = add(new THREE.Mesh(tg, cloth(THREE, spec.costume.coat, { side: THREE.DoubleSide })), 0, HIP + 0.02, 0); tail.scale.z = 0.76; }
-  // legs: very long thin dark sticks, small flat dark oval feet
-  const limbC = new THREE.Color(LIMB).lerp(new THREE.Color(spec.legC), 0.25);
-  const legM = new THREE.MeshToonMaterial({ color: limbC, gradientMap: grad(THREE, 'l', [150, 190, 235, 255]), emissive: limbC.clone().multiplyScalar(0.25) });
-  const seg = (r, m, p = body) => add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 8, 1, true), m), 0, 0, 0, p);
-  const joint = (r, m, p = body) => add(new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), m), 0, 0, 0, p);
+    const tail = inked(add(new THREE.Mesh(tg, cloth(THREE, spec.costume.coat, { side: THREE.DoubleSide })), 0, HIP + 0.02, 0)); tail.scale.z = 0.76; }
+  // limbs: thin dark noodles, one smooth tube each through the joints (MiloQ ~0.028 m legs incl. ink), mitten hands, small flat shoes
+  const limbC = new THREE.Color(LIMB).lerp(new THREE.Color(spec.legC), 0.12);
+  const flatM = (c, e = 0.8) => new THREE.MeshToonMaterial({ color: c, gradientMap: step2, emissive: c.clone().multiplyScalar(e) });
+  const legM = flatM(limbC);
+  const tube = (r0, r1, m) => { const T = makeTube(THREE, r0, r1); const me = inked(add(new THREE.Mesh(T.geo, m), 0, 0, 0)); me.frustumCulled = false; me.children[0].frustumCulled = false; me.userData.tube = T; return me; };
   const footC = spec.boots ? new THREE.Color(spec.boots).lerp(new THREE.Color(LIMB), 0.5) : new THREE.Color(LIMB).lerp(new THREE.Color(spec.shoe), 0.4);
-  const shoeM = new THREE.MeshToonMaterial({ color: footC, gradientMap: grad(THREE, 'l', [150, 190, 235, 255]), emissive: footC.clone().multiplyScalar(0.2) });
-  const bootM = spec.boots ? shoeM : null;
-  const legs = [-1, 1].map((s) => ({ s, hip: new THREE.Vector3(s * 0.075 * tw, HIP + 0.05, 0), th: seg(0.017, legM), sh: seg(0.016, legM), kn: joint(0.017, legM),
-    boot: bootM ? add(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.019, 0.24, 10), bootM), 0, 0, 0) : null,
-    shoe: add(new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.72, 0.6, 1.3), shoeM), 0, 0, 0) }));
-  // arms: thin dark noodles with small dark knob hands
+  const shoeM = flatM(footC, 0.45);
+  const legs = [-1, 1].map((s) => ({ s, hip: new THREE.Vector3(s * 0.075 * tw, HIP + 0.05, 0), tube: tube(0.0085, 0.0075, legM),
+    boot: spec.boots ? tube(0.0135, 0.012, shoeM) : null,
+    shoe: inked(add(new THREE.Mesh(new THREE.SphereGeometry(0.046, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.72, 0.5, 1.25), shoeM), 0, 0, 0)) }));
   const sleeveM = spec.sleeve ? cloth(THREE, spec.sleeve) : null;
+  const handG = new THREE.SphereGeometry(0.021, 12, 8).scale(1, 1.18, 0.72);
   const arms = {}; for (const s of ['l', 'r']) { const sg = s === 'l' ? -1 : 1;
-    const up = seg(sleeveM ? 0.028 : 0.0125, sleeveM || legM), lo = seg(0.0125, legM), el = joint(sleeveM ? 0.028 : 0.0125, sleeveM || legM);
-    const hand = add(new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 8), legM), 0, 0, 0); const grip = new THREE.Group(); hand.add(grip);
-    arms[s] = { up, lo, el, hand, grip, sh: new THREE.Vector3(sg * 0.145 * tw, TOP - 0.16, 0), sg }; }
-  // head: huge, nearly round, pearly white with almost flat shading and a soft grey rim
+    const tb = tube(0.0068, 0.0062, legM), sl = sleeveM ? tube(0.02, 0.017, sleeveM) : null;
+    const hand = inked(add(new THREE.Mesh(handG, legM), 0, 0, 0)); const grip = new THREE.Group(); hand.add(grip);
+    arms[s] = { tube: tb, sleeve: sl, hand, grip, sh: new THREE.Vector3(sg * 0.145 * tw, TOP - 0.16, 0), sg }; }
+  // soft elliptical contact shadow (stays flat on the ground and world-aligned; face2cam counter-turns it)
+  const shadowG = new THREE.Group(); root.add(shadowG);
+  { if (!G.shadowTex) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.55, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); G.shadowTex = new THREE.CanvasTexture(c); }
+    const sm = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.4), new THREE.MeshBasicMaterial({ map: G.shadowTex, color: '#1a1420', transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    sm.rotation.x = -Math.PI / 2; sm.position.y = 0.01; sm.renderOrder = 1; sm.userData.noCheck = true; sm.userData.noDepth = true; sm.userData.noInk = true; shadowG.add(sm); }
+
+  // ---------- head: painted cut-out layers (head 0, face +0.004, back -0.004; the hat sits in front of all of them) ----------
   const head = new THREE.Group(); head.position.set(0, HC, 0); body.add(head);
-  // the reference's figures are drawn cut-outs: head, face, hair and wig live in a group squashed to a thin slab
-  const flat = new THREE.Group(); flat.scale.z = FD; head.add(flat);
-  const hg = headShape(new THREE.SphereGeometry(R, 34, 24), R);
-  const headMesh = add(new THREE.Mesh(hg, headMaterial(THREE, spec.skin, spec.glow ?? 0.72, 0.38)), 0, 0, 0, flat); headMesh.receiveShadow = false;   // a clean pearly head: no cast-shadow blotches across the face
+  const flat = new THREE.Group(); flat.position.z = HZ; head.add(flat);
+  const sd = spec.seed || 0;
+  const paintSpec = { ...spec, _R: R };
+  const size = HS * R, headMat = (tex) => new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(1, 1, 1).multiplyScalar(spec.glow ?? 1.0), alphaToCoverage: true, alphaTest: 0.02 });
+  const mkLayer = (S, back) => { const cv = document.createElement('canvas'); cv.width = cv.height = S; paintHead(THREE, cv.getContext('2d'), S, paintSpec, back);
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; const m = new THREE.Mesh(cutoutGeo(THREE, cv, size), headMat(tex)); m.userData.noInk = true; return m; };
+  const headMesh = add(mkLayer(1024, false), 0, 0, 0, flat);
+  const headBack = add(mkLayer(512, true), 0, 0, -0.008, flat); headBack.rotation.y = Math.PI;
   const FS = 1024, fc = document.createElement('canvas'); fc.width = fc.height = FS; const fx = fc.getContext('2d');
   const ftex = new THREE.CanvasTexture(fc); ftex.colorSpace = THREE.SRGBColorSpace; ftex.anisotropy = 8;
-  const dg = headShape(new THREE.SphereGeometry(R * 1.004, 28, 24, Math.PI / 2 - SPAN / 2, SPAN, Math.PI / 2 - SPAN / 2, SPAN), R);
-  const decal = add(new THREE.Mesh(dg, new THREE.MeshBasicMaterial({ map: ftex, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 })), 0, 0, 0, flat);
-  decal.castShadow = false; decal.receiveShadow = false; decal.renderOrder = 2;
-  const sd = spec.seed || 0;
+  // the face layer: the head oval (inset) with UVs in the face frame (1 radian = RK * R)
+  const fg = (() => { const sh = new THREE.Shape(), n = 64; for (let i = 0; i <= n; i++) { const [a, b] = ovalPt((i / n) * Math.PI * 2, -0.02); i ? sh.lineTo(a * R, -b * R) : sh.moveTo(a * R, -b * R); }
+    const g = new THREE.ShapeGeometry(sh, 4), p = g.attributes.position, uv = g.attributes.uv, Wf = SPAN * RK * R; for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / Wf, 0.5 + p.getY(i) / Wf); return g; })();
+  const decal = add(new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ map: ftex, transparent: true, depthWrite: false, color: new THREE.Color(1, 1, 1).multiplyScalar(spec.glow ?? 1.0) })), 0, 0, 0.004, flat);
+  decal.renderOrder = 2; decal.userData.noDepth = true; decal.userData.noCheck = true;
   const faceSpec = { skin: spec.skin, brows: spec.brows || 'thick', browC: spec.browC, tache: spec.tache, tacheC: spec.tacheC || (spec.wig ? '#e8e4dc' : null), glasses: spec.glasses, stubble: spec.stubble, wig: spec.wig, smudge: spec.smudge ?? [3, 5, 8, 10, 12].includes(sd) };
-  const extraFace = spec.drawExtra;   // (ctx, S) extra drawing on the face decal (beards, scars, eye patch), in the old 512-unit face frame
+  const extraFace = spec.drawExtra;   // (ctx, S) extra drawing on the face (scars, eye patch), in the old 512-unit face frame
 
-  // hair: chunky 3D spikes sticking out round the sides and back under the hat, a short fringe, and a hair cap
-  if (spec.hair) { const hm = cloth(THREE, spec.hair); const r = ((s) => () => ((s = (s * 16807) % 2147483647) / 2147483647))(sd * 97 + 11);
-    const spike = (len, wid) => new THREE.ConeGeometry(wid, len, 4, 1).scale(1, 1, 0.45);
-    const n = spec.hairN || 13;
-    for (let i = 0; i < n; i++) { const a = Math.PI * 0.42 + (i / (n - 1)) * Math.PI * 1.16, y = 0.1 + (r() - 0.5) * 0.06;   // a = angle round the head from the front (0)
-      const len = 0.13 + r() * 0.07, sp = add(new THREE.Mesh(spike(len, 0.045 + r() * 0.015), hm), 0, 0, 0, flat);
-      const dir = new THREE.Vector3(Math.sin(a), -0.35 - r() * 0.3, Math.cos(a)).normalize(), base = new THREE.Vector3(Math.sin(a) * R * 0.9, y, Math.cos(a) * R * 0.84);
-      sp.position.copy(base).addScaledVector(dir, len * 0.42); sp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); sp.rotateY(r() * 1.5); }
-    if (!['bandana', 'knit'].includes(spec.hat)) for (let i = 0; i < 5; i++) { const a = (i - 2) * 0.25, len = 0.11 + r() * 0.03;   // fringe: short spikes poking down over the forehead, under the brim
-      const sp = add(new THREE.Mesh(spike(len, 0.042), hm), 0, 0, 0, flat); const dir = new THREE.Vector3(Math.sin(a) * 0.6, -0.8, 0.6).normalize();
-      sp.position.set(Math.sin(a) * R * 0.8, 0.17, Math.cos(a) * R * 0.78); sp.position.addScaledVector(dir, len * 0.5); sp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); }
-    add(new THREE.Mesh(headShape(new THREE.SphereGeometry(R * 1.04, 24, 9, 0, Math.PI * 2, 0, Math.PI * 0.42).rotateX(-0.22), R), hm), 0, 0, 0, flat); }
-  // periwig: stacked chunky side rolls (like the reference's conductor), a back mass and a crown cap
-  if (spec.wig) { const wm = headMaterial(THREE, spec.wig, 0.36, 0.55, 'stickyWig', 0.14, 0.3);
-    // each side: one puffy mass (temple to jaw, flaring out) with three curl ridges half sunk into it, so the silhouette
-    // is a smooth puff with drawn grooves (not separate knuckles); a smooth back mass joins the sides; a ribbon queue
-    // one scalloped puff per side: an ellipsoid with three horizontal curl ridges pushed out of its surface, so the
-    // silhouette is one soft mass with a wavy edge (no separate knuckles)
-    const puffG = new THREE.SphereGeometry(0.1, 20, 20); { const p = puffG.attributes.position, n = new THREE.Vector3();
-      for (let i = 0; i < p.count; i++) { n.set(p.getX(i), p.getY(i), p.getZ(i)).normalize(); const y = p.getY(i) / 0.1;
-        const k = 1 + 0.2 * Math.pow(Math.abs(Math.cos(y * Math.PI * 1.5)), 0.5) * (1 - Math.abs(n.z) * 0.4) - 0.1; p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k); }
-      puffG.scale(0.66, 1.28, 1.32); puffG.computeVertexNormals(); }
-    for (const s of [-1, 1]) { const puff = add(new THREE.Mesh(puffG, wm), s * R * 0.93, -0.015, -0.06, flat); puff.rotation.z = -s * 0.1; }
-    const back = add(new THREE.Mesh(headShape(new THREE.SphereGeometry(R * 1.07, 22, 12, Math.PI * 1.02, Math.PI * 0.96, Math.PI * 0.12, Math.PI * 0.6), R), wm), 0, -0.01, -0.01, flat);
-    add(new THREE.Mesh(headShape(new THREE.SphereGeometry(R * 1.045, 24, 8, 0, Math.PI * 2, 0, Math.PI * 0.36).rotateX(-0.35), R), wm), 0, 0, 0, flat);
-    const bow = new THREE.MeshToonMaterial({ color: '#1e1a22', gradientMap: grad(THREE, 'c', [110, 140, 190, 222, 236]) });
-    add(new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, 0.16, 8), wm), 0, -0.21, -R * 0.86, flat);
-    for (const s of [-1, 1]) add(new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6).scale(1.2, 0.7, 0.5), bow), s * 0.03, -0.13, -R * 0.93, flat); }
-  // beard: a chunky mass round the jaw below the mouth, with a few points (the mouth stays drawn above it)
-  if (spec.beard) { const bm = cloth(THREE, spec.beard);
-    const b = add(new THREE.Mesh(headShape(new THREE.SphereGeometry(R * 1.06, 28, 10, Math.PI / 2 - 1.45, 2.9, Math.PI * 0.63, Math.PI * 0.33), R), bm), 0, 0, 0.004, flat);
-    for (const s of [-0.1, 0, 0.1]) { const c = add(new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.13, 5).scale(1, 1, 0.55), bm), s, -R * 0.98 - (s ? 0 : 0.02), R * 0.32, flat); c.rotation.set(Math.PI + 0.5, 0, s * 1.6); }
-  }
-
-  // ---------- ink ----------
-  const noInk = new Set([decal, headMesh]); legs.forEach((l) => { noInk.add(l.th); noInk.add(l.sh); noInk.add(l.kn); }); Object.values(arms).forEach((a) => { if (!sleeveM) { noInk.add(a.up); noInk.add(a.el); } noInk.add(a.lo); noInk.add(a.hand); });
-  addInk(THREE, root, 0.006, noInk);
-  torso.children.forEach((c) => { if (c.userData.ink) c.material = inkMaterial(THREE, 0.006, 4.2); });
-  { const sh = new THREE.Mesh(hg, inkMaterial(THREE, 0.008, 4.4)); sh.userData.noInk = sh.userData.ink = true; headMesh.add(sh); }
-  // ---------- hat (hats.js: detailed, inked, closed solids). The outer group sits R*0.78 above the head centre
-  // (so it can be cloned, flown, floated and stacked); the model inside is offset back to the head centre and scaled
-  // up from the 0.235 head the hats were built for.
+  // ---------- hat (hats.js 3D, squashed flat, seated in front of the painted head; same ink weight as everything else).
+  // The outer group sits R*0.78 above the head centre (so it can be cloned, flown, floated and stacked).
   let hat = null;
   if (spec.hat && spec.hat !== 'none') { hat = new THREE.Group(); hat.position.set(0, R * 0.78, -0.01); hat.userData.isHat = true; head.add(hat);
     const kind = spec.hat === 'cocked' ? 'tricorn' : spec.hat;
     const m = makeHat(THREE, kind, { color: spec.hatC, trim: spec.trimC, plume: spec.plume, dots: spec.dots, pom: spec.pom });
-    // fit to the round head (hats.js models fit a 0.235 x 0.249 x 0.221 egg), seat it snug and low, and tip it a little
-    // to one side and back like the reference's caps (the tilt pivots on the head centre, the model's origin)
     const F = HAT_FIT[kind] || HAT_FIT.tricorn, side = (sd % 2 ? 1 : -1);
-    m.scale.set(F.s[0], F.s[1], F.s[2] * HAT_Z); m.position.set(0, -R * 0.78 + F.dy, 0.01 + (F.dz || 0)); m.rotation.set(F.rx, 0, side * F.rz); hat.add(m); hat.userData.kind = kind; }
+    m.scale.set(F.s[0], F.s[1], F.s[2] * HAT_Z); m.position.set(0, -R * 0.78 + F.dy, 0.01 + HZ + (F.dz || 0)); m.rotation.set(F.rx, 0, side * F.rz); hat.add(m); hat.userData.kind = kind;
+    m.traverse((o) => { if (!o.isMesh) return; o.castShadow = false; o.receiveShadow = false; if (o.userData.ink) o.material = INKM; }); }
 
   // ---------- rig ----------
-  const Y = new THREE.Vector3(0, 1, 0), tmp = new THREE.Vector3(), mid = new THREE.Vector3(), tmpW = new THREE.Vector3();
-  function bone(m, a, b) { tmp.subVectors(b, a); const L = tmp.length(); m.position.copy(a).addScaledVector(tmp, 0.5); m.scale.set(1, Math.max(0.001, L), 1); m.quaternion.setFromUnitVectors(Y, tmp.normalize()); }
+  const tmp = new THREE.Vector3(), mid = new THREE.Vector3(), tmpW = new THREE.Vector3(), T3 = new THREE.Vector3(), P3 = new THREE.Vector3(), E3 = new THREE.Vector3(), M2 = new THREE.Vector3();
   const THI = 0.375, SHIN = 0.375, UP = 0.31, LO = 0.31;
   function leg(i, foot, lift = 0) {   // foot: [x, y, z] of the ankle in body space
-    const l = legs[i], T = new THREE.Vector3(...foot); T.z *= FZ; const end = ik2(THREE, l.hip, T, THI, SHIN, new THREE.Vector3(0, 0, 1), mid);
-    bone(l.th, l.hip, mid); bone(l.sh, mid, end); l.kn.position.copy(mid);
-    l.shoe.position.set(end.x + l.s * 0.006, end.y - 0.035, end.z + 0.035); l.shoe.rotation.set(-lift, l.s * 0.12, 0);
-    if (l.boot) { l.boot.position.copy(end).lerp(mid, 0.2); l.boot.quaternion.copy(l.sh.quaternion); }
+    const l = legs[i]; T3.set(foot[0], foot[1], foot[2] * FZ); const end = ik2(THREE, l.hip, T3, THI, SHIN, P3.set(0, 0, 1), mid);
+    l.tube.userData.tube.update(l.hip, mid, end);
+    l.shoe.position.set(end.x + l.s * 0.004, end.y - 0.03, end.z + 0.03); l.shoe.rotation.set(-lift, l.s * 0.12, 0);
+    if (l.boot) l.boot.userData.tube.update(l.hip, mid, end, 0.72, 1.0);
   }
-  function arm(s, hand, pole = [0, -0.6, -0.6]) { const A = arms[s]; const T = new THREE.Vector3(...hand); T.z *= FZ; const p = new THREE.Vector3(...pole); p.x += A.sg * 0.45;
-    const end = ik2(THREE, A.sh, T, UP, LO, p.normalize(), mid); bone(A.up, A.sh, mid); bone(A.lo, mid, end); A.el.position.copy(mid); A.hand.position.copy(end); }
+  function arm(s, hand, pole = [0, -0.6, -0.6]) { const A = arms[s]; T3.set(hand[0], hand[1], hand[2] * FZ); P3.set(pole[0] + A.sg * 0.45, pole[1], pole[2]).normalize();
+    const end = ik2(THREE, A.sh, T3, UP, LO, P3, mid); E3.copy(end); M2.copy(mid);
+    A.tube.userData.tube.update(A.sh, M2, E3); if (A.sleeve) A.sleeve.userData.tube.update(A.sh, M2, E3, 0, 0.45); A.hand.position.copy(E3);
+    tmp.subVectors(E3, M2); A.hand.rotation.z = Math.atan2(tmp.x, -tmp.y) * 0.8; }
   let lastFace = '';
   const api = {
     root, body, head, arms, legs, spec, decal, R, TOP,
@@ -344,9 +373,9 @@ export function makeSticky(THREE, spec = {}) {
     // than ~125 degrees away keeps its back to the camera instead. Call every frame after place()/root.rotation is set.
     face2cam(cam, k = 0.8) { const P = root.getWorldPosition(tmpW), own = root.rotation.y, to = Math.atan2(cam.position.x - P.x, cam.position.z - P.z);
       const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)); let base = to, d = wrap(own - to); if (Math.abs(d) > 2.2) { base = to + Math.PI; d = wrap(own - base); }
-      root.rotation.y = base + d * (1 - k); root.updateMatrixWorld(true); return root.rotation.y; },
+      root.rotation.y = base + d * (1 - k); shadowG.rotation.y = -root.rotation.y; root.updateMatrixWorld(true); return root.rotation.y; },
     look(cam, max = 0.7) { root.updateMatrixWorld(true); const local = root.worldToLocal(cam.position.clone()); const ang = Math.atan2(local.x, local.z);
-      head.rotation.y = THREE.MathUtils.clamp(ang, -max, max) * 0.85; head.rotation.x = THREE.MathUtils.clamp(-Math.atan2(local.y - HC, Math.hypot(local.x, local.z)) * 0.3, -0.22, 0.22); },
+      head.rotation.y = THREE.MathUtils.clamp(ang, -max, max) * 0.4; head.rotation.x = THREE.MathUtils.clamp(-Math.atan2(local.y - HC, Math.hypot(local.x, local.z)) * 0.2, -0.15, 0.15); },
     // poses. t in seconds. o.k = progress 0..1 for one-shot actions, o.ph = phase offset
     pose(name, t = 0, o = {}) {
       const ph = o.ph || 0, br = Math.sin(t * 2.1 + ph);
@@ -387,13 +416,13 @@ export function makeSticky(THREE, spec = {}) {
   return api;
 }
 // hats are squashed front to back inside the hat group so they read drawn, like the figures (loose clones keep it)
-const HAT_Z = 0.45;
+const HAT_Z = 0.32;
 // per-hat fit inside the hat group: scale (x, y, z), drop (m), back tilt rx and side tilt rz (radians)
 const HAT_FIT = {
-  tricorn: { s: [1.09, 0.98, 1.08], dy: -0.03, rx: -0.07, rz: 0.08 },
-  captain: { s: [1.09, 0.98, 1.08], dy: -0.03, rx: -0.07, rz: 0.06 },
-  bicorn: { s: [1.09, 0.98, 1.08], dy: -0.03, rx: -0.05, rz: 0.06 },
-  straw: { s: [1.09, 0.98, 1.08], dy: -0.03, rx: -0.1, rz: 0.1 },
-  knit: { s: [1.1, 1.0, 1.1], dy: -0.018, rx: -0.05, rz: 0.05 },
-  bandana: { s: [1.13, 1.04, 1.13], dy: -0.008, rx: -0.03, rz: 0.04 },
+  tricorn: { s: [1.09, 0.98, 1.08], dy: 0.005, rx: -0.03, rz: 0.08 },
+  captain: { s: [1.09, 0.98, 1.08], dy: 0.005, rx: -0.03, rz: 0.06 },
+  bicorn: { s: [1.09, 0.98, 1.08], dy: 0.005, rx: -0.02, rz: 0.06 },
+  straw: { s: [1.09, 0.98, 1.08], dy: 0.01, rx: -0.04, rz: 0.1 },
+  knit: { s: [1.1, 1.0, 1.1], dy: 0.005, rx: -0.02, rz: 0.05 },
+  bandana: { s: [1.13, 1.04, 1.13], dy: 0.005, rx: -0.01, rz: 0.04 },
 };

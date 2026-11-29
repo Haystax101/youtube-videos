@@ -278,7 +278,7 @@ function hatFly(c, a, b, k, spin = 6, idx = 0, h0 = 1.6) { const p = a.clone().l
 // a hat bobbing on the water
 function hatFloat(c, x, z, t, ph = 0, idx = 1) { const y = Math.sin(t * 1.1 + x * 0.21) * 0.09 + Math.sin(t * 0.9 - z * 0.17) * 0.08 + 0.15; return hatAt(c, V(x, y, z), [Math.sin(t * 1.3 + ph) * 0.12, ph, Math.cos(t * 1.1 + ph) * 0.12], idx); }
 // a hat sitting on top of another character's hat (a pirate wearing his loot)
-function hatStack(c, wearer, n, idx = 0) { wearer.root.updateMatrixWorld(true); const p = wearer.head.localToWorld(V(0, wearer.R * 0.78 + 0.13 * n + 0.02, -0.01)); return hatAt(c, p, [0, wearer.root.rotation.y + n * 0.5, (n % 2 ? 0.08 : -0.06)], idx); }
+function hatStack(c, wearer, n, idx = 0) { wearer.root.updateMatrixWorld(true); const p = wearer.head.localToWorld(V(0, wearer.R * 0.78 + 0.13 * n + 0.02, -0.01)); return hatAt(c, p, [0, wearer.root.rotation.y + (n % 2 ? 0.12 : -0.12), (n % 2 ? 0.08 : -0.06)], idx); }
 // a hat held in a hand
 function hatInHand(c, holder, side = 'r', idx = 0) { holder.root.updateMatrixWorld(true); const p = holder.handWorld(side); return hatAt(c, p.add(V(0, 0.08, 0)), [0.3, holder.root.rotation.y, 0.2], idx); }
 
@@ -341,7 +341,7 @@ shot(WT(4, 'So'), 'day', move(frame(P(0, -3.6, 5), 30, 120, 14, 44), frame(P(0, 
     SAILORS.forEach((c, i) => place(c, Mr(-2 + i * 1.6, 0.4), RY(0), 'shrug', 'shock', t)); place(MCAP, Mr(-5.6, 0.2), 0, 'shrug', 'shock', t); }, { mer: 'side', sunYaw: 50 });
 shot(WT(4, 'swarm'), 'day', move(frame(Mr(-0.4, 0, DY - 0.3), 6.0, 160, 6, 44), frame(Mr(-0.4, 0, DY - 0.3), 5.2, 150, 6, 44), 0.2),
   (u, t) => { const k = ease(0, 1, u); CREW.slice(0, 4).forEach((c, i) => { place(c, Mr(-2.6 + i * 1.3, -2.0 + k * 1.4 + (i % 2) * 0.3), RY(-15 + i * 6), 'run', 'grin', t, { ph: i * 0.7 }); hatOff(c); c.hand('r').add(CUTLASSES[i % 3]); });
-    SAILORS.forEach((c, i) => place(c, Mr(-1.8 + i * 1.5, 1.6), RY(170), 'shrug', 'shock', t)); }, { mer: 'side', sunYaw: -40 });
+    SAILORS.forEach((c, i) => place(c, Mr(-2.2 + i * 1.5, 1.1), RY(170), 'shrug', 'shock', t)); }, { mer: 'side', sunYaw: -40 });
 shot(WT(4, 'take'), 'day', move(frame(Mr(-0.5, 0.6, DY), 2.4, 160, 3, 40), frame(Mr(-0.5, 0.6, DY), 2.0, 168, 3, 40), 0.5),
   (u, t) => { const k = ease(0.1, 0.55, u); place(CREW[0], Mr(-0.1, 0.0), RY(25), 'grab', 'grin', t, { k: 1 - Math.abs(k - 0.5) * 0.6 }); hatOff(CREW[0]);
     place(SAILORS[1], Mr(-0.9, 1.1), RY(150), k > 0.5 ? 'head' : 'idle', k > 0.5 ? 'shock' : 'worried', t); if (k < 0.5) { } else { hatOff(SAILORS[1]); hatInHand(SAILORS[1], CREW[0]); } }, { mer: 'side', sunYaw: -45 });
