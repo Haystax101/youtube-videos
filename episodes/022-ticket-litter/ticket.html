@@ -1,0 +1,193 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 800; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;inset:0}
+#cap{position:absolute;left:0;right:0;top:1290px;text-align:center}
+#cap span{display:inline-block;font:800 92px Poppins;color:#fff;-webkit-text-stroke:15px #111;paint-order:stroke fill;transform-origin:50% 60%;text-shadow:0 6px 0 rgba(0,0,0,.25)}
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><div id="cap"><span></span></div></div>
+<script type="module">
+// 022 "She threw her speeding ticket out the window" (Fish #292; Manitoba RCMP, 12 Dec 2018). Style test for george's
+// chalk-tyre reference: real 3D round-look characters (prototypes/round-look/char3d.js) in a sunny, detailed main street.
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { makeLook } from '../../prototypes/smol-look/look.js';
+import * as K from '../../prototypes/sticky-look/kit.js';
+import * as ST from '../../prototypes/round-look/street.js';
+import { makeChar, withInk } from '../../prototypes/round-look/char3d.js';
+await document.fonts.load('800 64px Poppins'); let TL = null; try { TL = await (await fetch('./timeline.json')).json(); } catch (e) {}
+const W = 1080, H = 1920;
+const V = (x, y, z) => new THREE.Vector3(x, y, z), D = (a) => a * Math.PI / 180;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
+const ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+// word timings (fallback guesses until the Chatterbox timeline exists)
+const WORDS = TL ? TL.beats.flatMap((b, bi) => b.words.map(w => ({ ...w, bi }))) : 'She threw her speeding ticket out the window. Right in front of the cop. | So he gave her another ticket. For littering.'.split(' ').filter(w => w !== '|').map((w, i) => ({ w, s: 0.25 + i * 0.36 + (i > 13 ? 0.5 : 0), e: 0.25 + i * 0.36 + 0.33 + (i > 13 ? 0.5 : 0) }));
+const clean = (w) => w.replace(/[^A-Za-z0-9'-]/g, '').toLowerCase();
+const WT = (word, n = 1) => { let c = 0; for (const w of WORDS) if (clean(w.w) === word && ++c === n) return w.s; throw new Error('no word ' + word); };
+const DUR = (TL ? TL.duration : WORDS[WORDS.length - 1].e) + 1.8;
+
+// ---------- renderer + light (bright midday sun, hard shadows, blue sky) ----------
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(45, W / H, 0.05, 3000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass }, exposure: 1.0, sat: 1.0, warm: 0.0, bloom: 0.0 });
+const renderer = L.renderer; L.bloomPass.enabled = false; renderer.toneMapping = THREE.NoToneMapping; L.composer.addPass(new OutputPass());   // proper sRGB output: colours land where they are painted
+const SUND = V(0.42, 0.62, -0.66).normalize();   // lowish sun from across the street: long shadows fall onto the pavement toward the camera
+const sky = K.skyDome(THREE, { top: '#1f5fd0', mid: '#3f84e0', horizon: '#a9cdf0', glow: '#dfeaf6', sunDir: SUND }); scene.add(sky);
+scene.environment = K.envFrom(THREE, renderer, sky);
+scene.fog = new THREE.Fog('#b4cbe6', 60, 300);
+scene.add(new THREE.HemisphereLight('#e6ecfa', '#b8a898', 1.12)); scene.environmentIntensity = 0.25;
+const sun = new THREE.DirectionalLight('#fff4e2', 3.0); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.00025; sun.shadow.normalBias = 0.02;
+{ const c = sun.shadow.camera; c.left = c.bottom = -13; c.right = c.top = 13; c.near = 1; c.far = 80; } scene.add(sun, sun.target);
+for (let i = 0; i < 7; i++) { const c = K.cloud(THREE, { seed: i + 3, size: 9 + i * 1.5 }); c.position.set(-140 + i * 48, 70 + (i % 3) * 14, -220 + (i % 2) * 40); scene.add(c); }
+
+// ---------- the street ----------
+const add = (m, x = 0, y = 0, z = 0, p = scene) => { m.position.set(x, y, z); m.traverse(o => { if (o.isMesh && !o.userData.ink) { o.castShadow = true; o.receiveShadow = true; } }); p.add(m); return m; };
+const LEN = 140;
+add(new THREE.Mesh(new THREE.PlaneGeometry(LEN, 15).rotateX(-Math.PI / 2), ST.tex(THREE, ST.asphalt(THREE, { rx: LEN / 7, ry: 2 }))), 0, 0, -6.5);
+{ // lane paint
+  const yel = new THREE.MeshStandardMaterial({ color: '#f2c230', roughness: 0.7 }), wht = new THREE.MeshStandardMaterial({ color: '#eeeeea', roughness: 0.7 });
+  for (const z of [-6.45, -6.25]) add(new THREE.Mesh(new THREE.PlaneGeometry(LEN, 0.1).rotateX(-Math.PI / 2), yel), 0, 0.004, z);
+  add(new THREE.Mesh(new THREE.PlaneGeometry(LEN, 0.12).rotateX(-Math.PI / 2), wht), 0, 0.004, -1.35);
+  for (let x = -60; x <= 60; x += 6.5) add(new THREE.Mesh(new THREE.PlaneGeometry(0.12, 2.3).rotateX(-Math.PI / 2), wht), x + 3.1, 0.004, -0.2);
+}
+const conc = ST.tex(THREE, ST.concrete(THREE, { rx: LEN / 3, ry: 1, slab: 4 }));
+add(new THREE.Mesh(new THREE.BoxGeometry(LEN, 0.15, 0.32), ST.tex(THREE, ST.concrete(THREE, { rx: LEN / 2, ry: 0.2, slab: 1, seed: 3 }))), 0, 0.075, 1.16);
+add(new THREE.Mesh(new THREE.BoxGeometry(LEN, 0.15, 1.3), ST.tex(THREE, ST.pavers(THREE, { base: '#93574c', n: 14, rx: LEN / 1.6, ry: 1.3 / 1.6 }))), 0, 0.075, 1.97);
+add(new THREE.Mesh(new THREE.BoxGeometry(LEN, 0.15, 2.4), conc), 0, 0.075, 3.82);
+// far side kerb + pavement
+add(new THREE.Mesh(new THREE.BoxGeometry(LEN, 0.15, 3.5), conc), 0, 0.075, -15.7);
+// buildings: near side (fronts face -z) and far side (fronts face +z)
+const SHOPS = ['DELI', 'HARDWARE', 'CAFE', 'BAKERY', 'BARBER', 'INSURANCE', 'BOOKS', 'DINER', 'FLORIST', 'OFFICES', 'PHARMACY', 'TOYS'];
+const COLS = ['#7d4a40', '#9c968a', '#6f4640', '#8e8a80', '#84584c', '#a8a39a', '#69423c', '#96928a'];
+{ let x = -60, i = 0; while (x < 60) { const w = 6 + (i * 7 % 4), fl = 2 + (i % 3 === 0 ? 1 : 0); const b = ST.building(THREE, { w, floors: fl, kind: i % 2 ? 'stucco' : 'brick', color: COLS[i % COLS.length], shop: SHOPS[i % SHOPS.length], awning: i % 3 === 2 ? null : (i % 2 ? ['#2f7a4a', '#f2ede4'] : ['#c8302a', '#f2ede4']), seed: i + 1 });
+    b.rotation.y = Math.PI; add(b, x + w, 0.15, 5.0); x += w; i++; } }
+{ let x = -60, i = 5; while (x < 60) { const w = 6 + (i * 5 % 4), fl = 2 + (i % 2); const b = ST.building(THREE, { w, floors: fl, kind: i % 2 ? 'brick' : 'stucco', color: COLS[(i + 3) % COLS.length], shop: SHOPS[(i + 4) % SHOPS.length], awning: i % 3 === 1 ? null : (i % 2 ? ['#c8302a', '#f2ede4'] : ['#2a5a9a', '#f2ede4']), seed: i + 11 });
+    add(b, x, 0.15, -17.4); x += w; i++; } }
+// distant hills + water tower
+{ const hm = new THREE.MeshStandardMaterial({ color: '#7fa97a', roughness: 1 }); for (let i = 0; i < 6; i++) { const h = new THREE.Mesh(new THREE.SphereGeometry(40 + i * 6, 24, 12), hm); h.scale.y = 0.35; add(h, -150 + i * 60, -4, -150 - (i % 2) * 30); }
+  for (const sx of [-1, 1]) { const h = new THREE.Mesh(new THREE.SphereGeometry(60, 24, 12), hm); h.scale.y = 0.22; add(h, sx * 190, -4, -8); } }
+// trees, lamps, hydrant, parking sign along the paver strip
+for (let x = -55, i = 0; x < 60; x += 9.5, i++) { add(ST.tree(THREE, { seed: i + 2, h: 4.4 + (i % 3) * 0.4 }), x, 0.15, 1.95); add(ST.tree(THREE, { seed: i + 40, h: 4.6 }), x + 4, 0.15, -14.8); }
+for (let x = -52.5; x < 60; x += 9.5) { add(ST.lampPost(THREE), x, 0.15, 1.75); const lp = ST.lampPost(THREE); add(lp, x + 4.7, 0.15, -14.5); }
+add(ST.hydrant(THREE), 4.1, 0.15, 1.7);
+add(ST.signPost(THREE, ST.labelTex(THREE, 'NO STOPPING', { w: 512, h: 768, bg: '#f4f1e6', fg: '#c8261e', border: '#c8261e', font: '800 92px Poppins, Arial Black, sans-serif', sub: '8 AM - 6 PM' })), -3.4, 0.15, 1.6);
+// parked and moving traffic
+const car = ST.sedan2(THREE, { color: '#5b8acb', roof: '#eef0f2', openDriver: true }); car.root.rotation.y = Math.PI; add(car.root, 0, 0, -0.05);
+const cruiser = ST.sedan2(THREE, { color: '#f0f0ee', stripe: '#1d3f9a', police: true, openDriver: false, interior: '#2a2a30', plate: 'RCP 911' }); cruiser.root.rotation.y = Math.PI; add(cruiser.root, 6.4, 0, -0.1);
+const parked = [['#6f9a4c', -7.0, '#e9e4d2'], ['#b8423a', -13.2, null], ['#e6dec6', 13.6, null], ['#4a6a94', -19.5, '#eeeae0'], ['#a8b4be', 20.0, null]];
+for (const [c, x, r] of parked) { const s = ST.sedan2(THREE, { color: c, roof: r, openDriver: false, seed: x }); s.root.rotation.y = Math.PI; add(s.root, x, 0, -0.1); }
+for (const [c, x] of [['#c89a3e', -9], ['#5d7d5a', 15], ['#7a3440', -25]]) { const s = ST.sedan2(THREE, { color: c, openDriver: false }); add(s.root, x, 0, -11.6); }
+// police lights: find the light-bar materials
+const LIGHTS = []; cruiser.root.traverse(o => { if (o.userData.light) LIGHTS.push(o.userData.light); });
+
+// ---------- the cast ----------
+const cop = makeChar(THREE, { outfit: 'cop', outfitOpts: { color: '#31508f' }, hair: { style: 'short', color: '#3e281a' }, hat: 'cop', seed: 1 }); scene.add(cop.root);
+const drv = makeChar(THREE, { pull: 0.04, outfit: 'puffer', hair: { style: 'bob', color: '#7a4424', bun: true }, seed: 2 }); scene.add(drv.root);
+const DS = 0.8; drv.root.scale.setScalar(DS);
+// passers-by (the street is alive): shirt/office types walking both ways on both pavements
+const WALKERS = [['shirt', { color: '#f4f1ea', tie: '#2a6ad0', pants: '#3a3a44' }, { style: 'short', color: '#2a1a12' }, 3.9, 1, 0.0, 1.15],
+  ['shirt', { color: '#f6d8e0', tie: '#7a2a5a', pants: '#5a4a38' }, { style: 'bob', color: '#c89048' }, 3.3, -1, 7.0, 1.0],
+  ['puffer', { color: '#3a9a7a' }, { style: 'short', color: '#7a4a2a' }, -15.6, 1, -4.0, 1.1],
+  ['shirt', { color: '#e8e0c8', tie: '#c8302a', pants: '#2a3048' }, { style: 'bob', color: '#2a1a12', bun: true }, -15.2, -1, 3.0, 0.95]]
+  .map(([outfit, outfitOpts, hair, z, dir, x0, sp], i) => { const c = makeChar(THREE, { outfit, outfitOpts, hair, seed: 10 + i }); scene.add(c.root); return { c, z, dir, x0, sp }; });
+function actWalkers(t) { for (const w of WALKERS) { const x = w.x0 + w.dir * w.sp * t; w.c.root.position.set(x, 0.15, w.z); w.c.root.rotation.y = w.dir > 0 ? Math.PI / 2 : -Math.PI / 2; const o = w.c.walk(t * w.sp / 0.95 + w.x0); o.expr = 'neutral'; o.look = [Math.sin(t * 0.7 + w.x0) * 0.3, 0, 0]; w.c.set(o, t); } }
+// props: the crumpled ticket ball, the officer's notepad, the new ticket
+const paperM = new THREE.MeshStandardMaterial({ color: '#f4f1e8', roughness: 0.8, flatShading: true });
+const ballG = new THREE.IcosahedronGeometry(0.045, 1); { const p = ballG.attributes.position, r = K.rng(5); for (let i = 0; i < p.count; i++) { const k = 0.75 + r() * 0.5; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } ballG.computeVertexNormals(); }
+const ball = withInk(THREE, new THREE.Mesh(ballG, paperM), 0.006); ball.castShadow = true; scene.add(ball);
+const ticketT = (title, amt) => { const c = document.createElement('canvas'); c.width = 512; c.height = 720; const x = c.getContext('2d'); x.fillStyle = '#f6f2e6'; x.fillRect(0, 0, 512, 720); x.fillStyle = '#c8261e'; x.fillRect(0, 0, 512, 110);
+  x.fillStyle = '#fff'; x.font = '800 64px Poppins'; x.textAlign = 'center'; x.fillText('TICKET', 256, 80); x.fillStyle = '#1a1a1a'; x.font = '800 70px Poppins'; x.fillText(title, 256, 240); x.fillStyle = '#c8261e'; x.font = '800 120px Poppins'; x.fillText(amt, 256, 410);
+  x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 4; for (let i = 0; i < 5; i++) { x.beginPath(); x.moveTo(60, 490 + i * 42); x.lineTo(452, 490 + i * 42); x.stroke(); }
+  x.strokeStyle = '#1a1a1a'; x.lineWidth = 6; x.beginPath(); x.moveTo(300, 690); for (let i = 0; i < 8; i++) x.lineTo(310 + i * 20, 670 + (i % 2) * 22); x.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const sheet = (tex, w, h) => { const g = new THREE.Group(); const m = withInk(THREE, new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.004), [paperM, paperM, paperM, paperM, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }), paperM]), 0.005); m.castShadow = true; g.add(m); scene.add(g); return g; };
+const newTicket = sheet(ticketT('LITTERING', '$174'), 0.16, 0.225);
+const pad = sheet(ticketT('LITTERING', '$174'), 0.13, 0.18);
+
+// ---------- captions ----------
+const capEl = document.querySelector('#cap span');
+function caption(t) { let cur = ''; for (const w of WORDS) if (t >= w.s - 0.02 && t < w.e + 0.12) cur = w.w; capEl.textContent = cur; const w0 = WORDS.find(w => w.w === cur && t >= w.s - 0.02); const k = w0 ? clamp((t - w0.s) / 0.1) : 1; capEl.style.transform = `scale(${0.82 + 0.18 * k})`; capEl.style.opacity = cur ? 1 : 0; }
+
+// ---------- acting ----------
+const CAR = car.root.position; // car-local -> world helper
+const cw = (x, y, z) => V(-x, y, -z).add(CAR);   // the car faces -x (rotated half a turn)
+function actDriver(t, mode) {
+  // seated in the driver's seat; the car faces -x and the open window on her left is on the pavement side (+z)
+  drv.root.position.copy(cw(0.0, 0.62 - 0.86 * DS, -0.42)); drv.root.rotation.set(0, -Math.PI / 2, 0);
+  const o = { footR: V(-0.12, 0.35, 0.6), footL: V(0.12, 0.35, 0.6), lean: -0.05 };
+  const wheel = (s) => drv.bodyPoint(s * 0.12, 0.42, 0.42);
+  if (mode === 'throw') { const tt = t - T_THROW; // crumple at the window, then flick it out
+    const crumple = Math.sin(t * 22) * 0.012 * (tt < 0 ? 1 : 0);
+    const k = ease(-0.25, 0.12, tt);
+    o.handL = drv.bodyPoint(lerp(0.3, 0.62, k), lerp(0.42, 0.55, k) + crumple, lerp(0.2, 0.15, k)); o.handR = tt < -0.3 ? drv.bodyPoint(0.15, 0.4 + crumple, 0.25) : wheel(-1);
+    o.expr = tt > -0.15 ? 'wink' : 'smug'; o.look = [lerp(0.75, 1.0, k), 0.05, 0.12 + Math.sin(t * 5) * 0.04]; o.lean = -0.05 + k * 0.05; o.sway = -k * 0.1; }
+  else if (mode === 'wait') { o.handR = wheel(-1); o.handL = wheel(1); o.expr = 'laugh'; o.bob = Math.abs(Math.sin(t * 11)) * 0.015; o.look = [0.6, -0.1 + Math.sin(t * 11) * 0.05, 0.1]; }
+  else if (mode === 'read') { // holding the littering ticket up, horrified
+    const k = ease(T_READ - 0.1, T_READ + 0.25, t);
+    o.handL = drv.bodyPoint(0.62, 0.5 + k * 0.03, 0.12); o.handR = wheel(-1);
+    o.expr = t < T_LIT ? 'sceptical' : t < T_LIT + 0.5 ? 'shock' : 'worried'; o.sway = t > T_LIT + 0.5 ? Math.sin(t * 30) * 0.012 : 0; o.look = [0.55, lerp(0.15, -0.05, ease(T_LIT, T_LIT + 0.3, t)), 0.0]; o.lean = 0.04; }
+  drv.set(o, t);
+}
+function actCop(t, mode) {
+  cop.root.position.set(-0.55, 0.15, 1.95); cop.root.rotation.set(0, mode === 'write' ? D(115) : mode === 'watch' ? D(-155) : D(-125), 0);
+  const o = { expr: t > T_READ ? 'smugcop' : 'bored', look: [0, 0.1, 0], footR: V(-0.11, 0, 0.0), footL: V(0.12, 0, 0.06), footYawR: -0.15, footYawL: 0.2 };
+  const shift = Math.sin(t * 1.1) * 0.015; o.sway = shift; o.twist = Math.sin(t * 0.7) * 0.05;
+  if (mode === 'stand') { o.handL = cop.bodyPoint(0.24, 0.12, 0.0); o.handR = cop.bodyPoint(-0.2, 0.18, 0.08); o.look = [0.35 + Math.sin(t * 0.6) * 0.1, 0.1, 0.04]; }
+  else if (mode === 'watch') { const k = ease(T_LAND - 0.2, T_LAND + 0.3, t), k2 = ease(T_LAND + 0.7, T_LAND + 1.0, t); o.look = [lerp(0.1, -0.15, k), lerp(0.1, 0.55, k) * (1 - k2 * 0.8), 0.06]; o.lean = k * 0.1 * (1 - k2); o.expr = k2 > 0.5 ? 'sceptical' : 'deadpan'; o.eyes = [0, -k * (1 - k2)]; o.look[2] = k2 * 0.14;
+    o.handL = cop.bodyPoint(0.24, 0.12, 0.0); o.handR = cop.bodyPoint(-0.2, 0.18, 0.08); o.blink = (t > T_LAND + 0.55 && t < T_LAND + 0.75) ? 1 : undefined; }
+  else if (mode === 'write') { const sc = Math.sin(t * 14) * 0.02, sc2 = Math.sin(t * 9) * 0.012; o.handL = cop.bodyPoint(0.06, 0.38, 0.3); o.handR = cop.bodyPoint(-0.02 + sc, 0.42 + sc2, 0.33); o.look = [0.15, 0.22, Math.sin(t * 3) * 0.05]; o.expr = t > WT('another') ? 'smugcop' : 'focus'; o.lean = 0.06; }
+  cop.set(o, t);
+}
+// ball flight: from her hand out of the window to the asphalt at the officer's feet
+let T_THROW, T_LAND, T_READ, T_LIT;
+function ballAt(t) { const tt = t - T_THROW; if (tt < 0) { ball.position.copy(drv.handWorld('l')).add(V(0.0, 0.03, 0.02)); ball.rotation.set(t * 3, t * 2, 0); return; }
+  const P0 = BALL0, v = V(-0.25, 1.3, 1.5), g = 9.8; let p = P0.clone().addScaledVector(v, tt); p.y -= 0.5 * g * tt * tt;
+  const ground = 0.19; if (p.y < ground && tt > 0.1) { // bounce once then roll along the pavers
+    const tl = T_LAND - T_THROW, after = tt - tl; const P1 = P0.clone().addScaledVector(v, tl); p = V(P1.x - 0.12 * (1 - Math.exp(-after * 3)), ground + Math.max(0, Math.sin(Math.min(after / 0.35, 1) * Math.PI)) * 0.12, P1.z + 0.18 * (1 - Math.exp(-after * 3))); }
+  ball.position.copy(p); ball.rotation.set(t * 9, t * 7, 0); }
+let BALL0 = V();
+
+// ---------- shots ----------
+const SH = [];
+function setup() {
+  T_THROW = WT('window') - 0.25; T_READ = WT('so') + 1.0; T_LIT = WT('littering') - 0.15;
+  // land time from the ballistic arc
+  actDriver(T_THROW, 'throw'); drv.root.updateMatrixWorld(true); BALL0 = drv.handWorld('l');
+  { const v = 1.3, y0 = BALL0.y - 0.19; T_LAND = T_THROW + (v + Math.sqrt(v * v + 2 * 9.8 * y0)) / 9.8; }
+  const cut = [0, WT('out') - 0.05, WT('right') - 0.05, WT('so') - 0.15, WT('for') - 0.1, DUR];
+  SH.push({ t0: cut[0], t1: cut[1], f(t, u) { actDriver(t, 'throw'); actCop(t, 'stand');   // A: wide down the pavement: car at the kerb, officer at her window, the street running away
+    cam.fov = 40; cam.position.set(lerp(-4.5, -4.1, u), 1.45, lerp(3.3, 3.15, u)); cam.lookAt(0.3, 1.0, 1.0); } });
+  SH.push({ t0: cut[1], t1: cut[2], f(t, u) { actDriver(t, 'throw'); actCop(t, 'watch');   // B: low on the pavers, the ball drops in by the officer's feet
+    cam.fov = 50; cam.position.set(lerp(-2.6, -2.5, u), 0.42, 3.0); cam.lookAt(-0.35, 0.75, 1.3); } });
+  SH.push({ t0: cut[2], t1: cut[3], f(t, u) { actDriver(t, 'wait'); actCop(t, 'watch');    // C: close on the officer from her window, unimpressed
+    cam.fov = 40; cam.position.set(lerp(-1.25, -1.15, u), 1.3, lerp(0.55, 0.6, u)); cam.lookAt(-0.5, 1.58, 1.95); } });
+  SH.push({ t0: cut[3], t1: cut[4], f(t, u) { actDriver(t, 'wait'); actCop(t, 'write');    // D: from behind the car along the pavement, officer writing
+    cam.fov = 42; cam.position.set(lerp(3.6, 3.3, u), 1.5, lerp(3.2, 3.05, u)); cam.lookAt(-0.6, 1.05, 1.5); } });
+  SH.push({ t0: cut[4], t1: cut[5], f(t, u) { actDriver(t, 'read'); actCop(t, 'stand');    // E: the driver reads the new ticket
+    cam.fov = 36; cam.position.set(lerp(-1.75, -1.6, u), 1.35, lerp(2.35, 2.2, u)); cam.lookAt(-0.12, 1.12, 0.5); } });
+}
+setup();
+window.SHOTS = SH.map(s => s.t0); window.DURATION = DUR;
+window.QA = { actors: () => [cop, drv].map(c => c.root) };
+window.renderFrame = (t) => {
+  const s = SH.find(s => t >= s.t0 && t < s.t1) || SH[SH.length - 1]; const u = clamp((t - s.t0) / (s.t1 - s.t0));
+  s.f(t, u);
+  // props
+  actWalkers(t); ballAt(t); ball.visible = t > 0.0;
+  pad.visible = SH.indexOf(s) === 3; if (pad.visible) { pad.position.copy(cop.handWorld('l')).add(V(0, 0.08, 0.02)); pad.rotation.set(-0.9, D(-12), 0); }
+  newTicket.visible = SH.indexOf(s) === 4; if (newTicket.visible) { const a = drv.handWorld('l'); newTicket.position.copy(a).add(V(-0.02, 0.09, 0.03)); newTicket.rotation.set(0, Math.atan2(cam.position.x - newTicket.position.x, cam.position.z - newTicket.position.z), 0); newTicket.rotateX(-0.1); }
+  // police lights pulse (smooth, no strobe)
+  LIGHTS.forEach((m, i) => { m.emissiveIntensity = 0.5 + 1.2 * Math.max(0, Math.sin(t * 7 + i * Math.PI)); });
+  // shadow box follows the action
+  const f = V(-0.3, 0, 1.2); sun.target.position.copy(f); sun.position.copy(f).addScaledVector(SUND, 40);
+  cam.updateMatrixWorld(); caption(t); L.render();
+};
+window.READY = true;
+</script></body></html>

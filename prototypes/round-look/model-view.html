@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}#stage{position:relative;width:1080px;height:1920px;overflow:hidden}canvas{position:absolute;inset:0}</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas></div>
+<script type="module">
+// Contact sheet of CC0 models under the round-look lighting. ?set=cars|trees|street ; renderFrame(t) no-op camera.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { makeLook } from '../smol-look/look.js';
+import * as K from '../sticky-look/kit.js';
+const W = 1080, H = 1920, V = (x, y, z) => new THREE.Vector3(x, y, z);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, W / H, 0.05, 3000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass }, exposure: 1.0, sat: 1.0, warm: 0.0, bloom: 0.0 });
+const renderer = L.renderer; L.bloomPass.enabled = false; renderer.toneMapping = THREE.NoToneMapping; L.composer.addPass(new OutputPass());
+const SUND = V(-0.55, 0.75, 0.4).normalize();
+const sky = K.skyDome(THREE, { top: '#1f5fd0', mid: '#3f84e0', horizon: '#a9cdf0', glow: '#dfeaf6', sunDir: SUND }); scene.add(sky);
+scene.environment = K.envFrom(THREE, renderer, sky); scene.environmentIntensity = 0.25;
+scene.add(new THREE.HemisphereLight('#e6ecfa', '#b8a898', 1.35));
+const sun = new THREE.DirectionalLight('#fff4e2', 2.6); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.03;
+{ const c = sun.shadow.camera; c.left = c.bottom = -22; c.right = c.top = 22; c.near = 1; c.far = 120; } sun.position.copy(SUND).multiplyScalar(50); scene.add(sun, sun.target);
+const g = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#8d8f96', roughness: 1 })); g.receiveShadow = true; scene.add(g);
+const q = new URLSearchParams(location.search), list = (q.get('m') || '').split(',').filter(Boolean), size = +(q.get('size') || 4), cols = +(q.get('cols') || 3);
+const loader = new GLTFLoader(); window.INFO = [];
+for (let i = 0; i < list.length; i++) { const gl = await loader.loadAsync('/models-cc0/' + list[i]); const o = gl.scene; const b = new THREE.Box3().setFromObject(o), s = b.getSize(V(0, 0, 0)); const k = size / Math.max(s.x, s.y, s.z);
+  window.INFO.push([list[i], s.x.toFixed(2), s.y.toFixed(2), s.z.toFixed(2)]);
+  const h = new THREE.Group(); o.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); h.add(o); h.scale.setScalar(k); h.rotation.y = +(q.get('rot') || 0.6);
+  h.position.set((i % cols - (cols - 1) / 2) * size * 1.25, 0, (Math.floor(i / cols)) * size * 1.5); h.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } }); scene.add(h); }
+const rows = Math.ceil(list.length / cols), zc = (rows - 1) * size * 0.75;
+cam.position.set(0, size * rows * 1.5 + 6, zc + size * rows * 1.6 + 8); cam.lookAt(0, 0.5, zc);
+window.DURATION = 1; window.SHOTS = [0]; window.renderFrame = () => L.composer.render(); window.renderFrame(0); window.READY = true;
+</script></body></html>
