@@ -62,7 +62,7 @@ const FACE = {
 // outlined mouths. Drawn in the style of prototypes/walk-circles/people2d.js. No blush, no crown crease.
 const LID = { dot: 0.12, half: 0.5, wide: 0, squeeze: 1, closed: 1 };
 export function talkFlap(t) { return Math.max(0, Math.sin(t * 21) * 0.6 + Math.sin(t * 13.3) * 0.4); }
-function drawFace(x, S, spec, expr, t, talk = 0) {
+export function drawFace(x, S, spec, expr, t, talk = 0) {
   const F = FACE[expr] || FACE.neutral; x.clearRect(0, 0, S, S);
   const cx = S / 2, ey = S * 0.55 - (F.lift || 0) * 0.3, k = S / 512; x.lineCap = 'round'; x.lineJoin = 'round';
   const P = (path, fill, lw) => { x.beginPath(); path(); if (fill) { x.fillStyle = fill; x.fill(); } if (lw) { x.lineWidth = lw * k; x.strokeStyle = INK; x.stroke(); } };
