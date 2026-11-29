@@ -6,7 +6,7 @@
   {
    "check": "dark",
    "status": "WARN",
-   "detail": "dark stretch at 13.20-14.17s (70% dark), 15.90-16.30s (75% dark): fine if the shot is meant to be dark, a bug if the camera is inside a wall or prop"
+   "detail": "dark stretch at 13.30-14.17s (67% dark), 15.90-16.30s (75% dark): fine if the shot is meant to be dark, a bug if the camera is inside a wall or prop"
   },
   {
    "check": "freeze",
@@ -41,7 +41,7 @@
   {
    "check": "flicker",
    "status": "WARN",
-   "detail": "2 one-frame pop(s), worst at 20.00s, 12.13s -> look at qa/flicker.jpg (before / pop / after): a flashing facade, vanishing ground or swimming shadow is a FAIL; snow, sparks or a cut are fine"
+   "detail": "3 one-frame pop(s), worst at 20.00s, 12.13s, 15.97s -> look at qa/flicker.jpg (before / pop / after): a flashing facade, vanishing ground or swimming shadow is a FAIL; snow, sparks or a cut are fine"
   },
   {
    "check": "vanish",
@@ -61,5 +61,5 @@
  ],
  "contact_sheet": "episodes/021-pirate-hats/qa/contact.jpg",
  "review": null,
- "review_mtime": 1795959589.1611726
+ "review_mtime": 1795963318.6039581
 }
