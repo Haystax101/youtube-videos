@@ -19,6 +19,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { makeLook } from '../../prototypes/smol-look/look.js';
 import * as K from '../../prototypes/sticky-look/kit.js';
 import * as ST from '../../prototypes/round-look/street.js';
@@ -78,6 +79,10 @@ for (let x = -55, i = 0; x < 60; x += 9.5, i++) { add(ST.tree(THREE, { seed: i +
 for (let x = -52.5; x < 60; x += 9.5) { add(ST.lampPost(THREE), x, 0.15, 1.75); const lp = ST.lampPost(THREE); add(lp, x + 4.7, 0.15, -14.5); }
 add(ST.hydrant(THREE), 4.1, 0.15, 1.7);
 add(ST.signPost(THREE, ST.labelTex(THREE, 'NO STOPPING', { w: 512, h: 768, bg: '#f4f1e6', fg: '#c8261e', border: '#c8261e', font: '800 92px Poppins, Arial Black, sans-serif', sub: '8 AM - 6 PM' })), -3.4, 0.15, 1.6);
+// street furniture (CC0 models, see prototypes/round-look/models/README.md): benches and bins along the shop fronts
+{ const ld = new GLTFLoader(); const fit = async (file, size, axis) => { const o = (await ld.loadAsync('../../prototypes/round-look/models/' + file)).scene; const b = new THREE.Box3().setFromObject(o), sz = b.getSize(V(0, 0, 0)); const h = new THREE.Group(); o.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); h.add(o); h.scale.setScalar(size / sz[axis]); h.userData.long = sz.x >= sz.z ? 'x' : 'z'; return h; };
+  const bench = await fit('bench.glb', 1.7, 'x'), bin = await fit('bin.glb', 0.9, 'y'); if (bench.userData.long === 'z') bench.children[0].rotation.y = Math.PI / 2;
+  for (const x of [-11.5, -5.2, 2.4, 9.6, 16.5]) { const b = bench.clone(); b.rotation.y = Math.PI; add(b, x, 0.15, 4.5); const n = bin.clone(); add(n, x + 1.45, 0.15, 4.45); } }
 // parked and moving traffic
 const car = ST.sedan2(THREE, { color: '#5b8acb', roof: '#eef0f2', openDriver: true }); car.root.rotation.y = Math.PI; add(car.root, 0, 0, -0.05);
 const cruiser = ST.sedan2(THREE, { color: '#f0f0ee', stripe: '#1d3f9a', police: true, openDriver: false, interior: '#2a2a30', plate: 'RCP 911' }); cruiser.root.rotation.y = Math.PI; add(cruiser.root, 6.4, 0, -0.1);
@@ -136,13 +141,14 @@ function actDriver(t, mode) {
   drv.set(o, t);
 }
 function actCop(t, mode) {
-  cop.root.position.set(-0.55, 0.15, 1.95); cop.root.rotation.set(0, mode === 'write' ? D(115) : mode === 'watch' ? D(-155) : D(-125), 0);
+  cop.root.position.set(-0.55, 0.15, 1.95); cop.root.rotation.set(0, mode === 'write' ? D(115) : (mode === 'watch' || mode === 'tip') ? D(-155) : D(-125), 0);
   const o = { expr: t > T_READ ? 'smugcop' : 'bored', look: [0, 0.1, 0], footR: V(-0.11, 0, 0.0), footL: V(0.12, 0, 0.06), footYawR: -0.15, footYawL: 0.2 };
   const shift = Math.sin(t * 1.1) * 0.015; o.sway = shift; o.twist = Math.sin(t * 0.7) * 0.05;
   if (mode === 'stand') { o.handL = cop.bodyPoint(0.24, 0.12, 0.0); o.handR = cop.bodyPoint(-0.2, 0.18, 0.08); o.look = [0.35 + Math.sin(t * 0.6) * 0.1, 0.1, 0.04]; }
   else if (mode === 'watch') { const k = ease(T_LAND - 0.2, T_LAND + 0.3, t), k2 = ease(T_LAND + 0.7, T_LAND + 1.0, t); o.look = [lerp(0.1, -0.15, k), lerp(0.1, 0.55, k) * (1 - k2 * 0.8), 0.06]; o.lean = k * 0.1 * (1 - k2); o.expr = k2 > 0.5 ? 'sceptical' : 'deadpan'; o.eyes = [0, -k * (1 - k2)]; o.look[2] = k2 * 0.14;
     o.handL = cop.bodyPoint(0.24, 0.12, 0.0); o.handR = cop.bodyPoint(-0.2, 0.18, 0.08); o.blink = (t > T_LAND + 0.55 && t < T_LAND + 0.75) ? 1 : undefined; }
   else if (mode === 'write') { const sc = Math.sin(t * 14) * 0.02, sc2 = Math.sin(t * 9) * 0.012; o.handL = cop.bodyPoint(0.06, 0.38, 0.3); o.handR = cop.bodyPoint(-0.02 + sc, 0.42 + sc2, 0.33); o.look = [0.15, 0.22, Math.sin(t * 3) * 0.05]; o.expr = t > WT('another') ? 'smugcop' : 'focus'; o.lean = 0.06; }
+  else if (mode === 'tip') { const k = ease(0.1, 0.4, t - (T_LIT + 1.7)) - ease(0.75, 1.1, t - (T_LIT + 1.7)); o.handL = cop.bodyPoint(0.24, 0.12, 0.0); o.handR = cop.bodyPoint(lerp(-0.2, -0.33, k), lerp(0.18, 0.8, k), lerp(0.08, 0.3, k)); o.look = [0.0, 0.1 + k * 0.12, 0.06]; o.expr = k > 0.4 ? 'wink' : 'smugcop'; }
   cop.set(o, t);
 }
 // ball flight: from her hand out of the window to the asphalt at the officer's feet
@@ -161,7 +167,7 @@ function setup() {
   // land time from the ballistic arc
   actDriver(T_THROW, 'throw'); drv.root.updateMatrixWorld(true); BALL0 = drv.handWorld('l');
   { const v = 1.3, y0 = BALL0.y - 0.19; T_LAND = T_THROW + (v + Math.sqrt(v * v + 2 * 9.8 * y0)) / 9.8; }
-  const cut = [0, WT('out') - 0.05, WT('right') - 0.05, WT('so') - 0.15, WT('for') - 0.1, DUR];
+  const cut = [0, WT('out') - 0.05, WT('right') - 0.05, WT('so') - 0.15, WT('for') - 0.1, T_LIT + 1.7, DUR];
   SH.push({ t0: cut[0], t1: cut[1], f(t, u) { actDriver(t, 'throw'); actCop(t, 'stand');   // A: wide down the pavement: car at the kerb, officer at her window, the street running away
     cam.fov = 40; cam.position.set(lerp(-4.5, -4.1, u), 1.45, lerp(3.3, 3.15, u)); cam.lookAt(0.3, 1.0, 1.0); } });
   SH.push({ t0: cut[1], t1: cut[2], f(t, u) { actDriver(t, 'throw'); actCop(t, 'watch');   // B: low on the pavers, the ball drops in by the officer's feet
@@ -172,13 +178,15 @@ function setup() {
     cam.fov = 42; cam.position.set(lerp(3.6, 3.3, u), 1.5, lerp(3.2, 3.05, u)); cam.lookAt(-0.6, 1.05, 1.5); } });
   SH.push({ t0: cut[4], t1: cut[5], f(t, u) { actDriver(t, 'read'); actCop(t, 'stand');    // E: the driver reads the new ticket
     cam.fov = 36; cam.position.set(lerp(-1.75, -1.6, u), 1.35, lerp(2.35, 2.2, u)); cam.lookAt(-0.12, 1.12, 0.5); } });
+  SH.push({ t0: cut[5], t1: cut[6], f(t, u) { actDriver(t, 'read'); actCop(t, 'tip');     // F: button on the officer, tipping his cap
+    cam.fov = 40; cam.position.set(lerp(-1.3, -1.2, u), 1.3, lerp(0.5, 0.58, u)); cam.lookAt(-0.5, 1.56, 1.95); } });
 }
 setup();
 window.SHOTS = SH.map(s => s.t0); window.DURATION = DUR;
 window.QA = { actors: () => [cop, drv].map(c => c.root) };
 window.renderFrame = (t) => {
   const s = SH.find(s => t >= s.t0 && t < s.t1) || SH[SH.length - 1]; const u = clamp((t - s.t0) / (s.t1 - s.t0));
-  s.f(t, u);
+  s.f(t, u); drv.root.visible = SH.indexOf(s) !== 5;   // shot F's camera sits where her head is
   // props
   actWalkers(t); ballAt(t); ball.visible = t > 0.0;
   pad.visible = SH.indexOf(s) === 3; if (pad.visible) { pad.position.copy(cop.handWorld('l')).add(V(0, 0.08, 0.02)); pad.rotation.set(-0.9, D(-12), 0); }

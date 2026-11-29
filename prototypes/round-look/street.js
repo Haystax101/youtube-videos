@@ -145,12 +145,13 @@ export function tree(THREE, { seed = 1, h = 4.6, s = 1 } = {}) {
   const V = (a, b, c) => new THREE.Vector3(a, b, c); const top = V((r() - 0.5) * 0.4, h * 0.62, (r() - 0.5) * 0.4);
   tubeTo([V(0, 0, 0), V(0.05, h * 0.3, 0), top], 0.09 * s);
   const clumps = [];
-  for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + r(), rr = 0.7 + r() * 0.6, y = h * (0.7 + r() * 0.25); const end = V(Math.cos(a) * rr, y, Math.sin(a) * rr); tubeTo([top, top.clone().lerp(end, 0.5).add(V(0, 0.2, 0)), end], 0.035 * s); clumps.push(end); }
-  clumps.push(V(0, h * 0.98, 0));
-  // each clump = a cluster of small leafy puffs (a broken, leafy silhouette instead of one big lump)
-  const puff = new THREE.IcosahedronGeometry(1, 2); { const p = puff.attributes.position; for (let i = 0; i < p.count; i++) { const v = V(p.getX(i), p.getY(i), p.getZ(i)); v.multiplyScalar(1 + 0.1 * Math.sin(v.x * 9) * Math.sin(v.y * 8 + 2) * Math.sin(v.z * 10)); p.setXYZ(i, v.x, v.y * 0.85, v.z); } puff.computeVertexNormals(); }
-  for (const c of clumps) for (let k = 0; k < 6; k++) { const o = new THREE.Mesh(puff, leaf); const rr = (0.28 + r() * 0.2) * s; o.scale.setScalar(rr);
-    o.position.copy(c).add(V((r() - 0.5) * 0.9 * s, (r() - 0.3) * 0.5 * s, (r() - 0.5) * 0.9 * s)); o.rotation.set(r() * 3, r() * 3, r() * 3); o.castShadow = o.receiveShadow = true; g.add(o); }
+  // five or six separate leafy clumps on visible forking branches (open silhouette with sky between them)
+  const N = 5 + (r() > 0.5 ? 1 : 0);
+  for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2 + r() * 0.6, rr = (1.0 + r() * 0.55) * s, y = h * (0.74 + r() * 0.2); const end = V(Math.cos(a) * rr, y, Math.sin(a) * rr); tubeTo([top.clone().add(V(0, -h * 0.12, 0)), top.clone().lerp(end, 0.45).add(V(0, 0.12, 0)), end], 0.045 * s); clumps.push([end, 0.62 + r() * 0.18]); }
+  clumps.push([V(top.x, h * 1.02, top.z), 0.72]);
+  const puff = new THREE.IcosahedronGeometry(1, 3); { const p = puff.attributes.position; for (let i = 0; i < p.count; i++) { const v = V(p.getX(i), p.getY(i), p.getZ(i)); v.multiplyScalar(1 + 0.07 * Math.sin(v.x * 7) * Math.sin(v.y * 6 + 2) * Math.sin(v.z * 8)); p.setXYZ(i, v.x, v.y * 0.8, v.z); } puff.computeVertexNormals(); }
+  for (const [c, R0] of clumps) { const big = new THREE.Mesh(puff, leaf); big.scale.setScalar(R0 * s); big.position.copy(c); big.rotation.y = r() * 6; big.castShadow = big.receiveShadow = true; g.add(big);
+    for (let k = 0; k < 4; k++) { const o = new THREE.Mesh(puff, leaf); const a = r() * 6.28, rr = R0 * s * (0.42 + r() * 0.14); o.scale.setScalar(rr); o.position.copy(c).add(V(Math.cos(a) * R0 * s * 0.75, (r() - 0.45) * R0 * s * 0.6, Math.sin(a) * R0 * s * 0.75)); o.rotation.set(r() * 3, r() * 3, r() * 3); o.castShadow = o.receiveShadow = true; g.add(o); } }
   return g;
 }
 
