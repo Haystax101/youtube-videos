@@ -20,7 +20,7 @@ async function open() { const b = await chromium.launch({ args: ['--use-gl=angle
   await Promise.all([...Array(N)].map(async (_, k) => { const w = await open(); const from = k * per, n = Math.min(per, total - from);
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', path.join(__dirname, `part${k}.mp4`)], { stdio: ['pipe', 'inherit', 'inherit'] });
     const done = new Promise(r => ff.on('close', r)); const t0 = Date.now();
-    for (let i = 0; i < n; i++) { await w.p.evaluate(t => window.renderFrame(t), (T0 + from + i) / FPS); const buf = await w.st.screenshot({ type: 'jpeg', quality: 92 }); if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r)); if (i % 60 === 0) console.log(k, i, n, ((Date.now() - t0) / 1000).toFixed(0) + 's'); }
+    for (let i = 0; i < n; i++) { await w.p.evaluate(t => window.renderFrame(t), (T0 + from + i) / FPS); const buf = await w.st.screenshot({ type: 'jpeg', quality: 92, timeout: 240000 }); if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r)); if (i % 60 === 0) console.log(k, i, n, ((Date.now() - t0) / 1000).toFixed(0) + 's'); }
     ff.stdin.end(); await done; await w.b.close(); }));
   fs.writeFileSync(path.join(__dirname, 'parts.txt'), [...Array(N)].map((_, k) => `file 'part${k}.mp4'`).join('\n'));
   await new Promise(r => spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(__dirname, 'parts.txt'), '-c', 'copy', out], { stdio: 'inherit' }).on('close', r));
