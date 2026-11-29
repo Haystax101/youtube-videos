@@ -1,0 +1,65 @@
+{
+ "video": "episodes/021-pirate-hats/video.mp4",
+ "duration": 42.53,
+ "result": "PASS",
+ "checks": [
+  {
+   "check": "dark",
+   "status": "WARN",
+   "detail": "dark stretch at 13.37-14.17s (66% dark), 15.90-16.30s (75% dark): fine if the shot is meant to be dark, a bug if the camera is inside a wall or prop"
+  },
+  {
+   "check": "freeze",
+   "status": "PASS",
+   "detail": "picture keeps moving"
+  },
+  {
+   "check": "loudness",
+   "status": "PASS",
+   "detail": "-15.0 LUFS, true peak -4.4 dBTP (want -14 +/- 1.5, <= -1)"
+  },
+  {
+   "check": "clipping",
+   "status": "PASS",
+   "detail": "AUDIO OK"
+  },
+  {
+   "check": "hiss",
+   "status": "PASS",
+   "detail": "no broadband static"
+  },
+  {
+   "check": "silence",
+   "status": "PASS",
+   "detail": "no dead air"
+  },
+  {
+   "check": "balance",
+   "status": "PASS",
+   "detail": "narration -18.5 LUFS, music+SFX -27.5 LUFS: voice 9.0 LU on top (want >= 8)"
+  },
+  {
+   "check": "flicker",
+   "status": "WARN",
+   "detail": "3 one-frame pop(s), worst at 20.00s, 15.97s, 12.13s -> look at qa/flicker.jpg (before / pop / after): a flashing facade, vanishing ground or swimming shadow is a FAIL; snow, sparks or a cut are fine"
+  },
+  {
+   "check": "vanish",
+   "status": "PASS",
+   "detail": "nothing blinks out for a frame"
+  },
+  {
+   "check": "length",
+   "status": "PASS",
+   "detail": "42.5 s (daily Shorts aim for 25-31 s; set videos up to 3 min)"
+  },
+  {
+   "check": "overlap",
+   "status": "PASS",
+   "detail": "0 on-screen overlap(s)"
+  }
+ ],
+ "contact_sheet": "episodes/021-pirate-hats/qa/contact.jpg",
+ "review": null,
+ "review_mtime": 1795965172.8840683
+}

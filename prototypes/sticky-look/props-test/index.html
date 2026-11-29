@@ -1,0 +1,89 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Ship Props Test</title>
+<style>html,body{margin:0;background:#000}#stage{position:relative;width:1080px;height:1920px;overflow:hidden}#gl{width:1080px;height:1920px;display:block}
+#tag{position:absolute;left:24px;top:20px;font:600 30px sans-serif;color:#fff;text-shadow:0 2px 4px #000}</style></head>
+<body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><div id="tag"></div></div>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { makeLook } from '../../smol-look/look.js';
+import * as K from '../kit.js';
+import * as P from '../props.js';
+
+const W = 1080, H = 1920, V = (x, y, z) => new THREE.Vector3(x, y, z);
+const q = new URLSearchParams(location.search), TEST = +(q.get('test') || 0);
+const night = TEST === 5;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 4000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass }, exposure: night ? 1.12 : 1.0, sat: 1.12, warm: 0.02, bloom: 0.32 });
+const renderer = L.renderer;
+scene.add(new THREE.HemisphereLight(night ? '#6f86c8' : '#d4e6ff', night ? '#2a2030' : '#9a7a52', night ? 0.7 : 0.95));
+const sunDir = night ? V(0.4, 0.55, -0.7) : V(-0.55, 0.42, 0.72);
+const sun = new THREE.DirectionalLight(night ? '#a8bcff' : '#ffe2b0', night ? 0.9 : 3.3); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.02;
+{ const sc = sun.shadow.camera; sc.left = sc.bottom = -7; sc.right = sc.top = 7; sc.near = 1; sc.far = 120; }
+sun.position.copy(sunDir).multiplyScalar(40); scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight('#9cc0ff', 0.55); fill.position.set(30, 20, 40); scene.add(fill);
+const SKY = K.skyDome(THREE, night ? { top: '#0b1430', mid: '#1c2d5a', horizon: '#3a4a78', glow: '#9fb4ff', sunDir } : { sunDir }); scene.add(SKY);
+scene.environment = K.envFrom(THREE, renderer, SKY);
+scene.fog = new THREE.Fog(night ? '#1a2448' : '#d6e6f0', 60, 900);
+
+// deck
+const D = K.planks(THREE, { base: '#a88a6c', n: 8, rx: 3, ry: 3, seed: 2 });
+const deck = new THREE.Mesh(new THREE.PlaneGeometry(24, 24).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ ...D, roughness: 0.82 })); deck.receiveShadow = true; scene.add(deck);
+const put = (o, x, y, z, ry = 0) => { o.position.set(x, y, z); o.rotation.y = ry; scene.add(o); return o; };
+
+// group A: heavy deck gear (around x = 0)
+put(P.cannon(THREE), 0.2, 0, 0, 0.35);
+put(P.cannonballs(THREE), 1.35, 0, 0.75, 0.2);
+put(P.barrel(THREE), -1.1, 0, 0.55);
+put(P.barrel(THREE, { seed: 9 }), -1.75, 0, -0.1, 1);
+put(P.crate(THREE), -1.2, 0, -0.95, 0.15);
+put(P.crate(THREE, { size: 0.55, mark: 'XXX', seed: 8 }), -1.2, 0.75, -0.95, -0.3);
+put(P.ropeCoil(THREE), 0.65, 0, 1.55, 0.6);
+put(P.bucket(THREE, { water: true }), -0.45, 0, 1.15);
+put(P.mop(THREE), -0.1, 0, 0.75, -0.9);
+put(P.lantern(THREE), -0.55, 1.35, 0.1);
+// group B: hand props on a crate "table", lantern on a post, chest (around x = 5)
+const BX = 5;
+put(P.crate(THREE, { mark: false, seed: 11 }), BX, 0, 0, 0);
+put(P.tankard(THREE), BX - 0.18, 0.75 + 0.026, 0.12, 0.5);
+put(P.bottle(THREE), BX + 0.16, 0.75 + 0.026, -0.12, 0);
+const sg = put(P.spyglass(THREE), BX + 0.05, 0.75 + 0.026 + 0.035, 0.22, 1.2);
+const cl = P.cutlass(THREE); cl.rotation.set(0, 0, -Math.PI / 2); const clg = new THREE.Group(); clg.add(cl); put(clg, BX - 0.05, 0.75 + 0.026 + 0.04, -0.2, 2.6);
+const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.6, 0.14), new THREE.MeshStandardMaterial({ color: '#7a5030', roughness: 0.8 })); post.position.set(BX - 0.95, 1.3, -0.6); post.castShadow = true; scene.add(post);
+const arm = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.1, 0.1), post.material); arm.position.set(BX - 0.6, 2.3, -0.6); arm.castShadow = true; scene.add(arm);
+const lan = put(P.lantern(THREE), BX - 0.35, 2.25, -0.6);
+if (night) { lan.userData.light.intensity = 6; for (const m of lan.userData.glow) m.emissiveIntensity = 2.5; }
+put(P.chest(THREE, { open: 0.75 }), BX + 1.1, 0, -0.5, -0.35);
+put(P.chest(THREE, { open: 0, gold: false, wood: '#7a4a2a', seed: 4 }), BX + 1.0, 0, 0.75, -0.6);
+// group C: grating and capstan (around x = -5)
+put(P.grating(THREE), -5, 0, -0.3, 0);
+put(P.capstan(THREE), -5.1, 0, 2.1, 0.75);
+// hand prop line-up (held size check) at z = 3 in front of group B
+const HX = BX, HZ = 2.2;
+put(P.cutlass(THREE), HX - 0.22, 0.12, HZ, 0.5);
+put(P.tankard(THREE), HX - 0.04, 0.0, HZ + 0.05, -0.6);
+put(P.bottle(THREE), HX + 0.12, 0.0, HZ - 0.05);
+const sp2 = put(P.spyglass(THREE), HX + 0.08, 0.035, HZ + 0.22, 0.25);
+let tris = 0; scene.traverse(o => { if (o.isMesh && o.geometry.attributes.position) tris += o.geometry.attributes.position.count / 3; });
+window.TRIS = tris; const per = {}; for (const [k, f] of Object.entries(P.ALL)) per[k] = Math.round(f(THREE).userData.tris); window.PER = per; console.error('PER', JSON.stringify(per));
+
+const VIEWS = [
+  { p: V(0.6, 17, 10), l: V(0.6, 0.0, 0.3), fov: 50, tag: 'overview' },
+  { p: V(0.8, 2.6, 4.6), l: V(0.0, 0.45, 0.1), fov: 38, tag: 'deck gear' },
+  { p: V(BX + 0.3, 1.9, 2.9), l: V(BX + 0.25, 0.75, 0.0), fov: 36, tag: 'table + chest' },
+  { p: V(BX + 0.0, 0.75, HZ + 1.75), l: V(BX - 0.02, 0.36, HZ), fov: 30, tag: 'hand props' },
+  { p: V(-2.6, 2.3, 5.2), l: V(-5.0, 0.4, 1.0), fov: 44, tag: 'grating + capstan' },
+  { p: V(BX + 0.5, 1.7, 2.2), l: V(BX - 0.1, 1.2, -0.3), fov: 40, tag: 'night lantern' },
+  { p: V(BX + 1.6, 1.55, 1.9), l: V(BX + 1.0, 0.3, -0.05), fov: 42, tag: 'chests' },
+  { p: V(-0.3, 1.45, 3.2), l: V(-0.7, 0.55, 0.6), fov: 44, tag: 'barrel bucket mop' },
+];
+window.renderFrame = () => { const v = VIEWS[TEST] || VIEWS[0]; cam.fov = v.fov; cam.position.copy(v.p); cam.lookAt(v.l); cam.updateProjectionMatrix();
+  sun.target.position.copy(v.l); sun.position.copy(v.l).addScaledVector(sunDir.clone().normalize(), 40); sun.target.updateMatrixWorld();
+  const half = TEST === 0 ? 10 : 4; const sc = sun.shadow.camera; sc.left = sc.bottom = -half; sc.right = sc.top = half; sc.updateProjectionMatrix();
+  L.dof(cam.position.distanceTo(v.l), TEST === 3 ? 0.6 : 0.2); L.render(); document.getElementById('tag').textContent = `${v.tag}  ${Math.round(tris / 1000)}k tris`; };
+window.READY = true;
+</script></body></html>
