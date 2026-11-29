@@ -58,16 +58,6 @@
       "since": "2026-11-25",
       "why": "question 'What happens if you...?' / statement 'You just got struck by lightning.' / number first '1,000 bees. 30 seconds.' / dare 'Would you...?' / he_statement (george 27 Nov, RicksClips style, for told-straight stories) 'He got shot in the chest, then did a speech straight after.'",
       "metric": "retention_3s"
-    },
-    "length": {
-      "arms": [
-        "short",
-        "long"
-      ],
-      "set_by": "word count: short ~100-115 words (~30 s), long ~190-215 (~55-60 s)",
-      "since": "2026-11-29",
-      "why": "george 2026-11-29 adopted the Ricks Clips viral script structure (paradox hook, You see pivot, payoff); Ricks Shorts run 55-65 s, ours 25-31 s. Our viewers watch 18-26 s regardless of length, so % viewed is biased against long: judge on averageViewDuration x views.",
-      "metric": "averageViewDuration"
     }
   },
   "content_vars": {
@@ -96,7 +86,21 @@
       "no_gary"
     ]
   },
-  "decided": {},
+  "decided": {
+    "length": {
+      "arms": [
+        "short",
+        "long"
+      ],
+      "set_by": "word count: short ~100-115 words (~30 s), long ~190-215 (~55-60 s)",
+      "since": "2026-11-29",
+      "why": "george 2026-11-29 adopted the Ricks Clips viral script structure (paradox hook, You see pivot, payoff); Ricks Shorts run 55-65 s, ours 25-31 s. Our viewers watch 18-26 s regardless of length, so % viewed is biased against long: judge on averageViewDuration x views.",
+      "metric": "averageViewDuration",
+      "winner": "long",
+      "date": "2026-11-29",
+      "why_decided": "george 2026-11-29 23:18: 'just follow the data. our vids should basically just be ricks clips but based on our own unique fish facts'. Ricks Shorts run 55-65 s, so long (~190-215 words) is the default; short stays available as an explore arm (explore_share)."
+    }
+  },
   "backlog": [
     {
       "var": "captions",
