@@ -1,0 +1,65 @@
+{
+ "video": "episodes/020-snake-from-sky/video.mp4",
+ "duration": 28.5,
+ "result": "FAIL",
+ "checks": [
+  {
+   "check": "black",
+   "status": "PASS",
+   "detail": "no dark patches or black tiles"
+  },
+  {
+   "check": "freeze",
+   "status": "PASS",
+   "detail": "picture keeps moving"
+  },
+  {
+   "check": "loudness",
+   "status": "PASS",
+   "detail": "-15.0 LUFS, true peak -4.4 dBTP (want -14 +/- 1.5, <= -1)"
+  },
+  {
+   "check": "clipping",
+   "status": "PASS",
+   "detail": "AUDIO OK"
+  },
+  {
+   "check": "hiss",
+   "status": "PASS",
+   "detail": "no broadband static"
+  },
+  {
+   "check": "silence",
+   "status": "PASS",
+   "detail": "no dead air"
+  },
+  {
+   "check": "balance",
+   "status": "PASS",
+   "detail": "narration -18.5 LUFS, music+SFX -28.0 LUFS: voice 9.5 LU on top (want >= 8)"
+  },
+  {
+   "check": "flicker",
+   "status": "FAIL",
+   "detail": "1 big one-frame pop(s) at 23.73s (z-fighting / a surface vanishing: see the No glitching in motion rules in make-set-video). 16 one-frame pop(s), worst at 23.73s, 1.83s, 21.67s, 8.00s, 21.80s, 1.93s, 26.87s, 23.60s -> look at qa/flicker.jpg (before / pop / after): a flashing facade, vanishing ground or swimming shadow is a FAIL; snow, sparks or a cut are fine"
+  },
+  {
+   "check": "vanish",
+   "status": "PASS",
+   "detail": "nothing blinks out for a frame"
+  },
+  {
+   "check": "length",
+   "status": "PASS",
+   "detail": "28.5 s (daily Shorts aim for 25-31 s; set videos up to 3 min)"
+  },
+  {
+   "check": "overlap",
+   "status": "PASS",
+   "detail": "0 on-screen overlap(s)"
+  }
+ ],
+ "contact_sheet": "episodes/020-snake-from-sky/qa/contact.jpg",
+ "review": null,
+ "review_mtime": 1795934766.6921394
+}

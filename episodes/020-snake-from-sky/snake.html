@@ -17,7 +17,7 @@ canvas{position:absolute;inset:0}
 <script type="module">
 // "A snake fell out of the sky, right onto her arm.": July 2023, Silsbee, Texas: Peggy Jones was mowing when a snake
 // (most likely dropped by a hawk) landed on her arm and squeezed; the hawk dived four times and took it back. Cuts, no bite.
-// Sets: the backyard (origin; sky shots above it), the emergency room (z = 80). Smol look.
+// Sets: the backyard (origin; sky shots above it), the emergency room (z = 220). Smol look.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -282,7 +282,7 @@ const YA = new THREE.Group(); scene.add(YA);
   for (let i = 0; i < 40; i++) { const c = add(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.01, 0.02), MW.pineL), (r() - 0.5) * 1.6, 0.01, 1 + r() * 2, YA); c.rotation.y = r() * 3; c.castShadow = false; c.userData.noCheck = true; } }
 
 // ================= SET B: the emergency room (z = 80) =================
-const PE = V(0, 0, 80), ER = new THREE.Group(); ER.position.copy(PE); scene.add(ER);
+const PE = V(0, 0, 220), ER = new THREE.Group(); ER.position.copy(PE); scene.add(ER);
 const BEDP = V(0, 0, -1.2);
 { add(new THREE.Mesh(new THREE.PlaneGeometry(14, 14).rotateX(-Math.PI / 2), MS.erFloor), 0, 0, 0, ER);
   const w = plane(14, 4, MS.erWall, 0, 2, -3.2, ER); w.receiveShadow = true; plane(9, 4, MS.erWall, -4.2, 2, 1, ER, Math.PI / 2); plane(9, 4, MS.erWall, 4.2, 2, 1, ER, -Math.PI / 2);
@@ -460,7 +460,7 @@ window.renderFrame = (t) => {
   // camera + whip pans (+ a small shake when the horse rears)
   const c = s.camf(un), fk = s.noFit ? 1 : fitShot(si);
   if (fk < 0.999) { c.p.sub(c.l).multiplyScalar(fk).add(c.l); c.fov = Math.min(84, 2 * Math.atan(Math.tan(c.fov * D2R / 2) / fk) / D2R); }
-  if (s.shake) { const a = 0.012 * (1 - un); c.p.add(V(Math.sin(t * 53) * a, Math.sin(t * 61) * a, 0)); }
+  if (s.shake) { const a = 0.012 * (1 - un); c.p.add(V(Math.sin(t * 19) * a, Math.sin(t * 23) * a, 0)); }
   cam.position.copy(c.p); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.lookAt(c.l);
   let whip = 0, wdir = 0; const WD = 0.13;
   if (nxt && nxt.whip && nxt.t - t < WD) { whip = 1 - (nxt.t - t) / WD; wdir = nxt.dir; }
