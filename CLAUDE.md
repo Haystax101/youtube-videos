@@ -88,7 +88,7 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
    - Last beat: close on the payoff image (the outcome, or the "you" character alive/better/dead as
      the facts say) with a short outcome line, then the CTA. The old lowpoly ghost/void scene is retired.
    - **Ending CTA** (an active test, george 2026-11-25): use the assigned arm, exactly:
-     `shenanigans` "Comment what stupid shenanigans Gary should try tomorrow." /
+     `shenanigans` "Comment what stupid shenanigans Gary should try tomorrow." (in a `noGary` Short say "we" instead of "Gary"; the voice lint stops on it) /
      `follow` "Follow for more interesting cartoons." /
      `comment_next` "Comment what you want to know next."
    - **Music** (active test): set `"music": {"mood": ARM}`. george (2026-11-25): these are

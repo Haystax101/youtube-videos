@@ -32,6 +32,11 @@ def lint(ep):
                     if any(w.lower() in ok for w in re.findall(r"[\w']+", m.group(0))): continue
                     n_err += lvl == 'error'
                     print(f'{ep} beat {i} {lvl.upper()}: "{m.group(0).strip()}" in "...{t[max(0, m.start() - 25):m.end() + 25]}..." -> {why}')
+    if s.get('noGary') or s.get('experiment', {}).get('vars', {}).get('format') == 'no_gary':
+        for i, b in enumerate(s.get('beats', [])):
+            for ln in b.get('lines', []):
+                if re.search(r"\bGary\b", ln.get('text', '')):
+                    n_err += 1; print(f'{ep} beat {i} ERROR: "Gary" in a no-Gary Short: "{ln["text"]}" -> say "we" instead (e.g. the shenanigans CTA)')
     return n_err
 
 if __name__ == '__main__':
