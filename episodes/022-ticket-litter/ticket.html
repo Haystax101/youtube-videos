@@ -183,7 +183,7 @@ function poseCop(t, mode, a) {
   else if (mode === 'write') { const sc = Math.sin(t * 14) * 0.02, sc2 = Math.sin(t * 9) * 0.012; o.handL = cop.bodyPoint(0.06, 0.38, 0.3); o.handR = cop.bodyPoint(-0.02 + sc, 0.42 + sc2, 0.33); o.look = [0.15, 0.22, Math.sin(t * 3) * 0.05]; o.expr = u > (a.smug ?? 0.8) ? 'smugcop' : 'focus'; o.lean = 0.06; o.eyes = u > (a.smug ?? 0.8) && u % 0.9 < 0.3 ? [-0.6, -0.4] : [0, 0.4]; }
   else if (mode === 'tip') { const k = ease(0.1, 0.4, u) - ease(1.9, 2.25, u), nod = ease(2.3, 2.5, u) - ease(2.6, 2.9, u); o.handL = hip(); o.handR = cop.bodyPoint(lerp(-0.2, -0.33, k), lerp(0.18, 0.8, k) + k * Math.sin(t * 12) * 0.02, lerp(0.08, 0.3, k)).add(V(k * Math.sin(t * 12) * 0.05, 0, 0)); o.look = [0.0, 0.1 + k * 0.12 + nod * 0.25, 0.06 + k * Math.sin(t * 12) * 0.05]; o.expr = (k > 0.4 && u < 1.2) || nod > 0.3 ? 'wink' : u > 1.2 && k > 0.4 ? 'happy' : 'smugcop'; o.bob = k * Math.abs(Math.sin(t * 6)) * 0.012; }
   else if (mode === 'walkup') { // strolls from the cruiser to her window with the ticket in his hand
-    const A = V(4.3, 0.15, 1.95), dist = A.distanceTo(COP_WIN), k = clamp(u * WALK / dist), arrive = dist / WALK, P = A.clone().lerp(COP_WIN, k), turn = ease(arrive - 0.35, arrive + 0.1, u);
+    const A = V(3.9, 0.15, 1.42), dist = A.distanceTo(COP_WIN), k = clamp(u * WALK / dist), arrive = dist / WALK, P = A.clone().lerp(COP_WIN, k), turn = ease(arrive - 0.35, arrive + 0.1, u);
     cop.root.position.copy(P); cop.root.rotation.y = lerp(Math.atan2(COP_WIN.x - A.x, COP_WIN.z - A.z), D(-125), turn);
     if (k < 1) { const ph = u * WALK / 0.62; o = cop.walk(ph, { stride: 0.2 }); o.handL = cop.bodyPoint(0.23, -0.08, -Math.cos(ph * Math.PI * 2) * 0.14); }
     else { o.handL = hip(); }
@@ -245,7 +245,7 @@ function setup() {
   // ---- the story
   shot(c.RACE, c.STOP, (t, u) => { cars(t, 'race', u); actDriver(t, 'drive', { t0: c.RACE }); actCop(t, 'stand'); cop.root.position.set(60, 0.15, 1.95); ballAt(t, 'off');   // she tears down main street, cruiser on her tail
     const x = CAR.x; cam.fov = 46; cam.fov = 52; cam.position.set(x - 4.4 + u * 1.2, 0.85, -1.5); cam.lookAt(x + 2.6, 1.1, -3.5); });
-  shot(c.STOP, c.HAND, (t, u) => { cars(t, 'park'); actDriver(t, 'caught', { t0: c.STOP }); actCop(t, 'walkup', { t0: c.HAND - 0.2 - V(4.3, 0.15, 1.95).distanceTo(COP_WIN) / WALK }); ballAt(t, 'off'); hold(speedTicket, cop, 'r');   // pulled over: he strolls up to her window
+  shot(c.STOP, c.HAND, (t, u) => { cars(t, 'park'); actDriver(t, 'caught', { t0: c.STOP }); actCop(t, 'walkup', { t0: c.HAND - 0.2 - V(3.9, 0.15, 1.42).distanceTo(COP_WIN) / WALK }); ballAt(t, 'off'); hold(speedTicket, cop, 'r');   // pulled over: he strolls up to her window
     cam.fov = 40; cam.position.set(lerp(-4.2, -3.9, u), 1.4, lerp(3.4, 3.3, u)); cam.lookAt(0.6, 1.0, 1.0); });
   { const grab = 0.55; shot(c.HAND, c.READ, (t, u) => { cars(t, 'park'); actDriver(t, 'take', { t0: c.HAND, grab }); actCop(t, 'hand', { t0: c.HAND, grab }); ballAt(t, 'off');   // the hand-over through the window
     if (t - c.HAND < grab) hold(speedTicket, cop, 'r', V(0, 0.07, -0.03)); else hold(speedTicket, drv, 'l', V(0, 0.08, 0.02));
@@ -273,7 +273,7 @@ function setup() {
 }
 setup();
 window.SHOTS = SH.map(s => s.t0); window.DURATION = DUR;
-window.QA = { actors: () => [cop, drv].map(c => c.root) };
+window.QA = { scene, camera: cam, actors: [{ name: 'officer', root: cop.root, head: cop.head }, { name: 'driver', root: drv.root, head: drv.head, seat: car.root }] };
 window.renderFrame = (t) => {
   const s = SH.find(s => t >= s.t0 && t < s.t1) || SH[SH.length - 1]; const u = clamp((t - s.t0) / (s.t1 - s.t0));
   pad.visible = newTicket.visible = speedTicket.visible = false; drv.root.visible = true; cam.up.set(0, 1, 0);
