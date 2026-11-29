@@ -1,0 +1,614 @@
+{
+ "duration": 28.008,
+ "beats": [
+  {
+   "i": 0,
+   "start": 0.15,
+   "end": 2.902,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "A",
+     "s": 0.15,
+     "e": 0.34,
+     "speaker": "narrator"
+    },
+    {
+     "w": "snake",
+     "s": 0.34,
+     "e": 0.557,
+     "speaker": "narrator"
+    },
+    {
+     "w": "fell",
+     "s": 0.557,
+     "e": 0.768,
+     "speaker": "narrator"
+    },
+    {
+     "w": "out",
+     "s": 0.768,
+     "e": 0.971,
+     "speaker": "narrator"
+    },
+    {
+     "w": "of",
+     "s": 0.971,
+     "e": 1.168,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 1.168,
+     "e": 1.371,
+     "speaker": "narrator"
+    },
+    {
+     "w": "sky,",
+     "s": 1.371,
+     "e": 1.685,
+     "speaker": "narrator"
+    },
+    {
+     "w": "right",
+     "s": 1.685,
+     "e": 1.902,
+     "speaker": "narrator"
+    },
+    {
+     "w": "onto",
+     "s": 1.902,
+     "e": 2.295,
+     "speaker": "narrator"
+    },
+    {
+     "w": "her",
+     "s": 2.295,
+     "e": 2.499,
+     "speaker": "narrator"
+    },
+    {
+     "w": "arm.",
+     "s": 2.499,
+     "e": 2.702,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "start": 2.902,
+   "end": 6.203,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "Peggy",
+     "s": 2.902,
+     "e": 3.244,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Jones",
+     "s": 3.244,
+     "e": 3.585,
+     "speaker": "narrator"
+    },
+    {
+     "w": "was",
+     "s": 3.585,
+     "e": 3.758,
+     "speaker": "narrator"
+    },
+    {
+     "w": "mowing",
+     "s": 3.758,
+     "e": 4.105,
+     "speaker": "narrator"
+    },
+    {
+     "w": "her",
+     "s": 4.105,
+     "e": 4.279,
+     "speaker": "narrator"
+    },
+    {
+     "w": "lawn",
+     "s": 4.279,
+     "e": 4.458,
+     "speaker": "narrator"
+    },
+    {
+     "w": "in",
+     "s": 4.458,
+     "e": 4.626,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Texas",
+     "s": 4.626,
+     "e": 4.967,
+     "speaker": "narrator"
+    },
+    {
+     "w": "when",
+     "s": 4.967,
+     "e": 5.147,
+     "speaker": "narrator"
+    },
+    {
+     "w": "it",
+     "s": 5.147,
+     "e": 5.314,
+     "speaker": "narrator"
+    },
+    {
+     "w": "landed",
+     "s": 5.314,
+     "e": 5.661,
+     "speaker": "narrator"
+    },
+    {
+     "w": "on",
+     "s": 5.661,
+     "e": 5.829,
+     "speaker": "narrator"
+    },
+    {
+     "w": "her.",
+     "s": 5.829,
+     "e": 6.003,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "start": 6.203,
+   "end": 11.127,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "It",
+     "s": 6.203,
+     "e": 6.385,
+     "speaker": "narrator"
+    },
+    {
+     "w": "wrapped",
+     "s": 6.385,
+     "e": 6.769,
+     "speaker": "narrator"
+    },
+    {
+     "w": "around",
+     "s": 6.769,
+     "e": 7.147,
+     "speaker": "narrator"
+    },
+    {
+     "w": "her",
+     "s": 7.147,
+     "e": 7.336,
+     "speaker": "narrator"
+    },
+    {
+     "w": "arm",
+     "s": 7.336,
+     "e": 7.525,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 7.525,
+     "e": 7.714,
+     "speaker": "narrator"
+    },
+    {
+     "w": "squeezed.",
+     "s": 7.714,
+     "e": 8.105,
+     "speaker": "narrator"
+    },
+    {
+     "w": "It",
+     "s": 8.205,
+     "e": 8.402,
+     "speaker": "narrator"
+    },
+    {
+     "w": "struck",
+     "s": 8.402,
+     "e": 8.628,
+     "speaker": "narrator"
+    },
+    {
+     "w": "at",
+     "s": 8.628,
+     "e": 8.826,
+     "speaker": "narrator"
+    },
+    {
+     "w": "her",
+     "s": 8.826,
+     "e": 9.03,
+     "speaker": "narrator"
+    },
+    {
+     "w": "face,",
+     "s": 9.03,
+     "e": 9.352,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 9.352,
+     "e": 9.557,
+     "speaker": "narrator"
+    },
+    {
+     "w": "hit",
+     "s": 9.557,
+     "e": 9.762,
+     "speaker": "narrator"
+    },
+    {
+     "w": "her",
+     "s": 9.762,
+     "e": 9.967,
+     "speaker": "narrator"
+    },
+    {
+     "w": "glasses.",
+     "s": 9.967,
+     "e": 10.383,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Help",
+     "s": 10.483,
+     "e": 10.713,
+     "speaker": "peggy"
+    },
+    {
+     "w": "me!",
+     "s": 10.713,
+     "e": 10.927,
+     "speaker": "peggy"
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "start": 11.127,
+   "end": 16.605,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "Then",
+     "s": 11.127,
+     "e": 11.373,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 11.373,
+     "e": 11.594,
+     "speaker": "narrator"
+    },
+    {
+     "w": "hawk",
+     "s": 11.594,
+     "e": 11.84,
+     "speaker": "narrator"
+    },
+    {
+     "w": "dived",
+     "s": 11.84,
+     "e": 12.307,
+     "speaker": "narrator"
+    },
+    {
+     "w": "out",
+     "s": 12.307,
+     "e": 12.545,
+     "speaker": "narrator"
+    },
+    {
+     "w": "of",
+     "s": 12.545,
+     "e": 12.775,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 12.775,
+     "e": 13.012,
+     "speaker": "narrator"
+    },
+    {
+     "w": "sky.",
+     "s": 13.012,
+     "e": 13.25,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Experts",
+     "s": 13.35,
+     "e": 13.746,
+     "speaker": "narrator"
+    },
+    {
+     "w": "think",
+     "s": 13.746,
+     "e": 13.954,
+     "speaker": "narrator"
+    },
+    {
+     "w": "it",
+     "s": 13.954,
+     "e": 14.143,
+     "speaker": "narrator"
+    },
+    {
+     "w": "had",
+     "s": 14.143,
+     "e": 14.338,
+     "speaker": "narrator"
+    },
+    {
+     "w": "dropped",
+     "s": 14.338,
+     "e": 14.734,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 14.734,
+     "e": 14.929,
+     "speaker": "narrator"
+    },
+    {
+     "w": "snake,",
+     "s": 14.929,
+     "e": 15.242,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 15.242,
+     "e": 15.437,
+     "speaker": "narrator"
+    },
+    {
+     "w": "it",
+     "s": 15.437,
+     "e": 15.625,
+     "speaker": "narrator"
+    },
+    {
+     "w": "wanted",
+     "s": 15.625,
+     "e": 16.015,
+     "speaker": "narrator"
+    },
+    {
+     "w": "it",
+     "s": 16.015,
+     "e": 16.203,
+     "speaker": "narrator"
+    },
+    {
+     "w": "back.",
+     "s": 16.203,
+     "e": 16.404,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "start": 16.605,
+   "end": 20.744,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "It",
+     "s": 16.605,
+     "e": 16.815,
+     "speaker": "narrator"
+    },
+    {
+     "w": "swooped",
+     "s": 16.815,
+     "e": 17.258,
+     "speaker": "narrator"
+    },
+    {
+     "w": "four",
+     "s": 17.258,
+     "e": 17.484,
+     "speaker": "narrator"
+    },
+    {
+     "w": "times,",
+     "s": 17.484,
+     "e": 18.03,
+     "speaker": "narrator"
+    },
+    {
+     "w": "claws",
+     "s": 18.03,
+     "e": 18.262,
+     "speaker": "narrator"
+    },
+    {
+     "w": "out,",
+     "s": 18.262,
+     "e": 18.598,
+     "speaker": "narrator"
+    },
+    {
+     "w": "until",
+     "s": 18.598,
+     "e": 19.026,
+     "speaker": "narrator"
+    },
+    {
+     "w": "it",
+     "s": 19.026,
+     "e": 19.237,
+     "speaker": "narrator"
+    },
+    {
+     "w": "ripped",
+     "s": 19.237,
+     "e": 19.673,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 19.673,
+     "e": 19.891,
+     "speaker": "narrator"
+    },
+    {
+     "w": "snake",
+     "s": 19.891,
+     "e": 20.123,
+     "speaker": "narrator"
+    },
+    {
+     "w": "away.",
+     "s": 20.123,
+     "e": 20.544,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "start": 20.744,
+   "end": 24.032,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "Cuts",
+     "s": 20.744,
+     "e": 21.005,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 21.005,
+     "e": 21.257,
+     "speaker": "narrator"
+    },
+    {
+     "w": "bruises,",
+     "s": 21.257,
+     "e": 21.906,
+     "speaker": "narrator"
+    },
+    {
+     "w": "but",
+     "s": 21.906,
+     "e": 22.158,
+     "speaker": "narrator"
+    },
+    {
+     "w": "no",
+     "s": 22.158,
+     "e": 22.401,
+     "speaker": "narrator"
+    },
+    {
+     "w": "snake",
+     "s": 22.401,
+     "e": 22.67,
+     "speaker": "narrator"
+    },
+    {
+     "w": "bite.",
+     "s": 22.67,
+     "e": 22.931,
+     "speaker": "narrator"
+    },
+    {
+     "w": "She",
+     "s": 23.031,
+     "e": 23.295,
+     "speaker": "narrator"
+    },
+    {
+     "w": "was",
+     "s": 23.295,
+     "e": 23.559,
+     "speaker": "narrator"
+    },
+    {
+     "w": "fine.",
+     "s": 23.559,
+     "e": 23.832,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "start": 24.032,
+   "end": 27.208,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "Comment",
+     "s": 24.032,
+     "e": 24.409,
+     "speaker": "narrator"
+    },
+    {
+     "w": "what",
+     "s": 24.409,
+     "e": 24.601,
+     "speaker": "narrator"
+    },
+    {
+     "w": "stupid",
+     "s": 24.601,
+     "e": 24.973,
+     "speaker": "narrator"
+    },
+    {
+     "w": "shenanigans",
+     "s": 24.973,
+     "e": 25.709,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Gary",
+     "s": 25.709,
+     "e": 26.068,
+     "speaker": "narrator"
+    },
+    {
+     "w": "should",
+     "s": 26.068,
+     "e": 26.272,
+     "speaker": "narrator"
+    },
+    {
+     "w": "try",
+     "s": 26.272,
+     "e": 26.458,
+     "speaker": "narrator"
+    },
+    {
+     "w": "tomorrow.",
+     "s": 26.458,
+     "e": 27.008,
+     "speaker": "narrator"
+    }
+   ]
+  }
+ ],
+ "source": "chatterbox"
+}

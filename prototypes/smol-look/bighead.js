@@ -142,6 +142,9 @@ export function makeBighead(THREE, spec = {}) {
   hg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   const headMesh = add(new THREE.Mesh(hg, toon(THREE, new THREE.Color(spec.skin).multiplyScalar(0.3), { vertexColors: true, emissive: spec.skin, emissiveIntensity: spec.glow ?? 0.52 })), 0, 0, 0, head);
   if (spec.hair) add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.045, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.36), toon(THREE, spec.hair)), 0, 0, -0.03, head).rotation.x = -0.42;
+  // bob: hair down the back and sides to the jaw, open at the face (020 snake Short, 29 Nov)
+  if (spec.bob) { const bm = toon(THREE, spec.hair || '#5a3a24'); add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.07, 40, 24, Math.PI / 2 + 0.95, Math.PI * 2 - 1.9, 0, Math.PI * 0.64), bm), 0, 0.0, -0.01, head);
+    for (const s of [-1, 1]) add(new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10).scale(1, 1.3, 0.9), bm), s * R * 0.86, -R * 0.42, -0.02, head); }
   if (spec.ears !== false) for (const s of [-1, 1]) add(new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8).scale(0.5, 1, 0.8), toon(THREE, new THREE.Color(spec.skin).multiplyScalar(0.3), { emissive: spec.skin, emissiveIntensity: spec.glow ?? 0.52 })), s * R * 0.98, -0.02, 0, head);
   const FS = 1024, fc = document.createElement('canvas'); fc.width = fc.height = FS; const fx = fc.getContext('2d');
   const ftex = new THREE.CanvasTexture(fc); ftex.colorSpace = THREE.SRGBColorSpace; ftex.anisotropy = 8;
