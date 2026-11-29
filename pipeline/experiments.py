@@ -69,7 +69,7 @@ def report():
         views = num(t.get("views")) or num((r.get("public") or {}).get("viewCount"))
         ret = r.get("retention") or []
         r3 = next((x[1] for x in ret if x[0] >= 0.1), None)  # share still watching ~10% in (~3 s of a 30 s Short)
-        rows.append(dict(ep=r["episode"], vars=script_vars(s), views=views, avgpct=num(t.get("averageViewPercentage")),
+        rows.append(dict(ep=r["episode"], vars=script_vars(s), views=views, avgpct=num(t.get("averageViewPercentage")), avgdur=num(t.get("averageViewDuration")),
                          subs=(num(t.get("subscribersGained")) or 0) * 1000 / views if views else None,
                          comments=(num(t.get("comments")) or 0) * 1000 / views if views else None, r3=r3))
     def med(xs):
@@ -80,11 +80,11 @@ def report():
     allvars = list(REG["active"]) + [k for k in REG["content_vars"] if not k.startswith("_")]
     for k in allvars:
         lines += [f"## {k}" + (" (active test)" if k in REG["active"] else ""), "",
-                  "| arm | n | median views | median avg % viewed | median subs/1k | median comments/1k | median kept at 10% |", "|---|---|---|---|---|---|---|"]
+                  "| arm | n | median views | median avg % viewed | median avg s viewed | median subs/1k | median comments/1k | median kept at 10% |", "|---|---|---|---|---|---|---|---|"]
         arms = {}
         for r in rows: arms.setdefault(str(r["vars"].get(k, "?")), []).append(r)
         for a, rs in sorted(arms.items(), key=lambda kv: -len(kv[1])):
-            lines.append(f"| {a} | {len(rs)} | {med([r['views'] for r in rs])} | {med([r['avgpct'] for r in rs])} | "
+            lines.append(f"| {a} | {len(rs)} | {med([r['views'] for r in rs])} | {med([r['avgpct'] for r in rs])} | {med([r['avgdur'] for r in rs])} | "
                          f"{med([r['subs'] for r in rs])} | {med([r['comments'] for r in rs])} | {med([r['r3'] for r in rs])} |")
         lines.append("")
     (EPISODES / "experiments-report.md").write_text("\n".join(lines))
