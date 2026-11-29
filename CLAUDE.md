@@ -45,7 +45,7 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
      and numbers, make the winner the default here or in the code, and start a new test from
      `backlog` (build what its `needs` says) or one you invent. Keep 3-6 tests active and keep
      adding ideas to the backlog: hooks, pacing, captions, music, sound, cameras, length,
-     labels, titles, formats, camera moves, set density (not the overall look: locked to the smol look). Write one line in the LOG on what changed and why.
+     labels, titles, formats, camera moves, set density (not the overall look: locked to the sticky look). Write one line in the LOG on what changed and why.
    - After a winner is set, about 1 Short in 5 still tries a non-default arm (explore_share).
 3. `python3 pipeline/experiments.py assign 3` gives each of today's Shorts its arms for every
    active test (balanced so the least-tested arms run first). Use them exactly; they vary
@@ -77,7 +77,7 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
      **Exception (george, 2026-11-25): Shorts don't have to be the Gary/"you" format.** When a
      fact isn't about something "you" do (an animal, a place, a historical event, an object),
      tell it straight without Gary: set `"noGary": true` in script.json (or `"gary": {"hide": true}`
-     on single beats), keep the same smol look (see below), and build the new people, animals,
+     on single beats), keep the same sticky look (see below), and build the new people, animals,
      props and sets the story needs. Still a hook to the viewer in the first 2 s,
      a cold open, sourced facts and an escalating arc; the ending skips the ghost/"You died"
      line and closes on the payoff plus the assigned CTA. Record `format` (gary_you / no_gary)
@@ -123,27 +123,30 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
      by default, so don't set `hud.counter`.
    - The `"experiment"` object also notes anything else deliberately different (setting,
      camera style, a one-off idea) and the hypothesis behind it.
-   - **The daily look is the World of How reference style (george, 2026-11-26 23:31: "ensure the
-     script will be creating videos in the same style as we've iterated towards").** Every daily
-     Short is a set video in the **smol look**: big-head 2.5D characters (`prototypes/smol-look/bighead.js`)
-     and its renderer/post stack (`prototypes/smol-look/look.js`: clean warm lighting, depth of field on
-     close-ups, whip pans between quick cuts, soft bloom), bright clean detailed sets, dynamic cameras
-     with auto framing (`frame()` and `fitShot()` in the template page: each shot is framed by the width it
-     shows, and the camera is pulled in front of anything blocking it). Characters have ink outlines and
-     soft cel shading, like the reference's drawn figures. Template: the Shiratori Short
-     (`prototypes/shiratori`: `shira.html` sets and shots, `rend.cjs`, `score.py` + `mixshira.py` +
-     `audio.sh` soundtrack with recorded sfx and two-pass -14 LUFS loudnorm, `sheet.py`). Copy that
-     folder to `episodes/NNN-slug/` and build new sets, characters and shots for the new story; follow
-     the `make-set-video` skill (glitch-safe rendering, characters that move like 3D, physical
-     honesty, recorded sfx, soundfont score). If `prototypes/smol-look` or `prototypes/shiratori` is
-     not on main yet, take them from branch `claude/project-thread-dj8ktq`
-     (`git checkout origin/claude/project-thread-dj8ktq -- prototypes/smol-look prototypes/shiratori`)
-     and commit them with the episode. Do NOT use `web/lowpoly.js`, storybook, paper, cartoon, noir or
-     news for daily Shorts any more; record `"look": "smol"` in `experiment.vars`.
+   - **The Shorts look is the STICKY LOOK (george, 2026-11-29 17:45: "that's the baseline. every video
+     from now should be in that style, including the darknet ones"; long-forms keep their own styles).**
+     It replaces the smol look for every Short, World of How and dark-story alike. Template: the pirate
+     hats Short `episodes/021-pirate-hats` (v6): `hats.html` sets and shots, `rend.cjs`, `score.py` +
+     `mixep.py` + `audio.sh`, `sheet.py`. Shared modules in `prototypes/sticky-look/` (README there):
+     `sticky.js` MiloQ-style flat characters (huge pure-white 2D head as wide as the torso, SMALL black
+     oval eyes, thick brows, toothy grins, small tunic torso, long thin dark curved limbs, tiny dark
+     mitten hands, flat shoes, one ink weight, no shading on heads, contact shadows; faces billboard to
+     the camera via `face2cam(cam)` and slide sideways to show which way a character faces), `hats.js`,
+     `props.js`, `nature.js`, `kit.js` (painted textures with normal maps, sky, sea). Sets are highly
+     detailed, textured and softly lit. Rules george set while iterating it:
+     - Characters MOVE ABOUT all the time: never stand like statues. Use the template's `place()` (weight
+       shift and look-around turn on standing poses) and `walkTo()` for walks and runs in most shots.
+     - Sound is rich, not bare: ambient life under everything (crowd, birds, creaks, bells, diegetic
+       singing or tunes where they fit) with effects only a little under the narration. Template levels:
+       effects `0.24*tanh(fx*0.15/0.24)`, beds x0.4, music 0.042 ducked; voice about 8.5 LU on top.
+     - Ending lines must read naturally (a list of titles like "Pirate, hat thief, pirate hunter" sounded wrong).
+     Copy the template folder to `episodes/NNN-slug/` and build new sets, characters and shots; follow the
+     `make-set-video` skill. Record `"look": "sticky"` in `experiment.vars`. Do NOT use the smol look,
+     `web/lowpoly.js`, storybook, paper, cartoon, noir or news for Shorts any more.
    - Gary is optional in this look: "you" is the viewer, played by a big-head character when the
      story is about something you do; history and animal facts are told straight. Keep the strong
      "you" cold-open hook (bold claim over the most striking image), escalating labels, sourced
-     facts and the assigned CTA. Length is whatever the story needs (Shiratori ~48 s); don't pad.
+     facts and the assigned CTA. Length is whatever the story needs (pirate hats ~43 s); don't pad.
    - **Faces and sets (george, 2026-11-26):** keep the pearly-white faces we already use, and make
      scenes super detailed with angular environments (strong shapes and hard edges, layered detail
      at every distance). See the `make-set-video` skill.
@@ -151,8 +154,8 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
      Start with the strongest idea and finish it through the quality gate before starting a second;
      deliver a second or third only if each also clears the bar.
 5. Build the sets, characters, props and shots the story needs in the episode's own page (copied
-   from the Shiratori template). Add any new reusable pose or character feature to
-   `prototypes/smol-look/bighead.js` so later Shorts get it too. Render stills with the page's
+   from the pirate hats template). Add any new reusable pose or character feature to
+   `prototypes/sticky-look/sticky.js` (props to `props.js`, hats to `hats.js`) so later Shorts get it too. Render stills with the page's
    `rend.cjs stills t1,t2,...` and a contact sheet with `sheet.py` (one still every 1-2 s), and run
    `node tools/check_overlap.cjs EP/page.html` (the template already sets `window.QA` and
    `window.NODRAW`): 0 overlaps before the full render. Big heads need about 1 m between people.
