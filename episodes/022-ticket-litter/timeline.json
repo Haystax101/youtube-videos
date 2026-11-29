@@ -1,150 +1,562 @@
 {
- "duration": 7.491,
+ "duration": 24.93,
  "beats": [
   {
    "i": 0,
    "start": 0.15,
-   "end": 3.925,
+   "end": 3.641,
    "deathAt": null,
    "words": [
     {
      "w": "She",
      "s": 0.15,
-     "e": 0.343,
+     "e": 0.329,
      "speaker": "narrator"
     },
     {
      "w": "threw",
-     "s": 0.343,
-     "e": 0.549,
+     "s": 0.329,
+     "e": 0.521,
      "speaker": "narrator"
     },
     {
      "w": "her",
-     "s": 0.549,
-     "e": 0.743,
+     "s": 0.521,
+     "e": 0.7,
      "speaker": "narrator"
     },
     {
      "w": "speeding",
-     "s": 0.743,
-     "e": 1.142,
+     "s": 0.7,
+     "e": 1.071,
      "speaker": "narrator"
     },
     {
      "w": "ticket",
-     "s": 1.142,
-     "e": 1.528,
+     "s": 1.071,
+     "e": 1.429,
      "speaker": "narrator"
     },
     {
      "w": "out",
-     "s": 1.528,
-     "e": 1.721,
+     "s": 1.429,
+     "e": 1.609,
      "speaker": "narrator"
     },
     {
      "w": "the",
-     "s": 1.721,
-     "e": 1.915,
+     "s": 1.609,
+     "e": 1.788,
      "speaker": "narrator"
     },
     {
      "w": "window.",
-     "s": 1.915,
-     "e": 2.301,
+     "s": 1.788,
+     "e": 2.147,
      "speaker": "narrator"
     },
     {
      "w": "Right",
-     "s": 2.401,
-     "e": 2.608,
+     "s": 2.247,
+     "e": 2.439,
      "speaker": "narrator"
     },
     {
      "w": "in",
-     "s": 2.608,
-     "e": 2.795,
+     "s": 2.439,
+     "e": 2.614,
      "speaker": "narrator"
     },
     {
      "w": "front",
-     "s": 2.795,
-     "e": 3.001,
+     "s": 2.614,
+     "e": 2.806,
      "speaker": "narrator"
     },
     {
      "w": "of",
-     "s": 3.001,
-     "e": 3.188,
+     "s": 2.806,
+     "e": 2.981,
      "speaker": "narrator"
     },
     {
      "w": "the",
-     "s": 3.188,
-     "e": 3.382,
+     "s": 2.981,
+     "e": 3.161,
      "speaker": "narrator"
     },
     {
      "w": "cop.",
-     "s": 3.382,
-     "e": 3.575,
+     "s": 3.161,
+     "e": 3.341,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 1,
-   "start": 3.925,
-   "end": 6.891,
+   "start": 3.641,
+   "end": 7.975,
    "deathAt": null,
    "words": [
     {
-     "w": "So",
-     "s": 3.925,
-     "e": 4.074,
+     "w": "Manitoba,",
+     "s": 3.641,
+     "e": 4.366,
      "speaker": "narrator"
     },
     {
-     "w": "he",
-     "s": 4.074,
-     "e": 4.222,
+     "w": "Canada.",
+     "s": 4.366,
+     "e": 4.843,
      "speaker": "narrator"
     },
     {
-     "w": "gave",
-     "s": 4.222,
-     "e": 4.381,
+     "w": "An",
+     "s": 4.943,
+     "e": 5.099,
+     "speaker": "narrator"
+    },
+    {
+     "w": "officer",
+     "s": 5.099,
+     "e": 5.571,
+     "speaker": "narrator"
+    },
+    {
+     "w": "pulls",
+     "s": 5.571,
+     "e": 5.743,
      "speaker": "narrator"
     },
     {
      "w": "her",
-     "s": 4.381,
-     "e": 4.534,
+     "s": 5.743,
+     "e": 5.905,
      "speaker": "narrator"
     },
     {
-     "w": "another",
-     "s": 4.534,
-     "e": 4.984,
+     "w": "over",
+     "s": 5.905,
+     "e": 6.216,
+     "speaker": "narrator"
+    },
+    {
+     "w": "for",
+     "s": 6.216,
+     "e": 6.377,
+     "speaker": "narrator"
+    },
+    {
+     "w": "speeding,",
+     "s": 6.377,
+     "e": 6.797,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 6.797,
+     "e": 6.958,
+     "speaker": "narrator"
+    },
+    {
+     "w": "hands",
+     "s": 6.958,
+     "e": 7.13,
+     "speaker": "narrator"
+    },
+    {
+     "w": "her",
+     "s": 7.13,
+     "e": 7.292,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 7.292,
+     "e": 7.453,
      "speaker": "narrator"
     },
     {
      "w": "ticket.",
-     "s": 4.984,
-     "e": 5.291,
+     "s": 7.453,
+     "e": 7.775,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "start": 7.975,
+   "end": 12.376,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "She",
+     "s": 7.975,
+     "e": 8.146,
      "speaker": "narrator"
     },
     {
-     "w": "For",
-     "s": 5.391,
-     "e": 5.691,
+     "w": "is",
+     "s": 8.146,
+     "e": 8.312,
      "speaker": "narrator"
+    },
+    {
+     "w": "not",
+     "s": 8.312,
+     "e": 8.483,
+     "speaker": "narrator"
+    },
+    {
+     "w": "impressed.",
+     "s": 8.483,
+     "e": 8.997,
+     "speaker": "narrator"
+    },
+    {
+     "w": "She",
+     "s": 9.097,
+     "e": 9.273,
+     "speaker": "narrator"
+    },
+    {
+     "w": "scrunches",
+     "s": 9.273,
+     "e": 9.643,
+     "speaker": "narrator"
+    },
+    {
+     "w": "it",
+     "s": 9.643,
+     "e": 9.814,
+     "speaker": "narrator"
+    },
+    {
+     "w": "into",
+     "s": 9.814,
+     "e": 10.155,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 10.155,
+     "e": 10.319,
+     "speaker": "narrator"
+    },
+    {
+     "w": "ball,",
+     "s": 10.319,
+     "e": 10.596,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 10.596,
+     "e": 10.773,
+     "speaker": "narrator"
+    },
+    {
+     "w": "flicks",
+     "s": 10.773,
+     "e": 10.967,
+     "speaker": "narrator"
+    },
+    {
+     "w": "it",
+     "s": 10.967,
+     "e": 11.137,
+     "speaker": "narrator"
+    },
+    {
+     "w": "out,",
+     "s": 11.137,
+     "e": 11.409,
+     "speaker": "narrator"
+    },
+    {
+     "w": "right",
+     "s": 11.409,
+     "e": 11.597,
+     "speaker": "narrator"
+    },
+    {
+     "w": "at",
+     "s": 11.597,
+     "e": 11.767,
+     "speaker": "narrator"
+    },
+    {
+     "w": "his",
+     "s": 11.767,
+     "e": 11.944,
+     "speaker": "narrator"
+    },
+    {
+     "w": "feet.",
+     "s": 11.944,
+     "e": 12.126,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "start": 12.376,
+   "end": 13.841,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "Ma'am.",
+     "s": 12.376,
+     "e": 12.727,
+     "speaker": "cop"
+    },
+    {
+     "w": "That's",
+     "s": 12.827,
+     "e": 13.028,
+     "speaker": "cop"
     },
     {
      "w": "littering.",
-     "s": 5.691,
-     "e": 6.591,
+     "s": 13.028,
+     "e": 13.591,
+     "speaker": "cop"
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "start": 13.841,
+   "end": 17.882,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "So",
+     "s": 13.841,
+     "e": 14.014,
+     "speaker": "narrator"
+    },
+    {
+     "w": "he",
+     "s": 14.014,
+     "e": 14.187,
+     "speaker": "narrator"
+    },
+    {
+     "w": "writes",
+     "s": 14.187,
+     "e": 14.544,
+     "speaker": "narrator"
+    },
+    {
+     "w": "her",
+     "s": 14.544,
+     "e": 14.723,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 14.723,
+     "e": 14.889,
+     "speaker": "narrator"
+    },
+    {
+     "w": "second",
+     "s": 14.889,
+     "e": 15.247,
+     "speaker": "narrator"
+    },
+    {
+     "w": "ticket.",
+     "s": 15.247,
+     "e": 15.604,
+     "speaker": "narrator"
+    },
+    {
+     "w": "One",
+     "s": 15.704,
+     "e": 15.896,
+     "speaker": "narrator"
+    },
+    {
+     "w": "hundred",
+     "s": 15.896,
+     "e": 16.287,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 16.287,
+     "e": 16.479,
+     "speaker": "narrator"
+    },
+    {
+     "w": "seventy",
+     "s": 16.479,
+     "e": 17.042,
+     "speaker": "narrator"
+    },
+    {
+     "w": "four",
+     "s": 17.042,
+     "e": 17.241,
+     "speaker": "narrator"
+    },
+    {
+     "w": "dollars.",
+     "s": 17.241,
+     "e": 17.632,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "start": 17.882,
+   "end": 22.243,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "And",
+     "s": 17.882,
+     "e": 18.042,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 18.042,
+     "e": 18.203,
+     "speaker": "narrator"
+    },
+    {
+     "w": "speeding",
+     "s": 18.203,
+     "e": 18.536,
+     "speaker": "narrator"
+    },
+    {
+     "w": "ticket?",
+     "s": 18.536,
+     "e": 18.857,
+     "speaker": "narrator"
+    },
+    {
+     "w": "It",
+     "s": 18.957,
+     "e": 19.217,
+     "speaker": "narrator"
+    },
+    {
+     "w": "still",
+     "s": 19.217,
+     "e": 19.505,
+     "speaker": "narrator"
+    },
+    {
+     "w": "counts.",
+     "s": 19.505,
+     "e": 19.801,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Throwing",
+     "s": 19.901,
+     "e": 20.286,
+     "speaker": "narrator"
+    },
+    {
+     "w": "it",
+     "s": 20.286,
+     "e": 20.466,
+     "speaker": "narrator"
+    },
+    {
+     "w": "away",
+     "s": 20.466,
+     "e": 20.826,
+     "speaker": "narrator"
+    },
+    {
+     "w": "doesn't",
+     "s": 20.826,
+     "e": 21.031,
+     "speaker": "narrator"
+    },
+    {
+     "w": "make",
+     "s": 21.031,
+     "e": 21.223,
+     "speaker": "narrator"
+    },
+    {
+     "w": "it",
+     "s": 21.223,
+     "e": 21.403,
+     "speaker": "narrator"
+    },
+    {
+     "w": "go",
+     "s": 21.403,
+     "e": 21.583,
+     "speaker": "narrator"
+    },
+    {
+     "w": "away.",
+     "s": 21.583,
+     "e": 21.943,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "start": 22.243,
+   "end": 24.13,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "Comment",
+     "s": 22.243,
+     "e": 22.639,
+     "speaker": "narrator"
+    },
+    {
+     "w": "what",
+     "s": 22.639,
+     "e": 22.841,
+     "speaker": "narrator"
+    },
+    {
+     "w": "you",
+     "s": 22.841,
+     "e": 23.036,
+     "speaker": "narrator"
+    },
+    {
+     "w": "want",
+     "s": 23.036,
+     "e": 23.238,
+     "speaker": "narrator"
+    },
+    {
+     "w": "to",
+     "s": 23.238,
+     "e": 23.426,
+     "speaker": "narrator"
+    },
+    {
+     "w": "know",
+     "s": 23.426,
+     "e": 23.628,
+     "speaker": "narrator"
+    },
+    {
+     "w": "next.",
+     "s": 23.628,
+     "e": 23.83,
      "speaker": "narrator"
     }
    ]

@@ -233,7 +233,7 @@ function makeHat(THREE, kind, R, M0, PULL = 0) {
     const band = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.0, R * 0.99, R * 0.16, 40), M('#e2b53e', 0.5)); band.position.y = R * 0.08;
     // visor: a flat crescent that grows out of the band's lower front edge (no gap for the forehead to show through)
     const vs = new THREE.Shape(); vs.absarc(0, 0, R * 0.96, Math.PI * 0.1, Math.PI * 0.9, false); vs.absellipse(0, 0, R * 0.96, R * 1.5, Math.PI * 0.9, Math.PI * 0.1, true);
-    const visor = new THREE.Mesh(new THREE.ExtrudeGeometry(vs, { depth: R * 0.06, bevelEnabled: false, curveSegments: 32 }).rotateX(Math.PI / 2), M('#101014', 0.25, 0.3)); visor.position.set(0, -R * 0.19, 0); visor.rotation.x = 0.12;
+    const visor = new THREE.Mesh(new THREE.ExtrudeGeometry(vs, { depth: R * 0.06, bevelEnabled: false, curveSegments: 32 }).rotateX(Math.PI / 2), M('#101014', 0.25, 0.3)); visor.position.set(0, -R * 0.07, 0); visor.rotation.x = 0.12;   // tilted about the cap centre: lifted so its inner edge still meets the sweatband
     const under = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.975, R * 0.955, R * 0.24, 40, 1, true), M('#101014', 0.25, 0.3)); under.position.y = -R * 0.1;   // dark sweatband under the peak: hides the forehead between band and visor
     const badge = new THREE.Mesh(new THREE.SphereGeometry(R * 0.11, 16, 10), M('#e8c04a', 0.35, 0.5)); badge.scale.z = 0.4; badge.position.set(0, R * 0.26, R * 1.08);
     under.material.side = THREE.DoubleSide; g.add(under);

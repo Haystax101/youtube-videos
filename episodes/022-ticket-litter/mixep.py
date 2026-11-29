@@ -31,7 +31,7 @@ def rd(path):
     x, sr = sf.read(path, dtype='float32'); x = x.mean(1) if x.ndim > 1 else x
     if sr != SR: x = np.interp(np.arange(int(len(x) * SR / sr)) * sr / SR, np.arange(len(x)), x)
     return x
-voice = rd(f'{here}/voice.wav'); m = rd(f'{here}/music.wav'); N = max(len(voice), len(m), int((tl['duration'] + 1.8) * SR))
+voice = rd(f'{here}/voice.wav'); m = rd(f'{here}/music.wav'); N = max(len(voice), len(m), int((tl['duration'] + 1.0) * SR))
 def pad(x): return np.pad(x, (0, max(0, N - len(x))))[:N]
 fx = np.zeros(N + 12 * SR)
 def place(clip, at, g=1.0):
@@ -60,22 +60,35 @@ def WW(word, n=1):
             c += 1
             if c == n: return w['s']
     raise KeyError(word)
-D_ = tl['duration'] + 1.8
+D_ = tl['duration'] + 1.0
+BT = lambda i: B[i]['start']
 # ---- a living main street under everything: traffic, birds, people, the cruiser idling
-bed('street', 0, D_, 0.9); bed('birds', 0, D_, 0.5); bed('crowd', 0, D_, 0.25); bed('car', 0, D_, 0.35)
-place(first('radio', maxlen=1.6), 0.3, 0.3); place(first('radio', maxlen=1.2), WW('so') + 0.6, 0.25)
-# ---- the crumple and the throw
+bed('street', 0, D_, 0.9); bed('birds', 0, D_, 0.5); bed('crowd', 0, D_, 0.25); bed('car', 0, D_, 0.3)
+place(first('radio', maxlen=1.6), 0.3, 0.3)
+# ---- cold open: the crumple, the throw, the ball lands
 place(first('paper', maxlen=0.9), 0.4, 0.55); place(first('paper', maxlen=0.6), WW('ticket') - 0.1, 0.45)
 place(first('whoosh', maxlen=0.6), WW('window') - 0.25, 0.5)
-place(first('cartoon', 'impact', maxlen=0.4), WW('right') - 0.05, 0.4)   # the ball lands
-# ---- unimpressed officer, pen on the pad, the page tearing off
-seg('paper', WW('so') + 0.2, WW('for') - 0.2, 0.35); place(first('paper', maxlen=0.6), WW('for') - 0.15, 0.55)
-place(first('cartoon', maxlen=0.6), WW('littering') + 0.3, 0.4); place(first('cash', maxlen=0.8), WW('littering') + 0.5, 0.35)
-CUTS = [WW('out') - 0.05, WW('right') - 0.05, WW('so') - 0.15, WW('for') - 0.1]
-# ---- whooshes on the cuts
-for at in CUTS:
+place(first('cartoon', 'impact', maxlen=0.4), WW('right') - 0.05, 0.4)
+# ---- the chase: engine, tyres, siren
+seg('car', BT(1) - 0.1, WW('officer') - 0.2, 0.9); place(first('tyre', maxlen=1.2), BT(1), 0.5); seg('siren', BT(1) + 0.1, WW('officer') + 0.5, 0.45)
+place(first('tyre', maxlen=0.8), WW('officer') - 0.35, 0.4)
+# ---- he walks up, hands it over
+seg('footsteps_hard', WW('officer') + 0.1, WW('hands') - 0.2, 0.5); place(first('paper', maxlen=0.6), WW('hands') + 0.35, 0.5)
+place(first('radio', maxlen=1.2), WW('pulls'), 0.22)
+# ---- she reads, scrunches, flicks
+place(first('paper', maxlen=0.5), BT(2) + 0.1, 0.35); seg('paper', WW('scrunches') - 0.05, WW('flicks') - 0.1, 0.7)
+place(first('whoosh', maxlen=0.6), WW('flicks') + 0.1, 0.5); place(first('cartoon', 'impact', maxlen=0.4), WW('flicks') + 0.75, 0.4)
+# ---- pen on the pad, the page tears off, the price
+seg('paper', WW('writes') - 0.1, WW('one') - 0.3, 0.35); place(first('paper', maxlen=0.6), WW('one') - 0.2, 0.55)
+place(first('cash', maxlen=0.8), WW('dollars') + 0.1, 0.4); place(first('cartoon', maxlen=0.6), WW('seventy'), 0.35)
+# ---- picks it up, hands it back, the wave
+place(first('paper', maxlen=0.5), BT(5) + 0.45, 0.4); place(first('whoosh', maxlen=0.5), WW('doesn\'t') - 0.1, 0.3); place(first('cartoon', maxlen=0.6), WW('make'), 0.3)
+place(first('bell', maxlen=1.0), BT(6) + 0.3, 0.25)
+CUTS = [WW('out') - 0.05, WW('right') - 0.05, BT(1) - 0.1, WW('officer') - 0.25, WW('hands') - 0.1, BT(2) - 0.1, WW('scrunches') - 0.1, WW('flicks') - 0.15, BT(3) - 0.12, BT(4) - 0.1, WW('one') - 0.15, BT(5) - 0.1, WW('throwing') - 0.12, BT(6) - 0.1]
+# ---- whooshes on the bigger cuts
+for at in CUTS[::2]:
     x = lib.get('whoosh', maxlen=1.0)
-    if x is not None: place(x * 0.45, at - 0.18, 0.4)
+    if x is not None: place(x * 0.45, at - 0.18, 0.3)
 # ---- level and mix
 def lp(x, k): return np.convolve(x, np.ones(k) / k, 'same')
 venv = lp(np.abs(pad(voice)), 2400); duck = 1 - 0.55 * np.clip(venv / (venv.max() * 0.25), 0, 1)
