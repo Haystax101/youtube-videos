@@ -1,12 +1,12 @@
 {
  "video": "episodes/dark/007-courthouse/video.mp4",
- "duration": 126.4,
- "result": "PASS",
+ "duration": 126.33,
+ "result": "FAIL",
  "checks": [
   {
    "check": "dark",
    "status": "WARN",
-   "detail": "dark stretch at 56.87-58.17s (69% dark): fine if the shot is meant to be dark, a bug if the camera is inside a wall or prop"
+   "detail": "dark stretch at 56.80-58.10s (68% dark): fine if the shot is meant to be dark, a bug if the camera is inside a wall or prop"
   },
   {
    "check": "freeze",
@@ -16,7 +16,7 @@
   {
    "check": "loudness",
    "status": "PASS",
-   "detail": "-15.0 LUFS, true peak -4.2 dBTP (want -14 +/- 1.5, <= -1)"
+   "detail": "-14.9 LUFS, true peak -4.3 dBTP (want -14 +/- 1.5, <= -1)"
   },
   {
    "check": "clipping",
@@ -36,12 +36,12 @@
   {
    "check": "balance",
    "status": "PASS",
-   "detail": "narration -18.4 LUFS, music+SFX -28.2 LUFS: voice 9.8 LU on top (want >= 8)"
+   "detail": "narration -18.4 LUFS, music+SFX -27.4 LUFS: voice 9.0 LU on top (want >= 8)"
   },
   {
    "check": "flicker",
    "status": "WARN",
-   "detail": "23 one-frame pop(s), worst at 66.50s, 1.27s, 50.10s, 48.50s, 0.67s, 30.33s, 31.10s, 0.57s -> look at qa/flicker.jpg (before / pop / after): a flashing facade, vanishing ground or swimming shadow is a FAIL; snow, sparks or a cut are fine"
+   "detail": "21 one-frame pop(s), worst at 1.27s, 0.67s, 49.63s, 0.57s, 0.43s, 1.13s, 1.53s, 52.20s -> look at qa/flicker.jpg (before / pop / after): a flashing facade, vanishing ground or swimming shadow is a FAIL; snow, sparks or a cut are fine"
   },
   {
    "check": "vanish",
@@ -51,15 +51,15 @@
   {
    "check": "length",
    "status": "PASS",
-   "detail": "126.4 s (daily Shorts aim for 25-31 s; set videos up to 3 min)"
+   "detail": "126.3 s (daily Shorts aim for 25-31 s; set videos up to 3 min)"
   },
   {
    "check": "overlap",
-   "status": "PASS",
-   "detail": "0 on-screen overlap(s)"
+   "status": "FAIL",
+   "detail": "47.5-  47.5  c2 and c12 pass through each other (head/head) (up to 6 cm) |  | 1 on-screen overlap(s) -> full list in qa/overlap.txt"
   }
  ],
  "contact_sheet": "episodes/dark/007-courthouse/qa/contact.jpg",
  "review": null,
- "review_mtime": 1795981006.5901752
+ "review_mtime": 1795985433.1143336
 }

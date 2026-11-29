@@ -357,7 +357,7 @@ function ambient(s, t) {
       stroll(take(), 36.4, -44, 44, -1.4, 70, t, 'happy'); pace(take(), 20.6, -9, 9, 1.2, 2, t, 'neutral', Tn, 0.15); pace(take(), 21.1, -10, 8, 1.1, 13, t, 'happy', Tn, 0.15);
       pace(take(), 9.6, -12.5, -1.6, 1.0, 3, t, 'happy', Tn, 0.0); pace(take(), 10.2, 1.6, 12.5, 1.1, 9, t, 'neutral', Tn, 0.0);
       idleAt(take(), Tn(-12.6, 36.2), 160, 'read', 'focus', t, { ph: 1 }); idleAt(take(), Tn(14.5, 35.8), 200, 'hips', 'happy', t, { ph: 2 }); idleAt(take(), Tn(15.6, 36.3), 150, 'point', 'grin', t, { ph: 3 });
-    } else if (s.t >= BS(6)) {   // the police lights draw neighbours out onto the far pavement
+    } else if (s.t > BS(6) + 0.01) {   // the police lights draw neighbours out onto the far pavement
       idleAt(take(), Tn(-6.4, 20.9, 0.15), 160, 'point', 'shock', t, { ph: 1 }); idleAt(take(), Tn(-5.2, 21.3, 0.15), 180, 'head', 'worried', t, { ph: 2 });
       idleAt(take(), Tn(5.4, 20.9, 0.15), 200, 'hips', 'sceptical', t, { ph: 3 }); idleAt(take(), Tn(6.6, 21.4, 0.15), 190, 'cross', 'surprised', t, { ph: 4 });
       idleAt(take(), Tn(-12.0, 35.6), 170, 'phone', 'surprised', t, { ph: 5 }); idleAt(take(), Tn(11.0, 35.8), 190, 'point', 'shock', t, { ph: 6 });
