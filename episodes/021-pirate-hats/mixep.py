@@ -62,6 +62,14 @@ bed('surf', 0, B_(2), 0.5); bed('gulls', 0.2, B_(2), 0.35); bed('creak', 0, B_(2
 bed('sea', B_(2), B_(3), 0.4); bed('tavern', B_(2), B_(3), 0.55); bed('creak', B_(2), B_(3), 0.3)
 bed('surf', B_(3), B_(8), 0.45); bed('gulls', B_(3), B_(4), 0.5); bed('creak', B_(3), B_(8), 0.3); bed('gulls', B_(5), B_(8), 0.3)
 bed('rain', B_(8), B_(9), 0.7); bed('wind', B_(8), B_(9), 0.5); bed('surf', B_(8), D_ + 0.4, 0.6); bed('gulls', B_(9), D_ + 0.4, 0.35)
+# ---- life on board (george 29 Nov): parrots, the ship's bell, rigging and rope, louder gulls by day
+place(first('bell', maxlen=2.5), B_(1) + 0.3, 0.35); place(first('parrot', maxlen=1.2), WT(1, 'Captain') + 0.4, 0.4)
+seg('rope', B_(1) + 1.5, B_(1) + 4.5, 0.25); place(first('parrot', maxlen=1.0), WT(1, 'Blackbeard') + 0.9, 0.35)
+place(first('bell', maxlen=2.5), B_(3) + 0.15, 0.4); place(first('parrot', maxlen=1.0), WT(3, 'hats') + 0.5, 0.35)
+place(first('parrot', maxlen=1.0), WT(4, 'attack') - 0.6, 0.35); seg('rope', B_(4), B_(4) + 2.0, 0.3)
+place(first('parrot', maxlen=1.0), B_(5) + 0.4, 0.3); bed('gulls', B_(5), B_(7), 0.55); seg('rope', B_(6), B_(6) + 2.5, 0.25)
+place(first('bell', maxlen=2.5), B_(7) + 0.1, 0.35); place(first('parrot', maxlen=1.0), WT(7, 'hunting') + 0.3, 0.35)
+place(first('bell', maxlen=3.0), WT(8, 'The') + 0.3, 0.25)
 # ---- hook: the raid
 place(first('sword', 'metal', maxlen=0.6), 0.25, 0.5); place(first('cheer', 'crowd', maxlen=1.6), 0.5, 0.4); place(first('whoosh', maxlen=0.6), WT(0, 'steal') - 0.2, 0.5)
 # ---- 1717: the crew cheer, cutlasses up
@@ -79,8 +87,8 @@ place(first('paper', maxlen=1.0), WT(5, 'wrote'), 0.45); place(first('crowd', ma
 # ---- the pardon (a scroll unrolls), the hunt (a spyglass)
 place(first('paper', maxlen=0.8), WT(7, 'pardon') - 0.1, 0.45); place(first('click', 'metal', maxlen=0.3), WT(7, 'hunting'), 0.3)
 # ---- the reef: thunder, the crash of timber
-place(first('thunder', maxlen=3.0), B_(8) + 0.1, 0.6); place(first('crash', 'impact', maxlen=1.5), WT(8, 'wrecked'), 0.7); place(first('impact', maxlen=0.8), WT(8, 'wrecked') + 0.05, 0.5)
-place(first('thunder', maxlen=2.5), WT(8, 'Pirate') + 1.4, 0.35); place(first('splash', 'water', maxlen=0.6), WT(8, 'Pirate') - 0.2, 0.3)
+place(first('thunder', maxlen=3.0), B_(8) + 0.1, 0.6); place(first('crash', 'impact', maxlen=1.5), WT(8, 'hits'), 0.7); place(first('impact', maxlen=0.8), WT(8, 'hits') + 0.05, 0.5)
+place(first('thunder', maxlen=2.5), WT(8, 'The') + 1.4, 0.35); place(first('splash', 'water', maxlen=0.6), WT(8, 'The') - 0.2, 0.3)
 # ---- whooshes on the cuts that whip (every shot except each third)
 for i, at in enumerate(cuts):
     if (i + 1) % 3 == 2: continue

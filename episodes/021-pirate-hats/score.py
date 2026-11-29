@@ -64,18 +64,29 @@ theme = [62, 0, 65, 69, 0, 67, 65, 0, 64, 62, 0, 0, 58, 0, 62, 65, 0, 64, 62, 0,
 tune(WT(1, 'Captain') - 0.05, theme + theme, e8, HORN, 1.0)
 tune(WT(1, 'Captain') - 0.05, [k + 12 if k else 0 for k in theme], e8, STR, 0.45)
 hit(WT(1, 'feared'), 0.7); stab(WT(1, 'Blackbeard'), Dm, 1.1); n(WT(1, 'Blackbeard'), CHOIR, 50, 110, 1.4, 0.25)
-# ---- THAT NIGHT: a drunken fiddle jig (D major, 6/8) with accordion and a stumbling bassoon
-a2, b2 = B[2]['start'] - 0.05, B[3]['start'] - 0.1
-jig = [74, 73, 74, 71, 0, 69, 67, 0, 66, 67, 69, 71, 74, 73, 71, 69, 0, 67, 66, 64, 66, 62, 0, 0]
-e8j = 60 / 120 / 3; t = a2; i = 0
+# ---- THAT NIGHT: the crew sing a drunken sea shanty on deck (george 29 Nov: sailors singing, playing tunes). The traditional
+# (public domain) "Drunken Sailor" tune in D dorian, sung by a ragged male chorus (choir + oohs, low octave, loose timing),
+# squeezebox on the off-beats, a fiddle doubling up an octave and a stumbling bassoon bass.
+a2, b2 = B[2]['start'] - 0.25, B[3]['start'] - 0.1
+VOX = 53
+shanty = [(57,2),(57,1),(57,1),(57,2),(57,1),(57,1),(57,2),(50,2),(53,2),(57,2),
+          (55,2),(55,1),(55,1),(55,2),(55,1),(55,1),(55,2),(48,2),(52,2),(55,2),
+          (57,2),(57,1),(57,1),(57,2),(57,1),(57,1),(57,2),(59,2),(60,2),(62,2),
+          (60,2),(57,2),(55,2),(52,2),(50,4),(50,4)]
+e8s = 0.15; t = a2; rs = np.random.default_rng(7)
+for bar, (k, d) in enumerate(shanty):
+    if t >= b2: break
+    e = env(t, a2, b2, 0.2)
+    for v, (dk, g) in enumerate([(0, 0.34), (0, 0.26), (-12, 0.2), (0, 0.18)]):   # four drunk voices, a little apart
+        n(t + rs.uniform(-0.03, 0.04), CHOIR if v % 2 else VOX, k + dk + (rs.random() < 0.06), 105, e8s * d * 1.05, g * e)
+    n(t, FIDDLE, k + 12, 90, e8s * d, 0.14 * e)
+    t += e8s * d
+t = a2; i = 0
 while t < b2:
-    e = env(t, a2, b2, 0.15); ch = [D, G, A, D][(i // 6) % 4]
-    k = jig[i % len(jig)]
-    if k: n(t, FIDDLE, k, 100, e8j * 1.2, 0.3 * e)
-    if i % 3 == 0: n(t, ACCORD, ch[0] + 12, 90, e8j * 2.6, 0.12 * e); n(t, ACCORD, ch[2] + 12, 85, e8j * 2.6, 0.1 * e)
-    if i % 6 == 0: n(t, BSN, ch[0] - 12, 95, e8j * 2, 0.35 * e)
-    if i % 6 == 3: n(t, BSN, ch[2] - 12, 85, e8j * 2, 0.3 * e)
-    t += e8j; i += 1
+    e = env(t, a2, b2, 0.15); ch = [Dm, Dm, C, C][(i // 8) % 4]
+    if i % 2 == 1: n(t, ACCORD, ch[0] + 12, 90, e8s * 0.9, 0.13 * e); n(t, ACCORD, ch[2] + 12, 85, e8s * 0.9, 0.11 * e)
+    if i % 4 == 0: n(t, BSN, ch[0] - 12, 95, e8s * 2, 0.3 * e)
+    t += e8s; i += 1
 n(WT(2, 'throws'), FLUTE, 84, 100, 0.5, 0.2); n(WT(2, 'sea') + 0.1, PIZZ, 50, 110, 0.4, 0.4)
 # ---- NEXT MORNING: hungover clarinet over soft pizz
 a3, b3 = B[3]['start'] - 0.05, B[4]['start'] - 0.05
@@ -101,7 +112,7 @@ sixeight(a7, b7, 138, [F_, F_, Bb, C], 0.9)
 themeF = [65, 0, 69, 72, 0, 70, 69, 0, 67, 65, 0, 0, 62, 0, 65, 69, 0, 67, 65, 0, 64, 65, 0, 0]
 tune(a7 + 0.05, themeF, e8, TPT, 0.85); tune(a7 + 0.05, [k - 12 if k else 0 for k in themeF], e8, HORN, 0.7)
 # ---- 1719: the storm and the reef
-a8 = B[8]['start'] - 0.05; w8 = WT(8, 'wrecked'); p8 = WT(8, 'Pirate'); b8 = B[9]['start'] - 0.05
+a8 = B[8]['start'] - 0.05; w8 = WT(8, 'hits'); p8 = WT(8, 'The'); b8 = B[9]['start'] - 0.05
 for k, t in enumerate(np.arange(a8, w8, 0.07)): n(t, TIMP, 38, 70 + int(50 * (t - a8) / max(0.1, w8 - a8)), 0.1, 0.35)
 n(a8, CHOIR, 50, 100, w8 - a8 + 0.4, 0.25); n(a8, CHOIR, 53, 100, w8 - a8 + 0.4, 0.22); n(a8, TREM, 38, 100, w8 - a8, 0.3)
 hit(w8, 1.3); stab(w8, Dm, 1.1)
