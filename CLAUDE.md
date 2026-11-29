@@ -27,6 +27,12 @@ important ... I'm happy to reduce the number we put out". Every Short must clear
 step 6 before it is delivered. If one doesn't, fix it or drop it and deliver fewer that day; say in
 the post which concept was held back and why. Never ship a weak Short to hit the count.
 
+**Look guard (george, 2026-11-29 17:46: "don't wanna keep producing those low fidelity videos from before!"):**
+every Short uses the sticky look of the pirate hats v6 Short (`prototypes/sticky-look/`, template
+`episodes/021-pirate-hats`). If those are not on main, make no Shorts that run (do the analytics steps
+only) and tell george the sticky-look code isn't merged yet. Never fall back to the smol look or any
+older look below.
+
 **Shorts per day: up to 3** (george, 2026-11-24; fewer when the quality bar needs it). Each run repeats
 steps 2-7 once per Short: every one a different concept with its own episode number, its
 own experiment knobs (vary them across the day's Shorts so each run tests several ideas),
