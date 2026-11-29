@@ -56,7 +56,7 @@ const fill = new THREE.DirectionalLight('#9cc0ff', 0.5); fill.position.set(30, 2
 const SKY = K.skyDome(THREE, {}); scene.add(SKY);
 scene.fog = new THREE.Fog('#cfe0ee', 60, 900);
 const ENV = {
-  day: { top: '#5598de', mid: '#b0d6f2', horizon: '#f4e6c8', glow: '#ffe0a0', fog: ['#d6e6f0', 80, 1100], hemi: ['#d4e6ff', '#c09a6a', 1.6], sun: ['#ffe2b0', 2.75], fill: 0.8, exp: 1.0, sunDir: V(-0.55, 0.42, 0.72), sea: ['#27a6b6', '#1a6a98'], env: 0.9, lamps: 0 },
+  day: { top: '#5598de', mid: '#b0d6f2', horizon: '#f4e6c8', glow: '#ffe0a0', fog: ['#d6e6f0', 45, 800], hemi: ['#d4e6ff', '#c09a6a', 1.6], sun: ['#ffe2b0', 2.75], fill: 0.8, exp: 1.0, sunDir: V(-0.55, 0.42, 0.72), sea: ['#27a6b6', '#1a6a98'], env: 0.9, lamps: 0 },
   night: { top: '#14234e', mid: '#2a4278', horizon: '#4a6098', glow: '#b8c8ff', fog: ['#24346a', 50, 700], hemi: ['#9ab0ee', '#4a3a48', 1.75], sun: ['#c4d2ff', 2.3], fill: 0.55, exp: 1.5, sunDir: V(0.4, 0.55, -0.7), sea: ['#173a62', '#0b1a36'], env: 0.5, lamps: 1 },
   dawn: { top: '#5a86cc', mid: '#e8b8b0', horizon: '#ffd2a0', glow: '#ffb070', fog: ['#f0c8b0', 70, 900], hemi: ['#ffd8c8', '#9a7262', 1.3], sun: ['#ffc490', 2.5], fill: 0.65, exp: 1.02, sunDir: V(0.7, 0.18, -0.68), sea: ['#3a8ab0', '#2a5a88'], env: 0.9, lamps: 0 },
   storm: { top: '#3a4656', mid: '#5c6a7a', horizon: '#8a96a4', glow: '#d0d8e0', fog: ['#6a7684', 40, 420], hemi: ['#c8d4e4', '#4a4a50', 1.4], sun: ['#e0e8f4', 1.8], fill: 0.5, exp: 1.3, sunDir: V(-0.3, 0.6, 0.6), sea: ['#3d6a78', '#24404e'], env: 0.7, lamps: 0.45 },
@@ -307,12 +307,12 @@ shot(WT(0, 'steal'), 'day', move(frame(Mr(0.2, 0.4, DY + 0.25), 1.6, 18, 2, 40),
     place(SAILORS[2], Mr(-1.6, -0.9), RY(40), 'head', 'sad', t); hatOff(SAILORS[2]); }, { mer: 'side', sunYaw: 55 });
 // ---- 1717: the ship, the captain, the crew, the man who became Blackbeard
 shot(WT(1, 'Seventeen'), 'day', move(frame(P(1, 0, 6), 40, 62, 9, 42), frame(P(1, 0, 6), 31, 48, 6, 42), 0),
-  (u, t) => { place(HORN, P(-7.2, 0.0), RY(80), 'hips', 'smug', t); CREW.forEach((c, i) => place(c, P(-3.6 + i * 1.35, (i % 2 ? 1 : -1) * 0.9), RY(60), 'idle', 'happy', t + i)); place(TEACH, P(5.2, 0.6), RY(60), 'idle', 'grin', t); }, { mer: 'far', sunYaw: 60, sunEl: 30 });
-shot(WT(1, 'Captain'), 'day', move(frame(P(-6.6, 0.1, DY + 0.1), 2.2, 58, -6, 40), frame(P(-6.6, 0.1, DY + 0.1), 1.8, 66, -5, 40), 0.55),
-  (u, t) => { place(HORN, P(-6.6, 0.1), RY(62), 'hips', 'smug', t); place(CREW[5], P(-4.4, -1.4), RY(70), 'idle', 'neutral', t); }, { mer: 'far', sunYaw: 45 });
+  (u, t) => { place(HORN, P(-7.2, 0.7), RY(80), 'hips', 'smug', t); CREW.forEach((c, i) => place(c, P(-3.6 + i * 1.35, (i % 2 ? 1 : -1) * 0.9), RY(60), 'idle', 'happy', t + i)); place(TEACH, P(5.2, 0.6), RY(60), 'idle', 'grin', t); }, { mer: 'far', sunYaw: 60, sunEl: 30 });
+shot(WT(1, 'Captain'), 'day', move(frame(P(-6.6, 0.8, DY + 0.1), 2.2, 58, -6, 40), frame(P(-6.6, 0.8, DY + 0.1), 1.8, 66, -5, 40), 0.55),
+  (u, t) => { place(HORN, P(-6.6, 0.8), RY(62), 'hips', 'smug', t); place(CREW[5], P(-4.4, -1.4), RY(70), 'idle', 'neutral', t); }, { mer: 'far', sunYaw: 45 });
 shot(WT(1, 'most'), 'day', move(frame(P(-1.2, 0, DY - 0.1), 6.5, 72, 4, 42), frame(P(-1.2, 0, DY - 0.1), 5.6, 82, 4, 42), 0.25),
   (u, t) => { CREW.forEach((c, i) => { place(c, P(-3.4 + (i % 3) * 1.45, i < 3 ? -0.8 : 1.0), RY(72 + (i % 2 ? 10 : -10)), 'sword', 'grin', t, { ph: i * 1.1 }); c.hand('r').add(CUTLASSES[i % 3]); });
-    place(HORN, P(-6.4, 0.2), RY(75), 'raise', 'grin', t); }, { mer: 'far', sunYaw: 50 });
+    place(HORN, P(-6.4, 0.8), RY(75), 'raise', 'grin', t); }, { mer: 'far', sunYaw: 50 });
 shot(WT(1, 'One', 2), 'day', move(frame(P(5.2, 1.0, DY + 0.15), 1.7, 64, 0, 38), frame(P(5.2, 1.0, DY + 0.15), 1.35, 58, 0, 38), 0.7),
   (u, t) => { place(TEACH, P(5.2, 1.0), RY(66), 'hips', u > 0.45 ? 'grin' : 'smug', t); place(CREW[2], P(2.6, -1.2), RY(60), 'idle', 'neutral', t); }, { mer: 'far', sunYaw: 40 });
 shot(WT(1, 'Blackbeard') - 0.35, 'day', move(frame(P(5.2, 1.0, DY + 0.2), 1.25, 60, 2, 36), frame(P(5.2, 1.0, DY + 0.2), 1.0, 56, 2, 36), 0.8),
@@ -353,18 +353,18 @@ shot(WT(5, 'A'), 'day', move(frame(Mr(-4.9, -0.2, DY + 0.0), 2.0, 40, 2, 38), fr
   (u, t) => { place(PASS, Mr(-4.9, -0.2), RY(36), 'hold', u > 0.55 ? 'surprised' : 'focus', t); hatOff(PASS); PASS.hand('r').add(BOOK); BOOK.position.set(-0.08, 0.02, 0.06); BOOK.rotation.set(0.5, 0, 0);
     place(CREW[1], Mr(-2.4, -1.3), RY(-60), 'walk', 'grin', t); hatOff(CREW[1]); hatStack(SAILORS[0], CREW[1], 1); hatStack(PASS, CREW[1], 2); }, { mer: 'side', sunYaw: 45 });
 // ---- MONTHS LATER: he won't rob British ships; the vote
-shot(WT(6, 'But'), 'day', move(frame(P(6.0, 0.2, DY + 0.1), 2.4, -64, 2, 40), frame(P(6.0, 0.2, DY + 0.1), 2.0, -72, 2, 40), 0.5),
-  (u, t) => { place(HORN, P(6.0, 0.2), RY(-70), u < 0.5 ? 'hips' : 'shrug', u < 0.5 ? 'focus' : 'smug', t); place(CREW[3], P(5.0, -0.7), RY(-60), 'hips', 'angry', t); }, { mer: 'british', sunYaw: -50 });
+shot(WT(6, 'But'), 'day', move(frame(P(6.0, 0.85, DY + 0.1), 2.4, -64, 2, 40), frame(P(6.0, 0.85, DY + 0.1), 2.0, -72, 2, 40), 0.5),
+  (u, t) => { place(HORN, P(6.0, 0.85), RY(-70), u < 0.5 ? 'hips' : 'shrug', u < 0.5 ? 'focus' : 'smug', t); place(CREW[3], P(5.0, -0.7), RY(-60), 'hips', 'angry', t); }, { mer: 'british', sunYaw: -50 });
 shot(WT(6, 'British'), 'day', move(frame(P(6.4, 0, 3), 14, -110, 4, 40), frame(P(6.4, 0, 3), 11, -100, 4, 40), 0.1),
-  (u, t) => { place(HORN, P(6.4, 0.0), RY(90), 'point', 'neutral', t); }, { mer: 'british', sunYaw: 40, noWhip: true });
+  (u, t) => { place(HORN, P(6.4, 0.8), RY(90), 'point', 'neutral', t); }, { mer: 'british', sunYaw: 40, noWhip: true });
 shot(WT(6, 'votes'), 'day', move(frame(P(-1.6, 0, DY), 5.6, 74, 6, 42), frame(P(-1.6, 0, DY), 4.8, 66, 6, 42), 0.25),
   (u, t) => { CREW.forEach((c, i) => place(c, P(-3.6 + (i % 3) * 1.45, i < 3 ? -0.8 : 0.9), RY(70 - (i % 3) * 8), u > 0.2 ? 'raise' : 'hips', 'angry', t, { ph: i })); place(TEACH, P(0.4, 1.5), RY(80), 'raise', 'smug', t);
     place(HORN, P(1.2, 0.0), RY(-100), 'idle', u > 0.35 ? 'shock' : 'worried', t); }, { mer: 'far', sunYaw: 45 });
 // ---- 1718: the pardon, and the hunt
-shot(WT(7, 'He'), 'day', move(frame(P(-6.2, 0.2, DY + 0.1), 2.0, 62, 0, 38), frame(P(-6.2, 0.2, DY + 0.1), 1.7, 54, 0, 38), 0.6),
-  (u, t) => { place(HORN, P(-6.2, 0.2), RY(60), 'hold', 'smug', t); HORN.hand('r').add(SCROLL); SCROLL.position.set(-0.1, 0.05, 0.06); SCROLL.rotation.set(-0.25, 0, 0); }, { mer: 'far', pirFlag: 'ensign', sunYaw: 45 });
-shot(WT(7, 'hunting'), 'day', move(frame(P(6.3, 0.3, DY - 0.5), 2.6, 66, 26, 40), frame(P(6.3, 0.3, DY - 0.5), 2.2, 72, 24, 40), 0.6),
-  (u, t) => { place(HORN, P(6.3, 0.3), RY(78), 'point', 'angry', t); }, { mer: 'enemy', pirFlag: 'ensign', sunYaw: -60 });
+shot(WT(7, 'He'), 'day', move(frame(P(-6.2, 0.8, DY + 0.1), 2.0, 62, 0, 38), frame(P(-6.2, 0.8, DY + 0.1), 1.7, 54, 0, 38), 0.6),
+  (u, t) => { place(HORN, P(-6.2, 0.8), RY(60), 'hold', 'smug', t); HORN.hand('r').add(SCROLL); SCROLL.position.set(-0.1, 0.05, 0.06); SCROLL.rotation.set(-0.25, 0, 0); }, { mer: 'far', pirFlag: 'ensign', sunYaw: 45 });
+shot(WT(7, 'hunting'), 'day', move(frame(P(6.3, 0.9, DY - 0.5), 2.6, 66, 26, 40), frame(P(6.3, 0.9, DY - 0.5), 2.2, 72, 24, 40), 0.6),
+  (u, t) => { place(HORN, P(6.3, 0.9), RY(78), 'point', 'angry', t); }, { mer: 'enemy', pirFlag: 'ensign', sunYaw: -60 });
 // ---- 1719: the reef
 shot(WT(8, 'A'), 'storm', (u) => { const A = frame(REEF.position.clone().add(V(-6, 4, -1)), 30, 70 + u * 10, 8, 44); A.dof = 0; return A; },
   (u, t) => { }, { mer: 'hide', wreck: (u) => ease(0.2, 0.75, u), pirFlag: 'ensign', rain: 1, sunYaw: 40, sunEl: 50 });

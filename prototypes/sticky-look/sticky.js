@@ -1,6 +1,6 @@
 // "Sticky" characters (george, 29 Nov: look exactly like @heymiloq's figures). 2D cut-outs in a 3D set: a big flat
 // pearly-white oval head (painted canvas: even ink line, painted hair / wig / beard, drawn face on its own layer),
-// a flat bright 2-step-toon bean torso in a detailed costume, long thin dark noodle limbs (one smooth tube each),
+// a flat bright 2-step-toon tunic torso (rounded shoulders, flat hem) in a detailed costume, long thin dark noodle limbs (one smooth tube each),
 // mitten hands, small flat shoes, real hats (hats.js, squashed, in front of the head) and the same ink weight on
 // every part. Heads never take shadows; each figure has a soft contact shadow instead.
 //
@@ -80,80 +80,124 @@ function costumeTex(THREE, c) {
     x.strokeStyle = 'rgba(20,16,30,.16)'; x.lineWidth = 2; x.beginPath(); for (let y = -40; y < S + 40; y += 9) { x.moveTo(S * 0.66, y); x.lineTo(S * 0.76, y - 22); } x.stroke(); }
   // soft knee on whites (cravats, shirts, cream waistcoats) so they don't bloom in full sun
   const id = x.getImageData(0, 0, S, S), d = id.data;
-  for (let i = 0; i < d.length; i += 4) { const L = (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255; if (L > 0.66) { const k = (0.66 + (L - 0.66) * 0.35) / L; d[i] *= k; d[i + 1] *= k; d[i + 2] *= k; } }
+  for (let i = 0; i < d.length; i += 4) { const L = (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255; if (L > 0.8) { const k = (0.8 + (L - 0.8) * 0.5) / L; d[i] *= k; d[i + 1] *= k; d[i + 2] *= k; } }
   x.putImageData(id, 0, 0);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
-// ---------- the face (drawn on a decal over the front of the head) ----------
-// The decal spans 0.76*PI radians both ways, so the drawing below works in head angles: 1 unit = 1 radian on the
-// head, (0, 0) = straight ahead on the equator, +x to the viewer's right, +y down. Big MiloQ features: solid black
-// vertical oval eyes, thick short brows, a wide outlined grin with a white row of teeth, no nose.
+// ---------- the face (drawn on its own layer in front of the painted head) ----------
+// Face frame: 1 unit = 1 radian of the old sphere decal (RK * R on the flat head), (0, 0) = head centre, +x to the
+// viewer's right, +y down; the canvas spans SPAN units. MiloQ features: big solid black vertical oval eyes that take
+// white top lids with a crisp lash line (bored, smug, sceptical, angry), thick brows sitting right on the eyes, wide
+// outlined mouths. Numbers in FX blend over 0.15 s when the expression changes (see liveFace).
 const SPAN = 0.76 * Math.PI;
+// eyes: dot | wide | arc | closed | squeeze; lid = top lid cover 0..1 (lidR right eye), lt = lid tilt (+ = inner end lower)
+// brow: [tilt (+ = inner end down), lift]; browR overrides the right brow
 const FX = {
-  neutral: { eyes: 'dot', brow: [0.0, 0.0], mouth: 'small' },
-  smug: { eyes: 'lid', brow: [0.18, -0.02], browR: [-0.12, 0.05], mouth: 'smirk' },
-  happy: { eyes: 'arc', brow: [-0.12, 0.05], mouth: 'smile' },
-  grin: { eyes: 'dot', brow: [-0.2, 0.04], mouth: 'grin' },
-  worried: { eyes: 'dot', brow: [-0.42, 0.05], mouth: 'wobble', sweat: true },
+  neutral: { eyes: 'dot', lid: 0, brow: [0.04, 0.0], browR: [-0.02, 0.012], mouth: 'small' },
+  smug: { eyes: 'dot', lid: 0.46, lt: -0.1, brow: [0.2, -0.02], browR: [-0.16, 0.06], mouth: 'smirk' },
+  bored: { eyes: 'dot', lid: 0.55, brow: [0.02, -0.03], mouth: 'flat' },
+  sceptical: { eyes: 'dot', lid: 0.22, lidR: 0.52, brow: [-0.2, 0.08], browR: [0.3, -0.04], mouth: 'smirk' },
+  happy: { eyes: 'arc', brow: [-0.12, 0.04], mouth: 'smile' },
+  grin: { eyes: 'dot', lid: 0, brow: [-0.22, 0.04], mouth: 'grin' },
+  worried: { eyes: 'dot', lid: 0.12, lt: -0.4, brow: [-0.42, 0.05], mouth: 'wobble', sweat: true },
   shock: { eyes: 'wide', brow: [-0.15, 0.1], mouth: 'o' },
   surprised: { eyes: 'wide', brow: [-0.1, 0.08], mouth: 'small' },
-  sad: { eyes: 'dot', brow: [-0.45, 0.02], mouth: 'frown' },
-  angry: { eyes: 'dot', brow: [0.5, -0.04], mouth: 'grit' },
-  focus: { eyes: 'lid', brow: [0.28, -0.03], mouth: 'flat' },
-  sleepy: { eyes: 'closed', brow: [0.0, -0.02], mouth: 'flat' },
+  sad: { eyes: 'dot', lid: 0.18, lt: -0.45, brow: [-0.45, 0.02], mouth: 'frown' },
+  angry: { eyes: 'dot', lid: 0.32, lt: 0.55, brow: [0.55, -0.05], mouth: 'grit' },
+  focus: { eyes: 'dot', lid: 0.36, lt: 0.15, brow: [0.28, -0.03], mouth: 'flat' },
+  sleepy: { eyes: 'dot', lid: 0.78, brow: [0.0, -0.02], mouth: 'flat' },
   pain: { eyes: 'squeeze', brow: [-0.45, 0.02], mouth: 'grit' },
   kind: { eyes: 'arc', brow: [-0.25, 0.04], mouth: 'smile' },
 };
-const EX = 0.32, EY = -0.04, MY = 0.27;   // eye x offset, eye height, mouth height (radians)
-export function drawStickyFace(x, S, spec, expr, t = 0, talk = 0) {
-  const F = FX[expr] || FX.neutral, k = S / SPAN;
-  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, S, S); x.setTransform(k, 0, 0, k, S / 2, S / 2);
+const EX = 0.29, EY = -0.075, MY = 0.27;      // eye x offset, eye height, mouth height (face units)
+const EW = 0.096, EH = 0.125;                   // dot eye half-width / half-height (1.3x taller than wide)
+const h01 = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+const ease = (k) => k * k * (3 - 2 * k);
+const F_SWEAT = (e) => !!(FX[e] && FX[e].sweat);
+// The face's own life, deterministic from t and the seed: blinks every 2-5 s (0.1 s, ~3 frames), small gaze shifts,
+// brow lifts that settle, mouth width shifts. Returns { blink 0..1, gx, gy, lift, mw }.
+function liveFace(seed, t) {
+  const L = { blink: 0, gx: 0, gy: 0, lift: 0, mw: 1 };
+  // blinks: a chain of intervals 2-5 s
+  let tb = 0.6 + h01(seed * 3.1) * 2.2, n = 0; while (tb + 0.13 < t && n < 400) { tb += 2 + h01(seed * 7.7 + n) * 3; n++; }
+  if (t >= tb && t < tb + 0.13) { const p = (t - tb) / 0.13; L.blink = p < 0.25 || p > 0.78 ? 0.6 : 1; }
+  if (h01(seed + n * 0.37) < 0.18 && t >= tb + 0.24 && t < tb + 0.37) { const p = (t - tb - 0.24) / 0.13; L.blink = p < 0.25 || p > 0.78 ? 0.6 : 1; }   // sometimes a double blink
+  // gaze: holds 1-3 s, then a quick 0.08 s dart to a new spot (often straight ahead)
+  const step = (period0, period1, salt) => { let a = 0, i = 0, prev = 0; while (i < 400) { const d = period0 + h01(seed * salt + i) * (period1 - period0); if (a + d > t) break; a += d; i++; } return { i, since: t - a }; };
+  const G = step(1.1, 3.0, 5.3), gaze = (i) => (h01(seed * 9.1 + i) < 0.4 ? [0, 0] : [(h01(seed * 2.3 + i) - 0.5) * 0.05, (h01(seed * 4.7 + i) - 0.5) * 0.024]);
+  const g1 = gaze(G.i), g0 = gaze(G.i - 1), kg = ease(Math.min(1, G.since / 0.08)); L.gx = g0[0] + (g1[0] - g0[0]) * kg; L.gy = g0[1] + (g1[1] - g0[1]) * kg;
+  // brows: every 2.5-5 s (mostly) a small lift (0.12 s up, hold, 0.3 s settle)
+  const B = step(2.5, 5, 6.1), bl = h01(seed * 8.3 + B.i) < 0.7 ? 0.025 + h01(seed + B.i) * 0.02 : 0, s = B.since;
+  L.lift = bl * (s < 0.12 ? ease(s / 0.12) : s < 0.7 ? 1 : s < 1.0 ? 1 - ease((s - 0.7) / 0.3) : 0);
+  // mouth: every 2-4 s it shifts between its normal and a slightly wider shape (snappy 0.1 s)
+  const M = step(2, 4, 3.7), mw = (i) => (h01(seed * 1.9 + i) < 0.5 ? 1 : 1.14); L.mw = mw(M.i - 1) + (mw(M.i) - mw(M.i - 1)) * ease(Math.min(1, M.since / 0.1));
+  return L;
+}
+// draw one face. live (optional): { from, k } blends from expression `from` (k 0..1) and { blink, gx, gy, lift, mw }
+export function drawStickyFace(x, S, spec, expr, t = 0, talk = 0, live = null) {
+  const F1 = FX[expr] || FX.neutral, lv = live || {}, F0 = lv.from && lv.k < 1 ? FX[lv.from] || FX.neutral : null, k = F0 ? ease(lv.k) : 1;
+  const num = (a, b) => (F0 ? a + (b - a) * k : b), pick = (a, b) => (F0 && k < 0.5 ? a : b);
+  const g = (F, key, i) => { const v = (key === 'browR' ? F.browR || F.brow : F[key]); return i === undefined ? v || 0 : v[i]; };
+  const lid = [num(g(F0 || F1, 'lid'), g(F1, 'lid')), num((F0 && (F0.lidR ?? F0.lid)) || 0, F1.lidR ?? F1.lid ?? 0)], lt = num(g(F0 || F1, 'lt'), g(F1, 'lt'));
+  const brow = (d) => { const key = d > 0 ? 'browR' : 'brow'; return [num(g(F0 || F1, key, 0), g(F1, key, 0)), num(g(F0 || F1, key, 1), g(F1, key, 1))]; };
+  const eyes = pick(F0 && F0.eyes, F1.eyes), mouth0 = pick(F0 && F0.mouth, F1.mouth), sweat = F1.sweat;
+  const mSquash = F0 && (F0.mouth !== F1.mouth) ? 1 - 0.5 * Math.sin(Math.min(1, lv.k) * Math.PI) : 1;   // the mouth pinches as it swaps shape
+  const u = S / SPAN;
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, S, S); x.setTransform(u, 0, 0, u, S / 2, S / 2);
   x.lineCap = 'round'; x.lineJoin = 'round';
   const P = (path, fill, lw, col = INK) => { x.beginPath(); path(); if (fill) { x.fillStyle = fill; x.fill(); } if (lw) { x.lineWidth = lw; x.strokeStyle = col; x.stroke(); } };
-  // dirt smudge / soft grey cheek (the reference's rookie)
-  if (spec.smudge) { const g = x.createRadialGradient(0.5, 0.1, 0, 0.5, 0.1, 0.11); g.addColorStop(0, 'rgba(70,66,74,.55)'); g.addColorStop(0.6, 'rgba(90,86,94,.3)'); g.addColorStop(1, 'rgba(90,86,94,0)'); x.fillStyle = g; x.beginPath(); x.ellipse(0.5, 0.1, 0.13, 0.1, 0, 0, 7); x.fill(); }
+  const skin = spec.skin || '#fbfbf8';
+  if (spec.smudge) { const gr = x.createRadialGradient(0.5, 0.1, 0, 0.5, 0.1, 0.11); gr.addColorStop(0, 'rgba(70,66,74,.55)'); gr.addColorStop(0.6, 'rgba(90,86,94,.3)'); gr.addColorStop(1, 'rgba(90,86,94,0)'); x.fillStyle = gr; x.beginPath(); x.ellipse(0.5, 0.1, 0.13, 0.1, 0, 0, 7); x.fill(); }
   if (spec.stubble) { for (let i = 0; i < 260; i++) { const h1 = Math.sin(i * 12.9898) * 43758.5453, h2 = Math.sin(i * 78.233) * 12345.678; const a = (h1 - Math.floor(h1)) * 6.283, r = Math.sqrt(h2 - Math.floor(h2)); const px = Math.cos(a) * r * 0.42, py = MY + 0.12 + Math.sin(a) * r * 0.2; if (py < MY - 0.02) continue; x.fillStyle = 'rgba(60,50,56,.28)'; x.fillRect(px, py, 0.009, 0.009); } }
-  const blink = (t % 3.7) < 0.09 && F.eyes === 'dot';
+  const blink = lv.blink || 0, gx = lv.gx || 0, gy = lv.gy || 0, lift = lv.lift || 0;
   for (const d of [-1, 1]) {
-    const ex = d * EX, ey = EY, e = blink ? 'closed' : F.eyes;
-    if (e === 'dot') P(() => x.ellipse(ex, ey, 0.07, 0.104, 0, 0, 7), INK);
-    else if (e === 'wide') { P(() => x.ellipse(ex, ey - 0.01, 0.085, 0.11, 0, 0, 7), '#ffffff', 0.02); P(() => x.ellipse(ex + d * -0.01, ey + 0.005, 0.034, 0.044, 0, 0, 7), INK); }
-    else if (e === 'lid') {   // heavy-lidded: an almond with the pupil tucked under a thick upper lid
-      P(() => { x.moveTo(ex - 0.13, ey - 0.01); x.quadraticCurveTo(ex, ey + 0.13, ex + 0.13, ey - 0.01); }, '#ffffff', 0.02);
-      x.save(); x.beginPath(); x.rect(ex - 0.12, ey, 0.24, 0.12); x.clip(); P(() => x.ellipse(ex - d * 0.02, ey + 0.015, 0.058, 0.066, 0, 0, 7), INK); x.restore();
-      P(() => { x.moveTo(ex - 0.145, ey + 0.0); x.quadraticCurveTo(ex, ey - 0.04, ex + 0.145, ey + 0.0); }, null, 0.038);
+    const ex = d * EX, ey = EY;
+    let e = eyes, L = Math.max(lid[d > 0 ? 1 : 0], 0);
+    if (blink && (e === 'dot' || e === 'wide')) { if (blink >= 1) e = 'closed'; else L = Math.max(L, 0.62); }
+    if (e === 'dot' || e === 'wide') {
+      const w = e === 'wide' ? EW * 1.18 : EW, h = e === 'wide' ? EH * 1.16 : EH, cx = ex + (e === 'dot' ? gx * 0.45 : 0), cy = ey + (e === 'dot' ? gy * 0.45 : 0);
+      if (e === 'dot') P(() => x.ellipse(cx, cy, w, h, 0, 0, 7), INK);
+      else { P(() => x.ellipse(ex, ey, w, h, 0, 0, 7), '#ffffff', 0.024); x.save(); x.beginPath(); x.ellipse(ex, ey, w, h, 0, 0, 7); x.clip(); P(() => x.ellipse(ex + gx, ey + 0.01 + gy, 0.042, 0.054, 0, 0, 7), INK); x.restore(); }
+      if (L > 0.01) {   // white top lid (skin) with a crisp black lash line; tilt drops the inner end (angry) or outer end (sad)
+        const yl = ey - h + 2 * h * L, tl = lt * 0.09 * L, y0 = yl + d * tl, y1 = yl - d * tl, lw = w * 1.3;
+        x.save(); x.beginPath(); x.ellipse(cx, cy, w * 1.12, h * 1.12, 0, 0, 7); x.clip(); x.beginPath(); x.moveTo(ex - lw, y0); x.lineTo(ex - lw, ey - h * 1.4); x.lineTo(ex + lw, ey - h * 1.4); x.lineTo(ex + lw, y1); x.closePath();
+        x.fillStyle = skin; x.fill(); x.restore();
+        P(() => { x.moveTo(ex - w * 1.12, y0 + 0.004); x.quadraticCurveTo(ex, Math.min(y0, y1) - 0.022, ex + w * 1.12, y1 + 0.004); }, null, 0.034);
+      }
     }
-    else if (e === 'arc') P(() => { x.moveTo(ex - 0.075, ey + 0.03); x.quadraticCurveTo(ex, ey - 0.085, ex + 0.075, ey + 0.03); }, null, 0.034);
-    else if (e === 'closed') P(() => { x.moveTo(ex - 0.075, ey); x.quadraticCurveTo(ex, ey + 0.05, ex + 0.075, ey); }, null, 0.03);
-    else if (e === 'squeeze') P(() => { x.moveTo(ex - d * 0.075, ey - 0.05); x.lineTo(ex + d * 0.04, ey); x.lineTo(ex - d * 0.075, ey + 0.05); }, null, 0.03);
-    // brows: [tilt (+ = inner end down, cross), lift]; browR overrides the right brow (one raised for smug)
-    const [tilt, lift] = d > 0 && F.browR ? F.browR : F.brow, by = ey - 0.2 - lift;
+    else if (e === 'arc') P(() => { x.moveTo(ex - 0.085, ey + 0.035); x.quadraticCurveTo(ex, ey - 0.095, ex + 0.085, ey + 0.035); }, null, 0.038);
+    else if (e === 'closed') P(() => { x.moveTo(ex - 0.09, ey + 0.01); x.quadraticCurveTo(ex, ey + 0.05, ex + 0.09, ey + 0.01); }, null, 0.034);
+    else if (e === 'squeeze') P(() => { x.moveTo(ex - d * 0.08, ey - 0.055); x.lineTo(ex + d * 0.045, ey); x.lineTo(ex - d * 0.08, ey + 0.055); }, null, 0.034);
+    // brows: thick, sitting right on top of the eye
+    const [tilt, bl] = brow(d), by = ey - EH - 0.045 - bl - lift + (eyes === 'wide' ? -0.03 : 0);
     x.save(); x.translate(ex, by); x.rotate(-d * tilt);
-    if (spec.wig || spec.brows === 'bushy') P(() => { x.moveTo(-0.11, 0.02); x.quadraticCurveTo(0, -0.08, 0.11, 0.02); x.quadraticCurveTo(0, -0.01, -0.11, 0.02); }, spec.browC || '#eeebe6', 0.016);
-    else P(() => { x.moveTo(-0.09, 0.018); x.quadraticCurveTo(0, -0.03, 0.09, 0.018); }, null, spec.brows === 'thin' ? 0.028 : 0.046, spec.browC || INK);
+    if (spec.wig || spec.brows === 'bushy') P(() => { x.moveTo(-0.12, 0.025); x.quadraticCurveTo(0, -0.085, 0.12, 0.025); x.quadraticCurveTo(0, -0.005, -0.12, 0.025); }, spec.browC || '#eeebe6', 0.018);
+    else P(() => { x.moveTo(-0.095, 0.02); x.quadraticCurveTo(0, -0.03, 0.095, 0.02); }, null, spec.brows === 'thin' ? 0.03 : 0.056, spec.browC || INK);
     x.restore();
   }
-  if (spec.glasses) { x.lineWidth = 0.018; x.strokeStyle = '#3a2a1e'; for (const d of [-1, 1]) { x.beginPath(); x.arc(d * EX, EY, 0.125, 0, 7); x.stroke(); } x.beginPath(); x.moveTo(-EX + 0.125, EY); x.quadraticCurveTo(0, EY - 0.04, EX - 0.125, EY); x.stroke(); }
-  const my = MY, m = talk > 0.05 ? 'talk' : F.mouth;
+  if (spec.glasses) { x.lineWidth = 0.018; x.strokeStyle = '#3a2a1e'; for (const d of [-1, 1]) { x.beginPath(); x.arc(d * EX, EY, 0.135, 0, 7); x.stroke(); } x.beginPath(); x.moveTo(-EX + 0.135, EY); x.quadraticCurveTo(0, EY - 0.04, EX - 0.135, EY); x.stroke(); }
+  const my = MY, m = talk > 0.05 ? 'talk' : mouth0;
+  x.save(); if (m !== 'talk') { const mw = lv.mw || 1; x.translate(0, my); x.scale(mw, mSquash); x.translate(0, -my); }
   if (m === 'talk') { const hh = 0.05 + 0.15 * talk, hw = 0.16 + 0.05 * talk, mp = () => { x.moveTo(-hw, my - 0.02); x.quadraticCurveTo(0, my - 0.04, hw, my - 0.02); x.quadraticCurveTo(hw * 0.9, my + hh, 0, my + hh); x.quadraticCurveTo(-hw * 0.9, my + hh, -hw, my - 0.02); x.closePath(); };
-    P(mp, '#4a1a22'); x.save(); x.beginPath(); mp(); x.clip(); x.fillStyle = '#ffffff'; x.fillRect(-hw, my - 0.06, hw * 2, 0.065); x.fillStyle = '#e0687c'; x.beginPath(); x.ellipse(0, my + hh, hw * 0.6, 0.05, 0, 0, 7); x.fill(); x.restore(); P(mp, null, 0.022); }
-  if (m === 'small') P(() => { x.moveTo(-0.06, my); x.quadraticCurveTo(0, my + 0.03, 0.06, my); }, null, 0.022);
-  if (m === 'smile') P(() => { x.moveTo(-0.18, my - 0.035); x.quadraticCurveTo(0, my + 0.12, 0.18, my - 0.035); }, null, 0.026);
-  if (m === 'smirk') P(() => { x.moveTo(-0.12, my + 0.02); x.quadraticCurveTo(0.04, my + 0.06, 0.16, my - 0.035); }, null, 0.026);
-  if (m === 'flat') P(() => { x.moveTo(-0.07, my + 0.01); x.lineTo(0.07, my + 0.005); }, null, 0.022);
-  if (m === 'frown') P(() => { x.moveTo(-0.1, my + 0.05); x.quadraticCurveTo(0, my - 0.03, 0.1, my + 0.05); }, null, 0.024);
-  if (m === 'wobble') P(() => { x.moveTo(-0.11, my + 0.02); for (let i = 1; i <= 6; i++) x.lineTo(-0.11 + i * 0.0367, my + (i % 2 ? -0.012 : 0.02)); }, null, 0.02);
-  if (m === 'o') { P(() => x.ellipse(0, my + 0.03, 0.06, 0.08, 0, 0, 7), '#4a1a22', 0.022); x.save(); x.beginPath(); x.ellipse(0, my + 0.03, 0.06, 0.08, 0, 0, 7); x.clip(); P(() => x.ellipse(0, my + 0.1, 0.04, 0.03, 0, 0, 7), '#e0687c'); x.restore(); P(() => x.ellipse(0, my + 0.03, 0.06, 0.08, 0, 0, 7), null, 0.022); }
-  if (m === 'grin') {   // the reference's big D grin: a white row of teeth with tooth lines, dark sliver below, inked
+    P(mp, '#4a1a22'); x.save(); x.beginPath(); mp(); x.clip(); x.fillStyle = '#ffffff'; x.fillRect(-hw, my - 0.06, hw * 2, 0.065); x.fillStyle = '#e0687c'; x.beginPath(); x.ellipse(0, my + hh, hw * 0.6, 0.05, 0, 0, 7); x.fill(); x.restore(); P(mp, null, 0.024); }
+  if (m === 'small') P(() => { x.moveTo(-0.065, my); x.quadraticCurveTo(0, my + 0.03, 0.065, my); }, null, 0.024);
+  if (m === 'smile') P(() => { x.moveTo(-0.18, my - 0.035); x.quadraticCurveTo(0, my + 0.12, 0.18, my - 0.035); }, null, 0.028);
+  if (m === 'smirk') P(() => { x.moveTo(-0.12, my + 0.02); x.quadraticCurveTo(0.04, my + 0.06, 0.16, my - 0.035); }, null, 0.028);
+  if (m === 'flat') P(() => { x.moveTo(-0.075, my + 0.01); x.lineTo(0.075, my + 0.005); }, null, 0.024);
+  if (m === 'frown') P(() => { x.moveTo(-0.1, my + 0.05); x.quadraticCurveTo(0, my - 0.03, 0.1, my + 0.05); }, null, 0.026);
+  if (m === 'wobble') P(() => { x.moveTo(-0.11, my + 0.02); for (let i = 1; i <= 6; i++) x.lineTo(-0.11 + i * 0.0367, my + (i % 2 ? -0.012 : 0.02)); }, null, 0.022);
+  if (m === 'o') { P(() => x.ellipse(0, my + 0.03, 0.06, 0.08, 0, 0, 7), '#4a1a22', 0.024); x.save(); x.beginPath(); x.ellipse(0, my + 0.03, 0.06, 0.08, 0, 0, 7); x.clip(); P(() => x.ellipse(0, my + 0.1, 0.04, 0.03, 0, 0, 7), '#e0687c'); x.restore(); P(() => x.ellipse(0, my + 0.03, 0.06, 0.08, 0, 0, 7), null, 0.024); }
+  if (m === 'grin') {
     const mp = () => { x.moveTo(-0.28, my - 0.05); x.quadraticCurveTo(0, my - 0.0, 0.28, my - 0.05); x.quadraticCurveTo(0.24, my + 0.17, 0, my + 0.18); x.quadraticCurveTo(-0.24, my + 0.17, -0.28, my - 0.05); x.closePath(); };
     P(mp, '#4a1a22'); x.save(); x.beginPath(); mp(); x.clip(); x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(-0.3, my - 0.07); x.lineTo(0.3, my - 0.07); x.lineTo(0.3, my + 0.07); x.quadraticCurveTo(0, my + 0.14, -0.3, my + 0.07); x.fill();
-    x.lineWidth = 0.012; x.strokeStyle = INK; x.beginPath(); for (const tx of [-0.17, -0.06, 0.06, 0.17]) { x.moveTo(tx, my - 0.03); x.lineTo(tx, my + 0.1 - Math.abs(tx) * 0.2); } x.moveTo(-0.27, my + 0.07); x.quadraticCurveTo(0, my + 0.14, 0.27, my + 0.07); x.stroke(); x.restore(); P(mp, null, 0.024); }
-  if (m === 'grit') { P(() => x.roundRect(-0.12, my - 0.03, 0.24, 0.09, 0.03), '#ffffff', 0.022); P(() => { x.moveTo(-0.12, my + 0.015); x.lineTo(0.12, my + 0.015); for (const xx of [-0.06, 0, 0.06]) { x.moveTo(xx, my - 0.03); x.lineTo(xx, my + 0.06); } }, null, 0.01); }
+    x.lineWidth = 0.012; x.strokeStyle = INK; x.beginPath(); for (const tx of [-0.17, -0.06, 0.06, 0.17]) { x.moveTo(tx, my - 0.03); x.lineTo(tx, my + 0.1 - Math.abs(tx) * 0.2); } x.moveTo(-0.27, my + 0.07); x.quadraticCurveTo(0, my + 0.14, 0.27, my + 0.07); x.stroke(); x.restore(); P(mp, null, 0.026); }
+  if (m === 'grit') { P(() => x.roundRect(-0.12, my - 0.03, 0.24, 0.09, 0.03), '#ffffff', 0.024); P(() => { x.moveTo(-0.12, my + 0.015); x.lineTo(0.12, my + 0.015); for (const xx of [-0.06, 0, 0.06]) { x.moveTo(xx, my - 0.03); x.lineTo(xx, my + 0.06); } }, null, 0.01); }
+  x.restore();
   if (spec.tache) { x.fillStyle = spec.tacheC || '#3b2a22'; const ty = my - 0.06; x.beginPath(); x.moveTo(0, ty - 0.05);
     x.bezierCurveTo(-0.08, ty - 0.08, -0.2, ty - 0.06, -0.27, ty - 0.1); x.bezierCurveTo(-0.26, ty + 0.0, -0.14, ty + 0.03, -0.05, ty + 0.0); x.quadraticCurveTo(0, ty - 0.02, 0.05, ty + 0.0);
     x.bezierCurveTo(0.14, ty + 0.03, 0.26, ty + 0.0, 0.27, ty - 0.1); x.bezierCurveTo(0.2, ty - 0.06, 0.08, ty - 0.08, 0, ty - 0.05); x.fill(); x.lineWidth = 0.016; x.strokeStyle = INK; x.stroke(); }
-  if (F.sweat) { const sy = EY - 0.3 + ((t * 0.12) % 0.1); P(() => { x.moveTo(0.58, sy - 0.07); x.quadraticCurveTo(0.63, sy, 0.58, sy + 0.025); x.quadraticCurveTo(0.53, sy, 0.58, sy - 0.07); }, '#9fd3f5', 0.012); }
+  if (sweat) { const sy = EY - 0.3 + ((t * 0.12) % 0.1); P(() => { x.moveTo(0.58, sy - 0.07); x.quadraticCurveTo(0.63, sy, 0.58, sy + 0.025); x.quadraticCurveTo(0.53, sy, 0.58, sy - 0.07); }, '#9fd3f5', 0.012); }
   x.setTransform(1, 0, 0, 1, 0, 0);
 }
 
@@ -274,13 +318,14 @@ export function makeSticky(THREE, spec = {}) {
   const R = 0.245, HIP = 0.74, TOP = 1.42, HC = TOP + 0.18, FT = 0.26, FZ = 0.55, HZ = 0.055;   // FT torso depth, FZ limb depth, HZ head layer in front of the torso
   const INKM = inkMaterial(THREE, INK_T, 0.6);   // one ink weight on every 3D part (world-space, like the painted head line)
   const inked = (m) => { const h = new THREE.Mesh(m.geometry, INKM); h.userData.noInk = h.userData.ink = true; h.castShadow = h.receiveShadow = false; h.frustumCulled = m.frustumCulled; m.add(h); return m; };
-  // torso: a rounded bean (flat-ish front, full rounded bottom, softer shoulders), a little under head width
-  const tw = spec.wide || 1, BW = 0.196 * tw, prof = [], NP = 26, cb = 0.22, ct = 0.14;
-  for (let i = 0; i <= NP; i++) { const v = i / NP, y = HIP + v * (TOP - HIP);
-    let r = BW * (1 - 0.17 * v * v);   // pear: fuller low down
-    if (v < cb) r *= Math.sqrt(Math.max(0, 1 - ((cb - v) / cb) ** 2));
-    if (v > 1 - ct) r *= Math.sqrt(Math.max(0, 1 - ((v - (1 - ct)) / ct) ** 2));
-    prof.push(new THREE.Vector2(Math.max(0.002, r), y)); }
+  // torso: a tunic / jacket - a tall rounded rectangle, rounded shoulders, narrowing a little to a flat hem
+  const tw = spec.wide || 1, BW = 0.19 * tw, prof = [], NP = 30, RT = 0.075, RB = 0.03, BWb = BW * 0.9;
+  const torsoR = (y) => { const v = (y - HIP) / (TOP - HIP); let r = BWb + (BW - BWb) * Math.min(1, v / 0.75);
+    if (y > TOP - RT) r = r - RT + Math.sqrt(Math.max(0, RT * RT - (y - (TOP - RT)) ** 2));
+    if (y < HIP + RB) r = r - RB + Math.sqrt(Math.max(0, RB * RB - (HIP + RB - y) ** 2)); return Math.max(0.002, r); };
+  prof.push(new THREE.Vector2(0.002, HIP));
+  for (let i = 0; i <= NP; i++) { const y = HIP + (i / NP) * (TOP - HIP); prof.push(new THREE.Vector2(torsoR(y), y)); }
+  prof.push(new THREE.Vector2(0.002, TOP));
   const torsoGeo = new THREE.LatheGeometry(prof, 28);
   const ctex = costumeTex(THREE, spec.costume);   // bright 2-step toon: mostly self-lit colour, the sun adds one clean light step
   const step2 = grad(THREE, 'step2', [205, 255]); step2.minFilter = step2.magFilter = THREE.NearestFilter; step2.needsUpdate = true;
@@ -294,20 +339,30 @@ export function makeSticky(THREE, spec = {}) {
   const tube = (r0, r1, m) => { const T = makeTube(THREE, r0, r1); const me = inked(add(new THREE.Mesh(T.geo, m), 0, 0, 0)); me.frustumCulled = false; me.children[0].frustumCulled = false; me.userData.tube = T; return me; };
   const footC = spec.boots ? new THREE.Color(spec.boots).lerp(new THREE.Color(LIMB), 0.5) : new THREE.Color(LIMB).lerp(new THREE.Color(spec.shoe), 0.4);
   const shoeM = flatM(footC, 0.45);
+  // shoes: small flat-bottomed ovals (about 1.5 long : 0.9 wide : 0.55 tall), toes toward the camera, a little splayed
+  const shoeG = new THREE.SphereGeometry(0.04, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.9, 0.6, 1.5);
+  if (!G.shadowTex) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.55, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); G.shadowTex = new THREE.CanvasTexture(c); }
+  const footShadow = () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.2), new THREE.MeshBasicMaterial({ map: G.shadowTex, color: '#1a1420', transparent: true, opacity: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
+    m.rotation.x = -Math.PI / 2; m.renderOrder = 1; m.userData.noCheck = m.userData.noDepth = m.userData.noInk = true; root.add(m); return m; };
   const legs = [-1, 1].map((s) => ({ s, hip: new THREE.Vector3(s * 0.075 * tw, HIP + 0.05, 0), tube: tube(0.0085, 0.0075, legM),
     boot: spec.boots ? tube(0.0135, 0.012, shoeM) : null,
-    shoe: inked(add(new THREE.Mesh(new THREE.SphereGeometry(0.046, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.72, 0.5, 1.25), shoeM), 0, 0, 0)) }));
+    shoe: inked(add(new THREE.Mesh(shoeG, shoeM), 0, 0, 0)), shadow: footShadow() }));
   const sleeveM = spec.sleeve ? cloth(THREE, spec.sleeve) : null;
   const handG = new THREE.SphereGeometry(0.021, 12, 8).scale(1, 1.18, 0.72);
+  // shoulder caps take the costume colour right where they sit on the jacket (sampled from the painted texture)
+  const capMat = (u) => { const cv = ctex.image, S = cv.width, d = cv.getContext('2d').getImageData(Math.round(u * S), Math.round(S * (1 - (1 + 0.85 * NP) / (NP + 2))), 1, 1).data;
+    const c = new THREE.Color().setRGB(d[0] / 255, d[1] / 255, d[2] / 255, THREE.SRGBColorSpace); return new THREE.MeshToonMaterial({ color: c.clone().multiplyScalar(0.35), emissive: c.clone().multiplyScalar(0.95), gradientMap: step2 }); };
+  const capG = new THREE.SphereGeometry(0.034, 14, 10).scale(1.0, 0.9, 0.6);
   const arms = {}; for (const s of ['l', 'r']) { const sg = s === 'l' ? -1 : 1;
     const tb = tube(0.0068, 0.0062, legM), sl = sleeveM ? tube(0.02, 0.017, sleeveM) : null;
     const hand = inked(add(new THREE.Mesh(handG, legM), 0, 0, 0)); const grip = new THREE.Group(); hand.add(grip);
-    arms[s] = { tube: tb, sleeve: sl, hand, grip, sh: new THREE.Vector3(sg * 0.145 * tw, TOP - 0.16, 0), sg }; }
+    const shY = HIP + 0.85 * (TOP - HIP), sh = new THREE.Vector3(sg * (torsoR(shY) - 0.014), shY, 0);
+    const cap = inked(add(new THREE.Mesh(capG, capMat(sg > 0 ? 0.75 : 0.25)), sh.x + sg * 0.004, sh.y, 0));   // a small rounded shoulder cap so the arm joins the jacket on purpose
+    arms[s] = { tube: tb, sleeve: sl, hand, grip, sh, sg, cap }; }
   // soft elliptical contact shadow (stays flat on the ground and world-aligned; face2cam counter-turns it)
   const shadowG = new THREE.Group(); root.add(shadowG);
-  { if (!G.shadowTex) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.55, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); G.shadowTex = new THREE.CanvasTexture(c); }
-    const sm = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.4), new THREE.MeshBasicMaterial({ map: G.shadowTex, color: '#1a1420', transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  { const sm = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.4), new THREE.MeshBasicMaterial({ map: G.shadowTex, color: '#1a1420', transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
     sm.rotation.x = -Math.PI / 2; sm.position.y = 0.01; sm.renderOrder = 1; sm.userData.noCheck = true; sm.userData.noDepth = true; sm.userData.noInk = true; shadowG.add(sm); }
 
   // ---------- head: painted cut-out layers (head 0, face +0.004, back -0.004; the hat sits in front of all of them) ----------
@@ -335,25 +390,26 @@ export function makeSticky(THREE, spec = {}) {
   let hat = null;
   if (spec.hat && spec.hat !== 'none') { hat = new THREE.Group(); hat.position.set(0, R * 0.78, -0.01); hat.userData.isHat = true; head.add(hat);
     const kind = spec.hat === 'cocked' ? 'tricorn' : spec.hat;
-    const m = makeHat(THREE, kind, { color: spec.hatC, trim: spec.trimC, plume: spec.plume, dots: spec.dots, pom: spec.pom });
+    const m = makeHat(THREE, kind, { color: spec.hatC, trim: spec.trimC, plume: spec.plume, dots: spec.dots, pom: spec.pom, flat: spec.hatFlat ?? true });
     const F = HAT_FIT[kind] || HAT_FIT.tricorn, side = (sd % 2 ? 1 : -1);
     m.scale.set(F.s[0], F.s[1], F.s[2] * HAT_Z); m.position.set(0, -R * 0.78 + F.dy, 0.01 + HZ + (F.dz || 0)); m.rotation.set(F.rx, 0, side * F.rz); hat.add(m); hat.userData.kind = kind;
     m.traverse((o) => { if (!o.isMesh) return; o.castShadow = false; o.receiveShadow = false; if (o.userData.ink) o.material = INKM; }); }
 
   // ---------- rig ----------
   const tmp = new THREE.Vector3(), mid = new THREE.Vector3(), tmpW = new THREE.Vector3(), T3 = new THREE.Vector3(), P3 = new THREE.Vector3(), E3 = new THREE.Vector3(), M2 = new THREE.Vector3();
-  const THI = 0.375, SHIN = 0.375, UP = 0.31, LO = 0.31;
+  const THI = 0.39, SHIN = 0.39, UP = 0.31, LO = 0.31, FOOT = 0.028;   // FOOT: the ankle sits this much lower than the pose's foot y (shoe height)
   function leg(i, foot, lift = 0) {   // foot: [x, y, z] of the ankle in body space
-    const l = legs[i]; T3.set(foot[0], foot[1], foot[2] * FZ); const end = ik2(THREE, l.hip, T3, THI, SHIN, P3.set(0, 0, 1), mid);
+    const l = legs[i]; T3.set(foot[0], foot[1] - FOOT, foot[2] * FZ); const end = ik2(THREE, l.hip, T3, THI, SHIN, P3.set(0, 0, 1), mid);
     l.tube.userData.tube.update(l.hip, mid, end);
-    l.shoe.position.set(end.x + l.s * 0.004, end.y - 0.03, end.z + 0.03); l.shoe.rotation.set(-lift, l.s * 0.12, 0);
+    l.shoe.position.set(end.x + l.s * 0.006, end.y - 0.02, end.z + 0.016); l.shoe.rotation.set(-lift, l.s * 0.3, 0);
+    const gy = end.y + body.position.y - 0.02; l.shadow.position.set(end.x + body.position.x + l.s * 0.006, 0.006, end.z + 0.016); l.shadow.material.opacity = 0.42 * Math.max(0, 1 - gy * 5); l.shadow.rotation.z = l.s * 0.3;
     if (l.boot) l.boot.userData.tube.update(l.hip, mid, end, 0.72, 1.0);
   }
   function arm(s, hand, pole = [0, -0.6, -0.6]) { const A = arms[s]; T3.set(hand[0], hand[1], hand[2] * FZ); P3.set(pole[0] + A.sg * 0.45, pole[1], pole[2]).normalize();
     const end = ik2(THREE, A.sh, T3, UP, LO, P3, mid); E3.copy(end); M2.copy(mid);
     A.tube.userData.tube.update(A.sh, M2, E3); if (A.sleeve) A.sleeve.userData.tube.update(A.sh, M2, E3, 0, 0.45); A.hand.position.copy(E3);
     tmp.subVectors(E3, M2); A.hand.rotation.z = Math.atan2(tmp.x, -tmp.y) * 0.8; }
-  let lastFace = '';
+  let lastFace = '', fCur = null, fFrom = null, fT0 = 0, fLastT = null;
   const api = {
     root, body, head, arms, legs, spec, decal, R, TOP,
     get hat() { return hat; },
@@ -362,8 +418,15 @@ export function makeSticky(THREE, spec = {}) {
     // detach the hat into another parent, keeping where it is in the world
     dropHat(parent) { if (!hat) return null; const h = hat; parent.attach(h); hat = null; return h; },
     putHat(h) { head.attach(h); h.position.set(0, R * 0.78 + (h.userData.dy || 0), -0.01); h.rotation.set(0, 0, 0); hat = h; },
-    face(expr, t = 0, talk = 0) { const tq = Math.round(talk * 6); const key = expr + '|' + Math.floor(t * 15) + '|' + tq; if (key === lastFace) return; lastFace = key;
-      drawStickyFace(fx, FS, faceSpec, expr, t, tq / 6);
+    // the face lives on its own (deterministic from t and the seed): blinks, glances, brow lifts, mouth shifts; a new
+    // expression blends in over 0.15 s when time runs on continuously (a jump in t snaps, so stills stay stable)
+    face(expr, t = 0, talk = 0) { const tq = Math.round(talk * 6);
+      const cont = fLastT !== null && t >= fLastT && t - fLastT < 0.25;
+      if (expr !== fCur) { fFrom = cont && fCur ? fCur : null; fT0 = t; fCur = expr; } else if (!cont) fFrom = null;
+      fLastT = t; let k = fFrom ? (t - fT0) / 0.15 : 1; if (k >= 1) { fFrom = null; k = 1; }
+      const L = liveFace(sd * 13 + 1, t + sd * 0.37); L.from = fFrom; L.k = k;
+      const key = [expr, fFrom, k.toFixed(2), tq, L.blink, L.gx.toFixed(3), L.gy.toFixed(3), L.lift.toFixed(3), L.mw.toFixed(3), F_SWEAT(expr) ? Math.floor(t * 15) : 0].join('|'); if (key === lastFace) return; lastFace = key;
+      drawStickyFace(fx, FS, faceSpec, expr, t, tq / 6, L);
       if (extraFace) {   // old drawExtra callbacks draw in the previous face frame (eye at S/2 + 70*S/512, 0.55*S): map that onto the new eyes
         const k = FS / SPAN, ox = FS / 2 + 70 * FS / 512, oy = 0.55 * FS, nx = FS / 2 + EX * k, ny = FS / 2 + EY * k, s = 0.8;
         fx.setTransform(s, 0, 0, s, nx - ox * s, ny - oy * s); extraFace(fx, FS, expr); fx.setTransform(1, 0, 0, 1, 0, 0); }
@@ -380,7 +443,7 @@ export function makeSticky(THREE, spec = {}) {
     pose(name, t = 0, o = {}) {
       const ph = o.ph || 0, br = Math.sin(t * 2.1 + ph);
       body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); head.position.set(0, HC, 0);
-      let fl = [-0.095, 0.05, 0.0], fr = [0.095, 0.05, 0.0], hl = [-0.28, 0.66 + br * 0.01, 0.05], hr = [0.28, 0.66 + br * 0.01, 0.05];
+      let fl = [-0.115, 0.05, 0.0], fr = [0.115, 0.05, 0.0], hl = [-0.28, 0.66 + br * 0.01, 0.05], hr = [0.28, 0.66 + br * 0.01, 0.05];
       body.position.y = br * 0.004; let lift = [0, 0];
       if (name === 'walk' || name === 'run') { const f = (name === 'run' ? 9.5 : 6.4) * (o.speed || 1), a = t * f + ph, st = name === 'run' ? 0.22 : 0.15;
         for (const [i, s] of [[0, 1], [1, -1]]) { const c = Math.sin(a * 1 + (i ? Math.PI : 0)); const up = Math.max(0, Math.cos(a + (i ? Math.PI : 0))) * (name === 'run' ? 0.13 : 0.08);

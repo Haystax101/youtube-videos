@@ -8,6 +8,7 @@
 // added to the head at (0,0,0) sits snugly on it. Every hat is a closed solid with an inside (crown lining, sweatband),
 // so it also reads alone: knocked off, floating, upside down or piled up. hat.userData.bottom = lowest y when worn.
 // Kinds: tricorn, captain, bandana, knit, straw, bicorn. Each is under ~4.5k triangles.
+// makeHat(THREE, kind, { flat: true }) gives flat cel colours (no textures, 2-tone ramp, simple lines) for 2D cut-out figures.
 import { paint, rng, shade, blotch } from './kit.js';
 import { addInk } from '../smol-look/bighead.js';
 
@@ -376,11 +377,35 @@ const DEF = {
   bicorn: { color: '#1e1a22', trim: '#e0b84a' },
 };
 export const HAT_KINDS = Object.keys(DEF);
+// ---- flat cel mode (opts.flat, used by the sticky cut-out figures): every textured / physical material becomes a hard
+// 2-tone toon (about 85% base colour, a clean 15% shadow band), the noisy felt / straw / knit / braid / lace / feather
+// textures go, and a few simple vector lines stand in for them (knit ribs, straw rows). Bandana prints are kept.
+const FLATM = new Map();
+function celRamp(THREE) { return once('celRamp', () => { const d = new Uint8Array(7 * 4); [70, 255, 255, 255, 255, 255, 255].forEach((v, i) => d.set([v, v, v, 255], i * 4));
+  const t = new THREE.DataTexture(d, 7, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; }); }
+function lineTex(THREE, key, draw) { return once('line_' + key, () => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 128);
+  x.strokeStyle = 'rgba(40,28,30,.55)'; x.lineWidth = 7; x.lineCap = 'round'; draw(x); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }); }
+function flatten(THREE, g, kind) {
+  const noisy = new Set([feltTex, braidTex, laceTex, yarnTex, knitTex, strawTex, ribbonTex, featherTex, leatherTex].map((f) => f(THREE).map));
+  const ribs = lineTex(THREE, 'ribs', (x) => { for (const u of [32, 96]) { x.beginPath(); x.moveTo(u, -10); x.lineTo(u, 138); x.stroke(); } });
+  const rows = lineTex(THREE, 'rows', (x) => { x.beginPath(); x.moveTo(-10, 64); x.lineTo(138, 64); x.stroke(); });
+  g.traverse((m) => { if (!m.isMesh || m.userData.ink) return; const o = m.material; if (!o || !o.color) return;
+    const src = o.map, lines = src === knitTex(THREE).map ? ribs : src === strawTex(THREE).map ? rows : null, keep = src && !noisy.has(src) ? src : null;
+    const key = o.color.getHexString() + '|' + (lines ? lines.uuid : '') + '|' + (keep ? keep.uuid : '') + '|' + o.side;
+    if (!FLATM.has(key)) { const c = o.color.clone(), lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+      if (lum < 0.06) c.lerp(new THREE.Color('#5a5266'), 0.5 * (1 - lum / 0.06));   // near-black felt keeps a readable shape (shadow band still shows)
+      if (lum > 0.55) c.multiplyScalar(0.55 / lum + (1 - 0.55 / lum) * 0.35);          // whites (plumes, rolls) stay under the bloom threshold
+      FLATM.set(key, new THREE.MeshToonMaterial({ color: c.clone().multiplyScalar(0.36), emissive: c.clone().multiplyScalar(0.74), map: keep || lines, emissiveMap: keep || lines, gradientMap: celRamp(THREE), side: o.side })); }
+    m.material = FLATM.get(key); m.castShadow = m.receiveShadow = false; });
+  // loose straws poking out of the brim are texture noise in this look
+  if (kind === 'straw') g.traverse((m) => { if (m.isMesh && m.geometry.type === 'BoxGeometry' && m.userData.noInk) m.visible = false; });
+}
 export function makeHat(THREE, kind = 'tricorn', opts = {}) {
   THREE_BA = THREE.Float32BufferAttribute;
   const o = { ...(DEF[kind] || DEF.tricorn), ...Object.fromEntries(Object.entries(opts).filter(([, v]) => v !== undefined)) };
   const g = kind === 'captain' ? tricorn(THREE, o, true) : kind === 'bandana' ? bandana(THREE, o) : kind === 'knit' ? knit(THREE, o) : kind === 'straw' ? straw(THREE, o) : kind === 'bicorn' ? bicorn(THREE, o) : tricorn(THREE, o, false);
   g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  if (opts.flat) flatten(THREE, g, kind);
   addInk(THREE, g, 0.006);
   g.userData.isHat = true; g.userData.kind = kind; g.name = 'hat-' + kind;
   return g;
