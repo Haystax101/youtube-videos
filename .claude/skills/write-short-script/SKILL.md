@@ -89,8 +89,8 @@ Delivery rules:
   (a cold open that rewinds is fine for "you" premises, but the beats after it are chronological).
 - Escalation is about people and stakes; the explanation is held back until the mystery question. Our old scripts
   explained as they went, which kills the reason to keep watching.
-- **Length** is an active test (`length` in writing/experiments.json): `short` = the full spine in ~100-115 words
-  (~30 s), `long` = ~190-215 words (~55-60 s, Ricks length). Use the assigned arm; never cut the mystery, pivot or payoff
+- **Length:** Ricks length by default, ~190-215 words (~55-60 s) (george, 29 Nov: "basically just be Ricks Clips but
+  based on our own unique fish facts"). An occasional explore Short uses `short`, the full spine in ~100-115 words. Either way, never cut the mystery, pivot or payoff
   to fit, cut escalation beats instead. Count words.
 - The ending CTA is a test too (CLAUDE.md); arm `none` ends on the payoff word, the others add the CTA line after it.
 - "You" premises use the same spine in second person ("Put a magnet in your mouth and..."); told-straight stories use

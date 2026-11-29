@@ -121,8 +121,9 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
    - Record `experiment.vars`: every assigned arm plus `ending` (dies / survives / better),
      `premise` (life_change / beneficial / absurd_event / true_history) and `style`, and fill
      the LOG's Ending / CTA column.
-   - **Length** (active test `length`): `short` ~100-115 words (~30 s) / `long` ~190-215 words (~55-60 s, Ricks
-     length). Our viewers watch 18-26 s whatever the length, so judge this test on average view duration x views,
+   - **Length: Ricks length by default (george, 2026-11-29 23:18: "our vids should basically just be ricks clips but
+     based on our own unique fish facts"):** ~190-215 words (~55-60 s). About 1 Short in 5 may still try `short`
+     (~100-115 words, ~30 s) as an explore arm. Our viewers watch 18-26 s whatever the length, so judge this test on average view duration x views,
      not % viewed. Cut escalation beats to fit, never the mystery, pivot or payoff.
    - Cold open: beat 1 shows the strangest moment while the paradox is said; then the story runs forwards.
    - Mix in single absurd-event premises ("What happens if you're bitten by 10,000 snakes",
