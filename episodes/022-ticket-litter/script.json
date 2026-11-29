@@ -1,0 +1,26 @@
+{
+ "title": "She threw her speeding ticket out the window",
+ "style": "set3d",
+ "look": "round",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": { "narrator": "am_michael" },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 0.6,
+ "music": { "mood": "hype" },
+ "pronounce": {},
+ "beats": [
+  { "id": "hook", "hook": true, "lines": [ { "text": "She threw her speeding ticket out the window. Right in front of the cop." } ], "hold": 0.25 },
+  { "id": "payoff", "lines": [ { "text": "So he gave her another ticket. For littering." } ], "hold": 0.2 }
+ ],
+ "experiment": {
+  "fish": "#292 (a driver who threw a speeding ticket out of the car window was given a ticket for littering)",
+  "facts": [
+   "Manitoba RCMP dash-cam video: on 12 December 2018 a 30-year-old driver crumpled her speeding ticket and threw it out of the window in front of the officer; RCMP warned littering costs 174 dollars under the Highway Traffic Act (Global News, 24 Jan 2019: https://globalnews.ca/news/4877979/manitoba-driver-throws-speeding-ticket-out-the-window-gets-littering-ticket/)",
+   "CTV News: Sgt. Kyle McFadyen said throwing the ticket away does not cancel it (https://www.ctvnews.ca/canada/article/trashing-a-speeding-ticket-doesnt-make-it-go-away-rcmp)"
+  ],
+  "vars": { "look": "round", "format": "no_gary", "premise": "true_history", "ending": "better" },
+  "notes": "Style test clip (10 s) for george's chalk-tyre reference: real 3D textured characters (prototypes/round-look)."
+ }
+}
