@@ -4,23 +4,102 @@
  "look": "round",
  "noGary": true,
  "narrator_engine": "chatterbox",
- "voices": { "narrator": "am_michael" },
- "speed": 1.12,
- "cb_speed": 1.12,
- "tail": 0.6,
- "music": { "mood": "hype" },
+ "voices": {
+  "narrator": "am_michael",
+  "cop": "bm_lewis"
+ },
+ "speed": 1.2,
+ "cb_speed": 1.2,
+ "tail": 0.8,
+ "music": {
+  "mood": "chiptune"
+ },
  "pronounce": {},
  "beats": [
-  { "id": "hook", "hook": true, "lines": [ { "text": "She threw her speeding ticket out the window. Right in front of the cop." } ], "hold": 0.25 },
-  { "id": "payoff", "lines": [ { "text": "So he gave her another ticket. For littering." } ], "hold": 0.2 }
+  {
+   "id": "hook",
+   "hook": true,
+   "lines": [
+    {
+     "text": "She threw her speeding ticket out the window. Right in front of the cop."
+    }
+   ],
+   "hold": 0.2
+  },
+  {
+   "id": "stop",
+   "lines": [
+    {
+     "text": "Manitoba, Canada. An officer pulls her over for speeding, and hands her the ticket."
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "id": "throw",
+   "lines": [
+    {
+     "text": "She is not impressed. She scrunches it into a ball, and flicks it out onto the road."
+    }
+   ],
+   "hold": 0.15
+  },
+  {
+   "id": "cop",
+   "lines": [
+    {
+     "text": "Ma'am. That's littering.",
+     "speaker": "cop"
+    }
+   ],
+   "hold": 0.15
+  },
+  {
+   "id": "fine",
+   "lines": [
+    {
+     "text": "So he writes her a second ticket. One hundred and seventy four dollars."
+    }
+   ],
+   "hold": 0.15
+  },
+  {
+   "id": "myth",
+   "lines": [
+    {
+     "text": "And the speeding ticket? It still counts. Throwing it away doesn't make it go away."
+    }
+   ],
+   "hold": 0.2
+  },
+  {
+   "id": "cta",
+   "lines": [
+    {
+     "text": "Comment what you want to know next."
+    }
+   ],
+   "hold": 0.2
+  }
  ],
  "experiment": {
   "fish": "#292 (a driver who threw a speeding ticket out of the car window was given a ticket for littering)",
   "facts": [
    "Manitoba RCMP dash-cam video: on 12 December 2018 a 30-year-old driver crumpled her speeding ticket and threw it out of the window in front of the officer; RCMP warned littering costs 174 dollars under the Highway Traffic Act (Global News, 24 Jan 2019: https://globalnews.ca/news/4877979/manitoba-driver-throws-speeding-ticket-out-the-window-gets-littering-ticket/)",
-   "CTV News: Sgt. Kyle McFadyen said throwing the ticket away does not cancel it (https://www.ctvnews.ca/canada/article/trashing-a-speeding-ticket-doesnt-make-it-go-away-rcmp)"
+   "CTV News: Sgt. Kyle McFadyen said throwing the ticket away does not cancel it (https://www.ctvnews.ca/canada/article/trashing-a-speeding-ticket-doesnt-make-it-go-away-rcmp)",
+   "Caveat: Global News headline says she 'gets littering ticket'; the RCMP spokesman quoted (not the officer at the stop) was not sure whether it ended as a ticket or a warning. The 174 dollar figure is the Highway Traffic Act littering penalty RCMP quoted."
   ],
-  "vars": { "look": "round", "format": "no_gary", "premise": "true_history", "ending": "better" },
-  "notes": "Style test clip (10 s) for george's chalk-tyre reference: real 3D textured characters (prototypes/round-look)."
+  "vars": {
+   "look": "round",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "better",
+   "music": "chiptune",
+   "ending_cta": "comment_next",
+   "speed": 1.2,
+   "hook_form": "statement (kept george-reviewed hook; assigned arm was number_first)",
+   "style": "set3d"
+  },
+  "notes": "First full Short in the round look (george's chalk-tyre reference): drawn unlit characters in a lit, sunny main street. The real stop was on a Manitoba highway in December; the set is a sunny main street to match the reference look. One character line (the officer) with its own voice."
  }
 }

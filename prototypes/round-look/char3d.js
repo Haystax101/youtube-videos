@@ -231,11 +231,14 @@ function makeHat(THREE, kind, R, M0, PULL = 0) {
     const crown = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.12, R * 0.98, R * 0.42, 40), M('#2a3f78', 0.7)); crown.position.y = R * 0.21; crown.scale.z = 1.05;
     const top = new THREE.Mesh(new THREE.SphereGeometry(R * 1.12, 40, 10, 0, Math.PI * 2, 0, 0.35), M('#2a3f78', 0.7)); top.scale.set(1, 0.6, 1.05); top.position.y = R * 0.42 - R * 1.12 * 0.6 * Math.cos(0.35);
     const band = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.0, R * 0.99, R * 0.16, 40), M('#e2b53e', 0.5)); band.position.y = R * 0.08;
-    const vs = new THREE.Shape(); vs.absarc(0, 0, R * 0.98, Math.PI * 0.08, Math.PI * 0.92, false); vs.absellipse(0, 0, R * 0.98, R * 0.62 * 0.98 + R * 0.5, Math.PI * 0.92, Math.PI * 0.08, true);
-    const visor = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.0, R * 1.0, R * 0.05, 40, 1, false, -Math.PI * 0.42, Math.PI * 0.84), M('#101014', 0.25, 0.3)); visor.scale.set(1, 1, 0.75); visor.position.set(0, -R * 0.02, R * 0.36); visor.rotation.x = 0.3;
+    // visor: a flat crescent that grows out of the band's lower front edge (no gap for the forehead to show through)
+    const vs = new THREE.Shape(); vs.absarc(0, 0, R * 0.96, Math.PI * 0.1, Math.PI * 0.9, false); vs.absellipse(0, 0, R * 0.96, R * 1.5, Math.PI * 0.9, Math.PI * 0.1, true);
+    const visor = new THREE.Mesh(new THREE.ExtrudeGeometry(vs, { depth: R * 0.06, bevelEnabled: false, curveSegments: 32 }).rotateX(Math.PI / 2), M('#101014', 0.25, 0.3)); visor.position.set(0, -R * 0.19, 0); visor.rotation.x = 0.12;
+    const under = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.975, R * 0.955, R * 0.24, 40, 1, true), M('#101014', 0.25, 0.3)); under.position.y = -R * 0.1;   // dark sweatband under the peak: hides the forehead between band and visor
     const badge = new THREE.Mesh(new THREE.SphereGeometry(R * 0.11, 16, 10), M('#e8c04a', 0.35, 0.5)); badge.scale.z = 0.4; badge.position.set(0, R * 0.26, R * 1.08);
+    under.material.side = THREE.DoubleSide; g.add(under);
     for (const m of [crown, top, band, visor, badge]) { withInk(THREE, m, R * 0.055, INK, {}, PULL); m.castShadow = true; g.add(m); }
-    g.position.y = R * 0.62; g.rotation.x = -0.12;
+    g.position.y = R * 0.82; g.rotation.x = -0.03;
   }
   return g;
 }
@@ -269,7 +272,7 @@ export function makeChar(THREE, spec = {}) {
   if (hs.style !== 'none') { const HT = hairTex(THREE, hs); const hm = M('#ffffff', 0.7, 0, { map: HT.map, alphaMap: HT.alphaMap, pull: PULL });
     hair = new THREE.Mesh(new THREE.SphereGeometry(R * 1.045, 64, 48), hm); hair.scale.y = 1.02; hair.castShadow = true; withInk(THREE, hair, ink * 1.3, INK, { alphaMap: HT.alphaMap, alphaTest: 0.5 }, PULL); head.add(hair);
     if (hs.style === 'bun' || hs.bun) { const bun = new THREE.Mesh(new THREE.SphereGeometry(R * 0.32, 32, 24), M(hs.color, 0.7, 0, { map: HT.map, pull: PULL - 0.05 })); bun.position.set(0, R * 0.55, -R * 0.85); bun.castShadow = true; withInk(THREE, bun, ink, INK, {}, PULL - 0.05); head.add(bun); } }
-  let hat = null; if (spec.hat) { hat = makeHat(THREE, spec.hat, R, M, PULL); head.add(hat); }
+  let hat = null; if (spec.hat) { hat = makeHat(THREE, spec.hat, R, M, PULL + 0.02); head.add(hat); }
   // limbs: noodle tubes rebuilt each frame; hull shares the geometry
   const limbM = M(spec.limb || LIMB, 0.55, 0, { shade: 0 }), limbR = spec.limbR || 0.019;
   const mkLimb = () => { const m = new THREE.Mesh(new THREE.BufferGeometry(), limbM); m.castShadow = true; m.frustumCulled = false; root.add(m); return m; };
