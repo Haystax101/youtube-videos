@@ -41,7 +41,7 @@
   {
    "check": "flicker",
    "status": "WARN",
-   "detail": "9 one-frame pop(s), worst at 8.00s, 1.83s, 26.87s, 4.77s, 15.70s, 17.50s, 2.00s, 18.73s -> look at qa/flicker.jpg (before / pop / after): a flashing facade, vanishing ground or swimming shadow is a FAIL; snow, sparks or a cut are fine"
+   "detail": "8 one-frame pop(s), worst at 8.00s, 1.83s, 4.77s, 15.70s, 17.50s, 2.00s, 18.73s, 10.87s -> look at qa/flicker.jpg (before / pop / after): a flashing facade, vanishing ground or swimming shadow is a FAIL; snow, sparks or a cut are fine"
   },
   {
    "check": "vanish",
@@ -61,5 +61,5 @@
  ],
  "contact_sheet": "episodes/020-snake-from-sky/qa/contact.jpg",
  "review": null,
- "review_mtime": 1795935267.0641572
+ "review_mtime": 1795935697.0481727
 }
