@@ -397,7 +397,7 @@ shot(WT(5, 'no'), 'er', move(frame(ERP(0.95, 1.1, 0.4), 1.25, -150, 4, 36), fram
 shot(WT(5, 'She'), 'er', move(frame(ERP(0.05, 1.12, -0.55), 1.3, 12, 4, 36), frame(ERP(0.05, 1.12, -0.55), 1.1, 6, 4, 36), 0.5),
   (u, t) => { erScene(t, 'grin', 'happy', 'thumb'); }, { keep: [PEGGY] });
 // ---- the CTA: back in the yard, bandaged, waving the hawk off
-shot(WT(6, 'Comment'), 'yard', move(frame(at(PP, -0.2, 1.3, -0.2), 3.0, 14, 2, 44), frame(at(PP, -0.2, 1.6, -0.2), 3.8, 8, -4, 44), 0.1),
+shot(WT(6, 'Comment'), 'yard', move(frame(at(PP, -0.2, 1.3, -0.2), 3.0, 14, 2, 44), frame(at(PP, -0.2, 1.4, -0.2), 3.3, 10, 1, 44), 0.1),
   (u, t) => { const p = at(PP, 0.1, 0, 0); place(PEGGY, p, 0.2, 'wave', 'grin', t); bandaged(); MOWER.visible = true; MOWER.position.copy(at(PP, 1.2, 0, -0.2)); MOWER.rotation.set(0, RIGHT, 0);
     place(WENDELL, at(PP, -1.2, 0, -0.5), 0.5, 'thumb', 'happy', t); hawkAt(at(PP, 0.8 + u * 2, 2.6 + u * 1.2, -2.5), RIGHT * 0.6, 'carry', t); snakeInTalons(t); });
 function bandaged() { PEGGY.root.updateMatrixWorld(true); const lo = PEGGY.arms.l.lo; lo.add(BAND); BAND.position.set(0, 0.0, 0); BAND.scale.set(1, 1, 1); BAND.rotation.set(0, 0, 0); BAND.visible = true; BAND.scale.y = 1 / Math.max(0.2, lo.scale.y); }

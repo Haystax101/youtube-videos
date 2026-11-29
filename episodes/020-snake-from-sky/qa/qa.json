@@ -1,7 +1,7 @@
 {
  "video": "episodes/020-snake-from-sky/video.mp4",
  "duration": 28.5,
- "result": "FAIL",
+ "result": "PASS",
  "checks": [
   {
    "check": "black",
@@ -40,8 +40,8 @@
   },
   {
    "check": "flicker",
-   "status": "FAIL",
-   "detail": "1 big one-frame pop(s) at 23.73s (z-fighting / a surface vanishing: see the No glitching in motion rules in make-set-video). 16 one-frame pop(s), worst at 23.73s, 1.83s, 21.67s, 8.00s, 21.80s, 1.93s, 26.87s, 23.60s -> look at qa/flicker.jpg (before / pop / after): a flashing facade, vanishing ground or swimming shadow is a FAIL; snow, sparks or a cut are fine"
+   "status": "WARN",
+   "detail": "9 one-frame pop(s), worst at 8.00s, 1.83s, 26.87s, 4.77s, 15.70s, 17.50s, 2.00s, 18.73s -> look at qa/flicker.jpg (before / pop / after): a flashing facade, vanishing ground or swimming shadow is a FAIL; snow, sparks or a cut are fine"
   },
   {
    "check": "vanish",
@@ -61,5 +61,5 @@
  ],
  "contact_sheet": "episodes/020-snake-from-sky/qa/contact.jpg",
  "review": null,
- "review_mtime": 1795934766.6921394
+ "review_mtime": 1795935267.0641572
 }
