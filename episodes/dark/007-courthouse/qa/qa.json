@@ -1,7 +1,7 @@
 {
  "video": "episodes/dark/007-courthouse/video.mp4",
  "duration": 126.33,
- "result": "FAIL",
+ "result": "PASS",
  "checks": [
   {
    "check": "dark",
@@ -41,7 +41,7 @@
   {
    "check": "flicker",
    "status": "WARN",
-   "detail": "21 one-frame pop(s), worst at 1.27s, 0.67s, 49.63s, 0.57s, 0.43s, 1.13s, 1.53s, 52.20s -> look at qa/flicker.jpg (before / pop / after): a flashing facade, vanishing ground or swimming shadow is a FAIL; snow, sparks or a cut are fine"
+   "detail": "22 one-frame pop(s), worst at 1.27s, 0.67s, 49.63s, 0.57s, 0.43s, 1.13s, 1.53s, 1.70s -> look at qa/flicker.jpg (before / pop / after): a flashing facade, vanishing ground or swimming shadow is a FAIL; snow, sparks or a cut are fine"
   },
   {
    "check": "vanish",
@@ -55,11 +55,11 @@
   },
   {
    "check": "overlap",
-   "status": "FAIL",
-   "detail": "47.5-  47.5  c2 and c12 pass through each other (head/head) (up to 6 cm) |  | 1 on-screen overlap(s) -> full list in qa/overlap.txt"
+   "status": "PASS",
+   "detail": "0 on-screen overlap(s)"
   }
  ],
  "contact_sheet": "episodes/dark/007-courthouse/qa/contact.jpg",
  "review": null,
- "review_mtime": 1795985433.1143336
+ "review_mtime": 1795986909.5543864
 }
