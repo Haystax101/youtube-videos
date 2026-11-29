@@ -56,9 +56,9 @@ const fill = new THREE.DirectionalLight('#9cc0ff', 0.5); fill.position.set(30, 2
 const SKY = K.skyDome(THREE, {}); scene.add(SKY);
 scene.fog = new THREE.Fog('#cfe0ee', 60, 900);
 const ENV = {
-  day: { top: '#5598de', mid: '#b0d6f2', horizon: '#f4e6c8', glow: '#ffe0a0', fog: ['#d6e6f0', 80, 1100], hemi: ['#d4e6ff', '#a8865a', 1.35], sun: ['#ffe2b0', 3.0], fill: 0.55, exp: 1.0, sunDir: V(-0.55, 0.42, 0.72), sea: ['#27a6b6', '#1a6a98'], env: 0.9, lamps: 0 },
+  day: { top: '#5598de', mid: '#b0d6f2', horizon: '#f4e6c8', glow: '#ffe0a0', fog: ['#d6e6f0', 80, 1100], hemi: ['#d4e6ff', '#c09a6a', 1.6], sun: ['#ffe2b0', 2.75], fill: 0.8, exp: 1.0, sunDir: V(-0.55, 0.42, 0.72), sea: ['#27a6b6', '#1a6a98'], env: 0.9, lamps: 0 },
   night: { top: '#14234e', mid: '#2a4278', horizon: '#4a6098', glow: '#b8c8ff', fog: ['#24346a', 50, 700], hemi: ['#9ab0ee', '#4a3a48', 1.75], sun: ['#c4d2ff', 2.3], fill: 0.55, exp: 1.5, sunDir: V(0.4, 0.55, -0.7), sea: ['#173a62', '#0b1a36'], env: 0.5, lamps: 1 },
-  dawn: { top: '#5a86cc', mid: '#e8b8b0', horizon: '#ffd2a0', glow: '#ffb070', fog: ['#f0c8b0', 70, 900], hemi: ['#ffd8c8', '#7a5a50', 0.9], sun: ['#ffc490', 2.6], fill: 0.45, exp: 1.02, sunDir: V(0.7, 0.18, -0.68), sea: ['#3a8ab0', '#2a5a88'], env: 0.9, lamps: 0 },
+  dawn: { top: '#5a86cc', mid: '#e8b8b0', horizon: '#ffd2a0', glow: '#ffb070', fog: ['#f0c8b0', 70, 900], hemi: ['#ffd8c8', '#9a7262', 1.3], sun: ['#ffc490', 2.5], fill: 0.65, exp: 1.02, sunDir: V(0.7, 0.18, -0.68), sea: ['#3a8ab0', '#2a5a88'], env: 0.9, lamps: 0 },
   storm: { top: '#3a4656', mid: '#5c6a7a', horizon: '#8a96a4', glow: '#d0d8e0', fog: ['#6a7684', 40, 420], hemi: ['#c8d4e4', '#4a4a50', 1.4], sun: ['#e0e8f4', 1.8], fill: 0.5, exp: 1.3, sunDir: V(-0.3, 0.6, 0.6), sea: ['#3d6a78', '#24404e'], env: 0.7, lamps: 0.45 },
 };
 const ENVMAPS = {};
@@ -150,7 +150,7 @@ function buildShip(o) {
   const boom = cyl(0.1, 0.09, 10.5, mastM, MX - 5.1, DECK + 2.2, 0, g, 12); boom.rotation.z = Math.PI / 2 - 0.03;
   const gaff = cyl(0.09, 0.08, 6.6, mastM, MX - 3.1, DECK + 10.4, 0, g, 12); gaff.rotation.z = Math.PI / 2 - 0.55;
   // mainsail: quad between mast, boom, gaff (billowed), jib: triangle from topmast to bowsprit
-  const sail = K.sailTex(THREE, { base: o.sail || '#efe2c6', seed: o.seed || 3 });
+  const sail = K.sailTex(THREE, { base: o.sail || '#dccaa6', seed: o.seed || 3 });
   const sailM = new THREE.MeshStandardMaterial({ ...sail, side: THREE.DoubleSide, roughness: 0.85, normalScale: new THREE.Vector2(0.6, 0.6) });
   const quad = (P, n = 16, bill = 0.9) => { const gq = new THREE.PlaneGeometry(1, 1, n, n); const p = gq.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) + 0.5, v = p.getY(i) + 0.5;
       const a = P[0].clone().lerp(P[1], u), b = P[3].clone().lerp(P[2], u), q = a.lerp(b, v); q.z += Math.sin(u * Math.PI) * Math.sin(v * Math.PI) * bill; p.setXYZ(i, q.x, q.y, q.z); } gq.computeVertexNormals(); return gq; };
@@ -172,8 +172,8 @@ function buildShip(o) {
   prop('grating', g, -0.4, DECK, 0, Math.PI / 2 * 0);
   const cannon = (x, s) => prop('cannon', g, x, DECK, s * (hw(x) - 1.0), s > 0 ? 0 : Math.PI);
   if (o.cannons !== false) for (const x of [-4.2, -1.8, 4.6]) for (const s of [-1, 1]) cannon(x, s);
-  prop('capstan', g, 5.6, DECK, 0);
-  const tiller = box(2.6, 0.12, 0.14, M.dark, -Ls / 2 + 1.6, TOPB - 0.25, 0, g, 0.03); tiller.rotation.z = 0.12;
+  prop('capstan', g, 3.9, DECK, 0, 0, { barLength: 0.5 });
+  const tiller = box(1.4, 0.12, 0.14, M.dark, -Ls / 2 + 0.85, TOPB - 0.25, 0, g, 0.03); tiller.rotation.z = 0.12;
   // stern lantern on an iron bracket; a deck lantern on a hook on the mast and one on a post aft
   { const br = box(0.6, 0.06, 0.06, M.iron, -Ls / 2 - 0.25, tt + 1.05, 0, g, 0.01); cyl(0.03, 0.03, 0.5, M.iron, -Ls / 2 + 0.02, tt + 0.82, 0, g, 6); hang(g, -Ls / 2 - 0.5, tt + 1.02, 0, { distance: 16 }); }
   { box(0.06, 0.06, 0.4, M.iron, MX, DECK + 2.3, 0.33, g, 0.01); hang(g, MX, DECK + 2.27, 0.5, { distance: 12 }); }
@@ -198,14 +198,14 @@ const MER = buildShip({ band: '#2d5aa0', wale: '#e8c04a', wood: '#7a5636', sail:
 scene.add(MER); MER.position.set(0, 0, -7.2);
 const FLAGS = { jolly: PIR.userData.flagTex, ensign: MER.userData.flagTex };
 // clutter on the pirate deck
-{ const g = PIR; prop('barrel', g, -6.6, DECK, 1.6, 0.3, { seed: 1 }); prop('barrel', g, -6.0, DECK, 2.0, 1.1, { seed: 2, scale: 0.9 }); prop('barrel', g, -6.9, DECK, 0.95, 2, { seed: 3, scale: 0.95 }); prop('barrel', g, 6.6, DECK, -1.3, 0.4, { seed: 4 }); prop('barrel', g, 6.9, DECK, -0.55, 0, { seed: 5, scale: 0.9 });
+{ const g = PIR; prop('barrel', g, -6.6, DECK, 1.6, 0.3, { seed: 1 }); prop('barrel', g, -6.0, DECK, 2.0, 1.1, { seed: 2, scale: 0.9 }); prop('barrel', g, 6.6, DECK, -1.3, 0.4, { seed: 4 }); prop('barrel', g, 6.9, DECK, -0.55, 0, { seed: 5, scale: 0.9 });
   prop('crate', g, 3.4, DECK, -1.9, 0.2, { seed: 1 }); prop('crate', g, 3.5, DECK + 0.75, -1.85, -0.3, { size: 0.6, seed: 2, mark: false }); prop('crate', g, 1.2, DECK, 2.0, 0.4, { size: 0.7, seed: 3, mark: 'GUNPOWDER' });
   prop('ropeCoil', g, 0.7, DECK, -2.0, 0, { seed: 1 }); prop('ropeCoil', g, -3.0, DECK, 2.1, 1, { seed: 2, radius: 0.28 }); prop('ropeCoil', g, 7.4, DECK, 0.6, 2, { seed: 3, radius: 0.26 });
   prop('cannonballs', g, -2.7, DECK, -2.0); prop('bucket', g, -1.0, DECK, 2.1, 0, { water: true }); prop('mop', g, -1.35, DECK, 2.2, 0.4); prop('chest', g, -7.6, DECK, -1.6, 0.9, { open: 0 }); }
 { const g = MER; for (const [x, z, s, i] of [[-4.6, 1.5, 0.8, 1], [-4.6, 0.7, 0.8, 2], [-3.8, 1.4, 0.75, 3], [4.4, -1.4, 0.8, 4], [4.4, -0.6, 0.7, 5], [3.6, -1.6, 0.7, 6]]) prop('crate', g, x, DECK, z, (x * z) % 0.4, { size: s, seed: 10 + i, mark: i % 2 ? 'SUGAR' : 'COCOA' });
-  for (const [x, z, i] of [[-6.4, -1.5, 1], [-6.0, -0.9, 2], [5.8, 1.4, 3]]) prop('barrel', g, x, DECK, z, i, { seed: 20 + i });
+  for (const [x, z, i] of [[-6.4, -1.5, 1], [-5.4, -1.3, 2], [5.8, 1.4, 3]]) prop('barrel', g, x, DECK, z, i, { seed: 20 + i });
   const sackM = std('#c8b48a', { roughness: 0.95 }); for (const [x, z] of [[1.0, 1.9], [1.5, 2.0], [1.25, 1.7]]) { const s = add(new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), sackM), x, DECK + 0.26, z, g); s.scale.set(1, 0.75, 0.8); }
-  prop('ropeCoil', g, 2.2, DECK, -1.9, 0, { seed: 7 }); prop('capstan', g, 5.6, DECK, 0); }
+  prop('ropeCoil', g, 2.2, DECK, -1.9, 0, { seed: 7 }); }
 // floating hats (thrown overboard at night; drift past in the morning)
 const FLOAT = [];
 
@@ -241,6 +241,7 @@ const SCROLL = new THREE.Group(); { box(0.34, 0.42, 0.01, std('#efe2c0'), 0, 0, 
 const SPY = PR.spyglass(THREE);
 const HANDHELD = [...MUGS, ...CUTLASSES, BOOK, SCROLL, SPY];
 [...MUGS, ...CUTLASSES, BOOK, SCROLL, SPY].forEach(p => addInk(THREE, p, 0.004));
+HANDHELD.forEach(p => p.traverse(m => (m.userData.noCheck = true)));
 
 // ---------- sky-reflection env per lighting ----------
 let curEnv = '';
@@ -262,14 +263,14 @@ const mix = (A, B, k, dof) => ({ p: A.p.clone().lerp(B.p, k), l: A.l.clone().ler
 const move = (A, B, dof = 0) => (u) => mix(A, B, ease(0, 1, u), dof);
 // characters stand in a ship's local space: ship-relative point -> world
 const onShip = (ship, x, z, y = DECK) => { ship.updateMatrixWorld(true); return ship.localToWorld(V(x, y, z)); };
-function place(c, p, ry = 0, pose = 'idle', expr = 'neutral', t = 0, o = {}) { c.root.visible = true; c.root.position.copy(p); c.root.rotation.set(0, ry, 0); c.pose(pose, t, o); c.face(expr, t, o.talk || 0); }
+function place(c, p, ry = 0, pose = 'idle', expr = 'neutral', t = 0, o = {}) { c.root.visible = true; c.root.position.copy(p); c.root.rotation.set(0, ry, 0); c.pose(pose, t, o); c.face(expr, t, o.talk || 0); c.face2cam(cam); }
 const hatOff = (...cs) => cs.forEach(c => { if (c.hat0) c.hat0.visible = false; });
 const S = [];
 const shot = (t, env, camf, act, o = {}) => S.push({ t, env, camf, act, ...o });
 
 const TEST = new URLSearchParams(location.search).get('test') ? null : null;
 // ---------- loose hats: clones of each character's hat that can fly, float, stack and be carried ----------
-const LOOSE = new Map(); CAST.forEach((c, i) => { if (!c.hat0) return; const arr = []; for (let k = 0; k < 2; k++) { const h = c.hat0.clone(); h.visible = false; scene.add(h); arr.push(h); } LOOSE.set(c, arr); });
+const LOOSE = new Map(); CAST.forEach((c, i) => { if (!c.hat0) return; const arr = []; for (let k = 0; k < 2; k++) { const h = c.hat0.clone(); h.visible = false; h.traverse(m => (m.userData.noCheck = true)); scene.add(h); arr.push(h); } LOOSE.set(c, arr); });
 const looseOf = (c, k = 0) => LOOSE.get(c)[k];
 function hatAt(c, p, rot = [0, 0, 0], k = 0) { const h = looseOf(c, k); h.visible = true; h.position.copy(p); h.rotation.set(...rot); return h; }
 // a hat flying along an arc from a to b (k 0..1), tumbling
@@ -292,7 +293,7 @@ function rain(t) { const cp = cam.position; for (let i = 0; i < NR; i++) { const
 // Ship frame: x along the ship (bow +x), z across (starboard +z), deck at DECK. frame() yaw 0 looks from +z (starboard).
 const RY = (deg) => deg * D2R;
 const P = (x, z, y = DECK) => onShip(PIR, x, z, y), Mr = (x, z, y = DECK) => onShip(MER, x, z, y);
-const DY = DECK + 1.3;   // head height on deck
+const DY = DECK + 1.45;   // head height on deck
 // ---- HOOK: the raid, hats flying
 shot(0, 'day', move(frame(Mr(-0.8, 0.3, DY - 0.2), 4.0, 30, 15, 44), frame(Mr(-0.8, 0.3, DY - 0.2), 3.4, 22, 13, 44), 0.25),
   (u, t) => { const k = ease(0.05, 0.6, u);
@@ -312,10 +313,10 @@ shot(WT(1, 'Captain'), 'day', move(frame(P(-6.6, 0.1, DY + 0.1), 2.2, 58, -6, 40
 shot(WT(1, 'most'), 'day', move(frame(P(-1.2, 0, DY - 0.1), 6.5, 72, 4, 42), frame(P(-1.2, 0, DY - 0.1), 5.6, 82, 4, 42), 0.25),
   (u, t) => { CREW.forEach((c, i) => { place(c, P(-3.4 + (i % 3) * 1.45, i < 3 ? -0.8 : 1.0), RY(72 + (i % 2 ? 10 : -10)), 'sword', 'grin', t, { ph: i * 1.1 }); c.hand('r').add(CUTLASSES[i % 3]); });
     place(HORN, P(-6.4, 0.2), RY(75), 'raise', 'grin', t); }, { mer: 'far', sunYaw: 50 });
-shot(WT(1, 'One', 2), 'day', move(frame(P(4.4, 0.5, DY + 0.15), 1.7, 64, 0, 38), frame(P(4.4, 0.5, DY + 0.15), 1.35, 58, 0, 38), 0.7),
-  (u, t) => { place(TEACH, P(4.4, 0.5), RY(66), 'hips', u > 0.45 ? 'grin' : 'smug', t); place(CREW[2], P(2.6, -1.2), RY(60), 'idle', 'neutral', t); }, { mer: 'far', sunYaw: 40 });
-shot(WT(1, 'Blackbeard') - 0.35, 'day', move(frame(P(4.4, 0.5, DY + 0.2), 1.25, 60, 2, 36), frame(P(4.4, 0.5, DY + 0.2), 1.0, 56, 2, 36), 0.8),
-  (u, t) => { place(TEACH, P(4.4, 0.5), RY(62), 'sword', 'grin', t); TEACH.hand('r').add(CUTLASSES[0]); }, { mer: 'far', sunYaw: 35, noWhip: true });
+shot(WT(1, 'One', 2), 'day', move(frame(P(5.2, 1.0, DY + 0.15), 1.7, 64, 0, 38), frame(P(5.2, 1.0, DY + 0.15), 1.35, 58, 0, 38), 0.7),
+  (u, t) => { place(TEACH, P(5.2, 1.0), RY(66), 'hips', u > 0.45 ? 'grin' : 'smug', t); place(CREW[2], P(2.6, -1.2), RY(60), 'idle', 'neutral', t); }, { mer: 'far', sunYaw: 40 });
+shot(WT(1, 'Blackbeard') - 0.35, 'day', move(frame(P(5.2, 1.0, DY + 0.2), 1.25, 60, 2, 36), frame(P(5.2, 1.0, DY + 0.2), 1.0, 56, 2, 36), 0.8),
+  (u, t) => { place(TEACH, P(5.2, 1.0), RY(62), 'sword', 'grin', t); TEACH.hand('r').add(CUTLASSES[0]); }, { mer: 'far', sunYaw: 35, noWhip: true });
 // ---- THAT NIGHT: the party, the hats go overboard
 shot(WT(2, 'One'), 'night', move(frame(P(-1.6, 0.2, DY), 5.0, 70, 6, 40), frame(P(-1.6, 0.2, DY), 4.3, 60, 6, 40), 0.3),
   (u, t) => { CREW.slice(0, 5).forEach((c, i) => { const jig = i % 2 === 1; place(c, P(-3.6 + i * 1.2, (i % 2 ? 0.75 : -0.55)), RY(70 + i * 6), jig ? 'jig' : 'sway', jig ? 'grin' : 'sleepy', t, { ph: i * 1.3 }); if (!jig) c.hand('r').add(MUGS[i]); });
@@ -323,11 +324,11 @@ shot(WT(2, 'One'), 'night', move(frame(P(-1.6, 0.2, DY), 5.0, 70, 6, 40), frame(
 shot(WT(2, 'roaring'), 'night', move(frame(P(-2.4, -0.55, DY + 0.05), 1.6, 76, 2, 38), frame(P(-2.4, -0.55, DY + 0.05), 1.3, 70, 2, 38), 0.7),
   (u, t) => { place(CREW[1], P(-2.4, -0.55), RY(74), 'sway', 'sleepy', t); CREW[1].hand('r').add(MUGS[0]); place(CREW[2], P(-3.8, 0.8), RY(70), 'jig', 'grin', t); }, { mer: 'hide', sunYaw: -50, sunEl: 40 });
 shot(WT(2, 'throws'), 'night', move(frame(P(-8.6, 0, DY - 0.2), 4.6, 96, 4, 55), frame(P(-9.4, 0, DY + 0.1), 5.2, 88, 4, 55), 0.0),
-  (u, t) => { [CREW[0], CREW[3], CREW[5]].forEach((c, i) => { const k = clamp(u * 1.6 - i * 0.25); place(c, P(-6.9 - (i % 2) * 0.3, -0.95 + i * 0.95), RY(-90 + (i - 1) * 12), 'throw', 'grin', t, { k });
+  (u, t) => { [CREW[0], CREW[3], CREW[5]].forEach((c, i) => { const k = clamp(u * 1.6 - i * 0.25); place(c, P(-6.2, -0.95 + i * 0.95), RY(-90 + (i - 1) * 12), 'throw', 'grin', t, { k });
       if (k < 0.5) hatInHand(c, c); else hatFly(c, c.handWorld('r'), P(-13.5 - i * 1.2, (i - 1) * 1.8, 0.1), (k - 0.5) * 2, 8, 0, 1.6); hatOff(c); }); }, { mer: 'hide', sunYaw: 150, sunEl: 35, noFit: true });
-shot(WT(2, 'sea'), 'night', move(frame(P(-1.0, 6.0, 0.4), 4.5, 30, 18, 40), frame(P(-1.0, 6.0, 0.4), 3.6, 20, 22, 40), 0.3),
+shot(WT(2, 'sea'), 'night', move(frame(P(-0.6, 5.4, 0.9), 4.6, 8, 9, 42), frame(P(-0.6, 5.4, 0.9), 3.8, -6, 7, 42), 0.3),
   (u, t) => { const b = P(0, 0, 0); [CREW[0], CREW[3], CREW[5], CREW[1], CREW[4]].forEach((c, i) => hatFloat(c, b.x - 3 + i * 1.4 + Math.sin(i * 3) * 0.6, b.z + 5 + (i % 3) * 1.1, t, i * 1.3));
-    [CREW[2], TEACH].forEach((c, i) => { place(c, P(-1.5 + i * 1.5, 2.0), RY(20), 'idle', 'grin', t, {}); }); }, { mer: 'hide', sunYaw: -30, sunEl: 40 });
+    [CREW[2], TEACH].forEach((c, i) => { place(c, P(-3.4 + i * 2.8, 1.0 + i * 0.5), RY(20), 'idle', 'grin', t, {}); }); }, { mer: 'hide', sunYaw: -30, sunEl: 40 });
 // ---- NEXT MORNING: no hats
 shot(WT(3, 'By'), 'dawn', move(frame(P(-1.4, 0.1, DY - 0.05), 4.6, 74, 2, 40), frame(P(-1.4, 0.1, DY - 0.05), 3.8, 80, 2, 40), 0.3),
   (u, t) => { CREW.forEach((c, i) => { place(c, P(-3.6 + (i % 3) * 1.4 + (i > 2 ? 0.6 : 0), i > 2 ? 0.9 : -0.6), RY(74 + (i % 2 ? 12 : -8)), i % 3 === 0 ? 'brow' : i % 3 === 1 ? 'head' : 'slump', i % 2 ? 'pain' : 'sad', t, { ph: i }); hatOff(c); });
@@ -348,22 +349,22 @@ shot(WT(4, 'Hats'), 'day', move(frame(Mr(0.2, 0.2, DY + 0.25), 1.5, 165, 0, 38),
   (u, t) => { const talk = WORDS.some(w => w.speaker === 'pirate' && t >= w.s - 0.03 && t < w.e + 0.03) ? talkFlap(t) : 0;
     place(CREW[3], Mr(0.2, 0.2), RY(160), 'point', 'angry', t, { talk }); hatOff(CREW[3]); place(SAILORS[2], Mr(-1.2, 1.4), RY(170), 'clutch', 'worried', t); }, { mer: 'side', sunYaw: -40 });
 // ---- the passenger's account
-shot(WT(5, 'A'), 'day', move(frame(Mr(-4.8, 0.6, DY + 0.0), 2.0, 40, 2, 38), frame(Mr(-4.8, 0.6, DY + 0.0), 1.6, 32, 2, 38), 0.7),
-  (u, t) => { place(PASS, Mr(-4.8, 0.6), RY(36), 'hold', u > 0.55 ? 'surprised' : 'focus', t); hatOff(PASS); PASS.hand('r').add(BOOK); BOOK.position.set(-0.08, 0.02, 0.06); BOOK.rotation.set(0.5, 0, 0);
+shot(WT(5, 'A'), 'day', move(frame(Mr(-4.9, -0.2, DY + 0.0), 2.0, 40, 2, 38), frame(Mr(-4.9, -0.2, DY + 0.0), 1.6, 32, 2, 38), 0.7),
+  (u, t) => { place(PASS, Mr(-4.9, -0.2), RY(36), 'hold', u > 0.55 ? 'surprised' : 'focus', t); hatOff(PASS); PASS.hand('r').add(BOOK); BOOK.position.set(-0.08, 0.02, 0.06); BOOK.rotation.set(0.5, 0, 0);
     place(CREW[1], Mr(-2.4, -1.3), RY(-60), 'walk', 'grin', t); hatOff(CREW[1]); hatStack(SAILORS[0], CREW[1], 1); hatStack(PASS, CREW[1], 2); }, { mer: 'side', sunYaw: 45 });
 // ---- MONTHS LATER: he won't rob British ships; the vote
 shot(WT(6, 'But'), 'day', move(frame(P(6.0, 0.2, DY + 0.1), 2.4, -64, 2, 40), frame(P(6.0, 0.2, DY + 0.1), 2.0, -72, 2, 40), 0.5),
-  (u, t) => { place(HORN, P(6.0, 0.2), RY(-70), u < 0.5 ? 'hips' : 'shrug', u < 0.5 ? 'focus' : 'smug', t); place(CREW[3], P(4.2, -1.0), RY(-60), 'hips', 'angry', t); }, { mer: 'british', sunYaw: -50 });
+  (u, t) => { place(HORN, P(6.0, 0.2), RY(-70), u < 0.5 ? 'hips' : 'shrug', u < 0.5 ? 'focus' : 'smug', t); place(CREW[3], P(5.0, -0.7), RY(-60), 'hips', 'angry', t); }, { mer: 'british', sunYaw: -50 });
 shot(WT(6, 'British'), 'day', move(frame(P(6.4, 0, 3), 14, -110, 4, 40), frame(P(6.4, 0, 3), 11, -100, 4, 40), 0.1),
   (u, t) => { place(HORN, P(6.4, 0.0), RY(90), 'point', 'neutral', t); }, { mer: 'british', sunYaw: 40, noWhip: true });
 shot(WT(6, 'votes'), 'day', move(frame(P(-1.6, 0, DY), 5.6, 74, 6, 42), frame(P(-1.6, 0, DY), 4.8, 66, 6, 42), 0.25),
-  (u, t) => { CREW.forEach((c, i) => place(c, P(-3.6 + (i % 3) * 1.45, i < 3 ? -0.8 : 0.9), RY(70 - (i % 3) * 8), u > 0.2 ? 'raise' : 'hips', 'angry', t, { ph: i })); place(TEACH, P(-0.6, 1.6), RY(80), 'raise', 'smug', t);
+  (u, t) => { CREW.forEach((c, i) => place(c, P(-3.6 + (i % 3) * 1.45, i < 3 ? -0.8 : 0.9), RY(70 - (i % 3) * 8), u > 0.2 ? 'raise' : 'hips', 'angry', t, { ph: i })); place(TEACH, P(0.4, 1.5), RY(80), 'raise', 'smug', t);
     place(HORN, P(1.2, 0.0), RY(-100), 'idle', u > 0.35 ? 'shock' : 'worried', t); }, { mer: 'far', sunYaw: 45 });
 // ---- 1718: the pardon, and the hunt
 shot(WT(7, 'He'), 'day', move(frame(P(-6.2, 0.2, DY + 0.1), 2.0, 62, 0, 38), frame(P(-6.2, 0.2, DY + 0.1), 1.7, 54, 0, 38), 0.6),
   (u, t) => { place(HORN, P(-6.2, 0.2), RY(60), 'hold', 'smug', t); HORN.hand('r').add(SCROLL); SCROLL.position.set(-0.1, 0.05, 0.06); SCROLL.rotation.set(-0.25, 0, 0); }, { mer: 'far', pirFlag: 'ensign', sunYaw: 45 });
-shot(WT(7, 'hunting'), 'day', move(frame(P(9.6, 0, DY + 1.0), 6, -150, 6, 40), frame(P(9.6, 0, DY + 1.0), 5, -160, 5, 40), 0.1),
-  (u, t) => { place(HORN, P(8.0, 0.0), RY(90), 'point', 'focus', t); }, { mer: 'enemy', pirFlag: 'ensign', sunYaw: -60 });
+shot(WT(7, 'hunting'), 'day', move(frame(P(6.3, 0.3, DY - 0.5), 2.6, 66, 26, 40), frame(P(6.3, 0.3, DY - 0.5), 2.2, 72, 24, 40), 0.6),
+  (u, t) => { place(HORN, P(6.3, 0.3), RY(78), 'point', 'angry', t); }, { mer: 'enemy', pirFlag: 'ensign', sunYaw: -60 });
 // ---- 1719: the reef
 shot(WT(8, 'A'), 'storm', (u) => { const A = frame(REEF.position.clone().add(V(-6, 4, -1)), 30, 70 + u * 10, 8, 44); A.dof = 0; return A; },
   (u, t) => { }, { mer: 'hide', wreck: (u) => ease(0.2, 0.75, u), pirFlag: 'ensign', rain: 1, sunYaw: 40, sunEl: 50 });
@@ -420,18 +421,17 @@ window.renderFrame = (t) => {
     for (let i = 0; i < fp.count; i++) { const x = b[i * 3] + 1.3; fp.setZ(i, Math.sin(x * 2.2 - t * 6 + ph) * 0.12 * x / 2.6); } fp.needsUpdate = true; f.geometry.computeVertexNormals(); }
   SEA.userData.U.uT.value = t;
   if (s.wreck) { const k = s.wreck(un); PIR.position.set(REEF.position.x - 14 + k * 10, -k * 0.9, REEF.position.z - 1); PIR.rotation.set(k * 0.32, 0.2, -k * 0.12 + Math.sin(t * 2.3) * 0.02 * (1 - k)); }
-  s.act(un, t);
   // camera
   const c = s.camf(un); const fk = TEST != null || s.noFit ? 1 : fitShot(si);
   if (fk < 0.999) { c.p.sub(c.l).multiplyScalar(fk).add(c.l); c.fov = Math.min(80, 2 * Math.atan(Math.tan(c.fov * D2R / 2) / fk) / D2R); }
   cam.position.copy(c.p); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.lookAt(c.l);
+  s.act(un, t);   // after the camera: flat cut-out characters turn to face it (face2cam in place())
   let whip = 0, wdir = 0; const WD = 0.13;
   if (nxt && nxt.whip && nxt.t - t < WD) { whip = 1 - (nxt.t - t) / WD; wdir = nxt.dir; }
   if (s.whip && u < WD && TEST == null) { whip = 1 - u / WD; wdir = -s.dir; }
   if (whip > 0) cam.rotateY(wdir * whip * whip * 0.45);
   L.whip(wdir * whip * whip * 0.05, 0);
-  L.dof(c.p.distanceTo(c.l), (c.dof || 0) * 0.55, 0.8);
-  CAST.forEach(ch => { if (ch.root.visible) ch.look(cam, 0.8); });
+  L.dof(c.p.distanceTo(c.l), (c.dof || 0) * 0.35, 0.8);
   SKY.position.copy(cam.position); CLOUDS.position.set(cam.position.x * 0.9, 0, cam.position.z * 0.9);
   // shadow focus follows the look-at point
   const half = c.p.distanceTo(c.l) > 20 ? 24 : 9; const sc = sun.shadow.camera; if (sc.right !== half) { sc.left = sc.bottom = -half; sc.right = sc.top = half; sc.updateProjectionMatrix(); }
