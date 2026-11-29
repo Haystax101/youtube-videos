@@ -36,18 +36,18 @@ function costumeTex(THREE, c) {
   if (c.vstripes) { x.fillStyle = c.vstripes; for (let u = 0; u < S; u += 34) x.fillRect(u, 0, 10, S); }
   const cx = S / 2;
   if (c.shirt) { x.fillStyle = c.shirt; x.beginPath(); x.moveTo(cx - 70, 0); x.lineTo(cx, 170); x.lineTo(cx + 70, 0); x.fill(); }   // open neck
-  if (c.coat) {   // long coat over everything: panels either side, open front showing the base (waistcoat)
-    x.fillStyle = c.coat; x.fillRect(0, 0, cx - 62, S); x.fillRect(cx + 62, 0, S - cx - 62, S);
-    x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 5; x.beginPath(); x.moveTo(cx - 62, 0); x.lineTo(cx - 62, S); x.moveTo(cx + 62, 0); x.lineTo(cx + 62, S); x.stroke();
-    if (c.trim) { x.fillStyle = c.trim; x.fillRect(cx - 74, 0, 12, S); x.fillRect(cx + 62, 0, 12, S); x.fillRect(0, S - 26, S, 10); }
-    if (c.cuffs) { x.fillStyle = c.cuffs; x.fillRect(cx - 200, 250, 40, 70); x.fillRect(cx + 160, 250, 40, 70); }
-    if (c.lapels) { x.fillStyle = c.lapels; x.beginPath(); x.moveTo(cx - 62, 0); x.lineTo(cx - 62, 150); x.lineTo(cx - 120, 0); x.fill(); x.beginPath(); x.moveTo(cx + 62, 0); x.lineTo(cx + 62, 150); x.lineTo(cx + 120, 0); x.fill(); }
-  }
   if (c.vest) {   // waistcoat panels with a V neck
     x.fillStyle = c.vest; x.beginPath(); x.moveTo(cx - 150, 0); x.lineTo(cx - 20, 150); x.lineTo(cx - 20, S); x.lineTo(cx - 150, S); x.fill();
     x.beginPath(); x.moveTo(cx + 150, 0); x.lineTo(cx + 20, 150); x.lineTo(cx + 20, S); x.lineTo(cx + 150, S); x.fill();
     x.strokeStyle = 'rgba(0,0,0,.3)'; x.lineWidth = 4; x.beginPath(); x.moveTo(cx - 20, 150); x.lineTo(cx - 20, S); x.moveTo(cx + 20, 150); x.lineTo(cx + 20, S); x.stroke();
     if (c.vestStripe) { x.fillStyle = c.vestStripe; for (const s of [-1, 1]) for (const o of [60, 110]) x.fillRect(cx + s * o - 7, 120, 14, S); }
+  }
+  if (c.coat) {   // long coat over everything: panels either side, open front showing the base (waistcoat)
+    x.fillStyle = c.coat; x.fillRect(0, 0, cx - 46, S); x.fillRect(cx + 46, 0, S - cx - 46, S);
+    x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 5; x.beginPath(); x.moveTo(cx - 46, 0); x.lineTo(cx - 46, S); x.moveTo(cx + 46, 0); x.lineTo(cx + 46, S); x.stroke();
+    if (c.trim) { x.fillStyle = c.trim; x.fillRect(cx - 58, 0, 12, S); x.fillRect(cx + 46, 0, 12, S); x.fillRect(0, S - 26, S, 10); }
+    if (c.cuffs) { x.fillStyle = c.cuffs; x.fillRect(cx - 200, 250, 40, 70); x.fillRect(cx + 160, 250, 40, 70); }
+    if (c.lapels) { x.fillStyle = c.lapels; x.beginPath(); x.moveTo(cx - 46, 0); x.lineTo(cx - 46, 150); x.lineTo(cx - 110, 0); x.fill(); x.beginPath(); x.moveTo(cx + 46, 0); x.lineTo(cx + 46, 150); x.lineTo(cx + 110, 0); x.fill(); }
   }
   if (c.braces) { x.fillStyle = c.braces; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(cx + s * 70, 0); x.lineTo(cx + s * 90, 0); x.lineTo(cx + s * 70, S); x.lineTo(cx + s * 50, S); x.fill(); } }
   if (c.sash) { x.fillStyle = c.sash; x.fillRect(0, 330, S, 62); x.fillStyle = 'rgba(0,0,0,.18)'; for (let u = 0; u < S; u += 26) x.fillRect(u, 330, 6, 62); }
@@ -72,7 +72,7 @@ function ik2(THREE, A, T, l1, l2, pole, outMid) {
 }
 
 export function makeSticky(THREE, spec = {}) {
-  spec = { skin: '#efece6', costume: { base: '#3f5a7a' }, hat: 'none', hatC: '#2a2226', trimC: '#d9b24a', hair: null, shoe: '#1e1719', boots: null, legC: '#1a1416', ...spec };
+  spec = { skin: '#e9e6df', costume: { base: '#3f5a7a' }, hat: 'none', hatC: '#2a2226', trimC: '#d9b24a', hair: null, shoe: '#1e1719', boots: null, legC: '#1a1416', ...spec };
   spec.costume = { seed: spec.seed || 3, ...spec.costume };
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const add = (m, x, y, z, p = body) => { m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; p.add(m); return m; };
@@ -84,7 +84,7 @@ export function makeSticky(THREE, spec = {}) {
   const torsoGeo = new THREE.LatheGeometry(prof, 40);
   const torso = add(new THREE.Mesh(torsoGeo, cloth(THREE, '#ffffff', { map: costumeTex(THREE, spec.costume) })), 0, 0, 0); torso.rotation.y = Math.PI; torso.scale.z = 0.82;
   // a skirted coat tail (pirate captains) hangs below the torso
-  if (spec.costume.coat && spec.tails !== false) { const tg = new THREE.CylinderGeometry(0.17 * tw, 0.2 * tw, 0.26, 32, 1, true, Math.PI * 0.62, Math.PI * 1.76);
+  if (spec.costume.coat && spec.tails === true) { const tg = new THREE.CylinderGeometry(0.17 * tw, 0.2 * tw, 0.26, 32, 1, true, Math.PI * 0.62, Math.PI * 1.76);
     const tail = add(new THREE.Mesh(tg, cloth(THREE, spec.costume.coat, { side: THREE.DoubleSide })), 0, HIP - 0.1, 0); tail.scale.z = 0.85; }
   // legs: long ink sticks, little boots
   const legM = new THREE.MeshToonMaterial({ color: spec.legC, gradientMap: grad(THREE, 'c', [120, 150, 205, 238, 255]) });
@@ -104,8 +104,8 @@ export function makeSticky(THREE, spec = {}) {
   // head: a slightly tall egg with a pearly toon ramp (cool grey core shadow, like the reference)
   const head = new THREE.Group(); head.position.set(0, TOP + R * 0.92, 0); body.add(head);
   const hg = new THREE.SphereGeometry(R, 56, 40); hg.scale(1, 1.06, 0.94);
-  const headM = new THREE.MeshToonMaterial({ color: spec.skin, gradientMap: grad(THREE, 'hd', [150, 196, 236, 250, 255]), emissive: new THREE.Color(spec.skin).multiplyScalar(spec.glow ?? 0.16) });
-  const headMesh = add(new THREE.Mesh(hg, headM), 0, 0, 0, head);
+  const headM = new THREE.MeshToonMaterial({ color: spec.skin, gradientMap: grad(THREE, 'hd', [150, 196, 236, 250, 255]), emissive: new THREE.Color(spec.skin).multiplyScalar(spec.glow ?? 0.1) });
+  const headMesh = add(new THREE.Mesh(hg, headM), 0, 0, 0, head); headMesh.receiveShadow = false;   // a clean pearly head: no cast-shadow blotches across the face
   const FS = 1024, fc = document.createElement('canvas'); fc.width = fc.height = FS; const fx = fc.getContext('2d');
   const ftex = new THREE.CanvasTexture(fc); ftex.colorSpace = THREE.SRGBColorSpace; ftex.anisotropy = 8;
   const dg = new THREE.SphereGeometry(R * 1.004, 48, 34, Math.PI / 2 - 1.05, 2.1, 0.02, Math.PI * 0.8); dg.scale(1, 1.06, 0.94);
