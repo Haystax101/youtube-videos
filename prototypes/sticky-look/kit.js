@@ -131,15 +131,26 @@ export function makeSea(THREE, { size = 3000, color = '#1f8fa8', deep = '#145f86
   const nrm = paint(THREE, 512, 512, (x, hx, w, h) => { const r = rng(seed); for (let i = 0; i < 900; i++) { const cx = r() * w, cy = r() * h, rr = 6 + r() * 26; const g = hx.createRadialGradient(cx, cy, 0, cx, cy, rr); g.addColorStop(0, `rgba(255,255,255,${0.15 + r() * 0.25})`); g.addColorStop(1, 'rgba(255,255,255,0)'); hx.fillStyle = g; hx.beginPath(); hx.ellipse(cx, cy, rr * 1.8, rr, 0, 0, 7); hx.fill(); } }, { strength: 3.5 }).normalMap;
   nrm.repeat.set(size / 9, size / 9);
   const geo = new THREE.PlaneGeometry(size, size, 220, 220).rotateX(-Math.PI / 2);
-  const m = new THREE.MeshStandardMaterial({ color, roughness: 0.18, metalness: 0.0, normalMap: nrm, normalScale: new THREE.Vector2(0.55, 0.55), envMapIntensity: 0.9 });
+  const m = new THREE.MeshStandardMaterial({ color, roughness: 0.26, metalness: 0.0, normalMap: nrm, normalScale: new THREE.Vector2(0.8, 0.8), envMapIntensity: 0.9 });
   const U = { uT: { value: 0 }, uDeep: { value: new THREE.Color(deep) } };
   m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U);
-    sh.vertexShader = 'uniform float uT;\nvarying float vDist;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.vertexShader = 'uniform float uT;\nvarying float vDist;\nvarying vec3 vWP;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vec4 wp0 = modelMatrix * vec4(transformed, 1.0);
-      transformed.y += sin(wp0.x * 0.21 + uT * 1.1) * 0.09 + sin(wp0.z * 0.17 - uT * 0.9) * 0.08 + sin((wp0.x + wp0.z) * 0.55 + uT * 1.9) * 0.025;`)
+      transformed.y += sin(wp0.x * 0.21 + uT * 1.1) * 0.09 + sin(wp0.z * 0.17 - uT * 0.9) * 0.08 + sin((wp0.x + wp0.z) * 0.55 + uT * 1.9) * 0.025;
+      vWP = wp0.xyz;`)
       .replace('#include <project_vertex>', '#include <project_vertex>\n vDist = -mvPosition.z;')
       .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_NORMALMAP\n vNormalMapUv += vec2(uT * 0.004, uT * 0.0025);\n#endif');
-    sh.fragmentShader = 'uniform vec3 uDeep;\nvarying float vDist;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, uDeep, smoothstep(30.0, 260.0, vDist));'); };
+    sh.fragmentShader = 'uniform vec3 uDeep;\nuniform float uT;\nvarying float vDist;\nvarying vec3 vWP;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+   diffuseColor.rgb = mix(diffuseColor.rgb, uDeep, smoothstep(30.0, 260.0, vDist));
+   // stylised crest lines: thin broken white ridges that drift, fading out with distance (Synty-like sea)
+   vec2 q = vWP.xz * 0.32; q += vec2(sin(q.y * 1.3 + uT * 0.5), cos(q.x * 1.1 - uT * 0.4)) * 0.9;
+   float w = sin(q.x * 1.7 + q.y * 0.6 + uT * 1.1) * sin(q.y * 1.9 - q.x * 0.4 - uT * 0.8);
+   vec2 q2 = vWP.xz * 0.9 + vec2(uT * 0.3, -uT * 0.2); float w2 = sin(q2.x * 1.3 + sin(q2.y * 1.7)) * sin(q2.y * 1.1 + sin(q2.x * 1.5));
+   float fade = 1.0 - smoothstep(18.0, 140.0, vDist);
+   float l1 = abs(sin(q.x * 1.6 + q.y * 0.5 + uT * 0.9)), l2 = abs(sin(q2.x * 0.9 - q2.y * 0.7 + w * 0.8));
+   float crest = ((1.0 - smoothstep(0.015, 0.07, l1)) * smoothstep(0.35, 0.85, w) * 0.7 + (1.0 - smoothstep(0.01, 0.05, l2)) * smoothstep(0.55, 0.95, w2) * 0.4) * fade;
+   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.96, 1.0), crest);
+   diffuseColor.rgb *= 0.9 + 0.2 * smoothstep(-0.6, 0.8, w) * fade;`); };
   m.customProgramCacheKey = () => 'sea';
   const mesh = new THREE.Mesh(geo, m); mesh.receiveShadow = true; mesh.userData.U = U; return mesh;
 }

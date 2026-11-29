@@ -1,0 +1,76 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}#stage{position:relative;width:1080px;height:1920px;overflow:hidden}canvas{position:absolute;inset:0}
+#lab{position:absolute;inset:0;pointer-events:none;font:700 26px sans-serif;color:#fff;text-shadow:0 2px 3px #000}#lab div{position:absolute}</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><div id="lab"></div></div>
+<script type="module">
+// Hat test bench: every hat on a pearly egg head on a pole, and the same hat lying alone on planks.
+// ?test=0 front 3/4 on heads, 1 side, 2 back 3/4 from above, 3 lying alone, 4 big close-up (captain + tricorn),
+// 5 big close-up (bandana, knit, straw, bicorn), 6 a pile of hats, 7 hats upside down / tilted.
+import * as THREE from 'three';
+import * as K from '../kit.js';
+import { addInk } from '../../smol-look/bighead.js';
+import { makeHat, hatTriangles, HAT_KINDS } from '../hats.js';
+const W = 1080, H = 1920, TEST = +(new URLSearchParams(location.search).get('test') || 0);
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false); renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const sky = K.skyDome(THREE, { sunDir: new THREE.Vector3(-0.6, 0.35, 0.7) }); scene.add(sky);
+scene.environment = K.envFrom(THREE, renderer, sky);
+scene.add(new THREE.HemisphereLight('#d4e6ff', '#a8865a', 1.1));
+const sun = new THREE.DirectionalLight('#ffe2b0', 3.0); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.01;
+{ const c = sun.shadow.camera; c.left = c.bottom = -1.2; c.right = c.top = 1.2; c.near = 0.1; c.far = 20; } scene.add(sun, sun.target);
+const SUN = new THREE.Vector3(-0.6, 0.55, 0.7).normalize();
+const P = K.planks(THREE, { base: '#9a6a42', n: 8, rx: 6, ry: 6 });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ ...P, roughness: 0.8 })); floor.receiveShadow = true; scene.add(floor);
+const skinM = new THREE.MeshToonMaterial({ color: '#efece6' }), poleM = new THREE.MeshStandardMaterial({ color: '#6a4a32', roughness: 0.7 }), eyeM = new THREE.MeshBasicMaterial({ color: '#1c1417' });
+function headStand(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.95, 12), poleM); pole.position.y = 0.475; pole.castShadow = true; g.add(pole);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.235, 48, 32), skinM); head.scale.set(1, 1.06, 0.94); head.position.y = 1.18; head.castShadow = head.receiveShadow = true; g.add(head);
+  addInk(THREE, head, 0.006);
+  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.024, 12, 10).scale(0.8, 1, 0.4), eyeM); e.position.set(s * 0.07, 0.0, 0.232); head.add(e);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.012, 0.01), eyeM); b.position.set(s * 0.075, 0.065, 0.228); b.rotation.z = -s * 0.15; head.add(b); }
+  return { g, head, hatPos: new THREE.Vector3(x, 1.18, z) };
+}
+const OPTS = { tricorn: {}, captain: {}, bandana: { dots: '#f6efe4' }, knit: { trim: '#e8d8b8' }, straw: {}, bicorn: {} };
+const ITEMS = HAT_KINDS.map((k, i) => {
+  const st = headStand(i * 3, 0); const worn = makeHat(THREE, k, OPTS[k]); st.head.add(worn); worn.scale.set(1, 1 / 1.06, 1 / 0.94);   // undo the egg scale (hat origin = head centre)
+  const loose = makeHat(THREE, k, OPTS[k]); loose.position.set(i * 3, 0, 6); scene.add(loose);
+  return { k, st, worn, loose, tris: hatTriangles(worn) };
+});
+const box = (obj) => { obj.updateMatrixWorld(true); const b = new THREE.Box3(); obj.traverse(m => { if (m.isMesh && !m.userData.ink) b.expandByObject(m); }); return b; };
+const rest = (obj, y0 = 0) => { const b = box(obj); obj.position.y += y0 - b.min.y; return box(obj); };
+const lieMode = TEST === 7 ? 'flip' : 'flat';
+ITEMS.forEach((it, i) => { const h = it.loose; h.rotation.set(0, 0.6 + i * 0.4, 0);
+  if (lieMode === 'flip') h.rotation.set(i % 2 ? Math.PI : 1.2, i, 0.2);
+  rest(h, 0); });
+// pile: several hats stacked in a heap
+const PILE = new THREE.Vector3(12, 0, 3);
+if (TEST === 6) { const r = K.rng(3); let y = 0; const kinds = ['straw', 'tricorn', 'bicorn', 'knit', 'tricorn', 'bandana', 'captain', 'knit'];
+  kinds.forEach((k, i) => { const h = makeHat(THREE, k, { ...OPTS[k], color: ['#e2c47e', '#2a2226', '#1e1a22', '#3a6a9a', '#4a3426', '#2a5a9a', '#1e1a22', '#c88a2a'][i] }); h.position.set(PILE.x + (r() - 0.5) * 0.25, 0, PILE.z + (r() - 0.5) * 0.25); h.rotation.set((r() - 0.5) * 0.5, r() * 6, (r() - 0.5) * 0.5); scene.add(h); const b = rest(h, y); y = b.min.y + (b.max.y - b.min.y) * 0.45; }); }
+const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 4000);
+const lab = document.getElementById('lab');
+function shot(target, az, el, dist, fov, x0, y0, w, h, text) {
+  cam.fov = fov; cam.aspect = w / h; cam.updateProjectionMatrix();
+  cam.position.set(target.x + Math.sin(az) * Math.cos(el) * dist, target.y + Math.sin(el) * dist, target.z + Math.cos(az) * Math.cos(el) * dist); cam.lookAt(target);
+  sun.position.copy(target).addScaledVector(SUN, 8); sun.target.position.copy(target); sun.target.updateMatrixWorld();
+  renderer.setViewport(x0, H - y0 - h, w, h); renderer.setScissor(x0, H - y0 - h, w, h); renderer.setScissorTest(true); renderer.render(scene, cam);
+  if (text) { const d = document.createElement('div'); d.style.left = x0 + 14 + 'px'; d.style.top = y0 + 10 + 'px'; d.textContent = text; lab.appendChild(d); }
+}
+window.renderFrame = () => {
+  lab.innerHTML = '';
+  const tile = (fn) => ITEMS.forEach((it, i) => { const x0 = (i % 2) * 540, y0 = Math.floor(i / 2) * 640; fn(it, x0, y0); });
+  const D = (a) => a * Math.PI / 180;
+  if (TEST === 0) tile((it, x, y) => shot(it.st.hatPos.clone().add(new THREE.Vector3(0, 0.05, 0)), D(35), D(12), 2.2, 30, x, y, 540, 640, `${it.k} ${it.tris | 0} tris`));
+  if (TEST === 1) tile((it, x, y) => shot(it.st.hatPos.clone().add(new THREE.Vector3(0, 0.05, 0)), D(90), D(5), 2.2, 30, x, y, 540, 640, it.k + ' side'));
+  if (TEST === 2) tile((it, x, y) => shot(it.st.hatPos.clone().add(new THREE.Vector3(0, 0.05, 0)), D(150), D(32), 2.2, 30, x, y, 540, 640, it.k + ' back'));
+  if (TEST === 3 || TEST === 7) tile((it, x, y) => shot(box(it.loose).getCenter(new THREE.Vector3()), D(20), D(30), 2.0, 30, x, y, 540, 640, it.k + ' alone'));
+  if (TEST === 4) { shot(ITEMS[1].st.hatPos.clone().add(new THREE.Vector3(0, 0.08, 0)), D(-30), D(8), 1.5, 30, 0, 0, 1080, 960, 'captain'); shot(ITEMS[0].st.hatPos.clone().add(new THREE.Vector3(0, 0.05, 0)), D(25), D(6), 1.5, 30, 0, 960, 1080, 960, 'tricorn'); }
+  if (TEST === 5) { const t = [2, 3, 4, 5]; t.forEach((n, j) => shot(ITEMS[n].st.hatPos.clone().add(new THREE.Vector3(0, 0.03, 0)), D(-25 + j * 15), D(8), 1.6, 30, (j % 2) * 540, Math.floor(j / 2) * 960, 540, 960, ITEMS[n].k)); }
+  if (TEST === 6) shot(PILE.clone().setY(0.55), D(20), D(18), 5.0, 30, 0, 0, 1080, 1920, 'pile');
+};
+window.READY = true;
+</script></body></html>

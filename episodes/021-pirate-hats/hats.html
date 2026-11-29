@@ -30,6 +30,8 @@ import { makeLook } from '../../prototypes/smol-look/look.js';
 import { talkFlap, addInk } from '../../prototypes/smol-look/bighead.js';
 import { makeSticky, cloth } from '../../prototypes/sticky-look/sticky.js';
 import * as K from '../../prototypes/sticky-look/kit.js';
+import * as NAT from '../../prototypes/sticky-look/nature.js';
+import * as PR from '../../prototypes/sticky-look/props.js';
 const TL = await (await fetch('./timeline.json')).json();
 const SCRIPT = await (await fetch('./script.json')).json();
 const W = 1080, H = 1920, DUR = TL.duration + 0.5;
@@ -54,10 +56,10 @@ const fill = new THREE.DirectionalLight('#9cc0ff', 0.5); fill.position.set(30, 2
 const SKY = K.skyDome(THREE, {}); scene.add(SKY);
 scene.fog = new THREE.Fog('#cfe0ee', 60, 900);
 const ENV = {
-  day: { top: '#3f86d8', mid: '#94c6f0', horizon: '#f4e6c8', glow: '#ffe0a0', fog: ['#d6e6f0', 80, 1100], hemi: ['#d4e6ff', '#a8865a', 1.35], sun: ['#ffe2b0', 3.0], fill: 0.55, exp: 1.0, sunDir: V(-0.55, 0.42, 0.72), sea: ['#1f9ab4', '#145b88'], env: 0.9, lamps: 0 },
-  night: { top: '#14234e', mid: '#2a4278', horizon: '#4a6098', glow: '#b8c8ff', fog: ['#24346a', 50, 700], hemi: ['#8aa2e8', '#3a2c3a', 1.25], sun: ['#b8c8ff', 1.6], fill: 0.45, exp: 1.25, sunDir: V(0.4, 0.55, -0.7), sea: ['#173a62', '#0b1a36'], env: 0.5, lamps: 1 },
+  day: { top: '#5598de', mid: '#b0d6f2', horizon: '#f4e6c8', glow: '#ffe0a0', fog: ['#d6e6f0', 80, 1100], hemi: ['#d4e6ff', '#a8865a', 1.35], sun: ['#ffe2b0', 3.0], fill: 0.55, exp: 1.0, sunDir: V(-0.55, 0.42, 0.72), sea: ['#27a6b6', '#1a6a98'], env: 0.9, lamps: 0 },
+  night: { top: '#14234e', mid: '#2a4278', horizon: '#4a6098', glow: '#b8c8ff', fog: ['#24346a', 50, 700], hemi: ['#9ab0ee', '#4a3a48', 1.75], sun: ['#c4d2ff', 2.3], fill: 0.55, exp: 1.5, sunDir: V(0.4, 0.55, -0.7), sea: ['#173a62', '#0b1a36'], env: 0.5, lamps: 1 },
   dawn: { top: '#5a86cc', mid: '#e8b8b0', horizon: '#ffd2a0', glow: '#ffb070', fog: ['#f0c8b0', 70, 900], hemi: ['#ffd8c8', '#7a5a50', 0.9], sun: ['#ffc490', 2.6], fill: 0.45, exp: 1.02, sunDir: V(0.7, 0.18, -0.68), sea: ['#3a8ab0', '#2a5a88'], env: 0.9, lamps: 0 },
-  storm: { top: '#3a4656', mid: '#5c6a7a', horizon: '#8a96a4', glow: '#d0d8e0', fog: ['#6a7684', 40, 420], hemi: ['#c8d4e4', '#4a4a50', 1.4], sun: ['#e0e8f4', 1.8], fill: 0.4, exp: 1.06, sunDir: V(-0.3, 0.6, 0.6), sea: ['#2f5664', '#1d3240'], env: 0.6, lamps: 1 },
+  storm: { top: '#3a4656', mid: '#5c6a7a', horizon: '#8a96a4', glow: '#d0d8e0', fog: ['#6a7684', 40, 420], hemi: ['#c8d4e4', '#4a4a50', 1.4], sun: ['#e0e8f4', 1.8], fill: 0.5, exp: 1.3, sunDir: V(-0.3, 0.6, 0.6), sea: ['#3d6a78', '#24404e'], env: 0.7, lamps: 0.45 },
 };
 const ENVMAPS = {};
 function envMapFor(name) { if (!ENVMAPS[name]) { SKY.material.userData.set(ENV[name]); ENVMAPS[name] = K.envFrom(THREE, renderer, SKY); } return ENVMAPS[name]; }
@@ -89,34 +91,18 @@ const M = {
   red: std('#b02a24', { roughness: 0.55 }), lamp: new THREE.MeshBasicMaterial({ color: '#ffd28a', toneMapped: false }), glass: std('#ffe2a0', { emissive: '#ffb84a', emissiveIntensity: 0.0, roughness: 0.2, transparent: true, opacity: 0.85 }),
   palmTrunk: std('#8a6a48', { roughness: 0.9 }), cream: std('#efe4cc'), white: std('#f2efe8'),
 };
-const lamps = [], glows = [];
+const lamps = [], glows = [], GLOW = new Set();
+const prop = (fn, p, x, y, z, ry = 0, o = {}) => { const g = PR[fn](THREE, o); g.position.set(x, y, z); g.rotation.y = ry; p.add(g); return g; };
+const hang = (p, x, y, z, o = {}) => { const g = prop('lantern', p, x, y, z, 0, o); lamps.push(g.userData.light); (g.userData.glow || []).forEach(m => GLOW.add(m)); return g; };
 
 // ================= THE SEA AND THE ISLANDS =================
 const SEA = K.makeSea(THREE, { size: 3200 }); scene.add(SEA);
 const FOAM = K.foamTex(THREE);
 // a tropical island behind the action (to the north-west), and blue islands far out
-const ISLAND = new THREE.Group(); ISLAND.position.set(-90, 0, -170); scene.add(ISLAND);
-function mound(rx, rz, h, mat, seed, p) { const g = new THREE.SphereGeometry(1, 48, 20, 0, Math.PI * 2, 0, Math.PI / 2); const r = rng(seed); const pos = g.attributes.position;
-  for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i); const a = Math.atan2(z, x); const n = 1 + Math.sin(a * 3 + seed) * 0.1 + Math.sin(a * 7 + seed * 2) * 0.05; pos.setXYZ(i, x * rx * n, y * h * (0.9 + 0.2 * Math.sin(a * 5 + seed)), z * rz * n); }
-  g.computeVertexNormals(); const m = add(new THREE.Mesh(g, mat), 0, -0.4, 0, p); return m; }
-{ M.sand.map.repeat.set(14, 14); M.sand.normalMap.repeat.set(14, 14);
-  mound(70, 46, 5, M.sand, 3, ISLAND);
-  const jungle = std('#3f8a3a', { roughness: 0.85 }); mound(52, 32, 22, jungle, 5, ISLAND).position.set(-6, 0, -8);
-  mound(30, 22, 36, std('#4a7c3a'), 9, ISLAND).position.set(-18, 0, -14);
-  // palms along the beach
-  const fr = K.paint(THREE, 256, 512, (x, hx, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#4c9a3c'; x.beginPath(); x.moveTo(w / 2, 0); x.quadraticCurveTo(w * 0.9, h * 0.4, w / 2, h); x.quadraticCurveTo(w * 0.1, h * 0.4, w / 2, 0); x.fill();
-    x.strokeStyle = '#2e6a28'; x.lineWidth = 6; x.beginPath(); x.moveTo(w / 2, 0); x.lineTo(w / 2, h); x.stroke(); x.strokeStyle = 'rgba(30,80,30,.6)'; x.lineWidth = 3;
-    for (let y = 30; y < h; y += 22) { for (const s of [-1, 1]) { x.beginPath(); x.moveTo(w / 2, y); x.lineTo(w / 2 + s * w * 0.4 * Math.sin(y / h * Math.PI), y + 26); x.stroke(); } } }, { normal: false });
-  const frond = new THREE.MeshStandardMaterial({ map: fr.map, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.8, alphaToCoverage: true });
-  const r = rng(21);
-  for (let i = 0; i < 26; i++) { const a = r() * Math.PI * 2, d = 40 + r() * 22; const px = Math.cos(a) * d * 1.3, pz = Math.sin(a) * d * 0.8; if (pz < -10) continue;
-    const palm = new THREE.Group(); palm.position.set(px, 1.5, pz); ISLAND.add(palm); const lean = (r() - 0.5) * 0.5, hgt = 8 + r() * 6; let top = V(0, 0, 0);
-    for (let s = 0; s < 8; s++) { const k = s / 8; const seg = cyl(0.42 - k * 0.15, 0.48 - k * 0.15, hgt / 8 * 1.05, M.palmTrunk, Math.sin(k * 1.3) * lean * hgt * 0.4, k * hgt + hgt / 16, 0, palm, 9); seg.rotation.z = -lean * 0.6; top.set(Math.sin(k * 1.3) * lean * hgt * 0.4, k * hgt + hgt / 8, 0); }
-    for (let f = 0; f < 8; f++) { const fm = add(new THREE.Mesh(new THREE.PlaneGeometry(1.6, 5.2, 1, 6), frond), top.x, top.y, top.z, palm); const g = fm.geometry.attributes.position; for (let v = 0; v < g.count; v++) { const yy = g.getY(v) + 2.6; g.setZ(v, -yy * yy * 0.06); g.setY(v, yy); } fm.geometry.computeVertexNormals();
-      fm.rotation.set(-0.9 - r() * 0.4, f / 8 * Math.PI * 2 + r() * 0.3, 0, 'YXZ'); fm.castShadow = false; } }
-  // far islands: hazy blue silhouettes
-  for (const [x, z, s, c] of [[-500, -900, 1, '#6f93b6'], [300, -1100, 1.4, '#7a9cbc'], [900, -700, 0.9, '#7fa0c0'], [-1100, -600, 1.2, '#86a4c2'], [700, 900, 1.1, '#8aa8c4']]) {
-    const m = mound(160 * s, 90 * s, 60 * s, new THREE.MeshBasicMaterial({ color: c, fog: true }), Math.abs(x), scene); m.position.set(x, -1, z); m.castShadow = m.receiveShadow = false; } }
+const ISLAND = NAT.island(THREE, { seed: 3, seaU: SEA.userData.U, tufts: 40, edgeBushes: 35 }); ISLAND.position.set(-90, 0, -170); scene.add(ISLAND);
+// far islands: hazy blue silhouettes
+for (const [x, z, s, c] of [[-500, -900, 1, '#6f93b6'], [300, -1100, 1.4, '#7a9cbc'], [900, -700, 0.9, '#7fa0c0'], [-1100, -600, 1.2, '#86a4c2'], [700, 900, 1.1, '#8aa8c4']]) {
+  const f = NAT.farIsland(THREE, { seed: Math.abs(x) % 97, width: 300 * s, color: c }); f.position.set(x, 0, z); scene.add(f); }
 // clouds
 const CLOUDS = new THREE.Group(); scene.add(CLOUDS);
 { const r = rng(31); for (let i = 0; i < 24; i++) { const c = K.cloud(THREE, { seed: 40 + i, size: 14 + r() * 16 }); const a = r() * Math.PI * 2, d = 650 + r() * 700; c.position.set(Math.cos(a) * d, 120 + r() * 160, Math.sin(a) * d); c.lookAt(0, c.position.y, 0); CLOUDS.add(c); } }
@@ -183,23 +169,15 @@ function buildShip(o) {
   const ft = new THREE.CanvasTexture(flagC); ft.colorSpace = THREE.SRGBColorSpace;
   const flag = add(new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.6, 16, 6), new THREE.MeshStandardMaterial({ map: ft, side: THREE.DoubleSide, roughness: 0.9 })), MX - 1.35, DECK + MH + 2.8, 0, g); g.userData.flag = flag; g.userData.flagTex = ft; g.userData.flagC = flagC;
   // ---- deck furniture: hatch grating, cannons, capstan, tiller, barrels, crates, coiled rope, lantern
-  box(2.4, 0.22, 1.6, M.dark, -0.4, DECK + 0.11, 0, g, 0.03);
-  const grate = new THREE.Group(); grate.position.set(-0.4, DECK + 0.23, 0); g.add(grate); for (let i = -5; i <= 5; i++) { box(2.2, 0.05, 0.05, M.dark, 0, 0, i * 0.13, grate, 0.01); box(0.05, 0.05, 1.4, M.dark, i * 0.19, 0.02, 0, grate, 0.01); }
-  const cannon = (x, s) => { const c = new THREE.Group(); c.position.set(x, DECK, s * (hw(x) - 0.75)); g.add(c);
-    box(1.0, 0.3, 0.6, M.dark, 0, 0.3, 0, c, 0.03); for (const dx of [-0.35, 0.35]) for (const dz of [-0.32, 0.32]) { const w = cyl(0.14, 0.14, 0.08, M.dark, dx, 0.14, dz, c, 14); w.rotation.x = Math.PI / 2; }
-    const bar = cyl(0.12, 0.16, 1.5, M.iron, 0, 0.56, s * 0.35, c, 18); bar.rotation.x = Math.PI / 2; cyl(0.17, 0.17, 0.12, M.iron, 0, 0.56, -s * 0.38, c, 18).rotation.x = Math.PI / 2;
-    return c; };
+  prop('grating', g, -0.4, DECK, 0, Math.PI / 2 * 0);
+  const cannon = (x, s) => prop('cannon', g, x, DECK, s * (hw(x) - 1.0), s > 0 ? 0 : Math.PI);
   if (o.cannons !== false) for (const x of [-4.2, -1.8, 4.6]) for (const s of [-1, 1]) cannon(x, s);
-  const cap = new THREE.Group(); cap.position.set(5.6, DECK, 0); g.add(cap); cyl(0.32, 0.4, 0.9, M.dark, 0, 0.45, 0, cap, 16); cyl(0.42, 0.42, 0.12, M.dark, 0, 0.9, 0, cap, 16); for (let i = 0; i < 4; i++) { const b = box(1.6, 0.06, 0.06, M.dark, 0, 0.82, 0, cap, 0.01); b.rotation.y = i * Math.PI / 4; }
+  prop('capstan', g, 5.6, DECK, 0);
   const tiller = box(2.6, 0.12, 0.14, M.dark, -Ls / 2 + 1.6, TOPB - 0.25, 0, g, 0.03); tiller.rotation.z = 0.12;
-  // stern lantern on a bracket
-  const lan = new THREE.Group(); lan.position.set(-Ls / 2 - 0.35, tt + 0.7, 0); g.add(lan); box(0.5, 0.08, 0.08, M.iron, 0.25, -0.35, 0, lan, 0.01);
-  cyl(0.2, 0.24, 0.5, M.glass, 0, 0, 0, lan, 8); cyl(0.26, 0.12, 0.18, M.iron, 0, 0.32, 0, lan, 8); cyl(0.24, 0.24, 0.06, M.iron, 0, -0.27, 0, lan, 8);
-  const ll = new THREE.PointLight('#ffb050', 0, 16, 1.6); ll.position.set(0.6, -0.2, 0); lan.add(ll); lamps.push(ll); glows.push(lan.children[1]);
-  // deck lanterns (lit at night)
-  for (const [x, z] of [[MX + 0.05, 0.3], [-5.6, 0]]) { const dl = new THREE.Group(); dl.position.set(x, DECK + (x === MX + 0.05 ? 2.0 : 2.4), z); g.add(dl);
-    cyl(0.12, 0.14, 0.3, M.glass, 0, 0, 0, dl, 8); cyl(0.16, 0.06, 0.1, M.iron, 0, 0.2, 0, dl, 8); const pl = new THREE.PointLight('#ffb050', 0, 12, 1.5); pl.position.set(0, -0.1, 0.25); dl.add(pl); lamps.push(pl); glows.push(dl.children[0]);
-    if (x < 0) { cyl(0.04, 0.04, 2.3, M.dark, 0, -1.2, -0.22, dl, 8); } }
+  // stern lantern on an iron bracket; a deck lantern on a hook on the mast and one on a post aft
+  { const br = box(0.6, 0.06, 0.06, M.iron, -Ls / 2 - 0.25, tt + 1.05, 0, g, 0.01); cyl(0.03, 0.03, 0.5, M.iron, -Ls / 2 + 0.02, tt + 0.82, 0, g, 6); hang(g, -Ls / 2 - 0.5, tt + 1.02, 0, { distance: 16 }); }
+  { box(0.06, 0.06, 0.4, M.iron, MX, DECK + 2.3, 0.33, g, 0.01); hang(g, MX, DECK + 2.27, 0.5, { distance: 12 }); }
+  { cyl(0.05, 0.06, 2.4, M.dark, -5.6, DECK + 1.2, -0.9, g, 8); box(0.06, 0.06, 0.4, M.iron, -5.6, DECK + 2.36, -0.72, g, 0.01); hang(g, -5.6, DECK + 2.33, -0.55, { distance: 12 }); }
   return g;
 }
 const barrel = (p, x, y, z, s = 1) => { const b = new THREE.Group(); b.position.set(x, y, z); b.scale.setScalar(s); p.add(b);
@@ -220,28 +198,23 @@ const MER = buildShip({ band: '#2d5aa0', wale: '#e8c04a', wood: '#7a5636', sail:
 scene.add(MER); MER.position.set(0, 0, -7.2);
 const FLAGS = { jolly: PIR.userData.flagTex, ensign: MER.userData.flagTex };
 // clutter on the pirate deck
-{ const g = PIR; barrel(g, -6.6, DECK, 1.6); barrel(g, -6.1, DECK, 1.95, 0.9); barrel(g, -6.9, DECK, 1.1, 0.95); barrel(g, 6.6, DECK, -1.3); barrel(g, 6.9, DECK, -0.6, 0.9);
-  crate(g, 3.4, DECK, -1.9, 0.75, 0.2); crate(g, 3.5, DECK + 0.75, -1.85, 0.6, -0.3); crate(g, 1.2, DECK, 2.0, 0.7, 0.4); coil(g, 0.7, DECK, -2.0); coil(g, -3.0, DECK, 2.1, 0.28); coil(g, 7.4, DECK, 0.6, 0.26);
-  // cannonball pyramid
-  for (let l = 0; l < 3; l++) for (let i = 0; i < 3 - l; i++) for (let j = 0; j < 3 - l; j++) add(new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 8), M.iron), -2.9 + (i + l / 2) * 0.2, DECK + 0.1 + l * 0.15, -2.1 + (j + l / 2) * 0.2, g);
-  // bucket + mop
-  const bk = cyl(0.17, 0.14, 0.32, M.stave, -1.0, DECK + 0.16, 2.1, g, 16); cyl(0.18, 0.18, 0.04, M.iron, -1.0, DECK + 0.26, 2.1, g, 16);
-  const mop = cyl(0.025, 0.025, 1.8, M.dark, -1.2, DECK + 0.9, 2.25, g, 8); mop.rotation.z = 0.25; }
-{ const g = MER; for (const [x, z, s] of [[-4.6, 1.5, 0.8], [-4.6, 0.7, 0.8], [-3.8, 1.4, 0.75], [4.4, -1.4, 0.8], [4.4, -0.6, 0.7], [3.6, -1.6, 0.7]]) crate(g, x, DECK, z, s, (x * z) % 0.4);
-  for (const [x, z] of [[-6.4, -1.5], [-6.0, -0.9], [5.8, 1.4]]) barrel(g, x, DECK, z);
-  // sacks
-  const sackM = std('#c8b48a', { roughness: 0.95 }); for (const [x, z] of [[1.0, 1.9], [1.5, 2.0], [1.25, 1.7]]) { const s = add(new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), sackM), x, DECK + 0.26, z, g); s.scale.set(1, 0.75, 0.8); } }
+{ const g = PIR; prop('barrel', g, -6.6, DECK, 1.6, 0.3, { seed: 1 }); prop('barrel', g, -6.0, DECK, 2.0, 1.1, { seed: 2, scale: 0.9 }); prop('barrel', g, -6.9, DECK, 0.95, 2, { seed: 3, scale: 0.95 }); prop('barrel', g, 6.6, DECK, -1.3, 0.4, { seed: 4 }); prop('barrel', g, 6.9, DECK, -0.55, 0, { seed: 5, scale: 0.9 });
+  prop('crate', g, 3.4, DECK, -1.9, 0.2, { seed: 1 }); prop('crate', g, 3.5, DECK + 0.75, -1.85, -0.3, { size: 0.6, seed: 2, mark: false }); prop('crate', g, 1.2, DECK, 2.0, 0.4, { size: 0.7, seed: 3, mark: 'GUNPOWDER' });
+  prop('ropeCoil', g, 0.7, DECK, -2.0, 0, { seed: 1 }); prop('ropeCoil', g, -3.0, DECK, 2.1, 1, { seed: 2, radius: 0.28 }); prop('ropeCoil', g, 7.4, DECK, 0.6, 2, { seed: 3, radius: 0.26 });
+  prop('cannonballs', g, -2.7, DECK, -2.0); prop('bucket', g, -1.0, DECK, 2.1, 0, { water: true }); prop('mop', g, -1.35, DECK, 2.2, 0.4); prop('chest', g, -7.6, DECK, -1.6, 0.9, { open: 0 }); }
+{ const g = MER; for (const [x, z, s, i] of [[-4.6, 1.5, 0.8, 1], [-4.6, 0.7, 0.8, 2], [-3.8, 1.4, 0.75, 3], [4.4, -1.4, 0.8, 4], [4.4, -0.6, 0.7, 5], [3.6, -1.6, 0.7, 6]]) prop('crate', g, x, DECK, z, (x * z) % 0.4, { size: s, seed: 10 + i, mark: i % 2 ? 'SUGAR' : 'COCOA' });
+  for (const [x, z, i] of [[-6.4, -1.5, 1], [-6.0, -0.9, 2], [5.8, 1.4, 3]]) prop('barrel', g, x, DECK, z, i, { seed: 20 + i });
+  const sackM = std('#c8b48a', { roughness: 0.95 }); for (const [x, z] of [[1.0, 1.9], [1.5, 2.0], [1.25, 1.7]]) { const s = add(new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), sackM), x, DECK + 0.26, z, g); s.scale.set(1, 0.75, 0.8); }
+  prop('ropeCoil', g, 2.2, DECK, -1.9, 0, { seed: 7 }); prop('capstan', g, 5.6, DECK, 0); }
 // floating hats (thrown overboard at night; drift past in the morning)
 const FLOAT = [];
 
 // ================= THE REEF (1719) =================
-const REEF = new THREE.Group(); REEF.position.set(160, 0, 120); scene.add(REEF);
-{ const r = rng(77); for (let i = 0; i < 30; i++) { const s = 0.6 + r() * 2.2; const g = new THREE.DodecahedronGeometry(s, 1); const p = g.attributes.position; for (let k = 0; k < p.count; k++) p.setY(k, p.getY(k) * (0.4 + r() * 0.3));
-    g.computeVertexNormals(); const m = add(new THREE.Mesh(g, M.stone), (r() - 0.5) * 30, -0.2 + r() * 0.4, (r() - 0.5) * 10, REEF); m.rotation.y = r() * 6; } }
+const REEF = NAT.reef(THREE, { seed: 4, seaU: SEA.userData.U }); REEF.position.set(160, 0, 120); scene.add(REEF);
 
 // ================= CHARACTERS =================
 const drawPatch = (x, S) => { const k = S / 512, cx = S / 2 + 70 * k, cy = S * 0.55; x.fillStyle = '#1a1316'; x.beginPath(); x.ellipse(cx, cy, 42 * k, 46 * k, 0, 0, 7); x.fill(); x.lineWidth = 7 * k; x.strokeStyle = '#1a1316'; x.beginPath(); x.moveTo(S / 2 - 160 * k, cy - 90 * k); x.lineTo(cx, cy - 20 * k); x.lineTo(S / 2 + 170 * k, cy + 10 * k); x.stroke(); };
-const HORN = makeSticky(THREE, { seed: 1, costume: { base: '#f0e6cc', coat: '#8a1e2c', trim: '#e0b84a', buttons: '#f2d27a', cravat: '#f6f2ea' }, hat: 'captain', hatC: '#1e1a22', trimC: '#e0b84a', plume: '#f4efe6', wig: '#e9e6e0', tache: true, tacheC: '#5a4a40', boots: '#3a2418', brows: 'thick', wide: 1.08 });
+const HORN = makeSticky(THREE, { seed: 1, costume: { base: '#d8c6a0', coat: '#8a1e2c', trim: '#e0b84a', buttons: '#f2d27a', cravat: '#f6f2ea' }, hat: 'captain', hatC: '#1e1a22', trimC: '#e0b84a', plume: '#f4efe6', wig: '#e9e6e0', tache: true, tacheC: '#5a4a40', boots: '#3a2418', brows: 'thick', wide: 1.08 });
 const TEACH = makeSticky(THREE, { seed: 2, costume: { base: '#3a2a22', coat: '#26222a', sash: '#c0302a', belt: '#2a1a12', buttons: '#c8a050', shirt: '#efe8da' }, hat: 'tricorn', hatC: '#2a2226', trimC: '#8a6a40', beard: '#1c1618', hair: '#1c1618', boots: '#2a1a14' });
 const CREW = [
   makeSticky(THREE, { seed: 3, costume: { base: '#f0ece2', stripes: '#2a4a8a', stripeN: 8, belt: '#4a2c1a', buckle: '#c9a24a' }, hat: 'bandana', hatC: '#c43a2e', dots: '#f6efe4', hair: '#8a4a22', legC: '#1a1416' }),
@@ -261,16 +234,13 @@ const PASS = makeSticky(THREE, { seed: 13, costume: { base: '#f2eee6', coat: '#6
 const CAST = [HORN, TEACH, ...CREW, MCAP, ...SAILORS, PASS];
 CAST.forEach(c => { scene.add(c.root); c.root.visible = false; c.hat0 = c.hat; c.hatHome = c.hat ? { p: c.hat.position.clone() } : null; });
 // props in hands
-const MUG = new THREE.Group(); { const m = cyl(0.06, 0.055, 0.14, M.stave, 0, 0.04, 0, MUG, 12); cyl(0.065, 0.065, 0.02, M.iron, 0, 0.1, 0, MUG, 12); const h = add(new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.012, 6, 12, Math.PI), M.iron), 0.07, 0.04, 0, MUG); h.rotation.z = -Math.PI / 2; }
-const MUGS = [MUG, ...[1, 2, 3, 4].map(() => MUG.clone())];
-const CUTLASS = new THREE.Group(); { const bl = box(0.05, 0.75, 0.012, std('#d8dce4', { metalness: 0.9, roughness: 0.25 }), 0, 0.45, 0, CUTLASS, 0.005); bl.rotation.z = 0.08; box(0.2, 0.03, 0.05, M.brass, 0, 0.07, 0, CUTLASS, 0.01); cyl(0.022, 0.022, 0.14, M.dark, 0, 0, 0, CUTLASS, 8); }
-const CUTLASSES = [CUTLASS, CUTLASS.clone(), CUTLASS.clone()];
+const MUGS = [0, 1, 2, 3, 4].map(() => PR.tankard(THREE)); MUGS.forEach(m => m.scale.setScalar(1.15));
+const CUTLASSES = [0, 1, 2].map(() => PR.cutlass(THREE));
 const BOOK = new THREE.Group(); { box(0.26, 0.03, 0.2, std('#5a2a1e'), 0, 0, 0, BOOK, 0.01); box(0.24, 0.02, 0.18, M.cream, 0, 0.02, 0, BOOK, 0.005); const q = cyl(0.006, 0.002, 0.3, M.white, 0.05, 0.12, 0.02, BOOK, 6); q.rotation.z = -0.6; }
 const SCROLL = new THREE.Group(); { box(0.34, 0.42, 0.01, std('#efe2c0'), 0, 0, 0, SCROLL, 0.004); for (const y of [-0.21, 0.21]) cyl(0.025, 0.025, 0.38, std('#c8a878'), 0, y, 0, SCROLL, 8).rotation.z = Math.PI / 2; add(new THREE.Mesh(new THREE.CircleGeometry(0.035, 12), M.red), 0.08, -0.12, 0.007, SCROLL); }
-const SPY = new THREE.Group(); { cyl(0.03, 0.04, 0.42, M.brass, 0, 0, 0, SPY, 12).rotation.x = Math.PI / 2; cyl(0.045, 0.045, 0.06, M.dark, 0, 0, 0.18, SPY, 12).rotation.x = Math.PI / 2; }
+const SPY = PR.spyglass(THREE);
 const HANDHELD = [...MUGS, ...CUTLASSES, BOOK, SCROLL, SPY];
-addInk(THREE, MUG); [CUTLASS, BOOK, SCROLL, SPY].forEach(p => addInk(THREE, p));
-MUGS.forEach((m, i) => { if (i) addInk(THREE, m); });
+[...MUGS, ...CUTLASSES, BOOK, SCROLL, SPY].forEach(p => addInk(THREE, p, 0.004));
 
 // ---------- sky-reflection env per lighting ----------
 let curEnv = '';
@@ -280,7 +250,7 @@ function setEnv(name) { if (name === curEnv) return; curEnv = name; const E = EN
   hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
   renderer.toneMappingExposure = E.exp; SEA.material.color.set(E.sea[0]); SEA.userData.U.uDeep.value.set(E.sea[1]);
   scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) o.material.envMapIntensity = o === SEA ? 1.0 : E.env * 0.6; });
-  lamps.forEach(l => (l.intensity = E.lamps ? (l.distance > 14 ? 14 : 8) : 0)); M.glass.emissiveIntensity = E.lamps ? 2.4 : 0.0;
+  lamps.forEach(l => (l.intensity = E.lamps * (l.distance > 14 ? 14 : 8))); M.glass.emissiveIntensity = E.lamps * 2.4; GLOW.forEach(m => { if (m.emissiveIntensity !== undefined) m.emissiveIntensity = E.lamps ? 2.5 * E.lamps : 0.15; });
   CLOUDS.children.forEach(c => { c.userData.mat.color.set(name === 'night' ? '#5a6a96' : name === 'storm' ? '#8a929c' : name === 'dawn' ? '#ffe0d0' : '#ffffff'); }); }
 
 // ---------- camera helpers ----------
@@ -305,7 +275,7 @@ function hatAt(c, p, rot = [0, 0, 0], k = 0) { const h = looseOf(c, k); h.visibl
 // a hat flying along an arc from a to b (k 0..1), tumbling
 function hatFly(c, a, b, k, spin = 6, idx = 0, h0 = 1.6) { const p = a.clone().lerp(b, k); p.y += Math.sin(k * Math.PI) * h0; return hatAt(c, p, [k * spin * 0.6, k * spin, k * spin * 0.3], idx); }
 // a hat bobbing on the water
-function hatFloat(c, x, z, t, ph = 0, idx = 1) { const y = Math.sin(t * 1.1 + x * 0.21) * 0.09 + Math.sin(t * 0.9 - z * 0.17) * 0.08 + 0.04; return hatAt(c, V(x, y, z), [Math.sin(t * 1.3 + ph) * 0.12, ph, Math.cos(t * 1.1 + ph) * 0.12], idx); }
+function hatFloat(c, x, z, t, ph = 0, idx = 1) { const y = Math.sin(t * 1.1 + x * 0.21) * 0.09 + Math.sin(t * 0.9 - z * 0.17) * 0.08 + 0.15; return hatAt(c, V(x, y, z), [Math.sin(t * 1.3 + ph) * 0.12, ph, Math.cos(t * 1.1 + ph) * 0.12], idx); }
 // a hat sitting on top of another character's hat (a pirate wearing his loot)
 function hatStack(c, wearer, n, idx = 0) { wearer.root.updateMatrixWorld(true); const p = wearer.head.localToWorld(V(0, wearer.R * 0.78 + 0.13 * n + 0.02, -0.01)); return hatAt(c, p, [0, wearer.root.rotation.y + n * 0.5, (n % 2 ? 0.08 : -0.06)], idx); }
 // a hat held in a hand
@@ -324,7 +294,7 @@ const RY = (deg) => deg * D2R;
 const P = (x, z, y = DECK) => onShip(PIR, x, z, y), Mr = (x, z, y = DECK) => onShip(MER, x, z, y);
 const DY = DECK + 1.3;   // head height on deck
 // ---- HOOK: the raid, hats flying
-shot(0, 'day', move(frame(Mr(-0.6, 0.6, DY - 0.1), 3.6, 30, -4, 44), frame(Mr(-0.6, 0.6, DY - 0.1), 3.1, 22, -3, 44), 0.25),
+shot(0, 'day', move(frame(Mr(-0.8, 0.3, DY - 0.2), 4.0, 30, 15, 44), frame(Mr(-0.8, 0.3, DY - 0.2), 3.4, 22, 13, 44), 0.25),
   (u, t) => { const k = ease(0.05, 0.6, u);
     place(SAILORS[1], Mr(-1.2, 0.5), RY(20), 'head', 'shock', t); hatOff(SAILORS[1]);
     place(CREW[0], Mr(0.0, 0.9), RY(-30), 'raise', 'grin', t); hatFly(SAILORS[1], Mr(-1.2, 0.5, DECK + 1.9), CREW[0].handWorld('r'), k, 4, 0, 0.5);
@@ -352,9 +322,9 @@ shot(WT(2, 'One'), 'night', move(frame(P(-1.6, 0.2, DY), 5.0, 70, 6, 40), frame(
     place(TEACH, P(1.4, 0.4), RY(70), 'raise', 'grin', t); TEACH.hand('r').add(MUGS[4]); }, { mer: 'hide', sunYaw: -60, sunEl: 40 });
 shot(WT(2, 'roaring'), 'night', move(frame(P(-2.4, -0.55, DY + 0.05), 1.6, 76, 2, 38), frame(P(-2.4, -0.55, DY + 0.05), 1.3, 70, 2, 38), 0.7),
   (u, t) => { place(CREW[1], P(-2.4, -0.55), RY(74), 'sway', 'sleepy', t); CREW[1].hand('r').add(MUGS[0]); place(CREW[2], P(-3.8, 0.8), RY(70), 'jig', 'grin', t); }, { mer: 'hide', sunYaw: -50, sunEl: 40 });
-shot(WT(2, 'throws'), 'night', move(frame(P(-1.0, 1.6, DY + 0.3), 5.2, 15, 8, 42), frame(P(-1.0, 2.6, DY + 0.0), 5.2, 6, 4, 42), 0.15),
-  (u, t) => { [CREW[0], CREW[3], CREW[5]].forEach((c, i) => { const k = clamp(u * 1.6 - i * 0.25); place(c, P(-2.6 + i * 1.6, 1.75), RY(-10 + i * 10), 'throw', 'grin', t, { k });
-      if (k < 0.5) hatInHand(c, c); else hatFly(c, c.handWorld('r'), P(-2.6 + i * 1.6 + (i - 1) * 0.8, 6.5 + i, 0.05), (k - 0.5) * 2, 8, 0, 1.4); hatOff(c); }); }, { mer: 'hide', sunYaw: -40, sunEl: 40 });
+shot(WT(2, 'throws'), 'night', move(frame(P(-8.6, 0, DY - 0.2), 4.6, 96, 4, 55), frame(P(-9.4, 0, DY + 0.1), 5.2, 88, 4, 55), 0.0),
+  (u, t) => { [CREW[0], CREW[3], CREW[5]].forEach((c, i) => { const k = clamp(u * 1.6 - i * 0.25); place(c, P(-6.9 - (i % 2) * 0.3, -0.95 + i * 0.95), RY(-90 + (i - 1) * 12), 'throw', 'grin', t, { k });
+      if (k < 0.5) hatInHand(c, c); else hatFly(c, c.handWorld('r'), P(-13.5 - i * 1.2, (i - 1) * 1.8, 0.1), (k - 0.5) * 2, 8, 0, 1.6); hatOff(c); }); }, { mer: 'hide', sunYaw: 150, sunEl: 35, noFit: true });
 shot(WT(2, 'sea'), 'night', move(frame(P(-1.0, 6.0, 0.4), 4.5, 30, 18, 40), frame(P(-1.0, 6.0, 0.4), 3.6, 20, 22, 40), 0.3),
   (u, t) => { const b = P(0, 0, 0); [CREW[0], CREW[3], CREW[5], CREW[1], CREW[4]].forEach((c, i) => hatFloat(c, b.x - 3 + i * 1.4 + Math.sin(i * 3) * 0.6, b.z + 5 + (i % 3) * 1.1, t, i * 1.3));
     [CREW[2], TEACH].forEach((c, i) => { place(c, P(-1.5 + i * 1.5, 2.0), RY(20), 'idle', 'grin', t, {}); }); }, { mer: 'hide', sunYaw: -30, sunEl: 40 });
@@ -452,7 +422,7 @@ window.renderFrame = (t) => {
   if (s.wreck) { const k = s.wreck(un); PIR.position.set(REEF.position.x - 14 + k * 10, -k * 0.9, REEF.position.z - 1); PIR.rotation.set(k * 0.32, 0.2, -k * 0.12 + Math.sin(t * 2.3) * 0.02 * (1 - k)); }
   s.act(un, t);
   // camera
-  const c = s.camf(un); const fk = TEST != null ? 1 : fitShot(si);
+  const c = s.camf(un); const fk = TEST != null || s.noFit ? 1 : fitShot(si);
   if (fk < 0.999) { c.p.sub(c.l).multiplyScalar(fk).add(c.l); c.fov = Math.min(80, 2 * Math.atan(Math.tan(c.fov * D2R / 2) / fk) / D2R); }
   cam.position.copy(c.p); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.lookAt(c.l);
   let whip = 0, wdir = 0; const WD = 0.13;

@@ -1,0 +1,76 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Nature test</title>
+<style>html,body{margin:0;background:#000}#stage{position:relative;width:1080px;height:1920px;overflow:hidden}canvas{display:block;width:1080px;height:1920px}</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl"></canvas></div>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { makeLook } from '../../smol-look/look.js';
+import * as K from '../kit.js';
+import * as N from '../nature.js';
+
+const W = 1080, H = 1920, V = (x, y, z) => new THREE.Vector3(x, y, z);
+const TEST = +(new URLSearchParams(location.search).get('test') || 0);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.1, 4000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass }, exposure: 1.0, sat: 1.12, warm: 0.02, bloom: 0.32 });
+const renderer = L.renderer; L.bloomPass.threshold = 0.96; L.bloomPass.strength = 0.28;
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffe3b8', 3.2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.03; scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight('#9cc0ff', 0.5); fill.position.set(30, 20, 40); scene.add(fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY);
+scene.fog = new THREE.Fog('#cfe0ee', 60, 900);
+const ENV = {
+  day: { top: '#3f86d8', mid: '#94c6f0', horizon: '#f4e6c8', glow: '#ffe0a0', fog: ['#d6e6f0', 80, 1100], hemi: ['#d4e6ff', '#9a7a52', 0.95], sun: ['#ffe2b0', 3.3], fill: 0.55, exp: 1.0, sunDir: V(-0.55, 0.42, 0.72), sea: ['#1f9ab4', '#145b88'], env: 0.9 },
+  storm: { top: '#2a3340', mid: '#4c5866', horizon: '#7a8490', glow: '#c0c8d0', fog: ['#5a6470', 30, 380], hemi: ['#b8c4d4', '#3a3a3e', 1.0], sun: ['#d0d8e8', 1.1], fill: 0.4, exp: 1.06, sunDir: V(-0.3, 0.6, 0.6), sea: ['#2f5664', '#1d3240'], env: 0.6 },
+};
+const SEA = K.makeSea(THREE, { size: 3200 }); scene.add(SEA);
+
+// the island at the origin, a reef out to sea, far islands on the horizon
+const ISL = N.island(THREE, { seed: 3, seaU: SEA.userData.U }); scene.add(ISL);
+const REEF = N.reef(THREE, { seed: 2, seaU: SEA.userData.U }); REEF.position.set(260, 0, 160); REEF.rotation.y = 0.3; scene.add(REEF);
+for (const [x, z, w, c, s] of [[-420, -900, 320, '#6f93b6', 1], [350, -1100, 420, '#7a9cbc', 2], [900, -650, 260, '#7fa0c0', 3], [-1000, -500, 360, '#86a4c2', 4], [700, 900, 300, '#8aa8c4', 5], [-200, 1100, 380, '#86a4c2', 6]]) {
+  const f = N.farIsland(THREE, { width: w, color: c, seed: s }); f.position.set(x, 0, z); f.rotation.y = s; scene.add(f); }
+// beach close-up set: hero palms, tufts, flowers and a rock on the front beach
+const U = ISL.userData, A0 = Math.PI / 2 + 0.25;
+const heroPts = [];
+{ const r = K.rng(5);
+  for (const [da, d, h, lean, sd] of [[0.0, 0.855, 10.5, 0.45, 1], [0.09, 0.83, 12, 0.25, 2], [-0.1, 0.87, 8.5, 0.6, 3], [0.2, 0.84, 9.5, 0.35, 4]]) {
+    const p = U.shore(A0 + da, d), pl = N.palm(THREE, { height: h, lean, seed: sd }); pl.position.set(p.x, U.groundAt(p.x, p.z) - 0.05, p.z); pl.rotation.y = -Math.PI / 2 + (r() - 0.5) * 1.4; scene.add(pl); heroPts.push(p); }
+  for (let i = 0; i < 26; i++) { const p = U.shore(A0 + (r() - 0.5) * 0.4, 0.8 + r() * 0.12); const t = (r() < 0.3 ? N.flowers : N.grassTuft)(THREE, { seed: i + 1, height: 0.35 + r() * 0.35 }); t.position.set(p.x, U.groundAt(p.x, p.z) - 0.02, p.z); t.rotation.y = r() * 6; scene.add(t); }
+  for (const [da, d, f] of [[0.02, 0.9, 1], [0.035, 0.895, 0], [0.045, 0.905, 1], [0.025, 0.885, 0]]) { const p = U.shore(A0 + da, d), t = (f ? N.flowers : N.grassTuft)(THREE, { seed: 40 + da * 1000, height: 0.45 }); t.position.set(p.x, U.groundAt(p.x, p.z) - 0.02, p.z); scene.add(t); }
+  { const p = U.shore(A0 + 0.03, 0.895), rk = N.rock(THREE, { seed: 9, size: [0.6, 0.4, 0.5] }); rk.position.set(p.x - 1, U.groundAt(p.x, p.z), p.z + 0.4); scene.add(rk); }
+  const pr = U.shore(A0 + 0.04, 0.95), rk = N.rock(THREE, { seed: 3, size: [1.3, 0.8, 1.0] }); rk.position.set(pr.x, U.groundAt(pr.x, pr.z), pr.z); scene.add(rk); }
+
+const ENVMAPS = {};
+function setEnv(name) { const E = ENV[name]; SKY.material.userData.set(E); if (!ENVMAPS[name]) ENVMAPS[name] = K.envFrom(THREE, renderer, SKY); scene.environment = ENVMAPS[name];
+  scene.fog.color.set(E.fog[0]); scene.fog.near = E.fog[1]; scene.fog.far = E.fog[2]; hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2];
+  sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill; renderer.toneMappingExposure = E.exp; SEA.material.color.set(E.sea[0]); SEA.userData.U.uDeep.value.set(E.sea[1]); return E; }
+const shore = (a, d) => U.shore(a, d);
+const VIEWS = [
+  () => ({ env: 'day', p: V(18, 6, 200), l: V(0, 14, 0), fov: 40, focus: V(0, 0, 0), half: 90 }),                     // island from ~150 m
+  () => { const c = shore(A0 - 0.05, 0.975); const l = shore(A0 + 0.05, 0.82); return { env: 'day', p: V(c.x + 4, 1.7, c.z + 6), l: V(l.x, 5.2, l.z), fov: 50, focus: l, half: 22, dof: 0.5, fd: 10 }; },  // beach close-up
+  () => ({ env: 'storm', p: V(240, 6, 182).applyAxisAngle(V(0, 1, 0), 0).add(V(0, 0, 0)), l: V(260, 0.8, 160), fov: 48, focus: V(260, 0, 160), half: 26, reef: true }),
+  () => ({ env: 'day', p: V(240, 6, 182), l: V(260, 0.8, 160), fov: 48, focus: V(260, 0, 160), half: 26, reef: true }),
+  () => ({ env: 'day', p: V(-40, 30, 330), l: V(0, 6, 0), fov: 40, focus: V(0, 0, 0), half: 90 }),                    // island wide, far islands
+  () => { const p = heroPts[0]; return { env: 'day', p: V(p.x + 1, 3, p.z + 9), l: V(p.x + 1, 7.5, p.z), fov: 55, focus: p, half: 20, dof: 0.4, fd: 9 }; },   // palm close
+  () => { const p = U.shore(A0 + 0.03, 0.9); return { env: 'day', p: V(p.x + 2.5, 1.2, p.z + 3.5), l: V(p.x - 0.5, 0.5, p.z - 1), fov: 50, focus: p, half: 10, dof: 0.35, fd: 4 }; },   // ground close-up
+  () => ({ env: 'storm', p: V(250, 14, 196), l: V(262, 0, 158), fov: 50, focus: V(260, 0, 160), half: 26 }),         // reef from above
+];
+window.renderFrame = (t = 1) => {
+  const v = VIEWS[TEST % VIEWS.length](); const E = setEnv(v.env);
+  SEA.userData.U.uT.value = t * 3;
+  cam.fov = v.fov; cam.position.copy(v.p); cam.lookAt(v.l); cam.updateProjectionMatrix();
+  const f = v.focus; sun.position.copy(f).addScaledVector(E.sunDir.clone().normalize(), 300); sun.target.position.copy(f);
+  const sc = sun.shadow.camera; sc.left = sc.bottom = -v.half; sc.right = sc.top = v.half; sc.near = 50; sc.far = 600; sc.updateProjectionMatrix();
+  L.dof(v.fd || v.p.distanceTo(v.l), v.dof || 0, 1.5); L.render();
+  let tris = 0; ISL.traverse((o) => { if (o.isMesh) { const n = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; tris += n * (o.isInstancedMesh ? o.count : 1); } });
+  let rt = 0; REEF.traverse((o) => { if (o.isMesh) rt += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+  console.error('tris island', tris, 'reef', rt, 'palm', (() => { let n = 0; N.palm(THREE, { seed: 1 }).traverse((o) => { if (o.isMesh) n += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; }); return n; })());
+};
+window.READY = true;
+</script></body></html>
