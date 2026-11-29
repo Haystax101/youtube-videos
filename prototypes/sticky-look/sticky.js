@@ -65,6 +65,18 @@ function costumeTex(THREE, c) {
   if (c.buttons) { x.fillStyle = c.buttons; const bx = cx; for (let y = 170; y < 360; y += 46) { x.beginPath(); x.arc(bx, y, 10, 0, 7); x.fill(); ink(3, 0.45); x.stroke(); }
     if (c.coat) { x.fillStyle = c.buttons; for (const s of [-1, 1]) for (let y = 60; y < 310; y += 54) { x.beginPath(); x.arc(cx + s * 86, y, 9, 0, 7); x.fill(); } } }
   if (c.patch) { x.fillStyle = c.patch; x.save(); x.translate(cx + 120, 300); x.rotate(0.2); x.fillRect(-30, -24, 60, 48); x.strokeStyle = 'rgba(0,0,0,.4)'; x.setLineDash([6, 5]); x.lineWidth = 3; x.strokeRect(-30, -24, 60, 48); x.restore(); }
+  // modern uniforms and office wear (dark-story 007): shirt pockets, a necktie, a lanyard pass, a badge (shield or star)
+  if (c.pockets) { for (const sd of [-1, 1]) { x.fillStyle = c.pockets; x.fillRect(cx + sd * 95 - 40, 150, 80, 72); ink(4, 0.5); x.strokeRect(cx + sd * 95 - 40, 150, 80, 72); x.beginPath(); x.moveTo(cx + sd * 95 - 42, 166); x.lineTo(cx + sd * 95 + 42, 166); x.stroke(); }
+    if (c.placket !== false) { ink(4, 0.45); x.beginPath(); x.moveTo(cx, 60); x.lineTo(cx, 380); x.stroke(); } }
+  if (c.tie) { x.fillStyle = c.tie; x.beginPath(); x.moveTo(cx - 20, 40); x.lineTo(cx + 20, 40); x.lineTo(cx + 30, 300); x.lineTo(cx, 340); x.lineTo(cx - 30, 300); x.closePath(); x.fill(); ink(4, 0.55); x.stroke();
+    x.beginPath(); x.moveTo(cx - 22, 20); x.lineTo(cx + 22, 20); x.lineTo(cx + 16, 52); x.lineTo(cx - 16, 52); x.closePath(); x.fill(); x.stroke(); }
+  if (c.lanyard) { x.strokeStyle = c.lanyard; x.lineWidth = 12; x.beginPath(); x.moveTo(cx - 60, 0); x.lineTo(cx, 220); x.lineTo(cx + 60, 0); x.stroke(); x.fillStyle = '#f4f4f0'; x.fillRect(cx - 34, 220, 68, 88); ink(4, 0.6); x.strokeRect(cx - 34, 220, 68, 88); x.fillStyle = c.lanyard; x.fillRect(cx - 34, 220, 68, 22); }
+  if (c.badge) { const bx = cx + (c.badgeSide ?? -1) * 95, by = c.pockets ? 128 : 150; x.fillStyle = c.badge;
+    if (c.star) { x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 16 : 38; x.lineTo(bx + Math.cos(a) * rr, by + Math.sin(a) * rr); } x.closePath(); x.fill(); ink(3, 0.7); x.stroke(); for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / 5; x.beginPath(); x.arc(bx + Math.cos(a) * 38, by + Math.sin(a) * 38, 6, 0, 7); x.fill(); x.stroke(); } }
+    else { x.beginPath(); x.moveTo(bx, by - 34); x.quadraticCurveTo(bx + 34, by - 34, bx + 30, by); x.quadraticCurveTo(bx + 24, by + 30, bx, by + 40); x.quadraticCurveTo(bx - 24, by + 30, bx - 30, by); x.quadraticCurveTo(bx - 34, by - 34, bx, by - 34); x.fill(); ink(3, 0.7); x.stroke(); }
+    x.fillStyle = 'rgba(255,255,255,.45)'; x.beginPath(); x.arc(bx - 8, by - 10, 7, 0, 7); x.fill(); }
+  if (c.epaulettes) { x.fillStyle = c.epaulettes; for (const sd of [-1, 1]) { x.fillRect(cx + sd * 170 - 34, 0, 68, 26); } }
+  if (c.patchArm) { x.fillStyle = c.patchArm; for (const sd of [-1, 1]) { x.beginPath(); x.ellipse(cx + sd * 215, 110, 26, 32, 0, 0, 7); x.fill(); ink(3, 0.5); x.stroke(); } }
   // collar points (the reference's shirts and coats all show them under the chin)
   const collar = c.collar || (c.coat || c.vest || c.braces ? (c.shirt || '#f6f2ea') : null);
   if (collar && !c.neckerchief) { x.fillStyle = collar; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(cx, 6); x.lineTo(cx + s * 62, 0); x.lineTo(cx + s * 50, 64); x.closePath(); x.fill(); ink(4, 0.6); x.stroke(); } }
@@ -485,6 +497,17 @@ export function makeSticky(THREE, spec = {}) {
       if (name === 'sway') { const a = Math.sin(t * 1.7 + ph); body.rotation.z = a * 0.09; body.position.x = a * 0.03; hr = [0.24, 1.42, 0.28]; hl = [-0.31, 0.78, 0.0]; }   // drunk, mug up
       if (name === 'slump') { body.rotation.x = 0.16; hl = [-0.24, 0.72, 0.1]; hr = [0.24, 0.72, 0.1]; head.rotation.x = 0.25; }
       if (name === 'sit') { body.position.y = (o.seat ?? 0.45) - HIP + 0.04; fl = [-0.11, 0.05 - body.position.y, 0.42]; fr = [0.11, 0.05 - body.position.y, 0.42]; }
+      // modern poses (dark-story 007): hands cuffed behind, phone at the ear, reading a paper held up, hands up, arms crossed,
+      // typing (use with sit), crouching at a lock, checking a wristwatch
+      if (name === 'cuffed') { hl = [-0.07, 0.92, -0.2]; hr = [0.07, 0.92, -0.2]; body.rotation.x = 0.06; }
+      if (name === 'phone') { hr = [0.17, 1.6, 0.1]; hl = [-0.28, 0.7, 0.05]; }
+      if (name === 'read') { hl = [-0.15, 1.22 + br * 0.01, 0.36]; hr = [0.15, 1.22 + br * 0.01, 0.36]; head.rotation.x = 0.12; }
+      if (name === 'handsup') { hl = [-0.42, 1.72, 0.12]; hr = [0.42, 1.72, 0.12]; }
+      if (name === 'cross') { hl = [0.1, 1.08, 0.24]; hr = [-0.1, 1.12, 0.26]; }
+      if (name === 'type') { body.position.y = (o.seat ?? 0.45) - HIP + 0.04; fl = [-0.11, 0.05 - body.position.y, 0.42]; fr = [0.11, 0.05 - body.position.y, 0.42];
+        const a = Math.sin(t * 14 + ph); hl = [-0.14, 0.82 + Math.max(0, a) * 0.03, 0.42]; hr = [0.14, 0.82 + Math.max(0, -a) * 0.03, 0.42]; }
+      if (name === 'crouch') { body.position.y = -0.38; body.rotation.x = 0.18; fl = [-0.13, 0.43, 0.22]; fr = [0.13, 0.43, -0.14]; hr = [0.12, 1.02, 0.42]; hl = [-0.14, 1.06, 0.4]; }
+      if (name === 'watch') { hl = [-0.04, 1.2, 0.3]; hr = [0.12, 1.1, 0.26]; head.rotation.x = 0.18; }
       if (o.hl) hl = o.hl; if (o.hr) hr = o.hr;
       leg(0, fl, lift[0]); leg(1, fr, lift[1]); arm('l', hl); arm('r', hr);
     },

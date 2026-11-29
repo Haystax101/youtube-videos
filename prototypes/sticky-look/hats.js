@@ -371,10 +371,52 @@ function straw(THREE, o) {
   g.userData.bottom = 0.06; return g;
 }
 
+// ---- modern hats (dark-story 007, 29 Nov): police peaked cap and a sheriff's cattleman hat ----
+function police(THREE, o) {
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body); body.position.set(0, 0.07, 0.0); body.rotation.x = -0.08;
+  const cm = mat(THREE, o.color, feltTex(THREE), { roughness: 0.7, ns: 0.6 });
+  // crown: a short band flaring out to a wide, slightly forward-tilted flat top
+  const prof = [[0.225, 0], [0.228, 0.06], [0.262, 0.105], [0.285, 0.13], [0.27, 0.15], [0.16, 0.158], [0.0, 0.16]];
+  const cg = shell(THREE, prof, 0.01, 40); cg.scale(1, 1, 0.98); { const p = cg.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.08) p.setZ(i, p.getZ(i) + 0.03 * (p.getY(i) - 0.08) / 0.08); cg.computeVertexNormals(); }
+  body.add(new THREE.Mesh(cg, cm));
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.231, 0.229, 0.055, 48, 1, true).translate(0, 0.03, 0), mat(THREE, o.trim || '#1a1a20', null, { roughness: 0.5, side: THREE.DoubleSide })); body.add(band);
+  // gold cord over the band
+  const cord = new THREE.Mesh(new THREE.TorusGeometry(0.234, 0.006, 6, 48).rotateX(Math.PI / 2), gold(THREE, o.gold || '#d8a640')); cord.position.y = 0.045; cord.scale.z = 1.0; body.add(cord);
+  // visor: a glossy black half-oval sheet, angled down at the front
+  const vis = (u, v) => { const th = (u - 0.5) * Math.PI * 1.05, r0 = 0.228, r = r0 + v * 0.085 * Math.pow(Math.cos(th), 0.6);
+    return new THREE.Vector3(Math.sin(th) * r, -0.006 - v * 0.045, Math.cos(th) * r); };
+  body.add(new THREE.Mesh(sheet(THREE, vis, 30, 4, { thick: 0.008, closedU: false }), mat(THREE, '#121216', null, { roughness: 0.22, metalness: 0.1 })));
+  // badge on the front of the crown
+  const bd = new THREE.Shape(); bd.moveTo(0, 0.035); bd.quadraticCurveTo(0.03, 0.03, 0.028, 0.0); bd.quadraticCurveTo(0.024, -0.03, 0, -0.04); bd.quadraticCurveTo(-0.024, -0.03, -0.028, 0); bd.quadraticCurveTo(-0.03, 0.03, 0, 0.035);
+  const b = new THREE.Mesh(new THREE.ExtrudeGeometry(bd, { depth: 0.006, bevelEnabled: false }), gold(THREE, o.gold || '#e0b04a')); b.position.set(0, 0.09, 0.262); b.rotation.x = -0.35; body.add(b);
+  g.userData.bottom = 0.03; return g;
+}
+function stetson(THREE, o) {
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body); body.position.set(0, 0.09, -0.01); body.rotation.x = -0.1;
+  const fm = mat(THREE, o.color, feltTex(THREE), { roughness: 0.8, ns: 0.8 });
+  // crown: tall oval with a cattleman crease down the middle and two front pinches
+  const prof = [[0.215, 0], [0.212, 0.06], [0.205, 0.12], [0.19, 0.165], [0.15, 0.185], [0.06, 0.19], [0.0, 0.19]];
+  const cg = shell(THREE, prof, 0.01, 44); cg.scale(1, 1, 1.12);
+  { const p = cg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const top = smooth(0.1, 0.19, y);
+      let dy = -0.05 * top * Math.exp(-(x * x) / (2 * 0.05 * 0.05));                          // centre crease
+      const pinch = smooth(0.0, 0.22, z) * smooth(0.06, 0.17, y); const dx = -Math.sign(x) * 0.035 * pinch * smooth(0.04, 0.16, Math.abs(x));
+      p.setXYZ(i, x + dx, y + dy, z); } cg.computeVertexNormals(); }
+  body.add(new THREE.Mesh(cg, fm));
+  // band with a small buckle
+  body.add(new THREE.Mesh(new THREE.CylinderGeometry(0.217, 0.216, 0.035, 48, 1, true).translate(0, 0.02, 0).scale(1, 1, 1.12), mat(THREE, o.trim || '#3a2a1e', leatherTex(THREE), { roughness: 0.6, side: THREE.DoubleSide })));
+  // wide brim, curled up at the sides, dipping a little at front and back
+  const R = 0.46, fn = (u, v) => { const th = u * TAU, r0 = 1 / Math.hypot(Math.sin(th) / 0.21, Math.cos(th) / 0.235) - 0.005, r = r0 + (R - r0) * v;
+    const side = Math.pow(Math.abs(Math.sin(th)), 3), y = 0.11 * side * v * v - 0.02 * (1 - side) * v + 0.002;
+    return new THREE.Vector3(Math.sin(th) * r, y, Math.cos(th) * r * 1.02); };
+  body.add(new THREE.Mesh(sheet(THREE, fn, 72, 6, { thick: 0.009, sign: -1 }), fm));
+  g.userData.bottom = 0.08; return g;
+}
+
 const DEF = {
   tricorn: { color: '#2a2226', trim: '#b08a4a' }, captain: { color: '#1e1a22', trim: '#e0b84a', plume: '#f4efe6' },
   bandana: { color: '#c43a2e', dots: null }, knit: { color: '#a8322c', trim: null, pom: true }, straw: { color: '#d8b870', trim: '#7a3a2a' },
   bicorn: { color: '#1e1a22', trim: '#e0b84a' },
+  police: { color: '#3a3226', trim: '#1a1a20', gold: '#d8a640' }, stetson: { color: '#c8b08a', trim: '#4a3424' },
 };
 export const HAT_KINDS = Object.keys(DEF);
 // ---- flat cel mode (opts.flat, used by the sticky cut-out figures): every textured / physical material becomes a hard
@@ -403,7 +445,7 @@ function flatten(THREE, g, kind) {
 export function makeHat(THREE, kind = 'tricorn', opts = {}) {
   THREE_BA = THREE.Float32BufferAttribute;
   const o = { ...(DEF[kind] || DEF.tricorn), ...Object.fromEntries(Object.entries(opts).filter(([, v]) => v !== undefined)) };
-  const g = kind === 'captain' ? tricorn(THREE, o, true) : kind === 'bandana' ? bandana(THREE, o) : kind === 'knit' ? knit(THREE, o) : kind === 'straw' ? straw(THREE, o) : kind === 'bicorn' ? bicorn(THREE, o) : tricorn(THREE, o, false);
+  const g = kind === 'captain' ? tricorn(THREE, o, true) : kind === 'bandana' ? bandana(THREE, o) : kind === 'knit' ? knit(THREE, o) : kind === 'straw' ? straw(THREE, o) : kind === 'bicorn' ? bicorn(THREE, o) : kind === 'police' ? police(THREE, o) : kind === 'stetson' ? stetson(THREE, o) : tricorn(THREE, o, false);
   g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   if (opts.flat) flatten(THREE, g, kind);
   addInk(THREE, g, 0.006);
