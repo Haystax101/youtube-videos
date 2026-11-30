@@ -21,7 +21,7 @@
 export function makeTone(THREE) {
   const U = {
     uLit: { value: new THREE.Vector3(1.54, 1.47, 1.35) }, uShade: { value: new THREE.Vector3(0.80, 0.71, 1.10) },
-    uLift: { value: new THREE.Vector3(0, 0, 0) }, uLambert: { value: 0.35 }, uSideK: { value: 0.82 }, uTerm: { value: 0.2 }, uAlbSat: { value: 1.0 },
+    uLift: { value: new THREE.Vector3(0, 0, 0) }, uLambert: { value: 0.35 }, uSpec: { value: 1.0 }, uSideK: { value: 0.82 }, uTerm: { value: 0.2 }, uAlbSat: { value: 1.0 },
   };
   const DIR = 'directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;';
   const LFB = THREE.ShaderChunk.lights_fragment_begin.replace(DIR,
@@ -39,23 +39,33 @@ export function makeTone(THREE) {
   float sunTerm = sunVis * smoothstep( 0.0, uTerm, ndl );
   float skyK = mix( uSideK, 1.0, 0.5 + 0.5 * dot( geometryNormal, upV ) );
   vec3 lit = uLit * mix( 1.0, ndl, uLambert );
-  reflectedLight.directDiffuse = max( reflectedLight.directDiffuse, vec3( 0.0 ) ) + alb * mix( uShade, lit, sunTerm ) * skyK + uLift * ( 1.0 - sunTerm );
+  vec3 shadeC = uShade;
+#ifdef TONE_WARM
+  // thin cloth (sails, awnings) glows warm in shade: pull the violet shade toward a warm grey of the same level
+  shadeC = mix( uShade, vec3( dot( uShade, vec3( 0.3333 ) ) ) * vec3( 1.1, 1.0, 0.86 ) * 1.12, TONE_WARM );
+#endif
+  reflectedLight.directDiffuse = max( reflectedLight.directDiffuse, vec3( 0.0 ) ) + alb * mix( shadeC, lit, sunTerm ) * skyK + uLift * ( 1.0 - sunTerm );
   reflectedLight.indirectDiffuse = vec3( 0.0 );
+  // painted look: damp the sun's and the sky's specular sheen (it greys painted wood at grazing angles)
+  reflectedLight.directSpecular *= uSpec; reflectedLight.indirectSpecular *= uSpec;
 }
 #endif
 `;
   const wrapped = new WeakSet();
-  // wrap one Standard / Physical / Lambert / Phong material (idempotent). envMapIntensity: reflections on wood / stone
+  // wrap one Standard / Physical / Lambert / Phong material (idempotent). envMapIntensity: reflections on wood / stone.
+  // m.userData.toneWarm (0-1, set before wrapping): warm shade for thin cloth such as sails (Ricks sails in shade are beige,
+  // not violet). The preset's spec (0-1) damps specular sheen on every wrapped material.
   function twoTone(m, { env } = {}) {
     if (!m || wrapped.has(m) || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial)) return m;
     wrapped.add(m);
     const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey && m.customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : null;
+    const warm = m.userData.toneWarm;
     m.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); Object.assign(sh.uniforms, U);
-      sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform vec3 uLit; uniform vec3 uShade; uniform vec3 uLift; uniform float uLambert; uniform float uSideK; uniform float uTerm; uniform float uAlbSat;')
+      sh.fragmentShader = (warm ? `#define TONE_WARM ${(+warm).toFixed(3)}\n` : '') + sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform vec3 uLit; uniform vec3 uShade; uniform vec3 uLift; uniform float uLambert; uniform float uSpec; uniform float uSideK; uniform float uTerm; uniform float uAlbSat;')
         .replace('#include <lights_fragment_begin>', 'float sunVis = 1.0;\n' + LFB)
         .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + TWO); };
-    m.customProgramCacheKey = () => 'twoTone2|' + (prevKey ? prevKey() : '') + '|' + (prev ? prev.toString().length : '');
+    m.customProgramCacheKey = () => 'twoTone2|' + (warm || 0) + '|' + (prevKey ? prevKey() : '') + '|' + (prev ? prev.toString().length : '');
     if (env != null && m.isMeshStandardMaterial) m.envMapIntensity = env;
     m.userData.twoTone = true; m.needsUpdate = true; return m;
   }
@@ -69,7 +79,7 @@ export function makeTone(THREE) {
     walk(root); return n;
   }
   function set(P) { const T = P.tone || P; U.uLit.value.set(...T.lit); U.uShade.value.set(...T.shade); U.uLift.value.set(...(T.lift || [0, 0, 0]));
-    U.uLambert.value = T.lambert ?? 0.35; U.uSideK.value = T.sideK ?? 0.82; U.uTerm.value = T.term ?? 0.2; U.uAlbSat.value = T.albSat ?? 1.0; }
+    U.uLambert.value = T.lambert ?? 0.35; U.uSpec.value = T.spec ?? 1.0; U.uSideK.value = T.sideK ?? 0.82; U.uTerm.value = T.term ?? 0.2; U.uAlbSat.value = T.albSat ?? 1.0; }
   return { U, twoTone, wrapScene, set, isWrapped: (m) => wrapped.has(m) };
 }
 
@@ -78,29 +88,29 @@ export function makeTone(THREE) {
 // 180 = straight backlight. Ricks day: side-back (~105); golden: backlit, low (165, el 9). 021 was front-lit in 26/27 shots.
 // tone: the two-tone uniforms. Day lit / shade and the day fog are the replica agent's values fitted to a Ricks deck frame
 // (study/replica: deck albedo #aa835e under lit [1.54,1.47,1.35], shade [.55,.48,.62]; fog #aebfd6 40-1100 m).
-// env: what the page's setEnv() needs (sky dome, fog matched to the horizon, sea near/far, clouds lit/mid/under, hemi and
+// env: what the page's setEnv() needs (sky dome stops from colour/REPORT.md: day #4f86dc / #7fb2ee / #e9e4d8, fog matched to the horizon, sea near/far, clouds lit/mid/under, hemi and
 //      sun for the materials that are NOT wrapped (sea, characters), lamp level, envMap intensity for wrapped materials).
 // shadow: shadow-camera minimum half size and bias rules.
 export const PRESETS = {
   day: {
-    tone: { lit: [1.54, 1.47, 1.35], shade: [0.55, 0.48, 0.62], term: 0.2, lambert: 0.35, sideK: 0.82 }, head: [1, 0.97, 0.96],
+    tone: { lit: [1.54, 1.47, 1.35], shade: [0.55, 0.48, 0.62], term: 0.2, lambert: 0.35, sideK: 0.82, spec: 0.3 }, head: [1, 0.97, 0.96],
     sunYaw: 105, sunEl: 48,
-    env: { top: '#1f7ff0', mid: '#4aa3f2', horizon: '#c6d8ec', glow: '#fff1c8', fog: ['#aebfd6', 40, 1100], sea: ['#2f8fd8', '#3a6fd0'], seaCrest: '#eef8ff',
-      clouds: { lit: '#fbf8f1', mid: '#e1e5f3', under: '#c3cbe9' }, hemi: ['#d4e6ff', '#c09a6a', 1.5], sun: ['#ffffff', 2.4], fill: 0.4, exp: 1.0, envI: 0.25, seaEnv: 0.9, lamps: 0 },
+    env: { top: '#4f86dc', mid: '#7fb2ee', horizon: '#e9e4d8', glow: '#fff1c8', fog: ['#aebfd6', 40, 1100], sea: ['#2f8fd8', '#3a6fd0'], seaCrest: '#eef8ff',
+      clouds: { lit: '#fdfbf6', mid: '#ebe8f1', under: '#cfc6dd', rim: '#ffffff' }, hemi: ['#d4e6ff', '#c09a6a', 1.5], sun: ['#ffffff', 2.4], fill: 0.4, exp: 1.0, envI: 0.25, seaEnv: 0.9, lamps: 0 },
     shadow: { half: 9, bias: -0.0003, normalBias: 0.025 },
   },
   golden: {
     tone: { lit: [1.42, 0.79, 0.48], shade: [0.176, 0.206, 0.72], lift: [0.035, 0.03, 0.075], term: 0.07, lambert: 0.35, sideK: 0.82 }, head: [1, 0.85, 0.68],
     sunYaw: 165, sunEl: 9,
-    env: { top: '#3a5fc4', mid: '#e89a8a', horizon: '#facda3', glow: '#ffb060', fog: ['#facda3', 20, 600], sea: ['#262246', '#3153d6'], seaCrest: '#ffd6a8',
-      clouds: { lit: '#ffd2a6', mid: '#e8a0a0', under: '#8a6aa8' }, hemi: ['#ffc8b0', '#5a4a6a', 1.2], sun: ['#ffb070', 2.2], fill: 0.3, exp: 1.0, envI: 0.25, seaEnv: 1.0, lamps: 0.3 },
+    env: { top: '#6a4f8c', mid: '#d99d83', horizon: '#f7a27e', glow: '#ffb060', fog: ['#facda3', 20, 600], sea: ['#262246', '#3153d6'], seaCrest: '#ffd6a8',
+      clouds: { lit: '#ffd2a6', mid: '#e8a0a0', under: '#8a6aa8', rim: '#fff0c8' }, hemi: ['#ffc8b0', '#5a4a6a', 1.2], sun: ['#ffb070', 2.2], fill: 0.3, exp: 1.0, envI: 0.25, seaEnv: 1.0, lamps: 0.3 },
     shadow: { half: 16, bias: -0.0006, normalBias: 0.03 },
   },
   night: {
     tone: { lit: [0.30, 0.33, 0.75], shade: [0.09, 0.085, 0.26], lift: [0.008, 0.004, 0.022], term: 0.2, albSat: 0.5 }, head: [0.72, 0.70, 0.92],
     sunYaw: 120, sunEl: 40,
-    env: { top: '#0e1a4a', mid: '#243c80', horizon: '#445a92', glow: '#b8c8ff', fog: ['#445a92', 15, 500], sea: ['#1d2f66', '#14204a'], seaCrest: '#a8b8ec',
-      clouds: { lit: '#6a78a8', mid: '#4a5888', under: '#2e3868' }, hemi: ['#8a9ee0', '#3a3048', 1.2], sun: ['#c4d2ff', 1.2], fill: 0.3, exp: 1.0, envI: 0.2, seaEnv: 0.6, lamps: 1 },
+    env: { top: '#1c1f78', mid: '#2b3f9e', horizon: '#4b55a8', glow: '#b8c8ff', fog: ['#445a92', 15, 500], sea: ['#1d2f66', '#14204a'], seaCrest: '#a8b8ec',
+      clouds: { lit: '#6a78a8', mid: '#4a5888', under: '#2e3868', rim: '#c8d4ff' }, hemi: ['#8a9ee0', '#3a3048', 1.2], sun: ['#c4d2ff', 1.2], fill: 0.3, exp: 1.0, envI: 0.2, seaEnv: 0.6, lamps: 1 },
     shadow: { half: 9, bias: -0.0003, normalBias: 0.025 },
   },
   storm: {
