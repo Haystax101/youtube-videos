@@ -7,7 +7,7 @@
 // Origin = the CENTRE of the character's head (egg: sphere r 0.235 scaled 1, 1.06, 0.94, face toward +z), so a hat
 // added to the head at (0,0,0) sits snugly on it. Every hat is a closed solid with an inside (crown lining, sweatband),
 // so it also reads alone: knocked off, floating, upside down or piled up. hat.userData.bottom = lowest y when worn.
-// Kinds: tricorn, captain, bandana, knit, straw, bicorn. Each is under ~4.5k triangles.
+// Kinds: tricorn, captain, bandana, knit, straw, bicorn, and the simple Ricks hats beanie, flatcap, bowler, chef. Each is under ~4.5k triangles.
 // makeHat(THREE, kind, { flat: true }) gives flat cel colours (no textures, 2-tone ramp, simple lines) for 2D cut-out figures.
 import { paint, rng, shade, blotch } from './kit.js';
 import { addInk } from '../smol-look/bighead.js';
@@ -371,10 +371,42 @@ function straw(THREE, o) {
   g.userData.bottom = 0.06; return g;
 }
 
+// ---------------- simple Ricks-style hats (george 30 Nov: "rick avoids having hair a lot, preferring hats"): smooth
+// single shapes, one flat colour, a clean ink line, no texture noise. Same frame as the others (origin = head centre).
+// prof: [[r, y], ...] from the rim up to the crown (r = 0 at the top). A lathe dome with a smooth top.
+function dome(THREE, prof, color, segs = 40) { const g = shell(THREE, prof, 0.012, segs); g.scale(1, 1, 0.96); return new THREE.Mesh(g, mat(THREE, color, null, { roughness: 0.9 })); }
+const domeProf = (rb, y0, H, p = 0.55, n = 12) => { const a = []; for (let i = 0; i <= n; i++) { const t = i / n * Math.PI / 2; a.push([rb * Math.pow(Math.cos(t), p), y0 + H * Math.sin(t)]); } a[n][0] = 0; return a; };
+function ring(THREE, r, h, y, color, bulge = 0.012) {   // a smooth band (folded beanie cuff, chef band, cap band)
+  const prof = [[r, 0], [r + bulge, h * 0.5], [r, h], [r - 0.014, h], [r - 0.014, 0], [r, 0]].map(([a, b]) => new THREE.Vector2(a, b));
+  const g = new THREE.LatheGeometry(prof, 48).translate(0, y, 0); g.scale(1, 1, 0.96); return new THREE.Mesh(g, mat(THREE, color, null, { roughness: 0.9 })); }
+function beanie(THREE, o) {   // smooth knit beanie: a tall soft dome and a folded cuff, no pom by default
+  const g = new THREE.Group(); g.add(dome(THREE, domeProf(0.258, 0.085, 0.25, 0.5), o.color)); g.add(ring(THREE, 0.262, 0.07, 0.075, o.trim || shade(o.color, 0.88), 0.014));
+  if (o.pom) { const pm = new THREE.Mesh(new THREE.SphereGeometry(0.045, 18, 12), mat(THREE, o.trim || o.color, null, { roughness: 1 })); pm.position.y = 0.355; g.add(pm); }
+  g.userData.bottom = 0.075; return g; }
+function flatcap(THREE, o) {   // newsboy / flat cap: a low wide crown tipped forward over a short peak
+  const g = new THREE.Group(), b = new THREE.Group(); g.add(b); b.rotation.x = 0.12;
+  const c = dome(THREE, domeProf(0.27, 0.09, 0.15, 0.4), o.color); c.scale.set(1.04, 1, 1.08); c.position.z = 0.012; b.add(c);
+  b.add(ring(THREE, 0.268, 0.035, 0.085, o.trim || shade(o.color, 0.8), 0.006));
+  const pk = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.014, 40, 1, false, -Math.PI * 0.42, Math.PI * 0.84).scale(1, 1, 0.62), mat(THREE, shade(o.color, 0.9), null, { roughness: 0.9 }));
+  pk.position.set(0, 0.095, 0.17); pk.rotation.x = 0.22; b.add(pk); g.userData.bottom = 0.085; return g; }
+function bowler(THREE, o) {   // bowler: a round crown, a band and a narrow brim curled up at the sides
+  const g = new THREE.Group(); g.add(dome(THREE, domeProf(0.205, 0.13, 0.2, 0.35), o.color));
+  g.add(ring(THREE, 0.208, 0.035, 0.13, o.trim || '#3a2a2a', 0.004));
+  const fn = (u, v) => { const th = u * TAU, r = 0.2 + 0.105 * v, y = 0.13 + 0.035 * v * v * Math.pow(Math.abs(Math.sin(th)), 1.5) - 0.012 * v * Math.pow(Math.cos(th), 2);
+    return new THREE.Vector3(Math.sin(th) * r, y, Math.cos(th) * r * 0.96); };
+  g.add(new THREE.Mesh(sheet(THREE, fn, 64, 4, { thick: 0.012, sign: -1 }), mat(THREE, o.color, null, { roughness: 0.9 }))); g.userData.bottom = 0.12; return g; }
+function chef(THREE, o) {   // chef's toque: a plain band and a puffy three-lobed mushroom top
+  const g = new THREE.Group(), m = mat(THREE, o.color, null, { roughness: 0.95 }); g.add(ring(THREE, 0.25, 0.11, 0.08, o.trim || shade(o.color, 0.93), 0.006));
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.245, 0.12, 40, 1, true).scale(1, 1, 0.96), mat(THREE, o.color, null, { roughness: 0.95, side: THREE.DoubleSide })); neck.position.y = 0.24; g.add(neck);
+  for (const [px, py, r, sx] of [[-0.17, 0.36, 0.17, 1], [0.17, 0.36, 0.17, 1], [0, 0.4, 0.2, 1.05]]) {   // two side lobes and a taller centre lobe
+    const l = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 18), m); l.position.set(px, py, 0); l.scale.set(sx, 0.82, 0.95); g.add(l); }
+  g.userData.bottom = 0.08; return g; }
+
 const DEF = {
   tricorn: { color: '#2a2226', trim: '#b08a4a' }, captain: { color: '#1e1a22', trim: '#e0b84a', plume: '#f4efe6' },
   bandana: { color: '#c43a2e', dots: null }, knit: { color: '#a8322c', trim: null, pom: true }, straw: { color: '#d8b870', trim: '#7a3a2a' },
   bicorn: { color: '#1e1a22', trim: '#e0b84a' },
+  beanie: { color: '#c0392b', trim: null, pom: false }, flatcap: { color: '#8a95a6', trim: null }, bowler: { color: '#2a2628', trim: '#3a2a2a' }, chef: { color: '#f4f2ee' },
 };
 export const HAT_KINDS = Object.keys(DEF);
 // ---- flat cel mode (opts.flat, used by the sticky cut-out figures): every textured / physical material becomes a hard
@@ -403,7 +435,8 @@ function flatten(THREE, g, kind) {
 export function makeHat(THREE, kind = 'tricorn', opts = {}) {
   THREE_BA = THREE.Float32BufferAttribute;
   const o = { ...(DEF[kind] || DEF.tricorn), ...Object.fromEntries(Object.entries(opts).filter(([, v]) => v !== undefined)) };
-  const g = kind === 'captain' ? tricorn(THREE, o, true) : kind === 'bandana' ? bandana(THREE, o) : kind === 'knit' ? knit(THREE, o) : kind === 'straw' ? straw(THREE, o) : kind === 'bicorn' ? bicorn(THREE, o) : tricorn(THREE, o, false);
+  const SIMPLE = { beanie, flatcap, bowler, chef };
+  const g = SIMPLE[kind] ? SIMPLE[kind](THREE, o) : kind === 'captain' ? tricorn(THREE, o, true) : kind === 'bandana' ? bandana(THREE, o) : kind === 'knit' ? knit(THREE, o) : kind === 'straw' ? straw(THREE, o) : kind === 'bicorn' ? bicorn(THREE, o) : tricorn(THREE, o, false);
   g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   if (opts.flat) flatten(THREE, g, kind);
   addInk(THREE, g, 0.006);

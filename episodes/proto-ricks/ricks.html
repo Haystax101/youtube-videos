@@ -29,7 +29,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { makeLook } from '../../prototypes/ricks-look/look.js';
 import { talkFlap, addInk } from '../../prototypes/smol-look/bighead.js';
-import { makeSticky, cloth } from '../../prototypes/ricks-look/sticky.js';
+import { makeSticky, cloth, mouthTrack, wordsTrack } from '../../prototypes/ricks-look/sticky.js';
 import * as K from '../../prototypes/ricks-look/kit.js';
 import * as NAT from '../../prototypes/ricks-look/nature.js';
 import * as PR from '../../prototypes/ricks-look/props.js';
@@ -37,6 +37,7 @@ import * as CAM from '../../prototypes/ricks-look/cam.js';
 import { makeFX } from '../../prototypes/ricks-look/fx.js';
 const TL = await (await fetch('./timeline.json')).json();
 const SCRIPT = await (await fetch('./script.json')).json();
+const MOUTH = await fetch('./mouth.json').then(r => (r.ok ? r.json() : null)).catch(() => null);   // voice level per frame per speaker (audio step)
 const W = 1080, H = 1920, DUR = TL.duration + 0.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -235,6 +236,9 @@ const SAILORS = [
 ];
 const PASS = makeSticky(THREE, { seed: 13, costume: { base: '#f2eee6', coat: '#6a4a32', trim: '#3a2a1e', buttons: '#c8a050', cravat: '#ffffff', vest: '#c8a878' }, hat: 'tricorn', hatC: '#16141a', trimC: '#16141a', wig: '#f0ece4', boots: '#1e1719' });
 const CAST = [HORN, TEACH, ...CREW, MCAP, ...SAILORS, PASS];
+const LIGHT_OF = { day: 'day', dawn: 'golden', night: 'night', storm: 'storm' };
+// the pirate's line: mouth follows the voice level (mouth.json from the audio step, else a syllable envelope from the word times)
+CREW[3].setTalk(mouthTrack(MOUTH, 'pirate') || wordsTrack(WORDS, 'pirate'));
 CAST.forEach(c => { scene.add(c.root); c.root.visible = false; c.hat0 = c.hat; c.hatHome = c.hat ? { p: c.hat.position.clone() } : null; });
 // props in hands
 const MUGS = [0, 1, 2, 3, 4].map(() => PR.tankard(THREE)); MUGS.forEach(m => m.scale.setScalar(1.15));
@@ -268,17 +272,9 @@ const move = (A, B, dof = 0) => (u) => mix(A, B, ease(0, 1, u), dof);
 const onShip = (ship, x, z, y = DECK) => { ship.updateMatrixWorld(true); return ship.localToWorld(V(x, y, z)); };
 // george 29 Nov: characters must move about, never stand like statues. Every standing pose gets a slow weight shift and
 // look-around turn (so faces slide to the side now and then); walkTo() moves a character between two marks.
-const LIVELY = new Set(['idle', 'hips', 'shrug', 'point', 'sword', 'raise', 'brow', 'head', 'hold', 'slump', 'clutch', 'grab', 'sway']);
-function place(c, p, ry = 0, pose = 'idle', expr = 'neutral', t = 0, o = {}) { c.root.visible = true; c.root.position.copy(p);
-  if (LIVELY.has(pose) && !o.still) { const ph = CAST.indexOf(c) * 1.93 + (o.ph || 0), a = t * 0.9 + ph;
-    ry += (Math.sin(a) * 0.5 + Math.sin(a * 2.3 + 1.1) * 0.3) * 0.42 * (o.look ?? 1);
-    const sh = Math.sin(t * 1.3 + ph) * 0.035; c.root.position.x += sh * Math.cos(ry); c.root.position.z -= sh * Math.sin(ry); }
-  c.root.rotation.set(0, ry, 0); c.pose(pose, t, o); c.face(expr, t, o.talk || 0); c.face2cam(cam); }
-// walk from a to b between shot fractions u0..u1 (facing the way it walks), then hold `pose` facing ry
-function walkTo(c, a, b, u, u0, u1, ry, pose, expr, t, o = {}) { const k = ease(u0, u1, u), moving = u > u0 && u < u1;
-  const p = a.clone().lerp(b, k), d = b.clone().sub(a); if (moving) { const yaw = Math.atan2(d.x, d.z);
-    c.root.visible = true; c.root.position.copy(p); c.root.rotation.set(0, yaw, 0); c.pose(o.run ? 'run' : 'walk', t, o); c.face(expr, t, 0); c.face2cam(cam); }
-  else place(c, p, u <= u0 ? (o.ry0 ?? ry) : ry, u <= u0 ? (o.pose0 || pose) : pose, expr, t, o); }
+// place()/walkTo() live in sticky.js now (hold-and-accent idle, planted walks, word-locked faces); thin wrappers keep the shot code
+function place(c, p, ry = 0, pose = 'idle', expr = 'neutral', t = 0, o = {}) { c.place(cam, p, ry, pose, expr, t, o); }
+function walkTo(c, a, b, u, u0, u1, ry, pose, expr, t, o = {}) { c.walkTo(cam, a, b, u, u0, u1, ry, pose, expr, t, o); }
 const hatOff = (...cs) => cs.forEach(c => { if (c.hat0) c.hat0.visible = false; });
 const S = [];
 const shot = (t, env, camf, act, o = {}) => S.push({ t, env, camf, act, ...o });
@@ -386,8 +382,8 @@ shot(t0, 'day', hold(t0, { tg: Mr(-0.5, 0.6, DY), w: 2.6, yaw: 164, elev: 3, fov
   { mer: 'side', sunYaw: -45, focusOn: CREW[0], fx: [[t0 + 0.55, 'sparkle', () => CREW[0].handWorld('r').add(V(0, 0.1, 0)), 1.0]] }); }
 { const t0 = WT(4, 'Hats');
 shot(t0, 'day', hold(t0, { tg: Mr(0.2, 0.2, DY + 0.1), w: 1.5, yaw: 162, elev: 0, fov: 38, roll: -10 }, [{ T: WT(4, 'Hand') + B2, f: 22, wMul: 0.65 }], { type: 'cu' }),
-  (u, t) => { const talk = WORDS.some(w => w.speaker === 'pirate' && t >= w.s - 0.03 && t < w.e + 0.03) ? talkFlap(t) : 0;
-    place(CREW[3], Mr(0.2, 0.2), RY(160), 'point', 'angry', t, { talk }); hatOff(CREW[3]); place(SAILORS[2], Mr(-1.2, 1.4), RY(170), 'clutch', 'worried', t); },
+  (u, t) => {
+    place(CREW[3], Mr(0.2, 0.2), RY(160), 'point', 'angry', t); hatOff(CREW[3]); place(SAILORS[2], Mr(-1.2, 1.4), RY(170), 'clutch', 'worried', t); },
   { mer: 'side', sunYaw: -40, focusOn: CREW[3], fx: [[t0 + 0.4, 'steam', () => CREW[3].head.getWorldPosition(V(0, 0, 0)).add(V(0.15, 0.3, 0)), 0.9]] }); }
 // ---- the passenger's account: MS, then an insert of his journal
 const BOOKAT = heldAt(PASS, Mr(-4.9, -0.2), RY(36), 'hold', BOOK, [-0.08, 0.02, 0.06], [0.5, 0, 0]);
@@ -430,6 +426,19 @@ shot(WT(8, 'The'), 'storm', move(frame(REEF.position.clone().add(V(-6, 0.3, 9)),
 shot(WT(9, 'Follow'), 'dawn', move(frame(REEF.position.clone().add(V(-6, 0.4, 9)), 5, 40, 16, 42), frame(REEF.position.clone().add(V(-6, 1.4, 9)), 14, 40, 24, 42), 0.2),
   (u, t) => { hatFloat(HORN, REEF.position.x - 6, REEF.position.z + 9, t, 0.4); }, { mer: 'hide', wreck: () => 1, pirFlag: 'ensign', sunYaw: 60, sunEl: 14 });
 
+// ---- TEMP measurement rigs (chars agent): ?rig=walk|idle|talk
+const RIG = new URLSearchParams(location.search).get('rig');
+if (RIG) { S.length = 0;
+  const RC = { walk: [CREW[0]], idle: [CREW[2], CREW[4]], talk: [CREW[3]] }[RIG];
+  const pr = (v) => { const q = v.clone().project(cam); return [(q.x + 1) * 540, (1 - q.y) * 960]; };
+  window.RIGPROBE = () => RC.map(c => { scene.updateMatrixWorld(true); const h = c.head.getWorldPosition(V(0, 0, 0)), rt = V(1, 0, 0).applyQuaternion(cam.quaternion);
+    const hp = pr(h), hr = pr(h.clone().addScaledVector(rt, c.R * 1.06)), ft = c.legs.map(l => pr(l.shoe.getWorldPosition(V(0, 0, 0)))), g = pr(c.root.getWorldPosition(V(0, 0, 0)));
+    return { head: hp, W: 2 * Math.hypot(hr[0] - hp[0], hr[1] - hp[1]), feet: ft, ground: g, roll: c.head.rotation.z, nod: c.head.rotation.x, slide: c.decal.material.map.offset.x }; });
+  const lvl = (t) => WORDS.some(w => w.speaker === 'pirate' && t >= w.s - 0.03 && t < w.e + 0.03) ? talkFlap(t) : 0;
+  if (RIG === 'walk') shot(0, 'day', (u) => frame(P(-1, 0.3, DECK + 0.9), 3.8, 0, 20, 38), (u, t) => { walkTo(CREW[0], P(-3.4, 0.3), P(1.4, 0.3), clamp(t / 4.2), 0, 1, RY(90), 'idle', 'neutral', t); hatOff(CREW[0]); }, { mer: 'hide', sunYaw: 50, noWhip: true, noFit: true });
+  if (RIG === 'idle') shot(0, 'day', (u) => frame(P(-1, 0.4, DECK + 1.0), 3.4, 0, 20, 38), (u, t) => { place(CREW[2], P(-1.6, 0.3), RY(10), 'idle', 'neutral', t); place(CREW[4], P(-0.45, 0.6), RY(-20), 'idle', 'neutral', t, { calm: true }); }, { mer: 'hide', sunYaw: 50, noWhip: true, noFit: true });
+  if (RIG === 'talk') shot(0, 'day', (u) => frame(P(-1, 0.4, DECK + 1.45), 1.9, 0, 4, 38), (u, t) => { const talk = CREW[3].setTalk ? undefined : lvl(t); place(CREW[3], P(-1, 0.4), RY(10), 'point', 'angry', t, { talk }); hatOff(CREW[3]); }, { mer: 'hide', sunYaw: 50, noWhip: true, noFit: true });
+}
 // ---------- camera fit: pull in front of anything between the lens and the subject (masts, rails, sails) ----------
 const ray = new THREE.Raycaster(), fitCache = new Map();
 function fitShot(si) { if (fitCache.has(si)) return fitCache.get(si); const s = S[si]; let k = 1; const saved = { t: 0 };
@@ -507,6 +516,8 @@ function renderShot(si, t) {
   // film lighting: the sun (or moon) is cheated per shot to rake across the subject from the camera's side
   const cv = c.p.clone().sub(c.l), az = Math.atan2(cv.x, cv.z) + (s.sunYaw ?? 50) * D2R, el = (s.sunEl ?? ENV[curEnv].sunEl ?? 34) * D2R;
   const dir = V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); SKY.material.uniforms.sd.value.copy(dir); const f = snapFocus(c.l.clone(), dir, half); sun.target.position.copy(f); sun.position.copy(f).add(dir.clone().normalize().multiplyScalar(60));
+  // characters take the scene light: head tint per preset, side gradient away from the sun (sticky.js setLight)
+  CAST.forEach(ch => { if (ch.root.visible) ch.setLight(LIGHT_OF[s.env] || 'day', { sun: dir }); });
   scene.updateMatrixWorld(true);
   if (window.NODRAW) return;
   L.render();
