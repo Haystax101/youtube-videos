@@ -88,9 +88,15 @@ place(first('impact', maxlen=0.6), WT(0, 'murder'), 0.5); place(first('cheer', '
 # ---- the town: farmyard, birds, market murmur, cart creak, footsteps on stone
 town(B_(1), B_(2), 1.0); place(first('bell', maxlen=2.0), WT(1, 'France'), 0.18)
 # ---- the crime: the street, a door creaks open, the attack, a scream and gasps
-town(B_(2), WT(2, 'attacks'), 0.8); place(first('metal', 'creak', maxlen=1.4), WT(2, 'house') - 0.1, 0.45)
-place(first('crash', maxlen=0.7), WT(2, 'attacks'), 0.35); place(first('scream', maxlen=1.4), WT(2, 'attacks') + 0.15, 0.45)
-bed('crowd', WT(2, 'attacks') + 0.3, B_(3), 0.45); place(first('scream', maxlen=1.0), WT(2, 'child') + 0.3, 0.25)
+town(B_(2), WT(2, 'house') + 0.5, 0.8); place(first('creak', maxlen=1.2, which=0), WT(2, 'into') - 0.15, 0.5)
+# the scuffle is heard through the doorway (george 30 Nov): muffled crashes, thumps and clatter, no view of the attack
+TS, TE = WT(2, 'house') + 0.55, B_(3) - 0.15
+for j, at in enumerate(np.arange(TS, TE - 0.2, 0.19)):
+    x = first('impact', 'crash', maxlen=0.45) if j % 3 else first('crash', maxlen=0.6)
+    if x is not None: place(soften(x, 2600.0), at + 0.04 * ((j * 7) % 3), 0.42 if j % 2 else 0.3)
+gavel(TS + 0.3, 0.6, 3)   # furniture knocked about
+place(first('scream', maxlen=1.2), TE + 0.05, 0.4)   # the mother comes out
+bed('crowd', TS + 0.4, B_(3), 0.45)
 # ---- the arrest: hard footsteps, a rope, chains and keys, the jail door clanks shut
 seg('footsteps_hard', B_(3), WT(3, 'jail'), 0.5); bed('crowd', WT(3, 'arrest') - 0.3, B_(4), 0.3); place(first('rope', maxlen=1.0), WT(3, 'arrest'), 0.35)
 place(first('cuffs', maxlen=1.2), WT(3, 'arrest') + 0.25, 0.5); place(first('cuffs', maxlen=1.0), WT(3, 'lock'), 0.45)
