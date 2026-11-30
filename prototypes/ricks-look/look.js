@@ -8,6 +8,7 @@
 //   strength: 0 = everything sharp, 1 = reference close-up (background well blurred). dx, dy: blur vector in UV units.
 //   Objects with userData.noDepth (sprites, points, glows) are hidden from the depth pass.
 
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';   // WORLD-agent TEST ONLY (not committed)
 export function makeLook(THREE, { canvas, W, H, scene, cam, addons, exposure = 1.0, sat = 1.06, warm = 0.0, bloom = 0.22 }) {
   const { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass } = addons;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, logarithmicDepthBuffer: true });
@@ -56,6 +57,7 @@ export function makeLook(THREE, { canvas, W, H, scene, cam, addons, exposure = 1
         c += vec3(warm, warm * 0.4, -warm * 0.6) * (1.0 - l);          // warm the shadows a touch (filmic, like the reference)
         c = (c - 0.5) * 1.04 + 0.5; vec2 d = vUv - 0.5; c *= 1.0 - dot(d, d) * 0.42;
         gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }` });
+  if (window.SRGB_TEST !== false) { renderer.toneMapping = THREE.NoToneMapping; composer.addPass(new OutputPass()); grade.uniforms.sat.value = 1.0; grade.uniforms.warm.value = 0.0; }
   composer.addPass(grade);
   const hidden = [];
   return {

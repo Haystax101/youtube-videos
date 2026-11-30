@@ -39,7 +39,7 @@ function woodTex(seed) {
 // wrought iron: dark slate with hammer dents, lighter scuffs and a little rust (tinted per piece)
 function ironTex() {
   return K.paint(THREE, 256, 256, (x, hx, w, h) => {
-    const r = K.rng(21), base = '#8a8f96'; x.fillStyle = base; x.fillRect(0, 0, w, h);
+    const r = K.rng(21), base = '#a4a9b0'; x.fillStyle = base; x.fillRect(0, 0, w, h);
     K.blotch(x, w, h, r, 120, [K.shade(base, 0.7), K.shade(base, 1.15)], 0.08, 0.2, 6, 30);
     for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(150,80,40,${0.08 + r() * 0.14})`; x.beginPath(); x.ellipse(r() * w, r() * h, 3 + r() * 12, 2 + r() * 6, r() * 3, 0, 7); x.fill(); }
     for (let i = 0; i < 90; i++) { const cx = r() * w, cy = r() * h, rr = 4 + r() * 10; const g = hx.createRadialGradient(cx, cy, 0, cx, cy, rr); g.addColorStop(0, 'rgba(40,40,40,.5)'); g.addColorStop(1, 'rgba(128,128,128,0)'); hx.fillStyle = g; hx.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
@@ -118,7 +118,7 @@ function tex(key) {
   if (!C.tex[key]) C.tex[key] = ({ wood: () => woodTex(7), wood2: () => woodTex(19), iron: ironTex, brass: brassTex, leather: leatherTex, grip: gripTex, rope: ropeTex, gold: goldTex, cork: corkTex })[key]();
   return C.tex[key];
 }
-function boardsTex(base, n, seed) { const k = `boards${base}${n}${seed}`; if (!C.tex[k]) C.tex[k] = K.planks(THREE, { base, n, seed, w: 512, h: 512, vary: 0.2, gap: 0.06 }); return C.tex[k]; }
+function boardsTex(base, n, seed) { const k = `boards${base}${n}${seed}`; if (!C.tex[k]) C.tex[k] = K.planks(THREE, { base, n, seed, w: 512, h: 512, vary: 0.16, gap: 0.05 }); return C.tex[k]; }
 
 // ---------------------------------------------------------------- materials ---------------------------------------
 const STD = (o) => new THREE.MeshStandardMaterial(o);
@@ -170,17 +170,35 @@ function projUV(g, grain = 'x', su = 1.0, sv = 0.33, seed = 1) {
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return g;
 }
 function scaleUV(g, su, sv, swap = false, ou = 0, ov = 0) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) { let u = uv.getX(i), v = uv.getY(i); if (swap) [u, v] = [v, u]; uv.setXY(i, u * su + ou, v * sv + ov); } return g; }
-function prep(g) { if (g.index) g = g.toNonIndexed(); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) g.deleteAttribute(k);
+function prep(g) { if (g.index) g = g.toNonIndexed(); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color', 'inkN'].includes(k)) g.deleteAttribute(k);
   if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
   if (!g.attributes.color) vcol(g, '#ffffff'); g.morphAttributes = {}; return g; }
 // collects parts per material and merges them into one mesh each
 class Bld {
   constructor() { this.parts = new Map(); this.tris = 0; }
-  add(g, key, m) { g = prep(g); if (m) g.applyMatrix4(m); const k = key; if (!this.parts.has(k)) this.parts.set(k, []); this.parts.get(k).push(g); return g; }
+  add(g, key, m, ink) { const mode = INK.on ? (ink || inkModeOf(g)) : null; if (mode) INK.bake(g, mode); g = prep(g); if (mode) inkXform(g, m); if (m) g.applyMatrix4(m); const k = key; if (!this.parts.has(k)) this.parts.set(k, []); this.parts.get(k).push(g); return g; }
   to(group, { cast = true } = {}) { for (const [k, gs] of this.parts) { const mg = mergeGeometries(gs, false); const ma = typeof k === 'string' ? mat(k) : k; const mesh = new THREE.Mesh(mg, ma);
       mesh.castShadow = cast && !(ma.transparent && ma.opacity < 0.5); mesh.receiveShadow = true; mesh.name = typeof k === 'string' ? k : (ma.name || 'mat'); group.add(mesh); }
     this.parts.clear(); return group; }
 }
+// ---- optional ink-pass normals (POST agent's ink.js: bakeInkNormals(geo, 'box'|'cyl') -> attribute 'inkN') ----
+// Off by default (no change to existing pages). PR.setInk(true[, INK.bakeInkNormals]) before building props: every part
+// gets a snapped normal baked in its OWN local space (box parts snap to their dominant axis, so 0.01-0.04 m bevels ink as
+// one crease; turned parts snap caps vs sides), rotated with the part into the merged mesh. Parts with no clean snap
+// (spheres, ropes, tori) get inkN = 0, which ink.js reads as 'use the real normal'. Cost: build time only.
+const INK = { on: false, bake: null };
+export function bakeInkLocal(geo, mode = 'box') {   // same rule as ink.js bakeInkNormals (copied so props work without it)
+  const n = geo.attributes.normal, out = new Float32Array(n.count * 3);
+  if (mode !== 'none') for (let i = 0; i < n.count; i++) { let x = n.getX(i), y = n.getY(i), z = n.getZ(i); const ax = Math.abs(x), ay = Math.abs(y), az = Math.abs(z);
+    if (mode === 'cyl') { if (ay > 0.7071) { x = 0; z = 0; y = Math.sign(y); } else { const l = Math.hypot(x, z) || 1; x /= l; z /= l; y = 0; } }
+    else if (ax >= ay && ax >= az) { x = Math.sign(x); y = 0; z = 0; } else if (ay >= az) { y = Math.sign(y); x = 0; z = 0; } else { z = Math.sign(z); x = 0; y = 0; }
+    const k = mode === 'cyl' ? 2 : 1; out[i * 3] = x * k; out[i * 3 + 1] = y * k; out[i * 3 + 2] = z * k; }
+  geo.setAttribute('inkN', new THREE.BufferAttribute(out, 3)); return geo;
+}
+export function setInk(on = true, bake = null) { INK.on = !!on; INK.bake = (g, mode) => (mode === 'none' ? bakeInkLocal(g, 'none') : (bake || bakeInkLocal)(g, mode)); }
+function inkModeOf(g) { const t = g.type || ''; if (/Box|Extrude/.test(t)) return 'box'; if (/Cylinder|Lathe|Cone/.test(t)) return 'cyl'; return 'none'; }
+function inkXform(g, m) { const a = g.attributes.inkN; if (!a || !m) return; const nm = new THREE.Matrix3().getNormalMatrix(m), v = new THREE.Vector3();
+  for (let i = 0; i < a.count; i++) { v.set(a.getX(i), a.getY(i), a.getZ(i)); const L = v.length(); if (L < 1e-6) continue; v.applyMatrix3(nm).normalize().multiplyScalar(L); a.setXYZ(i, v.x, v.y, v.z); } }
 const rbox = (w, h, d, r = 0.01, seg = 1) => new RoundedBoxGeometry(w, h, d, seg, Math.min(r, Math.min(w, h, d) * 0.45));
 // a wooden board / beam: chamfered box, grain along its longest axis unless given, tinted, worn edges
 function board(B, w, h, d, m, { tint = '#b07a4c', grain, r = 0.01, seed = 1, edge = 0.22, key = 'wood', seg = 1, fn } = {}) {
@@ -204,7 +222,7 @@ function staves(B, { H, rad, n = 18, thick = 0.022, gap = 0.04, tint = '#a87048'
       let k = k0; if (Math.abs(x) > 0.49) k *= 1.1; if (y > 0.49) k *= 1.18; if (yy < grime * H) k *= 0.82; if (z < 0) k *= inner;
       col[j * 3] = Math.min(1, c.r * k); col[j * 3 + 1] = Math.min(1, c.g * k); col[j * 3 + 2] = Math.min(1, c.b * k);
       p.setXYZ(j, Math.sin(a) * rr, yy, Math.cos(a) * rr); }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); B.add(g, key);
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); B.add(g, key, null, 'cyl');
   }
 }
 // an iron hoop following rad(y): flat band with bevelled edges, optional rivets
@@ -222,7 +240,10 @@ const shadeHex = (hex, k) => '#' + new THREE.Color(hex).multiplyScalar(k).getHex
 function finish(g, name) { g.name = name; let t = 0; g.traverse(o => { if (o.isMesh) t += o.geometry.attributes.position.count / 3; }); g.userData.tris = t; return g; }
 
 // ---------------------------------------------------------------- props -------------------------------------------
-const WOOD = { oak: '#c4a888', warm: '#c8a282', dark: '#987a64', grey: '#b4a694', red: '#a8503e', lid: '#ae8c6c' };
+// Ricks look: vertex tints are chosen so tint x the neutral wood texture lands on the lifted albedo palette (textures/REPORT.md:
+// crate #cf9a64, staves #c48a50, dark #8a5a2e; nothing below L* 25). BASE: plank-texture bases for boarded parts (= albedo).
+const WOOD = { oak: '#f0c387', warm: '#fed9a6', dark: '#aa8151', grey: '#e2e4dc', red: '#e27364', lid: '#f0d9b0' };
+const BASE = { oak: '#c48a50', lid: '#c49a6a', chest: '#b8703e' };
 
 // barrel ~0.9 m tall, bulging staves with gaps, 4 iron hoops with rivets, boarded head with a bung
 export function barrel(T3, opts = {}) {
@@ -231,7 +252,7 @@ export function barrel(T3, opts = {}) {
   staves(B, { H, rad, n: 20, thick: 0.026, tint: opts.wood || WOOD.oak, seed: opts.seed ?? 3 });
   for (const [y, w] of [[0.055, 0.05], [0.2, 0.04], [0.7, 0.04], [0.845, 0.05]]) hoop(B, rad, y * H / 0.9, w, { rivets: 7 });
   // heads: boarded discs set into the chime, plus a dark ring where the chime groove is
-  const headKey = `boards|${WOOD.lid}|4|${(opts.seed ?? 3) + 2}`;
+  const headKey = `boards|${BASE.lid}|4|${(opts.seed ?? 3) + 2}`;
   for (const y of [H - 0.04, 0.03]) { const hg = new THREE.CylinderGeometry(re - 0.022, re - 0.022, 0.03, 28); vcol(hg, '#e8d8c8', 0, (x, yy) => yy > 0 ? 1 : 0.6); B.add(hg, headKey, M(0, y, 0, 0, 0.4)); }
   const ring = new THREE.RingGeometry(re - 0.03, re - 0.018, 28); vcol(ring, '#30200f'); B.add(ring, 'dark', M(0, H - 0.024, 0, -Math.PI / 2));
   // bung: tapered wooden plug on the bilge between the hoops, with a dark hole ring
@@ -243,7 +264,7 @@ export function barrel(T3, opts = {}) {
 // crate: opts.size (cube, default 0.75), planks with gaps, frame battens, nails, optional stencil opts.mark ('RUM')
 export function crate(T3, opts = {}) {
   init(T3); const S = opts.size ?? 0.75, B = new Bld(), g = new THREE.Group(), seed = opts.seed ?? 5, tint = opts.wood || WOOD.warm, bt = 0.026, bw = 0.075, pt = 0.02;
-  const core = new THREE.BoxGeometry(S - 0.05, S - 0.05, S - 0.05); vcol(core, '#2a1a10'); B.add(core, 'dark', M(0, S / 2, 0));
+  const core = new THREE.BoxGeometry(S - 0.05, S - 0.05, S - 0.05); vcol(core, shadeHex(K.ALBEDO.crate, 0.5)); B.add(core, 'paint', M(0, S / 2, 0));   // gaps show board x .5, not black
   const n = 4, gap = 0.012, ph = (S - 2 * bw - (n - 1) * gap) / n;   // planks between the top and bottom frame battens
   let sd = seed * 10;
   const face = (rotY) => { const R = new THREE.Matrix4().makeRotationY(rotY), h = S / 2 - pt / 2 - 0.004;
@@ -284,7 +305,7 @@ export function cannon(T3, opts = {}) {
     const qg = new THREE.ExtrudeGeometry(q, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 1 }); qg.translate(0, 0, -0.08); qg.rotateY(-Math.PI / 2); qg.computeVertexNormals(); projUV(qg, 'z', 1, 0.33, 15); vcol(qg, WOOD.oak, 0.3);
     B.add(qg, 'wood', M(0, 0.26, -0.33)); board(B, 0.05, 0.035, 0.03, M(0, 0.31, -0.48), { tint: WOOD.oak, seed: 16 }); }
   // trucks: solid wooden wheels (boarded faces), iron tyre, hub, linchpin
-  const wk = `boards|${WOOD.oak}|3|9`;
+  const wk = `boards|${BASE.oak}|3|9`;
   for (const z of [0.36, -0.46]) for (const sx of [-1, 1]) { const x = sx * 0.315, R = z > 0 ? wr : wr - 0.012;
     const wg = new THREE.CylinderGeometry(R - 0.008, R - 0.008, 0.07, 20); vcol(wg, '#f0e0d0', 0, (xx, y) => Math.abs(y) > 0.03 ? 1 : 0.8); B.add(wg, wk, M(x, R, z, 0, 0, Math.PI / 2));
     const ty = lathe([[R - 0.012, -0.034], [R + 0.004, -0.03], [R + 0.004, 0.03], [R - 0.012, 0.034]], 22); scaleUV(ty, 4, 0.3); vcol(ty, '#687080'); B.add(ty, 'iron', M(x, R, z, 0, 0, Math.PI / 2));
@@ -468,7 +489,7 @@ export function bottle(T3, opts = {}) {
 
 // sea chest with a domed lid, iron straps, corner caps, lock plate and side handles; opts.open 0..1, opts.gold (default true)
 export function chest(T3, opts = {}) {
-  init(T3); const B = new Bld(), LB = new Bld(), g = new THREE.Group(), W = 0.9, D = 0.55, H = 0.42, t = 0.035, ir = '#626a76', wd = opts.wood || '#9a5a34';
+  init(T3); const B = new Bld(), LB = new Bld(), g = new THREE.Group(), W = 0.9, D = 0.55, H = 0.42, t = 0.035, ir = '#626a76', wd = opts.wood || BASE.chest;
   const bk = `boards|${wd}|3|${opts.seed ?? 21}`;
   const wall = (w, h, d, m) => { const gg = new THREE.BoxGeometry(w, h, d); vcol(gg, '#f2e4d6', 0, () => 1); B.add(gg, bk, m); };
   wall(W, H, t, M(0, H / 2, D / 2 - t / 2)); wall(W, H, t, M(0, H / 2, -D / 2 + t / 2)); wall(D - 2 * t, H, t, M(W / 2 - t / 2, H / 2, 0, 0, Math.PI / 2)); wall(D - 2 * t, H, t, M(-W / 2 + t / 2, H / 2, 0, 0, Math.PI / 2));
@@ -540,7 +561,7 @@ export function capstan(T3, opts = {}) {
   // drumhead with iron bands and bar holes
   const hy0 = 0.72, hy1 = 0.92, hr = 0.3;
   const hd = lathe([[0.0, hy0], [hr - 0.02, hy0], [hr, hy0 + 0.02], [hr, hy1 - 0.02], [hr - 0.02, hy1], [0.0, hy1]], 24); scaleUV(hd, 3, 1); vcol(hd, tint, 0, (x, y) => (y > hy1 - 0.001 ? 1.08 : 1)); B.add(hd, 'wood');
-  const topBoards = new THREE.CircleGeometry(hr - 0.02, 24); vcol(topBoards, '#f0e0cc'); B.add(topBoards, `boards|${WOOD.oak}|4|33`, M(0, hy1 + 0.002, 0, -Math.PI / 2));
+  const topBoards = new THREE.CircleGeometry(hr - 0.02, 24); vcol(topBoards, '#f0e0cc'); B.add(topBoards, `boards|${BASE.oak}|4|33`, M(0, hy1 + 0.002, 0, -Math.PI / 2));
   for (const y of [hy0 + 0.03, hy1 - 0.03]) hoop(B, () => hr, y, 0.03, { rivets: 10, rr: 0.008 });
   const capg = lathe([[0.0, hy1], [0.1, hy1], [0.1, hy1 + 0.05], [0.08, hy1 + 0.07], [0.0, hy1 + 0.075]], 16); vcol(capg, '#585c64'); B.add(capg, 'iron');
   const holes = Math.max(nb, 4) * 2 > 8 ? Math.max(nb, 4) : 8;
