@@ -103,15 +103,15 @@ await boot(new URL('./', location.href).href, ({ cue, end, tl }) => {
   add(B(5, 0) - 0.05, '2013', (ctx, t, k, L) => { calendarCard(ctx, t, L, 'THE YEAR', '2013', {}); }, (ctx, t, k, L) => { caption(ctx, 'OLDER THAN YOU THINK', W / 2, 1000, L - 0.3, 9, { size: 64 }); }, 0.04);
   add(B(5, 'in') - 0.1, 'assassination market', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 540, z: 1.0 }, { x: 960, y: 560, z: 1.06 }, k); bountyPots(ctx, t, L, { fill: 3.0 }); },
     (ctx, t, k, L) => { caption(ctx, 'BITCOIN IN A POT · A NAME ON IT', W / 2, 1010, t - B(5, 'anyone'), 9, { size: 56 }); }, 0.04);
-  add(B(6, 0) - 0.05, 'top target', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 540, z: 1.0 }, { x: 560, y: 560, z: 1.45 }, k); bountyPots(ctx, t, L + 4, { amount: B(6, 'eighty') - B(6, 0) - 0.4 }); },
+  add(B(6, 0) - 0.05, 'top target', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 540, z: 1.0 }, { x: 600, y: 640, z: 1.32 }, k); bountyPots(ctx, t, L + 4, { amount: B(6, 'eighty') - B(6, 0) - 0.4 }); },
     (ctx, t, k, L) => { caption(ctx, 'NOBODY EVER COLLECTED', W / 2, 1000, t - B(6, 'nobody'), 9, { size: 66, fill: '#9fe0a0' }); }, 0.04);
   add(B(7, 0) - 0.05, '2015', (ctx, t, k, L) => { calendarCard(ctx, t, L, '2 YEARS LATER', '2015', {}); }, null, 0.04);
   add(B(7, 'it') - 0.1, 'besa mafia', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 520, z: 1.12 }, { x: 960, y: 540, z: 1.0 }, k); hitSite(ctx, t, L, {}); },
     (ctx, t, k, L) => { caption(ctx, 'CLAIMED: THE ALBANIAN MAFIA', W / 2, 1010, t - B(7, 'claimed'), 9, { size: 62 }); }, 0.04);
   add(B(8, 0) - 0.05, 'price list', (ctx, t, k, L) => { const o = B(8, 0) - 0.05; camera(ctx, { x: 760, y: 560, z: 1.15 }, { x: 760, y: 600, z: 1.25 }, k);
     hitSite(ctx, t, L, { items: [{ label: 'A beating', price: '₿ 1', at: B(8, 'beating') - o - 0.2 }, { label: 'A broken bone', price: '₿ 2', at: B(8, 'broken') - o - 0.2 }, { label: 'A killing', price: '₿ 10', at: B(8, 'killing') - o - 0.2, hl: true }, { label: '…made to look like an accident', price: '+ extra', at: B(8, 'accident') - o - 0.4 }] }); },
-    (ctx, t, k, L) => { caption(ctx, 'A PRICE LIST', W / 2, 150, L - 0.2, 2, { size: 70 }); }, 0.04);
-  add(B(9, 0) - 0.05, 'order form', (ctx, t, k, L) => { const o = B(9, 0) - 0.05; camera(ctx, { x: 1200, y: 560, z: 1.2 }, { x: 1200, y: 580, z: 1.3 }, k);
+    (ctx, t, k, L) => { caption(ctx, 'A PRICE LIST', W / 2, 1000, L - 0.2, 2, { size: 70 }); }, 0.04);
+  add(B(9, 0) - 0.05, 'order form', (ctx, t, k, L) => { const o = B(9, 0) - 0.05; camera(ctx, { x: 1200, y: 600, z: 1.12 }, { x: 1200, y: 620, z: 1.18 }, k);
     hitSite(ctx, t, L + 3, { items: [{ label: 'A beating', price: '₿ 1', at: 0 }, { label: 'A broken bone', price: '₿ 2', at: 0 }, { label: 'A killing', price: '₿ 10', at: 0, hl: true }], form: { at: 0.2, pay: B(9, 'waited') - o - 3 } }); },
     (ctx, t, k, L) => { caption(ctx, 'NAME · ADDRESS · PHOTO', W / 2, 1010, t - B(9, 'name'), 2.6, { size: 64 }); }, 0.04);
   add(B(9, 'and') - 0.1, 'people paid', (ctx, t, k, L) => { deskBg(ctx, '#1c1820'); const n = Math.floor(easeOut(clamp(L / 2.2)) * 30);
@@ -213,9 +213,9 @@ await boot(new URL('./', location.href).href, ({ cue, end, tl }) => {
     (ctx, t, k, L) => { caption(ctx, 'MORE THAN 6 YEARS', W / 2, 1000, t - B(33, 'six') + 0.2, 9, { size: 70, fill: RED }); }, 0.04);
   add(B(34, 0) - 0.05, 'none happened', (ctx, t, k, L) => { const o = B(34, 0) - 0.05; camera(ctx, { x: 960, y: 540, z: 1.0 }, { x: 960, y: 580, z: 1.08 }, k);
     documentInsert(ctx, t, { local: L, header: 'MURDER FOR HIRE', source: 'the law, in most places', lines: [{ text: 'Paying someone to kill = a crime', at: B(34, 'trying') - o - 0.2 }, { text: 'even if the hitman is fake', at: B(34, 'whether') - o, hl: [0, 26, B(34, 'real') - o] }] }); },
-    (ctx, t, k, L) => { caption(ctx, 'NONE OF THE HITS HAPPENED', W / 2, 150, L - 0.2, 2.2, { size: 62 }); caption(ctx, "IT DIDN'T MATTER", W / 2, 150, t - B(34, 'it'), 1.8, { size: 72, fill: RED }); }, 0.05);
+    (ctx, t, k, L) => { caption(ctx, 'NONE OF THE HITS HAPPENED', W / 2, 150, L - 0.2, Math.min(2.2, B(34, 'it') - (t - L) - 0.25), { size: 62 }); caption(ctx, "IT DIDN'T MATTER", W / 2, 150, t - B(34, 'it'), 1.8, { size: 72, fill: RED }); }, 0.05);
   add(B(35, 0) - 0.05, 'refund threat', (ctx, t, k, L) => { const o = B(35, 0) - 0.05;
-    chatLog(ctx, t, L, { msgs: [{ me: true, text: 'I want my money back.', at: B(35, 'refund') - o - 0.5 }, { me: false, text: 'Stop asking.', at: B(35, 'stop') - o - 0.2, admin: 'red' }, { me: false, text: 'Or your messages go to the police.', at: B(35, 'or') - o - 0.1, admin: 'red' }] }); },
+    chatLog(ctx, t, L, { msgs: [{ me: true, text: 'Nothing happened. It has been months.', at: B(35, 'unhappy') - o - 0.3 }, { me: true, text: 'I want my money back.', at: B(35, 'refund') - o - 0.5 }, { me: false, text: 'Stop asking.', at: B(35, 'stop') - o - 0.2, admin: 'red' }, { me: false, text: 'Or your messages go to the police.', at: B(35, 'or') - o - 0.1, admin: 'red' }] }); },
     (ctx, t, k, L) => { caption(ctx, 'A NASTY SECOND ACT', W / 2, 1010, L - 0.2, 2.2, { size: 64 }); }, 0.04);
 
   // ================= CHAPTER 6: YURA =================
@@ -255,7 +255,7 @@ await boot(new URL('./', location.href).href, ({ cue, end, tl }) => {
   add(B(43, 0) - 0.05, 'invisible', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 560, z: 1.12 }, { x: 960, y: 520, z: 1.28 }, k); hackerDen(ctx, t); },
     (ctx, t, k, L) => { caption(ctx, 'THEY THOUGHT THEY WERE INVISIBLE', W / 2, 1000, t - B(43, 'invisible') + 0.6, 2.6, { size: 58 }); }, 0.1);
   add(B(43, 'instead') - 0.1, 'confession', (ctx, t, k, L) => { const o = B(43, 'instead') - 0.1; deskBg(ctx, '#1f2430');
-    [['A WRITTEN CONFESSION', B(43, 'written') - o, '#efe6da'], ["A TARGET'S PHOTO", B(43, "target's") - o, '#cfe0ee'], ['A PAYMENT RECORD', B(43, 'payment') - o, '#f6dcb0']].forEach(([s, at, col], i) => { const p = easeOut(clamp((L - at + 0.2) / 0.4)); if (p <= 0) return; const x = 420 + i * 540;
+    [['A WRITTEN CONFESSION', Math.min(B(43, 'written') - o, 0.5), '#efe6da'], ["A TARGET'S PHOTO", B(43, "target's") - o, '#cfe0ee'], ['A PAYMENT RECORD', B(43, 'payment') - o, '#f6dcb0']].forEach(([s, at, col], i) => { const p = easeOut(clamp((L - at + 0.2) / 0.4)); if (p <= 0) return; const x = 420 + i * 540;
       ctx.save(); ctx.translate(x, 520 + (1 - p) * 60); ctx.rotate((i - 1) * 0.05); ctx.globalAlpha = p; rr(ctx, -230, -280, 460, 560, 10); fillStroke(ctx, col, INK, 5);
       if (i === 0) { ctx.fillStyle = '#7a8090'; for (let r = 0; r < 8; r++) ctx.fillRect(-180, -200 + r * 46, 300 + hash(r) * 60, 12); } else if (i === 1) { photo(ctx, 0, -60, 1.1, AMY, 0); } else { btc(ctx, 0, -80, 90); T(ctx, '1Dg5…x9Qk', 0, 70, 'bold 40px "Courier New"'); }
       T(ctx, s, 0, 220, `${s.length > 17 ? 34 : 40}px "Lilita One"`); ctx.restore(); }); },
