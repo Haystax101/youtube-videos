@@ -1,0 +1,41 @@
+{
+  "_doc": "Third-party files that may NOT be committed to this public repo (FreeStylized: 'may not be redistributed as-is'). tools/fetch_ext_assets.py downloads each item from its source into assets/ext/<id>/ (git-ignored), checks sha256, keeps only the 'keep' files, writes LICENSE.txt and assets/ext/index.json. prototypes/ricks-look/assets.js reads index.json and falls back to procedural assets for anything missing. CC0 models are committed instead, under prototypes/ricks-look/models/.",
+  "items": [
+    {
+      "id": "fs_ship_wheel_m45", "kind": "model", "author": "FreeStylized",
+      "page": "https://freestylized.com/3d_models/ship_wheel_m45/",
+      "url": "https://drive.google.com/uc?export=download&id=1gsfKe786K8WgdYpezh3zPTk3rh2tycnW",
+      "sha256": "c22b1f6780cbbc8be57b3729c036b007428d190f4e042446e9acb561f9f21711",
+      "licence": "FreeStylized royalty-free licence: free for commercial and non-commercial use; may not be redistributed as-is", "licence_url": "https://freestylized.com/disclaimer/",
+      "keep": ["ship_wheel_M45/source/ship_wheel_lod0.fbx", "ship_wheel_M45/textures/ship_wheel_Base_color.png", "ship_wheel_M45/textures/ship_wheel_Normal_GL.png",
+               "ship_wheel_M45/textures/ship_wheel_Roughness.png", "ship_wheel_M45/textures/ship_wheel_Mixed_AO.png"]
+    },
+    {
+      "id": "fs_anchor_01_m29", "kind": "model", "author": "FreeStylized",
+      "page": "https://freestylized.com/3d_models/anchor_01_m29/",
+      "url": "https://drive.google.com/uc?export=download&id=1kvPRbU7sWFTs6rSAnR3NsDFWWPpvcuxR",
+      "sha256": "5c4a955e51ef1002ee548ca2ec4815069ad62dde04ddd08931144821658b338c",
+      "licence": "FreeStylized royalty-free licence: free for commercial and non-commercial use; may not be redistributed as-is", "licence_url": "https://freestylized.com/disclaimer/",
+      "keep": ["anchor_01_M29/source/anchor_01_lod0.fbx", "anchor_01_M29/textures/anchor_01_Base_color.png", "anchor_01_M29/textures/anchor_01_Roughness.png",
+               "anchor_01_M29/textures/anchor_01_Metallic.png", "anchor_01_M29/textures/anchor_01_Mixed_AO.png"]
+    },
+    {
+      "id": "fs_sky_clouds_09", "kind": "sky", "author": "FreeStylized",
+      "page": "https://freestylized.com/skybox/sky_clouds_09/",
+      "url": "https://pub-a67cbe8efa4c4ce3b56e525e91e4c311.r2.dev/Skybox/2k/sky_09_2k.zip",
+      "sha256": "c032aa514c888af84db17990b32fd44c12b64ac5f2d14da5b2490226b24c0462",
+      "licence": "FreeStylized royalty-free licence (site notes gen-AI was used with traditional painting for its skyboxes); may not be redistributed as-is", "licence_url": "https://freestylized.com/disclaimer/",
+      "keep": ["sky_09_cubemap_2k/px.png", "sky_09_cubemap_2k/nx.png", "sky_09_cubemap_2k/py.png", "sky_09_cubemap_2k/ny.png", "sky_09_cubemap_2k/pz.png", "sky_09_cubemap_2k/nz.png"]
+    },
+    {
+      "id": "fs_sky_104", "kind": "sky", "author": "FreeStylized",
+      "page": "https://freestylized.com/skybox/sky_104/",
+      "url": "https://pub-a67cbe8efa4c4ce3b56e525e91e4c311.r2.dev/Skybox/2k/sky_104_2k.zip",
+      "sha256": "49e667c3b74fac2a6999ff56a3c77cfdba2113da2454ab24b8fe1c843e0f14b4",
+      "licence": "FreeStylized royalty-free licence (site notes gen-AI was used with traditional painting for its skyboxes); may not be redistributed as-is", "licence_url": "https://freestylized.com/disclaimer/",
+      "keep": ["sky_104_cubemap_2k/px.png", "sky_104_cubemap_2k/nx.png", "sky_104_cubemap_2k/py.png", "sky_104_cubemap_2k/ny.png", "sky_104_cubemap_2k/pz.png", "sky_104_cubemap_2k/nz.png"]
+    }
+  ],
+  "_sketchfab_doc": "Sketchfab models by uid. Fetched only when SKETCHFAB_TOKEN is set; only CC0 or CC-BY models are accepted, and the author is recorded in assets/ext/CREDITS.json for the video description. Example entry: {\"id\": \"sf_parrot\", \"uid\": \"<32-hex model uid>\", \"kind\": \"model\"}",
+  "sketchfab": []
+}

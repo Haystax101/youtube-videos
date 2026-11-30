@@ -1,0 +1,182 @@
+{
+ "title": "These pirates attacked a ship just to steal hats",
+ "style": "set3d",
+ "look": "sticky",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael",
+  "pirate": "bm_lewis"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 0.8,
+ "music": {
+  "mood": "epic"
+ },
+ "pronounce": {},
+ "label": "STOLE THEIR *HATS*",
+ "beats": [
+  {
+   "id": "hook",
+   "hook": true,
+   "label": "STOLE THEIR *HATS*",
+   "lines": [
+    {
+     "text": "These pirates attacked a ship, just to steal hats."
+    }
+   ],
+   "hold": 0.15
+  },
+  {
+   "id": "captain",
+   "label": "1717",
+   "lines": [
+    {
+     "text": "Seventeen seventeen. Captain Benjamin Hornigold runs one of the most feared pirate crews in the Caribbean. One of his men will later be known as Blackbeard."
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "id": "party",
+   "label": "THAT NIGHT",
+   "lines": [
+    {
+     "text": "One night, the whole crew gets roaring drunk, and throws their own hats into the sea."
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "id": "morning",
+   "label": "NEXT MORNING",
+   "lines": [
+    {
+     "text": "By morning, the pirates have no hats."
+    }
+   ],
+   "hold": 0.2
+  },
+  {
+   "id": "attack",
+   "label": "OFF HONDURAS",
+   "lines": [
+    {
+     "text": "So they attack a sloop, swarm aboard, and take most of the crew's hats."
+    },
+    {
+     "text": "Hats. Hand them over.",
+     "speaker": "pirate"
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "id": "passenger",
+   "label": "*NO* OTHER HARM",
+   "lines": [
+    {
+     "text": "A passenger wrote that was the only harm they did."
+    }
+   ],
+   "hold": 0.2
+  },
+  {
+   "id": "vote",
+   "label": "MONTHS LATER",
+   "lines": [
+    {
+     "text": "But Hornigold won't rob British ships, so his crew votes him out."
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "id": "pardon",
+   "label": "1718",
+   "lines": [
+    {
+     "text": "He takes the King's pardon, and starts hunting pirates instead."
+    }
+   ],
+   "hold": 0.2
+  },
+  {
+   "id": "reef",
+   "label": "1719",
+   "lines": [
+    {
+     "text": "A year later, his ship hits a reef. The hat thief turned pirate hunter is never seen again."
+    }
+   ],
+   "hold": 0.2
+  },
+  {
+   "id": "cta",
+   "cta": true,
+   "lines": [
+    {
+     "text": "Follow for more interesting cartoons."
+    }
+   ],
+   "hold": 0.1
+  }
+ ],
+ "experiment": {
+  "fish": "#298 (the pirate who mentored Blackbeard attacked a ship to steal the crew's hats, after his own crew drunkenly threw theirs overboard)",
+  "hypothesis": "MiloQ-level fidelity test: 'sticky' characters (pill torso, long ink stick limbs, pearly egg heads, real 3D hats and costumes) in a densely detailed, softly lit ship set with normal-mapped painted textures, environment reflections and stylised water. A short 'They...' statement hook over the hat raid; a true_history story with a three-act turn (pirate, hat thief, pirate hunter).",
+  "vars": {
+   "music": "epic",
+   "ending_cta": "follow",
+   "narrator": "chatterbox_michael",
+   "speed": "cb_1.12",
+   "hook_form": "statement",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "dies",
+   "look": "sticky",
+   "style": "set3d",
+   "character": "sticky",
+   "character_voice": "chatterbox_bm_lewis"
+  },
+  "facts": [
+   {
+    "claim": "In 1717, off the coast of Honduras, Benjamin Hornigold's pirates attacked a sloop; a passenger said they did no further injury than taking most of their hats, because they had got drunk the night before and tossed their own overboard.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Benjamin_Hornigold",
+     "https://tomclavin.substack.com/p/pardon-for-a-pirate",
+     "https://www.thevintagenews.com/2017/07/07/notorious-pirate-benjamin-hornigold-once-attacked-a-merchant-ship-only-to-steal-the-crews-hats/"
+    ]
+   },
+   {
+    "claim": "Edward Teach, later known as Blackbeard, served under Hornigold, who is described as his mentor.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Benjamin_Hornigold",
+     "https://qaronline.org/blog/2018-03-08/did-you-know-blackbeards-mentor-was-pirate-hunter"
+    ]
+   },
+   {
+    "claim": "Hornigold refused to attack British ships, and his crew deposed him for it in 1717.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Benjamin_Hornigold",
+     "https://www.worldhistory.org/Benjamin_Hornigold/"
+    ]
+   },
+   {
+    "claim": "He accepted the King's pardon in 1718 and was then commissioned by Governor Woodes Rogers to hunt pirates.",
+    "sources": [
+     "https://qaronline.org/blog/2018-03-08/did-you-know-blackbeards-mentor-was-pirate-hunter",
+     "https://www.worldhistory.org/Benjamin_Hornigold/"
+    ]
+   },
+   {
+    "claim": "He died in 1719 after his ship was wrecked on a reef (accounts differ on whether he drowned or died as a castaway, so the script only says the ship was wrecked).",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Benjamin_Hornigold",
+     "https://www.worldhistory.org/Benjamin_Hornigold/"
+    ]
+   }
+  ]
+ }
+}

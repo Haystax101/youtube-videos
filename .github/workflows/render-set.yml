@@ -75,6 +75,13 @@ jobs:
             tar -xf "/tmp/$file" && rm "/tmp/$file"
           done
           du -sh assets || true
+      # Third-party files we may use but not redistribute (FreeStylized models and skies; Sketchfab CC0/CC-BY models once
+      # the SKETCHFAB_TOKEN secret exists): downloaded from their sources into the ignored assets/ext/, per
+      # assets/ext-manifest.json. Pages fall back to procedural assets for anything that fails, so this never stops a render.
+      - name: Fetch external assets
+        env:
+          SKETCHFAB_TOKEN: ${{ secrets.SKETCHFAB_TOKEN }}
+        run: python3 tools/fetch_ext_assets.py || echo "::warning::fetch_ext_assets.py failed; pages use procedural fallbacks"
       - name: Render my chunks
         env:
           EP: ${{ needs.plan.outputs.ep }}
