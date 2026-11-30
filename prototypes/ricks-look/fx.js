@@ -60,7 +60,7 @@ export function makeFX(THREE, scene) {
           s.position.add(tmp.set(Math.cos(p.a), 0, Math.sin(p.a)).multiplyScalar(0.45 * z * e)); s.position.y += 0.12 * z + 0.18 * z * e * (0.5 + p.r); op = Math.min(1, (14 - n) / 6); rot = p.d * 0.6 + e * p.d; }
         else if (ev.type === 'sparkle') { const nn = n - i * 1.5; if (nn < 0 || nn > 6) { s.visible = false; return; } const k = nn / 6; sc = Math.sin(k * Math.PI) * 0.32 * z * (0.7 + p.r * 0.6);
           s.position.add(tmp.set(Math.cos(p.a) * 0.3, 0.15 + p.r * 0.3, Math.sin(p.a) * 0.3).multiplyScalar(z)); rot = k * 0.8 * p.d; }
-        else if (ev.type === 'glow') { const k = n / 18; sc = (0.8 + 0.4 * Math.sin(k * Math.PI)) * z; op = Math.sin(k * Math.PI) * 0.9; }
+        else if (ev.type === 'glow') { const k = n / 18; sc = (0.8 + 0.4 * Math.sin(k * Math.PI)) * z; op = Math.sin(k * Math.PI) * 0.55; }
         else if (ev.type === 'impact') { const k = n / 4; sc = (0.55 + 0.65 * k) * 0.7 * z; op = k < 0.75 ? 1 : (1 - k) * 4; rot = p.d * 0.3; }
         else if (ev.type === 'steam') { const nn = n - i * 4; if (nn < 0 || nn > 18) { s.visible = false; return; } const k = nn / 18; sc = (0.25 + 0.35 * k) * z;
           s.position.add(tmp.set((p.d * 0.25 + Math.sin(k * 5 + i) * 0.06) * z, (0.1 + 0.7 * k) * z, 0)); op = Math.min(1, (1 - k) * 3); }

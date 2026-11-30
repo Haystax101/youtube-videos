@@ -285,7 +285,7 @@ const shot = (t, env, camf, act, o = {}) => S.push({ t, env, camf, act, ...o });
 // ---- Ricks camera grammar (prototypes/ricks-look/cam.js): a held framing with a slow push, plus smootherstep bursts.
 // hold(t0, {tg, w, yaw, elev, fov, roll, ox, oy}, [bursts], {push, zin, type}). Bursts: {T (abs s) | at, f, wMul | w, ox, dElev...}.
 // MS / CU frames lower the look point by 10 % of frame height so heads sit at ~0.40 and the caption (67 %) never crosses a face.
-const HEADUP = -0.10 * 16 / 9;
+const HEADUP = -0.08 * 16 / 9;   // head centre lands at ~0.42 (depth study 0.40-0.44) with tg at head height
 const hold = (t0, base, bursts = [], o = {}) => { const type = o.type || CAM.autoType(base.w);
   const f = CAM.camPath(THREE, frame, [{ oy: type === 'cu' || type === 'ms' ? HEADUP : 0, ...base }, ...bursts], { push: o.push ?? 0.0018, zin: o.zin || 0, t0 });
   f.sec = true; f.type = type; return f; };
@@ -371,11 +371,11 @@ shot(WT(3, 'hats'), 'dawn', move(frame(P(-2.2, -0.6, DY + 0.25), 1.4, 78, -2, 36
 // with a slow push, smootherstep snap zooms / a crane on the words, 5 f crossfades on place and time changes (xf), a
 // zoom-dissolve (zin), held dutch angles on 3 of 12 shots, two inserts, DOF by shot type, fx sprites on actions.
 { const t0 = WT(4, 'So');
-shot(t0, 'day', hold(t0, { tg: P(-2.0, -1.0, DY), w: 9, yaw: 20, elev: 8, fov: 44 }, [{ T: WT(4, 'attack') + B2, f: 24, wMul: 0.55 }], { push: 0.0015, type: 'ws' }),
+shot(t0, 'day', hold(t0, { tg: P(-2.0, -1.0, DY), w: 9, yaw: 20, elev: 18, fov: 44 }, [{ T: WT(4, 'attack') + B2, f: 24, wMul: 0.55 }], { push: 0.0015, type: 'ws' }),
   (u, t) => { CREW.forEach((c, i) => { const z = i === 5 ? -1.1 : -1.8; walkTo(c, P(-3.6 + i * 1.3 - (i === 1 ? 0.25 : 0), 0.6), P(-3.6 + i * 1.3 - (i === 1 ? 0.25 : 0), z), u, 0.02 + i * 0.05, 0.45 + i * 0.05, RY(180), 'sword', 'grin', t, { ph: i, run: true, still: true }); hatOff(c); c.hand('r').add(CUTLASSES[i % 3]); });
     SAILORS.forEach((c, i) => place(c, Mr(-2 + i * 1.6, 0.4), RY(0), 'shrug', 'shock', t)); place(MCAP, Mr(-5.6, 0.2), 0, 'shrug', 'shock', t); }, { mer: 'side', sunYaw: 50, xf: true }); }
 { const t0 = WT(4, 'swarm');
-shot(t0, 'day', hold(t0, { tg: Mr(-0.4, 0, DY - 0.3), w: 4.4, yaw: 155, elev: 6, fov: 44, roll: 8 }, [], { push: 0.0022, type: 'fs' }),
+shot(t0, 'day', hold(t0, { tg: Mr(-0.4, 0, DY - 0.3), w: 4.4, yaw: 155, elev: 14, fov: 44, roll: 8 }, [], { push: 0.0022, type: 'fs' }),
   (u, t) => { const k = ease(0, 1, u); CREW.slice(0, 4).forEach((c, i) => { place(c, Mr(-2.6 + i * 1.3, -2.0 + k * 1.4 + (i % 2) * 0.3), RY(-15 + i * 6), 'run', 'grin', t, { ph: i * 0.7 }); hatOff(c); c.hand('r').add(CUTLASSES[i % 3]); });
     SAILORS.forEach((c, i) => place(c, Mr(-2.2 + i * 1.5, 1.1), RY(170), 'shrug', 'shock', t)); }, { mer: 'side', sunYaw: -40,
     fx: [[t0 + 0.05, 'dust', () => CREW[1].root.position, 1.1], [t0 + 0.35, 'dust', () => CREW[2].root.position, 1.0]] }); }
@@ -396,31 +396,31 @@ shot(t0, 'day', hold(t0, { tg: Mr(-4.9, -0.2, DY), w: 2.2, yaw: 36, elev: 2, fov
   (u, t) => { place(PASS, Mr(-4.9, -0.2), RY(36), 'hold', u > 0.55 ? 'surprised' : 'focus', t); hatOff(PASS); PASS.hand('r').add(BOOK); BOOK.position.set(-0.08, 0.02, 0.06); BOOK.rotation.set(0.5, 0, 0);
     walkTo(CREW[1], Mr(-1.6, -1.3), Mr(-3.6, -1.3), u, 0, 1, RY(-90), 'idle', 'grin', t); hatOff(CREW[1]); hatStack(SAILORS[0], CREW[1], 1); hatStack(PASS, CREW[1], 2); }, { mer: 'side', sunYaw: 45, focusOn: PASS, xf: true }); }
 { const t0 = WT(5, 'only');
-shot(t0, 'day', hold(t0, { tg: BOOKAT.clone(), w: 0.55, yaw: 36, elev: 16, fov: 36 }, [], { type: 'insert', push: 0.0024 }),
-  (u, t) => { place(PASS, Mr(-4.9, -0.2), RY(36), 'hold', 'focus', t, { still: true }); hatOff(PASS); PASS.hand('r').add(BOOK); BOOK.position.set(-0.08, 0.02, 0.06); faceCam(BOOK); }, { mer: 'side', sunYaw: 45 }); }
+shot(t0, 'day', hold(t0, { tg: BOOKAT.clone(), w: 0.8, yaw: 36, elev: 12, fov: 36, oy: -0.1 }, [], { type: 'cu', push: 0.0024 }),   // prop CU: face whole above the prop (big heads make a face-free insert impossible)
+  (u, t) => { place(PASS, Mr(-4.9, -0.2), RY(36), 'hold', 'focus', t, { still: true }); hatOff(PASS); PASS.hand('r').add(BOOK); BOOK.position.set(-0.08, 0.02, 0.06); faceCam(BOOK); }, { mer: 'side', sunYaw: 45, focusOn: PASS }); }
 // ---- MONTHS LATER: he won't rob British ships; the vote
 { const t0 = WT(6, 'But');
 shot(t0, 'day', hold(t0, { tg: P(6.0, 0.85, DY + 0.1), w: 2.4, yaw: -44, elev: 2, fov: 40, ox: 0.17 }, [], { type: 'ms', zin: 1.5 }),
   (u, t) => { walkTo(HORN, P(5.7, 1.3), P(6.0, 0.85), u, 0, 0.35, RY(-70), u < 0.55 ? 'hips' : 'shrug', u < 0.55 ? 'focus' : 'smug', t); walkTo(CREW[3], P(3.6, -0.7), P(5.0, -0.7), u, 0.1, 0.6, RY(-60), 'hips', 'angry', t); },
   { mer: 'british', sunYaw: -50, focusOn: HORN, xf: true }); }
 { const t0 = WT(6, 'British');
-shot(t0, 'day', hold(t0, { tg: P(6.4, 0.8, DY), w: 3.2, yaw: -20, elev: 4, fov: 40 }, [{ at: 0.1, f: 32, wMul: 2.4, dElev: 10 }], { type: 'ws', push: 0 }),
+shot(t0, 'day', hold(t0, { tg: P(6.4, 0.8, DY), w: 3.2, yaw: -20, elev: 9, fov: 40 }, [{ at: 0.1, f: 32, wMul: 2.4, dElev: 10 }], { type: 'ws', push: 0 }),
   (u, t) => { place(HORN, P(6.4, 0.8), RY(90), 'point', 'neutral', t, { still: true }); }, { mer: 'british', sunYaw: 40 }); }
 { const t0 = WT(6, 'votes');
 shot(t0, 'day', hold(t0, { tg: P(-1.6, 0, DY), w: 5.4, yaw: 70, elev: 6, fov: 42 }, [{ T: t0 + B2, f: 24, wMul: 0.62 }], { type: 'fs' }),
   (u, t) => { CREW.forEach((c, i) => place(c, P(-3.6 + (i % 3) * 1.45, i < 3 ? -0.8 : 0.9), RY(70 - (i % 3) * 8), u > 0.2 ? 'raise' : 'hips', 'angry', t, { ph: i })); place(TEACH, P(0.4, 1.5), RY(80), 'raise', 'smug', t);
     walkTo(HORN, P(1.2, 0.0), P(1.8, 0.0), u, 0.4, 0.85, RY(-100), 'idle', u > 0.35 ? 'shock' : 'worried', t, { ry0: RY(-100) }); }, { mer: 'far', sunYaw: 45 }); }
-// ---- 1718: the pardon (MS, then an insert of the King's seal), and the hunt
+// ---- 1718: the pardon (MS, then a prop close-up of the King's seal), and the hunt
 const SCROLLAT = heldAt(HORN, P(-6.2, 0.8), RY(60), 'hold', SCROLL, [-0.1, 0.05, 0.06], [-0.25, 0, 0]);
 { const t0 = WT(7, 'He');
 shot(t0, 'day', hold(t0, { tg: P(-6.2, 0.8, DY + 0.1), w: 2.2, yaw: 58, elev: 0, fov: 38, ox: -0.17 }, [], { type: 'ms' }),
   (u, t) => { place(HORN, P(-6.2, 0.8), RY(60), 'hold', 'smug', t); HORN.hand('r').add(SCROLL); SCROLL.position.set(-0.1, 0.05, 0.06); SCROLL.rotation.set(-0.25, 0, 0); }, { mer: 'far', pirFlag: 'ensign', sunYaw: 45, focusOn: HORN, xf: true }); }
 { const t0 = WT(7, "King's");
-shot(t0, 'day', hold(t0, { tg: SCROLLAT.clone(), w: 0.9, yaw: 60, elev: 10, fov: 36 }, [], { type: 'insert', push: 0.0022 }),
+shot(t0, 'day', hold(t0, { tg: SCROLLAT.clone(), w: 0.95, yaw: 60, elev: 8, fov: 36, oy: -0.05 }, [], { type: 'cu', push: 0.0022 }),
   (u, t) => { place(HORN, P(-6.2, 0.8), RY(60), 'hold', 'smug', t, { still: true }); HORN.hand('r').add(SCROLL); SCROLL.position.set(-0.1, 0.05, 0.06); SCROLL.rotation.set(-0.25, 0, 0); },
-  { mer: 'far', pirFlag: 'ensign', sunYaw: 45, fx: [[WT(7, 'pardon'), 'glow', () => SCROLL.localToWorld(V(0.08, -0.12, 0.02)), 0.5]] }); }
+  { mer: 'far', pirFlag: 'ensign', sunYaw: 45, focusOn: HORN, fx: [[WT(7, 'pardon'), 'glow', () => SCROLL.localToWorld(V(0.08, -0.12, 0.02)), 0.3]] }); }
 { const t0 = WT(7, 'hunting');
-shot(t0, 'day', hold(t0, { tg: P(6.3, 0.9, DY - 0.3), w: 2.6, yaw: 68, elev: 20, fov: 40, roll: 7 }, [{ T: WT(7, 'pirates') + B2, f: 24, wMul: 0.62 }], { type: 'ms' }),
+shot(t0, 'day', hold(t0, { tg: P(6.3, 0.9, DY), w: 2.6, yaw: 68, elev: 20, fov: 40, roll: 7 }, [{ T: WT(7, 'pirates') + B2, f: 24, wMul: 0.62 }], { type: 'ms' }),
   (u, t) => { place(HORN, P(6.3, 0.9), RY(78), 'point', 'angry', t); }, { mer: 'enemy', pirFlag: 'ensign', sunYaw: -60, focusOn: HORN }); }
 // ---- 1719: the reef
 shot(WT(8, 'A'), 'storm', (u) => { const A = frame(REEF.position.clone().add(V(-6, 4, -1)), 30, 70 + u * 10, 8, 44); A.dof = 0; return A; },
