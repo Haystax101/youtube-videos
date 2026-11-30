@@ -1,0 +1,182 @@
+{
+ "title": "His soup exploded when he lit it",
+ "style": "set3d",
+ "look": "sticky",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael",
+  "ray": "bm_george",
+  "mate": "bm_lewis"
+ },
+ "speed": 1.28,
+ "cb_speed": 1.28,
+ "tail": 0.5,
+ "music": {
+  "mood": "hype"
+ },
+ "pronounce": {},
+ "label": "SOUP THAT *EXPLODES*",
+ "beats": [
+  {
+   "id": "hook",
+   "lines": [
+    {
+     "text": "He lit his soup with a cigarette, and it blew up in his face."
+    }
+   ],
+   "hold": 0.05,
+   "label": "SOUP THAT *EXPLODES*",
+   "hook": true
+  },
+  {
+   "id": "beach",
+   "lines": [
+    {
+     "text": "It's June, and a young British soldier called Ray is wading up a beach in Normandy, soaked and starving."
+    }
+   ],
+   "hold": 0.05,
+   "label": "JUNE 1944"
+  },
+  {
+   "id": "tin",
+   "lines": [
+    {
+     "text": "In his pack is something brand new: a tin of tomato soup that cooks itself. No stove, no smoke."
+    }
+   ],
+   "hold": 0.05,
+   "label": "THE MAGIC TIN"
+  },
+  {
+   "id": "light",
+   "lines": [
+    {
+     "text": "You punch two holes in the lid, light the wick with your cigarette, and four minutes later, it's piping hot."
+    }
+   ],
+   "hold": 0.05,
+   "label": "FOUR MINUTES"
+  },
+  {
+   "id": "love",
+   "lines": [
+    {
+     "text": "The soldiers love it. Hot soup, in a muddy field, in the middle of a war."
+    }
+   ],
+   "hold": 0.05
+  },
+  {
+   "id": "bang",
+   "lines": [
+    {
+     "text": "Then one night, the tin next to Ray goes off like a grenade, and hot soup sprays everyone in range."
+    },
+    {
+     "text": "Was that the Germans?",
+     "speaker": "ray"
+    },
+    {
+     "text": "Nope. Tomato.",
+     "speaker": "mate"
+    }
+   ],
+   "hold": 0.05,
+   "label": "THAT NIGHT"
+  },
+  {
+   "id": "nick",
+   "lines": [
+    {
+     "text": "It keeps happening all over France, so the soldiers give it a nickname: self propelled soup."
+    }
+   ],
+   "hold": 0.05,
+   "label": "*SELF-PROPELLED* SOUP"
+  },
+  {
+   "id": "why",
+   "lines": [
+    {
+     "text": "So why would a tin of soup explode?"
+    }
+   ],
+   "hold": 0.05
+  },
+  {
+   "id": "see",
+   "lines": [
+    {
+     "text": "You see, a heater tube runs right down the middle of the tin. It boils the soup from the inside, and boiling soup makes steam. Those two holes are its only way out. Forget them in a hurry, and the pressure builds until the tin bursts."
+    }
+   ],
+   "hold": 0.05
+  },
+  {
+   "id": "egg",
+   "lines": [
+    {
+     "text": "It's like putting an egg in the microwave. It's fine, it's fine, it's fine, and then it isn't."
+    }
+   ],
+   "hold": 0.05
+  },
+  {
+   "id": "pay",
+   "lines": [
+    {
+     "text": "So on D Day, one of the most dangerous things in a soldier's pack was his lunch."
+    },
+    {
+     "text": "Follow for more interesting cartoons."
+    }
+   ],
+   "hold": 0.05
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "hype",
+   "ending_cta": "follow",
+   "speed": 1.28,
+   "narrator": "chatterbox_michael",
+   "hook_form": "he_statement",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "survives",
+   "look": "sticky",
+   "length": "ricks",
+   "structure": "ricks_spine"
+  },
+  "ending_cta": "follow",
+  "hypothesis": "First Short in the Ricks Clips spine (paradox hook, escalation, mystery, 'You see,' pivot, analogy, ironic payoff) at Ricks length; does average view duration beat our 18-26 s ceiling?",
+  "facts": [
+   {
+    "claim": "British troops were first issued self-heating tins of soup in their ration packs for the Normandy landings, June 1944; Heinz made them with a heater invented and patented by ICI.",
+    "source": "Scott Polar Research Institute museum, 'Object in focus: self-heating cocoa tin' (2015); Normandy War Guide, 'Heinz self-heating soup'"
+   },
+   {
+    "claim": "You pierced two holes in the lid and lit a wick at the top (the instructions suggested a cigarette); a central tube of smokeless fuel heated the soup in about four minutes.",
+    "source": "Papers Past: wartime press report of the War Office demonstration (14 Jan 1944); Normandy War Guide quoting the printed instructions; Science Museum Group object co154244"
+   },
+   {
+    "claim": "Cans sometimes exploded, showering hot soup on anyone within range; veterans called it 'self propelled soup'. Veteran Raymond Eaglen recalled cans exploding in Normandy.",
+    "source": "Science Museum Group collection (self-heating cans); TheJournal.ie (2014); Normandy War Guide"
+   },
+   {
+    "claim": "Mechanism: the holes let steam out; an unpierced can traps the steam from the boiling soup until the pressure bursts it (same as an egg exploding in a microwave).",
+    "source": "Normandy War Guide ('forgetting to pierce the top ... tendency to explode'); basic physics"
+   }
+  ],
+  "scores": {
+   "fact": 5,
+   "arc": 4,
+   "hook": 4,
+   "pace": 4,
+   "craft": 5
+  },
+  "notes": "Ray is the veteran Raymond Eaglen, who remembered cans exploding; the 'Was that the Germans? / No. Tomato.' exchange is a dramatised joke. Tins on screen carry no brand."
+ }
+}

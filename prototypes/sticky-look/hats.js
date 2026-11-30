@@ -371,10 +371,23 @@ function straw(THREE, o) {
   g.userData.bottom = 0.06; return g;
 }
 
+// British Mk II "Brodie" steel helmet (WW2): a shallow dome on a wide, slightly drooping flat brim, rolled rim edge,
+// painted khaki with a matt sand-grit finish. Sits high on the head like the real thing.
+function brodie(THREE, o) {
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body); body.position.set(0, 0.13, 0); body.rotation.x = -0.08;
+  const m = mat(THREE, o.color, feltTex(THREE), { roughness: 0.85, ns: 0.5 });
+  // one lathe profile: brim edge -> brim -> dome -> top
+  const prof = [[0.335, -0.028], [0.33, -0.022], [0.3, -0.012], [0.25, -0.002], [0.205, 0.0], [0.2, 0.03], [0.188, 0.07], [0.16, 0.105], [0.115, 0.13], [0.06, 0.142], [0.0, 0.145]];
+  const hg = shell(THREE, prof, 0.008, 48, { uRep: 3 }); hg.scale(1, 1, 0.92); body.add(new THREE.Mesh(hg, m));
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.335, 0.008, 6, 64).rotateX(Math.PI / 2), mat(THREE, shade(o.color, 0.8), null, { roughness: 0.7 })); rim.scale.z = 0.92; rim.position.y = -0.028; body.add(rim);
+  if (o.net) { const nm = mat(THREE, o.trim || shade(o.color, 0.7), null, { roughness: 1 }); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; const t = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.004, 4, 24, Math.PI * 0.5), nm); t.position.y = 0.06; t.rotation.set(Math.PI / 2, 0, a); body.add(t); } }
+  g.userData.bottom = 0.1; return g;
+}
+
 const DEF = {
   tricorn: { color: '#2a2226', trim: '#b08a4a' }, captain: { color: '#1e1a22', trim: '#e0b84a', plume: '#f4efe6' },
   bandana: { color: '#c43a2e', dots: null }, knit: { color: '#a8322c', trim: null, pom: true }, straw: { color: '#d8b870', trim: '#7a3a2a' },
-  bicorn: { color: '#1e1a22', trim: '#e0b84a' },
+  bicorn: { color: '#1e1a22', trim: '#e0b84a' }, brodie: { color: '#6b6a3e', trim: '#4a4a2a' },
 };
 export const HAT_KINDS = Object.keys(DEF);
 // ---- flat cel mode (opts.flat, used by the sticky cut-out figures): every textured / physical material becomes a hard
@@ -403,7 +416,7 @@ function flatten(THREE, g, kind) {
 export function makeHat(THREE, kind = 'tricorn', opts = {}) {
   THREE_BA = THREE.Float32BufferAttribute;
   const o = { ...(DEF[kind] || DEF.tricorn), ...Object.fromEntries(Object.entries(opts).filter(([, v]) => v !== undefined)) };
-  const g = kind === 'captain' ? tricorn(THREE, o, true) : kind === 'bandana' ? bandana(THREE, o) : kind === 'knit' ? knit(THREE, o) : kind === 'straw' ? straw(THREE, o) : kind === 'bicorn' ? bicorn(THREE, o) : tricorn(THREE, o, false);
+  const g = kind === 'captain' ? tricorn(THREE, o, true) : kind === 'bandana' ? bandana(THREE, o) : kind === 'knit' ? knit(THREE, o) : kind === 'straw' ? straw(THREE, o) : kind === 'bicorn' ? bicorn(THREE, o) : kind === 'brodie' ? brodie(THREE, o) : tricorn(THREE, o, false);
   g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   if (opts.flat) flatten(THREE, g, kind);
   addInk(THREE, g, 0.006);
