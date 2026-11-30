@@ -572,4 +572,232 @@ export function capstan(T3, opts = {}) {
   B.to(g); return finish(g, 'capstan');
 }
 
-export const ALL = { barrel, crate, cannon, ropeCoil, lantern, bucket, mop, cannonballs, tankard, cutlass, spyglass, bottle, chest, grating, capstan };
+// ================================================================ EP023 additions (borrowed ammo, 1714) ===============
+// rowboat, telescope, wineGlass, pewterCup, ruleBook, epaulette, captainBadge, quill, inkwell, hourglass, gavel,
+// powderBarrel, cannonball, cannonballPile. Same rules as above: (THREE, opts) => Group, origin at the base centre on
+// the floor unless noted, metres. Ricks props read big: hand props default to ~1.3-1.5x real size (opts.scale).
+function xmat(key, make) { return C.mat[key] || (C.mat[key] = make()); }
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+// rowing boat ~4.2 m, bow toward +x, origin at the waterline centre (y = 0 is the water surface; keel at -0.3).
+// opts: { paint: '#2f6fa8' (lower hull), band: '#f2ece0' (upper strakes), wood, oars: 4 (0, 2 or 4), seed }
+// userData.oars = [{ pivot, side, x }]: pivot Groups at the oarlocks (rotation order YXZ: y = sweep, x = blade dip).
+// userData.row(t, { speed = 0.75 strokes/s, amp = 0.42 rad, phase = 0 }) animates all oars (catch, drive, lift, recover).
+// userData.seats = [Vector3] thwart tops for sitting rowers (face -x, toward the stern); userData.bow / stern points.
+export function rowboat(T3, opts = {}) {
+  init(T3); const g = new THREE.Group(), B = new Bld(), L = 4.2, Bm = 0.78, KEEL = -0.3, TOP = 0.3, NX = 40, NV = 16, seed = opts.seed ?? 3;
+  const hw = (x) => { const k = (x + L / 2) / L; if (k > 0.55) { const b = (k - 0.55) / 0.45; return Bm * Math.sqrt(Math.max(0, 1 - b * b)); } return Bm * (0.6 + 0.4 * Math.sin(k / 0.55 * Math.PI / 2)); };
+  const sheer = (x) => { const k = (x + L / 2) / L; return 0.1 * Math.pow(2 * k - 1, 2) + (k > 0.5 ? 0.1 * Math.pow((k - 0.5) * 2, 3) : 0); };
+  const hullGeo = (inset, flip) => { const pos = [], uv = [], idx = [];
+    for (let i = 0; i <= NX; i++) { const x = -L / 2 + i / NX * L, w = Math.max(0.01, hw(x) - inset), top = TOP + sheer(x) - inset * 0.2, bot = KEEL + inset;
+      for (let j = 0; j <= NV; j++) { const v = j / NV, th = (v - 0.5) * Math.PI, c = Math.cos(th), s = Math.sin(th);
+        pos.push(x, top - (top - bot) * Math.pow(Math.abs(c), 0.55), w * Math.sign(s) * Math.pow(Math.abs(s), 0.45)); uv.push(x / 1.4, 1 - Math.abs(v - 0.5) * 2); } }
+    for (let i = 0; i < NX; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + NV + 1; flip ? idx.push(a, a + 1, b, b, a + 1, b + 1) : idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); gg.setIndex(idx); gg.computeVertexNormals(); return gg; };
+  const paint = new THREE.Color(opts.paint || '#2f6fa8'), band = new THREE.Color(opts.band || '#f2ece0');
+  const outer = hullGeo(0, false); { const p = outer.attributes.position, uv = outer.attributes.uv, col = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) { const v = uv.getY(i), c = v > 0.78 ? band : v > 0.72 ? new THREE.Color('#c8402e') : paint, k = v < 0.12 ? 0.85 : 1; col.set([c.r * k, c.g * k, c.b * k], i * 3); }
+    outer.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
+  B.add(outer, `boards|#e8e0d0|9|${seed + 40}`, null, 'none');
+  const inner = hullGeo(0.035, true); vcol(inner, '#e8c08a'); B.add(inner, `boards|${BASE.oak}|9|${seed + 41}`, null, 'none');
+  // gunwale caps, stem, transom, keel strip
+  for (const s of [-1, 1]) { const pts = []; for (let i = 0; i <= 24; i++) { const x = -L / 2 + 0.02 + i / 24 * (L - 0.06); pts.push([x, TOP + sheer(x) + 0.015, s * (hw(x) - 0.01)]); } tube(B, pts, 0.03, 'wood', { segs: 48, radial: 6, tint: WOOD.dark }); }
+  { const pts = []; for (let i = 0; i <= 8; i++) { const t = i / 8, x = L / 2 - 0.02 + Math.sin(t * Math.PI / 2) * 0.06; pts.push([x, KEEL + 0.02 + t * (TOP + sheer(L / 2) - KEEL + 0.08), 0]); } tube(B, pts, 0.035, 'wood', { segs: 16, radial: 6, tint: WOOD.dark }); }
+  board(B, 0.06, TOP + sheer(-L / 2) - KEEL - 0.04, hw(-L / 2) * 2 - 0.02, M(-L / 2 + 0.02, (TOP + sheer(-L / 2) + KEEL) / 2 + 0.03, 0), { tint: WOOD.oak, seed: seed + 3, grain: 'z', r: 0.015 });
+  board(B, L - 0.4, 0.05, 0.07, M(0.05, KEEL - 0.015, 0), { tint: WOOD.dark, seed: seed + 4, r: 0.01 });
+  // ribs inside
+  for (let i = 1; i < 9; i++) { const x = -L / 2 + i * L / 9.5, w = hw(x) - 0.05, top = TOP + sheer(x) - 0.02, pts = [];
+    for (let j = 0; j <= 10; j++) { const th = (j / 10 - 0.5) * Math.PI, c = Math.cos(th), s = Math.sin(th); pts.push([x, top - (top - KEEL - 0.04) * Math.pow(Math.abs(c), 0.55), w * Math.sign(s) * Math.pow(Math.abs(s), 0.45)]); }
+    tube(B, pts, 0.018, 'wood', { segs: 20, radial: 5, tint: WOOD.dark }); }
+  // floorboards and thwarts
+  board(B, L * 0.62, 0.025, 0.7, M(-0.1, KEEL + 0.1, 0), { tint: WOOD.warm, seed: seed + 5, r: 0.008 });
+  const thx = [-1.15, -0.05, 1.0], seats = [];
+  for (const x of thx) { const w = hw(x) * 2 - 0.08, y = TOP - 0.06 + sheer(x) * 0.5; board(B, 0.26, 0.04, w, M(x, y, 0), { tint: WOOD.oak, seed: seed + 6 + x * 3, grain: 'z', r: 0.01 }); seats.push(new THREE.Vector3(x, y + 0.02, 0)); }
+  board(B, 0.5, 0.04, hw(-1.9) * 2 - 0.1, M(-1.85, TOP - 0.02 + sheer(-1.85) * 0.5, 0), { tint: WOOD.oak, seed: seed + 9, grain: 'z', r: 0.01 });   // stern sheets
+  // oarlocks
+  const lockX = [-0.55, 0.5].slice(0, Math.ceil((opts.oars ?? 4) / 2)), locks = [];
+  for (const x of lockX) for (const s of [-1, 1]) { const y = TOP + sheer(x) + 0.03, z = s * (hw(x) - 0.01); const lg = lathe([[0.0, 0], [0.018, 0], [0.018, 0.04], [0.0, 0.04]], 8); vcol(lg, '#7a8494'); B.add(lg, 'iron', M(x, y, z));
+    const fork = new THREE.TorusGeometry(0.035, 0.008, 5, 10, Math.PI); vcol(fork, '#7a8494'); B.add(fork, 'iron', M(x, y + 0.04, z, 0, 0, Math.PI)); locks.push([x, y + 0.05, z, s]); }
+  // a coil of rope and a little anchor in the bow
+  { const c = new THREE.TorusGeometry(0.12, 0.022, 6, 18); vcol(c, '#c8a46e'); B.add(c, 'rope', M(1.55, KEEL + 0.16, 0, Math.PI / 2)); const c2 = new THREE.TorusGeometry(0.09, 0.022, 6, 18); vcol(c2, '#b8945e'); B.add(c2, 'rope', M(1.55, KEEL + 0.2, 0.02, Math.PI / 2)); }
+  B.to(g);
+  if (opts.oars !== 0) { const oars = []; const OB = new Bld(), proto = new THREE.Group();
+    const sh = new THREE.CylinderGeometry(0.022, 0.026, 2.5, 8); vcol(sh, '#e8c890'); OB.add(sh, 'wood', M(0, 0, 0.65, Math.PI / 2));
+    const grip = new THREE.CylinderGeometry(0.026, 0.026, 0.22, 8); vcol(grip, '#9a6a40'); OB.add(grip, 'wood', M(0, 0, -0.5, Math.PI / 2));
+    const blade = rbox(0.015, 0.16, 0.6, 0.006); projUV(blade, 'z', 1, 0.33, 7); vcol(blade, '#f2ece0', 0.2, (x, y, z) => (z > 0.18 ? 1 : 1)); OB.add(blade, 'wood', M(0, 0, 1.75, 0, 0, Math.PI / 2));
+    const tip = rbox(0.017, 0.162, 0.12, 0.006); vcol(tip, opts.paint || '#2f6fa8'); OB.add(tip, 'paint', M(0, 0, 2.0, 0, 0, Math.PI / 2));
+    const lth = new THREE.CylinderGeometry(0.03, 0.03, 0.14, 8, 1, true); vcol(lth, '#ffffff'); OB.add(lth, 'leather', M(0, 0, 0.02, Math.PI / 2)); OB.to(proto);
+    for (const [x, y, z, s] of locks) { const pv = new THREE.Group(); pv.position.set(x, y, z); pv.rotation.order = 'YXZ'; const o = proto.clone(); o.position.z = 0; pv.add(o); pv.userData.base = s > 0 ? 0 : Math.PI; pv.rotation.y = pv.userData.base; g.add(pv); oars.push({ pivot: pv, side: s, x }); }
+    g.userData.oars = oars;
+    g.userData.row = (t, { speed = 0.75, amp = 0.42, phase = 0 } = {}) => { for (const o of oars) { const p = (t * speed + phase) * Math.PI * 2, sw = Math.sin(p) * amp, inWater = Math.cos(p) > 0;
+        o.pivot.rotation.y = o.pivot.userData.base + o.side * sw; o.pivot.rotation.x = inWater ? 0.27 : 0.27 - 0.2 * Math.min(1, -Math.cos(p) * 2.2); } };
+    g.userData.row(0); }
+  g.userData.seats = seats; g.userData.bow = new THREE.Vector3(L / 2, TOP + sheer(L / 2), 0); g.userData.stern = new THREE.Vector3(-L / 2, TOP + sheer(-L / 2), 0); g.userData.length = L;
+  if (opts.scale) g.scale.setScalar(opts.scale); return finish(g, 'rowboat');
+}
+
+// naval telescope: the spyglass drawn out and scaled up (Ricks: props read big). opts.extended (1.35), opts.scale (1.35)
+export function telescope(T3, opts = {}) { const g = spyglass(T3, { extended: opts.extended ?? 1.35 }); g.scale.multiplyScalar(opts.scale ?? 1.35); g.name = 'telescope'; return g; }
+
+// wine glass (~0.17 m x scale 1.4): clear glass on a baluster stem, red wine (opts.fill 0..1, opts.wine colour)
+export function wineGlass(T3, opts = {}) {
+  init(T3); const B = new Bld(), g = new THREE.Group(), fill = opts.fill ?? 0.6;
+  const glass = xmat('glassClear', () => STD({ color: '#eef6ff', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.35, envMapIntensity: 1.8, vertexColors: true, depthWrite: false }));
+  const wine = xmat('wine' + (opts.wine || ''), () => STD({ color: opts.wine || '#b0182a', roughness: 0.15, emissive: '#4a0410', emissiveIntensity: 0.35, vertexColors: true }));
+  const pr = [[0, 0], [0.034, 0], [0.036, 0.004], [0.01, 0.012], [0.006, 0.03], [0.011, 0.045], [0.006, 0.06], [0.006, 0.072], [0.018, 0.08], [0.036, 0.1], [0.042, 0.13], [0.04, 0.165], [0.037, 0.168]];
+  const gg = lathe(pr, 24); vcol(gg, '#ffffff'); B.add(gg, glass);
+  const ly = 0.08 + 0.08 * fill, rIn = (y) => (y < 0.1 ? 0.018 + (y - 0.08) * 0.9 : 0.034 + (y - 0.1) * 0.12) - 0.003;
+  const wg = lathe([[0, 0.081], [rIn(0.09), 0.09], [rIn(0.1), 0.1], [rIn(ly), ly], [0, ly]], 20); vcol(wg, '#ffffff'); B.add(wg, wine);
+  B.to(g); for (const m of g.children) if (m.material === glass) { m.renderOrder = 2; m.castShadow = false; }
+  g.scale.setScalar(opts.scale ?? 1.4); g.userData.rim = new THREE.Vector3(0, 0.168, 0); return finish(g, 'wineGlass');
+}
+// pewter cup (~0.13 m x scale 1.4) with a scroll handle and wine inside
+export function pewterCup(T3, opts = {}) {
+  init(T3); const B = new Bld(), g = new THREE.Group(), pw = '#c4ccd6';
+  const pewter = xmat('pewter', () => STD({ map: tex('iron').map, normalMap: tex('iron').normalMap, vertexColors: true, metalness: 0.45, roughness: 0.38 }));
+  const pr = [[0, 0], [0.05, 0], [0.052, 0.006], [0.044, 0.014], [0.04, 0.03], [0.041, 0.1], [0.046, 0.126], [0.048, 0.132], [0.043, 0.132], [0.038, 0.105], [0.036, 0.03], [0, 0.03]];
+  const cg = lathe(pr, 24); vcol(cg, pw); B.add(cg, pewter);
+  for (const y of [0.03, 0.1]) { const rg = new THREE.TorusGeometry(0.042, 0.004, 5, 24); vcol(rg, pw); B.add(rg, pewter, M(0, y, 0, Math.PI / 2)); }
+  tube(B, [[0.04, 0.11, 0], [0.07, 0.112, 0], [0.085, 0.085, 0], [0.075, 0.05, 0], [0.042, 0.035, 0]], 0.007, pewter, { segs: 16, radial: 6, tint: pw });
+  if (opts.wine !== false) { const w = new THREE.CircleGeometry(0.037, 20); vcol(w, '#ffffff'); B.add(w, xmat('wine', () => STD({ color: '#b0182a', roughness: 0.15, emissive: '#4a0410', emissiveIntensity: 0.35, vertexColors: true })), M(0, 0.112, 0, -Math.PI / 2)); }
+  B.to(g); g.scale.setScalar(opts.scale ?? 1.4); return finish(g, 'pewterCup');
+}
+
+// rule book: a big open book (0.66 x 0.46 open) with painted pages (not blank). Origin at the spine, base on the surface,
+// pages face +y, the top of the pages toward -z (read from +z). opts: { title: 'ARTICLES OF WAR', article: 'ARTICLE XII',
+//   rule: 'EVERY CAPTAIN SHALL CHASE THE ENEMY THAT RUNS', cover: '#7a2a22', scale: 1 }
+export function ruleBook(T3, opts = {}) {
+  init(T3); const B = new Bld(), g = new THREE.Group(), pw = 0.3, ph = 0.44, cov = opts.cover || '#7a2a22';
+  const title = opts.title || 'ARTICLES OF WAR', art = opts.article || 'ARTICLE XII', rule = opts.rule || 'EVERY CAPTAIN SHALL CHASE THE ENEMY THAT RUNS, HOWEVER GREAT';
+  const page = (left) => xmat('page' + left + title + rule, () => STD({ roughness: 0.92, vertexColors: true, map: canvasTex(512, 768, (x, w, h) => {
+    x.fillStyle = '#f6ecd2'; x.fillRect(0, 0, w, h); const gr = x.createLinearGradient(left ? w : 0, 0, left ? w - 90 : 90, 0); gr.addColorStop(0, 'rgba(150,110,60,.35)'); gr.addColorStop(1, 'rgba(150,110,60,0)'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 30; i++) { x.fillStyle = `rgba(190,150,90,${0.04 + Math.random() * 0.05})`; x.beginPath(); x.arc(Math.random() * w, Math.random() * h, 10 + Math.random() * 40, 0, 7); x.fill(); }
+    x.strokeStyle = '#8a2a22'; x.lineWidth = 4; x.strokeRect(34, 34, w - 68, h - 68); x.lineWidth = 1.5; x.strokeRect(44, 44, w - 88, h - 88);
+    const lines = (y0, y1, wd = 1) => { x.fillStyle = 'rgba(40,30,30,.75)'; for (let y = y0; y < y1; y += 22) { let u = 64; while (u < w - 70) { const L = 14 + Math.random() * 40; if (u + L > w - 64) break; x.fillRect(u, y, L * wd, 5); u += L + 9; } } };
+    x.fillStyle = '#2a1e1e'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    if (left) { x.font = '700 30px Georgia, serif'; x.fillText(title, w / 2, 90); x.fillStyle = '#8a2a22'; x.fillRect(w / 2 - 100, 116, 200, 4); lines(150, 420);
+      x.fillStyle = '#b8262c'; x.beginPath(); x.arc(w / 2, 560, 70, 0, 7); x.fill(); x.fillStyle = '#e8b44c'; x.font = '900 70px Georgia, serif'; x.fillText('F4', w / 2, 562); lines(660, 720); }
+    else { x.font = '700 34px Georgia, serif'; x.fillText(art, w / 2, 90); x.fillStyle = '#b8262c'; x.font = '900 120px Georgia, serif'; x.textAlign = 'left'; x.fillText(rule[0], 60, 200);
+      x.fillStyle = '#1e1414'; x.font = '800 36px Georgia, serif'; x.textAlign = 'left'; const words = rule.slice(1).split(' '); let line = rule[0] === ' ' ? '' : '', y = 170, xx = 150, first = true;
+      // the rule, large and readable: first two lines beside the drop cap, then full width
+      let cur = ''; const out = []; let maxW = w - 150 - 80; for (const wd of (words[0] === '' ? words.slice(1) : words)) { const tryS = cur ? cur + ' ' + wd : wd; if (x.measureText(tryS).width > maxW) { out.push(cur); cur = wd; if (out.length === 2) maxW = w - 150; } else cur = tryS; } out.push(cur);
+      out.forEach((s, i) => { x.fillText(i === 0 ? s : s, i < 2 ? 150 : 64, 170 + i * 52); }); void line; void xx; void first; void y;
+      x.fillStyle = '#8a2a22'; x.fillRect(64, 190 + out.length * 52, w - 128, 3); lines(230 + out.length * 52, 700); }
+    x.fillStyle = 'rgba(40,30,30,.6)'; x.font = '600 22px Georgia, serif'; x.textAlign = 'center'; x.fillText(left ? '- 23 -' : '- 24 -', w / 2, h - 60); }) }));
+  // covers (boards) slightly bigger than the pages, opened nearly flat
+  for (const s of [-1, 1]) { const cg = rbox(pw + 0.025, 0.018, ph + 0.03, 0.006); projUV(cg, 'x', 0.3, 0.3, 3 + s); vcol(cg, cov, 0.25); B.add(cg, 'leather', M(s * (pw / 2 + 0.01), 0.009, 0, 0, 0, s * -0.04));
+    for (const z of [-1, 1]) { const cn = new THREE.BoxGeometry(0.05, 0.02, 0.05); vcol(cn, '#e4b24a'); B.add(cn, 'brass', M(s * (pw + 0.005), 0.012 + Math.abs(s) * 0.01, z * (ph / 2 - 0.01), 0, Math.PI / 4)); } }
+  // page blocks: curved top surfaces (rising from the outer edge toward the spine, dipping into the gutter)
+  for (const s of [-1, 1]) { const pg = new THREE.PlaneGeometry(pw, ph, 18, 1).rotateX(-Math.PI / 2), P = pg.attributes.position;
+    for (let i = 0; i < P.count; i++) { const u = (s > 0 ? P.getX(i) + pw / 2 : pw / 2 - P.getX(i)) / pw; const y = 0.03 + 0.028 * Math.sin(Math.min(1, (1 - u) * 1.15) * Math.PI / 2) * (u > 0.08 ? 1 : u / 0.08) + (u < 0.06 ? -0.02 * (1 - u / 0.06) : 0); P.setX(i, P.getX(i) + s * pw / 2); P.setY(i, y); }
+    pg.computeVertexNormals(); vcol(pg, '#ffffff'); B.add(pg, page(s < 0), null, 'none');
+    const blk = rbox(pw - 0.01, 0.03, ph - 0.006, 0.004); vcol(blk, '#efe2c2'); B.add(blk, 'paint', M(s * pw / 2, 0.03, 0)); }
+  // ribbon bookmark
+  { const rb = new THREE.PlaneGeometry(0.025, 0.28, 1, 6), P = rb.attributes.position; for (let i = 0; i < P.count; i++) { const v = P.getY(i) / 0.28 + 0.5; P.setZ(i, (1 - v) * 0.0); } rb.rotateX(-Math.PI / 2); rb.translate(0.01, 0.062, ph / 2 + 0.1); vcol(rb, '#c8202c'); B.add(rb, xmat('ribbon', () => STD({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide })), null, 'none'); }
+  B.to(g); g.scale.setScalar(opts.scale ?? 1); return finish(g, 'ruleBook');
+}
+
+// epaulette: gold shoulder board with a crescent and bullion fringe. Origin at the inner (collar) end, the board runs
+// along +x, fringe hangs -y; ~0.2 m long x opts.scale (default 1.6 to read on Ricks characters).
+export function epaulette(T3, opts = {}) {
+  init(T3); const B = new Bld(), g = new THREE.Group(), gd = '#f2c24a';
+  const gold = xmat('epGold', () => STD({ map: tex('brass').map, normalMap: tex('brass').normalMap, vertexColors: true, metalness: 0.3, roughness: 0.35, emissive: '#6a4400', emissiveIntensity: 0.25 }));
+  const pad = new THREE.CylinderGeometry(0.05, 0.05, 0.012, 24); vcol(pad, opts.cloth || '#1f2f6a'); B.add(pad, 'paint', M(0.09, 0.006, 0, 0, 0, 0, [2.0, 1, 1]));
+  const edge = new THREE.TorusGeometry(0.05, 0.006, 5, 28); vcol(edge, gd); B.add(edge, gold, M(0.09, 0.012, 0, Math.PI / 2, 0, 0, [2.0, 1, 1]));
+  const cres = new THREE.TorusGeometry(0.055, 0.016, 6, 20, Math.PI * 1.1); vcol(cres, gd); B.add(cres, gold, M(0.15, 0.014, 0, Math.PI / 2, 0, -Math.PI * 0.55));
+  const btn = new THREE.SphereGeometry(0.012, 10, 6); vcol(btn, gd); B.add(btn, gold, M(0.012, 0.016, 0));
+  for (let i = 0; i < 18; i++) { const a = -Math.PI * 0.5 + i / 17 * Math.PI, x = 0.15 + Math.cos(a) * 0.06, z = Math.sin(a) * 0.06; const f = new THREE.CylinderGeometry(0.0065, 0.0065, 0.07, 6); vcol(f, i % 2 ? gd : '#e0a83a'); B.add(f, gold, M(x, -0.025, z, 0, 0, Math.cos(a) * 0.15)); }
+  B.to(g); g.scale.setScalar(opts.scale ?? 1.6); return finish(g, 'epaulette');
+}
+// captain's badge: a gold 8-point star with a red enamel centre and a crown boss, hanging from a red-white ribbon bow.
+// Origin at the ribbon top, faces +z; ~0.16 m tall x opts.scale (default 1.5). userData.sparkle = Vector3 for an fx sparkle.
+export function captainBadge(T3, opts = {}) {
+  init(T3); const B = new Bld(), g = new THREE.Group(), gd = '#f2c24a';
+  const gold = xmat('epGold', () => STD({ map: tex('brass').map, normalMap: tex('brass').normalMap, vertexColors: true, metalness: 0.3, roughness: 0.35, emissive: '#6a4400', emissiveIntensity: 0.25 }));
+  const star = new THREE.Shape(); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + Math.PI / 2, r = i % 2 ? 0.032 : 0.06; i ? star.lineTo(Math.cos(a) * r, Math.sin(a) * r) : star.moveTo(Math.cos(a) * r, Math.sin(a) * r); } star.closePath();
+  const sg = new THREE.ExtrudeGeometry(star, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 1 }); vcol(sg, gd); B.add(sg, gold, M(0, -0.1, 0));
+  const en = new THREE.CylinderGeometry(0.024, 0.024, 0.008, 20); vcol(en, '#c8202c'); B.add(en, xmat('enamel', () => STD({ vertexColors: true, roughness: 0.2, metalness: 0.1 })), M(0, -0.1, 0.012, Math.PI / 2));
+  const cr = new THREE.CylinderGeometry(0.012, 0.01, 0.012, 10); vcol(cr, gd); B.add(cr, gold, M(0, -0.096, 0.02, Math.PI / 2));
+  const rib = new THREE.Shape(); rib.moveTo(-0.03, 0); rib.lineTo(0.03, 0); rib.lineTo(0.022, -0.05); rib.lineTo(-0.022, -0.05); rib.closePath();
+  const rg = new THREE.ExtrudeGeometry(rib, { depth: 0.004, bevelEnabled: false }); vcol(rg, '#c8202c'); B.add(rg, 'paint', M(0, 0, 0));
+  const st = new THREE.PlaneGeometry(0.012, 0.05); vcol(st, '#f6f2ea'); B.add(st, 'paint', M(0, -0.025, 0.0045));
+  const ring = new THREE.TorusGeometry(0.007, 0.002, 5, 10); vcol(ring, gd); B.add(ring, gold, M(0, -0.054, 0.002));
+  B.to(g); g.scale.setScalar(opts.scale ?? 1.5); g.userData.sparkle = new THREE.Vector3(0.03, -0.12, 0.03); return finish(g, 'captainBadge');
+}
+
+// quill pen: white goose feather (painted barbs, alpha cut) on a shaft; origin at the nib, quill rises along +y
+// (opts.tilt rad leans it toward +x). ~0.3 m x opts.scale (1.3).
+export function quill(T3, opts = {}) {
+  init(T3); const B = new Bld(), g = new THREE.Group();
+  const fm = xmat('feather', () => STD({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide, alphaTest: 0.5, map: canvasTex(128, 512, (x, w, h) => {
+    x.fillStyle = '#fbf8f0'; x.beginPath(); x.moveTo(w / 2, h); x.bezierCurveTo(w * 0.05, h * 0.75, w * 0.02, h * 0.3, w * 0.42, 0); x.lineTo(w * 0.58, 0); x.bezierCurveTo(w * 0.98, h * 0.3, w * 0.9, h * 0.7, w / 2, h); x.fill();
+    x.strokeStyle = 'rgba(180,180,200,.6)'; x.lineWidth = 1.5; for (let y = 20; y < h - 30; y += 9) { x.beginPath(); x.moveTo(w / 2, y + 12); x.lineTo(w * 0.12, y); x.moveTo(w / 2, y + 12); x.lineTo(w * 0.88, y); x.stroke(); }
+    x.strokeStyle = '#d8d2c0'; x.lineWidth = 4; x.beginPath(); x.moveTo(w / 2, h); x.lineTo(w / 2, 0); x.stroke(); }) }));
+  const shaft = new THREE.CylinderGeometry(0.003, 0.005, 0.11, 6); vcol(shaft, '#efe6cc'); B.add(shaft, 'paint', M(0, 0.055, 0));
+  const nib = new THREE.ConeGeometry(0.005, 0.02, 6); vcol(nib, '#2a2426'); B.add(nib, 'paint', M(0, -0.002, 0, Math.PI));
+  const vane = new THREE.PlaneGeometry(0.06, 0.24, 1, 8), P = vane.attributes.position; for (let i = 0; i < P.count; i++) { const v = P.getY(i) / 0.24 + 0.5; P.setX(i, P.getX(i) + v * v * 0.03); P.setZ(i, Math.sin(v * 2) * 0.01); } vane.computeVertexNormals(); vcol(vane, '#ffffff'); B.add(vane, fm, M(0, 0.22, 0), 'none');
+  B.to(g); const outer = new THREE.Group(); outer.add(g); g.rotation.z = -(opts.tilt ?? 0.3); outer.scale.setScalar(opts.scale ?? 1.3); outer.name = 'quill'; return outer;
+}
+// inkwell: squat glass pot of ink with a brass collar (~0.07 m x scale 1.3)
+export function inkwell(T3, opts = {}) {
+  init(T3); const B = new Bld(), g = new THREE.Group();
+  const pot = lathe([[0, 0], [0.04, 0], [0.045, 0.01], [0.045, 0.04], [0.03, 0.055], [0.018, 0.06], [0.018, 0.068], [0, 0.068]], 20); vcol(pot, '#3a3a5a'); B.add(pot, xmat('inkGlass', () => STD({ vertexColors: true, roughness: 0.08, metalness: 0.2, envMapIntensity: 1.5 })));
+  const col = lathe([[0.019, 0.058], [0.024, 0.06], [0.024, 0.07], [0.019, 0.072]], 16); vcol(col, '#e4b24a'); B.add(col, 'brass');
+  const tray = lathe([[0, 0], [0.07, 0], [0.075, 0.008], [0.07, 0.01], [0, 0.006]], 24); vcol(tray, '#c4ccd6'); B.add(tray, 'iron', M(0, -0.008, 0));
+  B.to(g); g.scale.setScalar(opts.scale ?? 1.3); g.userData.mouth = new THREE.Vector3(0, 0.07, 0); return finish(g, 'inkwell');
+}
+// hourglass (~0.24 m x scale 1.2): wooden end plates, three turned posts, glass bulbs, sand (opts.k 0..1 = share run out)
+export function hourglass(T3, opts = {}) {
+  init(T3); const B = new Bld(), g = new THREE.Group(), H = 0.24, k = opts.k ?? 0.4;
+  for (const y of [0, H - 0.02]) { const p = new THREE.CylinderGeometry(0.07, 0.07, 0.02, 20); vcol(p, WOOD.dark); B.add(p, 'wood', M(0, y + 0.01, 0)); }
+  for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2; const po = lathe([[0, 0], [0.009, 0], [0.006, 0.05], [0.01, 0.1], [0.006, 0.15], [0.009, 0.2], [0, 0.2]], 8); vcol(po, WOOD.oak); B.add(po, 'wood', M(Math.cos(a) * 0.055, 0.02, Math.sin(a) * 0.055)); }
+  const bulb = lathe([[0.004, 0.02], [0.03, 0.03], [0.044, 0.06], [0.03, 0.1], [0.005, 0.12], [0.03, 0.14], [0.044, 0.18], [0.03, 0.21], [0.004, 0.22]], 18); vcol(bulb, '#ffffff');
+  B.add(bulb, xmat('glassClear', () => STD({ color: '#eef6ff', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.35, envMapIntensity: 1.8, vertexColors: true, depthWrite: false })));
+  const sand = xmat('sand', () => STD({ color: '#f0c878', roughness: 0.9, vertexColors: true }));
+  const bot = lathe([[0, 0.022], [0.028, 0.03], [0.038 * Math.min(1, k + 0.3), 0.03 + 0.04 * k], [0, 0.03 + 0.05 * k]], 14); vcol(bot, '#ffffff'); B.add(bot, sand);
+  const top = lathe([[0, 0.125], [0.03 * (1 - k) + 0.008, 0.14 + 0.03 * (1 - k)], [0, 0.14 + 0.04 * (1 - k)]], 14); vcol(top, '#ffffff'); B.add(top, sand);
+  B.to(g); for (const m of g.children) if (m.material.transparent) { m.castShadow = false; m.renderOrder = 2; } g.scale.setScalar(opts.scale ?? 1.2); return finish(g, 'hourglass');
+}
+// judge's gavel lying on its sound block: head along x, handle along +z. opts.block (true). userData.grip = handle end.
+export function gavel(T3, opts = {}) {
+  init(T3); const B = new Bld(), g = new THREE.Group(), r = 0.035, hy = (opts.block !== false ? 0.03 : 0) + r;
+  if (opts.block !== false) { const bl = lathe([[0, 0], [0.085, 0], [0.09, 0.008], [0.09, 0.022], [0.08, 0.03], [0, 0.03]], 24); vcol(bl, WOOD.dark); B.add(bl, 'wood', M(-0.02, 0, -0.03)); }
+  const head = lathe([[0, -0.075], [0.028, -0.075], [r, -0.065], [r, 0.065], [0.028, 0.075], [0, 0.075]], 16); vcol(head, '#b0703c'); B.add(head, 'wood', M(0, hy, 0, 0, 0, Math.PI / 2));
+  for (const x of [-0.05, 0.05]) { const b = new THREE.TorusGeometry(r + 0.001, 0.004, 5, 16); vcol(b, '#e4b24a'); B.add(b, 'brass', M(x, hy, 0, 0, Math.PI / 2)); }
+  const h = lathe([[0, 0], [0.01, 0], [0.013, 0.06], [0.011, 0.2], [0.016, 0.24], [0, 0.25]], 10); vcol(h, '#c08050'); B.add(h, 'wood', M(0, hy - 0.005, r * 0.6, Math.PI / 2 - 0.08));
+  B.to(g); g.scale.setScalar(opts.scale ?? 1.4); g.userData.grip = new THREE.Vector3(0, hy, 0.23); g.userData.head = new THREE.Vector3(0, hy, 0); return finish(g, 'gavel');
+}
+
+// empty powder barrel tipped on its side (open end toward +x), a dark scatter of the last grains, and its lid lying
+// beside it with a POWDER stencil. Origin at the floor under the barrel's middle.
+export function powderBarrel(T3, opts = {}) {
+  init(T3); const B = new Bld(), g = new THREE.Group(), H = 0.8, re = 0.24, rm = 0.29;
+  const rad = (y) => re + (rm - re) * (1 - Math.pow((y - H / 2) / (H / 2), 2));
+  staves(B, { H, rad, n: 18, thick: 0.024, tint: opts.wood || WOOD.oak, seed: opts.seed ?? 8, inner: 0.5 });
+  for (const [y, w] of [[0.05, 0.045], [0.18, 0.035], [0.62, 0.035], [0.75, 0.045]]) hoop(B, rad, y, w, { rivets: 6 });
+  const head = new THREE.CylinderGeometry(re - 0.02, re - 0.02, 0.025, 24); vcol(head, '#7a5a40'); B.add(head, `boards|${BASE.lid}|4|${(opts.seed ?? 8) + 3}`, M(0, 0.03, 0));
+  const inside = new THREE.CircleGeometry(re - 0.022, 24); vcol(inside, '#4a3020'); B.add(inside, 'paint', M(0, 0.045, 0, -Math.PI / 2));
+  const lay = new THREE.Group(); B.to(lay); lay.rotation.z = -Math.PI / 2; lay.position.set(-H / 2, rm, 0); g.add(lay);
+  // spilled grains: a flat dark irregular patch at the mouth
+  const sp = new THREE.Shape(); const r = K.rng(5); for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI * 2, rr = 0.16 + r() * 0.1; const px = Math.cos(a) * rr * 1.4, py = Math.sin(a) * rr; i ? sp.lineTo(px, py) : sp.moveTo(px, py); }
+  const sb = new Bld(), spg = new THREE.ShapeGeometry(sp); vcol(spg, '#3a3036'); sb.add(spg, 'paint', M(H / 2 + 0.12, 0.004, 0.05, -Math.PI / 2), 'none');
+  for (let i = 0; i < 26; i++) { const gr = new THREE.SphereGeometry(0.008, 5, 3); vcol(gr, '#2e2a30'); sb.add(gr, 'paint', M(H / 2 + 0.05 + r() * 0.4, 0.004, (r() - 0.5) * 0.4)); }
+  const lid = new THREE.CylinderGeometry(re - 0.01, re - 0.01, 0.03, 24); vcol(lid, '#f0d9b0'); sb.add(lid, `boards|${BASE.lid}|4|${(opts.seed ?? 8) + 5}`, M(0.15, 0.015, rm + 0.38));
+  const st = new THREE.PlaneGeometry(0.32, 0.32); vcol(st, '#ffffff'); sb.add(st, 'stencil|POWDER', M(0.15, 0.032, rm + 0.38, -Math.PI / 2), 'none');
+  sb.to(g); for (const m of g.children) if (m.material && m.material.transparent) m.castShadow = false;
+  g.userData.mouth = new THREE.Vector3(H / 2, rm, 0); return finish(g, 'powderBarrel');
+}
+// one cannonball (opts.r 0.075: oversized to read), origin at the floor
+export function cannonball(T3, opts = {}) { init(T3); const B = new Bld(), g = new THREE.Group(), r = opts.r ?? 0.075; const s = new THREE.SphereGeometry(r, 18, 12); projUV(s, 'x', 0.25, 0.25, 3); vcol(s, '#56606e'); B.add(s, 'iron', M(0, r, 0)); B.to(g); return finish(g, 'cannonball'); }
+// a loose pyramid of cannonballs on the floor (no frame) plus a couple of strays: opts.n balls per base side (3), opts.r
+export function cannonballPile(T3, opts = {}) {
+  init(T3); const B = new Bld(), g = new THREE.Group(), n = opts.n ?? 3, br = opts.r ?? 0.075, d = br * 2.02, r = K.rng(opts.seed ?? 9), sg = new THREE.SphereGeometry(br, 16, 10);
+  const ball = (x, y, z) => { const s = sg.clone(); projUV(s, 'x', 0.25, 0.25, Math.floor(r() * 99)); vcol(s, '#56606e', 0, () => 0.85 + r() * 0.3); B.add(s, 'iron', M(x, y, z, r() * 3, r() * 3)); };
+  for (let L = 0; L < n; L++) { const m = n - L, y = br + L * d * Math.SQRT1_2; for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) ball((i - (m - 1) / 2) * d, y, (j - (m - 1) / 2) * d); }
+  if (opts.strays !== false) { ball(n * d * 0.9, br, d * 0.6); ball(-n * d * 0.7, br, n * d * 0.8); }
+  B.to(g); return finish(g, 'cannonballPile');
+}
+
+export const ALL = { barrel, crate, cannon, ropeCoil, lantern, bucket, mop, cannonballs, tankard, cutlass, spyglass, bottle, chest, grating, capstan,
+  rowboat, telescope, wineGlass, pewterCup, ruleBook, epaulette, captainBadge, quill, inkwell, hourglass, gavel, powderBarrel, cannonball, cannonballPile };
+
