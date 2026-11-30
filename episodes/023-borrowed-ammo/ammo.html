@@ -412,13 +412,13 @@ shot(t0, 'day', hold(t0, { tg: P(-4.5, 0, DECK + 2.6), w: 15, yaw: 58, elev: 10,
 // ---- 3 He spots a ship flying a British flag: over Wessel's shoulder, the camera turns and zooms to the far sail
 { const t0 = TB(2); lay('spot'); const head = P(5.5, -1.45, DY), far = SW.position.clone().add(V(0, 7, 0)); const dir = far.clone().sub(head).setY(0).normalize();
   const camP = head.clone().addScaledVector(dir, -3.4).add(V(0, 0.75, 0)).addScaledVector(V(-dir.z, 0, dir.x), -0.3), look0 = head.clone().addScaledVector(dir, 3).add(V(0, -0.2, 0)).addScaledVector(V(-dir.z, 0, dir.x), 0.62);
-  const TG = WT(2, 'British') - 0.25, f = (s) => { const k = CAM.smoother((s - (TG - t0)) / 1.1), p = camP.clone().addScaledVector(dir, s * 0.05); return { p, l: look0.clone().lerp(far, k), fov: lerp(40, 19, k), roll: 0, w: 0 }; };
+  const TG = WT(2, 'ship') - 0.05, f = (s) => { const k = CAM.smoother((s - (TG - t0)) / 1.35), p = camP.clone().addScaledVector(dir, s * 0.05); return { p, l: look0.clone().lerp(far, k), fov: lerp(40, 19, k), roll: 0, w: 0 }; };
   f.sec = true; f.type = 'ws';
   shot(t0, 'day', f, (u, t) => { place(WES, P(5.5, -1.45), Math.atan2(dir.x, dir.z), at(t, WT(2, 'spots')) ? 'telescope' : 'hips', 'focus', t, { still: true }); WES.hand('r').add(SPY); SPY.position.set(0, 0.02, 0.06); SPY.rotation.set(0.15, 0.2, 0); crewOnDecks(t, 'spot'); },
     { place: 'sea', lay: 'spot', dmg: 0, sunYaw: 60, noFit: true }); }
 // ---- 4 He's flying a Dutch one: low on the Dutch ensign at his own stern, crane back over both ships on 'Both'
 { const t0 = WT(2, "He's"); lay('spot'); DK.updateMatrixWorld(true); const fl = DK.localToWorld(V(-Ls_DK() / 2 - 1.4, DK.userData.flagY[1], 0));
-shot(t0, 'day', hold(t0, { tg: fl, w: 4.4, yaw: -50, elev: -14, fov: 40 }, [{ T: WT(2, 'Both') + B2, f: 46, tg: V(45, 6, -20), w: 75, yaw: -60, elev: 9 }], { push: 0.002, type: 'fs' }),
+shot(t0, 'day', hold(t0, { tg: fl, w: 4.4, yaw: -50, elev: -14, fov: 40 }, [{ T: WT(2, 'one') + B2, f: 36, tg: V(45, 6, -20), w: 48, yaw: -58, elev: 7 }], { push: 0.002, type: 'fs' }),
   (u, t) => { crewOnDecks(t, 'spot'); }, { place: 'sea', lay: 'spot', dmg: 0, sunYaw: -50, dofType: 'ws' }); }   // no one at the ensign: a half hat at the frame edge read as a mistake
 // ---- 5 Down comes the British flag, up goes a Swedish one: Blackman hauls the halyard at his stern
 { const t0 = WT(3, 'Down'); lay('battle');
@@ -432,8 +432,8 @@ shot(t0, 'day', hold(t0, { tg: V(3, 1.5, -15), w: 32, yaw: 62, elev: 9, fov: 44,
   broadside(SW, 1, WT(3, 'open') - 0.05, 0.11, S.length - 1, { splash: true, kick: 1 }); }
 // ---- 7 Wessel only has eighteen: his gunners fire back all afternoon
 { const t0 = TB(4); lay('battle');
-shot(t0, 'day', hold(t0, { tg: P(-2.6, -0.9, DY - 0.2), w: 4.4, yaw: 196, elev: 3, fov: 42 }, [{ T: WT(4, 'afternoon') + B2, f: 30, tg: P(-5.6, 0.2, DY), w: 2.8, yaw: 206, elev: 4, ox: 0.12 }], { push: 0.0016, type: 'fs' }),
-  (u, t) => { gunCrew(t); place(WES, P(-5.6, 0.2), RY(190), 'sword', [[t0, 'focus'], [WT(4, 'afternoon'), 'grin']], t, { accents: [WT(4, 'fights'), WT(4, 'run')] }); WES.hand('r').add(SWORD); },
+shot(t0, 'day', hold(t0, { tg: P(-2.6, -0.9, DY - 0.2), w: 4.4, yaw: 196, elev: 3, fov: 42 }, [{ T: WT(4, 'afternoon') + B2, f: 30, tg: P(-4.0, 0.4, DY), w: 3.0, yaw: 206, elev: 10, ox: 0.12 }], { push: 0.0016, type: 'fs' }),
+  (u, t) => { gunCrew(t); place(WES, P(-4.0, 0.4), RY(190), 'sword', [[t0, 'focus'], [WT(4, 'afternoon'), 'grin']], t, { accents: [WT(4, 'fights'), WT(4, 'run')] }); WES.hand('r').add(SWORD); },
   { place: 'sea', lay: 'battle', dmg: 0.3, sunYaw: -55, focusOn: WES });
   broadside(DK, -1, WT(4, 'eighteen') + 0.1, 0.18, S.length - 1, { kick: 0.6, smoke: 0.55 }); broadside(DK, -1, WT(4, 'run') - 0.2, 0.15, S.length - 1, { kick: 0.4, smoke: 0.55 }); }
 // ---- 8 NIGHTFALL: the chase in the dark, lanterns and bow chasers
@@ -448,7 +448,7 @@ shot(t0, 'dawn', hold(t0, { tg: V(0, 5, -7.5), w: 15, yaw: 62, elev: 12, fov: 42
   broadside(SW, 1, WT(5, 'again') + 0.05, 0.12, S.length - 1, { splash: true, kick: 0.5 }); broadside(DK, -1, WT(5, 'until') + 0.05, 0.14, S.length - 1, { kick: 0.5 }); }
 // ---- 10 'Captain! We're out of powder!': the gunner at the empty barrel, Wessel behind (held dutch)
 { const t0 = WT(5, 'Captain'); lay('close');
-shot(t0, 'dawn', hold(t0, { tg: P(-2.3, -1.25, DY), w: 2.5, yaw: 38, elev: 2, fov: 40, ox: -0.14, roll: -7 }, [{ T: WT(5, 'powder') + B2, f: 22, wMul: 0.8 }, { T: WT(6, 'So') + B2, f: 28, tg: P(-4.6, 0.9, DY), w: 2.6, ox: 0.12, roll: -5 }], { push: 0.002, type: 'ms' }),
+shot(t0, 'dawn', hold(t0, { tg: P(-2.3, -1.25, DY), w: 2.5, yaw: 38, elev: 2, fov: 40, ox: -0.14, roll: -7 }, [{ T: WT(5, 'powder') + B2, f: 22, wMul: 0.8 }, { T: WT(6, 'So') - 0.15, f: 26, tg: P(-3.45, -0.2, DY - 0.3), w: 4.8, elev: 14, ox: 0, roll: -5 }], { push: 0.002, type: 'ms' }),
   (u, t) => { place(GUN, P(-2.3, -1.25), RY(40), at(t, WT(5, 'out')) ? 'shrug' : 'point', 'shock', t, { accents: [WT(5, 'Captain'), WT(5, 'powder')] }); EMPTY.visible = true;
     place(WES, P(-4.6, 0.9), RY(30), at(t, WT(6, 'sends')) ? 'point' : 'hips', [[t0, 'focus'], [WT(5, 'powder'), 'worried'], [WT(6, 'Wessel'), 'focus'], [WT(6, 'boat'), 'smug']], t, { accents: [WT(6, 'So')] }); place(DKC[1], P(-1.0, -1.6), RY(-30), 'slump', 'sad', t); },
   { place: 'sea', lay: 'close', dmg: 1, smoke: true, sunYaw: 50, focusOn: GUN, focus2: [WT(6, 'So') + 0.5, WES] }); }
