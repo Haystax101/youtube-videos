@@ -8,7 +8,7 @@ long-forms keep their own styles). Reference: @heymiloq. Template episode: `epis
   Flat 2D head layers (oval, face, hair/wig, beard), SMALL eyes (0.09 of head height), living faces (blinks, glances, 0.15 s expression blends),
   small tunic torso (0.48 m), long curved tube limbs, dark mitten hands, flat shoes, contact shadow. Head centre 1.47 m.
   Call `face2cam(cam)` every frame AFTER the camera is placed; the face slides sideways (up to 0.28R) to show facing; override with `p.turn` (-1..1).
-  Poses: idle, walk, run, jig, cheer, raise, drink, point, wave, shrug, hold, hips, head, brow, grab, throw, clutch, sword, climb, sway, slump, sit.
+  Poses: idle, walk, run, jig, cheer, raise, drink, point, wave, shrug, hold, hips, head, brow, grab, throw, clutch, sword, climb, sway, slump, sit, crouch, duck, light. Hats also include `brodie` (WW2 British helmet).
   Expressions include neutral, happy, grin, smug, angry, shock, worried, sad, pain, sleepy, focus, surprised, bored, sceptical.
 - `hats.js`: `makeHat(THREE, kind, {flat:true})` tricorn, captain, bandana, knit, straw, bicorn (origin = head centre).
 - `props.js`: barrel, crate, cannon, lantern, capstan, ... ; `nature.js`: island, palm, reef, farIsland; `kit.js`: painted textures + normal maps, sky dome, sea, foam.

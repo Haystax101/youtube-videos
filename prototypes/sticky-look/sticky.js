@@ -485,6 +485,9 @@ export function makeSticky(THREE, spec = {}) {
       if (name === 'sway') { const a = Math.sin(t * 1.7 + ph); body.rotation.z = a * 0.09; body.position.x = a * 0.03; hr = [0.24, 1.42, 0.28]; hl = [-0.31, 0.78, 0.0]; }   // drunk, mug up
       if (name === 'slump') { body.rotation.x = 0.16; hl = [-0.24, 0.72, 0.1]; hr = [0.24, 0.72, 0.1]; head.rotation.x = 0.25; }
       if (name === 'sit') { body.position.y = (o.seat ?? 0.45) - HIP + 0.04; fl = [-0.11, 0.05 - body.position.y, 0.42]; fr = [0.11, 0.05 - body.position.y, 0.42]; }
+      if (name === 'crouch') { body.position.y = -0.3; body.rotation.x = 0.14; fl = [-0.13, 0.35, 0.14]; fr = [0.13, 0.35, 0.1]; hl = [-0.1, 1.0, 0.34]; hr = [0.1, 1.0, 0.34]; }   // squatting, something held low in both hands
+      if (name === 'duck') { body.position.y = -0.32; body.rotation.x = 0.32; fl = [-0.13, 0.37, 0.12]; fr = [0.13, 0.37, 0.06]; hl = [-0.2, 1.64, 0.2]; hr = [0.2, 1.64, 0.2]; }   // cowering, hands over the head
+      if (name === 'light') { hl = [-0.08, 1.08, 0.32]; hr = [0.07, 1.4, 0.3]; }   // something held out in the left hand, the right at the mouth (a cigarette)
       if (o.hl) hl = o.hl; if (o.hr) hr = o.hr;
       leg(0, fl, lift[0]); leg(1, fr, lift[1]); arm('l', hl); arm('r', hr);
     },
