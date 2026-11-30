@@ -317,7 +317,7 @@ const COURT = SETS.court;
   const PEN = new THREE.Group(); PEN.position.set(0, 0, -5.8); COURT.add(PEN); for (const [x, z, w, d] of [[-1.15, 0, 0.1, 2.2], [1.15, 0, 0.1, 2.2], [0, -1.1, 2.4, 0.1]]) { box(w, 0.08, d, M.wood, x, 0.95, z, PEN, 0.01); box(w, 0.08, d, M.wood, x, 0.45, z, PEN, 0.01); }
   for (const [x, z] of [[-1.15, -1.1], [1.15, -1.1], [-1.15, 1.1], [1.15, 1.1], [0, -1.1]]) box(0.12, 1.1, 0.12, M.dark, x, 0.55, z, PEN, 0.01); box(2.2, 0.04, 2.0, M.straw, 0, 0.02, 0, PEN, 0.01);
   // benches for the townsfolk either side
-  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { box(3.6, 0.1, 0.5, M.wood, s * 4.6, 0.5, -1.0 + i * 1.6, COURT, 0.02); for (const lx of [-1.6, 1.6]) box(0.1, 0.5, 0.4, M.dark, s * 4.6 + lx, 0.25, -1.0 + i * 1.6, COURT, 0.01); }
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { box(3.6, 0.1, 0.5, M.wood, s * 4.6, 0.5, -1.0 + i * 1.6, COURT, 0.02).userData.noCheck = true; for (const lx of [-1.6, 1.6]) box(0.1, 0.5, 0.4, M.dark, s * 4.6 + lx, 0.25, -1.0 + i * 1.6, COURT, 0.01); }
   hang(COURT, -6.5, 3.4, -10.5, { scale: 0.8 }); hang(COURT, 6.5, 3.4, -10.5, { scale: 0.8 });
   inkIt(COURT, 0.008); }
 
@@ -504,7 +504,7 @@ shot(Bs(2), 'day', 'town', move(frame(DOOR.clone().add(V(2.2, 0.8, 1.0)), 5.4, 5
 shot(WT(2, 'attacks'), 'day', 'town', move(frame(DOOR.clone().add(V(1.3, 1.25, 0.3)), 3.2, 70, 10, 38), frame(DOOR.clone().add(V(1.4, 1.25, 0.3)), 2.9, 76, 10, 38)), { sunYaw: 60, sunEl: 36 });
 shot(WT(2, 'who'), 'day', 'town', move(frame(DOOR.clone().add(V(2.3, 1.2, 0)), 4.4, 100, 8, 40), frame(DOOR.clone().add(V(2.3, 1.3, 0)), 5.4, 104, 12, 40)), { sunYaw: 60, sunEl: 36 });
 // the arrest: across the square on a rope, then the jail
-shot(Bs(3), 'day', 'town', (u) => { const p = sowrPos(Bs(3) + u * (WT(3, 'lock') - Bs(3))); return mix(frame(V(p.x, 0.9, p.z), 7.0, 48, 34, 40), frame(V(p.x, 0.9, p.z), 6.0, 40, 30, 40), ease(0, 1, u)); }, { sunYaw: 40, sunEl: 36 });
+shot(Bs(3), 'day', 'town', (u) => { const p = sowrPos(Bs(3) + u * (WT(3, 'lock') - Bs(3))); return mix(frame(V(p.x, 0.9, p.z), 7.0, 48, 34, 40), frame(V(p.x, 0.9, p.z), 6.0, 40, 30, 40), ease(0, 1, u)); }, { sunYaw: 40, sunEl: 36, cut: true });
 shot(WT(3, 'lock'), 'jail', 'jail', move(frame(P(0.2, -0.6, 1.1), 4.0, 8, 6, 38), frame(P(-0.1, -1.0, 0.9), 3.3, 3, 6, 38)), { sunYaw: 150, sunEl: 55, noFit: true });
 // the trial
 shot(Bs(4), 'court', 'court', move(frame(P(0, -5.5, 1.7), 9.5, 0, 14, 42), frame(P(0, -6.0, 1.7), 7.8, 0, 10, 42)), { sunYaw: 30, sunEl: 60 });
@@ -520,7 +520,7 @@ shot(Bs(7), 'warm', 'town', move(frame(FR.clone().add(V(0.6, -0.6, 0)), 3.6, 28,
 shot(WT(7, 'stays'), 'warm', 'town', move(frame(FR.clone().add(V(2, 1.5, 0)), 9, 12, 6, 42), frame(V(-1, 9, -15), 18, 6, 8, 42)), { sunYaw: 40, sunEl: 40 });
 shot(Bs(8), 'warm', 'town', move(frame(FR.clone(), 3.6, 0, 0, 36), frame(FR.clone().add(V(0.6, -0.2, 0)), 2.6, 0, 0, 36)), { sunYaw: 40, sunEl: 40 });
 // you see: the crowd is the point; guilty party, trial, punishment; four legs
-shot(Bs(9), 'day', 'town', move(frame(P(1, 4.4, 1.4), 7.5, 150, 14, 42), frame(P(1, 4.4, 1.4), 6.5, 142, 12, 42)), { sunYaw: -140, sunEl: 40, noFit: true });
+shot(Bs(9), 'day', 'town', move(frame(P(1, 4.4, 1.4), 7.5, 150, 14, 42), frame(P(1, 4.4, 1.4), 6.5, 142, 12, 42)), { sunYaw: -140, sunEl: 40, noFit: true, cut: true });
 shot(WT(9, 'A'), 'day', 'town', move(frame(GAL.clone().add(V(-0.6, 0.9, 0)), 4.2, -22, 8, 40), frame(GAL.clone().add(V(-0.4, 0.9, 0)), 3.6, -14, 8, 40)), { sunYaw: 40, sunEl: 40 });
 shot(WT(9, 'four'), 'day', 'town', move(frame(GAL.clone().add(V(0, 0.28, 0.1)), 1.5, 30, 3, 34), frame(GAL.clone().add(V(0, 0.32, 0.1)), 1.3, 22, 3, 34)), { sunYaw: 40, sunEl: 40 });
 // the analogy: a dog on the pitch, a yellow card
@@ -584,6 +584,7 @@ window.renderFrame = (t) => {
   if (window.NODRAW) return;
   L.render();
 };
+scene.traverse(o => { if (o.userData.noCheck) o.traverse(c => { c.userData.noCheck = true; }); });   // ink shells of a seat are the seat too
 window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, root: c.root, head: c.head, seat: null })).filter(a => a.root.visible) };
 window.DURATION = DUR; window.SHOTS = S.map(s => s.t);
 renderFrame(0); window.READY = true; window.DONE = true;

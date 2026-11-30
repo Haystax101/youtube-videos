@@ -36,7 +36,7 @@ def rd(path):
 voice = rd(f'{here}/voice.wav'); m = rd(f'{here}/music.wav'); N = max(len(voice), len(m)) + SR // 2
 def pad(x): return np.pad(x, (0, max(0, N - len(x))))[:N]
 fx = np.zeros(N + 12 * SR)
-FX = 2.3   # this Chatterbox read is hotter than 022's, so the design gains go up to keep the voice ~8.5 LU over the effects
+FX = 1.45   # this Chatterbox read is hotter than 022's, so the design gains go up to keep the voice ~8.5 LU over the effects
 def place(clip, at, g=1.0):
     if clip is None or at is None: return
     g = g * FX
