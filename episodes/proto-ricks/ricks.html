@@ -27,7 +27,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { makeLook } from '../../prototypes/ricks-look/look.js';
+import { makeLook, inkClass } from '../../prototypes/ricks-look/look.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { talkFlap, addInk } from '../../prototypes/smol-look/bighead.js';
 import { makeSticky, cloth, mouthTrack, wordsTrack } from '../../prototypes/ricks-look/sticky.js';
 import * as K from '../../prototypes/ricks-look/kit.js';
@@ -52,7 +53,7 @@ const WT = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi ===
 // ---------- renderer ----------
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 4000);
-const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass }, exposure: 1.0, sat: 1.12, warm: 0.02, bloom: 0.32 });
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass }, exposure: 1.0, sat: 1.08, warm: 0.0, bloom: 0.32, srgb: true, ink: true, lens: true, grade: window.GRADE ?? 'neutral' });
 const renderer = L.renderer; L.bloomPass.threshold = 0.96; L.bloomPass.strength = 0.28;
 const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#ffe3b8', 3.2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025;
@@ -106,12 +107,12 @@ const ISLAND = NAT.island(THREE, { seed: 3, seaU: SEA.userData.U, tufts: 40, edg
 for (const [x, z, s, c] of [[-500, -900, 1, '#6f93b6'], [300, -1100, 1.4, '#7a9cbc'], [900, -700, 0.9, '#7fa0c0'], [-1100, -600, 1.2, '#86a4c2'], [700, 900, 1.1, '#8aa8c4']]) {
   const f = NAT.farIsland(THREE, { seed: Math.abs(x) % 97, width: 300 * s, color: c }); f.position.set(x, 0, z); scene.add(f); }
 // clouds
-const CLOUDS = new THREE.Group(); scene.add(CLOUDS);
-{ const r = rng(31); for (let i = 0; i < 24; i++) { const c = K.cloud(THREE, { seed: 40 + i, size: 14 + r() * 16 }); const a = r() * Math.PI * 2, d = 650 + r() * 700; c.position.set(Math.cos(a) * d, 120 + r() * 160, Math.sin(a) * d); c.lookAt(0, c.position.y, 0); CLOUDS.add(c); } }
+const CLOUDS = K.cloudSky(THREE, { seed: 31 }); scene.add(CLOUDS);   // WORLD: 3 depth layers of painted cumulus
 
 // ================= SHIPS =================
 // A gaff-rigged sloop, about 18 m long, bow toward +x. Deck at y = DECK. Everything placed in the ship's local space.
 const DECK = 1.5;
+const BULWARK = K.planks(THREE, { base: K.ALBEDO.bulwark, n: 8, seed: 7, joists: 3 });
 function buildShip(o) {
   const g = new THREE.Group(); g.userData = { o };
   const Ls = 18, B = 2.9, TOPB = DECK + 0.72, KEEL = -1.6;
@@ -126,6 +127,7 @@ function buildShip(o) {
   // uv.y: 1 at the gunwale, 0 at the keel. Texture rows from the top: cap (dark), paint band, wale, planks, waterline grime
   const ht = K.hullTex(THREE, { wood: o.wood || '#6e4a2e', seed: o.seed || 5, bands: [{ v0: 0.0, v1: 0.05, color: '#2a1c14' }, { v0: 0.07, v1: 0.17, color: o.band || '#1f2a3a', ports: 0 }, { v0: 0.19, v1: 0.23, color: o.wale || '#e0b04a' }] });
   ht.map.repeat.set(1, 1); const hull = add(new THREE.Mesh(hg, std('#ffffff', { ...ht, roughness: 0.66, side: THREE.DoubleSide, normalScale: new THREE.Vector2(0.8, 0.8) })), 0, 0, 0, g);
+  K.insideFace(THREE, hull.material, BULWARK, { repeat: [1, 5] });   // WORLD: red plank bulwark on the inside (Ricks #9a3a26)
   // transom (flat stern) with a carved board and windows
   const tw = hw(-Ls / 2), tt = TOPB + sheer(-Ls / 2);
   const tr = box(0.14, tt - 0.2, tw * 2 - 0.05, std('#ffffff', { ...K.planks(THREE, { base: K.ALBEDO.dark, n: 6, seed: 19 }) }), -Ls / 2 + 0.02, (tt + 0.1) / 2 + 0.05, 0, g, 0.03);
@@ -153,7 +155,7 @@ function buildShip(o) {
   const gaff = cyl(0.09, 0.08, 6.6, mastM, MX - 3.1, DECK + 10.4, 0, g, 12); gaff.rotation.z = Math.PI / 2 - 0.55;
   // mainsail: quad between mast, boom, gaff (billowed), jib: triangle from topmast to bowsprit
   const sail = K.sailTex(THREE, { base: o.sail || '#dccaa6', seed: o.seed || 3 });
-  const sailM = new THREE.MeshStandardMaterial({ ...sail, side: THREE.DoubleSide, roughness: 0.85, normalScale: new THREE.Vector2(0.6, 0.6) });
+  const sailM = new THREE.MeshStandardMaterial({ ...sail, side: THREE.DoubleSide, roughness: 0.85, normalScale: new THREE.Vector2(0.6, 0.6) }); sailM.userData.toneWarm = 0.8;   // WORLD: sails glow warm in shade (tone.js)
   const quad = (P, n = 16, bill = 0.9) => { const gq = new THREE.PlaneGeometry(1, 1, n, n); const p = gq.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) + 0.5, v = p.getY(i) + 0.5;
       const a = P[0].clone().lerp(P[1], u), b = P[3].clone().lerp(P[2], u), q = a.lerp(b, v); q.z += Math.sin(u * Math.PI) * Math.sin(v * Math.PI) * bill; p.setXYZ(i, q.x, q.y, q.z); } gq.computeVertexNormals(); return gq; };
   const ms = add(new THREE.Mesh(quad([V(MX - 0.2, DECK + 2.35, 0), V(MX - 10.2, DECK + 2.0, 0), V(MX - 5.9, DECK + 12.2, 0), V(MX - 0.2, DECK + 9.4, 0)], 18, o.billow ?? 1.2), sailM), 0, 0, 0, g);
@@ -236,6 +238,8 @@ const SAILORS = [
 ];
 const PASS = makeSticky(THREE, { seed: 13, costume: { base: '#f2eee6', coat: '#6a4a32', trim: '#3a2a1e', buttons: '#c8a050', cravat: '#ffffff', vest: '#c8a878' }, hat: 'tricorn', hatC: '#16141a', trimC: '#16141a', wig: '#f0ece4', boots: '#1e1719' });
 const CAST = [HORN, TEACH, ...CREW, MCAP, ...SAILORS, PASS];
+inkClass(SKY, 'hidden'); inkClass(CLOUDS, 'hidden'); inkClass(SEA, 'occluder'); CAST.forEach(ch => inkClass(ch.root, 'occluder'));
+scene.traverse(o => { if (o.isMesh && o.material && o.material.userData && o.material.userData.toneWarm) o.userData.inkClass = 'silhouette'; });
 const LIGHT_OF = { day: 'day', dawn: 'golden', night: 'night', storm: 'storm' };
 // the pirate's line: mouth follows the voice level (mouth.json from the audio step, else a syllable envelope from the word times)
 CREW[3].setTalk(mouthTrack(MOUTH, 'pirate') || wordsTrack(WORDS, 'pirate'));
@@ -252,7 +256,7 @@ HANDHELD.forEach(p => p.traverse(m => (m.userData.noCheck = true)));
 
 // ---------- sky-reflection env per lighting ----------
 let curEnv = '';
-function setEnv(name) { if (name === curEnv) return; curEnv = name; const E = ENV[name];
+function setEnv(name) { if (name === curEnv) return; curEnv = name; const E = ENV[name]; 
   SKY.material.userData.set(E); scene.environment = envMapFor(name); SKY.material.userData.set(E);
   scene.fog.color.set(E.fog[0]); scene.fog.near = E.fog[1]; scene.fog.far = E.fog[2];
   hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
@@ -368,7 +372,7 @@ shot(WT(3, 'hats'), 'dawn', move(frame(P(-2.2, -0.6, DY + 0.25), 1.4, 78, -2, 36
 // with a slow push, smootherstep snap zooms / a crane on the words, 5 f crossfades on place and time changes (xf), a
 // zoom-dissolve (zin), held dutch angles on 3 of 12 shots, two inserts, DOF by shot type, fx sprites on actions.
 { const t0 = WT(4, 'So');
-shot(t0, 'day', hold(t0, { tg: P(-2.0, -1.0, DY), w: 9, yaw: 20, elev: 18, fov: 44 }, [{ T: WT(4, 'attack') + B2, f: 24, wMul: 0.55 }], { push: 0.0015, type: 'ws' }),
+shot(t0, 'day', hold(t0, { tg: P(-2.0, -1.0, DY + 0.5), w: 9, yaw: 200, elev: 14, fov: 44 }, [{ T: WT(4, 'attack') + B2, f: 24, wMul: 0.55 }], { push: 0.0015, type: 'ws' }),
   (u, t) => { CREW.forEach((c, i) => { const z = i === 5 ? -1.1 : -1.8; walkTo(c, P(-3.6 + i * 1.3 - (i === 1 ? 0.25 : 0), 0.6), P(-3.6 + i * 1.3 - (i === 1 ? 0.25 : 0), z), u, 0.02 + i * 0.05, 0.45 + i * 0.05, RY(180), 'sword', 'grin', t, { ph: i, run: true, still: true }); hatOff(c); c.hand('r').add(CUTLASSES[i % 3]); });
     SAILORS.forEach((c, i) => place(c, Mr(-2 + i * 1.6, 0.4), RY(0), 'shrug', 'shock', t)); place(MCAP, Mr(-5.6, 0.2), 0, 'shrug', 'shock', t); }, { mer: 'side', sunYaw: 50, xf: true }); }
 { const t0 = WT(4, 'swarm');
@@ -393,7 +397,7 @@ shot(t0, 'day', hold(t0, { tg: Mr(-4.9, -0.2, DY), w: 2.2, yaw: 36, elev: 2, fov
   (u, t) => { place(PASS, Mr(-4.9, -0.2), RY(36), 'hold', u > 0.55 ? 'surprised' : 'focus', t); hatOff(PASS); PASS.hand('r').add(BOOK); BOOK.position.set(-0.08, 0.02, 0.06); BOOK.rotation.set(0.5, 0, 0);
     walkTo(CREW[1], Mr(-1.6, -1.3), Mr(-3.6, -1.3), u, 0, 1, RY(-90), 'idle', 'grin', t); hatOff(CREW[1]); hatStack(SAILORS[0], CREW[1], 1); hatStack(PASS, CREW[1], 2); }, { mer: 'side', sunYaw: 45, focusOn: PASS, xf: true }); }
 { const t0 = WT(5, 'only');
-shot(t0, 'day', hold(t0, { tg: BOOKAT.clone(), w: 0.8, yaw: 36, elev: 12, fov: 36, oy: -0.1 }, [], { type: 'cu', push: 0.0024 }),   // prop CU: face whole above the prop (big heads make a face-free insert impossible)
+shot(t0, 'day', hold(t0, { tg: BOOKAT.clone(), w: 1.2, yaw: 36, elev: 8, fov: 36, oy: -0.05 }, [], { type: 'cu', push: 0.0024 }),   // prop CU: face whole above the prop (big heads make a face-free insert impossible)
   (u, t) => { place(PASS, Mr(-4.9, -0.2), RY(36), 'hold', 'focus', t, { still: true }); hatOff(PASS); PASS.hand('r').add(BOOK); BOOK.position.set(-0.08, 0.02, 0.06); faceCam(BOOK); }, { mer: 'side', sunYaw: 45, focusOn: PASS }); }
 // ---- MONTHS LATER: he won't rob British ships; the vote
 { const t0 = WT(6, 'But');

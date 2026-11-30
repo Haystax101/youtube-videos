@@ -91,7 +91,7 @@ export function crossfader(canvas, glCanvas, { frames = 5 } = {}) {
 }
 
 // depth of field per shot type (depth study): blur at infinity, px at 1080 wide; ~35 % of screen time with DOF on
-export const DOFPX = { insert: 18, cu: 16, ms: 13, ots: 13, fs: 8, ws: 0, ews: 0, establishing: 0 };
+export const DOFPX = { insert: 30, cu: 28, ms: 26, ots: 26, fs: 12, ws: 0, ews: 0, establishing: 0 };
 export const autoType = (w) => (w <= 1.4 ? 'cu' : w <= 3 ? 'ms' : w <= 6 ? 'fs' : 'ws');
 // call the look's DOF with the new lens API L.dof(focus, cInf, nearOn) when it has it, or today's
 // L.dof(dist, amount, zone) (gather radius = amount x 26 px) otherwise
