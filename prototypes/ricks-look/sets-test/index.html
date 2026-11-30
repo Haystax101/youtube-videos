@@ -26,6 +26,7 @@ import * as TONE from '../tone.js';
 import * as INT from '../interiors.js';
 import * as MOD from '../modern.js';
 import { makeFlag } from '../flags.js';
+import { galleyHull } from '../ship.js';
 
 const q = new URLSearchParams(location.search), TILE = q.get('tile') || 'palace_wide', W = 1080, H = 1920, T0 = 1.3;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -88,7 +89,20 @@ const TILES = {
     look(R.userData.cams.car); focus = CAST[0].c; dofPx = 13; LABEL('road MS: car (boss board behind)'); },
   road_gauge() { outdoor('day'); const g = MOD.fuelGauge(THREE, { level: 0.02 }); g.position.set(0, 1.2, 0); scene.add(g); const d = new THREE.Mesh(new THREE.BoxGeometry(3, 1.2, 0.3), new THREE.MeshStandardMaterial({ color: '#4a4e58', roughness: 0.6 })); d.position.set(0, 1.2, -0.2); scene.add(d);
     look({ p: V(0.1, 1.25, 1.6), l: V(0, 1.2, 0) }); LABEL('fuel gauge'); },
+  // ship.js galleyHull with a plain deck and mast (the page adds its own rig): bow-on, three-quarter, close, wreck
+  ship_bow() { shipT(0); look({ p: V(24, 3.2, 1.2), l: V(0, 2.4, 0) }); LABEL('galleyHull bow-on'); },
+  ship_34() { shipT(0); look({ p: V(27, 6, 31), l: V(-0.5, 3.4, 0) }); LABEL('galleyHull 3/4'); },
+  ship_close() { shipT(0); look({ p: V(4.2, 2.5, 7.5), l: V(1.5, 2.0, 2.4) }); LABEL('galleyHull close'); },
+  ship_stern() { shipT(0); look({ p: V(-20, 4.2, 9), l: V(-6, 3.0, 0) }); LABEL('galleyHull stern'); },
+  ship_wreck() { shipT(1, 'dawn'); look({ p: V(16, 3.5, 22), l: V(-1.5, 2.4, 0) }); LABEL('galleyHull wreck (dawn)'); },
 };
+function shipT(dmg, preset = 'day') { outdoor(preset); sea(); shadowHalf = 16;
+  const ins = K.planks(THREE, { base: K.ALBEDO.bulwark, n: 8, seed: 7, joists: 3 }), H = galleyHull(THREE, { band: '#1f3f78', wale: '#e8c04a', ports: [-5.6, -3.2, -0.8, 4.6], inside: ins, seed: 5 }); scene.add(H);
+  const hw = H.userData.hw, sh = new THREE.Shape(); for (let i = 0; i <= 64; i++) { const x = -9 + i / 64 * 18; sh.lineTo(x, -(hw(x) - 0.12)); } for (let i = 64; i >= 0; i--) { const x = -9 + i / 64 * 18; sh.lineTo(x, hw(x) - 0.12); }
+  const dk = new THREE.Mesh(new THREE.ShapeGeometry(sh, 2).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ ...K.planks(THREE, { base: '#c89a62', n: 10, seed: 3 }), roughness: 0.8 })); dk.position.y = 1.5; dk.receiveShadow = true; scene.add(dk);
+  const mm = new THREE.MeshStandardMaterial({ color: '#8a5a32', roughness: 0.7 }), mh = dmg > 0.5 ? 6 : 15, mast = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, mh, 14), mm); mast.position.set(2.4, 1.5 + mh / 2, 0); mast.castShadow = true; scene.add(mast);
+  const bs = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.08, 7, 12), mm); bs.position.set(11, H.userData.top(9) + 0.6, 0); bs.rotation.z = -Math.PI / 2 + 0.28; scene.add(bs);
+  H.userData.setDamage(dmg); }
 
 await TILES[TILE]();
 if (window.ASSETS_READY) await window.ASSETS_READY;

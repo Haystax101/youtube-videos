@@ -39,6 +39,7 @@ import { makeFX } from '../../prototypes/ricks-look/fx.js';
 import * as INT from '../../prototypes/ricks-look/interiors.js';
 import * as MOD from '../../prototypes/ricks-look/modern.js';
 import * as TONE from '../../prototypes/ricks-look/tone.js';
+import { galleyHull } from '../../prototypes/ricks-look/ship.js';
 const TL = await (await fetch('./timeline.json')).json();
 const SCRIPT = await (await fetch('./script.json')).json();
 const MOUTH = await fetch('./mouth.json').then(r => (r.ok ? r.json() : null)).catch(() => null);   // voice level per frame per speaker (audio step)
@@ -129,23 +130,10 @@ const BULWARK = K.planks(THREE, { base: K.ALBEDO.bulwark, n: 8, seed: 7, joists:
 function buildShip(o) {
   const g = new THREE.Group(); g.userData = { o };
   const Ls = 18, B = 2.9, TOPB = DECK + 0.72, KEEL = -1.6;
-  const hw = (x) => { const k = (x + Ls / 2) / Ls; if (k > 0.62) { const b = (k - 0.62) / 0.38; return B * Math.sqrt(Math.max(0, 1 - b * b * b * 1.0)) * (1 - 0.1 * b); } return B * (0.86 + 0.14 * Math.sin(Math.min(1, k / 0.62) * Math.PI / 2)); };
-  const sheer = (x) => { const k = x / (Ls / 2); return 0.25 * k * k + (k < 0 ? 0.35 * k * k : 0.2 * k * k * k); };
-  const NX = 64, NV = 28, pos = [], uv = [], idx = [];
-  for (let i = 0; i <= NX; i++) { const x = -Ls / 2 + i / NX * Ls, w = Math.max(0.02, hw(x)), top = TOPB + sheer(x), bot = KEEL + (x > Ls * 0.32 ? (x - Ls * 0.32) / (Ls * 0.18) * 1.8 : 0);
-    for (let j = 0; j <= NV; j++) { const v = j / NV, th = (v - 0.5) * Math.PI; const c = Math.cos(th), s = Math.sin(th);
-      const y = top - (top - bot) * Math.pow(Math.abs(c), 0.42); pos.push(x, y, w * Math.sign(s) * Math.pow(Math.abs(s), 0.32)); uv.push(x / 4.5, 1 - Math.abs(v - 0.5) * 2); } }
-  for (let i = 0; i < NX; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + NV + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
-  const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); hg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); hg.setIndex(idx); hg.computeVertexNormals();
-  // uv.y: 1 at the gunwale, 0 at the keel. Texture rows from the top: cap (dark), paint band, wale, planks, waterline grime
-  const ht = K.hullTex(THREE, { wood: o.wood || '#6e4a2e', seed: o.seed || 5, bands: [{ v0: 0.0, v1: 0.05, color: '#2a1c14' }, { v0: 0.07, v1: 0.17, color: o.band || '#1f2a3a', ports: o.ports || 0, trim: o.portTrim }, { v0: 0.19, v1: 0.23, color: o.wale || '#e0b04a' }] });
-  ht.map.repeat.set(1, 1); const hull = add(new THREE.Mesh(hg, std('#ffffff', { ...ht, roughness: 0.66, side: THREE.DoubleSide, normalScale: new THREE.Vector2(0.8, 0.8) })), 0, 0, 0, g);
-  K.insideFace(THREE, hull.material, BULWARK, { repeat: [1, 5] });   // WORLD: red plank bulwark on the inside (Ricks #9a3a26)
-  // transom (flat stern) with a carved board and windows
-  const tw = hw(-Ls / 2), tt = TOPB + sheer(-Ls / 2);
-  const tr = box(0.14, tt - 0.2, tw * 2 - 0.05, std('#ffffff', { ...K.planks(THREE, { base: K.ALBEDO.dark, n: 6, seed: 19 }) }), -Ls / 2 + 0.02, (tt + 0.1) / 2 + 0.05, 0, g, 0.03);
-  box(0.16, 0.5, tw * 1.6, std(o.band || '#1f2a3a'), -Ls / 2 - 0.02, tt - 0.5, 0, g, 0.04);
-  for (const z of [-0.7, 0, 0.7]) { box(0.1, 0.36, 0.42, M.glass, -Ls / 2 - 0.06, tt - 1.15, z, g, 0.03); }
+  // hull: a 1714 warship hull from ship.js (pointed bow + stem, sheer, planks, wale, square lidded gunports, stern castle)
+  const HULL = galleyHull(THREE, { Ls, B, deck: DECK, keel: KEEL, band: o.band, wale: o.wale, wood: o.hullWood, ports: o.guns, nPorts: o.nPorts ?? (o.guns || []).length + 2, inside: BULWARK, seed: o.seed || 5 });
+  g.add(HULL); const hw = HULL.userData.hw, sheer = HULL.userData.sheer, NX = 64;
+  const tw = hw(-Ls / 2), tt = TOPB + sheer(-Ls / 2); void tw;
   // deck: planks inside the hull outline
   const sh = new THREE.Shape(); for (let i = 0; i <= NX; i++) { const x = -Ls / 2 + i / NX * Ls; sh.lineTo(x, -(hw(x) - 0.12)); } for (let i = NX; i >= 0; i--) { const x = -Ls / 2 + i / NX * Ls; sh.lineTo(x, hw(x) - 0.12); }
   const dg = new THREE.ShapeGeometry(sh, 2).rotateX(-Math.PI / 2); const dp = dg.attributes.position, duv = dg.attributes.uv; for (let i = 0; i < dp.count; i++) duv.setXY(i, dp.getX(i) / 6, dp.getZ(i) / 1.4);
@@ -206,19 +194,15 @@ function buildShip(o) {
   const tornM = sailM.clone(); tornM.alphaMap = new THREE.CanvasTexture(tornA); tornM.alphaTest = 0.5; tornM.color = new THREE.Color('#c8bca4'); tornM.userData.toneWarm = 0.8;
   const stub = cyl(0.13, 0.15, 1.1, mastM, MX, DECK + MH + 0.05, 0, g, 10); stub.visible = false;
   const brk = new THREE.Group(); brk.position.set(MX, DECK + MH + 0.6, 0); g.add(brk); for (let i = 0; i < 5; i++) { const sp = box(0.05, 0.3 + i * 0.05, 0.05, std('#d8b88a'), (i - 2) * 0.045, 0.15, (i % 2 - 0.5) * 0.08, brk, 0.01); sp.rotation.z = (i - 2) * 0.12; } brk.visible = false;
-  const holeM = new THREE.MeshStandardMaterial({ color: '#1a120e', roughness: 0.9 }), holes = new THREE.Group(); g.add(holes); holes.visible = false;
-  for (const [x, dy, sz] of [[-6.2, 0.25, 0.2], [-3.1, 0.05, 0.16], [0.6, 0.32, 0.22], [3.3, 0.12, 0.15], [5.6, 0.28, 0.18]]) for (const s of [-1, 1]) {
-    const h = new THREE.Mesh(new THREE.CircleGeometry(sz, 9), holeM); h.position.set(x + s * 0.3, DECK + dy, s * (hw(x) + 0.03)); h.rotation.y = s > 0 ? 0 : Math.PI; h.scale.set(1.2, 0.85, 1); holes.add(h);
-    const sp = new THREE.Mesh(new THREE.RingGeometry(sz, sz * 1.45, 9, 1), std('#c8a878', { side: THREE.DoubleSide })); sp.position.copy(h.position); sp.position.z += s * 0.005; sp.rotation.copy(h.rotation); sp.scale.copy(h.scale); holes.add(sp); }
-  g.userData.parts = { ms, jib, sailM, tornM, topm, stub, brk, gaff, holes, gaff0: gaff.rotation.z, gaffP: gaff.position.clone() };
-  g.userData.setDamage = (k) => { const P = g.userData.parts, d = k > 0.5; P.ms.material = P.jib.material = d ? P.tornM : P.sailM; P.topm.visible = !d; P.stub.visible = P.brk.visible = d; P.holes.visible = k > 0.2;
+  g.userData.parts = { ms, jib, sailM, tornM, topm, stub, brk, gaff, HULL, gaff0: gaff.rotation.z, gaffP: gaff.position.clone() };
+  g.userData.setDamage = (k) => { const P = g.userData.parts, d = k > 0.5; P.ms.material = P.jib.material = d ? P.tornM : P.sailM; P.topm.visible = !d; P.stub.visible = P.brk.visible = d; P.HULL.userData.setDamage(k);
     P.gaff.rotation.z = P.gaff0 + (d ? 0.1 : 0); };
   g.userData.hw = hw; g.userData.Ls = Ls; g.userData.MX = MX; g.userData.MH = MH;
   return g;
 }
 // Wessel's small Danish-Norwegian frigate (18 guns) and Blackman's bigger Swedish privateer (28 guns, x1.2)
 const DK = buildShip({ band: '#1f3f78', wale: '#e8c04a', wood: '#7a5030', sail: '#efe4cc', seed: 5, flag: 'dutch', pennant: '#c8102e', ports: 2, portTrim: '#e8c04a', guns: [-5.6, -3.2, -0.8, 4.6] });
-const SW = buildShip({ band: '#26262c', wale: '#d0a040', wood: '#5e3c26', sail: '#e6d6b4', seed: 8, flag: 'british', pennant: '#1f5fae', ports: 3, portTrim: '#c89a3a', deckM: M.deckM, billow: 1.0, guns: [-6.2, -4.0, -1.8, 0.4, 4.4, 6.4] });
+const SW = buildShip({ band: '#26262c', wale: '#d0a040', wood: '#5e3c26', sail: '#e6d6b4', seed: 8, flag: 'british', pennant: '#1f5fae', hullWood: '#a06a3e', ports: 3, portTrim: '#c89a3a', deckM: M.deckM, billow: 1.0, guns: [-6.2, -4.0, -1.8, 0.4, 4.4, 6.4] });
 SW.scale.setScalar(1.2); scene.add(DK, SW);
 // deck clutter: powder barrels, shot racks, buckets, coils, crates
 for (const [g, k] of [[DK, 0], [SW, 1]]) { prop('barrel', g, 0.3, DECK, 2.0, 0.3, { seed: 1 + k }); prop('barrel', g, 0.95, DECK, 2.15, 1.1, { seed: 2 + k, scale: 0.9 }); prop('barrel', g, 7.3, DECK, 0.5, 0.4, { seed: 4 + k });

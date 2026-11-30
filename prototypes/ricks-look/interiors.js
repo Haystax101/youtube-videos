@@ -526,9 +526,12 @@ export function courtroom(T3, o = {}) {
   root.traverse((q) => { if (q.isMesh && q.material && (q.material.isMeshBasicMaterial || q.material.transparent)) skip.push(q); if (q.isSprite) skip.push(q); });
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const upd = flickerUpd(glows, glows.lamps);
+  // book insert: square onto the open book, aimed at the right page (the article) so its text fills the frame inside the margins
+  root.updateMatrixWorld(true); const bk = props.ruleBook, bkC = bk.localToWorld(V(0.13, 0.06, 0.0)), bkN = V(0, 1, 0).transformDirection(bk.matrixWorld), bkS = V(0, 0, 1).transformDirection(bk.matrixWorld);
+  const bookCam = { p: bkC.clone().addScaledVector(bkN, 0.82).addScaledVector(bkS, 0.3), l: bkC };
   root.userData = { kind: 'courtroom', size: { W, D, H }, sunDir, light: LIGHT.court, lamps: glows.lamps, glows, glowMats, shafts: shaftList, skipTone: skip, props, update: (t) => { upd(t); flags.forEach(f => f.update(t)); },
     marks: { judges: judgeX.map(x => V(x, 0, chairZ + 0.05)), president: V(0, 0, chairZ + 0.05), seatY: 0.6, wessel: V(0, 0, 1.25), lectern: V(-3.2, 0, -0.75), witness: V(W / 2 - 0.8, 0, 1.0), clerk: V(3.4, 0, tz + 0.2) },
     cams: { wide: { p: V(0.6, 1.8, D / 2 + 3.0), l: V(0, 1.8, -2.4) }, judges: { p: V(0.3, 1.75, 0.4), l: V(0, 1.6, chairZ) }, wessel: { p: V(-0.5, 1.7, tz + 0.9), l: V(0, 1.55, 1.25) },
-      book: { p: V(-3.25, 1.75, -0.55), l: V(-3.6, 1.1, -1.3) } } };
+      book: bookCam } };
   return root;
 }
