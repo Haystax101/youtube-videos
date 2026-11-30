@@ -1,0 +1,203 @@
+{
+ "title": "He asked the enemy for more ammo",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael",
+  "wessel": "bm_george",
+  "gunner": "bm_lewis",
+  "blackman": "am_puck"
+ },
+ "speed": 1.2,
+ "cb_speed": 1.2,
+ "tail": 0.3,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {
+  "Wessel": "Vessel"
+ },
+ "label": "ASKED THE ENEMY FOR *AMMO*",
+ "beats": [
+  {
+   "id": "hook",
+   "hook": true,
+   "label": "ASKED THE ENEMY FOR *AMMO*",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Fourteen hours into a sea battle, a captain asked his enemy to lend him some cannonballs."
+    }
+   ]
+  },
+  {
+   "id": "setting",
+   "label": "JULY 1714",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's seventeen fourteen, off Norway, and Peter Wessel is a twenty three year old captain with one small ship."
+    }
+   ]
+  },
+  {
+   "id": "flags",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "He spots a ship flying a British flag. He's flying a Dutch one. Both are lying."
+    }
+   ]
+  },
+  {
+   "id": "fire",
+   "label": "*28* GUNS",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Down comes the British flag, up goes a Swedish one, and twenty eight cannons open fire."
+    }
+   ]
+  },
+  {
+   "id": "night",
+   "label": "NIGHTFALL",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Wessel only has eighteen. He fights all afternoon, and when the Swedes run, he chases them into the night."
+    }
+   ]
+  },
+  {
+   "id": "dawn",
+   "label": "DAWN",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "At dawn they go again, until both ships are wrecks."
+    },
+    {
+     "text": "Captain! We're out of powder!",
+     "speaker": "gunner"
+    }
+   ]
+  },
+  {
+   "id": "boat",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So Wessel sends a rowing boat to the enemy."
+    },
+    {
+     "text": "Thanks for a fine fight. Could you lend us some ammo, so we can finish it?",
+     "speaker": "wessel"
+    }
+   ]
+  },
+  {
+   "id": "toast",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The Swedish captain says no. So the two of them drink to each other's health, and sail away."
+    }
+   ]
+  },
+  {
+   "id": "trial",
+   "label": "COURT MARTIAL",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Back home, the king is furious. Wessel told the enemy he was out of ammo. He's put on trial."
+    }
+   ]
+  },
+  {
+   "id": "why",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So how does he keep his job?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, navy rules said a captain must chase any enemy that runs, however big. Wessel had obeyed them, right down to his last cannonball."
+    }
+   ]
+  },
+  {
+   "id": "like",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like being fined for running out of fuel while chasing the car your boss told you to catch."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "label": "*PROMOTED*",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The court let him go. Two weeks later, the man who begged the enemy for ammo was promoted."
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "suspense",
+   "ending_cta": "none",
+   "speed": 1.2,
+   "narrator": "chatterbox_michael",
+   "hook_form": "number_first",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "better",
+   "look": "ricks",
+   "length": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "ink": "world_v1"
+  },
+  "ending_cta": "none",
+  "hypothesis": "First Short in the measured Ricks look (sRGB colour, world ink, lens DOF, Ricks characters) with long held shots that glide between subjects instead of fast cuts; does average view duration rise versus the sticky look?",
+  "facts": [
+   {
+    "claim": "On 26-27 July 1714 off Lindesnes, Norway, Peter Wessel (born 28 Oct 1690, so 23) commanded the 18-gun Lovendals Galej, flying a Dutch ensign; he met a ship flying a British ensign that turned out to be the 28-gun Swedish privateer Olbing Galley (captain Samuel Blackman), which raised Swedish colours and opened fire.",
+    "source": "Wikipedia, 'Peter Tordenskjold' (Court-martial section); Amusing Planet, 'The Audacity of Peter Tordenskjold' (2020)"
+   },
+   {
+    "claim": "The fight ran from 2 pm into the night, the Swedish ship tried to flee and was chased, and resumed at 6 am until 9:30 am, by which time both ships were badly damaged and low on ammunition.",
+    "source": "Wikipedia, 'Peter Tordenskjold'; Amusing Planet (2020) gives the duel as about 14 hours"
+   },
+   {
+    "claim": "Wessel sent an envoy thanking the enemy for a good fight and asking for ammunition to continue; it was refused, the captains drank a toast to each other's health and the ships parted.",
+    "source": "Wikipedia, 'Peter Tordenskjold'; Amusing Planet (2020)"
+   },
+   {
+    "claim": "Frederick IV ordered a court martial (November 1714) for revealing his lack of ammunition to the enemy and risking a crown ship against a superior one; Wessel argued the naval code required attacking fleeing enemy ships whatever their size, was acquitted on 15 December and made captain on 28 December.",
+    "source": "Wikipedia, 'Peter Tordenskjold'; Amusing Planet (2020)"
+   }
+  ],
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 4,
+   "pace": 4,
+   "craft": 5
+  },
+  "notes": "The gunner's and Wessel's spoken lines are dramatised; the content of Wessel's message (thanks plus a request for ammunition) is from the sources. 'Promoted' = from captain lieutenant to captain."
+ }
+}
