@@ -71,7 +71,9 @@ const PE = (n) => { const P = TONE.PRESETS[n], e = P.env; return { top: e.top, m
 // a warmer, brighter dawn than tone.js 'golden' (whose blue-violet shade turned the wreck shots to purple mush): orange sky, readable faces
 { const g = JSON.parse(JSON.stringify(TONE.PRESETS.golden)); Object.assign(g.tone, { lit: [1.52, 1.0, 0.66], shade: [0.5, 0.38, 0.58], lift: [0.045, 0.03, 0.045] });
   Object.assign(g.env, { top: '#c98a86', mid: '#f0a47c', horizon: '#ffbf8a', sea: ['#5a4060', '#4a68d0'], hemi: ['#ffd4b4', '#806070', 1.4], exp: 1.08 }); g.env.clouds = { ...g.env.clouds, under: '#b08aa8' }; TONE.PRESETS.dawn2 = g; }
-const ENV = { day: PE('day'), night: PE('night'), dawn: PE('dawn2'), storm: PE('storm'), interior: PE('interior') };
+{ const g = JSON.parse(JSON.stringify(TONE.PRESETS.golden)); Object.assign(g.tone, { lit: [1.36, 0.86, 0.66], shade: [0.34, 0.3, 0.56], lift: [0.03, 0.025, 0.05] });
+  Object.assign(g.env, { top: '#3c3f86', mid: '#b4688a', horizon: '#ff9c62', glow: '#ff8a4a', sea: ['#2c2a54', '#3e4cb0'], hemi: ['#ffc0a8', '#4a4470', 1.2], exp: 0.98, lamps: 0.9 }); TONE.PRESETS.dusk = g; }
+const ENV = { dusk: PE('dusk'), day: PE('day'), night: PE('night'), dawn: PE('dawn2'), storm: PE('storm'), interior: PE('interior') };
 const ENVMAPS = {};
 function envMapFor(name) { if (!ENVMAPS[name]) { SKY.material.userData.set(ENV[name]); ENVMAPS[name] = K.envFrom(THREE, renderer, SKY); } return ENVMAPS[name]; }
 // shadow camera moves in whole texels only (no swimming shadow edges)
@@ -207,7 +209,7 @@ function buildShip(o) {
 }
 // Wessel's small Danish-Norwegian frigate (18 guns) and Blackman's bigger Swedish privateer (28 guns, x1.2)
 const DK = buildShip({ band: '#1f3f78', wale: '#e8c04a', wood: '#7a5030', sail: '#efe4cc', seed: 5, flag: 'dutch', pennant: '#c8102e', ports: 2, portTrim: '#e8c04a', guns: [-5.6, -3.2, -0.8, 4.6] });
-const SW = buildShip({ band: '#26262c', wale: '#d0a040', wood: '#5e3c26', sail: '#e6d6b4', seed: 8, flag: 'british', pennant: '#1f5fae', hullWood: '#a06a3e', ports: 3, portTrim: '#c89a3a', deckM: M.deckM, billow: 1.0, guns: [-6.2, -4.0, -1.8, 0.4, 4.4, 6.4] });
+const SW = buildShip({ band: '#4a3a3c', wale: '#d0a040', wood: '#5e3c26', sail: '#e6d6b4', seed: 8, flag: 'british', pennant: '#1f5fae', hullWood: '#a06a3e', ports: 3, portTrim: '#c89a3a', deckM: M.deckM, billow: 1.0, guns: [-6.2, -4.0, -1.8, 0.4, 4.4, 6.4] });
 SW.scale.setScalar(1.2); scene.add(DK, SW);
 // deck clutter: powder barrels, shot racks, buckets, coils, crates
 for (const [g, k] of [[DK, 0], [SW, 1]]) { prop('barrel', g, 0.3, DECK, 2.0, 0.3, { seed: 1 + k }); prop('barrel', g, 0.95, DECK, 2.15, 1.1, { seed: 2 + k, scale: 0.9 }); prop('barrel', g, 7.3, DECK, 0.5, 0.4, { seed: 4 + k });
@@ -222,7 +224,8 @@ const LAY = {
   battle: [[0, 0, 0, 0], [6, 0, -30, 0]],
   chase: [[0, 0, 0, 0.12], [34, 0, -14, 0.22]],
   close: [[0, 0, 0, 0], [2, 0, -15, 0]],
-  toast: [[0, 0, 0, 0], [1.5, 0, -6.2, 0]],   // the toast: the two ships have drifted to within hailing distance
+  toast: [[0, 0, 0, 0], [1.5, 0, -6.2, 0]],
+  chase2: [[0, 0, 0, 0.12], [22, 0, -10, 0.22]],   // the dusk chase: the Swede a few lengths ahead   // the toast: the two ships have drifted to within hailing distance
 };
 function lay(name) { const L2 = LAY[name] || LAY.close; for (const [sh, [x, y, z, ry]] of [[DK, L2[0]], [SW, L2[1]]]) { sh.position.set(x, y, z); sh.rotation.set(0, ry, 0); } DK.updateMatrixWorld(true); SW.updateMatrixWorld(true); }
 lay('close');
@@ -294,7 +297,7 @@ const CROWN = new THREE.Group(); { const gold = std('#e8b830', { roughness: 0.3,
 KING.putHat(CROWN); CROWN.position.y += 0.02;
 inkClass(SKY, 'hidden'); inkClass(CLOUDS, 'hidden'); inkClass(SEA, 'occluder'); CAST.forEach(ch => inkClass(ch.root, 'occluder'));
 scene.traverse(o => { if (o.isMesh && o.material && o.material.userData && o.material.userData.toneWarm) o.userData.inkClass = 'silhouette'; });
-const LIGHT_OF = { day: 'day', dawn: [1, 0.9, 0.78], night: 'night', storm: 'storm', interior: 'interior', sunny: 'day' };
+const LIGHT_OF = { dusk: [0.98, 0.86, 0.82], day: 'day', dawn: [1, 0.9, 0.78], night: 'night', storm: 'storm', interior: 'interior', sunny: 'day' };
 GUN.setTalk(mouthTrack(MOUTH, 'gunner') || wordsTrack(WORDS, 'gunner'));
 WES.setTalk(mouthTrack(MOUTH, 'wessel') || wordsTrack(WORDS, 'wessel'));
 CAST.forEach(c => { scene.add(c.root); c.root.visible = false; });
@@ -422,9 +425,9 @@ shot(t0, 'day', hold(t0, { tg: fl, w: 4.4, yaw: -50, elev: -14, fov: 40 }, [{ T:
   (u, t) => { crewOnDecks(t, 'spot'); }, { place: 'sea', lay: 'spot', dmg: 0, sunYaw: -50, dofType: 'ws' }); }   // no one at the ensign: a half hat at the frame edge read as a mistake
 // ---- 5 Down comes the British flag, up goes a Swedish one: Blackman hauls the halyard at his stern
 { const t0 = WT(3, 'Down'); lay('battle');
-shot(t0, 'day', hold(t0, { tg: Q(-8.1, -0.55, DY + 0.25), w: 3.0, yaw: 72, elev: 2, fov: 40, ox: -0.1 }, [{ T: WT(3, 'Swedish') + B2, f: 24, wMul: 0.8 }], { push: 0.0018, type: 'ms' }),
-  (u, t) => { const up = at(t, T_UP); place(BLK, Q(-8.1, -0.55), RY(70), 'raise', up ? 'grin' : 'smug', t, { both: true }); hauling(t); crewOnDecks(t, 'battleSW'); },
-  { place: 'sea', lay: 'battle', dmg: 0, sunYaw: 40, focusOn: BLK, fgProp: false }); }
+shot(t0, 'day', hold(t0, { tg: Q(-8.3, -0.4, DY + 1.0), w: 5.0, yaw: 212, elev: 20, fov: 44, ox: 0.1 }, [{ T: WT(3, 'Swedish') + B2, f: 24, wMul: 0.88 }], { push: 0.0018, type: 'ms' }),
+  (u, t) => { const up = at(t, T_UP); place(BLK, Q(-7.05, 0.45), RY(200), 'raise', up ? 'grin' : 'smug', t, { both: true }); hauling(t); crewOnDecks(t, 'battleSW'); },
+  { place: 'sea', lay: 'battle', dmg: 0, sunYaw: 20, warm: 1.2, focusOn: BLK, fgProp: false, noFit: true }); }
 // ---- 6 28 GUNS: the Swede's broadside from the Dane's deck (held dutch)
 { const t0 = WT(3, 'twenty'); lay('battle'); const tg = SW.position.clone().add(V(0, 3.2, 0));
 shot(t0, 'day', hold(t0, { tg: V(3, 1.5, -15), w: 32, yaw: 62, elev: 9, fov: 44, roll: 7 }, [{ T: WT(3, 'fire') + 0.15, f: 26, wMul: 0.7 }], { push: 0.0012, type: 'ws' }),
@@ -436,10 +439,13 @@ shot(t0, 'day', hold(t0, { tg: P(-2.6, -0.9, DY - 0.2), w: 4.4, yaw: 196, elev: 
   (u, t) => { gunCrew(t); place(WES, P(-4.0, 0.4), RY(190), 'sword', [[t0, 'focus'], [WT(4, 'afternoon'), 'grin']], t, { accents: [WT(4, 'fights'), WT(4, 'run')] }); WES.hand('r').add(SWORD); },
   { place: 'sea', lay: 'battle', dmg: 0.3, sunYaw: -55, focusOn: WES });
   broadside(DK, -1, WT(4, 'eighteen') + 0.1, 0.18, S.length - 1, { kick: 0.6, smoke: 0.55 }); broadside(DK, -1, WT(4, 'run') - 0.2, 0.15, S.length - 1, { kick: 0.4, smoke: 0.55 }); }
-// ---- 8 NIGHTFALL: the chase in the dark, lanterns and bow chasers
-{ const t0 = WT(4, 'when'); lay('chase');
-shot(t0, 'night', hold(t0, { tg: V(17, 5, -6), w: 32, yaw: 24, elev: 6, fov: 42 }, [], { push: 0.0016, zin: 1.4, type: 'ws' }),
-  (u, t) => { crewOnDecks(t, 'chase'); }, { place: 'sea', lay: 'chase', dmg: 0.3, sunYaw: 30, sunEl: 35, xf: true });
+// ---- 8 NIGHTFALL: dusk, from just off Wessel's bow: he points his sword after the fleeing Swede a few lengths ahead (lanterns lit, bow chaser fires)
+{ const t0 = WT(4, 'when'); lay('chase2'); const wp = P(5.4, -0.35), wh = wp.clone().add(V(0, 1.62, 0)), dS = SW.position.clone().sub(wh).setY(0).normalize(), side = V(dS.z, 0, -dS.x);
+  const camP = wh.clone().addScaledVector(dS, -5).addScaledVector(side, side.z < 0 ? 2.4 : -2.4).add(V(0, 0.9, 0)), look = wh.clone().addScaledVector(dS, 4.5).add(V(0, 0.2, 0)), TC = WT(4, 'chases');
+  const f = (u) => { const k = CAM.smoother((u - (TC - t0)) / 1.1); return { p: camP.clone().lerp(wh, 0.02 * u + 0.12 * k), l: look.clone(), fov: lerp(64, 58, k), roll: 0, w: 0 }; }; f.sec = true; f.type = 'ws';
+shot(t0, 'dusk', f,
+  (u, t) => { place(WES, wp, Math.atan2(dS.x, dS.z), at(t, TC) ? 'point' : 'sword', [[t0, 'focus'], [WT(4, 'run'), 'grin']], t, { accents: [TC] }); if (!at(t, TC)) WES.hand('r').add(SWORD); crewOnDecks(t, 'chase'); },
+  { place: 'sea', lay: 'chase2', dmg: 0.3, sunYaw: 60, warm: 0.8, focusOn: null, xf: true, noFit: true, dofType: 'ws' });
   fires.push({ T: WT(4, 'into'), ship: DK, g: { muzzle: V(9.6, DECK + 1.0, 0.0), dir: V(1, 0, 0) }, shot: S.length - 1, splash: false, kick: 0.3 }, { T: WT(4, 'night') + 0.2, ship: SW, g: { muzzle: V(-9.4, DECK + 1.1, 0.6), dir: V(-1, 0, 0) }, shot: S.length - 1 }); }
 // ---- 9 DAWN: they go again until both ships are wrecks (crane back over the damage)
 { const t0 = TB(5); lay('close');
@@ -493,9 +499,9 @@ shot(t0, 'sunny', hold(t0, { tg: rw(V(-0.9, 0.75, ROADG.userData.laneZ)), w: 5.8
   { place: 'road', sunYaw: 50, focusOn: null, dofType: 'ms', xf: true, noFit: true, fx: [[WT(11, 'running') - 0.1, 'dust', () => CAR_BLUE.localToWorld(CAR_BLUE.userData.exhaust.clone()), 0.9], [WT(11, 'out'), 'dust', () => CAR_BLUE.localToWorld(CAR_BLUE.userData.exhaust.clone()), 1.0], [WT(11, 'fuel') - 0.05, 'dust', () => CAR_BLUE.localToWorld(CAR_BLUE.userData.exhaust.clone()), 0.8]] }); }
 // ---- 16b while chasing the car your boss told you to catch: the red car speeds past, then glide to the boss with his placard, pointing after it
 { const t0 = WT(11, 'while'), BP = rw(RM.boss).setX(rw(RM.boss).x + 13);
-shot(t0, 'sunny', hold(t0, { tg: rw(V(8, 0.75, ROADG.userData.laneZ)), w: 6.2, yaw: -22, elev: 7, fov: 34 }, [{ T: WT(11, 'boss') - 0.15, f: 26, tg: BP.clone().add(V(0, 1.75, 0)), w: 2.6, yaw: -12, elev: 4, fov: 28, ox: 0.06 }], { push: 0.0016, type: 'ms' }),
+shot(t0, 'sunny', hold(t0, { tg: rw(V(8, 0.75, ROADG.userData.laneZ)), w: 6.2, yaw: -22, elev: 7, fov: 34 }, [{ T: WT(11, 'chasing') + 0.3, f: 18, tg: BP.clone().add(V(0, 1.55, 0)), w: 3.0, yaw: -12, elev: 4, fov: 28, ox: 0.06 }], { push: 0.0016, type: 'ms' }),
   (u, t) => { place(BOSS, BP, RY(-35), 'signPoint', 'angry', t); BOSS.body.add(SIGN); SIGN.position.set(-0.36, 1.55, 0.17); SIGN.rotation.set(0, 0, 0.08); roadCarsB(t, t0); },
-  { place: 'road', sunYaw: 50, focusOn: null, focus2: [WT(11, 'boss') + 0.3, BOSS], dofType: 'ms', noFit: true, kicks: [] }); }
+  { place: 'road', sunYaw: 50, focusOn: null, focus2: [WT(11, 'chasing') + 0.6, BOSS], dofType: 'ms', noFit: true, kicks: [] }); }
 // ---- 17 PROMOTED: the court lets him go; two weeks later the king pins on the captain's epaulette
 { const t0 = TB(12);
 shot(t0, 'interior', hold(t0, { tg: PAL_(1.2, -1.2, 1.7), w: 5.2, yaw: 14, elev: 4, fov: 40 }, [{ T: WT(12, 'Two') + B2, f: 30, tg: PAL_(0, -1.9, 1.7), w: 3.4, yaw: 8, elev: 3 }, { T: WT(12, 'promoted') - 0.25, f: 24, tg: PAL_(0.5, -1.9, 1.62), wMul: 0.62 }], { push: 0.0018, type: 'ms' }),
@@ -514,7 +520,7 @@ function boatScene(k, t, messPose) { boatAt(clamp(k), t); const st = BOAT.userDa
   else { place(MESS, onBoat(-1.55, 0), RY(90), 'sitHold', 'focus', t, { seat: 0.3, still: true }); MESS.hand('r').add(LETTER); LETTER.position.set(-0.08, 0.1, 0.04); LETTER.rotation.set(-0.5, 0, 0); } }
 function crewOnDecks(t, mode) { // background life on both decks (moving: weight shifts, walks, a lookout)
   const dawn = mode === 'dawn' || mode === 'dawnDK';
-  if (mode !== 'battleSW') { place(DKC[1], mode === 'dawnDK' ? P(1.2, -1.6) : P(3.2, 1.0), RY(80), dawn ? 'slump' : 'idle', dawn ? 'sad' : 'neutral', t, { ph: 1 }); place(DKC[2], mode === 'spot' ? P(-2.6, 1.2) : P(5.6, -0.9), RY(100), dawn ? 'brow' : 'idle', 'neutral', t, { ph: 2 });
+  if (mode !== 'battleSW') { place(DKC[1], mode === 'dawnDK' ? P(1.2, -1.6) : P(3.2, 1.0), RY(80), dawn ? 'slump' : 'idle', dawn ? 'sad' : 'neutral', t, { ph: 1 }); place(DKC[2], mode === 'spot' ? P(-2.6, 1.2) : mode === 'chase' ? P(3.4, 1.3) : P(5.6, -0.9), RY(100), dawn ? 'brow' : 'idle', 'neutral', t, { ph: 2 });
     place(DKC[3], mode === 'dawnDK' ? P(-5.2, -1.4) : P(0.6, 0.9), RY(20), dawn ? 'clutch' : 'hips', dawn ? 'worried' : 'neutral', t, { ph: 3 }); }
   if (mode !== 'sail' && mode !== 'dawnDK') { place(SWC[0], Q(2.4, 1.6), RY(-10), dawn ? 'slump' : 'raise', dawn ? 'sad' : 'grin', t, { ph: 4 }); place(SWC[1], Q(-3.0, 0.2), RY(-20), dawn ? 'head' : 'raise', dawn ? 'pain' : 'angry', t, { ph: 5 });
     place(SWC[2], Q(4.8, 0.2), RY(30), 'idle', dawn ? 'sad' : 'neutral', t, { ph: 6 }); } }
