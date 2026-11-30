@@ -65,7 +65,10 @@ const SKY = K.skyDome(THREE, {}); scene.add(SKY);
 const TN = TONE.makeTone(THREE); PR.setInk(true);   // WORLD test: bake inkN on props
 scene.fog = new THREE.Fog('#cfe0ee', 60, 900);
 const PE = (n) => { const P = TONE.PRESETS[n], e = P.env; return { top: e.top, mid: e.mid, horizon: e.horizon, glow: e.glow, fog: e.fog, hemi: e.hemi, sun: e.sun, fill: e.fill, exp: e.exp, sea: e.sea, env: e.envI, lamps: e.lamps, sunEl: P.sunEl, tone: n }; };
-const ENV = { day: PE('day'), night: PE('night'), dawn: PE('golden'), storm: PE('storm'), interior: PE('interior') };
+// a warmer, brighter dawn than tone.js 'golden' (whose blue-violet shade turned the wreck shots to purple mush): orange sky, readable faces
+{ const g = JSON.parse(JSON.stringify(TONE.PRESETS.golden)); Object.assign(g.tone, { lit: [1.52, 1.0, 0.66], shade: [0.5, 0.38, 0.58], lift: [0.045, 0.03, 0.045] });
+  Object.assign(g.env, { top: '#c98a86', mid: '#f0a47c', horizon: '#ffbf8a', sea: ['#5a4060', '#4a68d0'], hemi: ['#ffd4b4', '#806070', 1.4], exp: 1.08 }); g.env.clouds = { ...g.env.clouds, under: '#b08aa8' }; TONE.PRESETS.dawn2 = g; }
+const ENV = { day: PE('day'), night: PE('night'), dawn: PE('dawn2'), storm: PE('storm'), interior: PE('interior') };
 const ENVMAPS = {};
 function envMapFor(name) { if (!ENVMAPS[name]) { SKY.material.userData.set(ENV[name]); ENVMAPS[name] = K.envFrom(THREE, renderer, SKY); } return ENVMAPS[name]; }
 // shadow camera moves in whole texels only (no swimming shadow edges)
@@ -233,6 +236,7 @@ const LAY = {
   battle: [[0, 0, 0, 0], [6, 0, -30, 0]],
   chase: [[0, 0, 0, 0.12], [34, 0, -14, 0.22]],
   close: [[0, 0, 0, 0], [2, 0, -15, 0]],
+  toast: [[0, 0, 0, 0], [1.5, 0, -7.7, 0]],   // the toast: the two ships have drifted to within hailing distance
 };
 function lay(name) { const L2 = LAY[name] || LAY.close; for (const [sh, [x, y, z, ry]] of [[DK, L2[0]], [SW, L2[1]]]) { sh.position.set(x, y, z); sh.rotation.set(0, ry, 0); } DK.updateMatrixWorld(true); SW.updateMatrixWorld(true); }
 lay('close');
@@ -304,7 +308,7 @@ const CROWN = new THREE.Group(); { const gold = std('#e8b830', { roughness: 0.3,
 KING.putHat(CROWN); CROWN.position.y += 0.02;
 inkClass(SKY, 'hidden'); inkClass(CLOUDS, 'hidden'); inkClass(SEA, 'occluder'); CAST.forEach(ch => inkClass(ch.root, 'occluder'));
 scene.traverse(o => { if (o.isMesh && o.material && o.material.userData && o.material.userData.toneWarm) o.userData.inkClass = 'silhouette'; });
-const LIGHT_OF = { day: 'day', dawn: 'golden', night: 'night', storm: 'storm', interior: 'interior', sunny: 'day' };
+const LIGHT_OF = { day: 'day', dawn: [1, 0.9, 0.78], night: 'night', storm: 'storm', interior: 'interior', sunny: 'day' };
 GUN.setTalk(mouthTrack(MOUTH, 'gunner') || wordsTrack(WORDS, 'gunner'));
 WES.setTalk(mouthTrack(MOUTH, 'wessel') || wordsTrack(WORDS, 'wessel'));
 CAST.forEach(c => { scene.add(c.root); c.root.visible = false; });
@@ -328,7 +332,13 @@ const BOOK = new THREE.Group(); { const c = document.createElement('canvas'); c.
   { const pp = pg.geometry.attributes.position; for (let i = 0; i < pp.count; i++) pp.setZ(i, Math.pow(Math.abs(pp.getX(i)) / 0.31, 0.5) * 0.03 - 0.0); pg.geometry.computeVertexNormals(); } BOOK.add(pg); }
 // the epaulette (a gold fringed shoulder board) the king pins on
 const EPAU = PR.epaulette(THREE);
-const HANDHELD = [SPY, CUPW, CUPB, LETTER, SWORD, BALL, GAVEL, BOOK, EPAU];
+// the hook's empty powder keg (held up open end out) and the boss's placard for the road analogy
+const KEG = prop('barrel', scene, 0, 0, 0, 0, { seed: 5 }); KEG.scale.setScalar(0.42); scene.remove(KEG);
+const SIGN = new THREE.Group(); { const c = document.createElement('canvas'); c.width = 512; c.height = 320; const x = c.getContext('2d'); x.fillStyle = '#fff6dc'; x.fillRect(0, 0, 512, 320);
+  x.strokeStyle = '#17121c'; x.lineWidth = 16; x.strokeRect(8, 8, 496, 304); x.fillStyle = '#d8261c'; x.font = '900 92px Poppins, sans-serif'; x.textAlign = 'center'; x.fillText('CATCH', 256, 130); x.fillStyle = '#17121c'; x.fillText('THAT CAR!', 256, 250);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.45), new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide })); pl.position.y = 0.42; SIGN.add(pl);
+  box(0.76, 0.49, 0.025, std('#7a5232'), 0, 0.42, -0.016, SIGN, 0.008); cyl(0.018, 0.018, 0.55, std('#7a5232'), 0, 0.02, -0.03, SIGN, 8); }
+const HANDHELD = [SPY, CUPW, CUPB, LETTER, SWORD, BALL, GAVEL, BOOK, EPAU, KEG, SIGN];
 HANDHELD.forEach(p => { addInk(THREE, p, 0.004); p.traverse(m => (m.userData.noCheck = true)); });
 // ---------- sky-reflection env per lighting ----------
 let curEnv = '';
@@ -392,17 +402,22 @@ function broadside(ship, side, t0, dt, shot, o = {}) { ship.userData.guns.filter
 const SPL = (x, z) => () => V(x, 0.05, z);
 // the flags: false colours until the fight, then the true ones (the Swede's swap is animated in the 'Down comes' shot)
 const T_DOWN = WT(3, 'Down'), T_UP = WT(3, 'up');
-function flagsAt(t) { DK.userData.flag.material.map = FLAGTEX[t < T_DOWN ? 'dutch' : 'danish']; SW.userData.flag.material.map = FLAGTEX[t < T_UP - 0.1 ? 'british' : 'swedish'];
+function flagsAt(t) { const pre = t >= TB(1) && t < T_DOWN, pre2 = t >= TB(1) && t < T_UP - 0.1;   // the cold open is at dawn: true colours
+  DK.userData.flag.material.map = FLAGTEX[pre ? 'dutch' : 'danish']; SW.userData.flag.material.map = FLAGTEX[pre2 ? 'british' : 'swedish'];
   for (const sh of [DK, SW]) sh.userData.flag.position.y = sh.userData.flagY[1]; }
 const PAL_ = (x, z, y = 0) => PAL.clone().add(V(x, y, z)), CRT = (x, z, y = 0) => COURT.clone().add(V(x, y, z)), RD = (x, z, y = 0) => ROAD.clone().add(V(x, y, z));
 // cast marks
 const WES_RAIL = [-6.4, -1.9], BLK_RAIL = [-5.1, 2.25];
 
-// ---- 1 HOOK (0-4.5 s): dawn, two smoking wrecks, the rowing boat crossing between them with the request
-{ const t0 = 0; lay('close'); const bp = boatAt(0.5, 2).position.clone();
-shot(t0, 'dawn', hold(t0, { tg: bp.clone().add(V(0.3, 2.2, -0.5)), w: 7.2, yaw: -112, elev: 7, fov: 32 }, [{ T: WT(0, 'enemy') + B2, f: 30, wMul: 0.55, tg: bp.clone().add(V(0.4, 1.3, 0)), elev: 4 }], { push: 0.0016, type: 'ws' }),
-  (u, t) => { boatScene(0.36 + t * 0.045, t, 'hold'); crewOnDecks(t, 'dawn'); place(WES, P(...WES_RAIL), RY(180), 'hips', 'focus', t); place(BLK, Q(...BLK_RAIL), RY(0), 'hips', 'sceptical', t); },
-  { place: 'sea', lay: 'close', dmg: 1, smoke: true, sunYaw: 40, focusOn: MESS, dofType: 'ws' }); }
+// ---- 1 HOOK (0-4.7 s): the strangest moment up close: the envoy in the rowing boat holds an empty powder keg up to the
+//      Swede's towering hull (smoke from both wrecks behind); low from the water, slow push, snap in on 'enemy'
+{ const t0 = 0; lay('close'); boatAt(0.93, 0); const M0 = onBoat(-1.5, 0), h = SW.getWorldPosition(V(0, 0, 0)).sub(M0).setY(0).normalize(), sd = V(-h.z, 0, h.x);
+  const camP = M0.clone().addScaledVector(sd, 3.4).addScaledVector(h, -1.6).add(V(0, 0.3, 0)), look = M0.clone().addScaledVector(h, 0.6).addScaledVector(sd, 0.1).add(V(0, 1.55, 0));
+  const TE = WT(0, 'enemy') - 0.05, f = (u) => { const k = CAM.smoother((u - TE) / 0.8), p = camP.clone().lerp(M0.clone().add(V(0, 1.6, 0)), 0.012 * u + 0.16 * k);
+    return { p, l: look.clone().lerp(M0.clone().add(V(0, 1.45, 0)).addScaledVector(h, 0.3), 0.45 * k), fov: lerp(58, 46, k), roll: 0, w: 0 }; };
+  f.sec = true; f.type = 'ms';
+shot(t0, 'dawn', f, (u, t) => { boatScene(0.93 + t * 0.002, t, 'keg'); crewOnDecks(t, 'dawn'); place(BLK, Q(...BLK_RAIL), RY(0), 'wag', 'sceptical', t); },
+  { place: 'sea', lay: 'close', dmg: 1, smoke: true, sunYaw: 25, expMul: 1.06, focusOn: MESS, dofType: 'ms', noFit: true }); }
 // ---- 2 JULY 1714: Wessel's little frigate off Norway; glide in to the young captain on 'Peter'
 { const t0 = TB(1); lay('sail');
 shot(t0, 'day', hold(t0, { tg: P(-4.5, 0, DECK + 2.6), w: 15, yaw: 58, elev: 10, fov: 42 }, [{ T: WT(1, 'Peter') + B2, f: 54, tg: P(-6.3, 1.85, DY + 0.05), w: 2.6, yaw: 28, elev: 3, ox: 0.15 }], { push: 0.0014, type: 'ms' }),
@@ -418,7 +433,7 @@ shot(t0, 'day', hold(t0, { tg: P(-4.5, 0, DECK + 2.6), w: 15, yaw: 58, elev: 10,
 // ---- 4 He's flying a Dutch one: low on the Dutch ensign at his own stern, crane back over both ships on 'Both'
 { const t0 = WT(2, "He's"); lay('spot'); DK.updateMatrixWorld(true); const fl = DK.localToWorld(V(-Ls_DK() / 2 - 1.4, DK.userData.flagY[1], 0));
 shot(t0, 'day', hold(t0, { tg: fl, w: 4.4, yaw: -50, elev: -14, fov: 40 }, [{ T: WT(2, 'Both') + B2, f: 46, tg: V(45, 6, -20), w: 75, yaw: -60, elev: 9 }], { push: 0.002, type: 'fs' }),
-  (u, t) => { place(WES, P(-7.4, 0.6), RY(-130), 'hips', 'smug', t); crewOnDecks(t, 'spot'); }, { place: 'sea', lay: 'spot', dmg: 0, sunYaw: -50, dofType: 'ws' }); }
+  (u, t) => { crewOnDecks(t, 'spot'); }, { place: 'sea', lay: 'spot', dmg: 0, sunYaw: -50, dofType: 'ws' }); }   // no one at the ensign: a half hat at the frame edge read as a mistake
 // ---- 5 Down comes the British flag, up goes a Swedish one: Blackman hauls the halyard at his stern
 { const t0 = WT(3, 'Down'); lay('battle');
 shot(t0, 'day', hold(t0, { tg: Q(-8.1, -0.55, DY + 0.25), w: 3.0, yaw: 72, elev: 2, fov: 40, ox: -0.1 }, [{ T: WT(3, 'Swedish') + B2, f: 24, wMul: 0.8 }], { push: 0.0018, type: 'ms' }),
@@ -456,15 +471,16 @@ shot(t0, 'dawn', hold(t0, { tg: P(-2.3, -1.25, DY), w: 2.5, yaw: 38, elev: 2, fo
 shot(t0, 'dawn', hold(t0, { tg: P(-2.2, -3.5, DY - 1.0), w: 4.3, yaw: 196, elev: 10, fov: 54 }, [{ T: WT(6, 'Thanks') + B2, f: 30, tg: P(-2.2, -2.3, DY), w: 2.5, yaw: 202, elev: 3, fov: 42, ox: 0.1 }, { T: WT(6, 'ammo') + B2, f: 24, wMul: 0.8 }], { push: 0.0016, type: 'ms' }),
   (u, t) => { place(WES, P(-2.2, -2.3), RY(160), at(t, WT(6, 'Thanks')) ? 'point' : 'hips', [[t0, 'focus'], [WT(6, 'Thanks'), 'grin'], [WT(6, 'lend'), 'kind'], [WT(6, 'finish'), 'smug']], t, { accents: [WT(6, 'fight'), WT(6, 'ammo')] });
     boatScene(0.05 + clamp((t - t0) / 6) * 0.3, t, 'sitHold'); crewOnDecks(t, 'dawnDK'); }, { place: 'sea', lay: 'close', dmg: 1, smoke: true, sunYaw: -40, focusOn: WES, noFit: true, dofSeq: [[0, 'ws'], [WT(6, 'Thanks') + 0.6, 'ms']] }); }
-// ---- 12 The Swedish captain says no... they drink to each other's health (glide between the decks) and sail away
-{ const t0 = TB(7); lay('close'); const bh = Q(...BLK_RAIL, DY + 0.25), wh = P(...WES_RAIL, DY);
-shot(t0, 'dawn', hold(t0, { tg: bh.clone().add(V(0, -0.5, 0.6)), w: 3.6, yaw: -62, elev: 8, fov: 40, ox: 0 },
-  [{ T: WT(7, 'So') + B2, f: 26, tg: bh, w: 3.0, yaw: -70, elev: 3, ox: 0.08 }, { T: WT(7, 'drink') + B2, f: 30, tg: bh.clone().lerp(wh, 0.5), w: 6.4, yaw: -92, elev: 5, ox: 0 }, { T: WT(7, 'health') + B2, f: 26, tg: wh, w: 3.0, yaw: -112, ox: -0.08 }], { push: 0.0012, type: 'ms' }),
+// ---- 12 The Swedish captain says no (MS, wagging finger), then a two-shot down the gap between the hulls: both raise their
+//      cups to each other across the water; the ships drift apart on 'sail'
+{ const t0 = TB(7); lay('toast'); const bh = Q(...BLK_RAIL, DY + 0.25).add(V(0, 0, 0)), wh = P(...WES_RAIL, DY), mid = bh.clone().lerp(wh, 0.5).add(V(0, -0.15, 0));
+shot(t0, 'dawn', hold(t0, { tg: bh.clone().add(V(0, -0.1, 0)), w: 2.7, yaw: 62, elev: 4, fov: 36, ox: 0.06 },
+  [{ T: WT(7, 'So') + B2, f: 34, tg: mid, w: 4.3, yaw: -62, elev: 12, fov: 34, ox: 0 }, { T: WT(7, 'health') + B2, f: 30, wMul: 0.9 }], { push: 0.0012, type: 'ms' }),
   (u, t) => { const toast = at(t, WT(7, 'So')), kb = clamp((t - WT(7, 'So')) / 0.4), kw = clamp((t - WT(7, 'two')) / 0.4);
-    place(BLK, Q(...BLK_RAIL), RY(10), toast ? 'toast' : 'wag', toast ? 'happy' : 'smug', t, { k: kb }); if (toast) BLK.hand('r').add(CUPB);
+    place(BLK, Q(...BLK_RAIL), RY(10), toast ? 'toast' : 'wag', [[t0, 'smug'], [WT(7, 'no'), 'sceptical'], [WT(7, 'So'), 'happy']], t, { k: kb }); if (toast) BLK.hand('r').add(CUPB);
     place(WES, P(...WES_RAIL), RY(170), kw > 0 ? 'toast' : 'hips', kw > 0 ? 'grin' : 'worried', t, { k: kw }); if (kw > 0) WES.hand('r').add(CUPW);
-    boatScene(1, t, 'hold'); crewOnDecks(t, 'dawn'); },
-  { place: 'sea', lay: 'close', apart: [WT(7, 'sail'), 3.5], dmg: 1, smoke: true, sunYaw: 40, focusOn: BLK, focus2: [WT(7, 'health') + 0.4, WES], dofSeq: [[0, 'fs'], [WT(7, 'So') + 0.5, 'ms'], [WT(7, 'drink') + 0.2, 'fs'], [WT(7, 'health') + 0.4, 'ms']], fx: [[WT(7, 'health') - 0.1, 'sparkle', () => CUPW.getWorldPosition(V(0, 0, 0)).add(V(0, 0.15, 0)), 0.8]] }); }
+    crewOnDecks(t, 'dawn'); },
+  { place: 'sea', lay: 'toast', noFit: true, apart: [WT(7, 'sail'), 3.5], dmg: 1, smoke: true, sunYaw: 30, expMul: 1.04, focusOn: BLK, focus2: [WT(7, 'So') + 0.6, WES], dofSeq: [[0, 'ms'], [WT(7, 'So') + 0.5, 'fs']], fx: [[WT(7, 'health') - 0.1, 'sparkle', () => CUPW.getWorldPosition(V(0, 0, 0)).add(V(0, 0.15, 0)), 0.7], [WT(7, 'health'), 'sparkle', () => CUPB.getWorldPosition(V(0, 0, 0)).add(V(0, 0.15, 0)), 0.7]] }); }
 // ---- 13 Back home, the king is furious (palace; held dutch)
 { const t0 = TB(8);
 shot(t0, 'interior', hold(t0, { tg: pw(PM.king).add(V(0, 1.62, 0)), w: 2.7, yaw: 18, elev: 1, fov: 40, ox: 0.1, roll: 8 }, [{ T: WT(8, 'out') + B2, f: 24, wMul: 0.7 }], { push: 0.002, type: 'ms' }),
@@ -483,11 +499,17 @@ shot(t0, 'interior', hold(t0, { ...bc, w: bc.w * 1.35, oy: 0 }, [{ T: WT(10, 'We
   (u, t) => { judges(t, 'sceptical');
     const up = at(t, WT(10, 'obeyed')); place(WES, cw(CM.wessel), up ? RY(20) : RY(170), up ? 'raise' : 'attention', up ? 'smug' : 'focus', t); if (up) WES.hand('r').add(BALL); },
   { place: 'court', sunYaw: 50, focusOn: null, focus2: [WT(10, 'Wessel') + 0.6, WES], dofType: 'insert', fx: [[WT(10, 'cannonball'), 'sparkle', () => BALL.getWorldPosition(V(0, 0, 0)), 0.7]] }); }
-// ---- 16 It's like: the boss points, your car splutters out chasing the red one (held dutch)
+// ---- 16a It's like being fined for running out of fuel: MS of your car spluttering to a stop (exhaust puffs); a FINED ticket
+//      slaps on at 'fined', the fuel gauge insert drops to E on 'fuel' (both drawn on the overlay canvas: overlays())
 { const t0 = TB(11);
-shot(t0, 'sunny', hold(t0, { tg: rw(V(1.5, 2.4, 1.75)), w: 12, yaw: 6, elev: 10, fov: 36, roll: -6 }, [{ T: WT(11, 'boss') - 0.1, f: 30, tg: rw(RM.boss).add(V(0, 1.6, 0)), w: 2.5, yaw: 15, elev: 6, fov: 22, ox: -0.08 }], { push: 0.0018, type: 'ws' }),
-  (u, t) => { place(BOSS, rw(RM.boss), RY(40), 'point', 'angry', t); roadCars(t, t0); },
-  { place: 'road', sunYaw: 50, focusOn: null, focus2: [WT(11, 'boss') + 0.3, BOSS], dofType: 'ws', dofSeq: [[WT(11, 'boss') + 0.3, 'ms']], xf: true, noFit: true, fx: [[WT(11, 'fuel'), 'dust', () => CAR_BLUE.localToWorld(CAR_BLUE.userData.exhaust.clone()), 1.0], [WT(11, 'fuel') + 0.35, 'dust', () => CAR_BLUE.localToWorld(CAR_BLUE.userData.exhaust.clone()), 0.9], [WT(11, 'catch') - 0.2, 'steam', () => CAR_BLUE.localToWorld(V(1.6, 1.0, 0)), 0.9]] }); }
+shot(t0, 'sunny', hold(t0, { tg: rw(V(-0.9, 0.75, ROADG.userData.laneZ)), w: 5.8, yaw: 24, elev: 6, fov: 34, oy: 0.08, roll: -5 }, [], { push: 0.0016, type: 'ms' }),
+  (u, t) => { place(BOSS, rw(RM.boss), RY(40), 'hips', 'angry', t); roadCarsA(t, t0); },
+  { place: 'road', sunYaw: 50, focusOn: null, dofType: 'ms', xf: true, noFit: true, fx: [[WT(11, 'running') - 0.1, 'dust', () => CAR_BLUE.localToWorld(CAR_BLUE.userData.exhaust.clone()), 0.9], [WT(11, 'out'), 'dust', () => CAR_BLUE.localToWorld(CAR_BLUE.userData.exhaust.clone()), 1.0], [WT(11, 'fuel') - 0.05, 'dust', () => CAR_BLUE.localToWorld(CAR_BLUE.userData.exhaust.clone()), 0.8]] }); }
+// ---- 16b while chasing the car your boss told you to catch: the red car speeds past, then glide to the boss with his placard, pointing after it
+{ const t0 = WT(11, 'while'), BP = rw(RM.boss).setX(rw(RM.boss).x + 13);
+shot(t0, 'sunny', hold(t0, { tg: rw(V(8, 0.75, ROADG.userData.laneZ)), w: 6.2, yaw: 18, elev: 5, fov: 34 }, [{ T: WT(11, 'boss') - 0.15, f: 26, tg: BP.clone().add(V(0, 1.75, 0)), w: 2.6, yaw: 14, elev: 4, fov: 28, ox: 0.06 }], { push: 0.0016, type: 'ms' }),
+  (u, t) => { place(BOSS, BP, RY(-35), 'signPoint', 'angry', t); BOSS.hand('l').add(SIGN); SIGN.position.set(0, 0.02, 0.04); SIGN.rotation.set(0, 0.5, 0); roadCarsB(t, t0); },
+  { place: 'road', sunYaw: 50, focusOn: null, focus2: [WT(11, 'boss') + 0.3, BOSS], dofType: 'ms', noFit: true, kicks: [] }); }
 // ---- 17 PROMOTED: the court lets him go; two weeks later the king pins on the captain's epaulette
 { const t0 = TB(12);
 shot(t0, 'interior', hold(t0, { tg: PAL_(1.2, -1.2, 1.7), w: 5.2, yaw: 14, elev: 4, fov: 40 }, [{ T: WT(12, 'Two') + B2, f: 30, tg: PAL_(0, -1.9, 1.7), w: 3.4, yaw: 8, elev: 3 }, { T: WT(12, 'promoted') - 0.25, f: 24, tg: PAL_(0.5, -1.9, 1.62), wMul: 0.62 }], { push: 0.0018, type: 'ms' }),
@@ -500,6 +522,8 @@ shot(t0, 'interior', hold(t0, { tg: PAL_(1.2, -1.2, 1.7), w: 5.2, yaw: 14, elev:
 // ---- scene helpers used by the shots
 function Ls_DK() { return DK.userData.Ls; }
 function boatScene(k, t, messPose) { boatAt(clamp(k), t); const st = BOAT.userData.seats; [0, 1].forEach(i => { const se = st[Math.min(i + (st.length > 2 ? 1 : 0), st.length - 1)]; place(ROWS[i], onBoat(se.x, 0), RY(0), 'row', 'focus', t, { seat: se.y + 0.22, still: true, ph: 0, rate: 0.6 * Math.PI * 2 }); });
+  if (messPose === 'keg') { const k = clamp((t - 0.15) / 0.5); place(MESS, onBoat(-1.5, 0), Math.atan2(SW.position.x - BOAT.position.x, SW.position.z - BOAT.position.z), 'offer', [[0, 'worried'], [WT(0, 'asked'), 'grin']], t, { k });
+    MESS.body.add(KEG); const sh = Math.sin(t * 13) * 0.05 * clamp((t - 0.7) / 0.3); KEG.position.set(0.12 + 0.36 * k + sh, 1.3 + 0.62 * k, 0.32); KEG.rotation.set(sh * 2, 0, Math.PI * 0.62 * k + sh * 3); return; }
   if (messPose === 'hold') { place(MESS, onBoat(-1.5, 0), RY(-100), 'hold', 'kind', t); if (!window.NOLETTER) MESS.hand('r').add(LETTER); LETTER.position.set(-0.1, 0.06, 0.06); LETTER.rotation.set(-0.3, 0, 0); }
   else { place(MESS, onBoat(-1.55, 0), RY(90), 'sitHold', 'focus', t, { seat: 0.3, still: true }); MESS.hand('r').add(LETTER); LETTER.position.set(-0.08, 0.1, 0.04); LETTER.rotation.set(-0.5, 0, 0); } }
 function crewOnDecks(t, mode) { // background life on both decks (moving: weight shifts, walks, a lookout)
@@ -513,8 +537,10 @@ let HAUL = null;
 function hauling(t) { const sw = SW.userData.flag, [y0, y1] = SW.userData.flagY; const kd = clamp((t - T_DOWN - 0.1) / Math.max(0.4, T_UP - T_DOWN - 0.35)), ku = clamp((t - T_UP) / 0.9);
   if (t < T_UP - 0.1) { sw.material.map = FLAGTEX.british; sw.position.y = lerp(y1, y0, ease(0, 1, kd)); } else { sw.material.map = FLAGTEX.swedish; sw.position.y = lerp(y0, y1, ease(0, 1, ku)); } }
 function judges(t, expr) { [1, 2, 3].forEach((m, i) => { const c = JUDGES[i]; place(c, cw(CM.judges[m]), RY(0), i === 1 ? 'sitHold' : 'sit', i === 0 ? 'sceptical' : expr, t, { seat: CM.seatY, ph: i, still: true }); }); }
-function roadCars(t, t0) { const tf = WT(11, 'fuel'), lz = ROADG.userData.laneZ; const xr = RM.car.x + 2 + (t - t0) * 3.2; CAR_RED.position.set(xr, 0, lz); CAR_RED.userData.update(t, { x: xr, speed: 1, sputter: 0 });
-  const xb = RM.chaser.x + (t < tf ? 3.4 * (t - t0) : 3.4 * (tf - t0) + 3.06 * (1 - Math.exp(-(t - tf) / 0.9))); CAR_BLUE.position.set(xb, 0, lz); CAR_BLUE.userData.update(t, { x: xb, speed: t < tf ? 1 : 0.2, sputter: clamp((t - tf) / 0.3) * clamp((tf + 2.2 - t) / 0.5) }); }
+function roadCarsA(t, t0) { const lz = ROADG.userData.laneZ, k = clamp((t - t0) / (WT(11, 'fuel') + 0.05 - t0)), xb = -7.5 * (1 - k) * (1 - k);
+  CAR_RED.position.set(80, 0, lz); CAR_BLUE.position.set(xb, 0, lz); CAR_BLUE.userData.update(t, { x: xb, speed: 1 - k, sputter: clamp((k - 0.35) / 0.15) * clamp((1.08 - k) / 0.1) }); }
+function roadCarsB(t, t0) { const lz = ROADG.userData.laneZ, xr = 3 + (t - t0) * 13; CAR_RED.position.set(xr, 0, lz); CAR_RED.userData.update(t, { x: xr, speed: 1, sputter: 0 });
+  CAR_BLUE.position.set(-30, 0, lz); CAR_BLUE.userData.update(t, { x: 0, speed: 0, sputter: 0 }); }
 
 // ---------- camera fit: pull in front of anything between the lens and the subject (masts, rails, sails) ----------
 // ---------- camera fit: pull in front of anything between the lens and the subject (masts, rails, sails) ----------
@@ -607,7 +633,7 @@ function renderShot(si, t) {
   if (IG) { indoorEnv(IG, where); sdir = IG.userData.sunDir.clone(); headT = IG.userData.light.head; TONE.applyShadow(sun, TP, 9);
     const rc = IG.position.clone(); sun.target.position.copy(rc); sun.position.copy(rc).add(sdir.clone().multiplyScalar(60)); IG.userData.update(t); }
   else if (ROADG.visible && ROADG.userData.update) ROADG.userData.update(t);
-  renderer.toneMappingExposure = ENV[s.env === 'sunny' ? 'day' : s.env].exp * (1 + flash);
+  renderer.toneMappingExposure = ENV[s.env === 'sunny' ? 'day' : s.env].exp * (1 + flash) * (s.expMul || 1);
   CAST.forEach(ch => { if (ch.root.visible) ch.setLight(headT, { sun: sdir }); });
   scene.updateMatrixWorld(true);
   if (window.NODRAW) return;

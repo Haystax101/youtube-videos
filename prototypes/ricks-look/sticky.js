@@ -391,7 +391,7 @@ export const HEAD_TINT = { day: [1, 0.97, 0.96], golden: [1, 0.85, 0.68], dawn: 
 // expression tints (chars 3.3): anger floods violet, fright goes pale blue
 const EXPR_TINT = { angry: ['#8a5ad8', 0.3], shock: ['#c9d6ff', 0.4] };   // anger at 30 % keeps the head readably white (full #8a5ad8 floods it purple)
 // standing poses that get the hold-and-accent idle
-const LIVELY = new Set(['toast', 'salute', 'attention', 'wag', 'telescope', 'lean', 'pointup', 'chin', 'idle', 'hips', 'shrug', 'point', 'sword', 'raise', 'brow', 'head', 'hold', 'slump', 'clutch', 'grab', 'sway']);
+const LIVELY = new Set(['offer', 'signPoint', 'toast', 'salute', 'attention', 'wag', 'telescope', 'lean', 'pointup', 'chin', 'idle', 'hips', 'shrug', 'point', 'sword', 'raise', 'brow', 'head', 'hold', 'slump', 'clutch', 'grab', 'sway']);
 let CHAR_N = 0;
 
 // Ricks figures wear a hat or cap or go bald (george 30 Nov): with no hat and no hair given, a seeded simple hat or none
@@ -690,6 +690,8 @@ export function makeSticky(THREE, spec = {}) {
       if (name === 'raise') { hr = [0.38, 1.86 + Math.sin(t * 5 + ph) * 0.03, 0.16]; if (o.both) hl = [-0.38, 1.84, 0.14]; }   // something held high in the right hand (a mug, a hat, a cutlass)
       if (name === 'drink') { hr = [0.1, 1.42, 0.31]; }
       if (name === 'point') hr = [0.46, 1.34, 0.48];
+      if (name === 'offer') { const k = o.k ?? 1; hl = [-0.17 - 0.2 * k, 1.12 + 0.42 * k, 0.32 - 0.08 * k]; hr = [0.17 + 0.5 * k, 1.12 + 0.78 * k, 0.3]; body.rotation.x = -0.06 * k; head.rotation.z = 0.05 * k; }   // the right hand holds something up beside the head (prop on body at ~(0.48, 1.92, 0.32) when k = 1), the left hand open, pleading
+      if (name === 'signPoint') { hr = [0.46, 1.36 + Math.sin(t * 9 + ph) * 0.03, 0.48]; hl = [-0.34, 1.78, 0.16]; body.rotation.z = 0.04; }   // a placard held up in the left hand, pointing with the right
       if (name === 'wave') hr = [0.46 + Math.sin(t * 9) * 0.06, 1.76, 0.1];
       if (name === 'shrug') { hl = [-0.42, 1.18, 0.16]; hr = [0.42, 1.18, 0.16]; if (spec.bean !== false) { hl = [-0.5, 1.3, 0.2]; hr = [0.5, 1.3, 0.2]; head.rotation.z = 0.12; body.rotation.z = -0.03; head.position.y -= 0.03; } }   // Ricks: palms up, head cocked, shoulders up
       // Ricks expressive standing poses (george 30 Nov: they lean, gesture and hold props)
