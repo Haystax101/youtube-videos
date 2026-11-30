@@ -257,7 +257,7 @@ function paintHead(THREE, x, S, spec, back = false, part = 'all') {
   const r = ((s) => () => ((s = (s * 16807) % 2147483647) / 2147483647))((spec.seed || 0) * 131 + 17);
   const skin = spec.skin, shadeC = hex(THREE, skin, 0.93, '#bcc4d4', 0.4);
   const hair = spec.hair, wig = spec.wig ? hex(THREE, spec.wig, 0.86, '#9aa0ac', 0.15) : null, wigD = spec.wig ? hex(THREE, spec.wig, 0.62, '#6a7080', 0.2) : null;
-  const hatLow = ['bandana', 'knit'].includes(spec.hat);
+  const hatLow = ['bandana', 'knit', 'beanie', 'flatcap'].includes(spec.hat);
   // painted soft shade + light pencil hatch on the side away from the key (mirrored on the back), lit side clean
   const shadeIn = (pathFn, base, sc, mir = back ? 1 : -1) => { x.save(); pathFn(); x.clip(); x.fillStyle = sc; x.fillRect(-2, -2, 4, 4);
     x.strokeStyle = 'rgba(70,74,92,.045)'; x.lineWidth = 0.012; x.beginPath(); for (let u = -2; u < 2; u += 0.055) { x.moveTo(u, 1.6); x.lineTo(u + 0.9, -1.6); } x.stroke();
@@ -267,7 +267,30 @@ function paintHead(THREE, x, S, spec, back = false, part = 'all') {
   const lock = (bx, by, tx, ty, w, bend, col) => { const dx = tx - bx, dy = ty - by, L = Math.hypot(dx, dy), px = -dy / L * w, py = dx / L * w, mx = (bx + tx) / 2 - py * bend * 0, my = (by + ty) / 2;
     x.beginPath(); x.moveTo(bx + px, by + py); x.quadraticCurveTo(mx + px * 0.6 + bend * -dy, my + py * 0.6 + bend * dx, tx, ty); x.quadraticCurveTo(mx - px * 0.4 + bend * -dy, my - py * 0.4 + bend * dx, bx - px, by - py); x.closePath(); inkP(col); };
   const hairHi = hair ? hex(THREE, hair, 1.25, '#ffffff', 0.12) : null;
-  if (on('hb') && hair && !wig) for (const sd of [-1, 1]) { const n = back ? 4 : 3;
+  // --- Ricks hair (george 30 Nov: no spikes): one smooth solid helmet with a clean ink line, a soft clump, a parting.
+  // spec.hairStyle: 'bowl' | 'side' | 'bun' | 'bob'. Under a hat only the bob's back panel shows (Ricks: hats over hair).
+  const ricksHair = spec._ricks && hair && !wig;
+  if (ricksHair) { const HT = HEAD_INK / R, st = spec.hairStyle || ['bowl', 'side', 'bob', 'bun'][(spec.seed || 0) % 4], hatOn = spec.hat && spec.hat !== 'none';
+    const hi = hex(THREE, hair, 1.22, '#ffffff', 0.06), arc = (g, t0, t1, n = 40) => { for (let i = 0; i <= n; i++) { const [a, b] = ovalPt(t0 + (t1 - t0) * i / n, g); x.lineTo(a, b); } };
+    const ink = (w = HT) => { x.lineWidth = w; x.strokeStyle = INK; x.stroke(); };
+    if (!back && on('hb') && st === 'bob') {   // long bob: a smooth panel behind the head down to the chin, flat cut
+      x.beginPath(); arc(0.1, Math.PI + 0.05, 2 * Math.PI - 0.05); x.lineTo(OW + 0.13, 0.62); x.quadraticCurveTo(OW + 0.12, 0.8, OW - 0.05, 0.8); x.lineTo(-OW + 0.05, 0.8); x.quadraticCurveTo(-OW - 0.12, 0.8, -OW - 0.13, 0.62); x.closePath(); x.fillStyle = hair; x.fill(); ink(); }
+    if (!back && on('hb') && st === 'bun' && !hatOn) { x.beginPath(); x.ellipse(0.05, -OH - 0.2, 0.3, 0.26, 0, 0, 7); x.fillStyle = hair; x.fill(); ink();
+      x.beginPath(); x.ellipse(-0.02, -OH - 0.27, 0.13, 0.06, -0.3, 0, 7); x.fillStyle = hi; x.fill(); }
+    if (!back && on('hf') && !hatOn) {
+      const side = st === 'bob' ? 0.32 : st === 'bun' ? -0.15 : 0.08;   // how far down the sides the helmet comes (y, R units)
+      const sa = Math.asin(Math.max(-0.99, Math.min(0.99, side / (OH + 0.07))));
+      x.beginPath(); arc(0.07, Math.PI - sa, 2 * Math.PI + sa);   // outer: just outside the head line, over the top
+      const [rx] = ovalPt(sa, -0.16), yT = st === 'bun' ? -0.62 : -0.42;   // inner side edge (sideburn ~0.16 R) up to the temple
+      x.lineTo(rx, side); x.lineTo(ovalPt(-0.35, -0.17)[0], yT + 0.06);
+      if (st === 'side') { x.quadraticCurveTo(0.4, yT - 0.08, 0.32, yT - 0.3); x.quadraticCurveTo(-0.25, yT - 0.12, -ovalPt(-0.35, -0.17)[0], yT + 0.12); }   // parting at x .32, fringe swept left
+      else if (st === 'bun') x.quadraticCurveTo(0, yT - 0.12, -ovalPt(-0.35, -0.17)[0], yT + 0.06);   // pulled back: high smooth hairline
+      else x.quadraticCurveTo(0, yT + 0.1, -ovalPt(-0.35, -0.17)[0], yT + 0.06);   // bowl / bob: a soft straight fringe
+      x.lineTo(-rx, side); x.closePath(); x.fillStyle = hair; x.fill(); ink();
+      // one soft clump highlight and (side part) a parting line
+      x.save(); ovalPath(x, 0.07); x.clip(); x.beginPath(); x.ellipse(-0.3, -0.78, 0.34, 0.09, -0.35, 0, 7); x.fillStyle = hi; x.globalAlpha = 0.55; x.fill(); x.restore();
+      if (st === 'side') { x.beginPath(); x.moveTo(0.32, yT - 0.3); x.quadraticCurveTo(0.36, -0.75, 0.3, -1.0); ink(HT * 0.55); } } }
+  if (on('hb') && hair && !wig && !spec._ricks) for (const sd of [-1, 1]) { const n = back ? 4 : 3;
     for (let i = 0; i < n; i++) { const th = -0.3 * Math.PI + i * 0.13 * Math.PI + r() * 0.04, [bx, by] = ovalPt(th, -0.18), L = 0.38 + r() * 0.12, a = th + 0.25 + r() * 0.2;
       lock(sd * bx, by, sd * (bx + Math.cos(a) * L), by + Math.sin(a) * L, 0.13, sd * (0.15 + r() * 0.1), hair); } }
   if (on('hb') && wig) { const puffs = []; for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) puffs.push([sd * (0.96 + 0.05 * i), -0.3 + i * 0.34, 0.25 + (i === 1 ? 0.02 : 0)]);
@@ -282,8 +305,13 @@ function paintHead(THREE, x, S, spec, back = false, part = 'all') {
     x.beginPath(); const N = 64; for (let i = 0; i <= N; i++) { const th = (i / N) * Math.PI, g = HT * 0.5 + HT * HEAD_SWELL * Math.max(0, Math.sin(th) - 0.1) / 0.9, [a, b] = ovalPt(th, g); i ? x.lineTo(a, b) : x.moveTo(a, b); }
     for (let i = N; i >= 0; i--) { const [a, b] = ovalPt((i / N) * Math.PI, 0); x.lineTo(a, b); } x.closePath(); x.fillStyle = INK; x.fill(); }
 
+  // Ricks hair on the back of the head: the whole back is hair (bob: down to the chin)
+  if (spec._ricks && hair && !wig && back) { const HT = HEAD_INK / R, st = spec.hairStyle || ['bowl', 'side', 'bob', 'bun'][(spec.seed || 0) % 4];
+    x.beginPath(); for (let i = 0; i <= 48; i++) { const [a, b] = ovalPt(Math.PI - 0.15 + (Math.PI + 0.3) * i / 48, 0.07); x.lineTo(a, b); }
+    if (st === 'bob') { x.lineTo(OW + 0.1, 0.75); x.lineTo(-OW - 0.1, 0.75); } else for (let i = 0; i <= 24; i++) { const [a, b] = ovalPt(0.25 + (Math.PI - 0.5) * i / 24, 0.0); x.lineTo(a, b * 0.4 + 0.2); }
+    x.closePath(); x.fillStyle = hair; x.fill(); x.lineWidth = HT; x.strokeStyle = INK; x.stroke(); }
   // --- hair cap painted over the top of the head (sits under the hat brim, never through it) ---
-  if (on('hf') && hair && !wig) {
+  if (on('hf') && hair && !wig && !spec._ricks) {
     if (back) { x.beginPath(); const N = 40, a0 = 0.12 * Math.PI, a1 = -1.12 * Math.PI; for (let i = 0; i <= N; i++) { const [px, py] = ovalPt(a0 + (a1 - a0) * i / N, 0.03); i ? x.lineTo(px, py) : x.moveTo(px, py); }
       const [lx] = ovalPt(a1, 0.03), [rx] = ovalPt(a0, 0.03); const m = 9; for (let i = 1; i < m; i++) { const u = lx + (rx - lx) * i / m; x.lineTo(u, 0.3 + (i % 2 ? 0.12 : 0) + r() * 0.04); } x.closePath(); inkP(hair); }
     else { const hl = hatLow ? -0.62 : -0.46; x.beginPath(); const N = 36, a0 = 1.06 * Math.PI, a1 = 1.94 * Math.PI; for (let i = 0; i <= N; i++) { const [px, py] = ovalPt(a0 + (a1 - a0) * i / N, 0.03); i ? x.lineTo(px, py) : x.moveTo(px, py); }
@@ -357,10 +385,15 @@ export const HEAD_TINT = { day: [1, 0.97, 0.96], golden: [1, 0.85, 0.68], dawn: 
 // expression tints (chars 3.3): anger floods violet, fright goes pale blue
 const EXPR_TINT = { angry: ['#8a5ad8', 0.3], shock: ['#c9d6ff', 0.4] };   // anger at 30 % keeps the head readably white (full #8a5ad8 floods it purple)
 // standing poses that get the hold-and-accent idle
-const LIVELY = new Set(['idle', 'hips', 'shrug', 'point', 'sword', 'raise', 'brow', 'head', 'hold', 'slump', 'clutch', 'grab', 'sway']);
+const LIVELY = new Set(['lean', 'pointup', 'chin', 'idle', 'hips', 'shrug', 'point', 'sword', 'raise', 'brow', 'head', 'hold', 'slump', 'clutch', 'grab', 'sway']);
 let CHAR_N = 0;
 
+// Ricks figures wear a hat or cap or go bald (george 30 Nov): with no hat and no hair given, a seeded simple hat or none
+const RICKS_HATS = ['flatcap', 'beanie', 'bowler', 'none', 'flatcap', 'beanie'];
+const SIMPLE_HATS = new Set(['beanie', 'flatcap', 'bowler', 'chef']);
 export function makeSticky(THREE, spec = {}) {
+  const given = spec;
+  if (given.bean !== false && given.hat === undefined && !given.hair && !given.wig) spec = { ...spec, hat: RICKS_HATS[(given.seed || 0) % RICKS_HATS.length] };
   spec = { skin: '#fbfbf8', costume: { base: '#3f5a7a' }, hat: 'none', hatC: '#2a2226', trimC: '#d9b24a', hair: null, shoe: '#1e1719', boots: null, legC: '#1a1416', ...spec };
   spec.costume = { seed: spec.seed || 3, ...spec.costume };
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
@@ -439,7 +472,7 @@ export function makeSticky(THREE, spec = {}) {
   const head = new THREE.Group(); head.position.set(0, HC, 0); body.add(head);
   const flat = new THREE.Group(); flat.position.z = HZ; head.add(flat);
   const sd = spec.seed || 0;
-  const paintSpec = { ...spec, _R: R };
+  const paintSpec = { ...spec, _R: R, _ricks: BEAN };
   const size = HS * R, headMat = (tex) => new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(1, 1, 1).multiplyScalar(spec.glow ?? 1.0), alphaToCoverage: true, alphaTest: 0.02 });
   const mkLayer = (S, back, part, z) => { const cv = document.createElement('canvas'); cv.width = cv.height = S; paintHead(THREE, cv.getContext('2d'), S, paintSpec, back, part);
     const geo = cutoutGeo(THREE, cv, size); if (!geo) return null;
@@ -461,7 +494,7 @@ export function makeSticky(THREE, spec = {}) {
   let hat = null;
   if (spec.hat && spec.hat !== 'none') { hat = new THREE.Group(); hat.position.set(0, R * 0.78, -0.01); hat.userData.isHat = true; head.add(hat);
     const kind = spec.hat === 'cocked' ? 'tricorn' : spec.hat;
-    const m = makeHat(THREE, kind, { color: spec.hatC, trim: spec.trimC, plume: spec.plume, dots: spec.dots, pom: spec.pom, flat: spec.hatFlat ?? true });
+    const simple = SIMPLE_HATS.has(kind), m = makeHat(THREE, kind, { color: simple && given.hatC === undefined ? undefined : spec.hatC, trim: simple ? given.trimC : spec.trimC, plume: spec.plume, dots: spec.dots, pom: spec.pom, flat: spec.hatFlat ?? true });
     const F = HAT_FIT[kind] || HAT_FIT.tricorn, side = (sd % 2 ? 1 : -1);
     const HK = spec.hatK || (BEAN ? (HAT_RICKS[kind] || [RS, RS, RS]) : [1, 1, 1]); m.scale.set(F.s[0] * HK[0], F.s[1] * HK[1], F.s[2] * HAT_Z * HK[2]); m.position.set(0, -R * 0.78 + F.dy + (HK[3] || 0), 0.01 + HZ + (F.dz || 0)); m.rotation.set(F.rx, 0, side * F.rz); hat.add(m); hat.userData.kind = kind;
     m.traverse((o) => { if (!o.isMesh) return; o.castShadow = false; o.receiveShadow = false; if (o.userData.ink) o.material = INKM; }); }
@@ -630,7 +663,7 @@ export function makeSticky(THREE, spec = {}) {
       const ph = o.ph || 0, br = Math.sin(t * 2.1 + ph);
       body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); head.position.set(0, HC, 0); head.rotation.x = 0; head.rotation.z = 0;
       let fl = [-0.1, 0.05, 0.0], fr = [0.1, 0.05, 0.0], hl = [-0.28, 0.66 + br * 0.01, 0.05], hr = [0.28, 0.66 + br * 0.01, 0.05];
-      body.position.y = br * 0.004; let lift = [0, 0];
+      body.position.y = br * 0.004; let lift = [0, 0], elbowsOut = false;
       if (name === 'walk' || name === 'run') {   // chars 3.4: scissoring legs along the travel direction, planted feet, bob lowest at contact
         const run = name === 'run', SL = o.step || (run ? 0.75 : 0.5), A = SL / 2, dir = o.dir || 0, dx = Math.sin(dir), dz = Math.cos(dir);
         const a = o.dist !== undefined ? Math.PI * o.dist / SL + ph : t * (run ? 10.4 : 8.2) * (o.speed || 1) + ph;   // 11.5 f per step in place
@@ -650,9 +683,13 @@ export function makeSticky(THREE, spec = {}) {
       if (name === 'drink') { hr = [0.1, 1.42, 0.31]; }
       if (name === 'point') hr = [0.46, 1.34, 0.48];
       if (name === 'wave') hr = [0.46 + Math.sin(t * 9) * 0.06, 1.76, 0.1];
-      if (name === 'shrug') { hl = [-0.42, 1.18, 0.16]; hr = [0.42, 1.18, 0.16]; }
+      if (name === 'shrug') { hl = [-0.42, 1.18, 0.16]; hr = [0.42, 1.18, 0.16]; if (spec.bean !== false) { hl = [-0.5, 1.3, 0.2]; hr = [0.5, 1.3, 0.2]; head.rotation.z = 0.12; body.rotation.z = -0.03; head.position.y -= 0.03; } }   // Ricks: palms up, head cocked, shoulders up
+      // Ricks expressive standing poses (george 30 Nov: they lean, gesture and hold props)
+      if (name === 'lean') { body.rotation.x = 0.2; body.rotation.z = 0.07; body.position.z = 0.04; hl = [-0.3, 0.98, -0.02]; hr = [0.3, 0.98, -0.02]; elbowsOut = true; head.rotation.x = -0.12; fl = [-0.12, 0.05, -0.06]; fr = [0.12, 0.05, 0.04]; }   // lean in, hands on hips
+      if (name === 'pointup') { hr = [0.52, 2.0 + Math.sin(t * 4 + ph) * 0.015, 0.22]; hl = [-0.24, 0.98, 0.04]; body.rotation.z = 0.05; body.rotation.x = -0.04; head.rotation.z = -0.06; }   // arm up, finger to the sky
+      if (name === 'chin') { hr = [0.07, 1.5, 0.34]; hl = [0.02, 1.08, 0.3]; head.rotation.z = 0.08; body.rotation.x = 0.04; fl = [-0.1, 0.05, 0.0]; fr = [0.13, 0.05, 0.08]; }   // hand on chin, the other arm across
       if (name === 'hold') { hl = [-0.11, 1.04, 0.3]; hr = [0.11, 1.04, 0.3]; }
-      if (name === 'hips') { hl = [-0.25, 0.98, 0.0]; hr = [0.25, 0.98, 0.0]; }
+      if (name === 'hips') { hl = [-0.25, 0.98, 0.0]; hr = [0.25, 0.98, 0.0]; elbowsOut = spec.bean !== false; }
       if (name === 'head') { hl = [-0.275, 1.65, 0.05]; hr = [0.275, 1.65, 0.05]; }   // both hands clutching the sides of the (bare) head
       if (name === 'brow') { hr = [0.1, 1.72, 0.31]; }                              // shading the eyes from the sun
       if (name === 'grab') { const k = o.k ?? 1; hr = [0.16, 1.34 + k * 0.42, 0.26 + k * 0.28]; hl = [-0.22, 1.09, 0.28]; body.rotation.x = 0.1 * k; }
@@ -665,7 +702,7 @@ export function makeSticky(THREE, spec = {}) {
       if (name === 'slump') { body.rotation.x = 0.16; hl = [-0.24, 0.72, 0.1]; hr = [0.24, 0.72, 0.1]; head.rotation.x = 0.25; }
       if (name === 'sit') { body.position.y = (o.seat ?? 0.45) - HIP + 0.04; fl = [-0.11, 0.05 - body.position.y, 0.42]; fr = [0.11, 0.05 - body.position.y, 0.42]; }
       if (o.hl) hl = o.hl; if (o.hr) hr = o.hr;
-      leg(0, fl, lift[0]); leg(1, fr, lift[1]); arm('l', hl); arm('r', hr);
+      leg(0, fl, lift[0]); leg(1, fr, lift[1]); arm('l', hl, elbowsOut ? [-1.4, 0.1, -0.2] : undefined); arm('r', hr, elbowsOut ? [1.4, 0.1, -0.2] : undefined);   // hands on hips: elbows out
     },
   };
   api.face('neutral'); api.pose('idle');
@@ -683,4 +720,6 @@ const HAT_FIT = {
   straw: { s: [1.09, 0.98, 1.08], dy: 0.01, rx: -0.04, rz: 0.1 },
   knit: { s: [1.1, 1.0, 1.1], dy: 0.005, rx: -0.02, rz: 0.05 },
   bandana: { s: [1.13, 1.04, 1.13], dy: 0.005, rx: -0.01, rz: 0.04 },
+  beanie: { s: [1.06, 1.0, 1.06], dy: 0.0, rx: -0.03, rz: 0.04 }, flatcap: { s: [1.06, 1.0, 1.06], dy: 0.0, rx: -0.02, rz: 0.05 },
+  bowler: { s: [1.04, 1.0, 1.04], dy: 0.0, rx: -0.02, rz: 0.06 }, chef: { s: [1.02, 1.0, 1.02], dy: 0.0, rx: -0.02, rz: 0.03 },
 };
