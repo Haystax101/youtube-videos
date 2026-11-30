@@ -20,7 +20,7 @@ async function open() { const b = await chromium.launch({ args: ['--use-gl=angle
     await w.b.close(); server.close(); return; }
   const out = a1, N = +(a2 || 4); const probe = await open(); const T0 = Math.round(+(process.env.TMIN || 0) * FPS), total = (process.env.TMAX ? Math.round(+process.env.TMAX * FPS) : Math.round(probe.dur * FPS)) - T0; await probe.b.close(); const per = Math.ceil(total / N);
   await Promise.all([...Array(N)].map(async (_, k) => { const w = await open(); const from = k * per, n = Math.min(per, total - from);
-    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', path.join(__dirname, `part${k}.mp4`)], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', ...(process.env.HALF ? ['-vf', 'scale=540:960'] : []), '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', path.join(__dirname, `part${k}.mp4`)], { stdio: ['pipe', 'inherit', 'inherit'] });
     const done = new Promise(r => ff.on('close', r)); const t0 = Date.now();
     for (let i = 0; i < n; i++) { await w.p.evaluate(t => window.renderFrame(t), (T0 + from + i) / FPS); const buf = await w.st.screenshot({ type: 'jpeg', quality: 92, timeout: 300000 }); if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r)); if (i % 60 === 0) console.log(k, i, n, ((Date.now() - t0) / 1000).toFixed(0) + 's'); }
     ff.stdin.end(); await done; await w.b.close(); }));
