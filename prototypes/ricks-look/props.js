@@ -664,11 +664,13 @@ export function pewterCup(T3, opts = {}) {
 }
 
 // rule book: a big open book (0.66 x 0.46 open) with painted pages (not blank). Origin at the spine, base on the surface,
-// pages face +y, the top of the pages toward -z (read from +z). opts: { title: 'ARTICLES OF WAR', article: 'ARTICLE XII',
-//   rule: 'EVERY CAPTAIN SHALL CHASE THE ENEMY THAT RUNS', cover: '#7a2a22', scale: 1 }
+// pages face +y, the top of the pages toward -z (read from +z). opts: { title: 'ARTICLES OF WAR', article: 'ARTICLE XI',
+//   lines: ['Every captain', '*SHALL CHASE*', 'an enemy that runs,', 'however great.'] (one entry per printed line, *x* = big red
+//   key line; every line is shrunk to fit inside the page frame), cover: '#7a2a22', scale: 1 }
 export function ruleBook(T3, opts = {}) {
   init(T3); const B = new Bld(), g = new THREE.Group(), pw = 0.3, ph = 0.44, cov = opts.cover || '#7a2a22';
-  const title = opts.title || 'ARTICLES OF WAR', art = opts.article || 'ARTICLE XII', rule = opts.rule || 'EVERY CAPTAIN SHALL CHASE THE ENEMY THAT RUNS, HOWEVER GREAT';
+  const title = opts.title || 'ARTICLES OF WAR', art = opts.article || 'ARTICLE XI', rule = (opts.lines || ['Every captain', '*SHALL CHASE*', 'an enemy that runs,', 'however great.']).join('|');
+  const ruleLines = rule.split('|').map((t) => /^\*.*\*$/.test(t) ? { t: t.slice(1, -1), size: 84, wt: 900, red: true } : { t, size: 54, wt: 700 });
   const page = (left) => xmat('page' + left + title + rule, () => STD({ roughness: 0.92, vertexColors: true, map: canvasTex(512, 768, (x, w, h) => {
     x.fillStyle = '#f6ecd2'; x.fillRect(0, 0, w, h); const gr = x.createLinearGradient(left ? w : 0, 0, left ? w - 90 : 90, 0); gr.addColorStop(0, 'rgba(150,110,60,.35)'); gr.addColorStop(1, 'rgba(150,110,60,0)'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
     for (let i = 0; i < 30; i++) { x.fillStyle = `rgba(190,150,90,${0.04 + Math.random() * 0.05})`; x.beginPath(); x.arc(Math.random() * w, Math.random() * h, 10 + Math.random() * 40, 0, 7); x.fill(); }
@@ -677,21 +679,21 @@ export function ruleBook(T3, opts = {}) {
     x.fillStyle = '#2a1e1e'; x.textAlign = 'center'; x.textBaseline = 'middle';
     if (left) { x.font = '700 30px Georgia, serif'; x.fillText(title, w / 2, 90); x.fillStyle = '#8a2a22'; x.fillRect(w / 2 - 100, 116, 200, 4); lines(150, 420);
       x.fillStyle = '#b8262c'; x.beginPath(); x.arc(w / 2, 560, 70, 0, 7); x.fill(); x.fillStyle = '#e8b44c'; x.font = '900 70px Georgia, serif'; x.fillText('F4', w / 2, 562); lines(660, 720); }
-    else { x.font = '700 34px Georgia, serif'; x.fillText(art, w / 2, 90); x.fillStyle = '#b8262c'; x.font = '900 120px Georgia, serif'; x.textAlign = 'left'; x.fillText(rule[0], 60, 200);
-      x.fillStyle = '#1e1414'; x.font = '800 36px Georgia, serif'; x.textAlign = 'left'; const words = rule.slice(1).split(' '); let line = rule[0] === ' ' ? '' : '', y = 170, xx = 150, first = true;
-      // the rule, large and readable: first two lines beside the drop cap, then full width
-      let cur = ''; const out = []; let maxW = w - 150 - 80; for (const wd of (words[0] === '' ? words.slice(1) : words)) { const tryS = cur ? cur + ' ' + wd : wd; if (x.measureText(tryS).width > maxW) { out.push(cur); cur = wd; if (out.length === 2) maxW = w - 150; } else cur = tryS; } out.push(cur);
-      out.forEach((s, i) => { x.fillText(i === 0 ? s : s, i < 2 ? 150 : 64, 170 + i * 52); }); void line; void xx; void first; void y;
-      x.fillStyle = '#8a2a22'; x.fillRect(64, 190 + out.length * 52, w - 128, 3); lines(230 + out.length * 52, 700); }
+    else { // the rule, laid out line by line inside the page frame (x 72..w-72), each line shrunk to fit; one big red key line
+      const fit = (txt, size, wt, maxW) => { let f = size; do { x.font = `${wt} ${f}px Georgia, serif`; } while (x.measureText(txt).width > maxW && --f > 14); return f; };
+      const maxW = w - 144; x.textAlign = 'center';
+      x.fillStyle = '#8a2a22'; fit(art, 46, 800, maxW); x.fillText(art, w / 2, 104); x.fillRect(w / 2 - 90, 138, 180, 4);
+      let y = 196; for (const L of ruleLines) { const f = fit(L.t, L.size || 54, L.wt || 700, maxW); const lh = f * 1.3; y += lh / 2; x.fillStyle = L.red ? '#b8262c' : '#1e1414'; x.fillText(L.t, w / 2, y); y += lh / 2 + 6; }
+      x.fillStyle = '#8a2a22'; x.fillRect(72, y + 12, w - 144, 3); if (y + 50 < 680) lines(y + 50, 690); }
     x.fillStyle = 'rgba(40,30,30,.6)'; x.font = '600 22px Georgia, serif'; x.textAlign = 'center'; x.fillText(left ? '- 23 -' : '- 24 -', w / 2, h - 60); }) }));
   // covers (boards) slightly bigger than the pages, opened nearly flat
   for (const s of [-1, 1]) { const cg = rbox(pw + 0.025, 0.018, ph + 0.03, 0.006); projUV(cg, 'x', 0.3, 0.3, 3 + s); vcol(cg, cov, 0.25); B.add(cg, 'leather', M(s * (pw / 2 + 0.01), 0.009, 0, 0, 0, s * -0.04));
     for (const z of [-1, 1]) { const cn = new THREE.BoxGeometry(0.05, 0.02, 0.05); vcol(cn, '#e4b24a'); B.add(cn, 'brass', M(s * (pw + 0.005), 0.012 + Math.abs(s) * 0.01, z * (ph / 2 - 0.01), 0, Math.PI / 4)); } }
   // page blocks: curved top surfaces (rising from the outer edge toward the spine, dipping into the gutter)
   for (const s of [-1, 1]) { const pg = new THREE.PlaneGeometry(pw, ph, 18, 1).rotateX(-Math.PI / 2), P = pg.attributes.position;
-    for (let i = 0; i < P.count; i++) { const u = (s > 0 ? P.getX(i) + pw / 2 : pw / 2 - P.getX(i)) / pw; const y = 0.03 + 0.028 * Math.sin(Math.min(1, (1 - u) * 1.15) * Math.PI / 2) * (u > 0.08 ? 1 : u / 0.08) + (u < 0.06 ? -0.02 * (1 - u / 0.06) : 0); P.setX(i, P.getX(i) + s * pw / 2); P.setY(i, y); }
+    for (let i = 0; i < P.count; i++) { const u = (s > 0 ? P.getX(i) + pw / 2 : pw / 2 - P.getX(i)) / pw; const y = 0.047 + 0.024 * Math.sin(Math.min(1, (1 - u) * 1.15) * Math.PI / 2) * (u > 0.08 ? 1 : u / 0.08) + (u < 0.06 ? -0.03 * (1 - u / 0.06) : 0); P.setX(i, P.getX(i) + s * pw / 2); P.setY(i, y); }
     pg.computeVertexNormals(); vcol(pg, '#ffffff'); B.add(pg, page(s < 0), null, 'none');
-    const blk = rbox(pw - 0.01, 0.03, ph - 0.006, 0.004); vcol(blk, '#efe2c2'); B.add(blk, 'paint', M(s * pw / 2, 0.03, 0)); }
+    const blk = rbox(pw - 0.01, 0.026, ph - 0.006, 0.004); vcol(blk, '#efe2c2'); B.add(blk, 'paint', M(s * pw / 2, 0.03, 0)); }
   // ribbon bookmark
   { const rb = new THREE.PlaneGeometry(0.025, 0.28, 1, 6), P = rb.attributes.position; for (let i = 0; i < P.count; i++) { const v = P.getY(i) / 0.28 + 0.5; P.setZ(i, (1 - v) * 0.0); } rb.rotateX(-Math.PI / 2); rb.translate(0.01, 0.062, ph / 2 + 0.1); vcol(rb, '#c8202c'); B.add(rb, xmat('ribbon', () => STD({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide })), null, 'none'); }
   B.to(g); g.scale.setScalar(opts.scale ?? 1); return finish(g, 'ruleBook');
