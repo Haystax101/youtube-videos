@@ -421,7 +421,7 @@ shot(t0, 'day', hold(t0, { tg: P(-4.5, 0, DECK + 2.6), w: 15, yaw: 58, elev: 10,
     { place: 'sea', lay: 'spot', dmg: 0, sunYaw: 60, noFit: true }); }
 // ---- 4 He's flying a Dutch one: low on the Dutch ensign at his own stern, crane back over both ships on 'Both'
 { const t0 = WT(2, "He's"); lay('spot'); DK.updateMatrixWorld(true); const fl = DK.localToWorld(V(-Ls_DK() / 2 - 1.4, DK.userData.flagY[1], 0));
-shot(t0, 'day', hold(t0, { tg: fl, w: 4.4, yaw: -50, elev: -14, fov: 40 }, [{ T: WT(2, 'one') + B2, f: 36, tg: V(45, 6, -20), w: 48, yaw: -58, elev: 7 }], { push: 0.002, type: 'fs' }),
+shot(t0, 'day', hold(t0, { tg: fl, w: 4.4, yaw: -50, elev: -14, fov: 40 }, [{ T: WT(2, 'Both') - 0.1, f: 30, wMul: 1.7 }], { push: 0.002, type: 'fs' }),
   (u, t) => { crewOnDecks(t, 'spot'); }, { place: 'sea', lay: 'spot', dmg: 0, sunYaw: -50, dofType: 'ws' }); }   // no one at the ensign: a half hat at the frame edge read as a mistake
 // ---- 5 Down comes the British flag, up goes a Swedish one: Blackman hauls the halyard at his stern
 { const t0 = WT(3, 'Down'); lay('battle');
