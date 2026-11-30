@@ -247,9 +247,9 @@ export function cloudCanvas(seed, { W = 1024, H = 512 } = {}) {
   lx.fillStyle = 'rgb(200,200,200)'; lx.fillRect(0, 0, W, H);   // mid grey outside, so the blurred edge never darkens into a ring
   const g8 = (v) => { const c = Math.round(255 * Math.max(0, Math.min(1, v))); return `rgb(${c},${c},${c})`; };
   for (const [px, py, pr] of puffs) {
-    const up = smooth(base, base - tall, py), hi = 0.8 + 0.2 * up;                  // puffs high in the heap are brighter
+    const up = smooth(base, base - tall, py), hi = 0.84 + 0.12 * up;                  // puffs high in the heap are brighter
     const g = lx.createRadialGradient(px - pr * 0.38, py - pr * 0.45, pr * 0.05, px - pr * 0.1, py - pr * 0.1, pr * 1.18);
-    g.addColorStop(0, g8(hi)); g.addColorStop(0.5, g8(hi * 0.96)); g.addColorStop(0.8, g8(hi * 0.76)); g.addColorStop(1, g8(hi * 0.6));
+    g.addColorStop(0, g8(hi)); g.addColorStop(0.5, g8(hi * 0.97)); g.addColorStop(0.8, g8(hi * 0.82)); g.addColorStop(1, g8(hi * 0.7));
     lx.fillStyle = g; lx.beginPath(); lx.arc(px, py, pr, 0, 7); lx.fill();
     ax.fillStyle = '#fff'; ax.beginPath(); ax.arc(px, py, pr, 0, 7); ax.fill(); }
   // a base slab under the masses so the heap never has gaps down to its base
@@ -269,7 +269,7 @@ export function cloudCanvas(seed, { W = 1024, H = 512 } = {}) {
   }
   // soft edge: blur the coverage (and a touch of the light so puff seams stay painterly)
   const blur = (cv, px) => { const t = document.createElement('canvas'); t.width = W; t.height = H; const tx = t.getContext('2d'); tx.filter = `blur(${px}px)`; tx.drawImage(cv, 0, 0); return t; };
-  const Ab = blur(A, 5 * W / 1024), Lb = blur(L, 2.6 * W / 1024);
+  const Ab = blur(A, 9 * W / 1024), Lb = blur(L, 3.5 * W / 1024);   // soft painted edge (george: "some blurring")
   const ad = Ab.getContext('2d').getImageData(0, 0, W, H).data, ld = Lb.getContext('2d').getImageData(0, 0, W, H).data;
   // multi-octave value noise for a fine painterly grain inside
   const nz = (u, v, f, s) => { const X = u * f, Y = v * f, i = Math.floor(X), j = Math.floor(Y), fx = X - i, fy = Y - j, h = (a, b) => { const q = Math.sin(a * 127.1 + b * 311.7 + s * 74.7) * 43758.5453; return q - Math.floor(q); };
@@ -304,7 +304,7 @@ export function cloud(THREE, { seed = 1, n = 9, size = 1, color = '#fbf8f1', mid
         vBack = max(0.0, dot(s, toC));                     // 1 when the sun sits behind the cloud (backlit)
         gl_Position = projectionMatrix * c; }`,
     fragmentShader: `uniform sampler2D map; uniform vec3 lit, mid, under, rimC, hazeC; uniform float haze; varying vec2 vUv; varying float vBack;
-      void main(){ vec4 t = texture2D(map, vUv); if (t.a < 0.004) discard;
+      void main(){ vec4 t = texture2D(map, vUv, haze * 2.5); if (t.a < 0.004) discard;   // far layers sample a blurrier mip
         vec3 c = mix(under, mid, smoothstep(0.22, 0.6, t.r)); c = mix(c, lit, smoothstep(0.58, 0.95, t.r));
         c = mix(c, rimC, clamp(t.g * (0.35 + 0.65 * vBack), 0.0, 1.0));
         c = mix(c, hazeC, haze);                         // far layers: hazier and bluer

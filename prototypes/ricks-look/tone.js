@@ -96,7 +96,7 @@ export const PRESETS = {
     tone: { lit: [1.54, 1.47, 1.35], shade: [0.55, 0.48, 0.62], term: 0.2, lambert: 0.35, sideK: 0.82, spec: 0.3 }, head: [1, 0.97, 0.96],
     sunYaw: 105, sunEl: 48,
     env: { top: '#4f86dc', mid: '#7fb2ee', horizon: '#e9e4d8', glow: '#fff1c8', fog: ['#aebfd6', 40, 1100], sea: ['#2f8fd8', '#3a6fd0'], seaCrest: '#eef8ff',
-      clouds: { lit: '#fdfbf6', mid: '#ebe8f1', under: '#cfc6dd', rim: '#ffffff' }, hemi: ['#d4e6ff', '#c09a6a', 1.5], sun: ['#ffffff', 2.4], fill: 0.4, exp: 1.0, envI: 0.25, seaEnv: 0.9, lamps: 0 },
+      clouds: { lit: '#fbf5ea', mid: '#ece7ee', under: '#d3cadf', rim: '#fffaf0' }, hemi: ['#d4e6ff', '#c09a6a', 1.5], sun: ['#ffffff', 2.4], fill: 0.4, exp: 1.0, envI: 0.25, seaEnv: 0.9, lamps: 0 },
     shadow: { half: 9, bias: -0.0003, normalBias: 0.025 },
   },
   golden: {
