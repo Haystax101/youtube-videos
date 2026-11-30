@@ -216,46 +216,85 @@ export function skyDome(THREE, { top = '#4f86dc', mid = '#7fb2ee', horizon = '#e
 // API as before: K.cloud(THREE, { seed, size }) -> Group; group.userData.mat.userData.set({ lit, mid, under, sunDir });
 // width ~ scale (8) x size metres (Ricks clouds read big: 8-15 deg wide). style: 'mesh' gives the old shaded blob cluster.
 const CLOUD_U = {}, CLOUD_TEX = {};
-export function cloudCanvas(seed) {
-  const W = 512, H = 256, r = rng(seed * 7 + 3), puffs = [];   // canvas: base line at v .8
-  // base row: wide overlapping puffs cut flat by the base line; then rounder puffs on top, tallest near one off-centre peak
-  const nb = 5 + Math.floor(r() * 3), x0 = 0.14 + r() * 0.06, x1 = 0.86 - r() * 0.06, base = 0.8, pk = 0.38 + r() * 0.24;
-  for (let i = 0; i < nb; i++) { const u = x0 + (x1 - x0) * (i + 0.5) / nb + (r() - 0.5) * 0.03, e = Math.max(0, 1 - Math.pow(Math.abs(u - 0.5) * 2.1, 2));
-    puffs.push([u, base - 0.03 - 0.05 * e, 0.1 + 0.07 * e + r() * 0.02]); }
-  const nt = 3 + Math.floor(r() * 3);
-  for (let i = 0; i < nt; i++) { const u = pk + (r() - 0.5) * 0.36, e = Math.max(0, 1 - Math.abs(u - pk) * 3.2);
-    puffs.push([u, base - 0.14 - 0.2 * e - r() * 0.05, 0.11 + 0.09 * e + r() * 0.03]); }
-  // small bumps on the upper contour (the cauliflower edge of a cumulus): a few little puffs on the rims of the big ones
-  for (const [pu, pv, pr] of puffs.slice()) for (let k = 0; k < 2; k++) { if (r() < 0.35) continue; const an = -Math.PI * (0.15 + r() * 0.7); puffs.push([pu + Math.cos(an) * pr * 0.42, pv + Math.sin(an) * pr * 0.78, pr * (0.32 + r() * 0.16)]); }
-  const D = new Float32Array(W * H);
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const u = i / W, v = j / H; let d = 0;
-    for (const [pu, pv, pr] of puffs) { const dx = (u - pu) * 2, dy = v - pv, q = (dx * dx + dy * dy) / (pr * pr); if (q < 5) d += Math.exp(-q * 1.2); }
-    // flat soft bottom: fade out just below the base line
-    d *= 1 - smooth(base - 0.015, base + 0.02, v); D[j * W + i] = d; }
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), id = x.createImageData(W, H), o = id.data;
-  const at = (i, j) => D[Math.min(H - 1, Math.max(0, j)) * W + Math.min(W - 1, Math.max(0, i))];
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const d = at(i, j), a = smooth(0.32, 0.62, d);
-    // pseudo normal from the density gradient (wide stencil = soft, painted shading)
-    const gx = at(i + 12, j) - at(i - 12, j), gy = at(i, j + 12) - at(i, j - 12), nx = -gx, ny = -gy, nl = Math.hypot(nx, ny, 0.55), nxx = nx / nl, nyy = ny / nl;
-    const v = j / H, up = smooth(base + 0.0, base - 0.3, v);                       // 0 at the flat base, 1 high up
-    // light from the upper-left (mirrored in the shader when the sun is on the right)
-    const dir = 0.5 + 0.5 * (-0.62 * nxx - 0.78 * nyy), wg = smooth(1.3, 0.45, d);   // contour shading only near the edge: smooth inside
-    const lit = 0.2 * dir * wg + up * (0.8 + 0.2 * wg * (dir - 0.5) * 2) * (1 - 0.2 * wg) + 0.1 * (1 - wg) * up;
-    const edge = smooth(0.6, 0.38, d) * a, rim = edge * smooth(0.2, 0.8, -0.6 * nxx - 0.8 * nyy);
-    const k = (j * W + i) * 4; o[k] = Math.round(255 * Math.min(1, Math.max(0, lit))); o[k + 1] = Math.round(255 * Math.min(1, rim * 1.6)); o[k + 2] = 0; o[k + 3] = Math.round(255 * a); }
+// v2 (george 30 Nov: "ricks clouds look genuinely fluffy"): a cauliflower heap painted puff by puff.
+//   1. puffs: 3-4 core masses, a ring of mid puffs and many small edge puffs on the upper contour (30-70 in all),
+//      drawn back to front (high / far ones first) so every lower, nearer puff overlaps the one behind it and shows its
+//      own sunlit crown against the other's shaded belly
+//   2. each puff carries its own soft shading: a radial gradient lit toward the upper left, lavender at its lower right
+//   3. a flat soft base with a cool band; multi-octave value noise and soft brush dabs mottle the inside; the alpha edge
+//      is blurred 2-3 px and faint wisps trail off the ends
+// Channels as before: R = light (0 shaded .. 1 sunlit), G = rim (thin sun-side edge), A = coverage. 1024 x 512, cached.
+export function cloudCanvas(seed, { W = 1024, H = 512 } = {}) {
+  const r = rng(seed * 7 + 3), base = 0.8 * H, puffs = [];
+  const x0 = (0.12 + r() * 0.06) * W, x1 = (0.88 - r() * 0.06) * W, span = x1 - x0, pk = x0 + span * (0.3 + r() * 0.4), tall = (0.5 + r() * 0.2) * H;
+  const prof = (x) => { const d = (x - pk) / (x < pk ? pk - x0 : x1 - pk); return Math.max(0, 1 - d * d); };   // height profile 0..1
+  // core masses along the base
+  const nc = 3 + Math.floor(r() * 2);
+  for (let i = 0; i < nc; i++) { const x = x0 + span * (i + 0.5) / nc + (r() - 0.5) * span * 0.08, e = prof(x), rad = (0.11 + 0.1 * e) * H * (0.9 + r() * 0.25); puffs.push([x, base - rad * 0.55, rad, 0]); }
+  // mid puffs stacked up the profile
+  const nm = 8 + Math.floor(r() * 6);
+  for (let i = 0; i < nm; i++) { const x = x0 + span * (0.06 + r() * 0.88), e = prof(x), top = base - tall * e * (0.55 + r() * 0.45), rad = (0.06 + 0.08 * e + r() * 0.03) * H;
+    puffs.push([x, Math.min(base - rad * 0.5, top + rad * 0.9), rad, 1]); }
+  // small edge puffs on the upper contour of everything so far (the cauliflower edge)
+  for (const [px, py, pr, lv] of puffs.slice()) { const k = lv === 0 ? 3 : 2; for (let j = 0; j < k; j++) { if (r() < 0.3) continue; const an = -Math.PI * (0.08 + r() * 0.84), d = pr * (0.72 + r() * 0.16);
+    const rad = pr * (0.28 + r() * 0.22), y = py + Math.sin(an) * d; if (y + rad * 0.4 > base) continue; puffs.push([px + Math.cos(an) * d * 1.05, y, rad, 2]); } }
+  // end puffs that taper the heap
+  for (const sgn of [-1, 1]) { const ex = sgn < 0 ? x0 : x1; for (let j = 0; j < 2; j++) { const rad = H * (0.05 + r() * 0.035); puffs.push([ex + sgn * (j * rad * 1.1 - rad * 0.3), base - rad * 0.6, rad, 1]); } }
+  // back to front: higher puffs (farther up the heap) first, then lower ones overlap them
+  puffs.sort((p, q) => (p[1] - p[2] * 0.3) - (q[1] - q[2] * 0.3));
+  const L = document.createElement('canvas'); L.width = W; L.height = H; const lx = L.getContext('2d');   // light (grey)
+  const A = document.createElement('canvas'); A.width = W; A.height = H; const ax = A.getContext('2d');   // coverage
+  lx.fillStyle = 'rgb(200,200,200)'; lx.fillRect(0, 0, W, H);   // mid grey outside, so the blurred edge never darkens into a ring
+  const g8 = (v) => { const c = Math.round(255 * Math.max(0, Math.min(1, v))); return `rgb(${c},${c},${c})`; };
+  for (const [px, py, pr] of puffs) {
+    const up = smooth(base, base - tall, py), hi = 0.8 + 0.2 * up;                  // puffs high in the heap are brighter
+    const g = lx.createRadialGradient(px - pr * 0.38, py - pr * 0.45, pr * 0.05, px - pr * 0.1, py - pr * 0.1, pr * 1.18);
+    g.addColorStop(0, g8(hi)); g.addColorStop(0.5, g8(hi * 0.96)); g.addColorStop(0.8, g8(hi * 0.76)); g.addColorStop(1, g8(hi * 0.6));
+    lx.fillStyle = g; lx.beginPath(); lx.arc(px, py, pr, 0, 7); lx.fill();
+    ax.fillStyle = '#fff'; ax.beginPath(); ax.arc(px, py, pr, 0, 7); ax.fill(); }
+  // a base slab under the masses so the heap never has gaps down to its base
+  { const y = base - 0.09 * H; lx.fillStyle = g8(0.62); ax.fillStyle = '#fff'; for (const c of [lx, ax]) { c.beginPath(); c.roundRect(x0 + 0.1 * span, y, span * 0.8, 0.1 * H, 0.05 * H); c.fill(); } }
+  // flat soft base: cut below the base line, cool band above it
+  for (const c of [lx, ax]) { c.clearRect(0, base + 2, W, H); }
+  lx.fillStyle = 'rgb(95,95,95)'; lx.fillRect(0, base + 2, W, H);
+  { const g = lx.createLinearGradient(0, base - 0.16 * H, 0, base); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.42)'); lx.fillStyle = g; lx.fillRect(0, base - 0.16 * H, W, 0.16 * H + 2); }
+  // brush mottling: soft dabs, light on the upper half, dark lower
+  for (let i = 0; i < 260; i++) { const x = x0 + r() * span, y = base - r() * tall, rad = 6 + r() * 26, lt = r() < 0.5 + 0.3 * smooth(base, base - tall, y);
+    const dg = lx.createRadialGradient(x, y, 0, x, y, rad), cc = lt ? '255,255,255' : '60,60,70'; dg.addColorStop(0, `rgba(${cc},${0.07 + r() * 0.08})`); dg.addColorStop(1, `rgba(${cc},0)`);
+    lx.save(); lx.translate(x, y); lx.rotate(r() * 0.6 - 0.3); lx.scale(1.8, 0.7); lx.translate(-x, -y); lx.fillStyle = dg; lx.beginPath(); lx.arc(x, y, rad, 0, 7); lx.fill(); lx.restore(); }
+  // faint wisps off the ends and the base
+  for (let i = 0; i < 3; i++) { const sgn = r() < 0.5 ? -1 : 1, x = (sgn < 0 ? x0 : x1) + sgn * (10 + r() * 30), y = base - (0.06 + r() * 0.12) * H, len = 30 + r() * 60;
+    const g = ax.createRadialGradient(x, y, 0, x, y, len); g.addColorStop(0, `rgba(255,255,255,${0.1 + r() * 0.08})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ax.save(); ax.translate(x, y); ax.scale(1, 0.22 + r() * 0.1); ax.translate(-x, -y); ax.fillStyle = g; ax.beginPath(); ax.arc(x, y, len, 0, 7); ax.fill(); ax.restore();
+  }
+  // soft edge: blur the coverage (and a touch of the light so puff seams stay painterly)
+  const blur = (cv, px) => { const t = document.createElement('canvas'); t.width = W; t.height = H; const tx = t.getContext('2d'); tx.filter = `blur(${px}px)`; tx.drawImage(cv, 0, 0); return t; };
+  const Ab = blur(A, 5 * W / 1024), Lb = blur(L, 2.6 * W / 1024);
+  const ad = Ab.getContext('2d').getImageData(0, 0, W, H).data, ld = Lb.getContext('2d').getImageData(0, 0, W, H).data;
+  // multi-octave value noise for a fine painterly grain inside
+  const nz = (u, v, f, s) => { const X = u * f, Y = v * f, i = Math.floor(X), j = Math.floor(Y), fx = X - i, fy = Y - j, h = (a, b) => { const q = Math.sin(a * 127.1 + b * 311.7 + s * 74.7) * 43758.5453; return q - Math.floor(q); };
+    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy); return (h(i, j) * (1 - sx) + h(i + 1, j) * sx) * (1 - sy) + (h(i, j + 1) * (1 - sx) + h(i + 1, j + 1) * sx) * sy; };
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), id = x.createImageData(W, H), o = id.data, at = (i, j) => ad[(Math.min(H - 1, Math.max(0, j)) * W + Math.min(W - 1, Math.max(0, i))) * 4] / 255;
+  const st = Math.round(5 * W / 1024);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = (j * W + i) * 4, a0 = ad[k] / 255; if (a0 < 0.004) continue;
+    const u = i / W, v = j / H, ne = nz(u, v, 48, seed + 5), a = Math.max(0, Math.min(1, a0 + (ne - 0.5) * 0.5 * a0 * (1 - a0) * 4 * (j < base - 4 ? 1 : 0.2))), n = nz(u, v, 6, seed) * 0.5 + nz(u, v, 14, seed + 1) * 0.3 + nz(u, v, 36, seed + 2) * 0.2;
+    let lt = ld[k] / 255 * (0.86 + 0.26 * n);
+    const gx = at(i + st, j) - at(i - st, j), gy = at(i, j + st) - at(i, j - st), gl = Math.hypot(gx, gy) + 1e-4, face = (-0.6 * gx - 0.8 * gy) / gl;
+    const rim = smooth(0.95, 0.25, a) * smooth(0.1, 0.8, face) * smooth(base, base - 0.2 * H, j);
+    o[k] = Math.round(255 * Math.min(1, lt)); o[k + 1] = Math.round(255 * Math.min(1, rim)); o[k + 2] = 0; o[k + 3] = Math.round(255 * a); }
   x.putImageData(id, 0, 0); return c;
 }
 function smooth(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
-export function cloud(THREE, { seed = 1, n = 9, size = 1, color = '#fbf8f1', mid = '#e1e5f3', under = '#c3cbe9', flat = 0.18, style = 'paint', rimC = '#ffffff', scale = 8 } = {}) {
+export function cloud(THREE, { seed = 1, n = 9, size = 1, color = '#fbf8f1', mid = '#e1e5f3', under = '#c3cbe9', flat = 0.18, style = 'paint', rimC = '#ffffff', scale = 8, haze = 0, hazeC = '#b4cbec' } = {}) {
   if (!CLOUD_U.sd) Object.assign(CLOUD_U, { sd: { value: new THREE.Vector3(0.3, 0.6, 0.7).normalize() } });
   if (style === 'mesh') return cloudMesh(THREE, { seed, n, size, color, mid, under, flat });
-  const key = seed % 6; if (!CLOUD_TEX[key]) { const t = new THREE.CanvasTexture(cloudCanvas(key + 1)); t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; CLOUD_TEX[key] = t; }
+  const key = seed % 8; if (!CLOUD_TEX[key]) { const t = new THREE.CanvasTexture(cloudCanvas(key + 1)); t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; CLOUD_TEX[key] = t; }
   const r = rng(seed), g = new THREE.Group(), w = size * scale * (0.85 + r() * 0.3), h = w * 0.5;
   // drawn in the OPAQUE pass right after the sky dome (renderOrder -9, no depth test / write, custom alpha blend), so every
   // scene object drawn later simply covers it; a depth-tested transparent quad at ~1 km was rejected (log depth buffer).
   const m = new THREE.ShaderMaterial({ fog: false, transparent: false, depthWrite: false, depthTest: false, blending: THREE.CustomBlending,
     blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
-    uniforms: { map: { value: CLOUD_TEX[key] }, lit: { value: new THREE.Color(color) }, mid: { value: new THREE.Color(mid) }, under: { value: new THREE.Color(under) }, rimC: { value: new THREE.Color(rimC) }, sd: CLOUD_U.sd },
+    uniforms: { map: { value: CLOUD_TEX[key] }, lit: { value: new THREE.Color(color) }, mid: { value: new THREE.Color(mid) }, under: { value: new THREE.Color(under) }, rimC: { value: new THREE.Color(rimC) }, sd: CLOUD_U.sd, haze: { value: haze }, hazeC: { value: new THREE.Color(hazeC) } },
     vertexShader: `uniform vec3 sd; varying vec2 vUv; varying float vBack;
       void main(){ vec4 c = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); c.xy += position.xy;
         vec3 s = normalize((viewMatrix * vec4(sd, 0.0)).xyz); vec3 toC = normalize(c.xyz);
@@ -264,18 +303,32 @@ export function cloud(THREE, { seed = 1, n = 9, size = 1, color = '#fbf8f1', mid
         vUv = vec2(right > 0.5 ? 1.0 - uv.x : uv.x, uv.y);
         vBack = max(0.0, dot(s, toC));                     // 1 when the sun sits behind the cloud (backlit)
         gl_Position = projectionMatrix * c; }`,
-    fragmentShader: `uniform sampler2D map; uniform vec3 lit, mid, under, rimC; varying vec2 vUv; varying float vBack;
+    fragmentShader: `uniform sampler2D map; uniform vec3 lit, mid, under, rimC, hazeC; uniform float haze; varying vec2 vUv; varying float vBack;
       void main(){ vec4 t = texture2D(map, vUv); if (t.a < 0.004) discard;
-        vec3 c = mix(under, mid, smoothstep(0.08, 0.5, t.r)); c = mix(c, lit, smoothstep(0.45, 0.9, t.r));
+        vec3 c = mix(under, mid, smoothstep(0.22, 0.6, t.r)); c = mix(c, lit, smoothstep(0.58, 0.95, t.r));
         c = mix(c, rimC, clamp(t.g * (0.35 + 0.65 * vBack), 0.0, 1.0));
-        gl_FragColor = vec4(c, t.a); }` });
+        c = mix(c, hazeC, haze);                         // far layers: hazier and bluer
+        gl_FragColor = vec4(c, t.a * (1.0 - 0.3 * haze)); }` });
   m.color = m.uniforms.lit.value;
-  m.userData.set = (q) => { if (q.lit) m.uniforms.lit.value.set(q.lit); if (q.mid) m.uniforms.mid.value.set(q.mid); if (q.under) m.uniforms.under.value.set(q.under); if (q.rim) m.uniforms.rimC.value.set(q.rim); if (q.sunDir) CLOUD_U.sd.value.copy(q.sunDir).normalize(); };
+  m.userData.set = (q) => { if (q.lit) m.uniforms.lit.value.set(q.lit); if (q.mid) m.uniforms.mid.value.set(q.mid); if (q.under) m.uniforms.under.value.set(q.under); if (q.rim) m.uniforms.rimC.value.set(q.rim); if (q.haze) m.uniforms.hazeC.value.set(q.haze); if (q.sunDir) CLOUD_U.sd.value.copy(q.sunDir).normalize(); };
   // the canvas is 512x256 with the flat base at v .8: shift the quad so the group origin sits on the cloud base
   const geo = new THREE.PlaneGeometry(w, h); geo.translate(0, h * (0.8 - 0.5), 0);
   const mesh = new THREE.Mesh(geo, m); mesh.frustumCulled = false; mesh.renderOrder = -9; mesh.castShadow = mesh.receiveShadow = false;
   mesh.userData.noDepth = true; mesh.userData.noFit = true; mesh.userData.noCheck = true; mesh.userData.inkClass = 'hidden'; mesh.raycast = () => {}; g.add(mesh); g.userData.mat = m; return g;
 }
+// a whole sky of clouds in 3 depth layers round the origin (the page moves the group with the camera):
+//   near: big, crisp, 600-850 m;  mid: 900-1200 m, haze .3;  far: smaller, hazier and bluer, 1300-1650 m, haze .6
+//   const CLOUDS = K.cloudSky(THREE, { seed: 31 }); scene.add(CLOUDS);   children work with the old per-cloud API
+export function cloudSky(THREE, { seed = 31, n = [9, 12, 14], hazeC = '#b4cbec', minEl = 2.5, maxEl = 13 } = {}) {
+  const r = rng(seed), grp = new THREE.Group(), L = [[600, 850, 22, 34, 0], [900, 1200, 15, 24, 0.3], [1300, 1650, 10, 16, 0.6]];
+  L.forEach(([d0, d1, s0, s1, hz], li) => { for (let i = 0; i < n[li]; i++) { const c = cloud(THREE, { seed: seed * 13 + li * 50 + i, size: s0 + r() * (s1 - s0), haze: hz, hazeC });
+    const a = r() * Math.PI * 2, d = d0 + r() * (d1 - d0), el = (minEl + r() * (maxEl - minEl) * (1 - 0.4 * li)) * Math.PI / 180;
+    c.position.set(Math.cos(a) * d, Math.tan(el) * d, Math.sin(a) * d); c.children[0].renderOrder = -9 - li * 0.1 + 0; c.userData.layer = li; grp.add(c); } });
+  // far layers draw first (renderOrder -9.2, -9.1, -9.0) so near clouds overlap them
+  grp.children.forEach(c => { c.children[0].renderOrder = -9 - (2 - c.userData.layer) * 0.1; });
+  return grp;
+}
+
 // the old shaded blob cluster (style: 'mesh')
 function cloudMesh(THREE, { seed, n, size, color, mid, under, flat }) {
   const r = rng(seed), g = new THREE.Group(), parts = [];
