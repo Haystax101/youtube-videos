@@ -1,0 +1,111 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 800 900; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+html,body{margin:0;background:#000;overflow:hidden} #stage{position:relative;width:1080px;height:1920px;overflow:hidden} canvas{position:absolute;inset:0}
+#lab{position:absolute;left:0;right:0;top:40px;text-align:center;font:800 40px Poppins;color:#fff;-webkit-text-stroke:8px #17121c;paint-order:stroke fill}
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><div id="lab"></div></div>
+<script type="module">
+// Test page for the EP023 sets: interiors.js (palace, courtroom), flags.js, the props.js additions and modern.js.
+// One tile per page load (?tile=NAME), through makeLook exactly as episodes/proto-ricks/ricks.html (sRGB OutputPass, ink,
+// lens DOF, grade 'neutral', sat 1.08) with tone.js two-tone light and sticky.js characters for scale.
+// Render: node rend.cjs palace_wide,palace_throne,...   Sheet: python3 sheet.py
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { makeLook, inkClass } from '../look.js';
+import { makeSticky } from '../sticky.js';
+import * as K from '../kit.js';
+import * as PR from '../props.js';
+import * as TONE from '../tone.js';
+import * as INT from '../interiors.js';
+import * as MOD from '../modern.js';
+import { makeFlag } from '../flags.js';
+
+const q = new URLSearchParams(location.search), TILE = q.get('tile') || 'palace_wide', W = 1080, H = 1920, T0 = 1.3;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, W / H, 0.05, 4000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass }, exposure: 1.0, sat: 1.08, warm: 0.0, bloom: 0.32, srgb: true, ink: true, lens: true, grade: 'neutral' });
+L.bloomPass.threshold = 0.96; L.bloomPass.strength = 0.28; PR.setInk(true);
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9), sun = new THREE.DirectionalLight('#ffffff', 2.4), fill = new THREE.DirectionalLight('#9cc0ff', 0.4);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); { const sc = sun.shadow.camera; sc.near = 1; sc.far = 200; } fill.position.set(30, 20, 40); scene.add(hemi, sun, sun.target, fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY); inkClass(SKY, 'hidden');
+const TN = TONE.makeTone(THREE);
+const skip = [SKY], CAST = [], UPD = [];
+let tonePreset = TONE.PRESETS.day, sunFixed = null, shadowHalf = 10, focus = null, dofPx = 0, room = null, SEA = null, CLOUDS = null;
+const look = (c) => { cam.position.copy(c.p); cam.lookAt(c.l); cam.userData.look = c.l.clone(); };
+const char = (spec, p, ry, pose = 'idle', expr = 'neutral', o = {}) => { const c = makeSticky(THREE, spec); scene.add(c.root); CAST.push({ c, p, ry, pose, expr, o }); skip.push(c.root); inkClass(c.root, 'occluder'); return c; };
+const outdoor = (preset = 'day') => { tonePreset = TONE.PRESETS[preset]; const e = tonePreset.env; SKY.material.userData.set(e); scene.fog = new THREE.Fog(e.fog[0], e.fog[1], e.fog[2]);
+  CLOUDS = K.cloudSky(THREE, { seed: 31 }); scene.add(CLOUDS); inkClass(CLOUDS, 'hidden'); skip.push(CLOUDS); CLOUDS.children.forEach(c => c.userData.mat.userData.set(e.clouds)); };
+const sea = () => { SEA = K.makeSea(THREE, { size: 3200 }); scene.add(SEA); inkClass(SEA, 'occluder'); skip.push(SEA); return SEA; };
+const indoor = (R) => { room = R; scene.add(R); tonePreset = R.userData.light; sunFixed = R.userData.sunDir; skip.push(...R.userData.skipTone); scene.fog = new THREE.Fog(R.userData.light.env.fog[0], R.userData.light.env.fog[1], R.userData.light.env.fog[2]); UPD.push(R.userData.update); };
+const LABEL = (s) => { document.getElementById('lab').textContent = s; };
+
+// costumes
+const KING = { costume: { base: '#b8262c', vest: '#f2c24a', buttons: '#f2d27a' }, wig: '#ece6da', hat: 'none', seed: 4 };
+const WESSEL = { costume: { base: '#2f4f9a', vest: '#f2ece0', buttons: '#f2c24a' }, hat: 'tricorn', seed: 1 };
+const JUDGE = (i) => ({ costume: { base: ['#1f2f5a', '#2f4f9a', '#1f2f5a', '#3a3a6a', '#2f4f9a'][i], vest: '#f2ece0', buttons: '#f2c24a' }, wig: i % 2 ? '#d8d2c6' : '#ece6da', hat: i === 2 ? 'bicorn' : 'none', seed: 10 + i });
+const COURTIER = (i) => ({ costume: { base: ['#3f8a5a', '#8a3a7a', '#c86a2a', '#2f7a8a', '#6a4a9a'][i % 5], vest: '#f6eedc' }, wig: '#e0d6c4', hat: 'none', seed: 20 + i });
+
+const TILES = {
+  palace_wide() { const P = INT.palace(THREE); indoor(P); const m = P.userData.marks;
+    char(KING, m.kingSeat.clone().setY(P.userData.marks.kingSeat.y), 0, 'sit', 'angry', { seat: 0.45 }); char(WESSEL, m.wessel, Math.PI, 'idle', 'worried');
+    m.courtiers.forEach((p, i) => char(COURTIER(i), p, i % 2 ? -1.6 : 1.6, 'idle', 'neutral')); char({ costume: { base: '#b8262c', vest: '#f2ece0' }, hat: 'tricorn', seed: 31 }, m.guardL, 0.3); char({ costume: { base: '#b8262c', vest: '#f2ece0' }, hat: 'tricorn', seed: 32 }, m.guardR, -0.3);
+    look(P.userData.cams.wide); LABEL('palace wide'); },
+  palace_throne() { const P = INT.palace(THREE); indoor(P); const m = P.userData.marks;
+    focus = char(KING, m.king, 0, 'pointup', 'angry'); char(WESSEL, m.wessel2.clone().add(V(-0.9, 0, 0.3)), Math.PI - 0.4, 'idle', 'grin'); const b = PR.captainBadge(THREE); b.position.copy(m.badge).add(V(0, 0.02, 0)); b.rotation.x = -1.2; scene.add(b);
+    look({ p: V(0.9, 1.85, m.king.z + 4.6), l: V(0.1, 1.9, m.king.z + 0.5) }); dofPx = 26; LABEL('palace MS: king'); },
+  palace_window() { const P = INT.palace(THREE); indoor(P); const m = P.userData.marks; focus = char(WESSEL, V(-2.0, 0, 0.6), -0.8, 'hips', 'grin'); char(COURTIER(1), V(-3.4, 0, -1.5), 1.2);
+    look(P.userData.cams.window); dofPx = 12; LABEL('palace window light'); },
+  court_wide() { const R = INT.courtroom(THREE); indoor(R); const m = R.userData.marks; m.judges.forEach((p, i) => char(JUDGE(i), p, 0, 'sit', i === 2 ? 'angry' : 'neutral', { seat: 0.5 }));
+    char(WESSEL, m.wessel, Math.PI, 'idle', 'worried'); char(COURTIER(3), m.lectern, 0.6); look(R.userData.cams.wide); LABEL('courtroom wide'); },
+  court_judges() { const R = INT.courtroom(THREE); indoor(R); const m = R.userData.marks; m.judges.forEach((p, i) => { const c = char(JUDGE(i), p, 0, 'sit', i === 2 ? 'angry' : 'neutral', { seat: 0.5 }); if (i === 2) focus = c; });
+    char(WESSEL, m.wessel, Math.PI, 'idle'); look(R.userData.cams.judges); dofPx = 26; LABEL('courtroom MS: judges'); },
+  court_book() { const R = INT.courtroom(THREE); indoor(R); look(R.userData.cams.book); dofPx = 30; focus = { head: R.userData.props.ruleBook }; LABEL('rule book insert'); },
+  flags() { outdoor('day'); sea(); const kinds = ['dannebrog', 'swedish', 'dutch', 'british']; kinds.forEach((kd, i) => { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 7, 10), new THREE.MeshStandardMaterial({ color: '#8a5a32', roughness: 0.7 }));
+      const x = (i % 2) * 2.5 - 2.1, y = 3 + Math.floor(i / 2) * 2.4, z = -2; pole.position.set(x, y - 2.8, z); pole.castShadow = true; scene.add(pole); const f = makeFlag(THREE, { kind: kd, w: 1.9, h: 1.2, seed: i }); f.root.position.set(x, y + 0.6, z); scene.add(f.root); UPD.push(f.update); });
+    look({ p: V(-0.3, 4.6, 10.5), l: V(-0.3, 4.6, -2) }); LABEL('dannebrog / swedish / dutch / british 1707'); },
+  boat() { outdoor('day'); sea(); const b = PR.rowboat(THREE, {}); b.rotation.y = 0.5; scene.add(b); b.userData.row(T0); b.userData.seats.forEach((s, i) => { if (i === 2) return; const c = char({ costume: { base: ['#2f4f9a', '#c86a2a'][i % 2], vest: '#f2ece0' }, hat: i ? 'knit' : 'tricorn', seed: 40 + i }, b.localToWorld(s.clone()), -Math.PI / 2 + 0.5, 'sit', 'neutral', { seat: s.y }); void c; });
+    look({ p: V(2.5, 3.2, 8.5), l: V(0, 0.6, 0) }); LABEL('rowboat'); },
+  props() { const P = INT.palace(THREE, { shafts: false }); indoor(P); const tb = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.08, 1.8), new THREE.MeshStandardMaterial({ ...INT.feltTex(THREE), roughness: 1 })); tb.position.set(0, 0.78, 1.2); tb.castShadow = tb.receiveShadow = true; scene.add(tb);
+    const put = (o, x, z, ry = 0, y = 0.82) => { o.position.set(x, y, 1.2 + z); o.rotation.y = ry; scene.add(o); return o; };
+    put(PR.wineGlass(THREE), -1.05, -0.45); put(PR.pewterCup(THREE), -0.75, -0.5); put(PR.ruleBook(THREE), -0.15, -0.35, 0); put(PR.gavel(THREE), 0.75, -0.45, -0.5); put(PR.hourglass(THREE), 1.15, -0.55);
+    put(PR.epaulette(THREE), -1.0, 0.2, 0.3, 0.84); const bd = put(PR.captainBadge(THREE), -0.45, 0.25, 0, 0.84); bd.rotation.x = -Math.PI / 2; put(PR.inkwell(THREE), 0.2, 0.2); put(PR.quill(THREE, { tilt: 0.4 }), 0.2, 0.2, 0, 0.86);
+    const ts = put(PR.telescope(THREE), 0.85, 0.3, 0.3, 0.9); void ts; put(PR.cannonball(THREE), 1.25, 0.35);
+    { const pb = PR.powderBarrel(THREE); pb.position.set(-0.9, 0, 2.6); pb.rotation.y = 0.4; scene.add(pb); const cp = PR.cannonballPile(THREE, { n: 3 }); cp.position.set(0.9, 0, 2.6); scene.add(cp); }
+    look({ p: V(0, 2.3, 4.9), l: V(0, 0.7, 1.75) }); cam.fov = 50; LABEL('props'); },
+  async road_wide() { outdoor('day'); const R = await MOD.roadSet(THREE, {}); scene.add(R); const m = R.userData.marks; const car = MOD.car(THREE, {}); car.position.copy(m.car); scene.add(car); car.userData.update(T0, { x: 3, speed: 1 });
+    const car2 = MOD.car(THREE, { color: '#f4c63a', open: true }); car2.position.copy(m.chaser); scene.add(car2); char({ costume: { base: '#2f4f9a', vest: '#f2ece0' }, hat: 'flatcap', seed: 3 }, car2.localToWorld(car2.userData.seat.clone()), Math.PI / 2, 'sit', 'worried', { seat: 0.62 });
+    char({ costume: { base: '#3a3a44', vest: '#f2ece0' }, hat: 'bowler', seed: 5 }, m.boss, 0.5, 'point', 'angry'); look(R.userData.cams.wide); LABEL('road wide'); },
+  async road_ms() { outdoor('day'); const R = await MOD.roadSet(THREE, {}); scene.add(R); const m = R.userData.marks; const car = MOD.car(THREE, { color: '#f4c63a', open: true }); car.position.copy(m.car).add(V(-1.0, 0, 0)); scene.add(car); car.userData.update(T0, { sputter: 1 });
+    char({ costume: { base: '#2f4f9a', vest: '#f2ece0' }, hat: 'flatcap', seed: 3 }, car.localToWorld(car.userData.seat.clone()), Math.PI / 2, 'sit', 'worried', { seat: 0.62 });
+    focus = char({ costume: { base: '#3a3a44', vest: '#f2ece0' }, hat: 'bowler', seed: 5 }, m.boss, 0.6, 'point', 'angry'); const bb = MOD.speechBoard(THREE, { text: 'CATCH THAT CAR!' }); bb.position.copy(m.boss).add(V(0.45, 2.15, 0.1)); scene.add(bb); skip.push(bb);
+    look(R.userData.cams.car); focus = CAST[0].c; dofPx = 13; LABEL('road MS: car (boss board behind)'); },
+  road_gauge() { outdoor('day'); const g = MOD.fuelGauge(THREE, { level: 0.02 }); g.position.set(0, 1.2, 0); scene.add(g); const d = new THREE.Mesh(new THREE.BoxGeometry(3, 1.2, 0.3), new THREE.MeshStandardMaterial({ color: '#4a4e58', roughness: 0.6 })); d.position.set(0, 1.2, -0.2); scene.add(d);
+    look({ p: V(0.1, 1.25, 1.6), l: V(0, 1.2, 0) }); LABEL('fuel gauge'); },
+};
+
+await TILES[TILE]();
+if (window.ASSETS_READY) await window.ASSETS_READY;
+// light: tone preset (+ the interior's own), hemi / sun / fill levels
+TN.set(tonePreset); const E = tonePreset.env; hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+window.TONE_WRAPPED = TN.wrapScene(scene, { skip, env: E.envI ?? 0.25 });
+scene.environment = K.envFrom(THREE, L.renderer, SKY);
+if (room) for (const l of room.userData.lamps) l.intensity = E.lamps * (l.userData.k || 4);
+const lk = cam.userData.look; const dir = sunFixed ? sunFixed.clone() : TONE.sunDir(THREE, cam.position, lk, tonePreset);
+const ctr = room ? V(0, 2, 0) : lk.clone(); sun.target.position.copy(ctr); sun.position.copy(ctr).addScaledVector(dir, 60); SKY.material.userData.set({ sunDir: dir }); SKY.position.copy(cam.position);
+{ const sc = sun.shadow.camera, h = room ? 10 : Math.max(shadowHalf, cam.position.distanceTo(lk) * 0.8); sc.left = sc.bottom = -h; sc.right = sc.top = h; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025 * h / 9; }
+if (CLOUDS) { CLOUDS.position.set(cam.position.x * 0.9, 0, cam.position.z * 0.9); CLOUDS.children[0]?.userData.mat.userData.set({ sunDir: dir }); }
+cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+for (const { c, p, ry, pose, expr, o } of CAST) { c.place(cam, p, ry, pose, expr, T0, { still: true, ...o }); c.setLight(tonePreset.head || 'day', { sun: dir, lit: true }); }
+UPD.forEach(f => f(T0)); if (SEA?.userData?.U?.uT) SEA.userData.U.uT.value = T0;
+if (dofPx && focus) { const fwd = cam.getWorldDirection(V(0, 0, 0)), eye = focus.head.getWorldPosition(V(0, 0, 0)); L.dof(Math.max(0.3, eye.sub(cam.position).dot(fwd)), dofPx, 0); } else L.dof(10, 0, 0);
+let tris = 0, calls = 0; scene.traverse((o) => { if (o.isMesh && o.visible) { calls++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
+window.INFO = { tile: TILE, tris: Math.round(tris), meshes: calls, tone: window.TONE_WRAPPED };
+window.renderFrame = () => L.render(); L.render(); window.READY = true;
+</script></body></html>
