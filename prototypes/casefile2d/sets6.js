@@ -156,7 +156,7 @@ export function policeVan(ctx, x, y, t, o = {}) {
   ctx.beginPath(); ctx.moveTo(-300, -40); ctx.lineTo(-300, -280); ctx.lineTo(150, -280); ctx.lineTo(260, -160); ctx.lineTo(310, -140); ctx.lineTo(310, -40); ctx.closePath(); fillStroke(ctx, o.color || '#dfe6ee', INK, 5);
   ctx.fillStyle = o.stripe || '#1d4e89'; ctx.fillRect(-300, -130, 610, 36); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.strokeRect(-300, -130, 610, 36);
   ctx.beginPath(); ctx.moveTo(160, -266); ctx.lineTo(248, -166); ctx.lineTo(160, -166); ctx.closePath(); fillStroke(ctx, '#9fc4dc', INK, 3); rr(ctx, -260, -250, 340, 90, 6); fillStroke(ctx, '#9fc4dc', INK, 3);
-  ctx.save(); ctx.scale(f, 1); T(ctx, o.label || 'POLIȚIA', -20 * f, -112, '30px "Lilita One"', '#fff'); ctx.restore();
+  ctx.save(); ctx.scale(f, 1); T(ctx, o.label || 'POLITIA', -20 * f, -112, '30px "Lilita One"', '#fff'); ctx.restore();
   const on = Math.floor(t * 6) % 2 === 0; rr(ctx, -40, -300, 80, 20, 6); fillStroke(ctx, '#2b2f36', INK, 3); ctx.fillStyle = on ? '#2a4cff' : '#0d1a55'; ctx.fillRect(-36, -297, 72, 14);
   [-190, 200].forEach(wx => { ctx.beginPath(); ctx.arc(wx, -34, 46, 0, 7); fillStroke(ctx, '#202228', INK, 4); ctx.beginPath(); ctx.arc(wx, -34, 20, 0, 7); fillStroke(ctx, '#9aa3ad', INK, 3); });
   ctx.restore(); glowSpot(ctx, x, y - 290 * s, 300 * s, on ? 'rgba(60,90,255,.3)' : 'rgba(60,90,255,.1)');
