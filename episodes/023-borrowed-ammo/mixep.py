@@ -88,9 +88,10 @@ place(first('metal', maxlen=0.35), WT(7, 'health') - 0.05, 0.55); place(first('c
 # ---- the palace: a murmur of courtiers, the king's fist on the table
 bed('crowd', B_(8), WT(8, "He's"), 0.35); place(first('impact', maxlen=0.5), WT(8, 'furious') + 0.45, 0.8); place(first('crash', maxlen=0.6), WT(8, 'furious') + 0.47, 0.25)
 # ---- the court: a hush, a ticking clock under the question, the book's pages
-bed('crowd', WT(8, "He's"), B_(9), 0.2); bed('clock', B_(9), B_(11), 0.45); place(first('paper', maxlen=0.8), B_(10) + 0.05, 0.45); place(first('metal', maxlen=0.3), WT(10, 'cannonball'), 0.35)
+bed('crowd', WT(8, "He's"), B_(9), 0.2); bed('crowd', B_(9), B_(10) + 1.5, 0.12); place(first('paper', maxlen=0.8), B_(10) + 0.05, 0.45); place(first('metal', maxlen=0.3), WT(10, 'cannonball'), 0.35)
 # ---- the analogy: traffic, an engine spluttering out
-bed('street', B_(11), B_(12), 0.5); seg('car', B_(11), WT(11, 'fuel') + 0.2, 0.5); place(first('tyre', 'car', maxlen=1.0), WT(11, 'fuel'), 0.45); place(first('cartoon', maxlen=0.5), WT(11, 'catch'), 0.3)
+# street bed dropped: broadband traffic noise tripped the hiss check
+seg('car', B_(11), WT(11, 'fuel') + 0.2, 0.5); place(first('tyre', 'car', maxlen=1.0), WT(11, 'fuel'), 0.45); place(first('cartoon', maxlen=0.5), WT(11, 'catch'), 0.3)
 # ---- payoff: the gavel twice, the court murmurs; the palace: applause on 'promoted'
 for d in (0.3, 0.75): place(first('impact', maxlen=0.25), B_(12) + d, 0.6)
 bed('crowd', B_(12), WT(12, 'Two'), 0.25); place(first('cheer', maxlen=1.5), WT(12, 'promoted') - 0.05, 0.45); place(first('bell', maxlen=1.0), WT(12, 'promoted'), 0.25)
