@@ -391,7 +391,7 @@ export const HEAD_TINT = { day: [1, 0.97, 0.96], golden: [1, 0.85, 0.68], dawn: 
 // expression tints (chars 3.3): anger floods violet, fright goes pale blue
 const EXPR_TINT = { angry: ['#8a5ad8', 0.3], shock: ['#c9d6ff', 0.4] };   // anger at 30 % keeps the head readably white (full #8a5ad8 floods it purple)
 // standing poses that get the hold-and-accent idle
-const LIVELY = new Set(['lean', 'pointup', 'chin', 'idle', 'hips', 'shrug', 'point', 'sword', 'raise', 'brow', 'head', 'hold', 'slump', 'clutch', 'grab', 'sway']);
+const LIVELY = new Set(['toast', 'salute', 'attention', 'wag', 'telescope', 'lean', 'pointup', 'chin', 'idle', 'hips', 'shrug', 'point', 'sword', 'raise', 'brow', 'head', 'hold', 'slump', 'clutch', 'grab', 'sway']);
 let CHAR_N = 0;
 
 // Ricks figures wear a hat or cap or go bald (george 30 Nov): with no hat and no hair given, a seeded simple hat or none
@@ -709,6 +709,19 @@ export function makeSticky(THREE, spec = {}) {
       if (name === 'sway') { const a = Math.sin(t * 1.7 + ph); body.rotation.z = a * 0.09; body.position.x = a * 0.03; hr = [0.24, 1.42, 0.28]; hl = [-0.31, 0.78, 0.0]; }   // drunk, mug up
       if (name === 'slump') { body.rotation.x = 0.16; hl = [-0.24, 0.72, 0.1]; hr = [0.24, 0.72, 0.1]; head.rotation.x = 0.25; }
       if (name === 'sit') { body.position.y = (o.seat ?? 0.45) - HIP + 0.04; fl = [-0.11, 0.05 - body.position.y, 0.42]; fr = [0.11, 0.05 - body.position.y, 0.42]; }
+      // ep 023 (borrowed ammo): naval and court poses
+      if (name === 'telescope') { hr = [0.24, 1.6, 0.3]; hl = [0.16, 1.5, 0.42]; head.rotation.z = -0.05; body.rotation.x = -0.03; }   // spyglass to the right eye (prop in hand('r'))
+      if (name === 'toast') { const k = o.k ?? 1; hr = [0.32, 1.12 + 0.66 * k, 0.24 + 0.16 * k]; hl = [-0.26, 0.98, 0.02]; elbowsOut = false; body.rotation.x = -0.05 * k; head.rotation.z = -0.04 * k; }   // cup raised to the other man
+      if (name === 'salute') { hr = [0.2, 1.84, 0.22]; hl = [-0.24, 0.8, 0.02]; body.rotation.x = -0.04; }   // hand to the brim
+      if (name === 'attention') { hl = [-0.25, 0.8, 0.03]; hr = [0.25, 0.8, 0.03]; body.rotation.x = -0.05; }   // chest out, arms down
+      if (name === 'slam') { const k = o.k ?? 0, up = Math.sin(Math.min(1, k * 1.6) * Math.PI / 2), dn = k > 0.62 ? Math.min(1, (k - 0.62) / 0.12) : 0;   // fist up, then down on the table
+        hr = [0.3, 1.18 + 0.62 * up - 0.82 * dn, 0.36]; hl = [-0.3, 1.02, 0.3]; body.rotation.x = 0.04 + 0.16 * dn; head.rotation.x = 0.08 * dn; }
+      if (name === 'wag') { hr = [0.32 + Math.sin(t * 11 + ph) * 0.06, 1.56, 0.32]; hl = [-0.25, 0.98, 0.0]; head.rotation.z = Math.sin(t * 5.5 + ph) * 0.06; }   // a finger wagged: no
+      if (name === 'gavel') { const k = o.k ?? 0, dn = Math.abs(Math.sin(k * Math.PI * 2)); hr = [0.28, 1.08 + 0.36 * (1 - dn), 0.36]; hl = [-0.22, 1.0, 0.3]; }   // two raps of a gavel (prop in hand('r'))
+      if (name === 'kneel') { body.position.y = -0.36; fl = [-0.11, 0.05 + 0.36, 0.34]; fr = [0.11, 0.05, -0.38]; hl = [-0.12, 0.98 - 0.36, 0.3]; hr = [0.24, 0.9 - 0.36, 0.06]; head.rotation.x = -0.06; }   // one knee down
+      if (name === 'row') { const a = t * (o.rate || 3.4) + ph, c = Math.sin(a); body.position.y = (o.seat ?? 0.42) - HIP + 0.04; body.rotation.x = 0.1 + c * 0.2;   // seated, pulling the oars
+        fl = [-0.13, 0.05 - body.position.y, 0.46]; fr = [0.13, 0.05 - body.position.y, 0.46]; hl = [-0.36, 0.98 + c * 0.06, 0.36 + c * 0.26]; hr = [0.36, 0.98 + c * 0.06, 0.36 + c * 0.26]; }
+      if (name === 'sitHold') { body.position.y = (o.seat ?? 0.42) - HIP + 0.04; fl = [-0.11, 0.05 - body.position.y, 0.42]; fr = [0.11, 0.05 - body.position.y, 0.42]; hl = [-0.11, 1.0 + body.position.y * 0.3, 0.32]; hr = [0.11, 1.0 + body.position.y * 0.3, 0.32]; }   // seated, a letter held in both hands
       if (o.hl) hl = o.hl; if (o.hr) hr = o.hr;
       leg(0, fl, lift[0]); leg(1, fr, lift[1]); arm('l', hl, elbowsOut ? [-1.4, 0.1, -0.2] : undefined); arm('r', hr, elbowsOut ? [1.4, 0.1, -0.2] : undefined);   // hands on hips: elbows out
     },

@@ -1,0 +1,645 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 800; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;inset:0}
+#cap{position:absolute;left:0;right:0;top:1286px;text-align:center}
+#xf{opacity:0;pointer-events:none}
+#cap span{display:inline-block;font:800 100px Poppins;color:#fff;-webkit-text-stroke:16px #17121c;paint-order:stroke fill;transform-origin:50% 60%;text-shadow:0 8px 0 rgba(0,0,0,.3)}
+#lab{position:absolute;left:60px;right:60px;top:250px;text-align:center;font:800 92px/1.08 Poppins;color:#fff;-webkit-text-stroke:15px #17121c;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#lab b{color:#ff3b30}
+#chip{position:absolute;left:0;right:0;top:300px;text-align:center}
+#chip span{display:inline-block;font:800 64px Poppins;color:#17121c;background:#ffd23a;padding:10px 34px;border-radius:22px;border:7px solid #17121c;box-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#chip span b{color:#d8261c}
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><canvas id="xf" width="1080" height="1920"></canvas><div id="lab"></div><div id="chip"><span></span></div><div id="cap"><span></span></div></div>
+<script type="module">
+// "He asked the enemy for more ammo" (Fish #351; Peter Wessel, later Tordenskjold, July 1714). Ep 023: the first Short
+// in the measured Ricks look (prototypes/ricks-look: sRGB chain, world ink, lens DOF, two-tone light, Ricks characters)
+// with the Ricks camera grammar: held shots with slow pushes and smootherstep glides between subjects, 5 f crossfades
+// on place and time changes, no whips (george 30 Nov: the 1.2 s cutting was dizzying).
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { makeLook, inkClass } from '../../prototypes/ricks-look/look.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { talkFlap, addInk } from '../../prototypes/smol-look/bighead.js';
+import { makeSticky, cloth, mouthTrack, wordsTrack, at } from '../../prototypes/ricks-look/sticky.js';
+import * as K from '../../prototypes/ricks-look/kit.js';
+import * as NAT from '../../prototypes/ricks-look/nature.js';
+import * as PR from '../../prototypes/ricks-look/props.js';
+import * as CAM from '../../prototypes/ricks-look/cam.js';
+import { makeFX } from '../../prototypes/ricks-look/fx.js';
+import * as TONE from '../../prototypes/ricks-look/tone.js';
+const TL = await (await fetch('./timeline.json')).json();
+const SCRIPT = await (await fetch('./script.json')).json();
+const MOUTH = await fetch('./mouth.json').then(r => (r.ok ? r.json() : null)).catch(() => null);   // voice level per frame per speaker (audio step)
+const W = 1080, H = 1920, DUR = TL.beats.at(-1).words.at(-1).e + 0.3;   // CTA arm none: the video ends 0.3 s after the payoff word
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const rng = K.rng;
+const WORDS = TL.beats.flatMap((b, bi) => b.words.map(w => ({ ...w, bi })));
+const clean = w => w.replace(/[^A-Za-z0-9'-]/g, '');
+const WT = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi === bi && clean(w.w).toLowerCase() === word.toLowerCase() && ++c === n) return w.s; throw new Error(`no word ${word} in beat ${bi}`); };
+
+// ---------- renderer ----------
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 4000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass }, exposure: 1.0, sat: 1.08, warm: 0.0, bloom: 0.32, srgb: true, ink: true, lens: true, grade: window.GRADE ?? 'neutral' });
+const renderer = L.renderer; L.bloomPass.threshold = 0.96; L.bloomPass.strength = 0.28;
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffe3b8', 3.2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025;
+{ const sc = sun.shadow.camera; sc.left = sc.bottom = -12; sc.right = sc.top = 12; sc.near = 1; sc.far = 160; } scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight('#9cc0ff', 0.5); fill.position.set(30, 20, 40); scene.add(fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY);
+const TN = TONE.makeTone(THREE); PR.setInk(true);   // WORLD test: bake inkN on props
+scene.fog = new THREE.Fog('#cfe0ee', 60, 900);
+const PE = (n) => { const P = TONE.PRESETS[n], e = P.env; return { top: e.top, mid: e.mid, horizon: e.horizon, glow: e.glow, fog: e.fog, hemi: e.hemi, sun: e.sun, fill: e.fill, exp: e.exp, sea: e.sea, env: e.envI, lamps: e.lamps, sunEl: P.sunEl, tone: n }; };
+const ENV = { day: PE('day'), night: PE('night'), dawn: PE('golden'), storm: PE('storm'), interior: PE('interior') };
+const ENVMAPS = {};
+function envMapFor(name) { if (!ENVMAPS[name]) { SKY.material.userData.set(ENV[name]); ENVMAPS[name] = K.envFrom(THREE, renderer, SKY); } return ENVMAPS[name]; }
+// shadow camera moves in whole texels only (no swimming shadow edges)
+const LZ = V(0, 0, 1), LX = V(1, 0, 0), LY = V(0, 1, 0);
+function snapFocus(f, dir, half) { LZ.copy(dir).normalize(); LX.set(0, 1, 0).cross(LZ).normalize(); LY.copy(LZ).cross(LX); const tx = 2 * half / 4096;
+  const a = Math.round(f.dot(LX) / tx) * tx, b = Math.round(f.dot(LY) / tx) * tx, c = f.dot(LZ); return V(0, 0, 0).copy(LX).multiplyScalar(a).addScaledVector(LY, b).addScaledVector(LZ, c); }
+
+// ---------- materials ----------
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.78, ...o });
+function add(m, x = 0, y = 0, z = 0, p = scene) { m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; p.add(m); return m; }
+const box = (w, h, d, mat, x, y, z, p, r = 0.02) => add(new THREE.Mesh(r ? new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.1, h / 2.1, d / 2.1)) : new THREE.BoxGeometry(w, h, d), mat), x, y, z, p);
+const cyl = (r1, r2, h, mat, x, y, z, p, seg = 20) => add(new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), mat), x, y, z, p);
+const withTex = (T, o = {}) => std('#ffffff', { ...T, normalScale: new THREE.Vector2(K.NORMAL_SCALE, K.NORMAL_SCALE), ...o });
+const T = {
+  deck: K.planks(THREE, { base: K.ALBEDO.deck, n: 8, seed: 11, rx: 1, ry: 1 }),
+  deckM: K.planks(THREE, { base: K.ALBEDO.deckM, n: 8, seed: 12 }),
+  crate: K.planks(THREE, { base: K.ALBEDO.crate, n: 4, seed: 13, butt: false }),
+  dark: K.planks(THREE, { base: K.ALBEDO.dark, n: 3, seed: 14, butt: false, nails: false }),
+  stave: K.planks(THREE, { base: K.ALBEDO.stave, n: 1, seed: 15, butt: false, nails: false, w: 512, h: 128 }),
+  rope: K.ropeTex(THREE), sand: K.sandTex(THREE), stone: K.stoneTex(THREE),
+};
+// barrels: staves run vertically, so turn the plank texture
+T.stave.map.rotation = Math.PI / 2; T.stave.normalMap.rotation = Math.PI / 2; T.stave.map.repeat.set(1, 12); T.stave.normalMap.repeat.set(1, 12);
+const M = {
+  deck: withTex(T.deck, { roughness: 0.72 }), deckM: withTex(T.deckM, { roughness: 0.72 }), crate: withTex(T.crate), dark: withTex(T.dark, { roughness: 0.6 }),
+  stave: withTex(T.stave, { roughness: 0.62 }), rope: withTex(T.rope, { roughness: 0.9 }), sand: withTex(T.sand, { roughness: 0.95 }), stone: withTex(T.stone, { roughness: 0.9 }),
+  iron: std(K.ALBEDO.iron, { roughness: 0.42, metalness: 0.55 }), brass: std('#d8a640', { roughness: 0.3, metalness: 0.85 }), black: std('#1c1a1c', { roughness: 0.5 }),
+  red: std('#b02a24', { roughness: 0.55 }), lamp: new THREE.MeshBasicMaterial({ color: '#ffd28a', toneMapped: false }), glass: std('#ffe2a0', { emissive: '#ffb84a', emissiveIntensity: 0.0, roughness: 0.2, transparent: true, opacity: 0.85 }),
+  palmTrunk: std('#a8845a', { roughness: 0.9 }), cream: std('#efe4cc'), white: std('#f2efe8'),
+};
+const lamps = [], glows = [], GLOW = new Set();
+const prop = (fn, p, x, y, z, ry = 0, o = {}) => { const g = PR[fn](THREE, o); g.position.set(x, y, z); g.rotation.y = ry; p.add(g); return g; };
+const hang = (p, x, y, z, o = {}) => { const g = prop('lantern', p, x, y, z, 0, o); lamps.push(g.userData.light); (g.userData.glow || []).forEach(m => GLOW.add(m)); return g; };
+
+// ================= FLAGS (canvas; swapped per shot). Danish and Swedish naval ensigns are swallow-tailed (cut by alpha) =================
+const FLAGDRAW = {
+  dutch: (x, w, h) => { [['#ae1c28', 0], ['#f4f2ee', 1], ['#21468b', 2]].forEach(([c, i]) => { x.fillStyle = c; x.fillRect(0, i * h / 3, w, h / 3 + 1); }); },
+  british: (x, w, h) => { x.fillStyle = '#c4282a'; x.fillRect(0, 0, w, h); const cw = w * 0.42, ch = h * 0.5; x.fillStyle = '#1e3a8a'; x.fillRect(0, 0, cw, ch); x.strokeStyle = '#fff'; x.lineWidth = 26; x.beginPath(); x.moveTo(0, 0); x.lineTo(cw, ch); x.moveTo(cw, 0); x.lineTo(0, ch); x.stroke();
+    x.strokeStyle = '#c4282a'; x.lineWidth = 9; x.stroke(); x.fillStyle = '#fff'; x.fillRect(cw / 2 - 22, 0, 44, ch); x.fillRect(0, ch / 2 - 22, cw, 44); x.fillStyle = '#c4282a'; x.fillRect(cw / 2 - 12, 0, 24, ch); x.fillRect(0, ch / 2 - 12, cw, 24); },
+  danish: (x, w, h) => { x.fillStyle = '#c8102e'; x.fillRect(0, 0, w, h); x.fillStyle = '#f6f4f0'; x.fillRect(w * 0.3, 0, h * 0.16, h); x.fillRect(0, h * 0.42, w, h * 0.16); swallow(x, w, h); },
+  swedish: (x, w, h) => { x.fillStyle = '#1f5fae'; x.fillRect(0, 0, w, h); x.fillStyle = '#f7c71c'; x.fillRect(w * 0.3, 0, h * 0.18, h); x.fillRect(0, h * 0.41, w, h * 0.18); swallow(x, w, h); },
+};
+function swallow(x, w, h) { x.save(); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.moveTo(w + 2, h * 0.08); x.lineTo(w * 0.72, h * 0.5); x.lineTo(w + 2, h * 0.92); x.closePath(); x.fill(); x.restore(); }
+const FLAGTEX = {}; for (const [k, fn] of Object.entries(FLAGDRAW)) { const c = document.createElement('canvas'); c.width = 512; c.height = 320; const x = c.getContext('2d');
+  fn(x, 512, 320); for (let i = 0; i < 300; i++) { x.fillStyle = `rgba(0,0,0,${Math.random() * 0.05})`; x.fillRect(Math.random() * 512, Math.random() * 320, 4, 1); }
+  x.globalCompositeOperation = 'destination-over'; FLAGTEX[k] = new THREE.CanvasTexture(c); FLAGTEX[k].colorSpace = THREE.SRGBColorSpace; }
+
+// ================= THE SEA AND THE NORWEGIAN COAST =================
+const SEA = K.makeSea(THREE, { size: 3200 }); scene.add(SEA);
+const FOAM = K.foamTex(THREE);
+// the coast off Lindesnes: high grey-blue headlands to the north, hazier ones further out
+for (const [x, z, s, c, hh] of [[-420, -520, 1.3, '#5f7c9c', 0.32], [-60, -760, 1.6, '#6d88a6', 0.3], [380, -640, 1.1, '#6a86a4', 0.36], [820, -900, 1.5, '#7d97b4', 0.26], [-900, -820, 1.4, '#7f99b6', 0.28], [700, 700, 1.0, '#8aa8c4', 0.2], [-700, 600, 1.2, '#8aa6c2', 0.22]]) {
+  const f = NAT.farIsland(THREE, { seed: Math.abs(x + z) % 97, width: 300 * s, height: 300 * s * hh, color: c }); f.position.set(x, 0, z); scene.add(f); }
+const CLOUDS = K.cloudSky(THREE, { seed: 31 }); scene.add(CLOUDS);   // 3 depth layers of painted cumulus
+
+// ================= SHIPS =================
+// ================= SHIPS =================
+// A gaff-rigged sloop, about 18 m long, bow toward +x. Deck at y = DECK. Everything placed in the ship's local space.
+const DECK = 1.5;
+const BULWARK = K.planks(THREE, { base: K.ALBEDO.bulwark, n: 8, seed: 7, joists: 3 });
+function buildShip(o) {
+  const g = new THREE.Group(); g.userData = { o };
+  const Ls = 18, B = 2.9, TOPB = DECK + 0.72, KEEL = -1.6;
+  const hw = (x) => { const k = (x + Ls / 2) / Ls; if (k > 0.62) { const b = (k - 0.62) / 0.38; return B * Math.sqrt(Math.max(0, 1 - b * b * b * 1.0)) * (1 - 0.1 * b); } return B * (0.86 + 0.14 * Math.sin(Math.min(1, k / 0.62) * Math.PI / 2)); };
+  const sheer = (x) => { const k = x / (Ls / 2); return 0.25 * k * k + (k < 0 ? 0.35 * k * k : 0.2 * k * k * k); };
+  const NX = 64, NV = 28, pos = [], uv = [], idx = [];
+  for (let i = 0; i <= NX; i++) { const x = -Ls / 2 + i / NX * Ls, w = Math.max(0.02, hw(x)), top = TOPB + sheer(x), bot = KEEL + (x > Ls * 0.32 ? (x - Ls * 0.32) / (Ls * 0.18) * 1.8 : 0);
+    for (let j = 0; j <= NV; j++) { const v = j / NV, th = (v - 0.5) * Math.PI; const c = Math.cos(th), s = Math.sin(th);
+      const y = top - (top - bot) * Math.pow(Math.abs(c), 0.42); pos.push(x, y, w * Math.sign(s) * Math.pow(Math.abs(s), 0.32)); uv.push(x / 4.5, 1 - Math.abs(v - 0.5) * 2); } }
+  for (let i = 0; i < NX; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + NV + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); hg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); hg.setIndex(idx); hg.computeVertexNormals();
+  // uv.y: 1 at the gunwale, 0 at the keel. Texture rows from the top: cap (dark), paint band, wale, planks, waterline grime
+  const ht = K.hullTex(THREE, { wood: o.wood || '#6e4a2e', seed: o.seed || 5, bands: [{ v0: 0.0, v1: 0.05, color: '#2a1c14' }, { v0: 0.07, v1: 0.17, color: o.band || '#1f2a3a', ports: o.ports || 0, trim: o.portTrim }, { v0: 0.19, v1: 0.23, color: o.wale || '#e0b04a' }] });
+  ht.map.repeat.set(1, 1); const hull = add(new THREE.Mesh(hg, std('#ffffff', { ...ht, roughness: 0.66, side: THREE.DoubleSide, normalScale: new THREE.Vector2(0.8, 0.8) })), 0, 0, 0, g);
+  K.insideFace(THREE, hull.material, BULWARK, { repeat: [1, 5] });   // WORLD: red plank bulwark on the inside (Ricks #9a3a26)
+  // transom (flat stern) with a carved board and windows
+  const tw = hw(-Ls / 2), tt = TOPB + sheer(-Ls / 2);
+  const tr = box(0.14, tt - 0.2, tw * 2 - 0.05, std('#ffffff', { ...K.planks(THREE, { base: K.ALBEDO.dark, n: 6, seed: 19 }) }), -Ls / 2 + 0.02, (tt + 0.1) / 2 + 0.05, 0, g, 0.03);
+  box(0.16, 0.5, tw * 1.6, std(o.band || '#1f2a3a'), -Ls / 2 - 0.02, tt - 0.5, 0, g, 0.04);
+  for (const z of [-0.7, 0, 0.7]) { box(0.1, 0.36, 0.42, M.glass, -Ls / 2 - 0.06, tt - 1.15, z, g, 0.03); }
+  // deck: planks inside the hull outline
+  const sh = new THREE.Shape(); for (let i = 0; i <= NX; i++) { const x = -Ls / 2 + i / NX * Ls; sh.lineTo(x, -(hw(x) - 0.12)); } for (let i = NX; i >= 0; i--) { const x = -Ls / 2 + i / NX * Ls; sh.lineTo(x, hw(x) - 0.12); }
+  const dg = new THREE.ShapeGeometry(sh, 2).rotateX(-Math.PI / 2); const dp = dg.attributes.position, duv = dg.attributes.uv; for (let i = 0; i < dp.count; i++) duv.setXY(i, dp.getX(i) / 6, dp.getZ(i) / 1.4);
+  add(new THREE.Mesh(dg, o.deckM || M.deck), 0, DECK, 0, g);
+  // cap rail (a dark wooden tube on the gunwale) and stanchions inside the bulwark
+  const railPts = []; for (let i = 0; i <= NX; i++) { const x = -Ls / 2 + i / NX * Ls; railPts.push(V(x, TOPB + sheer(x) + 0.02, hw(x) - 0.02)); } for (let i = NX; i >= 0; i--) { const x = -Ls / 2 + i / NX * Ls; railPts.push(V(x, TOPB + sheer(x) + 0.02, -(hw(x) - 0.02))); }
+  add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPts, true), 260, 0.09, 8, true), M.dark), 0, 0, 0, g);
+  for (let x = -Ls / 2 + 0.6; x < Ls / 2 - 1.2; x += 1.0) for (const s of [-1, 1]) { const w = hw(x) - 0.14; box(0.1, TOPB + sheer(x) - DECK, 0.09, M.dark, x, (TOPB + sheer(x) + DECK) / 2, s * w, g, 0.02); }
+  // waterline foam ring
+  const fg = new THREE.RingGeometry(0.98, 1.25, 64, 1); const foam = add(new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ map: FOAM, transparent: true, depthWrite: false, opacity: 0.8, toneMapped: false })), 0.6, 0.06, 0, g);
+  foam.rotation.x = -Math.PI / 2; foam.scale.set(Ls * 0.54, B * 1.2, 1); foam.castShadow = foam.receiveShadow = false; foam.renderOrder = 1; g.userData.foam = foam;
+  // ---- mast, bowsprit, boom, gaff
+  const MX = 2.4, MH = 15;
+  const mastM = std('#ffffff', { ...K.planks(THREE, { base: K.ALBEDO.mast, n: 1, seed: 23, butt: false, nails: false, w: 256, h: 256 }), roughness: 0.6 });
+  cyl(0.15, 0.2, MH, mastM, MX, DECK + MH / 2, 0, g, 16); for (const y of [3, 7, 11]) cyl(0.22, 0.22, 0.1, M.iron, MX, DECK + y, 0, g, 16);
+  box(0.9, 0.12, 0.9, M.dark, MX, DECK + MH - 2.2, 0, g, 0.02);                       // crosstrees
+  const topm = cyl(0.11, 0.1, 4.4, M.dark, MX, DECK + MH + 1.6, 0, g, 12);                        // topmast
+  const bs = cyl(0.12, 0.08, 7, mastM, Ls / 2 + 2.0, TOPB + sheer(Ls / 2) + 0.6, 0, g, 12); bs.rotation.z = -Math.PI / 2 + 0.28;   // bowsprit
+  const boom = cyl(0.1, 0.09, 10.5, mastM, MX - 5.1, DECK + 2.2, 0, g, 12); boom.rotation.z = Math.PI / 2 - 0.03;
+  const gaff = cyl(0.09, 0.08, 6.6, mastM, MX - 3.1, DECK + 10.4, 0, g, 12); gaff.rotation.z = Math.PI / 2 - 0.55;
+  // mainsail: quad between mast, boom, gaff (billowed), jib: triangle from topmast to bowsprit
+  const sail = K.sailTex(THREE, { base: o.sail || '#dccaa6', seed: o.seed || 3 });
+  const sailM = new THREE.MeshStandardMaterial({ ...sail, side: THREE.DoubleSide, roughness: 0.85, normalScale: new THREE.Vector2(0.6, 0.6) }); sailM.userData.toneWarm = 0.8;   // WORLD: sails glow warm in shade (tone.js)
+  const quad = (P, n = 16, bill = 0.9) => { const gq = new THREE.PlaneGeometry(1, 1, n, n); const p = gq.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) + 0.5, v = p.getY(i) + 0.5;
+      const a = P[0].clone().lerp(P[1], u), b = P[3].clone().lerp(P[2], u), q = a.lerp(b, v); q.z += Math.sin(u * Math.PI) * Math.sin(v * Math.PI) * bill; p.setXYZ(i, q.x, q.y, q.z); } gq.computeVertexNormals(); return gq; };
+  const ms = add(new THREE.Mesh(quad([V(MX - 0.2, DECK + 2.35, 0), V(MX - 10.2, DECK + 2.0, 0), V(MX - 5.9, DECK + 12.2, 0), V(MX - 0.2, DECK + 9.4, 0)], 18, o.billow ?? 1.2), sailM), 0, 0, 0, g);
+  const jib = add(new THREE.Mesh(quad([V(MX + 0.4, DECK + 1.2, 0), V(Ls / 2 + 4.8, TOPB + 1.9, 0), V(MX + 0.6, DECK + MH + 2.6, 0), V(MX + 0.5, DECK + MH + 2.6, 0)], 14, (o.billow ?? 1.2) * 0.8), sailM), 0, 0, 0, g);
+  g.userData.sails = [ms, jib]; ms.castShadow = jib.castShadow = false;   // film cheat: sails never shade the deck
+  // rigging: shrouds with ratlines, stays
+  const ropeM = std('#6a5036', { roughness: 0.8 }), line = (a, b, r = 0.022, m = ropeM) => { const d = b.clone().sub(a), L2 = d.length(); const c = add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, L2, 5), m), 0, 0, 0, g); c.position.copy(a).add(b).multiplyScalar(0.5); c.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); c.castShadow = true; return c; };
+  for (const s of [-1, 1]) { const top = V(MX, DECK + MH - 2.2, s * 0.35); const feet = [-1.0, -0.2, 0.6].map(dx => V(MX + dx, TOPB + 0.05, s * (hw(MX + dx) + 0.06)));
+    feet.forEach((f) => line(top, f, 0.026)); for (let k = 1; k < 16; k++) { const kk = k / 16; const a = top.clone().lerp(feet[0], 1 - kk), b = top.clone().lerp(feet[2], 1 - kk); line(a, b, 0.014); } }
+  line(V(MX, DECK + MH + 3.5, 0), V(Ls / 2 + 5.2, TOPB + 2.0, 0), 0.025);   // forestay
+  line(V(MX, DECK + MH + 3.5, 0), V(-Ls / 2 + 0.6, TOPB + 0.9, 0), 0.022);   // backstay
+  line(V(MX - 5.9, DECK + 12.2, 0), V(MX, DECK + MH - 1.0, 0), 0.016); line(V(MX - 10.2, DECK + 2.0, 0), V(-Ls / 2 + 1.0, TOPB + 0.3, 0), 0.02);
+  // ensign on a staff over the stern (swapped per shot: false colours, then the true ones), a long pennant at the masthead
+  const sx = -Ls / 2 - 0.35, sy = TOPB + sheer(-Ls / 2); cyl(0.05, 0.065, 4.2, M.dark, sx, sy + 1.4, 0, g, 8); cyl(0.09, 0.09, 0.09, M.brass, sx, sy + 3.52, 0, g, 10);
+  const flag = add(new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.6, 16, 6), new THREE.MeshStandardMaterial({ map: FLAGTEX[o.flag], side: THREE.DoubleSide, roughness: 0.9, alphaTest: 0.5 })), sx - 1.04, sy + 2.75, 0, g);
+  flag.scale.setScalar(0.8); flag.rotation.y = Math.PI; flag.castShadow = false; g.userData.flag = flag; g.userData.flagY = [sy + 0.9, sy + 2.75];
+  { const pc = document.createElement('canvas'); pc.width = 512; pc.height = 64; const x = pc.getContext('2d'); x.fillStyle = o.pennant || '#c8102e'; x.beginPath(); x.moveTo(0, 0); x.lineTo(512, 28); x.lineTo(512, 36); x.lineTo(0, 64); x.fill();
+    const pt = new THREE.CanvasTexture(pc); pt.colorSpace = THREE.SRGBColorSpace; const pen = add(new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.42, 16, 1), new THREE.MeshStandardMaterial({ map: pt, side: THREE.DoubleSide, alphaTest: 0.5, roughness: 0.9 })), MX - 2.1, DECK + MH + 3.7, 0, g); pen.rotation.y = Math.PI; pen.castShadow = false; g.userData.pennant = pen; }
+  // ---- deck furniture: hatch grating, cannons, capstan, tiller, barrels, crates, coiled rope, lantern
+  prop('grating', g, -0.4, DECK, 0, Math.PI / 2 * 0);
+  const cannon = (x, s) => prop('cannon', g, x, DECK, s * (hw(x) - 1.0), s > 0 ? 0 : Math.PI);
+  g.userData.guns = []; if (o.cannons !== false) for (const x of (o.guns || [-4.2, -1.8, 4.6])) for (const s of [-1, 1]) { cannon(x, s); g.userData.guns.push({ x, s, muzzle: V(x, DECK + 0.45, s * (hw(x) + 0.35)) }); }
+  prop('capstan', g, 3.9, DECK, 0, 0, { barLength: 0.5 });
+  const tiller = box(1.4, 0.12, 0.14, M.dark, -Ls / 2 + 0.85, TOPB - 0.25, 0, g, 0.03); tiller.rotation.z = 0.12;
+  // stern lantern on an iron bracket; a deck lantern on a hook on the mast and one on a post aft
+  { const br = box(0.6, 0.06, 0.06, M.iron, -Ls / 2 - 0.25, tt + 1.05, 0, g, 0.01); cyl(0.03, 0.03, 0.5, M.iron, -Ls / 2 + 0.02, tt + 0.82, 0, g, 6); hang(g, -Ls / 2 - 0.5, tt + 1.02, 0, { distance: 16 }); }
+  { box(0.06, 0.06, 0.4, M.iron, MX, DECK + 2.3, 0.33, g, 0.01); hang(g, MX, DECK + 2.27, 0.5, { distance: 12 }); }
+  { cyl(0.05, 0.06, 2.4, M.dark, -5.6, DECK + 1.2, -0.9, g, 8); box(0.06, 0.06, 0.4, M.iron, -5.6, DECK + 2.36, -0.72, g, 0.01); hang(g, -5.6, DECK + 2.33, -0.55, { distance: 12 }); }
+  // ---- battle damage (ep 023): setDamage(k) 0 = fresh, 1 = a wreck: torn, scorched sails, the topmast shot away (a
+  // splintered stub), the gaff hanging, shot holes along the hull, a cannon knocked askew
+  const tornA = document.createElement('canvas'); tornA.width = 256; tornA.height = 512; { const x = tornA.getContext('2d'), r = K.rng((o.seed || 3) * 17 + 5); x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 512); x.fillStyle = '#000';
+    for (let i = 0; i < 7; i++) { const cx = 30 + r() * 196, cy = 60 + r() * 380, rr = 10 + r() * 26; x.beginPath(); for (let k = 0; k <= 14; k++) { const a = k / 14 * Math.PI * 2, q = rr * (0.55 + r() * 0.7); k ? x.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q * 1.3) : x.moveTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q * 1.3); } x.fill(); }
+    x.beginPath(); x.moveTo(0, 512); for (let u = 0; u <= 256; u += 12) x.lineTo(u, 512 - 18 - r() * 70); x.lineTo(256, 512); x.fill();   // ragged foot
+    x.beginPath(); x.moveTo(256, 300); x.lineTo(150, 420); x.lineTo(256, 470); x.fill(); }   // a long rip
+  const tornM = sailM.clone(); tornM.alphaMap = new THREE.CanvasTexture(tornA); tornM.alphaTest = 0.5; tornM.color = new THREE.Color('#c8bca4'); tornM.userData.toneWarm = 0.8;
+  const stub = cyl(0.13, 0.15, 1.1, mastM, MX, DECK + MH + 0.05, 0, g, 10); stub.visible = false;
+  const brk = new THREE.Group(); brk.position.set(MX, DECK + MH + 0.6, 0); g.add(brk); for (let i = 0; i < 5; i++) { const sp = box(0.05, 0.3 + i * 0.05, 0.05, std('#d8b88a'), (i - 2) * 0.045, 0.15, (i % 2 - 0.5) * 0.08, brk, 0.01); sp.rotation.z = (i - 2) * 0.12; } brk.visible = false;
+  const holeM = new THREE.MeshStandardMaterial({ color: '#1a120e', roughness: 0.9 }), holes = new THREE.Group(); g.add(holes); holes.visible = false;
+  for (const [x, dy, sz] of [[-6.2, 0.25, 0.2], [-3.1, 0.05, 0.16], [0.6, 0.32, 0.22], [3.3, 0.12, 0.15], [5.6, 0.28, 0.18]]) for (const s of [-1, 1]) {
+    const h = new THREE.Mesh(new THREE.CircleGeometry(sz, 9), holeM); h.position.set(x + s * 0.3, DECK + dy, s * (hw(x) + 0.03)); h.rotation.y = s > 0 ? 0 : Math.PI; h.scale.set(1.2, 0.85, 1); holes.add(h);
+    const sp = new THREE.Mesh(new THREE.RingGeometry(sz, sz * 1.45, 9, 1), std('#c8a878', { side: THREE.DoubleSide })); sp.position.copy(h.position); sp.position.z += s * 0.005; sp.rotation.copy(h.rotation); sp.scale.copy(h.scale); holes.add(sp); }
+  g.userData.parts = { ms, jib, sailM, tornM, topm, stub, brk, gaff, holes, gaff0: gaff.rotation.z, gaffP: gaff.position.clone() };
+  g.userData.setDamage = (k) => { const P = g.userData.parts, d = k > 0.5; P.ms.material = P.jib.material = d ? P.tornM : P.sailM; P.topm.visible = !d; P.stub.visible = P.brk.visible = d; P.holes.visible = k > 0.2;
+    P.gaff.rotation.z = P.gaff0 + (d ? 0.1 : 0); };
+  g.userData.hw = hw; g.userData.Ls = Ls; g.userData.MX = MX; g.userData.MH = MH;
+  return g;
+}
+// Wessel's small Danish-Norwegian frigate (18 guns) and Blackman's bigger Swedish privateer (28 guns, x1.2)
+const DK = buildShip({ band: '#1f3f78', wale: '#e8c04a', wood: '#7a5030', sail: '#efe4cc', seed: 5, flag: 'dutch', pennant: '#c8102e', ports: 2, portTrim: '#e8c04a', guns: [-5.6, -3.2, -0.8, 4.6] });
+const SW = buildShip({ band: '#26262c', wale: '#d0a040', wood: '#5e3c26', sail: '#e6d6b4', seed: 8, flag: 'british', pennant: '#1f5fae', ports: 3, portTrim: '#c89a3a', deckM: M.deckM, billow: 1.0, guns: [-6.2, -4.0, -1.8, 0.4, 4.4, 6.4] });
+SW.scale.setScalar(1.2); scene.add(DK, SW);
+// deck clutter: powder barrels, shot racks, buckets, coils, crates
+for (const [g, k] of [[DK, 0], [SW, 1]]) { prop('barrel', g, 0.3, DECK, 2.0, 0.3, { seed: 1 + k }); prop('barrel', g, 0.95, DECK, 2.15, 1.1, { seed: 2 + k, scale: 0.9 }); prop('barrel', g, 7.3, DECK, 0.5, 0.4, { seed: 4 + k });
+  prop('crate', g, 3.2, DECK, 1.9, 0.2, { seed: 1 + k, mark: 'KRUT' }); prop('ropeCoil', g, 0.9, DECK, -2.0, 0, { seed: 1 + k }); prop('ropeCoil', g, -2.4, DECK, 2.1, 1, { seed: 2 + k, radius: 0.28 });
+  prop('cannonballs', g, -4.4, DECK, -1.3); prop('cannonballs', g, -2.0, DECK, 1.3); prop('bucket', g, -1.2, DECK, -2.0, 0, { water: true }); prop('mop', g, -1.5, DECK, -2.1, 0.4); }
+// the empty powder barrel on Wessel's deck (dawn): tipped over, lid off
+const EMPTY = prop('barrel', DK, -3.9, DECK + 0.3, -0.55, 0, { seed: 9 }); EMPTY.rotation.z = Math.PI / 2; EMPTY.visible = false;
+// ship layouts (both sail toward +x; the Swede lies to port of the Dane, -z)
+const LAY = {
+  sail: [[0, 0, 0, 0], [400, 0, -900, 0]],
+  spot: [[0, 0, 0, 0], [95, 0, -38, Math.PI * 0.96]],
+  battle: [[0, 0, 0, 0], [6, 0, -30, 0]],
+  chase: [[0, 0, 0, 0.12], [34, 0, -14, 0.22]],
+  close: [[0, 0, 0, 0], [2, 0, -15, 0]],
+};
+function lay(name) { const L2 = LAY[name] || LAY.close; for (const [sh, [x, y, z, ry]] of [[DK, L2[0]], [SW, L2[1]]]) { sh.position.set(x, y, z); sh.rotation.set(0, ry, 0); } DK.updateMatrixWorld(true); SW.updateMatrixWorld(true); }
+lay('close');
+
+// ================= THE ROWING BOAT =================
+function buildBoat() { const g = new THREE.Group(), Lb = 4.4, Bb = 0.82, NX = 24, NV = 12, pos = [], uv = [], idx = [];
+  const hw = (x) => { const k = x / (Lb / 2); return Bb * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(k), k > 0 ? 2.2 : 3.5)), 0.5); };
+  for (let i = 0; i <= NX; i++) { const x = -Lb / 2 + i / NX * Lb, w = Math.max(0.03, hw(x)), top = 0.42 + 0.12 * Math.pow(x / (Lb / 2), 2);
+    for (let j = 0; j <= NV; j++) { const v = j / NV, th = (v - 0.5) * Math.PI, c = Math.cos(th), s2 = Math.sin(th); pos.push(x, top - (top + 0.26) * Math.pow(Math.abs(c), 0.5), w * Math.sign(s2) * Math.pow(Math.abs(s2), 0.4)); uv.push(x / 1.5, 1 - Math.abs(v - 0.5) * 2); } }
+  for (let i = 0; i < NX; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + NV + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); hg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); hg.setIndex(idx); hg.computeVertexNormals();
+  const ht = K.hullTex(THREE, { wood: '#8a5a34', seed: 41, n: 7, bands: [{ v0: 0, v1: 0.08, color: '#2a1c14' }, { v0: 0.1, v1: 0.2, color: '#2a5aa0' }] });
+  add(new THREE.Mesh(hg, std('#ffffff', { ...ht, roughness: 0.7, side: THREE.DoubleSide })), 0, 0, 0, g);
+  box(Lb * 0.84, 0.03, Bb * 1.2, M.deckM, -0.05, -0.12, 0, g, 0.01);                                       // floorboards
+  for (const x of [-1.1, 0, 1.05]) box(0.22, 0.05, hw(x) * 2 - 0.06, M.dark, x, 0.22, 0, g, 0.01);         // thwarts
+  const oars = []; for (const x of [-0.75, 0.35]) for (const s of [-1, 1]) { const o = new THREE.Group(); o.position.set(x, 0.5, s * (hw(x) - 0.02)); g.add(o);
+    const sh = cyl(0.025, 0.025, 2.9, M.dark, 0, 0, 0, o, 6); sh.rotation.x = Math.PI / 2; sh.position.z = s * 0.9; const bl = box(0.16, 0.03, 0.55, std('#c89a62'), 0, 0, s * 2.15, o, 0.01); oars.push({ o, s }); }
+  g.userData.oars = oars; g.userData.hw = hw; return g; }
+const BOAT = buildBoat(); scene.add(BOAT);
+// the crossing: from the Dane's port side to the Swede's starboard side, in the 'close' layout (k 0..1)
+function boatAt(k, t) { lay('close'); const a = DK.localToWorld(V(-2.4, 0, -4.4)), b = SW.localToWorld(V(-3.6, 0, 4.6)); const p = a.lerp(b, k); p.y = Math.sin(t * 1.4) * 0.05 + 0.02;
+  BOAT.visible = true; BOAT.position.copy(p); BOAT.rotation.set(Math.sin(t * 1.1) * 0.03, Math.PI / 2 + 0.08, Math.sin(t * 0.9) * 0.025); BOAT.updateMatrixWorld(true);
+  const r = t * 3.4; BOAT.userData.oars.forEach(({ o, s }) => { o.rotation.set(0, Math.sin(r) * 0.5 * s, (Math.cos(r) * 0.12 - 0.12) * s); }); return BOAT; }
+const onBoat = (x, z, y = -0.1) => BOAT.localToWorld(V(x, y, z));
+
+// ================= PLACEHOLDER INTERIORS (replaced by prototypes/ricks-look/interiors.js + modern.js from the SETS branch) =================
+const PAL = V(3000, 0, 0), COURT = V(3200, 0, 0), ROAD = V(3500, 0, 0);
+const panelT = K.planks(THREE, { base: '#7a4a2a', n: 6, seed: 61, butt: false });
+function room(at, o) { const g = new THREE.Group(); g.position.copy(at); scene.add(g);
+  box(o.w, 0.2, o.d, std(o.floor, { roughness: 0.5 }), 0, -0.1, 0, g, 0); box(o.w, o.h, 0.3, std(o.wall), 0, o.h / 2, -o.d / 2, g, 0); for (const s of [-1, 1]) box(0.3, o.h, o.d, std(o.wall), s * o.w / 2, o.h / 2, 0, g, 0);
+  box(o.w, 0.5, 0.4, std(o.trim), 0, o.h - 0.25, -o.d / 2 + 0.2, g, 0.04); box(o.w, 0.9, 0.36, withTex(panelT), 0, 0.45, -o.d / 2 + 0.18, g, 0.03); return g; }
+const PALG = room(PAL, { w: 14, d: 12, h: 7, floor: '#c8b89a', wall: '#a84a3a', trim: '#e0b84a' });
+{ const g = PALG; for (const x of [-4.2, 4.2]) { box(1.6, 3.6, 0.1, std('#cfe4f8', { emissive: '#fff2d0', emissiveIntensity: 0.6 }), x, 3.4, -5.8, g, 0.02); box(1.9, 4.0, 0.16, M.brass, x, 3.4, -5.86, g, 0.04);
+    for (const s of [-1, 1]) { const dr = box(0.6, 4.6, 0.25, std('#7a1a2a'), x + s * 1.2, 3.6, -5.6, g, 0.1); } }
+  const th = new THREE.Group(); th.position.set(0, 0, -4.6); g.add(th); box(1.3, 0.2, 1.1, M.brass, 0, 0.5, 0, th, 0.04); box(1.3, 2.2, 0.18, M.brass, 0, 1.6, -0.5, th, 0.06); box(1.0, 1.7, 0.1, std('#8a1a2a'), 0, 1.55, -0.38, th, 0.04); for (const s of [-1, 1]) box(0.14, 0.9, 1.0, M.brass, s * 0.6, 0.85, 0, th, 0.04);
+  box(2.0, 0.02, 9, std('#9a1e2a'), 0, 0.01, 0.5, g, 0); const tb = box(2.4, 0.08, 1.1, std('#5a3420'), 2.6, 0.92, -1.6, g, 0.03); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(0.08, 0.9, 0.08, M.dark, 2.6 + sx * 1.1, 0.45, -1.6 + sz * 0.45, g, 0.02);
+  const pl = new THREE.PointLight('#ffd8a0', 30, 14, 1.6); pl.position.set(0, 5, -1); g.add(pl); lamps.push(pl); }
+const PALTABLE = PAL.clone().add(V(2.6, 0.96, -1.6));
+const COURTG = room(COURT, { w: 12, d: 11, h: 6, floor: '#8a6a4a', wall: '#d8cbb0', trim: '#5a3a24' });
+{ const g = COURTG; const bench = box(6.4, 1.3, 1.0, withTex(panelT), 0, 0.65, -2.6, g, 0.04); box(6.6, 0.1, 1.2, M.dark, 0, 1.32, -2.6, g, 0.03); box(7.2, 0.35, 2.4, M.dark, 0, 0.17, -3.4, g, 0.03);
+  const ban = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.4), new THREE.MeshStandardMaterial({ map: FLAGTEX.danish, alphaTest: 0.5, side: THREE.DoubleSide })); ban.position.set(0, 4.1, -5.3); g.add(ban);
+  for (const x of [-4, 4]) { box(1.2, 2.6, 0.1, std('#cfe4f8', { emissive: '#e8f0ff', emissiveIntensity: 0.5 }), x, 3.4, -5.3, g, 0.02); }
+  const pl = new THREE.PointLight('#fff0d8', 24, 14, 1.6); pl.position.set(0, 4.5, 0); g.add(pl); lamps.push(pl); }
+const ROADG = new THREE.Group(); ROADG.position.copy(ROAD); scene.add(ROADG);
+{ const g = ROADG; box(400, 0.1, 80, std('#6aa84a', { roughness: 0.95 }), 0, -0.06, 0, g, 0); box(400, 0.02, 7, std('#4a4c54', { roughness: 0.9 }), 0, 0.0, 0, g, 0);
+  for (let x = -60; x < 60; x += 4) box(2, 0.03, 0.18, std('#f4f2ea'), x, 0.01, 0, g, 0);
+  for (let x = -40; x < 40; x += 12) { cyl(0.06, 0.06, 4.5, M.iron, x, 2.25, -4.6, g, 8); }
+  for (let i = 0; i < 30; i++) { const x = -60 + i * 4.3, z = -12 - (i * 37 % 9); const tr = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, 1), std('#4f8a3a', { flatShading: true })); tr.position.set(x, 2.6, z); g.add(tr); cyl(0.15, 0.2, 1.8, std('#6a4a2a'), x, 0.9, z, g, 8); } }
+function car(color) { const g = new THREE.Group(); box(3.6, 0.7, 1.7, std(color, { roughness: 0.35, metalness: 0.2 }), 0, 0.62, 0, g, 0.25); box(2.0, 0.6, 1.5, std(color, { roughness: 0.35 }), -0.2, 1.22, 0, g, 0.22);
+  box(1.6, 0.46, 1.52, std('#9ec8e8', { roughness: 0.1, metalness: 0.3 }), -0.2, 1.24, 0, g, 0.18); for (const x of [-1.15, 1.15]) for (const s of [-1, 1]) { const w = cyl(0.33, 0.33, 0.24, M.black, x, 0.33, s * 0.82, g, 16); w.rotation.x = Math.PI / 2; }
+  for (const s of [-1, 1]) box(0.06, 0.18, 0.3, M.lamp, 1.8, 0.7, s * 0.6, g, 0.03); return g; }
+const CAR_RED = car('#d8342a'), CAR_BLUE = car('#2a6ad0'); ROADG.add(CAR_RED, CAR_BLUE);
+const INTERIORS = { palace: PALG, court: COURTG, road: ROADG };
+
+// ================= CHARACTERS =================
+const WES = makeSticky(THREE, { seed: 21, costume: { base: '#f2eee6', coat: '#24427e', trim: '#e0b84a', buttons: '#f2d27a', cravat: '#ffffff' }, hat: 'tricorn', hatC: '#1e1a22', trimC: '#e0b84a', hair: '#6a4426', boots: '#2a1a14' });
+const BLK = makeSticky(THREE, { seed: 22, costume: { base: '#e8dcc0', coat: '#4a2430', trim: '#c89a3a', buttons: '#d8b060', cravat: '#f2ece0' }, hat: 'captain', hatC: '#1e1a22', trimC: '#c89a3a', plume: '#f4efe6', hair: '#b8562a', tache: true, tacheC: '#a84a22', boots: '#2a1a14', brows: 'thick' });
+const DKC = [
+  makeSticky(THREE, { seed: 23, costume: { base: '#efe9dc', stripes: '#24427e', stripeN: 8, belt: '#4a2c1a', buckle: '#c9a24a' }, hat: 'knit', hatC: '#c8102e', trimC: '#f0e8d8', hair: '#8a4a22', stubble: true }),   // the gunner
+  makeSticky(THREE, { seed: 24, costume: { base: '#d8c39a', vest: '#5a3a24', neckerchief: '#c8102e' }, hat: 'knit', hatC: '#24427e', trimC: '#e8d8b8', hair: '#3a2a1e' }),
+  makeSticky(THREE, { seed: 25, costume: { base: '#7a8a9a', braces: '#3a2a1e', belt: '#3a2416' }, hat: 'beanie', hatC: '#a8322c', hair: '#c8862e' }),
+  makeSticky(THREE, { seed: 26, costume: { base: '#f0ece2', stripes: '#c8102e', stripeN: 9, sash: '#24427e' }, hat: 'knit', hatC: '#3a4a6a', trimC: '#d8d0c0', hair: '#1c1618', tache: true }),
+];
+const SWC = [
+  makeSticky(THREE, { seed: 27, costume: { base: '#e8e2d6', stripes: '#1f5fae', stripeN: 10, belt: '#4a2c1a' }, hat: 'knit', hatC: '#1f5fae', trimC: '#f7c71c', hair: '#d8b070' }),
+  makeSticky(THREE, { seed: 28, costume: { base: '#b8a27a', vest: '#2a3a5a', neckerchief: '#f7c71c' }, hat: 'beanie', hatC: '#2a3a5a', hair: '#e0c080', beard: '#c8a060' }),
+  makeSticky(THREE, { seed: 29, costume: { base: '#5a6a8a', braces: '#5a3a24', belt: '#3a2416' }, hat: 'knit', hatC: '#f7c71c', trimC: '#1f5fae', hair: '#6a4426' }),
+];
+const MESS = makeSticky(THREE, { seed: 30, costume: { base: '#f2eee6', coat: '#2f4f8a', trim: '#f2eee6', buttons: '#e8e0c8', cravat: '#ffffff' }, hat: 'bicorn', hatC: '#1e1a22', trimC: '#f2eee6', hair: '#c8862e', boots: '#2a1a14' });
+const ROWS = [
+  makeSticky(THREE, { seed: 31, costume: { base: '#e8e2d6', stripes: '#c8102e', stripeN: 8 }, hat: 'knit', hatC: '#24427e', trimC: '#f0e8d8', hair: '#5a3a24' }),
+  makeSticky(THREE, { seed: 32, costume: { base: '#c8b48a', vest: '#4a3a2a' }, hat: 'beanie', hatC: '#c8102e', hair: '#2a1e18', stubble: true }),
+];
+const KING = makeSticky(THREE, { seed: 33, costume: { base: '#f4f0ea', coat: '#9a1a2c', trim: '#f6f2ec', buttons: '#f2d27a', sash: '#2a62b8', cravat: '#ffffff' }, hat: 'none', wig: '#efebe4', boots: '#1e1719', wide: 1.12, steam: true });
+const JUDGES = [0, 1, 2].map(i => makeSticky(THREE, { seed: 34 + i, costume: { base: '#f2eee6', coat: ['#1e1a22', '#2a2228', '#1e1a22'][i], trim: '#3a3036', buttons: '#c8a050', cravat: '#ffffff' }, hat: 'none', wig: ['#ecebe6', '#e6e2da', '#f0eee8'][i], tache: i === 1, boots: '#1e1719' }));
+const COURTIER = makeSticky(THREE, { seed: 38, costume: { base: '#e8dcc0', coat: '#3a5a3a', trim: '#e0b84a', buttons: '#e0b84a', cravat: '#ffffff' }, hat: 'none', wig: '#d8d2c8', boots: '#1e1719' });
+const BOSS = makeSticky(THREE, { seed: 39, costume: { base: '#f2f2f2', coat: '#3a3e48', tie: '#c8342a', buttons: '#2a2a2a' }, hat: 'bowler', hatC: '#2a2628', hair: '#3a2a1e', tache: true });
+const DRIVER = makeSticky(THREE, { seed: 40, costume: { base: '#5a8ac8', belt: '#2a2a2a' }, hat: 'flatcap', hatC: '#8a95a6', hair: '#6a4426' });
+const CAST = [WES, BLK, ...DKC, ...SWC, MESS, ...ROWS, KING, ...JUDGES, COURTIER, BOSS, DRIVER];
+const GUN = DKC[0];
+// the king's crown (a hat of its own: gold band, points with pearls, red velvet cap, a jewel)
+const CROWN = new THREE.Group(); { const gold = std('#e8b830', { roughness: 0.3, metalness: 0.85 }), vel = std('#a01a2a', { roughness: 0.8 });
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.19, 0.09, 24, 1, true), gold), 0, 0.045, 0, CROWN).material.side = THREE.DoubleSide;
+  const cap = add(new THREE.Mesh(new THREE.SphereGeometry(0.18, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), vel), 0, 0.06, 0, CROWN); cap.scale.y = 0.7;
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, pt = add(new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.12, 4), gold), Math.sin(a) * 0.195, 0.14, Math.cos(a) * 0.195, CROWN);
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), M.white), Math.sin(a) * 0.195, 0.21, Math.cos(a) * 0.195, CROWN); }
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), std('#2a62d8', { roughness: 0.2, metalness: 0.3 })), 0, 0.05, 0.2, CROWN); add(new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), gold), 0, 0.2, 0, CROWN);
+  CROWN.scale.set(1.15, 1.0, 0.6); }
+KING.putHat(CROWN); CROWN.position.y += 0.02;
+inkClass(SKY, 'hidden'); inkClass(CLOUDS, 'hidden'); inkClass(SEA, 'occluder'); CAST.forEach(ch => inkClass(ch.root, 'occluder'));
+scene.traverse(o => { if (o.isMesh && o.material && o.material.userData && o.material.userData.toneWarm) o.userData.inkClass = 'silhouette'; });
+const LIGHT_OF = { day: 'day', dawn: 'golden', night: 'night', storm: 'storm', interior: 'interior', sunny: 'day' };
+GUN.setTalk(mouthTrack(MOUTH, 'gunner') || wordsTrack(WORDS, 'gunner'));
+WES.setTalk(mouthTrack(MOUTH, 'wessel') || wordsTrack(WORDS, 'wessel'));
+CAST.forEach(c => { scene.add(c.root); c.root.visible = false; });
+// props in hands
+const SPY = PR.spyglass(THREE);
+const goblet = () => { const g = new THREE.Group(), sil = std('#d8dce4', { roughness: 0.25, metalness: 0.9 }); const pr = [[0, 0], [0.05, 0], [0.05, 0.01], [0.012, 0.03], [0.01, 0.09], [0.03, 0.1], [0.05, 0.14], [0.052, 0.2], [0.046, 0.2], [0.044, 0.15], [0.0, 0.13]];
+  add(new THREE.Mesh(new THREE.LatheGeometry(pr.map(([r, y]) => new THREE.Vector2(r, y)), 18), sil), 0, -0.1, 0, g); add(new THREE.Mesh(new THREE.CircleGeometry(0.044, 16).rotateX(-Math.PI / 2), std('#7a1a2a')), 0, 0.085, 0, g); g.scale.setScalar(1.5); return g; };
+const CUPW = goblet(), CUPB = goblet();
+const LETTER = new THREE.Group(); { box(0.26, 0.34, 0.01, std('#f2e8cc'), 0, 0, 0, LETTER, 0.004); add(new THREE.Mesh(new THREE.CircleGeometry(0.03, 12), M.red), 0.06, -0.1, 0.007, LETTER); }
+const SWORD = PR.cutlass(THREE);
+const BALL = add(new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 14), std('#3a3a42', { roughness: 0.4, metalness: 0.6 })), 0, 0, 0, new THREE.Group()).parent;
+const GAVEL = new THREE.Group(); { const h = cyl(0.016, 0.016, 0.3, M.dark, 0, 0.1, 0, GAVEL, 8); const hd = cyl(0.045, 0.045, 0.14, std('#6a3a1e'), 0, 0.25, 0, GAVEL, 12); hd.rotation.z = Math.PI / 2; }
+// the rule book: an open book with the article on its pages
+const BOOK = new THREE.Group(); { const c = document.createElement('canvas'); c.width = 1024; c.height = 640; const x = c.getContext('2d'); x.fillStyle = '#f2e6c8'; x.fillRect(0, 0, 1024, 640);
+  x.fillStyle = 'rgba(120,90,50,.25)'; x.fillRect(506, 0, 12, 640); x.fillStyle = '#2a1a12'; x.textAlign = 'center'; x.font = 'bold 50px Georgia'; x.fillText('ARTICLES', 256, 110); x.fillText('OF WAR', 256, 170);
+  x.font = '30px Georgia'; for (let i = 0; i < 8; i++) { x.fillStyle = 'rgba(60,40,30,.45)'; x.fillRect(70, 240 + i * 40, 370 - (i % 3) * 40, 10); }
+  x.fillStyle = '#9a1a1a'; x.font = 'bold 44px Georgia'; x.fillText('ART. 12', 768, 110); x.fillStyle = '#2a1a12'; x.font = 'bold 46px Georgia'; ['A CAPTAIN', 'MUST CHASE', 'ANY ENEMY', 'THAT RUNS,', 'HOWEVER BIG'].forEach((l, i) => x.fillText(l, 768, 200 + i * 66));
+  x.strokeStyle = '#9a1a1a'; x.lineWidth = 6; x.beginPath(); x.ellipse(768, 330, 220, 210, 0, 0, 7); x.stroke();
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+  box(0.66, 0.035, 0.44, std('#6a2a1e'), 0, -0.02, 0, BOOK, 0.01); const pg = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.4, 12, 1), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.9 })); pg.rotation.x = -Math.PI / 2; pg.position.y = 0.012;
+  { const pp = pg.geometry.attributes.position; for (let i = 0; i < pp.count; i++) pp.setZ(i, Math.pow(Math.abs(pp.getX(i)) / 0.31, 0.5) * 0.03 - 0.0); pg.geometry.computeVertexNormals(); } BOOK.add(pg); }
+// the epaulette (a gold fringed shoulder board) the king pins on
+const EPAU = new THREE.Group(); { const gold = std('#e8b830', { roughness: 0.35, metalness: 0.8 }); const pad = add(new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.025, 20), gold), 0, 0, 0, EPAU); pad.scale.z = 0.7;
+  for (let i = 0; i < 14; i++) { const a = -Math.PI * 0.9 + i / 13 * Math.PI * 0.8; add(new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.08, 5), gold), Math.cos(a) * 0.085, -0.04, Math.sin(a) * 0.06, EPAU); }
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), M.red), 0, 0.016, 0, EPAU); }
+const HANDHELD = [SPY, CUPW, CUPB, LETTER, SWORD, BALL, GAVEL, BOOK, EPAU];
+HANDHELD.forEach(p => { addInk(THREE, p, 0.004); p.traverse(m => (m.userData.noCheck = true)); });
+// ---------- sky-reflection env per lighting ----------
+let curEnv = '';
+function setEnv(name) { if (name === curEnv) return; curEnv = name; const E = ENV[name]; 
+  SKY.material.userData.set(E); scene.environment = envMapFor(name); SKY.material.userData.set(E);
+  scene.fog.color.set(E.fog[0]); scene.fog.near = E.fog[1]; scene.fog.far = E.fog[2];
+  hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+  renderer.toneMappingExposure = E.exp; SEA.material.color.set(E.sea[0]); SEA.userData.U.uDeep.value.set(E.sea[1]);
+  const TP = TONE.PRESETS[E.tone]; TN.set(TP); SEA.userData.U.uCrest.value.set(TP.env.seaCrest); CLOUDS.children.forEach(c => c.userData.mat.userData.set(TP.env.clouds));
+  scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) o.material.envMapIntensity = o === SEA ? TP.env.seaEnv : E.env; });
+  lamps.forEach(l => (l.intensity = E.lamps * (l.distance > 14 ? 14 : 8))); M.glass.emissiveIntensity = E.lamps * 2.4; GLOW.forEach(m => { if (m.emissiveIntensity !== undefined) m.emissiveIntensity = E.lamps ? 2.5 * E.lamps : 0.15; });
+}
+
+// ---------- camera helpers ----------
+const D2R = Math.PI / 180;
+// frame(target, width shown across the frame, yaw (deg, 0 = camera on +z side), elevation (deg), fov)
+function frame(tg, width, yaw, elev = 8, fov = 38) { const hf = 2 * Math.atan(Math.tan(fov * D2R / 2) * W / H), d = width / 2 / Math.tan(hf / 2);
+  const dir = V(Math.sin(yaw * D2R) * Math.cos(elev * D2R), Math.sin(elev * D2R), Math.cos(yaw * D2R) * Math.cos(elev * D2R)); return { p: tg.clone().addScaledVector(dir, d), l: tg.clone(), fov }; }
+const mix = (A, B, k, dof) => ({ p: A.p.clone().lerp(B.p, k), l: A.l.clone().lerp(B.l, k), fov: lerp(A.fov, B.fov, k), dof });
+const move = (A, B, dof = 0) => (u) => mix(A, B, ease(0, 1, u), dof);
+// characters stand in a ship's local space: ship-relative point -> world
+const onShip = (ship, x, z, y = DECK) => { ship.updateMatrixWorld(true); return ship.localToWorld(V(x, y, z)); };
+// george 29 Nov: characters must move about, never stand like statues. Every standing pose gets a slow weight shift and
+// look-around turn (so faces slide to the side now and then); walkTo() moves a character between two marks.
+// place()/walkTo() live in sticky.js now (hold-and-accent idle, planted walks, word-locked faces); thin wrappers keep the shot code
+function place(c, p, ry = 0, pose = 'idle', expr = 'neutral', t = 0, o = {}) { c.place(cam, p, ry, pose, expr, t, o); }
+function walkTo(c, a, b, u, u0, u1, ry, pose, expr, t, o = {}) { c.walkTo(cam, a, b, u, u0, u1, ry, pose, expr, t, o); }
+const hatOff = (...cs) => cs.forEach(c => { if (c.hat0) c.hat0.visible = false; });
+const S = [];
+const shot = (t, env, camf, act, o = {}) => S.push({ t, env, camf, act, ...o });
+// ---- Ricks camera grammar (prototypes/ricks-look/cam.js): a held framing with a slow push, plus smootherstep bursts.
+// hold(t0, {tg, w, yaw, elev, fov, roll, ox, oy}, [bursts], {push, zin, type}). Bursts: {T (abs s) | at, f, wMul | w, ox, dElev...}.
+// MS / CU frames lower the look point by 10 % of frame height so heads sit at ~0.40 and the caption (67 %) never crosses a face.
+const HEADUP = -0.08 * 16 / 9;   // head centre lands at ~0.42 (depth study 0.40-0.44) with tg at head height
+const hold = (t0, base, bursts = [], o = {}) => { const type = o.type || CAM.autoType(base.w);
+  const f = CAM.camPath(THREE, frame, [{ oy: type === 'cu' || type === 'ms' ? HEADUP : 0, ...base }, ...bursts], { push: o.push ?? 0.0018, zin: o.zin || 0, t0 });
+  f.sec = true; f.type = type; return f; };
+const B2 = 2 / 30;
+// turn a hand-held prop so its top face (+y) looks at the camera (inserts read the page, not its edge)
+const QT = new THREE.Quaternion(), QP = new THREE.Quaternion();
+function faceCam(o) { o.parent.updateMatrixWorld(true); o.parent.getWorldQuaternion(QP); const to = cam.position.clone().sub(o.getWorldPosition(V(0, 0, 0))).normalize();
+  QT.setFromUnitVectors(V(0, 1, 0), to); o.quaternion.copy(QP.invert().multiply(QT)); }   // bursts start ~2 f after their word
+const FX = makeFX(THREE, scene);
+// a prop's world position in a held pose (for insert framing): pose the holder once, still, at t = 0
+function heldAt(c, p, ry, pose, item, ip, ir) { place(c, p, ry, pose, 'neutral', 0, { still: true }); c.hand('r').add(item); item.position.set(...ip); item.rotation.set(...ir);
+  c.root.updateMatrixWorld(true); const w = item.getWorldPosition(V(0, 0, 0)); c.hand('r').remove(item); c.root.visible = false; return w; }
+// ---------- shots: start time (voice time), lighting, camera(seconds) and action(u, t) ----------
+// Ship frame: x along the ship (bow +x), z across (starboard +z), deck at DECK. frame() yaw 0 = camera on the +z side.
+// Places: 'sea' (ships, LAY layouts), 'palace', 'court', 'road'. Ricks camera grammar: every shot is a hold with a slow
+// push plus 1-2 smootherstep glides started 2 f after the word that motivates them; 5 f crossfades (xf) only on place
+// and time changes; no whips; held dutch on 4 of 18 shots; DOF by shot type on medium, close and insert shots.
+const RY = (deg) => deg * D2R;
+const P = (x, z, y = DECK) => onShip(DK, x, z, y), Q = (x, z, y = DECK) => onShip(SW, x, z, y);
+const DY = DECK + 1.6;   // head height on deck (approx.)
+const headOf = (c) => c.head.getWorldPosition(V(0, 0, 0));
+const TB = (i) => TL.beats[i].start;
+// stagger a broadside: n shots from gun list along a ship side, starting at t0, every dt
+const fires = [];
+function broadside(ship, side, t0, dt, shot, o = {}) { ship.userData.guns.filter(g => g.s === side).forEach((g, i) => { const T = t0 + i * dt + (i % 2) * 0.04;
+  fires.push({ T, ship, g, shot, splash: o.splash, kick: o.kick ?? 0, smoke: o.smoke }); }); }
+const SPL = (x, z) => () => V(x, 0.05, z);
+// the flags: false colours until the fight, then the true ones (the Swede's swap is animated in the 'Down comes' shot)
+const T_DOWN = WT(3, 'Down'), T_UP = WT(3, 'up');
+function flagsAt(t) { DK.userData.flag.material.map = FLAGTEX[t < T_DOWN ? 'dutch' : 'danish']; SW.userData.flag.material.map = FLAGTEX[t < T_UP - 0.1 ? 'british' : 'swedish'];
+  for (const sh of [DK, SW]) sh.userData.flag.position.y = sh.userData.flagY[1]; }
+const PAL_ = (x, z, y = 0) => PAL.clone().add(V(x, y, z)), CRT = (x, z, y = 0) => COURT.clone().add(V(x, y, z)), RD = (x, z, y = 0) => ROAD.clone().add(V(x, y, z));
+// cast marks
+const WES_RAIL = [-6.4, -1.9], BLK_RAIL = [-5.1, 2.25];
+
+// ---- 1 HOOK (0-4.5 s): dawn, two smoking wrecks, the rowing boat crossing between them with the request
+{ const t0 = 0; lay('close'); const bp = boatAt(0.5, 2).position.clone();
+shot(t0, 'dawn', hold(t0, { tg: bp.clone().add(V(0.5, 2.6, -0.8)), w: 9.5, yaw: -112, elev: 8, fov: 32 }, [{ T: WT(0, 'cannonballs') - 1.0, f: 34, wMul: 0.5, tg: bp.clone().add(V(0.4, 1.3, 0)), elev: 4 }], { push: 0.0016, type: 'ws' }),
+  (u, t) => { boatScene(0.36 + t * 0.045, t, 'hold'); crewOnDecks(t, 'dawn'); place(WES, P(...WES_RAIL), RY(180), 'hips', 'focus', t); place(BLK, Q(...BLK_RAIL), RY(0), 'hips', 'sceptical', t); },
+  { place: 'sea', lay: 'close', dmg: 1, smoke: true, sunYaw: 40, focusOn: MESS, dofType: 'ws' }); }
+// ---- 2 JULY 1714: Wessel's little frigate off Norway; glide in to the young captain on 'Peter'
+{ const t0 = TB(1); lay('sail');
+shot(t0, 'day', hold(t0, { tg: P(-4.5, 0, DECK + 2.6), w: 15, yaw: 58, elev: 10, fov: 42 }, [{ T: WT(1, 'Peter') + B2, f: 54, tg: P(-6.3, 1.85, DY + 0.05), w: 2.6, yaw: 28, elev: 3, ox: 0.15 }], { push: 0.0014, type: 'ms' }),
+  (u, t) => { place(WES, P(-6.3, 1.85), RY(20), 'hips', [[t0, 'neutral'], [WT(1, 'captain'), 'smug']], t, { accents: [WT(1, 'twenty'), WT(1, 'small')] }); crewOnDecks(t, 'sail'); },
+  { place: 'sea', lay: 'sail', dmg: 0, sunYaw: 50, focusOn: WES, xf: true, dofSeq: [[0, 'ws'], [WT(1, 'Peter') + 1.2, 'ms']] }); }
+// ---- 3 He spots a ship flying a British flag: over Wessel's shoulder, the camera turns and zooms to the far sail
+{ const t0 = TB(2); lay('spot'); const head = P(6.6, -1.55, DY), far = SW.position.clone().add(V(0, 7, 0)); const dir = far.clone().sub(head).setY(0).normalize();
+  const camP = head.clone().addScaledVector(dir, -3.4).add(V(0, 0.75, 0)).addScaledVector(V(-dir.z, 0, dir.x), -0.3), look0 = head.clone().addScaledVector(dir, 3).add(V(0, -0.2, 0)).addScaledVector(V(-dir.z, 0, dir.x), 0.62);
+  const TG = WT(2, 'British') - 0.25, f = (s) => { const k = CAM.smoother((s - (TG - t0)) / 1.1), p = camP.clone().addScaledVector(dir, s * 0.05); return { p, l: look0.clone().lerp(far, k), fov: lerp(40, 19, k), roll: 0, w: 0 }; };
+  f.sec = true; f.type = 'ws';
+  shot(t0, 'day', f, (u, t) => { place(WES, P(6.6, -1.55), Math.atan2(dir.x, dir.z), at(t, WT(2, 'spots')) ? 'telescope' : 'hips', 'focus', t, { still: true }); WES.hand('r').add(SPY); SPY.position.set(0, 0.02, 0.06); SPY.rotation.set(0.15, 0.2, 0); crewOnDecks(t, 'spot'); },
+    { place: 'sea', lay: 'spot', dmg: 0, sunYaw: 60, noFit: true }); }
+// ---- 4 He's flying a Dutch one: low on the Dutch ensign at his own stern, crane back over both ships on 'Both'
+{ const t0 = WT(2, "He's"); lay('spot'); DK.updateMatrixWorld(true); const fl = DK.localToWorld(V(-Ls_DK() / 2 - 1.4, DK.userData.flagY[1], 0));
+shot(t0, 'day', hold(t0, { tg: fl, w: 4.4, yaw: -50, elev: -14, fov: 40 }, [{ T: WT(2, 'Both') + B2, f: 46, tg: V(45, 6, -20), w: 75, yaw: -60, elev: 9 }], { push: 0.002, type: 'fs' }),
+  (u, t) => { place(WES, P(-7.4, 0.6), RY(-130), 'hips', 'smug', t); crewOnDecks(t, 'spot'); }, { place: 'sea', lay: 'spot', dmg: 0, sunYaw: -50, dofType: 'ws' }); }
+// ---- 5 Down comes the British flag, up goes a Swedish one: Blackman hauls the halyard at his stern
+{ const t0 = WT(3, 'Down'); lay('battle');
+shot(t0, 'day', hold(t0, { tg: Q(-8.1, -0.55, DY + 0.25), w: 3.0, yaw: 72, elev: 2, fov: 40, ox: -0.1 }, [{ T: WT(3, 'Swedish') + B2, f: 24, wMul: 0.8 }], { push: 0.0018, type: 'ms' }),
+  (u, t) => { const up = at(t, T_UP); place(BLK, Q(-8.1, -0.55), RY(70), 'raise', up ? 'grin' : 'smug', t, { both: true }); hauling(t); crewOnDecks(t, 'battleSW'); },
+  { place: 'sea', lay: 'battle', dmg: 0, sunYaw: 40, focusOn: BLK, fgProp: false }); }
+// ---- 6 28 GUNS: the Swede's broadside from the Dane's deck (held dutch)
+{ const t0 = WT(3, 'twenty'); lay('battle'); const tg = SW.position.clone().add(V(0, 3.2, 0));
+shot(t0, 'day', hold(t0, { tg: tg.clone().add(V(-2, -0.8, 0)), w: 21, yaw: -14, elev: 1, fov: 50, roll: 7 }, [{ T: WT(3, 'fire') + 0.15, f: 26, wMul: 0.7 }], { push: 0.0012, type: 'ws' }),
+  (u, t) => { crewOnDecks(t, 'battle'); }, { place: 'sea', lay: 'battle', dmg: 0.1, sunYaw: 50 });
+  broadside(SW, 1, WT(3, 'open') - 0.05, 0.11, S.length - 1, { splash: true, kick: 1 }); }
+// ---- 7 Wessel only has eighteen: his gunners fire back all afternoon
+{ const t0 = TB(4); lay('battle');
+shot(t0, 'day', hold(t0, { tg: P(-3.6, -0.6, DY - 0.5), w: 6.4, yaw: 200, elev: 12, fov: 42 }, [{ T: WT(4, 'afternoon') + B2, f: 30, tg: P(-5.6, 0.2, DY), w: 2.8, yaw: 206, elev: 4, ox: 0.12 }], { push: 0.0016, type: 'fs' }),
+  (u, t) => { gunCrew(t); place(WES, P(-5.6, 0.2), RY(190), 'sword', [[t0, 'focus'], [WT(4, 'afternoon'), 'grin']], t, { accents: [WT(4, 'fights'), WT(4, 'run')] }); WES.hand('r').add(SWORD); },
+  { place: 'sea', lay: 'battle', dmg: 0.3, sunYaw: -55, focusOn: WES });
+  broadside(DK, -1, WT(4, 'eighteen') + 0.1, 0.18, S.length - 1, { kick: 0.6, smoke: 0.55 }); broadside(DK, -1, WT(4, 'run') - 0.2, 0.15, S.length - 1, { kick: 0.4, smoke: 0.55 }); }
+// ---- 8 NIGHTFALL: the chase in the dark, lanterns and bow chasers
+{ const t0 = WT(4, 'when'); lay('chase');
+shot(t0, 'night', hold(t0, { tg: V(17, 5, -6), w: 32, yaw: 24, elev: 6, fov: 42 }, [], { push: 0.0016, zin: 1.4, type: 'ws' }),
+  (u, t) => { crewOnDecks(t, 'chase'); }, { place: 'sea', lay: 'chase', dmg: 0.3, sunYaw: 30, sunEl: 35, xf: true });
+  fires.push({ T: WT(4, 'into'), ship: DK, g: { muzzle: V(9.6, DECK + 1.0, 0.0), dir: V(1, 0, 0) }, shot: S.length - 1, splash: false, kick: 0.3 }, { T: WT(4, 'night') + 0.2, ship: SW, g: { muzzle: V(-9.4, DECK + 1.1, 0.6), dir: V(-1, 0, 0) }, shot: S.length - 1 }); }
+// ---- 9 DAWN: they go again until both ships are wrecks (crane back over the damage)
+{ const t0 = TB(5); lay('close');
+shot(t0, 'dawn', hold(t0, { tg: V(0, 5, -7.5), w: 15, yaw: 62, elev: 12, fov: 42 }, [{ T: WT(5, 'wrecks') - 0.3, f: 48, wMul: 1.9, dElev: 8 }], { push: 0.0016, type: 'ws' }),
+  (u, t) => { crewOnDecks(t, 'dawn'); }, { place: 'sea', lay: 'close', dmg: 1, smoke: true, sunYaw: 60, xf: true });
+  broadside(SW, 1, WT(5, 'again') + 0.05, 0.12, S.length - 1, { splash: true, kick: 0.5 }); broadside(DK, -1, WT(5, 'until') + 0.05, 0.14, S.length - 1, { kick: 0.5 }); }
+// ---- 10 'Captain! We're out of powder!': the gunner at the empty barrel, Wessel behind (held dutch)
+{ const t0 = WT(5, 'Captain'); lay('close');
+shot(t0, 'dawn', hold(t0, { tg: P(-2.3, -1.25, DY), w: 2.5, yaw: 38, elev: 2, fov: 40, ox: -0.14, roll: -7 }, [{ T: WT(5, 'powder') + B2, f: 22, wMul: 0.8 }, { T: WT(6, 'So') + B2, f: 28, tg: P(-4.6, 0.9, DY), w: 2.6, ox: 0.12, roll: -5 }], { push: 0.002, type: 'ms' }),
+  (u, t) => { place(GUN, P(-2.3, -1.25), RY(40), at(t, WT(5, 'out')) ? 'shrug' : 'point', 'shock', t, { accents: [WT(5, 'Captain'), WT(5, 'powder')] }); EMPTY.visible = true;
+    place(WES, P(-4.6, 0.9), RY(30), at(t, WT(6, 'sends')) ? 'point' : 'hips', [[t0, 'focus'], [WT(5, 'powder'), 'worried'], [WT(6, 'Wessel'), 'focus'], [WT(6, 'boat'), 'smug']], t, { accents: [WT(6, 'So')] }); place(DKC[1], P(-1.0, -1.6), RY(-30), 'slump', 'sad', t); },
+  { place: 'sea', lay: 'close', dmg: 1, smoke: true, sunYaw: 50, focusOn: GUN, focus2: [WT(6, 'So') + 0.5, WES] }); }
+// ---- 11 So Wessel sends a rowing boat: over his shoulder at the rail, he calls the message after it
+{ const t0 = WT(6, 'rowing'); lay('close');
+shot(t0, 'dawn', hold(t0, { tg: P(-2.2, -3.5, DY - 1.0), w: 4.3, yaw: 196, elev: 10, fov: 54 }, [{ T: WT(6, 'Thanks') + B2, f: 30, tg: P(-2.2, -2.3, DY), w: 2.5, yaw: 202, elev: 3, fov: 42, ox: 0.1 }, { T: WT(6, 'ammo') + B2, f: 24, wMul: 0.8 }], { push: 0.0016, type: 'ms' }),
+  (u, t) => { place(WES, P(-2.2, -2.3), RY(160), at(t, WT(6, 'Thanks')) ? 'point' : 'hips', [[t0, 'focus'], [WT(6, 'Thanks'), 'grin'], [WT(6, 'lend'), 'kind'], [WT(6, 'finish'), 'smug']], t, { accents: [WT(6, 'fight'), WT(6, 'ammo')] });
+    boatScene(0.05 + clamp((t - t0) / 6) * 0.3, t, 'sitHold'); crewOnDecks(t, 'dawnDK'); }, { place: 'sea', lay: 'close', dmg: 1, smoke: true, sunYaw: -40, focusOn: WES, noFit: true, dofSeq: [[0, 'ws'], [WT(6, 'Thanks') + 0.6, 'ms']] }); }
+// ---- 12 The Swedish captain says no... they drink to each other's health (glide between the decks) and sail away
+{ const t0 = TB(7); lay('close'); const bh = Q(...BLK_RAIL, DY + 0.25), wh = P(...WES_RAIL, DY);
+shot(t0, 'dawn', hold(t0, { tg: bh.clone().add(V(0, -0.3, 0.5)), w: 4.6, yaw: -62, elev: 8, fov: 40, ox: 0 },
+  [{ T: WT(7, 'So') + B2, f: 26, tg: bh, w: 3.0, yaw: -70, elev: 3, ox: 0.08 }, { T: WT(7, 'drink') + B2, f: 34, tg: bh.clone().lerp(wh, 0.5), w: 8.0, yaw: -92, elev: 5, ox: 0 }, { T: WT(7, 'health') + B2, f: 26, tg: wh, w: 3.0, yaw: -112, ox: -0.08 }], { push: 0.0012, type: 'ms' }),
+  (u, t) => { const toast = at(t, WT(7, 'So')), kb = clamp((t - WT(7, 'So')) / 0.4), kw = clamp((t - WT(7, 'two')) / 0.4);
+    place(BLK, Q(...BLK_RAIL), RY(10), toast ? 'toast' : 'wag', toast ? 'happy' : 'smug', t, { k: kb }); if (toast) BLK.hand('r').add(CUPB);
+    place(WES, P(...WES_RAIL), RY(170), kw > 0 ? 'toast' : 'hips', kw > 0 ? 'grin' : 'worried', t, { k: kw }); if (kw > 0) WES.hand('r').add(CUPW);
+    boatScene(1, t, 'hold'); crewOnDecks(t, 'dawn'); },
+  { place: 'sea', lay: 'close', apart: [WT(7, 'sail'), 3.5], dmg: 1, smoke: true, sunYaw: 40, focusOn: BLK, focus2: [WT(7, 'health') + 0.4, WES], dofSeq: [[0, 'fs'], [WT(7, 'So') + 0.5, 'ms'], [WT(7, 'drink') + 0.2, 'fs'], [WT(7, 'health') + 0.4, 'ms']], fx: [[WT(7, 'health') - 0.1, 'sparkle', () => CUPW.getWorldPosition(V(0, 0, 0)).add(V(0, 0.15, 0)), 0.8]] }); }
+// ---- 13 Back home, the king is furious (palace; held dutch)
+{ const t0 = TB(8);
+shot(t0, 'interior', hold(t0, { tg: PAL_(2.6, -2.5, 1.62), w: 2.7, yaw: 24, elev: 2, fov: 40, ox: 0.12, roll: 8 }, [{ T: WT(8, 'out') + B2, f: 24, wMul: 0.7 }], { push: 0.002, type: 'ms' }),
+  (u, t) => { const ks = WT(8, 'furious') - 0.1; place(KING, PAL_(2.6, -2.5), RY(10), at(t, ks) && t < ks + 1.2 ? 'slam' : 'point', 'angry', t, { k: clamp((t - ks) / 0.8) });
+    place(COURTIER, PAL_(4.1, -1.1), RY(-40), 'clutch', 'worried', t); },
+  { place: 'palace', sunYaw: 60, focusOn: KING, xf: true, kicks: [[WT(8, 'furious') + 0.45, 1.2]],
+    fx: [[WT(8, 'furious') + 0.45, 'impact', () => PALTABLE.clone().add(V(-0.25, 0.08, 0.3)), 0.6], [WT(8, 'king'), 'steam', () => headOf(KING).add(V(0.3, 0.35, 0)), 0.9], [WT(8, 'ammo'), 'steam', () => headOf(KING).add(V(-0.3, 0.35, 0)), 0.9]] }); }
+// ---- 14 COURT MARTIAL: three judges, Wessel before the bench; 'So how does he keep his job?' pushes in on him
+{ const t0 = WT(8, "He's");
+shot(t0, 'interior', hold(t0, { tg: CRT(0, -1.6, 1.9), w: 7.2, yaw: 26, elev: 7, fov: 42 }, [{ T: WT(9, 'how') + B2, f: 34, tg: CRT(0.2, 0.2, 1.62), w: 2.5, yaw: -14, elev: 2, ox: 0.1 }], { push: 0.0016, type: 'fs' }),
+  (u, t) => { judges(t, 'neutral'); place(WES, CRT(0.2, 0.2), RY(180), 'attention', at(t, WT(9, 'So')) ? 'worried' : 'neutral', t); },
+  { place: 'court', sunYaw: 50, focusOn: WES, xf: true, fx: [[WT(9, 'job'), 'sparkle', () => headOf(WES).add(V(0.35, 0.3, 0)), 0.5]] }); }
+// ---- 15 You see: the rule book (insert), then glide to Wessel holding up his last cannonball
+{ const t0 = TB(10); const bk = CRT(0, -2.25, 1.39);
+shot(t0, 'interior', hold(t0, { tg: bk, w: 1.0, yaw: 12, elev: 48, fov: 38 }, [{ T: WT(10, 'Wessel') + B2, f: 36, tg: CRT(0.2, 0.2, 1.62), w: 2.4, yaw: 16, elev: 3, ox: -0.1 }], { push: 0.0022, type: 'insert' }),
+  (u, t) => { judges(t, 'sceptical'); BOOK.position.copy(bk).add(V(0, -0.01, 0)); BOOK.rotation.set(0, 0.04, 0); scene.add(BOOK);
+    const up = at(t, WT(10, 'obeyed')); place(WES, CRT(0.2, 0.2), up ? RY(20) : RY(170), up ? 'raise' : 'attention', up ? 'smug' : 'focus', t); if (up) WES.hand('r').add(BALL); },
+  { place: 'court', sunYaw: 50, focusOn: null, focus2: [WT(10, 'Wessel') + 0.6, WES], dofType: 'insert', fx: [[WT(10, 'cannonball'), 'sparkle', () => BALL.getWorldPosition(V(0, 0, 0)), 0.7]] }); }
+// ---- 16 It's like: the boss points, your car splutters out chasing the red one (held dutch)
+{ const t0 = TB(11);
+shot(t0, 'sunny', hold(t0, { tg: RD(-2, -4.8, 1.62), w: 2.8, yaw: 28, elev: 3, fov: 40, ox: -0.14, roll: -6 }, [{ T: WT(11, 'chasing') + B2, f: 34, tg: RD(6, 0, 1.2), w: 9, yaw: 18, elev: 6, ox: 0 }], { push: 0.0018, type: 'ms' }),
+  (u, t) => { place(BOSS, RD(-2, -4.8), RY(70), 'point', 'angry', t); roadCars(t, t0); },
+  { place: 'road', sunYaw: 50, focusOn: BOSS, xf: true, fx: [[WT(11, 'fuel'), 'dust', () => CAR_BLUE.localToWorld(V(-1.9, 0.4, 0.4)), 1.0], [WT(11, 'fuel') + 0.35, 'dust', () => CAR_BLUE.localToWorld(V(-1.9, 0.4, 0.4)), 0.9], [WT(11, 'catch') - 0.2, 'steam', () => CAR_BLUE.localToWorld(V(1.6, 1.0, 0)), 0.9]] }); }
+// ---- 17 PROMOTED: the court lets him go; two weeks later the king pins on the captain's epaulette
+{ const t0 = TB(12);
+shot(t0, 'interior', hold(t0, { tg: PAL_(0.6, 1.6, 1.7), w: 4.6, yaw: 12, elev: 4, fov: 40 }, [{ T: WT(12, 'Two') + B2, f: 30, tg: PAL_(0, 1.2, 1.7), w: 3.6, yaw: 8, elev: 3 }, { T: WT(12, 'promoted') - 0.25, f: 24, tg: PAL_(0.55, 1.4, 1.62), wMul: 0.62 }], { push: 0.0018, type: 'ms' }),
+  (u, t) => { const kp = clamp((t - WT(12, 'begged')) / 0.8); place(KING, PAL_(-0.6, 1.1), RY(70), kp > 0 && kp < 1 ? 'grab' : 'hips', 'kind', t, { k: kp });
+    const pinned = kp >= 1; walkTo(WES, PAL_(3.4, 3.2), PAL_(0.55, 1.4), u, 0.0, 0.24, RY(-60), pinned ? 'salute' : 'attention', pinned ? 'grin' : at(t, WT(12, 'Two')) ? 'surprised' : 'happy', t);
+    if (pinned) { WES.body.add(EPAU); EPAU.position.set(-0.25, 1.33, 0.02); EPAU.rotation.set(0, 0, 0.2); } else { KING.hand('r').add(EPAU); EPAU.position.set(0, 0.02, 0.05); EPAU.rotation.set(Math.PI / 2, 0, 0); }
+    place(COURTIER, PAL_(-1.9, -0.4), RY(30), 'cheer', 'happy', t); },
+  { place: 'palace', sunYaw: 70, focusOn: WES, xf: true, sunny: true, fx: [[WT(12, 'promoted'), 'sparkle', () => EPAU.getWorldPosition(V(0, 0, 0)), 0.8], [WT(12, 'promoted') + 0.12, 'glow', () => EPAU.getWorldPosition(V(0, 0, 0)), 0.5]] }); }
+
+// ---- scene helpers used by the shots
+function Ls_DK() { return DK.userData.Ls; }
+function boatScene(k, t, messPose) { boatAt(clamp(k), t); place(ROWS[0], onBoat(-0.75, 0), RY(-90), 'row', 'focus', t, { seat: 0.32, still: true, ph: 0 }); place(ROWS[1], onBoat(0.35, 0), RY(-90), 'row', 'focus', t, { seat: 0.32, still: true, ph: 0 });
+  if (messPose === 'hold') { place(MESS, onBoat(-1.5, 0), RY(90), 'raise', 'kind', t); MESS.hand('r').add(LETTER); LETTER.position.set(0, 0.12, 0.02); LETTER.rotation.set(0, 0, 0); }
+  else { place(MESS, onBoat(-1.55, 0), RY(90), 'sitHold', 'focus', t, { seat: 0.3, still: true }); MESS.hand('r').add(LETTER); LETTER.position.set(-0.08, 0.1, 0.04); LETTER.rotation.set(-0.5, 0, 0); } }
+function crewOnDecks(t, mode) { // background life on both decks (moving: weight shifts, walks, a lookout)
+  const dawn = mode === 'dawn' || mode === 'dawnDK';
+  if (mode !== 'battleSW') { place(DKC[1], mode === 'dawnDK' ? P(1.2, -1.6) : P(3.2, 1.0), RY(80), dawn ? 'slump' : 'idle', dawn ? 'sad' : 'neutral', t, { ph: 1 }); place(DKC[2], mode === 'spot' ? P(-2.6, 1.2) : P(5.6, -0.9), RY(100), dawn ? 'brow' : 'idle', 'neutral', t, { ph: 2 });
+    place(DKC[3], mode === 'dawnDK' ? P(-5.2, -1.4) : P(0.6, 0.9), RY(20), dawn ? 'clutch' : 'hips', dawn ? 'worried' : 'neutral', t, { ph: 3 }); }
+  if (mode !== 'sail' && mode !== 'dawnDK') { place(SWC[0], Q(2.4, 1.6), RY(-10), dawn ? 'slump' : 'raise', dawn ? 'sad' : 'grin', t, { ph: 4 }); place(SWC[1], Q(-3.0, 0.2), RY(-20), dawn ? 'head' : 'raise', dawn ? 'pain' : 'angry', t, { ph: 5 });
+    place(SWC[2], Q(4.8, 0.2), RY(30), 'idle', dawn ? 'sad' : 'neutral', t, { ph: 6 }); } }
+function gunCrew(t) { place(GUN, P(-3.3, -0.95), RY(185), 'hold', 'angry', t, { ph: 0 }); place(DKC[1], P(-0.8, -0.95), RY(175), 'raise', 'grin', t, { ph: 1 }); place(DKC[2], P(-2.0, 0.9), RY(160), 'clutch', 'focus', t, { ph: 2 }); place(DKC[3], P(-7.6, 0.2), RY(170), 'hold', 'angry', t, { ph: 3 }); }
+let HAUL = null;
+function hauling(t) { const sw = SW.userData.flag, [y0, y1] = SW.userData.flagY; const kd = clamp((t - T_DOWN - 0.1) / Math.max(0.4, T_UP - T_DOWN - 0.35)), ku = clamp((t - T_UP) / 0.9);
+  if (t < T_UP - 0.1) { sw.material.map = FLAGTEX.british; sw.position.y = lerp(y1, y0, ease(0, 1, kd)); } else { sw.material.map = FLAGTEX.swedish; sw.position.y = lerp(y0, y1, ease(0, 1, ku)); } }
+function judges(t, expr, gk = -1) { const J = [[-1.6, 0], [0, 1], [1.6, 2]]; J.forEach(([x, i]) => { const c = JUDGES[i]; const g = i === 1 && gk >= 0;
+  place(c, CRT(x, -3.4, 0.35), RY(0), g ? 'gavel' : i === 1 ? 'hold' : 'chin', i === 0 ? 'sceptical' : expr, t, { k: gk, ph: i }); if (g) c.hand('r').add(GAVEL); }); }
+function roadCars(t, t0) { const tf = WT(11, 'fuel'), k = (tt) => tt; const xr = 3 + (t - t0) * 3.2; CAR_RED.position.set(xr, 0, 1.6); CAR_RED.rotation.set(0, 0, 0);
+  const vb = (tt) => tt < tf ? 3.4 * (tt - t0) : 3.4 * (tf - t0) + 3.4 * 0.9 * (1 - Math.exp(-(tt - tf) / 0.9)); const xb = -6 + vb(t); CAR_BLUE.position.set(xb, Math.max(0, Math.sin(t * 22) * 0.02) * (t > tf ? 1 : 0.3), -1.6);
+  CAR_BLUE.rotation.set(0, 0, t > tf ? Math.sin(t * 9) * 0.012 : 0); place(DRIVER, CAR_BLUE.localToWorld(V(-0.2, 0.25, 0)), RY(90), 'sit', t > tf ? 'shock' : 'focus', t, { seat: 0.35, still: true }); }
+
+// ---------- camera fit: pull in front of anything between the lens and the subject (masts, rails, sails) ----------
+// ---------- camera fit: pull in front of anything between the lens and the subject (masts, rails, sails) ----------
+const ray = new THREE.Raycaster(), fitCache = new Map();
+function fitShot(si) { if (fitCache.has(si)) return fitCache.get(si); const s = S[si]; let k = 1; const saved = { t: 0 };
+  const OCC = []; scene.traverse(o => { if (o.isMesh && !o.userData.ink && !o.userData.noFit && o.visible && o !== SEA && o !== SKY && !(o.material && o.material.transparent)) OCC.push(o); });
+  const vis = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  const sides = []; const seen = new Set(); OCC.forEach(o => { if (!seen.has(o.material)) { seen.add(o.material); sides.push([o.material, o.material.side]); o.material.side = THREE.DoubleSide; } });
+  for (const u of [0, 0.5, 1]) { const c = s.camf(u), dir = c.p.clone().sub(c.l), d = dir.length(); ray.set(c.l, dir.normalize()); ray.far = d; ray.camera = cam;
+    const hits = ray.intersectObjects(OCC, false).filter(h => vis(h.object) && !CAST.some(ch => { for (let o = h.object; o; o = o.parent) if (o === ch.root) return true; return false; }) && h.distance > 0.4);
+    if (hits.length) k = Math.min(k, (hits[0].distance - 0.15) / d); }
+  sides.forEach(([m, sd]) => (m.side = sd)); k = Math.max(k, 0.3); fitCache.set(si, k); return k; }
+
+// ---------- captions: one word at a time (numbers as digits); the hook label and the escalating chips ----------
+const capEl = document.querySelector('#cap span'), labEl = document.getElementById('lab'), chipEl = document.querySelector('#chip span');
+const NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30 };
+function capText(i) { const lk = (j) => j >= 0 && j < WORDS.length ? clean(WORDS[j].w).toLowerCase() : ''; const w = lk(i), n = NUMW[w];
+  // 'seventeen fourteen' -> 1714, 'twenty eight' -> 28, 'eighteen' -> 18; the second word of a pair shows nothing (the first stays up)
+  if (w === 'seventeen' && NUMW[lk(i + 1)] >= 10) return '17' + String(NUMW[lk(i + 1)]).padStart(2, '0');
+  if (NUMW[w] >= 10 && lk(i - 1) === 'seventeen') return '';
+  if (n >= 20 && NUMW[lk(i + 1)] < 10) return String(n + NUMW[lk(i + 1)]);
+  if (n < 10 && NUMW[lk(i - 1)] >= 20) return '';
+  if (n >= 10 && w !== 'one') return String(n);
+  return clean(WORDS[i].w); }
+function caption(t) { let ci = -1; WORDS.forEach((w, i) => { if (t >= w.s - 0.08 && t < w.e + 0.12) ci = i; }); if (ci < 0) { capEl.textContent = ''; return; }
+  let tx = capText(ci), j = ci; while (!tx && j > 0) { j--; tx = capText(j); } capEl.textContent = tx; capEl.style.color = WORDS[ci].speaker && WORDS[ci].speaker !== 'narrator' ? '#ffd23a' : '#ffffff';
+  const k = clamp((t - WORDS[j].s + 0.08) / 0.09); capEl.style.transform = `scale(${0.82 + 0.18 * k})`; capEl.style.opacity = capEl.textContent ? k : 0; }
+const HOOKL = (SCRIPT.beats[0].label || '').replace(/\*(.+?)\*/g, '<b>$1</b>');
+// each chip lands on the word that earns it (not the beat start): 28 GUNS on 'twenty', NIGHTFALL on 'chases', COURT MARTIAL on 'trial'
+const LABT = { 3: WT(3, 'twenty'), 4: WT(4, 'chases'), 8: WT(8, 'trial') - 0.1, 12: WT(12, 'was') - 0.15 };
+function labels(t) { const b1 = TL.beats[1];
+  if (t < b1.start - 0.1) { if (labEl.innerHTML !== HOOKL) labEl.innerHTML = HOOKL; const k = clamp(t / 0.18); labEl.style.opacity = 1; labEl.style.transform = `scale(${0.7 + 0.3 * k})`; } else labEl.style.opacity = 0;
+  let txt = '', k = 0; TL.beats.forEach((b, i) => { const lb = SCRIPT.beats[i] && SCRIPT.beats[i].label, st = LABT[i] ?? b.start, ln = i === 12 ? 9 : 1.9;
+    if (i > 0 && lb && t >= st - 0.05 && t < st + ln) { txt = lb; k = clamp((t - st + 0.05) / 0.15) * clamp((st + ln - t) / 0.2); } });
+  const html = txt.replace(/\*(.+?)\*/g, '<b>$1</b>'); if (chipEl.innerHTML !== html) chipEl.innerHTML = html; chipEl.style.opacity = txt ? k : 0; chipEl.style.transform = `scale(${0.6 + 0.4 * k})`; }
+
+// ---------- per frame ----------
+const shotAt = (t) => { let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k].t) i = k; return i; };
+S.forEach((s, i) => { s.len = (S[i + 1] ? S[i + 1].t : DUR) - s.t; if (s.camf.sec) { const f = s.camf; s.secCam = true; s.dofType = s.dofType || f.type; s.camf = (un) => f(un * s.len); }
+  (s.fx || []).forEach(([T, type, at, size]) => FX.add({ T, type, at, size, shot: i })); });
+// cannon fire: a muzzle flash, smoke blooming out of the port, a splash where the shot lands, a kick on the first gun
+const tmpQ = new THREE.Quaternion();
+fires.forEach((f, j) => { const muzzle = () => f.ship.localToWorld(f.g.muzzle.clone()), dir = () => (f.g.dir ? f.g.dir.clone() : V(0, 0, f.g.s)).applyQuaternion(f.ship.getWorldQuaternion(tmpQ)).setY(0.05).normalize();
+  const e1 = FX.add({ T: f.T, type: 'flash', at: muzzle, size: 1.1, shot: f.shot }); const e2 = FX.add({ T: f.T + 0.02, type: 'smoke', at: muzzle, size: f.smoke ?? 1.2, shot: f.shot });
+  Object.defineProperty(e1, 'dir', { get: dir }); Object.defineProperty(e2, 'dir', { get: dir });
+  if (f.splash) FX.add({ T: f.T + 0.45, type: 'splash', at: () => { const m = muzzle(), d = dir(); return V(m.x + d.x * 22 + Math.sin(j * 7) * 2, 0.05, m.z + d.z * 22 + Math.cos(j * 5) * 1.5); }, size: 1.4, shot: f.shot }); });
+CAM.limitWhips(S, 0);
+const KICKS = [...S.flatMap(s => s.kicks || []), ...fires.filter(f => f.kick).map(f => [f.T, f.kick])];
+const XF = CAM.crossfader(document.getElementById('xf'), document.getElementById('gl'));
+// wreck smoke: two columns per ship (dawn shots)
+const SMOKE = [[DK, V(1.6, DECK + 0.4, -0.6)], [DK, V(-4.6, DECK + 0.3, 1.0)], [SW, V(2.0, DECK + 0.4, 0.8)], [SW, V(-3.0, DECK + 0.4, -1.0)]].map(([sh, p], i) => ({ sh, p, col: FX.smokeColumn({ n: 7, size: 1.3, rise: 11, P: 4.6 + i * 0.4, dark: 0.45, seed: i + 2 }) }));
+const SEASTUFF = [SEA, DK, SW, BOAT, ...scene.children.filter(o => o.userData && o.userData.isFar)];
+function renderShot(si, t) {
+  const s = S[si], u = t - s.t, len = s.len, un = clamp(u / len);
+  CAST.forEach(c => { c.root.visible = false; });
+  HANDHELD.forEach(g => { if (g.parent) g.parent.remove(g); });
+  setEnv(s.env === 'sunny' ? 'day' : s.env);
+  const where = s.place || 'sea', atSea = where === 'sea';
+  SEA.visible = DK.visible = SW.visible = atSea; BOAT.visible = false; EMPTY.visible = false; Object.entries(INTERIORS).forEach(([k, g]) => (g.visible = k === where));
+  // ships: layout, damage, flags, drifting apart after the toast, bobbing on the swell
+  if (atSea) { lay(s.lay || 'close');
+    if (s.apart) { const k = ease(s.apart[0], s.apart[0] + s.apart[1], t); DK.position.x += k * 2.5; DK.position.z += k * 3.5; SW.position.x -= k * 1.0; SW.position.z -= k * 5; SW.rotation.y = -k * 0.12; DK.rotation.y = k * 0.1; }
+    DK.userData.setDamage(s.dmg || 0); SW.userData.setDamage(s.dmg || 0); flagsAt(t);
+    for (const [sh, ph] of [[DK, 0], [SW, 1.7]]) { sh.position.y = Math.sin(t * 1.1 + ph) * 0.06; sh.rotation.x = Math.sin(t * 0.9 + ph) * 0.012; sh.rotation.z = Math.sin(t * 0.7 + ph) * 0.006;
+      for (const f of [sh.userData.flag, sh.userData.pennant]) { const fp = f.geometry.attributes.position; if (!f.userData.base) f.userData.base = fp.array.slice(); const b = f.userData.base, hx = f === sh.userData.flag ? 1.3 : 2.1;
+        for (let i = 0; i < fp.count; i++) { const x = b[i * 3] + hx; fp.setZ(i, Math.sin(x * 2.2 - t * 6 + ph) * 0.12 * x / 2.6); } fp.needsUpdate = true; f.geometry.computeVertexNormals(); } }
+    DK.updateMatrixWorld(true); SW.updateMatrixWorld(true); }
+  SEA.userData.U.uT.value = t;
+  // camera
+  const c = s.camf(s.secCam ? Math.max(0, u / len) : un); const fk = s.noFit ? 1 : fitShot(si);
+  if (fk < 0.999) { c.p.sub(c.l).multiplyScalar(fk).add(c.l); c.fov = Math.min(80, 2 * Math.atan(Math.tan(c.fov * D2R / 2) / fk) / D2R); }
+  cam.position.copy(c.p); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.lookAt(c.l);
+  const roll = c.roll || (s.roll || 0) * D2R; if (roll) cam.rotateZ(roll);   // held dutch angle
+  CAM.applyKick(cam, CAM.kickAt(t, KICKS));
+  s.act(un, t);   // after the camera: flat cut-out characters turn to face it (face2cam in place())
+  const { flash } = FX.update(t, si);
+  SMOKE.forEach(m => { m.col.at.copy(m.sh.localToWorld(m.p.clone())); m.col.update(t, !!s.smoke && atSea); });
+  L.whip(0, 0);
+  // depth of field: focus on the speaker's eyes (focusOn; focus2 = [time, who] after a glide to another subject), blur by shot type
+  const fwd = cam.getWorldDirection(V(0, 0, 0)), who = s.focus2 && t >= s.focus2[0] ? s.focus2[1] : s.focusOn, eye = who ? who.head.getWorldPosition(V(0, 0, 0)) : c.l;
+  let dofT = s.focus2 && t >= s.focus2[0] && s.dofType === 'insert' ? 'ms' : s.dofType; if (s.dofSeq) for (const [tt, ty] of s.dofSeq) if (t >= tt) dofT = ty;
+  CAM.dofCall(L, Math.max(0.3, eye.clone().sub(cam.position).dot(fwd)), CAM.DOFPX[dofT] ?? 0, s.fgProp ? 1 : 0);
+  SKY.position.copy(cam.position); CLOUDS.position.set(cam.position.x * 0.9, 0, cam.position.z * 0.9); CLOUDS.visible = where === 'sea' || where === 'road';
+  // shadow focus follows the look-at point; the sun is cheated per shot to rake across the subject
+  const TP = TONE.PRESETS[ENV[curEnv].tone]; const half = TONE.applyShadow(sun, TP, c.p.distanceTo(c.l) > 20 ? 24 : 9);
+  const dir = TONE.sunDir(THREE, c.p, c.l, TP, { side: Math.sign(s.sunYaw ?? 1) || 1, yaw: s.toneYaw, el: s.sunEl }); CLOUDS.children[0].userData.mat.userData.set({ sunDir: dir });
+  SKY.material.uniforms.sd.value.copy(dir); const f = snapFocus(c.l.clone(), dir, half); sun.target.position.copy(f); sun.position.copy(f).add(dir.clone().normalize().multiplyScalar(60));
+  renderer.toneMappingExposure = ENV[curEnv].exp * (1 + flash);
+  CAST.forEach(ch => { if (ch.root.visible) ch.setLight(LIGHT_OF[s.env] || 'day', { sun: dir }); });
+  scene.updateMatrixWorld(true);
+  if (window.NODRAW) return;
+  L.render();
+}
+window.renderFrame = (t) => {
+  const si = shotAt(t), xa = si > 0 && !window.NODRAW ? XF.alpha(S[si], t) : 0;
+  if (xa > 0) { renderShot(si - 1, t); XF.grab(); }   // 5 f crossfade: the outgoing shot carries on under an overlay
+  renderShot(si, t); XF.show(xa);
+  caption(t); labels(t);
+};
+const SEAT = new Map([[ROWS[0], BOAT], [ROWS[1], BOAT], [MESS, BOAT], [DRIVER, CAR_BLUE]]);
+window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, root: c.root, head: c.head, seat: SEAT.get(c) || null })).filter(a => a.root.visible) };
+window.DURATION = DUR; window.SHOTS = S.map(s => s.t);
+window.TONE_WRAPPED = TN.wrapScene(scene, { skip: [SEA, SKY, CLOUDS, ...CAST.map(c => c.root)] });
+console.error('fx per minute', FX.perMinute(DUR).toFixed(1), 'shots', S.length);
+renderFrame(0); window.READY = true; window.DONE = true;
+</script></body></html>
