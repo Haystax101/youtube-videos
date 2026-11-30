@@ -9,7 +9,7 @@ const server = http.createServer((req, res) => { const p = path.join(ROOT, decod
 const port = server.address().port, FPS = 30;
 async function open() { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } }); p.on('pageerror', e => { console.log('ERR', e.message); process.exit(1); }); p.on('console', m => { if (m.type() === 'error') console.log('[c]', m.text()); });
-  await p.goto(`http://localhost:${port}${PAGE}`); await p.waitForFunction('window.READY', null, { timeout: 180000 }); return { b, p, st: await p.$('#stage'), dur: await p.evaluate(() => window.DURATION) }; }
+  if(process.env.INIT) await p.addInitScript(process.env.INIT); await p.goto(`http://localhost:${port}${PAGE}`); await p.waitForFunction('window.READY', null, { timeout: 180000 }); return { b, p, st: await p.$('#stage'), dur: await p.evaluate(() => window.DURATION) }; }
 (async () => {
   const [mode, a1, a2] = process.argv.slice(2);
   if (mode === 'shots') { const w = await open(); const S = await w.p.evaluate(() => window.SHOTS); const D = await w.p.evaluate(() => window.DURATION); console.log(S.map((t, i) => ((t + (S[i + 1] ?? D)) / 2).toFixed(2)).join(',')); await w.b.close(); server.close(); return; }

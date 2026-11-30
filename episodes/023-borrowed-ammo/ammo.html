@@ -420,7 +420,7 @@ const WES_RAIL = [-6.4, -1.9], BLK_RAIL = [-5.1, 2.25];
 
 // ---- 1 HOOK (0-4.5 s): dawn, two smoking wrecks, the rowing boat crossing between them with the request
 { const t0 = 0; lay('close'); const bp = boatAt(0.5, 2).position.clone();
-shot(t0, 'dawn', hold(t0, { tg: bp.clone().add(V(0.5, 2.6, -0.8)), w: 9.5, yaw: -112, elev: 8, fov: 32 }, [{ T: WT(0, 'cannonballs') - 1.0, f: 34, wMul: 0.5, tg: bp.clone().add(V(0.4, 1.3, 0)), elev: 4 }], { push: 0.0016, type: 'ws' }),
+shot(t0, 'dawn', hold(t0, { tg: bp.clone().add(V(0.3, 2.2, -0.5)), w: 7.2, yaw: -112, elev: 7, fov: 32 }, [{ T: WT(0, 'enemy') + B2, f: 30, wMul: 0.55, tg: bp.clone().add(V(0.4, 1.3, 0)), elev: 4 }], { push: 0.0016, type: 'ws' }),
   (u, t) => { boatScene(0.36 + t * 0.045, t, 'hold'); crewOnDecks(t, 'dawn'); place(WES, P(...WES_RAIL), RY(180), 'hips', 'focus', t); place(BLK, Q(...BLK_RAIL), RY(0), 'hips', 'sceptical', t); },
   { place: 'sea', lay: 'close', dmg: 1, smoke: true, sunYaw: 40, focusOn: MESS, dofType: 'ws' }); }
 // ---- 2 JULY 1714: Wessel's little frigate off Norway; glide in to the young captain on 'Peter'
@@ -446,12 +446,12 @@ shot(t0, 'day', hold(t0, { tg: Q(-8.1, -0.55, DY + 0.25), w: 3.0, yaw: 72, elev:
   { place: 'sea', lay: 'battle', dmg: 0, sunYaw: 40, focusOn: BLK, fgProp: false }); }
 // ---- 6 28 GUNS: the Swede's broadside from the Dane's deck (held dutch)
 { const t0 = WT(3, 'twenty'); lay('battle'); const tg = SW.position.clone().add(V(0, 3.2, 0));
-shot(t0, 'day', hold(t0, { tg: tg.clone().add(V(-2, -0.8, 0)), w: 21, yaw: -14, elev: 1, fov: 50, roll: 7 }, [{ T: WT(3, 'fire') + 0.15, f: 26, wMul: 0.7 }], { push: 0.0012, type: 'ws' }),
+shot(t0, 'day', hold(t0, { tg: V(3, 1.5, -15), w: 32, yaw: 62, elev: 9, fov: 44, roll: 7 }, [{ T: WT(3, 'fire') + 0.15, f: 26, wMul: 0.7 }], { push: 0.0012, type: 'ws' }),
   (u, t) => { crewOnDecks(t, 'battle'); }, { place: 'sea', lay: 'battle', dmg: 0.1, sunYaw: 50 });
   broadside(SW, 1, WT(3, 'open') - 0.05, 0.11, S.length - 1, { splash: true, kick: 1 }); }
 // ---- 7 Wessel only has eighteen: his gunners fire back all afternoon
 { const t0 = TB(4); lay('battle');
-shot(t0, 'day', hold(t0, { tg: P(-3.6, -0.6, DY - 0.5), w: 6.4, yaw: 200, elev: 12, fov: 42 }, [{ T: WT(4, 'afternoon') + B2, f: 30, tg: P(-5.6, 0.2, DY), w: 2.8, yaw: 206, elev: 4, ox: 0.12 }], { push: 0.0016, type: 'fs' }),
+shot(t0, 'day', hold(t0, { tg: P(-2.6, -0.9, DY - 0.2), w: 4.4, yaw: 196, elev: 3, fov: 42 }, [{ T: WT(4, 'afternoon') + B2, f: 30, tg: P(-5.6, 0.2, DY), w: 2.8, yaw: 206, elev: 4, ox: 0.12 }], { push: 0.0016, type: 'fs' }),
   (u, t) => { gunCrew(t); place(WES, P(-5.6, 0.2), RY(190), 'sword', [[t0, 'focus'], [WT(4, 'afternoon'), 'grin']], t, { accents: [WT(4, 'fights'), WT(4, 'run')] }); WES.hand('r').add(SWORD); },
   { place: 'sea', lay: 'battle', dmg: 0.3, sunYaw: -55, focusOn: WES });
   broadside(DK, -1, WT(4, 'eighteen') + 0.1, 0.18, S.length - 1, { kick: 0.6, smoke: 0.55 }); broadside(DK, -1, WT(4, 'run') - 0.2, 0.15, S.length - 1, { kick: 0.4, smoke: 0.55 }); }
@@ -478,8 +478,8 @@ shot(t0, 'dawn', hold(t0, { tg: P(-2.2, -3.5, DY - 1.0), w: 4.3, yaw: 196, elev:
     boatScene(0.05 + clamp((t - t0) / 6) * 0.3, t, 'sitHold'); crewOnDecks(t, 'dawnDK'); }, { place: 'sea', lay: 'close', dmg: 1, smoke: true, sunYaw: -40, focusOn: WES, noFit: true, dofSeq: [[0, 'ws'], [WT(6, 'Thanks') + 0.6, 'ms']] }); }
 // ---- 12 The Swedish captain says no... they drink to each other's health (glide between the decks) and sail away
 { const t0 = TB(7); lay('close'); const bh = Q(...BLK_RAIL, DY + 0.25), wh = P(...WES_RAIL, DY);
-shot(t0, 'dawn', hold(t0, { tg: bh.clone().add(V(0, -0.3, 0.5)), w: 4.6, yaw: -62, elev: 8, fov: 40, ox: 0 },
-  [{ T: WT(7, 'So') + B2, f: 26, tg: bh, w: 3.0, yaw: -70, elev: 3, ox: 0.08 }, { T: WT(7, 'drink') + B2, f: 34, tg: bh.clone().lerp(wh, 0.5), w: 8.0, yaw: -92, elev: 5, ox: 0 }, { T: WT(7, 'health') + B2, f: 26, tg: wh, w: 3.0, yaw: -112, ox: -0.08 }], { push: 0.0012, type: 'ms' }),
+shot(t0, 'dawn', hold(t0, { tg: bh.clone().add(V(0, -0.5, 0.6)), w: 3.6, yaw: -62, elev: 8, fov: 40, ox: 0 },
+  [{ T: WT(7, 'So') + B2, f: 26, tg: bh, w: 3.0, yaw: -70, elev: 3, ox: 0.08 }, { T: WT(7, 'drink') + B2, f: 30, tg: bh.clone().lerp(wh, 0.5), w: 6.4, yaw: -92, elev: 5, ox: 0 }, { T: WT(7, 'health') + B2, f: 26, tg: wh, w: 3.0, yaw: -112, ox: -0.08 }], { push: 0.0012, type: 'ms' }),
   (u, t) => { const toast = at(t, WT(7, 'So')), kb = clamp((t - WT(7, 'So')) / 0.4), kw = clamp((t - WT(7, 'two')) / 0.4);
     place(BLK, Q(...BLK_RAIL), RY(10), toast ? 'toast' : 'wag', toast ? 'happy' : 'smug', t, { k: kb }); if (toast) BLK.hand('r').add(CUPB);
     place(WES, P(...WES_RAIL), RY(170), kw > 0 ? 'toast' : 'hips', kw > 0 ? 'grin' : 'worried', t, { k: kw }); if (kw > 0) WES.hand('r').add(CUPW);
@@ -507,7 +507,7 @@ shot(t0, 'interior', hold(t0, { tg: bk, w: 1.0, yaw: 12, elev: 48, fov: 38 }, [{
 { const t0 = TB(11);
 shot(t0, 'sunny', hold(t0, { tg: RD(-2, -4.8, 1.62), w: 2.8, yaw: 28, elev: 3, fov: 40, ox: -0.14, roll: -6 }, [{ T: WT(11, 'chasing') + B2, f: 34, tg: RD(6, 0, 1.2), w: 9, yaw: 18, elev: 6, ox: 0 }], { push: 0.0018, type: 'ms' }),
   (u, t) => { place(BOSS, RD(-2, -4.8), RY(70), 'point', 'angry', t); roadCars(t, t0); },
-  { place: 'road', sunYaw: 50, focusOn: BOSS, xf: true, fx: [[WT(11, 'fuel'), 'dust', () => CAR_BLUE.localToWorld(V(-1.9, 0.4, 0.4)), 1.0], [WT(11, 'fuel') + 0.35, 'dust', () => CAR_BLUE.localToWorld(V(-1.9, 0.4, 0.4)), 0.9], [WT(11, 'catch') - 0.2, 'steam', () => CAR_BLUE.localToWorld(V(1.6, 1.0, 0)), 0.9]] }); }
+  { place: 'road', sunYaw: 50, focusOn: BOSS, xf: true, noFit: true, fx: [[WT(11, 'fuel'), 'dust', () => CAR_BLUE.localToWorld(V(-1.9, 0.4, 0.4)), 1.0], [WT(11, 'fuel') + 0.35, 'dust', () => CAR_BLUE.localToWorld(V(-1.9, 0.4, 0.4)), 0.9], [WT(11, 'catch') - 0.2, 'steam', () => CAR_BLUE.localToWorld(V(1.6, 1.0, 0)), 0.9]] }); }
 // ---- 17 PROMOTED: the court lets him go; two weeks later the king pins on the captain's epaulette
 { const t0 = TB(12);
 shot(t0, 'interior', hold(t0, { tg: PAL_(0.6, 1.6, 1.7), w: 4.6, yaw: 12, elev: 4, fov: 40 }, [{ T: WT(12, 'Two') + B2, f: 30, tg: PAL_(0, 1.2, 1.7), w: 3.6, yaw: 8, elev: 3 }, { T: WT(12, 'promoted') - 0.25, f: 24, tg: PAL_(0.55, 1.4, 1.62), wMul: 0.62 }], { push: 0.0018, type: 'ms' }),
@@ -520,7 +520,7 @@ shot(t0, 'interior', hold(t0, { tg: PAL_(0.6, 1.6, 1.7), w: 4.6, yaw: 12, elev: 
 // ---- scene helpers used by the shots
 function Ls_DK() { return DK.userData.Ls; }
 function boatScene(k, t, messPose) { boatAt(clamp(k), t); place(ROWS[0], onBoat(-0.75, 0), RY(-90), 'row', 'focus', t, { seat: 0.32, still: true, ph: 0 }); place(ROWS[1], onBoat(0.35, 0), RY(-90), 'row', 'focus', t, { seat: 0.32, still: true, ph: 0 });
-  if (messPose === 'hold') { place(MESS, onBoat(-1.5, 0), RY(90), 'raise', 'kind', t); MESS.hand('r').add(LETTER); LETTER.position.set(0, 0.12, 0.02); LETTER.rotation.set(0, 0, 0); }
+  if (messPose === 'hold') { place(MESS, onBoat(-1.5, 0), RY(-100), 'hold', 'kind', t); if (!window.NOLETTER) MESS.hand('r').add(LETTER); LETTER.position.set(-0.1, 0.06, 0.06); LETTER.rotation.set(-0.3, 0, 0); }
   else { place(MESS, onBoat(-1.55, 0), RY(90), 'sitHold', 'focus', t, { seat: 0.3, still: true }); MESS.hand('r').add(LETTER); LETTER.position.set(-0.08, 0.1, 0.04); LETTER.rotation.set(-0.5, 0, 0); } }
 function crewOnDecks(t, mode) { // background life on both decks (moving: weight shifts, walks, a lookout)
   const dawn = mode === 'dawn' || mode === 'dawnDK';
