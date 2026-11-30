@@ -1,0 +1,199 @@
+{
+ "title": "They put a pig on trial for murder",
+ "style": "set3d",
+ "look": "sticky",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael",
+  "judge": "bm_george"
+ },
+ "speed": 1.2,
+ "cb_speed": 1.2,
+ "tail": 0.3,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {},
+ "label": "PIG ON *TRIAL*",
+ "beats": [
+  {
+   "id": "hook",
+   "hook": true,
+   "hold": 0.05,
+   "label": "PIG ON *TRIAL*",
+   "lines": [
+    {
+     "text": "Six hundred years ago, a pig was put on trial for murder, and lost."
+    }
+   ]
+  },
+  {
+   "id": "town",
+   "hold": 0.05,
+   "label": "FALAISE, 1386",
+   "lines": [
+    {
+     "text": "In a little town in France, pigs roam the muddy streets like stray dogs."
+    }
+   ]
+  },
+  {
+   "id": "crime",
+   "hold": 0.05,
+   "label": "THE CRIME",
+   "lines": [
+    {
+     "text": "Then one day, a sow wanders into a house and attacks a small child, who doesn't survive."
+    }
+   ]
+  },
+  {
+   "id": "arrest",
+   "hold": 0.05,
+   "label": "ARRESTED",
+   "lines": [
+    {
+     "text": "So the town treats her like any other killer. They arrest the pig and lock her in jail."
+    }
+   ]
+  },
+  {
+   "id": "court",
+   "hold": 0.05,
+   "label": "THE TRIAL",
+   "lines": [
+    {
+     "text": "Then she stands trial before a real judge."
+    },
+    {
+     "text": "Anything to say for yourself?",
+     "speaker": "judge"
+    },
+    {
+     "text": "She doesn't."
+    }
+   ]
+  },
+  {
+   "id": "verdict",
+   "hold": 0.05,
+   "label": "*GUILTY*",
+   "lines": [
+    {
+     "text": "Guilty. She's sentenced to be wounded just like the child, then hanged."
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "hold": 0.05,
+   "label": "EXECUTION DAY",
+   "lines": [
+    {
+     "text": "On the big day, they dress her in a new suit of men's clothes, and the whole town watches."
+    }
+   ]
+  },
+  {
+   "id": "mural",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Someone even paints it on the church wall, where it stays for four hundred years."
+    }
+   ]
+  },
+  {
+   "id": "why",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So why would a whole town put a pig on trial?"
+    }
+   ]
+  },
+  {
+   "id": "yousee",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, back then, justice only counted if everyone could see it."
+    },
+    {
+     "text": "A death needed a guilty party, a trial and a matching punishment, even if the killer had four legs."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like a referee showing a dog a yellow card. The dog learns nothing, but the crowd sees the rules still count."
+    }
+   ]
+  },
+  {
+   "id": "pay",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "And the only one who came out ahead was the hangman, who billed the town for a new pair of gloves."
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "suspense",
+   "ending_cta": "none",
+   "speed": 1.2,
+   "narrator": "chatterbox_michael",
+   "hook_form": "number_first",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "dies",
+   "look": "sticky",
+   "length": "ricks",
+   "structure": "ricks_spine",
+   "camera": "glides"
+  },
+  "ending_cta": "none",
+  "hypothesis": "Ricks spine with a medieval absurd-history fact; camera glides between subjects inside a set instead of whip cuts (george 30 Nov: whips dizzying). Does a strange true-crime hook hold viewers past 26 s?",
+  "facts": [
+   {
+    "claim": "In 1386 at Falaise, Normandy, a sow that had killed and mutilated a young child was tried, sentenced to be maimed in the head and forelegs (an eye for an eye) and then hanged in the public square near the town hall.",
+    "source": "E. P. Evans, The Criminal Prosecution and Capital Punishment of Animals (1906), quoted in Thijs Porck, 'Homicidal Hogs', Leiden Medievalists Blog (2019); Sonya Vatomsky, 'When Societies Put Animals on Trial', JSTOR Daily (2017)"
+   },
+   {
+    "claim": "The sow was dressed in man's clothes / a new suit for the execution, before a large crowd.",
+    "source": "Evans (1906) via Leiden Medievalists Blog; JSTOR Daily (2017)"
+   },
+   {
+    "claim": "The execution was painted as a fresco on the wall of the Holy Trinity church in Falaise; it lasted more than 400 years until whitewashed in 1820.",
+    "source": "Leiden Medievalists Blog (2019); JSTOR Daily (2017)"
+   },
+   {
+    "claim": "The hangman was owed for the execution and for a purchase of new gloves.",
+    "source": "JSTOR Daily (2017), citing the case record via Evans"
+   },
+   {
+    "claim": "Historians read the trials as public displays that created an impression of order and reaffirmed judicial rights (Dinzelbacher; Cohen).",
+    "source": "JSTOR Daily (2017)"
+   },
+   {
+    "claim": "Pigs commonly roamed medieval town streets.",
+    "source": "Leiden Medievalists Blog (2019); general medieval urban history"
+   }
+  ],
+  "scores": {
+   "fact": 5,
+   "arc": 4,
+   "hook": 5,
+   "pace": 4,
+   "craft": 5
+  },
+  "notes": "Victim's age differs across sources (Leiden: three; others: infant), so the script says 'a small child' and never shows the child. The judge's line is dramatised. Accounts give the date as 1386 (one paper argues 1387). The yellow-card analogy is ours."
+ }
+}
