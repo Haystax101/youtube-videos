@@ -36,6 +36,8 @@ import * as NAT from '../../prototypes/ricks-look/nature.js';
 import * as PR from '../../prototypes/ricks-look/props.js';
 import * as CAM from '../../prototypes/ricks-look/cam.js';
 import { makeFX } from '../../prototypes/ricks-look/fx.js';
+import * as INT from '../../prototypes/ricks-look/interiors.js';
+import * as MOD from '../../prototypes/ricks-look/modern.js';
 import * as TONE from '../../prototypes/ricks-look/tone.js';
 const TL = await (await fetch('./timeline.json')).json();
 const SCRIPT = await (await fetch('./script.json')).json();
@@ -236,53 +238,33 @@ function lay(name) { const L2 = LAY[name] || LAY.close; for (const [sh, [x, y, z
 lay('close');
 
 // ================= THE ROWING BOAT =================
-function buildBoat() { const g = new THREE.Group(), Lb = 4.4, Bb = 0.82, NX = 24, NV = 12, pos = [], uv = [], idx = [];
-  const hw = (x) => { const k = x / (Lb / 2); return Bb * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(k), k > 0 ? 2.2 : 3.5)), 0.5); };
-  for (let i = 0; i <= NX; i++) { const x = -Lb / 2 + i / NX * Lb, w = Math.max(0.03, hw(x)), top = 0.42 + 0.12 * Math.pow(x / (Lb / 2), 2);
-    for (let j = 0; j <= NV; j++) { const v = j / NV, th = (v - 0.5) * Math.PI, c = Math.cos(th), s2 = Math.sin(th); pos.push(x, top - (top + 0.26) * Math.pow(Math.abs(c), 0.5), w * Math.sign(s2) * Math.pow(Math.abs(s2), 0.4)); uv.push(x / 1.5, 1 - Math.abs(v - 0.5) * 2); } }
-  for (let i = 0; i < NX; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + NV + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
-  const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); hg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); hg.setIndex(idx); hg.computeVertexNormals();
-  const ht = K.hullTex(THREE, { wood: '#8a5a34', seed: 41, n: 7, bands: [{ v0: 0, v1: 0.08, color: '#2a1c14' }, { v0: 0.1, v1: 0.2, color: '#2a5aa0' }] });
-  add(new THREE.Mesh(hg, std('#ffffff', { ...ht, roughness: 0.7, side: THREE.DoubleSide })), 0, 0, 0, g);
-  box(Lb * 0.84, 0.03, Bb * 1.2, M.deckM, -0.05, -0.12, 0, g, 0.01);                                       // floorboards
-  for (const x of [-1.1, 0, 1.05]) box(0.22, 0.05, hw(x) * 2 - 0.06, M.dark, x, 0.22, 0, g, 0.01);         // thwarts
-  const oars = []; for (const x of [-0.75, 0.35]) for (const s of [-1, 1]) { const o = new THREE.Group(); o.position.set(x, 0.5, s * (hw(x) - 0.02)); g.add(o);
-    const sh = cyl(0.025, 0.025, 2.9, M.dark, 0, 0, 0, o, 6); sh.rotation.x = Math.PI / 2; sh.position.z = s * 0.9; const bl = box(0.16, 0.03, 0.55, std('#c89a62'), 0, 0, s * 2.15, o, 0.01); oars.push({ o, s }); }
-  g.userData.oars = oars; g.userData.hw = hw; return g; }
-const BOAT = buildBoat(); scene.add(BOAT);
+const BOAT = PR.rowboat(THREE, { paint: '#2f5fa0', seed: 4 }); scene.add(BOAT);
 // the crossing: from the Dane's port side to the Swede's starboard side, in the 'close' layout (k 0..1)
 function boatAt(k, t) { lay('close'); const a = DK.localToWorld(V(-2.4, 0, -4.4)), b = SW.localToWorld(V(-3.6, 0, 4.6)); const p = a.lerp(b, k); p.y = Math.sin(t * 1.4) * 0.05 + 0.02;
   BOAT.visible = true; BOAT.position.copy(p); BOAT.rotation.set(Math.sin(t * 1.1) * 0.03, Math.PI / 2 + 0.08, Math.sin(t * 0.9) * 0.025); BOAT.updateMatrixWorld(true);
-  const r = t * 3.4; BOAT.userData.oars.forEach(({ o, s }) => { o.rotation.set(0, Math.sin(r) * 0.5 * s, (Math.cos(r) * 0.12 - 0.12) * s); }); return BOAT; }
-const onBoat = (x, z, y = -0.1) => BOAT.localToWorld(V(x, y, z));
+  BOAT.userData.row(t, { speed: 0.6 }); return BOAT; }
+const onBoat = (x, z, y = -0.22) => BOAT.localToWorld(V(x, y, z));
 
-// ================= PLACEHOLDER INTERIORS (replaced by prototypes/ricks-look/interiors.js + modern.js from the SETS branch) =================
+// ================= THE 1714 INTERIORS AND THE MODERN ROAD (prototypes/ricks-look/interiors.js, modern.js) =================
 const PAL = V(3000, 0, 0), COURT = V(3200, 0, 0), ROAD = V(3500, 0, 0);
-const panelT = K.planks(THREE, { base: '#7a4a2a', n: 6, seed: 61, butt: false });
-function room(at, o) { const g = new THREE.Group(); g.position.copy(at); scene.add(g);
-  box(o.w, 0.2, o.d, std(o.floor, { roughness: 0.5 }), 0, -0.1, 0, g, 0); box(o.w, o.h, 0.3, std(o.wall), 0, o.h / 2, -o.d / 2, g, 0); for (const s of [-1, 1]) box(0.3, o.h, o.d, std(o.wall), s * o.w / 2, o.h / 2, 0, g, 0);
-  box(o.w, 0.5, 0.4, std(o.trim), 0, o.h - 0.25, -o.d / 2 + 0.2, g, 0.04); box(o.w, 0.9, 0.36, withTex(panelT), 0, 0.45, -o.d / 2 + 0.18, g, 0.03); return g; }
-const PALG = room(PAL, { w: 14, d: 12, h: 7, floor: '#c8b89a', wall: '#a84a3a', trim: '#e0b84a' });
-{ const g = PALG; for (const x of [-4.2, 4.2]) { box(1.6, 3.6, 0.1, std('#cfe4f8', { emissive: '#fff2d0', emissiveIntensity: 0.6 }), x, 3.4, -5.8, g, 0.02); box(1.9, 4.0, 0.16, M.brass, x, 3.4, -5.86, g, 0.04);
-    for (const s of [-1, 1]) { const dr = box(0.6, 4.6, 0.25, std('#7a1a2a'), x + s * 1.2, 3.6, -5.6, g, 0.1); } }
-  const th = new THREE.Group(); th.position.set(0, 0, -4.6); g.add(th); box(1.3, 0.2, 1.1, M.brass, 0, 0.5, 0, th, 0.04); box(1.3, 2.2, 0.18, M.brass, 0, 1.6, -0.5, th, 0.06); box(1.0, 1.7, 0.1, std('#8a1a2a'), 0, 1.55, -0.38, th, 0.04); for (const s of [-1, 1]) box(0.14, 0.9, 1.0, M.brass, s * 0.6, 0.85, 0, th, 0.04);
-  box(2.0, 0.02, 9, std('#9a1e2a'), 0, 0.01, 0.5, g, 0); const tb = box(2.4, 0.08, 1.1, std('#5a3420'), 2.6, 0.92, -1.6, g, 0.03); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(0.08, 0.9, 0.08, M.dark, 2.6 + sx * 1.1, 0.45, -1.6 + sz * 0.45, g, 0.02);
-  const pl = new THREE.PointLight('#ffd8a0', 30, 14, 1.6); pl.position.set(0, 5, -1); g.add(pl); lamps.push(pl); }
-const PALTABLE = PAL.clone().add(V(2.6, 0.96, -1.6));
-const COURTG = room(COURT, { w: 12, d: 11, h: 6, floor: '#8a6a4a', wall: '#d8cbb0', trim: '#5a3a24' });
-{ const g = COURTG; const bench = box(6.4, 1.3, 1.0, withTex(panelT), 0, 0.65, -2.6, g, 0.04); box(6.6, 0.1, 1.2, M.dark, 0, 1.32, -2.6, g, 0.03); box(7.2, 0.35, 2.4, M.dark, 0, 0.17, -3.4, g, 0.03);
-  const ban = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.4), new THREE.MeshStandardMaterial({ map: FLAGTEX.danish, alphaTest: 0.5, side: THREE.DoubleSide })); ban.position.set(0, 4.1, -5.3); g.add(ban);
-  for (const x of [-4, 4]) { box(1.2, 2.6, 0.1, std('#cfe4f8', { emissive: '#e8f0ff', emissiveIntensity: 0.5 }), x, 3.4, -5.3, g, 0.02); }
-  const pl = new THREE.PointLight('#fff0d8', 24, 14, 1.6); pl.position.set(0, 4.5, 0); g.add(pl); lamps.push(pl); }
-const ROADG = new THREE.Group(); ROADG.position.copy(ROAD); scene.add(ROADG);
-{ const g = ROADG; box(400, 0.1, 80, std('#6aa84a', { roughness: 0.95 }), 0, -0.06, 0, g, 0); box(400, 0.02, 7, std('#4a4c54', { roughness: 0.9 }), 0, 0.0, 0, g, 0);
-  for (let x = -60; x < 60; x += 4) box(2, 0.03, 0.18, std('#f4f2ea'), x, 0.01, 0, g, 0);
-  for (let x = -40; x < 40; x += 12) { cyl(0.06, 0.06, 4.5, M.iron, x, 2.25, -4.6, g, 8); }
-  for (let i = 0; i < 30; i++) { const x = -60 + i * 4.3, z = -12 - (i * 37 % 9); const tr = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, 1), std('#4f8a3a', { flatShading: true })); tr.position.set(x, 2.6, z); g.add(tr); cyl(0.15, 0.2, 1.8, std('#6a4a2a'), x, 0.9, z, g, 8); } }
-function car(color) { const g = new THREE.Group(); box(3.6, 0.7, 1.7, std(color, { roughness: 0.35, metalness: 0.2 }), 0, 0.62, 0, g, 0.25); box(2.0, 0.6, 1.5, std(color, { roughness: 0.35 }), -0.2, 1.22, 0, g, 0.22);
-  box(1.6, 0.46, 1.52, std('#9ec8e8', { roughness: 0.1, metalness: 0.3 }), -0.2, 1.24, 0, g, 0.18); for (const x of [-1.15, 1.15]) for (const s of [-1, 1]) { const w = cyl(0.33, 0.33, 0.24, M.black, x, 0.33, s * 0.82, g, 16); w.rotation.x = Math.PI / 2; }
-  for (const s of [-1, 1]) box(0.06, 0.18, 0.3, M.lamp, 1.8, 0.7, s * 0.6, g, 0.03); return g; }
-const CAR_RED = car('#d8342a'), CAR_BLUE = car('#2a6ad0'); ROADG.add(CAR_RED, CAR_BLUE);
+const PALG = INT.palace(THREE); PALG.position.copy(PAL); scene.add(PALG);
+const COURTG = INT.courtroom(THREE); COURTG.position.copy(COURT); scene.add(COURTG);
+const ROADG = await MOD.roadSet(THREE, { trees: 'quaternius' }); ROADG.position.copy(ROAD); scene.add(ROADG);
+const CAR_RED = MOD.car(THREE, { color: '#d8382c', open: false }), CAR_BLUE = MOD.car(THREE, { color: '#2a6ad0', open: false }); ROADG.add(CAR_RED, CAR_BLUE);
+[PALG, COURTG, ROADG].forEach(g => g.updateMatrixWorld(true));
+const PM = PALG.userData.marks, CM = COURTG.userData.marks, RM = ROADG.userData.marks;
+const pw = (v) => PALG.localToWorld(v.clone()), cw = (v) => COURTG.localToWorld(v.clone()), rw = (v) => ROADG.localToWorld(v.clone());
+// a set's suggested camera {p, l} -> a hold() base framing (tg, w, yaw, elev) at a given fov
+function fromCam(toW, c, fov = 40, wMul = 1) { const p = toW(c.p), l = toW(c.l), d = p.clone().sub(l), D = d.length(), hf = 2 * Math.atan(Math.tan(fov * D2R / 2) * W / H);
+  return { tg: l, w: 2 * D * Math.tan(hf / 2) * wMul, yaw: Math.atan2(d.x, d.z) / D2R, elev: Math.asin(d.y / D) / D2R, fov }; }
+const INDOOR = { palace: PALG, court: COURTG };
+// indoors the set's own light preset replaces the tone preset, and the sun comes along the window direction
+let indoorOn = '';
+function indoorEnv(G, name) { const Lt = G.userData.light, e = Lt.env; TN.set(Lt);
+  hemi.color.set(e.hemi[0]); hemi.groundColor.set(e.hemi[1]); hemi.intensity = e.hemi[2]; sun.color.set(e.sun[0]); sun.intensity = e.sun[1]; fill.intensity = e.fill;
+  scene.fog.color.set(e.fog[0]); scene.fog.near = e.fog[1]; scene.fog.far = e.fog[2];
+  (G.userData.lamps || []).forEach(l => (l.intensity = e.lamps * (l.userData.k || 1))); (G.userData.glowMats || []).forEach(m => (m.emissiveIntensity = 2.5 * e.lamps));
+  if (indoorOn !== name) { indoorOn = name; G.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) o.material.envMapIntensity = e.envI; }); } }
 const INTERIORS = { palace: PALG, court: COURTG, road: ROADG };
 
 // ================= CHARACTERS =================
@@ -327,13 +309,13 @@ GUN.setTalk(mouthTrack(MOUTH, 'gunner') || wordsTrack(WORDS, 'gunner'));
 WES.setTalk(mouthTrack(MOUTH, 'wessel') || wordsTrack(WORDS, 'wessel'));
 CAST.forEach(c => { scene.add(c.root); c.root.visible = false; });
 // props in hands
-const SPY = PR.spyglass(THREE);
+const SPY = PR.telescope(THREE);
 const goblet = () => { const g = new THREE.Group(), sil = std('#d8dce4', { roughness: 0.25, metalness: 0.9 }); const pr = [[0, 0], [0.05, 0], [0.05, 0.01], [0.012, 0.03], [0.01, 0.09], [0.03, 0.1], [0.05, 0.14], [0.052, 0.2], [0.046, 0.2], [0.044, 0.15], [0.0, 0.13]];
   add(new THREE.Mesh(new THREE.LatheGeometry(pr.map(([r, y]) => new THREE.Vector2(r, y)), 18), sil), 0, -0.1, 0, g); add(new THREE.Mesh(new THREE.CircleGeometry(0.044, 16).rotateX(-Math.PI / 2), std('#7a1a2a')), 0, 0.085, 0, g); g.scale.setScalar(1.5); return g; };
-const CUPW = goblet(), CUPB = goblet();
+const CUPW = PR.pewterCup(THREE), CUPB = PR.pewterCup(THREE);
 const LETTER = new THREE.Group(); { box(0.26, 0.34, 0.01, std('#f2e8cc'), 0, 0, 0, LETTER, 0.004); add(new THREE.Mesh(new THREE.CircleGeometry(0.03, 12), M.red), 0.06, -0.1, 0.007, LETTER); }
 const SWORD = PR.cutlass(THREE);
-const BALL = add(new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 14), std('#3a3a42', { roughness: 0.4, metalness: 0.6 })), 0, 0, 0, new THREE.Group()).parent;
+const BALL = PR.cannonball(THREE, { r: 0.1 });
 const GAVEL = new THREE.Group(); { const h = cyl(0.016, 0.016, 0.3, M.dark, 0, 0.1, 0, GAVEL, 8); const hd = cyl(0.045, 0.045, 0.14, std('#6a3a1e'), 0, 0.25, 0, GAVEL, 12); hd.rotation.z = Math.PI / 2; }
 // the rule book: an open book with the article on its pages
 const BOOK = new THREE.Group(); { const c = document.createElement('canvas'); c.width = 1024; c.height = 640; const x = c.getContext('2d'); x.fillStyle = '#f2e6c8'; x.fillRect(0, 0, 1024, 640);
@@ -345,9 +327,7 @@ const BOOK = new THREE.Group(); { const c = document.createElement('canvas'); c.
   box(0.66, 0.035, 0.44, std('#6a2a1e'), 0, -0.02, 0, BOOK, 0.01); const pg = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.4, 12, 1), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.9 })); pg.rotation.x = -Math.PI / 2; pg.position.y = 0.012;
   { const pp = pg.geometry.attributes.position; for (let i = 0; i < pp.count; i++) pp.setZ(i, Math.pow(Math.abs(pp.getX(i)) / 0.31, 0.5) * 0.03 - 0.0); pg.geometry.computeVertexNormals(); } BOOK.add(pg); }
 // the epaulette (a gold fringed shoulder board) the king pins on
-const EPAU = new THREE.Group(); { const gold = std('#e8b830', { roughness: 0.35, metalness: 0.8 }); const pad = add(new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.025, 20), gold), 0, 0, 0, EPAU); pad.scale.z = 0.7;
-  for (let i = 0; i < 14; i++) { const a = -Math.PI * 0.9 + i / 13 * Math.PI * 0.8; add(new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.08, 5), gold), Math.cos(a) * 0.085, -0.04, Math.sin(a) * 0.06, EPAU); }
-  add(new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), M.red), 0, 0.016, 0, EPAU); }
+const EPAU = PR.epaulette(THREE);
 const HANDHELD = [SPY, CUPW, CUPB, LETTER, SWORD, BALL, GAVEL, BOOK, EPAU];
 HANDHELD.forEach(p => { addInk(THREE, p, 0.004); p.traverse(m => (m.userData.noCheck = true)); });
 // ---------- sky-reflection env per lighting ----------
@@ -487,39 +467,39 @@ shot(t0, 'dawn', hold(t0, { tg: bh.clone().add(V(0, -0.5, 0.6)), w: 3.6, yaw: -6
   { place: 'sea', lay: 'close', apart: [WT(7, 'sail'), 3.5], dmg: 1, smoke: true, sunYaw: 40, focusOn: BLK, focus2: [WT(7, 'health') + 0.4, WES], dofSeq: [[0, 'fs'], [WT(7, 'So') + 0.5, 'ms'], [WT(7, 'drink') + 0.2, 'fs'], [WT(7, 'health') + 0.4, 'ms']], fx: [[WT(7, 'health') - 0.1, 'sparkle', () => CUPW.getWorldPosition(V(0, 0, 0)).add(V(0, 0.15, 0)), 0.8]] }); }
 // ---- 13 Back home, the king is furious (palace; held dutch)
 { const t0 = TB(8);
-shot(t0, 'interior', hold(t0, { tg: PAL_(2.6, -2.5, 1.62), w: 2.7, yaw: 24, elev: 2, fov: 40, ox: 0.12, roll: 8 }, [{ T: WT(8, 'out') + B2, f: 24, wMul: 0.7 }], { push: 0.002, type: 'ms' }),
-  (u, t) => { const ks = WT(8, 'furious') - 0.1; place(KING, PAL_(2.6, -2.5), RY(10), at(t, ks) && t < ks + 1.2 ? 'slam' : 'point', 'angry', t, { k: clamp((t - ks) / 0.8) });
-    place(COURTIER, PAL_(4.1, -1.1), RY(-40), 'clutch', 'worried', t); },
+shot(t0, 'interior', hold(t0, { tg: pw(PM.king).add(V(0, 1.62, 0)), w: 2.7, yaw: 18, elev: 1, fov: 40, ox: 0.1, roll: 8 }, [{ T: WT(8, 'out') + B2, f: 24, wMul: 0.7 }], { push: 0.002, type: 'ms' }),
+  (u, t) => { const ks = WT(8, 'furious') - 0.1; place(KING, pw(PM.king), RY(10), at(t, ks) && t < ks + 1.2 ? 'slam' : 'point', 'angry', t, { k: clamp((t - ks) / 0.8) });
+    place(COURTIER, pw(PM.guardR).add(V(-0.3, 0, 0.6)), RY(-40), 'clutch', 'worried', t); },
   { place: 'palace', sunYaw: 60, focusOn: KING, xf: true, kicks: [[WT(8, 'furious') + 0.45, 1.2]],
-    fx: [[WT(8, 'furious') + 0.45, 'impact', () => PALTABLE.clone().add(V(-0.25, 0.08, 0.3)), 0.6], [WT(8, 'king'), 'steam', () => headOf(KING).add(V(0.3, 0.35, 0)), 0.9], [WT(8, 'ammo'), 'steam', () => headOf(KING).add(V(-0.3, 0.35, 0)), 0.9]] }); }
+    fx: [[WT(8, 'furious') + 0.45, 'impact', () => KING.handWorld('r'), 0.6], [WT(8, 'king'), 'steam', () => headOf(KING).add(V(0.15, 0.45, 0)), 0.9], [WT(8, 'ammo'), 'steam', () => headOf(KING).add(V(-0.15, 0.45, 0)), 0.9]] }); }
 // ---- 14 COURT MARTIAL: three judges, Wessel before the bench; 'So how does he keep his job?' pushes in on him
 { const t0 = WT(8, "He's");
-shot(t0, 'interior', hold(t0, { tg: CRT(0, -1.6, 1.9), w: 7.2, yaw: 26, elev: 7, fov: 42 }, [{ T: WT(9, 'how') + B2, f: 34, tg: CRT(0.2, 0.2, 1.62), w: 2.5, yaw: -14, elev: 2, ox: 0.1 }], { push: 0.0016, type: 'fs' }),
-  (u, t) => { judges(t, 'neutral'); place(WES, CRT(0.2, 0.2), RY(180), 'attention', at(t, WT(9, 'So')) ? 'worried' : 'neutral', t); },
+shot(t0, 'interior', hold(t0, { tg: cw(V(-0.2, 1.45, -0.7)), w: 4.6, yaw: -30, elev: 7, fov: 40 }, [{ T: WT(9, 'how') + B2, f: 34, tg: cw(CM.wessel).add(V(0, 1.62, 0)), w: 2.5, yaw: -24, elev: 2, ox: 0.1 }], { push: 0.0016, type: 'fs' }),
+  (u, t) => { judges(t, 'neutral'); { const so = at(t, WT(9, 'So') - 0.2); place(WES, cw(CM.wessel), so ? RY(-25) : RY(200), 'attention', so ? 'worried' : 'neutral', t); } },
   { place: 'court', sunYaw: 50, focusOn: WES, xf: true, fx: [[WT(9, 'job'), 'sparkle', () => headOf(WES).add(V(0.35, 0.3, 0)), 0.5]] }); }
 // ---- 15 You see: the rule book (insert), then glide to Wessel holding up his last cannonball
-{ const t0 = TB(10); const bk = CRT(0, -2.25, 1.39);
-shot(t0, 'interior', hold(t0, { tg: bk, w: 1.0, yaw: 12, elev: 48, fov: 38 }, [{ T: WT(10, 'Wessel') + B2, f: 36, tg: CRT(0.2, 0.2, 1.62), w: 2.4, yaw: 16, elev: 3, ox: -0.1 }], { push: 0.0022, type: 'insert' }),
-  (u, t) => { judges(t, 'sceptical'); BOOK.position.copy(bk).add(V(0, -0.01, 0)); BOOK.rotation.set(0, 0.04, 0); scene.add(BOOK);
-    const up = at(t, WT(10, 'obeyed')); place(WES, CRT(0.2, 0.2), up ? RY(20) : RY(170), up ? 'raise' : 'attention', up ? 'smug' : 'focus', t); if (up) WES.hand('r').add(BALL); },
+{ const t0 = TB(10); const bc = fromCam(cw, COURTG.userData.cams.book, 38);
+shot(t0, 'interior', hold(t0, { ...bc, w: bc.w * 1.35, oy: 0 }, [{ T: WT(10, 'Wessel') + B2, f: 36, tg: cw(CM.wessel).add(V(0, 1.62, 0)), w: 2.4, yaw: 16, elev: 3, ox: -0.1, fov: 40 }], { push: 0.0022, type: 'insert' }),
+  (u, t) => { judges(t, 'sceptical');
+    const up = at(t, WT(10, 'obeyed')); place(WES, cw(CM.wessel), up ? RY(20) : RY(170), up ? 'raise' : 'attention', up ? 'smug' : 'focus', t); if (up) WES.hand('r').add(BALL); },
   { place: 'court', sunYaw: 50, focusOn: null, focus2: [WT(10, 'Wessel') + 0.6, WES], dofType: 'insert', fx: [[WT(10, 'cannonball'), 'sparkle', () => BALL.getWorldPosition(V(0, 0, 0)), 0.7]] }); }
 // ---- 16 It's like: the boss points, your car splutters out chasing the red one (held dutch)
 { const t0 = TB(11);
-shot(t0, 'sunny', hold(t0, { tg: RD(-2, -4.8, 1.62), w: 2.8, yaw: 28, elev: 3, fov: 40, ox: -0.14, roll: -6 }, [{ T: WT(11, 'chasing') + B2, f: 34, tg: RD(6, 0, 1.2), w: 9, yaw: 18, elev: 6, ox: 0 }], { push: 0.0018, type: 'ms' }),
-  (u, t) => { place(BOSS, RD(-2, -4.8), RY(70), 'point', 'angry', t); roadCars(t, t0); },
-  { place: 'road', sunYaw: 50, focusOn: BOSS, xf: true, noFit: true, fx: [[WT(11, 'fuel'), 'dust', () => CAR_BLUE.localToWorld(V(-1.9, 0.4, 0.4)), 1.0], [WT(11, 'fuel') + 0.35, 'dust', () => CAR_BLUE.localToWorld(V(-1.9, 0.4, 0.4)), 0.9], [WT(11, 'catch') - 0.2, 'steam', () => CAR_BLUE.localToWorld(V(1.6, 1.0, 0)), 0.9]] }); }
+shot(t0, 'sunny', hold(t0, { tg: rw(V(1.5, 2.4, 1.75)), w: 12, yaw: 6, elev: 10, fov: 36, roll: -6 }, [{ T: WT(11, 'boss') - 0.1, f: 30, tg: rw(RM.boss).add(V(0, 1.6, 0)), w: 2.5, yaw: 15, elev: 6, fov: 22, ox: -0.08 }], { push: 0.0018, type: 'ws' }),
+  (u, t) => { place(BOSS, rw(RM.boss), RY(40), 'point', 'angry', t); roadCars(t, t0); },
+  { place: 'road', sunYaw: 50, focusOn: null, focus2: [WT(11, 'boss') + 0.3, BOSS], dofType: 'ws', dofSeq: [[WT(11, 'boss') + 0.3, 'ms']], xf: true, noFit: true, fx: [[WT(11, 'fuel'), 'dust', () => CAR_BLUE.localToWorld(CAR_BLUE.userData.exhaust.clone()), 1.0], [WT(11, 'fuel') + 0.35, 'dust', () => CAR_BLUE.localToWorld(CAR_BLUE.userData.exhaust.clone()), 0.9], [WT(11, 'catch') - 0.2, 'steam', () => CAR_BLUE.localToWorld(V(1.6, 1.0, 0)), 0.9]] }); }
 // ---- 17 PROMOTED: the court lets him go; two weeks later the king pins on the captain's epaulette
 { const t0 = TB(12);
-shot(t0, 'interior', hold(t0, { tg: PAL_(0.6, 1.6, 1.7), w: 4.6, yaw: 12, elev: 4, fov: 40 }, [{ T: WT(12, 'Two') + B2, f: 30, tg: PAL_(0, 1.2, 1.7), w: 3.6, yaw: 8, elev: 3 }, { T: WT(12, 'promoted') - 0.25, f: 24, tg: PAL_(0.55, 1.4, 1.62), wMul: 0.62 }], { push: 0.0018, type: 'ms' }),
-  (u, t) => { const kp = clamp((t - WT(12, 'begged')) / 0.8); place(KING, PAL_(-0.6, 1.1), RY(70), kp > 0 && kp < 1 ? 'grab' : 'hips', 'kind', t, { k: kp });
-    const pinned = kp >= 1; walkTo(WES, PAL_(3.4, 3.2), PAL_(0.55, 1.4), u, 0.0, 0.24, RY(-60), pinned ? 'salute' : 'attention', pinned ? 'grin' : at(t, WT(12, 'Two')) ? 'surprised' : 'happy', t);
+shot(t0, 'interior', hold(t0, { tg: PAL_(1.2, -1.2, 1.7), w: 5.2, yaw: 14, elev: 4, fov: 40 }, [{ T: WT(12, 'Two') + B2, f: 30, tg: PAL_(0, -1.9, 1.7), w: 3.4, yaw: 8, elev: 3 }, { T: WT(12, 'promoted') - 0.25, f: 24, tg: PAL_(0.5, -1.9, 1.62), wMul: 0.62 }], { push: 0.0018, type: 'ms' }),
+  (u, t) => { const kp = clamp((t - WT(12, 'begged')) / 0.8); place(KING, PAL_(-0.55, -2.0), RY(70), kp > 0 && kp < 1 ? 'grab' : 'hips', 'kind', t, { k: kp });
+    const pinned = kp >= 1; walkTo(WES, PAL_(3.6, 0.2), PAL_(0.5, -1.85), u, 0.0, 0.26, RY(-60), pinned ? 'salute' : 'attention', pinned ? 'grin' : at(t, WT(12, 'Two')) ? 'surprised' : 'happy', t);
     if (pinned) { WES.body.add(EPAU); EPAU.position.set(-0.25, 1.33, 0.02); EPAU.rotation.set(0, 0, 0.2); } else { KING.hand('r').add(EPAU); EPAU.position.set(0, 0.02, 0.05); EPAU.rotation.set(Math.PI / 2, 0, 0); }
-    place(COURTIER, PAL_(-1.9, -0.4), RY(30), 'cheer', 'happy', t); },
+    place(COURTIER, PAL_(-2.1, 0.2), RY(30), 'cheer', 'happy', t); },
   { place: 'palace', sunYaw: 70, focusOn: WES, xf: true, sunny: true, fx: [[WT(12, 'promoted'), 'sparkle', () => EPAU.getWorldPosition(V(0, 0, 0)), 0.8], [WT(12, 'promoted') + 0.12, 'glow', () => EPAU.getWorldPosition(V(0, 0, 0)), 0.5]] }); }
 
 // ---- scene helpers used by the shots
 function Ls_DK() { return DK.userData.Ls; }
-function boatScene(k, t, messPose) { boatAt(clamp(k), t); place(ROWS[0], onBoat(-0.75, 0), RY(-90), 'row', 'focus', t, { seat: 0.32, still: true, ph: 0 }); place(ROWS[1], onBoat(0.35, 0), RY(-90), 'row', 'focus', t, { seat: 0.32, still: true, ph: 0 });
+function boatScene(k, t, messPose) { boatAt(clamp(k), t); const st = BOAT.userData.seats; [0, 1].forEach(i => { const se = st[Math.min(i + (st.length > 2 ? 1 : 0), st.length - 1)]; place(ROWS[i], onBoat(se.x, 0), RY(0), 'row', 'focus', t, { seat: se.y + 0.22, still: true, ph: 0, rate: 0.6 * Math.PI * 2 }); });
   if (messPose === 'hold') { place(MESS, onBoat(-1.5, 0), RY(-100), 'hold', 'kind', t); if (!window.NOLETTER) MESS.hand('r').add(LETTER); LETTER.position.set(-0.1, 0.06, 0.06); LETTER.rotation.set(-0.3, 0, 0); }
   else { place(MESS, onBoat(-1.55, 0), RY(90), 'sitHold', 'focus', t, { seat: 0.3, still: true }); MESS.hand('r').add(LETTER); LETTER.position.set(-0.08, 0.1, 0.04); LETTER.rotation.set(-0.5, 0, 0); } }
 function crewOnDecks(t, mode) { // background life on both decks (moving: weight shifts, walks, a lookout)
@@ -532,11 +512,9 @@ function gunCrew(t) { place(GUN, P(-3.3, -0.95), RY(185), 'hold', 'angry', t, { 
 let HAUL = null;
 function hauling(t) { const sw = SW.userData.flag, [y0, y1] = SW.userData.flagY; const kd = clamp((t - T_DOWN - 0.1) / Math.max(0.4, T_UP - T_DOWN - 0.35)), ku = clamp((t - T_UP) / 0.9);
   if (t < T_UP - 0.1) { sw.material.map = FLAGTEX.british; sw.position.y = lerp(y1, y0, ease(0, 1, kd)); } else { sw.material.map = FLAGTEX.swedish; sw.position.y = lerp(y0, y1, ease(0, 1, ku)); } }
-function judges(t, expr, gk = -1) { const J = [[-1.6, 0], [0, 1], [1.6, 2]]; J.forEach(([x, i]) => { const c = JUDGES[i]; const g = i === 1 && gk >= 0;
-  place(c, CRT(x, -3.4, 0.35), RY(0), g ? 'gavel' : i === 1 ? 'hold' : 'chin', i === 0 ? 'sceptical' : expr, t, { k: gk, ph: i }); if (g) c.hand('r').add(GAVEL); }); }
-function roadCars(t, t0) { const tf = WT(11, 'fuel'), k = (tt) => tt; const xr = 3 + (t - t0) * 3.2; CAR_RED.position.set(xr, 0, 1.6); CAR_RED.rotation.set(0, 0, 0);
-  const vb = (tt) => tt < tf ? 3.4 * (tt - t0) : 3.4 * (tf - t0) + 3.4 * 0.9 * (1 - Math.exp(-(tt - tf) / 0.9)); const xb = -6 + vb(t); CAR_BLUE.position.set(xb, Math.max(0, Math.sin(t * 22) * 0.02) * (t > tf ? 1 : 0.3), -1.6);
-  CAR_BLUE.rotation.set(0, 0, t > tf ? Math.sin(t * 9) * 0.012 : 0); place(DRIVER, CAR_BLUE.localToWorld(V(-0.2, 0.25, 0)), RY(90), 'sit', t > tf ? 'shock' : 'focus', t, { seat: 0.35, still: true }); }
+function judges(t, expr) { [1, 2, 3].forEach((m, i) => { const c = JUDGES[i]; place(c, cw(CM.judges[m]), RY(0), i === 1 ? 'sitHold' : 'sit', i === 0 ? 'sceptical' : expr, t, { seat: CM.seatY, ph: i, still: true }); }); }
+function roadCars(t, t0) { const tf = WT(11, 'fuel'), lz = ROADG.userData.laneZ; const xr = RM.car.x + 2 + (t - t0) * 3.2; CAR_RED.position.set(xr, 0, lz); CAR_RED.userData.update(t, { x: xr, speed: 1, sputter: 0 });
+  const xb = RM.chaser.x + (t < tf ? 3.4 * (t - t0) : 3.4 * (tf - t0) + 3.06 * (1 - Math.exp(-(t - tf) / 0.9))); CAR_BLUE.position.set(xb, 0, lz); CAR_BLUE.userData.update(t, { x: xb, speed: t < tf ? 1 : 0.2, sputter: clamp((t - tf) / 0.3) * clamp((tf + 2.2 - t) / 0.5) }); }
 
 // ---------- camera fit: pull in front of anything between the lens and the subject (masts, rails, sails) ----------
 // ---------- camera fit: pull in front of anything between the lens and the subject (masts, rails, sails) ----------
@@ -593,8 +571,9 @@ function renderShot(si, t) {
   const s = S[si], u = t - s.t, len = s.len, un = clamp(u / len);
   CAST.forEach(c => { c.root.visible = false; });
   HANDHELD.forEach(g => { if (g.parent) g.parent.remove(g); });
-  setEnv(s.env === 'sunny' ? 'day' : s.env);
   const where = s.place || 'sea', atSea = where === 'sea';
+  if (!INDOOR[where]) setEnv(s.env === 'sunny' ? 'day' : s.env);
+  else if (curEnv !== 'in:' + where) { curEnv = ''; setEnv(s.env === 'sunny' ? 'day' : s.env); curEnv = 'in:' + where; indoorOn = ''; }
   SEA.visible = DK.visible = SW.visible = atSea; BOAT.visible = false; EMPTY.visible = false; Object.entries(INTERIORS).forEach(([k, g]) => (g.visible = k === where));
   // ships: layout, damage, flags, drifting apart after the toast, bobbing on the swell
   if (atSea) { lay(s.lay || 'close');
@@ -621,11 +600,15 @@ function renderShot(si, t) {
   CAM.dofCall(L, Math.max(0.3, eye.clone().sub(cam.position).dot(fwd)), CAM.DOFPX[dofT] ?? 0, s.fgProp ? 1 : 0);
   SKY.position.copy(cam.position); CLOUDS.position.set(cam.position.x * 0.9, 0, cam.position.z * 0.9); CLOUDS.visible = where === 'sea' || where === 'road';
   // shadow focus follows the look-at point; the sun is cheated per shot to rake across the subject
-  const TP = TONE.PRESETS[ENV[curEnv].tone]; const half = TONE.applyShadow(sun, TP, c.p.distanceTo(c.l) > 20 ? 24 : 9);
+  const TP = TONE.PRESETS[ENV[s.env === 'sunny' ? 'day' : s.env].tone]; const half = TONE.applyShadow(sun, TP, c.p.distanceTo(c.l) > 20 ? 24 : 9);
   const dir = TONE.sunDir(THREE, c.p, c.l, TP, { side: Math.sign(s.sunYaw ?? 1) || 1, yaw: s.toneYaw, el: s.sunEl }); CLOUDS.children[0].userData.mat.userData.set({ sunDir: dir });
   SKY.material.uniforms.sd.value.copy(dir); const f = snapFocus(c.l.clone(), dir, half); sun.target.position.copy(f); sun.position.copy(f).add(dir.clone().normalize().multiplyScalar(60));
-  renderer.toneMappingExposure = ENV[curEnv].exp * (1 + flash);
-  CAST.forEach(ch => { if (ch.root.visible) ch.setLight(LIGHT_OF[s.env] || 'day', { sun: dir }); });
+  const IG = INDOOR[where]; let headT = LIGHT_OF[s.env] || 'day', sdir = dir;
+  if (IG) { indoorEnv(IG, where); sdir = IG.userData.sunDir.clone(); headT = IG.userData.light.head; TONE.applyShadow(sun, TP, 9);
+    const rc = IG.position.clone(); sun.target.position.copy(rc); sun.position.copy(rc).add(sdir.clone().multiplyScalar(60)); IG.userData.update(t); }
+  else if (ROADG.visible && ROADG.userData.update) ROADG.userData.update(t);
+  renderer.toneMappingExposure = ENV[s.env === 'sunny' ? 'day' : s.env].exp * (1 + flash);
+  CAST.forEach(ch => { if (ch.root.visible) ch.setLight(headT, { sun: sdir }); });
   scene.updateMatrixWorld(true);
   if (window.NODRAW) return;
   L.render();
@@ -636,10 +619,14 @@ window.renderFrame = (t) => {
   renderShot(si, t); XF.show(xa);
   caption(t); labels(t);
 };
-const SEAT = new Map([[ROWS[0], BOAT], [ROWS[1], BOAT], [MESS, BOAT], [DRIVER, CAR_BLUE]]);
+const SEAT = new Map([[ROWS[0], BOAT], [ROWS[1], BOAT], [MESS, BOAT]]);
+{ // the judges sit in the bench chairs (merged meshes in the courtroom): those are their seats for the overlap check
+  const zone = new THREE.Box3(cw(V(-2.6, 0.3, -3.8)), cw(V(2.6, 1.2, -3.2))), chairs = []; COURTG.updateMatrixWorld(true);
+  COURTG.traverse(o => { if (o.isMesh && !(COURTG.userData.props.table && o.parent === COURTG.userData.props.table) && new THREE.Box3().setFromObject(o).intersectsBox(zone)) chairs.push(o); });
+  console.error('judge seats', chairs.length); JUDGES.forEach(j => SEAT.set(j, chairs)); }
 window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, root: c.root, head: c.head, seat: SEAT.get(c) || null })).filter(a => a.root.visible) };
 window.DURATION = DUR; window.SHOTS = S.map(s => s.t);
-window.TONE_WRAPPED = TN.wrapScene(scene, { skip: [SEA, SKY, CLOUDS, ...CAST.map(c => c.root)] });
+window.TONE_WRAPPED = TN.wrapScene(scene, { skip: [SEA, SKY, CLOUDS, ...CAST.map(c => c.root), ...(PALG.userData.skipTone || []), ...(COURTG.userData.skipTone || []), ...(ROADG.userData.skipTone || [])] });
 console.error('fx per minute', FX.perMinute(DUR).toFixed(1), 'shots', S.length);
 renderFrame(0); window.READY = true; window.DONE = true;
 </script></body></html>
