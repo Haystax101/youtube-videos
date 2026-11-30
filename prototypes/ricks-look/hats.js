@@ -395,18 +395,18 @@ function bowler(THREE, o) {   // bowler: a round crown, a band and a narrow brim
   const fn = (u, v) => { const th = u * TAU, r = 0.2 + 0.105 * v, y = 0.13 + 0.035 * v * v * Math.pow(Math.abs(Math.sin(th)), 1.5) - 0.012 * v * Math.pow(Math.cos(th), 2);
     return new THREE.Vector3(Math.sin(th) * r, y, Math.cos(th) * r * 0.96); };
   g.add(new THREE.Mesh(sheet(THREE, fn, 64, 4, { thick: 0.012, sign: -1 }), mat(THREE, o.color, null, { roughness: 0.9 }))); g.userData.bottom = 0.12; return g; }
-function chef(THREE, o) {   // chef's toque: a plain band and a big soft puff on top
-  const g = new THREE.Group(); g.add(ring(THREE, 0.255, 0.12, 0.08, o.color, 0.004));
-  const pg = new THREE.SphereGeometry(0.3, 40, 20); { const p = pg.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setY(i, y * 0.62); } pg.computeVertexNormals(); }
-  const puff = new THREE.Mesh(pg, mat(THREE, o.color, null, { roughness: 0.95 })); puff.position.y = 0.36; puff.scale.z = 0.92; g.add(puff);
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.255, 0.16, 40, 1, true).scale(1, 1, 0.96), mat(THREE, o.color, null, { roughness: 0.95, side: THREE.DoubleSide })); neck.position.y = 0.27; g.add(neck);
+function chef(THREE, o) {   // chef's toque: a plain band and a puffy three-lobed mushroom top
+  const g = new THREE.Group(), m = mat(THREE, o.color, null, { roughness: 0.95 }); g.add(ring(THREE, 0.25, 0.11, 0.08, o.trim || shade(o.color, 0.93), 0.006));
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.245, 0.12, 40, 1, true).scale(1, 1, 0.96), mat(THREE, o.color, null, { roughness: 0.95, side: THREE.DoubleSide })); neck.position.y = 0.24; g.add(neck);
+  for (const [px, py, r, sx] of [[-0.17, 0.36, 0.17, 1], [0.17, 0.36, 0.17, 1], [0, 0.4, 0.2, 1.05]]) {   // two side lobes and a taller centre lobe
+    const l = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 18), m); l.position.set(px, py, 0); l.scale.set(sx, 0.82, 0.95); g.add(l); }
   g.userData.bottom = 0.08; return g; }
 
 const DEF = {
   tricorn: { color: '#2a2226', trim: '#b08a4a' }, captain: { color: '#1e1a22', trim: '#e0b84a', plume: '#f4efe6' },
   bandana: { color: '#c43a2e', dots: null }, knit: { color: '#a8322c', trim: null, pom: true }, straw: { color: '#d8b870', trim: '#7a3a2a' },
   bicorn: { color: '#1e1a22', trim: '#e0b84a' },
-  beanie: { color: '#c0392b', trim: null, pom: false }, flatcap: { color: '#5a5f6a', trim: null }, bowler: { color: '#2a2628', trim: '#3a2a2a' }, chef: { color: '#f4f2ee' },
+  beanie: { color: '#c0392b', trim: null, pom: false }, flatcap: { color: '#8a95a6', trim: null }, bowler: { color: '#2a2628', trim: '#3a2a2a' }, chef: { color: '#f4f2ee' },
 };
 export const HAT_KINDS = Object.keys(DEF);
 // ---- flat cel mode (opts.flat, used by the sticky cut-out figures): every textured / physical material becomes a hard

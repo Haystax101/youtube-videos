@@ -280,16 +280,20 @@ function paintHead(THREE, x, S, spec, back = false, part = 'all') {
     if (!back && on('hf') && !hatOn) {
       const side = st === 'bob' ? 0.32 : st === 'bun' ? -0.15 : 0.08;   // how far down the sides the helmet comes (y, R units)
       const sa = Math.asin(Math.max(-0.99, Math.min(0.99, side / (OH + 0.07))));
-      x.beginPath(); arc(0.07, Math.PI - sa, 2 * Math.PI + sa);   // outer: just outside the head line, over the top
-      const [rx] = ovalPt(sa, -0.16), yT = st === 'bun' ? -0.62 : -0.42;   // inner side edge (sideburn ~0.16 R) up to the temple
-      x.lineTo(rx, side); x.lineTo(ovalPt(-0.35, -0.17)[0], yT + 0.06);
-      if (st === 'side') { x.quadraticCurveTo(0.4, yT - 0.08, 0.32, yT - 0.3); x.quadraticCurveTo(-0.25, yT - 0.12, -ovalPt(-0.35, -0.17)[0], yT + 0.12); }   // parting at x .32, fringe swept left
-      else if (st === 'bun') x.quadraticCurveTo(0, yT - 0.12, -ovalPt(-0.35, -0.17)[0], yT + 0.06);   // pulled back: high smooth hairline
-      else x.quadraticCurveTo(0, yT + 0.1, -ovalPt(-0.35, -0.17)[0], yT + 0.06);   // bowl / bob: a soft straight fringe
-      x.lineTo(-rx, side); x.closePath(); x.fillStyle = hair; x.fill(); ink();
-      // one soft clump highlight and (side part) a parting line
+      const [rx] = ovalPt(sa, -0.16), yT = st === 'bun' ? -0.62 : -0.42, tx = ovalPt(-0.35, -0.17)[0];   // inner side edge (sideburn ~0.16 R) up to the temple
+      // the fringe follows the dome (a gentle arc, highest in the middle) with one parting notch (Ricks), never a straight cut
+      const hp = () => { x.beginPath(); arc(0.07, Math.PI - sa, 2 * Math.PI + sa);   // outer: just outside the head line, over the top
+        x.lineTo(rx, side); x.lineTo(tx, yT + 0.06);
+        if (st === 'side') { x.quadraticCurveTo(0.42, yT - 0.12, 0.32, yT - 0.32); x.quadraticCurveTo(-0.2, yT - 0.2, -tx, yT + 0.14); }   // parting at x .32, fringe swept left in an arc
+        else if (st === 'bun') x.quadraticCurveTo(0, yT - 0.32, -tx, yT + 0.06);   // pulled back: a high arched hairline
+        else { x.quadraticCurveTo(0.36, yT - 0.16, 0.2, yT - 0.17); x.lineTo(0.14, yT - 0.07); x.lineTo(0.08, yT - 0.18); x.quadraticCurveTo(-0.38, yT - 0.18, -tx, yT + 0.06); }   // bowl / bob: arched fringe, one notch
+        x.lineTo(-rx, side); x.closePath(); };
+      hp(); x.fillStyle = hair; x.fill();
+      // two-tone: a soft darker band inside every edge of the hair, the crown stays the base colour
+      x.save(); hp(); x.clip(); x.filter = `blur(${(S * 0.008).toFixed(1)}px)`; hp(); x.lineWidth = 0.24; x.strokeStyle = hex(THREE, hair, 0.7, '#3a2a40', 0.15); x.stroke(); x.filter = 'none'; x.restore();
+      hp(); ink();
       x.save(); ovalPath(x, 0.07); x.clip(); x.beginPath(); x.ellipse(-0.3, -0.78, 0.34, 0.09, -0.35, 0, 7); x.fillStyle = hi; x.globalAlpha = 0.55; x.fill(); x.restore();
-      if (st === 'side') { x.beginPath(); x.moveTo(0.32, yT - 0.3); x.quadraticCurveTo(0.36, -0.75, 0.3, -1.0); ink(HT * 0.55); } } }
+      if (st === 'side') { x.beginPath(); x.moveTo(0.32, yT - 0.32); x.quadraticCurveTo(0.36, -0.75, 0.3, -1.0); ink(HT * 0.55); } } }
   if (on('hb') && hair && !wig && !spec._ricks) for (const sd of [-1, 1]) { const n = back ? 4 : 3;
     for (let i = 0; i < n; i++) { const th = -0.3 * Math.PI + i * 0.13 * Math.PI + r() * 0.04, [bx, by] = ovalPt(th, -0.18), L = 0.38 + r() * 0.12, a = th + 0.25 + r() * 0.2;
       lock(sd * bx, by, sd * (bx + Math.cos(a) * L), by + Math.sin(a) * L, 0.13, sd * (0.15 + r() * 0.1), hair); } }
@@ -497,7 +501,9 @@ export function makeSticky(THREE, spec = {}) {
     const simple = SIMPLE_HATS.has(kind), m = makeHat(THREE, kind, { color: simple && given.hatC === undefined ? undefined : spec.hatC, trim: simple ? given.trimC : spec.trimC, plume: spec.plume, dots: spec.dots, pom: spec.pom, flat: spec.hatFlat ?? true });
     const F = HAT_FIT[kind] || HAT_FIT.tricorn, side = (sd % 2 ? 1 : -1);
     const HK = spec.hatK || (BEAN ? (HAT_RICKS[kind] || [RS, RS, RS]) : [1, 1, 1]); m.scale.set(F.s[0] * HK[0], F.s[1] * HK[1], F.s[2] * HAT_Z * HK[2]); m.position.set(0, -R * 0.78 + F.dy + (HK[3] || 0), 0.01 + HZ + (F.dz || 0)); m.rotation.set(F.rx, 0, side * F.rz); hat.add(m); hat.userData.kind = kind;
-    m.traverse((o) => { if (!o.isMesh) return; o.castShadow = false; o.receiveShadow = false; if (o.userData.ink) o.material = INKM; }); }
+    m.traverse((o) => { if (!o.isMesh) return; o.castShadow = false; o.receiveShadow = false; if (o.userData.ink) o.material = INKM;
+      // simple Ricks hats take the body's self-lit two-tone (scene-lit toon went near-black under dim presets)
+      else if (simple && BEAN && o.material && o.material.emissive) { const c = o.material.emissive.clone().multiplyScalar(1 / 0.74); o.material = twoTone({ color: c, side: o.material.side }); } }); }
 
   // ---------- rig ----------
   const tmp = new THREE.Vector3(), mid = new THREE.Vector3(), tmpW = new THREE.Vector3(), T3 = new THREE.Vector3(), P3 = new THREE.Vector3(), E3 = new THREE.Vector3(), M2 = new THREE.Vector3();
