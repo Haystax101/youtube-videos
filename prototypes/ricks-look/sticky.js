@@ -12,6 +12,19 @@
 //
 // Units: metres, about 1.83 tall without a hat, ~1.95 with one (feet at y = 0, facing +z). Head radius R = 0.245
 // (centre at TOP + 0.18 = 1.60). The worn hat Group sits R*0.78 above the head centre, as before.
+//
+// Ricks-look micro-animation (study/chars recipe 3.1-3.8, light 3.5). All of it is opt-in from the page except the
+// face timing, feature sizes, torso width and ink weight, which are the new defaults:
+//   c.place(cam, p, ry, pose, expr, t, o)    stand: hold-and-accent idle (5 f moves every 1.2-2.8 s: face slide, head
+//                                            roll, weight shift); o.calm doubles the gaps (extras), o.still = no
+//                                            accents, o.accents = [times] puts the accents on given word times.
+//   c.walkTo(cam, a, b, u, u0, u1, ry, pose, expr, t, o)   walk a -> b over shot fractions u0..u1 (o.run), feet
+//                                            planted (phase from distance walked), then place() at the end.
+//   expr may be a string or a sequence [[time, expr], ...]: each change lands 2 f before its time, hidden by a blink.
+//   c.setTalk(fn) / c.setTalk(null)          mouth level source fn(t) -> 0..1 (mouthTrack(M, speaker) or
+//                                            wordsTrack(WORDS, speaker)); c.talkLevel(x) sets one frame's level.
+//   c.setLight(preset, { sun, lit, cardShadow, blob })  head tint per light preset, 13 % side gradient away from
+//                                            the sun (sun = world direction TO the sun), tinted torso and limbs.
 
 import { inkMaterial } from '../smol-look/bighead.js';
 import { makeHat } from './hats.js';
@@ -112,24 +125,26 @@ const FX = {
 };
 const EX = 0.32, EY = -0.09, MY = 0.27;      // eye x offset, eye height, mouth height (face units)
 const EW = 0.06, EH = 0.08;   // MiloQ: eye height ~0.09 of head height                   // dot eye half-width / half-height (1.3x taller than wide)
+// Ricks-readable feature sizes (W = head width = 1.96 face units): lash line 0.17 W, shock eyes 0.22 W, brows
+// 0.17 x 0.045 W, neutral mouth 0.11 W. The small solid pupils and the white head stay.
+const LIDW = 0.17, WIDE_W = 0.215, WIDE_H = 0.235, PUPIL = 0.055, BROW_L = 0.165, BROW_T = 0.088, SMALL_M = 0.11;
 const h01 = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 const ease = (k) => k * k * (3 - 2 * k);
 const F_SWEAT = (e) => !!(FX[e] && FX[e].sweat);
-// The face's own life, deterministic from t and the seed: blinks every 2-5 s (0.1 s, ~3 frames), small gaze shifts,
-// brow lifts that settle, mouth width shifts. Returns { blink 0..1, gx, gy, lift, mw }.
+const BLINK = [0.6, 1, 1, 0.6];   // a 4-frame blink (half, shut, shut, half)
+export const LEAD = 2 / 30;       // expressions and poses change 2 frames before their word (chars 3.7)
+// The face's own life, deterministic from t and the seed (chars 3.1): blinks every 0.6-2.4 s (4 frames), gaze darts
+// of ~3 % W every 0.4-1.6 s (2 f), brow lifts every 1.5-3.5 s, mouth width shifts. Returns { blink 0..1, gx, gy, lift, mw }.
 function liveFace(seed, t) {
   const L = { blink: 0, gx: 0, gy: 0, lift: 0, mw: 1 };
-  // blinks: a chain of intervals 2-5 s
-  let tb = 0.6 + h01(seed * 3.1) * 2.2, n = 0; while (tb + 0.13 < t && n < 400) { tb += 2 + h01(seed * 7.7 + n) * 3; n++; }
-  if (t >= tb && t < tb + 0.13) { const p = (t - tb) / 0.13; L.blink = p < 0.25 || p > 0.78 ? 0.6 : 1; }
-  if (h01(seed + n * 0.37) < 0.18 && t >= tb + 0.24 && t < tb + 0.37) { const p = (t - tb - 0.24) / 0.13; L.blink = p < 0.25 || p > 0.78 ? 0.6 : 1; }   // sometimes a double blink
-  // gaze: holds 1-3 s, then a quick 0.08 s dart to a new spot (often straight ahead)
-  const step = (period0, period1, salt) => { let a = 0, i = 0, prev = 0; while (i < 400) { const d = period0 + h01(seed * salt + i) * (period1 - period0); if (a + d > t) break; a += d; i++; } return { i, since: t - a }; };
-  const G = step(1.1, 3.0, 5.3), gaze = (i) => (h01(seed * 9.1 + i) < 0.4 ? [0, 0] : [(h01(seed * 2.3 + i) - 0.5) * 0.05, (h01(seed * 4.7 + i) - 0.5) * 0.024]);
-  const g1 = gaze(G.i), g0 = gaze(G.i - 1), kg = ease(Math.min(1, G.since / 0.08)); L.gx = g0[0] + (g1[0] - g0[0]) * kg; L.gy = g0[1] + (g1[1] - g0[1]) * kg;
-  // brows: every 2.5-5 s (mostly) a small lift (0.12 s up, hold, 0.3 s settle)
-  const B = step(2.5, 5, 6.1), bl = h01(seed * 8.3 + B.i) < 0.7 ? 0.025 + h01(seed + B.i) * 0.02 : 0, s = B.since;
-  L.lift = bl * (s < 0.12 ? ease(s / 0.12) : s < 0.7 ? 1 : s < 1.0 ? 1 - ease((s - 0.7) / 0.3) : 0);
+  let tb = 0.3 + h01(seed * 3.1) * 1.2, n = 0; while (tb + 0.14 < t && n < 900) { tb += 0.6 + h01(seed * 7.7 + n) * 1.8; n++; }
+  { const f = Math.floor((t - tb) * 30 + 1e-6); if (f >= 0 && f < 4) L.blink = BLINK[f]; }
+  const step = (period0, period1, salt) => { let a = 0, i = 0; while (i < 900) { const d = period0 + h01(seed * salt + i) * (period1 - period0); if (a + d > t) break; a += d; i++; } return { i, since: t - a }; };
+  const G = step(0.4, 1.6, 5.3), gaze = (i) => (h01(seed * 9.1 + i) < 0.35 ? [0, 0] : [(h01(seed * 2.3 + i) - 0.5) * 0.12, (h01(seed * 4.7 + i) - 0.5) * 0.05]);
+  const g1 = gaze(G.i), g0 = gaze(G.i - 1), kg = ease(Math.min(1, G.since / 0.066)); L.gx = g0[0] + (g1[0] - g0[0]) * kg; L.gy = g0[1] + (g1[1] - g0[1]) * kg;
+  // brows: every 1.5-3.5 s (mostly) a lift of 0.05-0.09 (4 f up, hold, 0.3 s settle)
+  const B = step(1.5, 3.5, 6.1), bl = h01(seed * 8.3 + B.i) < 0.7 ? 0.05 + h01(seed + B.i) * 0.04 : 0, s = B.since;
+  L.lift = bl * (s < 0.13 ? ease(s / 0.13) : s < 0.7 ? 1 : s < 1.0 ? 1 - ease((s - 0.7) / 0.3) : 0);
   // mouth: every 2-4 s it shifts between its normal and a slightly wider shape (snappy 0.1 s)
   const M = step(2, 4, 3.7), mw = (i) => (h01(seed * 1.9 + i) < 0.5 ? 1 : 1.14); L.mw = mw(M.i - 1) + (mw(M.i) - mw(M.i - 1)) * ease(Math.min(1, M.since / 0.1));
   return L;
@@ -142,7 +157,7 @@ export function drawStickyFace(x, S, spec, expr, t = 0, talk = 0, live = null) {
   const lid = [num(g(F0 || F1, 'lid'), g(F1, 'lid')), num((F0 && (F0.lidR ?? F0.lid)) || 0, F1.lidR ?? F1.lid ?? 0)], lt = num(g(F0 || F1, 'lt'), g(F1, 'lt'));
   const brow = (d) => { const key = d > 0 ? 'browR' : 'brow'; return [num(g(F0 || F1, key, 0), g(F1, key, 0)), num(g(F0 || F1, key, 1), g(F1, key, 1))]; };
   const eyes = pick(F0 && F0.eyes, F1.eyes), mouth0 = pick(F0 && F0.mouth, F1.mouth), sweat = F1.sweat;
-  const mSquash = F0 && (F0.mouth !== F1.mouth) ? 1 - 0.5 * Math.sin(Math.min(1, lv.k) * Math.PI) : 1;   // the mouth pinches as it swaps shape
+  const mSquash = 1;   // no mouth pinch: shape changes are instant, hidden by a blink (chars 3.2)
   const u = S / SPAN;
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, S, S); x.setTransform(u, 0, 0, u, S / 2, S / 2);
   x.lineCap = 'round'; x.lineJoin = 'round';
@@ -155,33 +170,39 @@ export function drawStickyFace(x, S, spec, expr, t = 0, talk = 0, live = null) {
     const ex = d * EX, ey = EY;
     let e = eyes, L = Math.max(lid[d > 0 ? 1 : 0], 0);
     if (blink && (e === 'dot' || e === 'wide')) { if (blink >= 1) e = 'closed'; else L = Math.max(L, 0.62); }
+    let eyeTop = EH;
     if (e === 'dot' || e === 'wide') {
-      const w = e === 'wide' ? EW * 1.18 : EW, h = e === 'wide' ? EH * 1.16 : EH, cx = ex + (e === 'dot' ? gx * 0.45 : 0), cy = ey + (e === 'dot' ? gy * 0.45 : 0);
-      if (e === 'dot') P(() => x.ellipse(cx, cy, w, h, 0, 0, 7), INK);
-      else { P(() => x.ellipse(ex, ey, w, h, 0, 0, 7), '#ffffff', 0.024); x.save(); x.beginPath(); x.ellipse(ex, ey, w, h, 0, 0, 7); x.clip(); P(() => x.ellipse(ex + gx, ey + 0.01 + gy, 0.042, 0.054, 0, 0, 7), INK); x.restore(); }
-      if (L > 0.01) {   // white top lid (skin) with a crisp black lash line; tilt drops the inner end (angry) or outer end (sad)
-        const yl = ey - h + 2 * h * L, tl = lt * 0.09 * L, y0 = yl + d * tl, y1 = yl - d * tl, lw = w * 1.3;
+      const wide = e === 'wide', w = wide ? WIDE_W : EW, h = wide ? WIDE_H : EH, cx = ex + (wide ? 0 : gx), cy = ey + (wide ? 0 : gy);
+      if (wide) eyeTop = h;
+      if (!wide) P(() => x.ellipse(cx, cy, w, h, 0, 0, 7), INK);
+      else { P(() => x.ellipse(ex, ey, w, h, 0, 0, 7), '#ffffff', 0.03); x.save(); x.beginPath(); x.ellipse(ex, ey, w, h, 0, 0, 7); x.clip(); P(() => x.arc(ex + gx * 1.6, ey + 0.012 + gy * 1.6, PUPIL, 0, 7), INK); x.restore(); }
+      if (L > 0.01) {   // white top lid (skin) with a heavy black lash line 0.17 W wide; tilt drops the inner end (angry) or outer end (sad)
+        const yl = ey - h + 2 * h * L, tl = lt * 0.09 * L * 1.4, y0 = yl + d * tl, y1 = yl - d * tl, lw = LIDW * 1.05;
         x.save(); x.beginPath(); x.ellipse(cx, cy, w * 1.12, h * 1.12, 0, 0, 7); x.clip(); x.beginPath(); x.moveTo(ex - lw, y0); x.lineTo(ex - lw, ey - h * 1.4); x.lineTo(ex + lw, ey - h * 1.4); x.lineTo(ex + lw, y1); x.closePath();
         x.fillStyle = skin; x.fill(); x.restore();
-        P(() => { x.moveTo(ex - w * 1.12, y0 + 0.004); x.quadraticCurveTo(ex, Math.min(y0, y1) - 0.022, ex + w * 1.12, y1 + 0.004); }, null, 0.034);
+        P(() => { x.moveTo(ex - LIDW, y0 + 0.006); x.quadraticCurveTo(ex, Math.min(y0, y1) - 0.03, ex + LIDW, y1 + 0.006); }, null, 0.042);
       }
     }
-    else if (e === 'arc') P(() => { x.moveTo(ex - 0.085, ey + 0.035); x.quadraticCurveTo(ex, ey - 0.095, ex + 0.085, ey + 0.035); }, null, 0.038);
-    else if (e === 'closed') P(() => { x.moveTo(ex - 0.09, ey + 0.01); x.quadraticCurveTo(ex, ey + 0.05, ex + 0.09, ey + 0.01); }, null, 0.034);
-    else if (e === 'squeeze') P(() => { x.moveTo(ex - d * 0.08, ey - 0.055); x.lineTo(ex + d * 0.045, ey); x.lineTo(ex - d * 0.08, ey + 0.055); }, null, 0.034);
-    // brows: thick, sitting right on top of the eye
-    const [tilt, bl] = brow(d), by = ey - EH - 0.045 - bl - lift + (eyes === 'wide' ? -0.03 : 0);
+    else if (e === 'arc') P(() => { x.moveTo(ex - 0.12, ey + 0.045); x.quadraticCurveTo(ex, ey - 0.12, ex + 0.12, ey + 0.045); }, null, 0.044);
+    else if (e === 'closed') P(() => { x.moveTo(ex - 0.13, ey + 0.01); x.quadraticCurveTo(ex, ey + 0.06, ex + 0.13, ey + 0.01); }, null, 0.042);
+    else if (e === 'squeeze') P(() => { x.moveTo(ex - d * 0.11, ey - 0.07); x.lineTo(ex + d * 0.06, ey); x.lineTo(ex - d * 0.11, ey + 0.07); }, null, 0.042);
+    // brows: a tapered crescent 0.17 x 0.045 W sitting just above the eye (wide eyes push it up)
+    const [tilt, bl] = brow(d), by = ey - eyeTop - 0.075 - bl - lift + EH * 0.85;
     x.save(); x.translate(ex, by); x.rotate(-d * tilt);
-    if (spec.wig || spec.brows === 'bushy') P(() => { x.moveTo(-0.12, 0.025); x.quadraticCurveTo(0, -0.085, 0.12, 0.025); x.quadraticCurveTo(0, -0.005, -0.12, 0.025); }, spec.browC || '#eeebe6', 0.018);
-    else P(() => { x.moveTo(-0.095, 0.02); x.quadraticCurveTo(0, -0.03, 0.095, 0.02); }, null, spec.brows === 'thin' ? 0.03 : 0.056, spec.browC || INK);
+    const bw = spec.brows === 'thin' ? BROW_T * 0.55 : BROW_T, bL = BROW_L;
+    if (spec.wig || spec.brows === 'bushy') P(() => { x.moveTo(-bL, 0.0); x.quadraticCurveTo(0, -0.04 - bw * 2.4, bL, 0.0); x.quadraticCurveTo(0, -0.04, -bL, 0.0); }, spec.browC || '#eeebe6', 0.02);
+    else P(() => { x.moveTo(-bL, 0.0); x.quadraticCurveTo(0, -0.04 - bw * 2, bL, 0.0); x.quadraticCurveTo(0, -0.04, -bL, 0.0); x.closePath(); }, spec.browC || INK, 0.018, spec.browC || INK);
     x.restore();
   }
   if (spec.glasses) { x.lineWidth = 0.018; x.strokeStyle = '#3a2a1e'; for (const d of [-1, 1]) { x.beginPath(); x.arc(d * EX, EY, 0.135, 0, 7); x.stroke(); } x.beginPath(); x.moveTo(-EX + 0.135, EY); x.quadraticCurveTo(0, EY - 0.04, EX - 0.135, EY); x.stroke(); }
-  const my = MY, m = talk > 0.05 ? 'talk' : mouth0;
+  // talking: lv.talkM picks one of the shape families per frame (flat/small, teeth/o, talk/wideO); else the old flap
+  const my = MY, m = lv.talkM || (talk > 0.05 ? 'talk' : mouth0);
   x.save(); if (m !== 'talk') { const mw = lv.mw || 1; x.translate(0, my); x.scale(mw, mSquash); x.translate(0, -my); }
   if (m === 'talk') { const hh = 0.05 + 0.15 * talk, hw = 0.16 + 0.05 * talk, mp = () => { x.moveTo(-hw, my - 0.02); x.quadraticCurveTo(0, my - 0.04, hw, my - 0.02); x.quadraticCurveTo(hw * 0.9, my + hh, 0, my + hh); x.quadraticCurveTo(-hw * 0.9, my + hh, -hw, my - 0.02); x.closePath(); };
     P(mp, '#4a1a22'); x.save(); x.beginPath(); mp(); x.clip(); x.fillStyle = '#ffffff'; x.fillRect(-hw, my - 0.06, hw * 2, 0.065); x.fillStyle = '#e0687c'; x.beginPath(); x.ellipse(0, my + hh, hw * 0.6, 0.05, 0, 0, 7); x.fill(); x.restore(); P(mp, null, 0.024); }
-  if (m === 'small') P(() => { x.moveTo(-0.065, my); x.quadraticCurveTo(0, my + 0.03, 0.065, my); }, null, 0.024);
+  if (m === 'small') { const tilt = -Math.max(-1, Math.min(1, (lv.turn || 0) * 2)) * 0.07; x.save(); x.translate(0, my); x.rotate(tilt); P(() => { x.moveTo(-SMALL_M, 0); x.quadraticCurveTo(0, 0.04, SMALL_M, 0); }, null, 0.026); x.restore(); }
+  if (m === 'teeth') { P(() => x.roundRect(-0.13, my - 0.03, 0.26, 0.08, 0.03), '#ffffff', 0.024); P(() => { x.moveTo(-0.13, my + 0.01); x.lineTo(0.13, my + 0.01); for (const xx of [-0.065, 0, 0.065]) { x.moveTo(xx, my - 0.03); x.lineTo(xx, my + 0.05); } }, null, 0.01); }
+  if (m === 'wideO') { const ow = 0.096, oh = 0.128, oy = my + 0.04; P(() => x.ellipse(0, oy, ow, oh, 0, 0, 7), '#4a1a22', 0.026); x.save(); x.beginPath(); x.ellipse(0, oy, ow, oh, 0, 0, 7); x.clip(); x.fillStyle = '#ffffff'; x.fillRect(-ow, oy - oh, ow * 2, 0.05); P(() => x.ellipse(0, oy + oh * 0.85, ow * 0.7, 0.05, 0, 0, 7), '#e0687c'); x.restore(); P(() => x.ellipse(0, oy, ow, oh, 0, 0, 7), null, 0.026); }
   if (m === 'smile') P(() => { x.moveTo(-0.18, my - 0.035); x.quadraticCurveTo(0, my + 0.12, 0.18, my - 0.035); }, null, 0.028);
   if (m === 'smirk') P(() => { x.moveTo(-0.12, my + 0.02); x.quadraticCurveTo(0.04, my + 0.06, 0.16, my - 0.035); }, null, 0.028);
   if (m === 'flat') P(() => { x.moveTo(-0.075, my + 0.01); x.lineTo(0.075, my + 0.005); }, null, 0.024);
@@ -216,7 +237,7 @@ function ik2(THREE, A, T, l1, l2, pole, outMid) {
 // Head, hair, wig and beard are painted on one canvas (R units, (0,0) = head centre, +y down) and shown on a flat
 // mesh cut to the painted silhouette (so the depth pass and DOF see the head's true outline, not a square). The face
 // is a second layer just in front, drawn by drawStickyFace. A back canvas shows the back of the head.
-const INK_T = 0.0062;            // the one ink weight (metres, visible line) used on every part: canvas strokes and 3D hulls
+const INK_T = 0.008;             // the one ink weight (metres, visible line) used on every part: canvas strokes and 3D hulls (ink 3.4: .0062 -> .008)
 const HS = 3.0;                  // painted canvas spans HS * R each way
 const OW = 1.06, OH = 0.95, OTOP = 0.065;   // head oval half-width / half-height (R) and how much wider the top is (~1.12:1)
 const RK = 1.08;                 // face frame: 1 radian of the old sphere decal = RK * R on the flat head
@@ -255,7 +276,10 @@ function paintHead(THREE, x, S, spec, back = false, part = 'all') {
     x.strokeStyle = wigD; x.lineWidth = T * 0.7; for (const [px, py, pr] of puffs) { if (pr > 0.5) continue; x.beginPath(); x.arc(px - Math.sign(px) * 0.03, py + 0.02, pr * 0.55, Math.PI * (px > 0 ? -0.2 : 0.3), Math.PI * (px > 0 ? 0.7 : 1.2)); x.stroke(); } }
 
   // --- the head: a slightly wide oval, pure pearly white, crisp even ink line ---
-  if (on('head')) { ovalPath(x); x.fillStyle = skin; x.fill(); shadeIn(() => ovalPath(x), skin, shadeC); ovalPath(x); inkP(null); }
+  if (on('head')) { ovalPath(x); x.fillStyle = skin; x.fill(); shadeIn(() => ovalPath(x), skin, shadeC); ovalPath(x); inkP(null);
+    // heavier lower crescent (ink 3.4; MiloQ 1.3-1.9x, Ricks 1.3x at the bottom): the outer edge grows to +0.45 T at the chin
+    x.beginPath(); const N = 64; for (let i = 0; i <= N; i++) { const th = (i / N) * Math.PI, g = T * 0.5 + T * 0.45 * Math.max(0, Math.sin(th) - 0.15) / 0.85, [a, b] = ovalPt(th, g); i ? x.lineTo(a, b) : x.moveTo(a, b); }
+    for (let i = N; i >= 0; i--) { const [a, b] = ovalPt((i / N) * Math.PI, 0); x.lineTo(a, b); } x.closePath(); x.fillStyle = INK; x.fill(); }
 
   // --- hair cap painted over the top of the head (sits under the hat brim, never through it) ---
   if (on('hf') && hair && !wig) {
@@ -314,6 +338,27 @@ function makeTube(THREE, r0, r1, rings = 11, rad = 8) {
   return { geo: g, update };
 }
 
+// ---------- timing, talking and light helpers (module level, used by the page and by makeSticky) ----------
+// [[time, expr], ...] (sorted): the entry in force at t, switching LEAD (2 f) before each time; since/from feed face()
+export function seqAt(seq, t) { let i = 0; for (let k = 0; k < seq.length; k++) if (t >= seq[k][0] - LEAD) i = k;
+  const on = t >= seq[i][0] - LEAD; return { expr: seq[i][1], since: on && i > 0 ? seq[i][0] - LEAD : -1e9, from: i > 0 ? seq[i - 1][1] : null }; }
+// true from 2 frames before the word: use for pose changes, e.g. at(t, WT(4, 'Hats')) ? 'point' : 'idle'
+export const at = (t, wordTime) => t >= wordTime - LEAD;
+// voice level per frame from EP/mouth.json ({ fps, speakers: { name: [0..1 per frame] } }, written by the audio step)
+export function mouthTrack(M, speaker) { const a = M && M.speakers && M.speakers[speaker]; if (!a) return null; const fps = M.fps || 30;
+  return (t) => { const i = Math.round(t * fps); return i >= 0 && i < a.length ? a[i] : 0; }; }
+// fallback when there is no mouth.json: a syllable-like envelope from the timeline's word times for one speaker
+export function wordsTrack(words, speaker) { const W = words.filter((w) => (w.speaker || 'narrator') === speaker);
+  return (t) => { for (const w of W) if (t >= w.s && t < w.e) { const n = Math.max(1, Math.round((w.e - w.s) / 0.17)), p = (t - w.s) / (w.e - w.s) * n, f = p - Math.floor(p);
+      return Math.min(1, (0.35 + 0.65 * Math.sin(Math.PI * f)) * (0.8 + 0.2 * h01(Math.floor(p) + w.s * 7))); } return 0; }; }
+// head tints per light preset (light 3.5: Ricks heads take the scene light; V ~.91 lit, tinted at night/golden)
+export const HEAD_TINT = { day: [1, 0.97, 0.96], golden: [1, 0.85, 0.68], dawn: [1, 0.85, 0.68], night: [0.72, 0.7, 0.92], storm: [0.86, 0.88, 0.94], interior: [1, 0.95, 0.88], none: [1, 1, 1] };
+// expression tints (chars 3.3): anger floods violet, fright goes pale blue
+const EXPR_TINT = { angry: ['#8a5ad8', 0.3], shock: ['#c9d6ff', 0.4] };   // anger at 30 % keeps the head readably white (full #8a5ad8 floods it purple)
+// standing poses that get the hold-and-accent idle
+const LIVELY = new Set(['idle', 'hips', 'shrug', 'point', 'sword', 'raise', 'brow', 'head', 'hold', 'slump', 'clutch', 'grab', 'sway']);
+let CHAR_N = 0;
+
 export function makeSticky(THREE, spec = {}) {
   spec = { skin: '#fbfbf8', costume: { base: '#3f5a7a' }, hat: 'none', hatC: '#2a2226', trimC: '#d9b24a', hair: null, shoe: '#1e1719', boots: null, legC: '#1a1416', ...spec };
   spec.costume = { seed: spec.seed || 3, ...spec.costume };
@@ -323,7 +368,8 @@ export function makeSticky(THREE, spec = {}) {
   const INKM = inkMaterial(THREE, INK_T, 0.6);   // one ink weight on every 3D part (world-space, like the painted head line)
   const inked = (m) => { const h = new THREE.Mesh(m.geometry, INKM); h.userData.noInk = h.userData.ink = true; h.castShadow = h.receiveShadow = false; h.frustumCulled = m.frustumCulled; m.add(h); return m; };
   // torso: a tunic / jacket - a tall rounded rectangle, rounded shoulders, narrowing a little to a flat hem
-  const tw = spec.wide || 1, BW = 0.135 * tw, prof = [], NP = 30, RT = 0.055, RB = 0.022, BWb = BW * 0.9;
+  // torso half-width: 0.185 = 0.71 W (chars 3.8, was 0.135 = 0.52 W); spec.bw overrides
+  const tw = spec.wide || 1, BW = (spec.bw ?? 0.185) * tw, prof = [], NP = 30, RT = 0.055, RB = 0.022, BWb = BW * 0.9;
   const torsoR = (y) => { const v = (y - HIP) / (TOP - HIP); let r = BWb + (BW - BWb) * Math.min(1, v / 0.75);
     if (y > TOP - RT) r = r - RT + Math.sqrt(Math.max(0, RT * RT - (y - (TOP - RT)) ** 2));
     if (y < HIP + RB) r = r - RB + Math.sqrt(Math.max(0, RB * RB - (HIP + RB - y) ** 2)); return Math.max(0.002, r); };
@@ -349,7 +395,7 @@ export function makeSticky(THREE, spec = {}) {
     g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.55, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); G.shadowTex = new THREE.CanvasTexture(c); }
   const footShadow = () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.2), new THREE.MeshBasicMaterial({ map: G.shadowTex, color: '#1a1420', transparent: true, opacity: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
     m.rotation.x = -Math.PI / 2; m.renderOrder = 1; m.userData.noCheck = m.userData.noDepth = m.userData.noInk = true; root.add(m); return m; };
-  const legs = [-1, 1].map((s) => ({ s, hip: new THREE.Vector3(s * 0.058 * tw, HIP + 0.04, 0), tube: tube(0.0085, 0.0075, legM),
+  const legs = [-1, 1].map((s) => ({ s, hip: new THREE.Vector3(s * (0.058 + (BW / tw - 0.135) * 0.16) * tw, HIP + 0.04, 0), tube: tube(0.0085, 0.0075, legM),
     boot: spec.boots ? tube(0.0135, 0.012, shoeM) : null,
     shoe: inked(add(new THREE.Mesh(shoeG, shoeM), 0, 0, 0)), shadow: footShadow() }));
   const sleeveM = spec.sleeve ? cloth(THREE, spec.sleeve) : null;
@@ -412,11 +458,59 @@ export function makeSticky(THREE, spec = {}) {
   }
   // hand targets are written for the original body (head centre 1.60, wide torso); map them onto the lankier one
   const handY = (y) => (y < 0.9 ? y + 0.02 * Math.max(0, (y - 0.5) / 0.4) : y + 0.02 - 0.15 * Math.min(1, (y - 0.9) / 0.5));
-  function arm(s, hand, pole = [0, -0.6, -0.6]) { const A = arms[s]; T3.set(hand[0] * 0.8, handY(hand[1]), hand[2] * FZ); P3.set(pole[0] + A.sg * 0.45, pole[1], pole[2]).normalize();
+  const armOut = BW - 0.135 * tw;   // the wider torso pushes side-held hands out by the same amount
+  function arm(s, hand, pole = [0, -0.6, -0.6]) { const A = arms[s]; T3.set(hand[0] * 0.8 + Math.sign(hand[0]) * armOut * Math.min(1, Math.abs(hand[0]) / 0.2), handY(hand[1]), hand[2] * FZ); P3.set(pole[0] + A.sg * 0.45, pole[1], pole[2]).normalize();
     const end = ik2(THREE, A.sh, T3, UP, LO, P3, mid); E3.copy(end); M2.copy(mid);
     A.tube.userData.tube.update(A.sh, M2, E3); if (A.sleeve) A.sleeve.userData.tube.update(A.sh, M2, E3, 0, 0.45); A.hand.position.copy(E3);
     tmp.subVectors(E3, M2); A.hand.rotation.z = Math.atan2(tmp.x, -tmp.y) * 0.8; }
   let lastFace = '', fCur = null, fFrom = null, fT0 = 0, fLastT = null, autoTurn = 0, turnDone = NaN;
+  let talkSrc = null, oneLevel = null, lvlSet = false, lastTintKey = '';
+  const cid = CHAR_N++;
+  // ---------- scene light on the character (light 3.5) ----------
+  const glow = spec.glow ?? 1.0, lightTint = new THREE.Color(1, 1, 1), sunW = new THREE.Vector3(), blobOff = new THREE.Vector2(), qT = new THREE.Quaternion(), vT = new THREE.Vector3();
+  const LU = { uSun: { value: new THREE.Vector2() }, uSide: { value: 0.13 }, uTop: { value: 0.05 }, uR: { value: R } };
+  const headLayers = [hairBack, headMesh, hairFront, beardM, headBack, decal].filter(Boolean);
+  for (const m of headLayers) { const mt = m.material; mt.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, LU);
+      sh.vertexShader = 'varying vec2 vHP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHP = position.xy;');
+      sh.fragmentShader = 'varying vec2 vHP;\nuniform vec2 uSun; uniform float uSide, uTop, uR;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  { float xn = clamp(vHP.x / (uR * 1.06), -1.0, 1.0); float g = 0.5 - 0.5 * xn * sign(uSun.x);
+    diffuseColor.rgb *= (1.0 - uSide * g * abs(uSun.x)) * (1.0 + uTop * 0.5 * clamp(vHP.y / uR, -1.0, 1.0)); }`); };
+    mt.customProgramCacheKey = () => 'stickyHeadLit'; }
+  function updSun() { if (!sunW.lengthSq()) { LU.uSun.value.set(0, 0); return; } flat.getWorldQuaternion(qT).invert(); vT.copy(sunW).applyQuaternion(qT);
+    LU.uSun.value.set(THREE.MathUtils.clamp(vT.x / Math.max(0.3, Math.hypot(vT.x, vT.z)), -1, 1), vT.y); }
+  // head colour = glow x light tint (x expression tint on the skin layers), eased by face()
+  const tintC = (e) => { const T = e && spec.tints !== false && EXPR_TINT[e]; return T ? new THREE.Color(1, 1, 1).lerp(new THREE.Color(T[0]), T[1]) : new THREE.Color(1, 1, 1); };
+  const TC = {}, tc = (e) => (TC[e || '-'] ??= tintC(e)), tmpC = new THREE.Color();
+  function exprTint(from, to, k) { const key = [from, to, k.toFixed(3), lightTint.getHexString()].join('|'); if (key === lastTintKey) return; lastTintKey = key;
+    tmpC.copy(tc(from || to)).lerp(tc(to), k);
+    for (const m of headLayers) { m.material.color.copy(lightTint).multiplyScalar(glow); if (m === headMesh || m === decal || m === headBack) m.material.color.multiply(tmpC); } }
+  // body materials: remember the authored colour / emissive so setLight can tint them (and go two-tone with o.lit)
+  const bodyMats = [], seenM = new Set(), castable = [];
+  const regM = (m, col) => { if (!m || seenM.has(m)) return; seenM.add(m); const base = col ? new THREE.Color(col) : m.map || m.emissiveMap ? new THREE.Color(1, 1, 1) : m.emissive.clone();
+    bodyMats.push({ m, c0: m.color.clone(), e0: m.emissive.clone(), c0n: base, e0n: base }); };
+  regM(torso.material); regM(legM, limbC); regM(shoeM, footC); if (sleeveM) regM(sleeveM, spec.sleeve);
+  for (const s of ['l', 'r']) { regM(arms[s].cap.material); castable.push(arms[s].tube, arms[s].hand); if (arms[s].sleeve) castable.push(arms[s].sleeve); }
+  for (const l of legs) { castable.push(l.tube, l.shoe); if (l.boot) castable.push(l.boot); }
+  castable.push(torso);
+  for (const m of [hairBack, headMesh, hairFront, beardM].filter(Boolean)) { m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: m.material.map, alphaTest: 0.5 }); castable.push(m); }
+  // ---------- anger steam: two puffs of 10 f from the sides of the head (chars 3.3) ----------
+  let puffs = null;
+  function steam(on, t) { if (!on) { if (puffs) puffs.visible = false; return; }
+    if (!puffs) { puffs = new THREE.Group(); head.add(puffs); const wm = new THREE.MeshBasicMaterial({ color: '#f4f2f6', transparent: true, depthWrite: false }), km = new THREE.MeshBasicMaterial({ color: INK, transparent: true, depthWrite: false });
+      for (const sx of [-1, 1]) { const g = new THREE.Group(); g.userData.sx = sx; for (const [x, y, r] of [[0, 0, 0.05], [sx * 0.045, 0.03, 0.04], [-sx * 0.03, 0.045, 0.035]]) {
+          const k = new THREE.Mesh(new THREE.CircleGeometry(r + INK_T * 0.8, 20), km), w = new THREE.Mesh(new THREE.CircleGeometry(r, 20), wm); k.position.set(x, y, 0); w.position.set(x, y, 0.002); g.add(k, w); }
+        g.traverse((o) => { o.userData.noCheck = o.userData.noDepth = o.userData.noInk = true; }); puffs.add(g); } }
+    puffs.visible = true; puffs.children.forEach((g, i) => { const per = 1.1, ph = ((t + i * per / 2 + sd * 0.3) % per) / (10 / 30); const vis = ph < 1; g.visible = vis; if (!vis) return;
+      const k = ease(Math.min(1, ph * 1.6)); g.position.set(g.userData.sx * R * (0.95 + 0.25 * ph), R * (0.55 + 0.5 * ph), HZ + 0.01); g.scale.setScalar(0.5 + 0.8 * k); g.children.forEach((m) => (m.material.opacity = 1)); }); }
+  // ---------- hold-and-accent idle (chars 3.5): every 1.2-2.8 s (x2 for o.calm) a 5 f move to new held targets ----------
+  function accent(t, calm, times) { const seed = sd * 7.3 + 3.1; let a0 = -1e9, i = -1;
+    if (times && times.length) { for (let k = 0; k < times.length; k++) if (t >= times[k]) { a0 = times[k]; i = k; } }
+    else { let a = h01(seed) * 1.2; i = 0; while (i < 900) { const d = (1.2 + h01(seed * 3.7 + i) * 1.6) * (calm ? 2 : 1); if (a + d > t) break; a += d; i++; } a0 = a; }
+    const tgt = (j) => j < 0 ? [0, 0, 0] : [(h01(seed * 5.1 + j) < 0.3 ? 0 : (h01(seed * 2.9 + j) - 0.5) * 0.7), (h01(seed * 6.3 + j) - 0.5) * 0.16, (h01(seed * 8.7 + j) - 0.5) * 0.05];
+    const A = tgt(i - 1), B = tgt(i), k = ease(Math.min(1, Math.max(0, (t - a0) * 30 / 5)));
+    return [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k, A[2] + (B[2] - A[2]) * k]; }
+  const ease01 = (a, b, x) => ease(Math.min(1, Math.max(0, (x - a) / (b - a))));
+  const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   // 3/4 cheat (MiloQ): turned figures slide the face across the head toward where they look, hair and wig the other way,
   // and the jacket's front a little. tu -1..1 (+ = facing the viewer's right); api.turn overrides the automatic value
   const WF = SPAN * RK * R;
@@ -432,38 +526,102 @@ export function makeSticky(THREE, spec = {}) {
     // detach the hat into another parent, keeping where it is in the world
     dropHat(parent) { if (!hat) return null; const h = hat; parent.attach(h); hat = null; return h; },
     putHat(h) { head.attach(h); h.position.set(0, R * 0.78 + (h.userData.dy || 0), -0.01); h.rotation.set(0, 0, 0); hat = h; },
-    // the face lives on its own (deterministic from t and the seed): blinks, glances, brow lifts, mouth shifts; a new
-    // expression blends in over 0.15 s when time runs on continuously (a jump in t snaps, so stills stay stable)
-    face(expr, t = 0, talk = 0) { applyTurn(); const tq = Math.round(talk * 6);
-      const cont = fLastT !== null && t >= fLastT && t - fLastT < 0.25;
-      if (expr !== fCur) { fFrom = cont && fCur ? fCur : null; fT0 = t; fCur = expr; } else if (!cont) fFrom = null;
-      fLastT = t; let k = fFrom ? (t - fT0) / 0.15 : 1; if (k >= 1) { fFrom = null; k = 1; }
-      const L = liveFace(sd * 13 + 1, t + sd * 0.37); L.from = fFrom; L.k = k;
-      const key = [expr, fFrom, k.toFixed(2), tq, L.blink, L.gx.toFixed(3), L.gy.toFixed(3), L.lift.toFixed(3), L.mw.toFixed(3), F_SWEAT(expr) ? Math.floor(t * 15) : 0].join('|'); if (key === lastFace) return; lastFace = key;
+    // the face lives on its own (deterministic from t and the seed): blinks, glances, brow lifts, mouth shifts.
+    // A new expression is an instant swap hidden by a 4-frame blink (chars 3.2): pass o.since (the time it began) and
+    // o.from (the one before) for frame-exact stills, or let continuous time find the change (a jump in t snaps).
+    // talk: the old 0..1 flap (number) still works; with setTalk()/talkLevel() the mouth follows the voice level with
+    // 4-5 shape families and nods on stressed syllables (chars 3.6).
+    face(expr, t = 0, talk = 0, o = {}) { applyTurn();
+      if (Array.isArray(expr)) { const q = seqAt(expr, t); expr = q.expr; o = { ...o, since: q.since, from: q.from }; }
+      let since = -1e9, from = null;
+      if (o.since !== undefined) { since = o.since; from = o.from || null; fCur = expr; fLastT = t; }
+      else { const cont = fLastT !== null && t >= fLastT && t - fLastT < 0.25;
+        if (expr !== fCur) { fFrom = cont && fCur ? fCur : null; fT0 = cont && fCur ? t : -1e9; fCur = expr; } else if (!cont) { fFrom = null; fT0 = -1e9; }
+        fLastT = t; since = fT0; from = fFrom; }
+      const L = liveFace(sd * 13 + 1, t + sd * 0.37); let k = 1;
+      { const f = Math.floor((t - since) * 30 + 1e-6); if (from && from !== expr && f >= 0 && f < 4) { L.blink = Math.max(L.blink, BLINK[f]); if (f < 1) k = 0; } }
+      L.from = k < 1 ? from : null; L.k = k;
+      // expression tint (anger flush, fright pale), eased over 8 f from the previous expression's tint
+      { const kt = from ? ease(Math.min(1, Math.max(0, (t - since) * 30 / 8))) : 1; exprTint(from, expr, kt); }
+      steam(expr === 'angry' && spec.steam !== false, t);
+      // talking: level from the arg, a one-frame talkLevel(), or the setTalk() source (read 1 f ahead: the mouth leads)
+      let lvl = typeof talk === 'number' && talk > 0 ? talk : 0, src = null;
+      if (oneLevel !== null) { lvl = oneLevel; oneLevel = null; } else if (talkSrc) { src = talkSrc; lvl = src(t + 1 / 30); }
+      const useFam = src || lvlSet; lvlSet = false;
+      if (useFam && lvl > 0.05) { const fr = Math.round(t * 30), h = h01(sd * 1.3 + fr * 0.618);
+        L.talkM = lvl < 0.15 ? (h < 0.5 ? 'flat' : 'small') : lvl < 0.45 ? (h < 0.55 ? 'teeth' : 'o') : (h < 0.6 ? 'talk' : 'wideO'); }
+      // nods: a 4 f dip on a sharp rise in level (a stressed syllable); head tilts 0 -> .07 -> 0, body drops 8 mm, brows lift
+      if (src) { const fr = Math.round(t * 30); let nod = 0;
+        const onset = (n) => { const v = src(n / 30); return v > 0.6 && v - src((n - 1) / 30) > 0.35; };
+        for (let j = 0; j < 4; j++) if (onset(fr - j)) { let busy = false; for (let q = 1; q <= 14; q++) if (onset(fr - j - q)) { busy = true; break; }   // at most one nod per ~0.5 s
+          if (!busy) nod = [0.03, 0.07, 0.04, 0.012][j]; break; }
+        if (nod) { head.rotation.x += nod; body.position.y -= 0.008 * nod / 0.07; L.lift += 0.05 * nod / 0.07; } }
+      const tq = L.talkM ? Math.round(lvl * 6) : Math.round(talk * 6);
+      L.turn = Math.round(THREE.MathUtils.clamp(api.turn ?? autoTurn, -1, 1) * 10) / 10;
+      const key = [expr, L.from, k, tq, L.talkM, L.turn, L.blink, L.gx.toFixed(3), L.gy.toFixed(3), L.lift.toFixed(3), L.mw.toFixed(3), F_SWEAT(expr) ? Math.floor(t * 15) : 0].join('|'); if (key === lastFace) return; lastFace = key;
       drawStickyFace(fx, FS, faceSpec, expr, t, tq / 6, L);
       if (extraFace) {   // old drawExtra callbacks draw in the previous face frame (eye at S/2 + 70*S/512, 0.55*S): map that onto the new eyes
         const k = FS / SPAN, ox = FS / 2 + 70 * FS / 512, oy = 0.55 * FS, nx = FS / 2 + EX * k, ny = FS / 2 + EY * k, s = 0.8;
         fx.setTransform(s, 0, 0, s, nx - ox * s, ny - oy * s); extraFace(fx, FS, expr); fx.setTransform(1, 0, 0, 1, 0, 0); }
       ftex.needsUpdate = true; },
+    // mouth level source: fn(t) -> 0..1 (see mouthTrack / wordsTrack), or null to stop
+    setTalk(fn) { talkSrc = fn || null; },
+    // one frame's mouth level 0..1 (call before face()/place() each frame the character speaks)
+    talkLevel(x) { oneLevel = Math.max(0, Math.min(1, x)); lvlSet = true; },
+    // scene light (light 3.5): preset name or [r,g,b] head tint; o.sun = world direction toward the sun (13 % side
+    // gradient away from it, contact blob pushed o.blob m away, default .25 by day); o.lit = two-tone bodies for
+    // tone.js lighting (colour .45, emissive tint x .55); o.cardShadow = heads and bodies cast card shadows (golden)
+    setLight(preset, o = {}) { const ht = Array.isArray(preset) ? preset : HEAD_TINT[preset] || HEAD_TINT.day; lightTint.setRGB(ht[0], ht[1], ht[2]);
+      if (o.sun) sunW.copy(o.sun).normalize(); else sunW.set(0, 0, 0);
+      LU.uSide.value = o.side ?? 0.13; LU.uTop.value = o.top ?? 0.05;
+      const blob = o.blob ?? (preset === 'day' ? 0.25 : 0); if (o.sun && blob) { const h = Math.hypot(sunW.x, sunW.z) || 1; blobOff.set(-sunW.x / h * blob, -sunW.z / h * blob); } else blobOff.set(0, 0);
+      shadowG.children[0].position.set(blobOff.x, 0.01, blobOff.y);
+      for (const B of bodyMats) { if (o.lit) { B.m.color.setRGB(0.45, 0.45, 0.45).multiply(B.c0n); B.m.emissive.copy(lightTint).multiplyScalar(0.55).multiply(B.e0n); }
+        else { B.m.color.copy(B.c0); B.m.emissive.copy(B.e0).multiply(lightTint); } }
+      const cs = !!o.cardShadow; for (const m of castable) { m.castShadow = cs; }
+      lastTintKey = ''; exprTint(null, fCur, 1); updSun(); },
+    // stand at p facing ry with a pose and an expression (string or [[time, expr], ...]); standing poses hold still
+    // and accent every 1.2-2.8 s (face slide +-0.35 rad, head roll +-0.08, weight shift +-0.025 m). o.calm: extras
+    // (gaps x2). o.still: no accents. o.accents: [times] to accent on (e.g. stressed words). o.look scales the slide.
+    place(cam, p, ry = 0, pose = 'idle', expr = 'neutral', t = 0, o = {}) { root.visible = true; root.position.copy(p);
+      let roll = 0;
+      if (LIVELY.has(pose) && !o.still) { const [yw, rl, sh] = accent(t, o.calm, o.accents); ry += yw * (o.look ?? 1); roll = rl;
+        root.position.x += sh * Math.cos(ry); root.position.z -= sh * Math.sin(ry); }
+      root.rotation.set(0, ry, 0); if (cam) api.face2cam(cam);
+      api.pose(pose, t, o); head.rotation.z += roll; api.face(expr, t, o.talk || 0, o); },
+    // walk from a to b between shot fractions u0..u1 (eased), facing the way it walks, legs scissoring along the
+    // travel direction with planted feet; before u0 / after u1 it stands (place) facing o.ry0 / ry
+    walkTo(cam, a, b, u, u0, u1, ry, pose, expr, t, o = {}) { const k = ease01(u0, u1, u), moving = u > u0 && u < u1;
+      const p = a.clone().lerp(b, k), d = b.clone().sub(a);
+      if (moving) { const yaw = Math.atan2(d.x, d.z); root.visible = true; root.position.copy(p); root.rotation.set(0, yaw, 0); if (cam) api.face2cam(cam);
+        const dir = wrapA(yaw - root.rotation.y); api.pose(o.run ? 'run' : 'walk', t, { ...o, dir, dist: k * d.length() }); api.face(expr, t, o.talk || 0, o); }
+      else api.place(cam, p, u <= u0 ? (o.ry0 ?? ry) : ry, u <= u0 ? (o.pose0 || pose) : pose, expr, t, o); },
     // billboard (the reference's figures always face the camera): turn the root's yaw toward the camera, keeping
     // (1 - k) of the character's own facing so walks and turns still read as a 3/4 cheat. A character facing more
     // than ~125 degrees away keeps its back to the camera instead. Call every frame after place()/root.rotation is set.
     face2cam(cam, k = 0.8) { const P = root.getWorldPosition(tmpW), own = root.rotation.y, to = Math.atan2(cam.position.x - P.x, cam.position.z - P.z);
       const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)); let base = to, d = wrap(own - to); autoTurn = Math.sin(d); if (Math.abs(d) > 2.2) { base = to + Math.PI; d = wrap(own - base); autoTurn = 0; }
-      root.rotation.y = base + d * (1 - k); applyTurn(); shadowG.rotation.y = -root.rotation.y; root.updateMatrixWorld(true); return root.rotation.y; },
+      root.rotation.y = base + d * (1 - k); applyTurn(); shadowG.rotation.y = -root.rotation.y; root.updateMatrixWorld(true); updSun(); return root.rotation.y; },
     look(cam, max = 0.7) { root.updateMatrixWorld(true); const local = root.worldToLocal(cam.position.clone()); const ang = Math.atan2(local.x, local.z);
       head.rotation.y = THREE.MathUtils.clamp(ang, -max, max) * 0.4; head.rotation.x = THREE.MathUtils.clamp(-Math.atan2(local.y - HC, Math.hypot(local.x, local.z)) * 0.2, -0.15, 0.15); },
     // poses. t in seconds. o.k = progress 0..1 for one-shot actions, o.ph = phase offset
     pose(name, t = 0, o = {}) {
       const ph = o.ph || 0, br = Math.sin(t * 2.1 + ph);
-      body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); head.position.set(0, HC, 0);
+      body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); head.position.set(0, HC, 0); head.rotation.x = 0; head.rotation.z = 0;
       let fl = [-0.1, 0.05, 0.0], fr = [0.1, 0.05, 0.0], hl = [-0.28, 0.66 + br * 0.01, 0.05], hr = [0.28, 0.66 + br * 0.01, 0.05];
       body.position.y = br * 0.004; let lift = [0, 0];
-      if (name === 'walk' || name === 'run') { const f = (name === 'run' ? 9.5 : 6.4) * (o.speed || 1), a = t * f + ph, st = name === 'run' ? 0.22 : 0.15;
-        for (const [i, s] of [[0, 1], [1, -1]]) { const c = Math.sin(a * 1 + (i ? Math.PI : 0)); const up = Math.max(0, Math.cos(a + (i ? Math.PI : 0))) * (name === 'run' ? 0.13 : 0.08);
-          const f3 = [s * -0.09, 0.05 + up, c * st]; if (i === 0) fl = f3; else fr = f3; lift[i] = up * 2; }
-        body.position.y = Math.abs(Math.sin(a)) * (name === 'run' ? 0.04 : 0.02); body.rotation.x = name === 'run' ? 0.12 : 0.03;
-        const sw = Math.sin(a) * (name === 'run' ? 0.24 : 0.16); hl = [-0.27, 0.74, -sw]; hr = [0.27, 0.74, sw]; }
+      if (name === 'walk' || name === 'run') {   // chars 3.4: scissoring legs along the travel direction, planted feet, bob lowest at contact
+        const run = name === 'run', SL = o.step || (run ? 0.75 : 0.5), A = SL / 2, dir = o.dir || 0, dx = Math.sin(dir), dz = Math.cos(dir);
+        const a = o.dist !== undefined ? Math.PI * o.dist / SL + ph : t * (run ? 10.4 : 8.2) * (o.speed || 1) + ph;   // 11.5 f per step in place
+        const pass = Math.abs(Math.cos(a));
+        body.position.y = (run ? -0.06 : -0.045) + pass * (run ? 0.09 : 0.06);              // 3.5 % H, lowest at contact
+        const lean = (run ? 0.10 : 0.02) + 0.08 * (1 - pass);                              // lean cycles ~1 -> 6 deg toward travel
+        body.rotation.set(lean * dz, 0, -lean * dx + Math.sin(a) * 0.035);
+        for (const [i, s] of [[0, 1], [1, -1]]) { const ai = a + (i ? Math.PI : 0), c = (2 / Math.PI) * Math.asin(Math.max(-1, Math.min(1, Math.sin(ai))));   // triangle: stance foot moves at exactly -v (planted)
+          const up = Math.max(0, Math.cos(ai)) * (run ? 0.16 : 0.10);
+          const f3 = [s * -0.09 + c * A * dx, 0.05 + up - body.position.y, c * A * dz / FZ]; if (i === 0) fl = f3; else fr = f3; lift[i] = up * 2; }
+        const sw = Math.sin(a) * (run ? 0.30 : 0.22); hl = [-0.27 - sw * dx, 0.74, -sw * dz]; hr = [0.27 + sw * dx, 0.74, sw * dz];
+        head.rotation.z = Math.sin(a - 0.5) * 0.04; }
       if (name === 'jig') { const a = t * 9 + ph; fl = [-0.12, 0.05 + Math.max(0, Math.sin(a)) * 0.2, Math.max(0, Math.sin(a)) * 0.1]; fr = [0.12, 0.05 + Math.max(0, -Math.sin(a)) * 0.2, Math.max(0, -Math.sin(a)) * 0.1];
         body.position.y = Math.abs(Math.sin(a)) * 0.04; body.rotation.z = Math.sin(a * 0.5) * 0.06; hl = [-0.44, 1.5 + Math.sin(a) * 0.08, 0.06]; hr = [0.44, 1.5 - Math.sin(a) * 0.08, 0.06]; }
       if (name === 'cheer') { const a = Math.sin(t * 7 + ph); hl = [-0.56, 1.78 + a * 0.04, 0.1]; hr = [0.56, 1.78 - a * 0.04, 0.1]; body.position.y += Math.max(0, a) * 0.03; }
