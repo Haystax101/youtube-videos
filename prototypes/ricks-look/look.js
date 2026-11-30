@@ -4,15 +4,18 @@
 //
 //   import { makeLook } from '../../prototypes/ricks-look/look.js';
 //   const L = makeLook(THREE, { canvas, W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass } });
+//   ricks chain: makeLook(THREE, { ..., addons: { ..., OutputPass }, srgb: true, ink: true, lens: true, grade: 'day' })
 //   per frame: L.dof(...);  L.whip(dx, dy);  L.render();
 //
 // Opt-in options (the measured rebuild, /tmp study light + colour + ink + depth reports):
 //   srgb: true   the composer buffers hold LINEAR light (they always did; the old chain wrote them to the canvas raw,
-//                ~gamma 2.2 too dark and over-saturated). The last pass now does: whip blur (linear) -> tone map
-//                (renderer.toneMappingExposure is live again, so ENV exp works) -> sRGB encode -> display grade
-//                (lift/gain/gamma, sat by zone, split tone, vignette; L.setGrade). Bloom only on HDR emissives
-//                (linear luminance > bloomThreshold, default 1.0).
-//                toneMap: 'neutral' (default: Khronos PBR Neutral, rolls off sails and white heads) | 'none' | 'aces'.
+//                ~gamma 2.2 too dark and over-saturated). Chain: RenderPass -> InkPass -> lens DOF -> bloom -> OutputPass
+//                (three's, when the page passes addons.OutputPass; else an identical built-in pass: tone map with
+//                renderer.toneMappingExposure, so ENV exp works again, then sRGB encode) -> display grade (whip blur,
+//                lift/gain/gamma, sat by zone, split tone, vignette; L.setGrade(name | array | obj | 'off')).
+//                Bloom only on HDR emissives (linear luminance > bloomThreshold, default 1.5).
+//                toneMap: 'neutral' (default: Khronos PBR Neutral, rolls off sails and white heads) | 'none' (linear,
+//                exposure only, clips) | 'aces'.  Lights must be about HALF the old chain's (see GRADES).
 //   ink: true    world ink pass (ink.js) right after the RenderPass, before the DOF: L.ink.set({...}); classes via
 //                inkClass(root, 'world'|'silhouette'|'occluder'|'hidden') (re-exported here), bakeInkNormals(geo).
 //   lens: true   thin-lens DOF (lensdof.js, half-res gather) that reads the ink pre-pass depth instead of its own depth
@@ -26,12 +29,23 @@ import { makeLensDofPass } from './lensdof.js';
 export { inkClass, bakeInkNormals };
 
 // Display-space grades: [liftR, liftG, liftB, gain, gamma, satShadow, satMid, satHigh, tintS rgb, tintH rgb, vignette]
-// (the colour study's fit.py parameter order, applied after tone map + sRGB encode). 'neutral' = identity.
+// (the colour study's fit.py parameter order, applied AFTER the OutputPass). Fitted 30 Nov with fit.py targets on the
+// fixed chain (OutputPass Neutral, ink gammaBlend 1) of the 021 set with its lights at 0.5x (sun 1.4, hemi .8, fill .4):
+//   day: stills 2, 9.5, 20, 31.5;  night: still 12 (one frame only: refit when there are more night shots).
+// dawn / storm are not fitted yet: they use the day fit, softened. 'neutral' = identity; setGrade('off') skips the maths.
 export const GRADES = {
   neutral: [0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0],
-  day: [0.06, 0.035, 0.07, 1.0, 1.0, 0.85, 1.12, 1.05, 0.0, -0.004, 0.012, 0.012, 0.008, -0.012, 0.14],
-  night: [0.035, 0.02, 0.09, 1.0, 1.0, 0.9, 1.15, 1.0, -0.01, -0.01, 0.04, 0.0, 0.0, 0.0, 0.2],
+  day: [0.165, 0.014, 0.099, 1.105, 0.848, 0.503, 1.599, 1.599, -0.044, 0.033, 0.0995, -0.054, -0.0515, -0.065, 0.249],
+  night: [0.0005, 0.0018, 0.199, 0.970, 0.902, 0.866, 1.511, 0.500, -0.020, 0.009, -0.046, -0.099, -0.036, 0.099, 0.059],
+  dawn: [0.12, 0.02, 0.08, 1.07, 0.9, 0.7, 1.4, 1.3, -0.02, 0.02, 0.06, 0, -0.03, -0.06, 0.2],
+  storm: [0.10, 0.03, 0.09, 1.05, 0.9, 0.7, 1.2, 1.1, -0.03, 0.02, 0.07, -0.03, -0.03, -0.02, 0.22],
 };
+
+// Lens DOF by shot type (depth report DOFPX, re-calibrated 30 Nov on the 021 deck so the background reads sigma ~6-9 px at
+// 1080 in MS / CU / inserts; the sky and clouds sit at infinity and get the full cInf). cInf = blur radius at infinity, px.
+export const DOFPX = { insert: 30, cu: 28, ms: 26, ots: 26, fs: 12, ws: 0, ews: 0, establishing: 0 };
+/** shot type from the width (m) the frame shows across: <=1.4 CU, <=3 MS, <=6 FS, else WS (depth report autoType) */
+export const shotType = (w) => (w <= 1.4 ? 'cu' : w <= 3 ? 'ms' : w <= 6 ? 'fs' : 'ws');
 
 export function makeLook(THREE, { canvas, W, H, scene, cam, addons, exposure = 1.0, sat = 1.06, warm = 0.0, bloom = 0.22,
   srgb = false, toneMap = 'neutral', grade: gradeP = 'day', bloomThreshold, ink = false, inkOpts = {}, lens = false }) {
@@ -91,32 +105,43 @@ export function makeLook(THREE, { canvas, W, H, scene, cam, addons, exposure = 1
   // ---- bloom ----
   const bloomPass = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), bloom, 0.5, bloomThreshold ?? (srgb ? 1.5 : 0.88)); composer.addPass(bloomPass);
 
-  // ---- final pass ----
-  let grade;
+  // ---- final passes ----
+  // srgb: OutputPass (tone map + sRGB encode, exactly three's; the page passes addons.OutputPass, else an equivalent
+  // ShaderPass is built here) then the display-space grade (whip blur, lift/gain/gamma, sat by zone, split tone, vignette).
+  let grade, outPass = null;
   if (srgb) {
-    const TM = { none: 0, neutral: 1, aces: 2 }[toneMap] ?? 1;
-    grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, blur: { value: new THREE.Vector2() }, exposure: { value: exposure }, tm: { value: TM },
-      lift: { value: new THREE.Vector3() }, gain: { value: 1 }, gam: { value: 1 }, satS: { value: 1 }, satM: { value: 1 }, satH: { value: 1 },
-      tintS: { value: new THREE.Vector3() }, tintH: { value: new THREE.Vector3() }, vig: { value: 0 }, satAll: { value: 1 } },
-      vertexShader: VERT,
-      fragmentShader: /* glsl */`uniform sampler2D tDiffuse; uniform vec2 blur; uniform float exposure, gain, gam, satS, satM, satH, vig, satAll; uniform int tm;
-        uniform vec3 lift, tintS, tintH; varying vec2 vUv;
-        vec3 neutralTM(vec3 c){   // Khronos PBR Neutral (three's NeutralToneMapping)
-          float x = min(c.r, min(c.g, c.b)); float off = x < 0.08 ? x - 6.25 * x * x : 0.04; c -= off;
+    renderer.toneMapping = { none: THREE.LinearToneMapping, neutral: THREE.NeutralToneMapping, aces: THREE.ACESFilmicToneMapping }[toneMap] ?? THREE.NeutralToneMapping;
+    if (addons.OutputPass) outPass = new addons.OutputPass();
+    else {
+      outPass = new ShaderPass({ uniforms: { tDiffuse: { value: null }, exposure: { value: exposure }, tm: { value: 0 } }, vertexShader: VERT,
+        fragmentShader: /* glsl */`uniform sampler2D tDiffuse; uniform float exposure; uniform int tm; varying vec2 vUv;
+        vec3 neutralTM(vec3 c){ float x = min(c.r, min(c.g, c.b)); float off = x < 0.08 ? x - 6.25 * x * x : 0.04; c -= off;
           float peak = max(c.r, max(c.g, c.b)); if (peak < 0.76) return c;
           float d = 0.24; float np = 1.0 - d * d / (peak + d - 0.76); c *= np / peak;
           float g = 1.0 - 1.0 / (0.15 * (peak - np) + 1.0); return mix(c, vec3(np), g); }
-        vec3 acesTM(vec3 c){ c *= 0.6; return clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0); }
+        vec3 acesTM(vec3 c){ c *= exposure / 0.6; mat3 i = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777);
+          mat3 o = mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602);
+          c = i * c; vec3 a = c * (c + 0.0245786) - 0.000090537; vec3 b = c * (0.983729 * c + 0.4329510) + 0.238081; return clamp(o * (a / b), 0.0, 1.0); }
         vec3 enc(vec3 c){ c = clamp(c, 0.0, 1.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
+        void main(){ vec3 c = max(texture2D(tDiffuse, vUv).rgb, 0.0);
+          if (tm == 2) c = acesTM(c); else { c *= exposure; if (tm == 1) c = neutralTM(c); }
+          gl_FragColor = vec4(enc(c), 1.0); }` });
+      outPass.uniforms.tm.value = { none: 0, neutral: 1, aces: 2 }[toneMap] ?? 1;
+    }
+    composer.addPass(outPass);
+    grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, blur: { value: new THREE.Vector2() }, on: { value: 1 },
+      lift: { value: new THREE.Vector3() }, gain: { value: 1 }, gam: { value: 1 }, satS: { value: 1 }, satM: { value: 1 }, satH: { value: 1 },
+      tintS: { value: new THREE.Vector3() }, tintH: { value: new THREE.Vector3() }, vig: { value: 0 }, satAll: { value: 1 } },
+      vertexShader: VERT,
+      fragmentShader: /* glsl */`uniform sampler2D tDiffuse; uniform vec2 blur; uniform float on, gain, gam, satS, satM, satH, vig, satAll;
+        uniform vec3 lift, tintS, tintH; varying vec2 vUv;
         void main(){ vec3 c = vec3(0.0);
           if (length(blur) > 0.0005) { for (int i = -8; i <= 8; i++) c += texture2D(tDiffuse, vUv + blur * float(i) / 8.0).rgb; c /= 17.0; } else c = texture2D(tDiffuse, vUv).rgb;
-          c = max(c, 0.0) * exposure;
-          if (tm == 1) c = neutralTM(c); else if (tm == 2) c = acesTM(c);
-          c = enc(c);                                                     // display space from here on
+          if (on < 0.5) { gl_FragColor = vec4(c, 1.0); return; }
           c = lift + (gain - lift) * c;                                   // lift / gain (black point never pure black)
           c = pow(max(c, 0.0), vec3(1.0 / gam));
           float y = dot(c, vec3(0.2126, 0.7152, 0.0722));
-          float wS = 1.0 - smoothstep(0.0, 0.55, y), wH = smoothstep(0.45, 1.0, y), wM = 1.0 - wS - wH;
+          float wS = 1.0 - smoothstep(0.0, 0.55, y), wH = smoothstep(0.45, 1.0, y);
           float s = (satM + (satS - satM) * wS + (satH - satM) * wH) * satAll;
           c = y + s * (c - y);
           c += wS * tintS + wH * tintH;                                   // split tone
@@ -137,7 +162,8 @@ export function makeLook(THREE, { canvas, W, H, scene, cam, addons, exposure = 1
 
   /** srgb only: a GRADES name, a 15-number array (fit.py order) or { lift:[r,g,b], gain, gamma, satS, satM, satH, tintS, tintH, vig, sat } */
   function setGrade(g) {
-    if (!srgb) return; const u = grade.uniforms; if (typeof g === 'string') g = GRADES[g] || GRADES.neutral;
+    if (!srgb) return; const u = grade.uniforms;
+    if (g === false || g === null || g === 'off') { u.on.value = 0; return; } u.on.value = 1; if (typeof g === 'string') g = GRADES[g] || GRADES.neutral;
     if (Array.isArray(g)) g = { lift: g.slice(0, 3), gain: g[3], gamma: g[4], satS: g[5], satM: g[6], satH: g[7], tintS: g.slice(8, 11), tintH: g.slice(11, 14), vig: g[14] };
     if (g.lift) u.lift.value.fromArray(g.lift); if (g.gain != null) u.gain.value = g.gain; if (g.gamma != null) u.gam.value = g.gamma;
     for (const k of ['satS', 'satM', 'satH', 'vig']) if (g[k] != null) u[k].value = g[k];
@@ -145,16 +171,24 @@ export function makeLook(THREE, { canvas, W, H, scene, cam, addons, exposure = 1
   }
   setGrade(gradeP);
 
-  const hidden = [];
+  const hidden = [], _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3();
   return {
-    renderer, composer, grade, bloomPass, dofPass: dofPass || lensPass, lensPass, depthRT, ink: inkPass, setGrade, srgb,
+    renderer, composer, grade, outPass, bloomPass, dofPass: dofPass || lensPass, lensPass, depthRT, ink: inkPass, setGrade, srgb,
     dof: lens
       ? (focus, cInf = 0, nearOn = 0) => lensPass.set(Math.max(0.05, focus), cInf, nearOn)
       : (focus, amount, zone = 0.6) => { dofPass.uniforms.focus.value = focus; dofPass.uniforms.amount.value = amount; dofPass.uniforms.zone.value = zone; },
+    /** lens only: default-on DOF for a shot. eye = the speaking character's eyes (Vector3 or an Object3D such as
+     *  char.head); type = 'insert'|'cu'|'ms'|'ots'|'fs'|'ws'|... or omit and give width (m across the frame);
+     *  k scales the blur (1 = DOFPX); nearOn 1 lets a blurred foreground prop spill. Call after the camera is placed. */
+    dofShot({ eye, type, width, k = 1, nearOn = 0 } = {}) {
+      if (!lensPass || !eye) return 0; const p = eye.isObject3D ? eye.getWorldPosition(_v1) : _v1.copy(eye);
+      cam.getWorldDirection(_v2); const focus = Math.max(0.3, p.sub(cam.position).dot(_v2));
+      const c = (DOFPX[type ?? (width != null ? shotType(width) : 'ms')] ?? 0) * k; lensPass.set(focus, c, nearOn); return c;
+    },
     whip(dx, dy) { grade.uniforms.blur.value.set(dx, dy); },
     render() {
-      if (srgb) grade.uniforms.exposure.value = renderer.toneMappingExposure;   // pages set this per ENV
-      if (inkPass) inkPass.active = !!ink || lensPass.uniforms.cInf.value >= 0.125;   // pre-pass only when something reads it
+      if (outPass && outPass.uniforms.tm) outPass.uniforms.exposure.value = renderer.toneMappingExposure;   // pages set this per ENV (three's OutputPass reads it itself)
+      if (inkPass) inkPass.active = !!ink || (!!lensPass && lensPass.uniforms.cInf.value >= 0.125);   // pre-pass only when something reads it
       if (!lens && dofPass.uniforms.amount.value > 0.001) {
         hidden.length = 0; scene.traverse((o) => { if (o.visible && (o.isSprite || o.isPoints || o.userData.noDepth)) { hidden.push(o); o.visible = false; } });
         const bg = scene.background, fog = scene.fog; scene.background = new THREE.Color(1000, 0, 0); scene.fog = null; scene.overrideMaterial = depthMat;

@@ -10,7 +10,7 @@
 //
 //   const dof = makeLensDofPass(THREE, { Pass, FullScreenQuad }, { W, H, depthTex: ink.pre.texture });
 //   composer.addPass(dof);  per frame: dof.set(focus, cInf, nearOn)
-export function makeLensDofPass(THREE, { Pass, FullScreenQuad }, { W, H, depthTex, maxCoC = 24, taps = 40, nearTaps = 20 }) {
+export function makeLensDofPass(THREE, { Pass, FullScreenQuad }, { W, H, depthTex, maxCoC = 32, taps = 48, nearTaps = 20 }) {
   const hw = Math.round(W / 2), hh = Math.round(H / 2);
   const half = new THREE.WebGLRenderTarget(hw, hh, { type: THREE.HalfFloatType, depthBuffer: false });
   const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';

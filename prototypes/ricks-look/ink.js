@@ -15,9 +15,10 @@
 
 const DEF = {
   color: '#0b0a0c', strength: 1.0,          // near-black, neutral (reference cores luma 0-20 in focus)
-  widthNear: 3.4, widthFar: 2.2,            // px at 1080x1920 for silhouettes / depth jumps, at distNear / distFar
-  distNear: 4, distFar: 60,                 // m (our sets are smaller than the bridge: deck 4 m, far shore 60 m)
-  creaseScale: 0.7,                         // crease width / silhouette width (reference 2.2 / 3.1)
+  widthNear: 2.6, widthFar: 1.8,            // px at 1080x1920 for silhouettes / depth jumps, at distNear / distFar (replica fit of
+  distNear: 3, distFar: 40,                 //   Ricks short12: 2.6 px near, 1.8 px from 40 m; the study's first port used 3.4 / 2.2 at 4 / 60 m)
+  creaseScale: 0.55,                        // crease width / silhouette width (replica .55; reference 2.2 / 3.1 = .7 by FWHM)
+  aa: 0,                                    // 0 = crisp coverage edge (edge sigma ~.5 px like Ricks); 1 = old 1-2-1 tent (sigma ~.8, soft)
   depthLo: 0.015, depthHi: 0.04,            // relative 1/z jump where depth lines start / are full
   angleLo: 40, angleHi: 55,                 // crease angle (deg) start / full
   concaveGain: 0.6,                         // contacts and inner corners (0 indoors for room-shell joins)
@@ -126,11 +127,12 @@ void main() {
 
 const COMP_FRAG = /* glsl */`
 uniform sampler2D tDiffuse; uniform sampler2D tMask; uniform vec2 texel; uniform vec3 inkColor; uniform vec3 fogColor;
-uniform float fogInk; uniform float gammaBlend; uniform int debug; varying vec2 vUv;
+uniform float fogInk; uniform float gammaBlend; uniform float aa; uniform int debug; varying vec2 vUv;
 float m(float x, float y) { return texture2D(tMask, vUv + vec2(x, y) * texel).r; }
 void main() {
-  float a = (4.0 * m(0.0, 0.0) + 2.0 * (m(1.0, 0.0) + m(-1.0, 0.0) + m(0.0, 1.0) + m(0.0, -1.0))
-    + m(1.0, 1.0) + m(-1.0, 1.0) + m(1.0, -1.0) + m(-1.0, -1.0)) / 16.0;      // 1-2-1 tent = anti-aliasing
+  float a0 = m(0.0, 0.0);
+  float a = aa < 0.01 ? a0 : mix(a0, (4.0 * a0 + 2.0 * (m(1.0, 0.0) + m(-1.0, 0.0) + m(0.0, 1.0) + m(0.0, -1.0))
+    + m(1.0, 1.0) + m(-1.0, 1.0) + m(1.0, -1.0) + m(-1.0, -1.0)) / 16.0, aa);   // optional 1-2-1 tent (softer anti-aliasing)
   vec4 c = texture2D(tDiffuse, vUv);
   if (debug == 1) { gl_FragColor = vec4(vec3(1.0 - a), 1.0); return; }
   float fk = texture2D(tMask, vUv).g;
@@ -193,13 +195,13 @@ export function makeInkPass(THREE, { Pass, FullScreenQuad }, scene, camera, opti
       strength: { value: o.strength }, fogRange: { value: new THREE.Vector2() } } });
     this.compMat = new THREE.ShaderMaterial({ vertexShader: FS_VERT, fragmentShader: COMP_FRAG, depthTest: false, depthWrite: false, uniforms: {
       tDiffuse: { value: null }, tMask: { value: this.mask.texture }, texel: { value: texel }, inkColor: { value: new THREE.Color(o.color) },
-      fogColor: { value: new THREE.Color() }, fogInk: { value: o.fogInk }, gammaBlend: { value: o.gammaBlend }, debug: { value: 0 } } });
+      fogColor: { value: new THREE.Color() }, fogInk: { value: o.fogInk }, gammaBlend: { value: o.gammaBlend }, aa: { value: o.aa }, debug: { value: 0 } } });
     this.quad = new FullScreenQuad(this.maskMat);
     this.hidden = []; this.clear = new THREE.Color();
   }
   set(opts) { const u = this.maskMat.uniforms; const k = { widthNear: 'wNear', widthFar: 'wFar', distNear: 'dNear', distFar: 'dFar' };
     for (const [n, v] of Object.entries(opts)) { if (n === 'color') this.compMat.uniforms.inkColor.value.set(v); else if (n === 'angleLo') u.cosLo.value = Math.cos(v * Math.PI / 180);
-      else if (n === 'angleHi') u.cosHi.value = Math.cos(v * Math.PI / 180); else if (n === 'fogInk') this.compMat.uniforms.fogInk.value = v; else if (u[k[n] || n]) u[k[n] || n].value = v; } }
+      else if (n === 'angleHi') u.cosHi.value = Math.cos(v * Math.PI / 180); else if (n === 'fogInk' || n === 'aa' || n === 'gammaBlend') this.compMat.uniforms[n].value = v; else if (u[k[n] || n]) u[k[n] || n].value = v; } }
   setSize(w, h) { this.pre.setSize(w, h); this.mask.setSize(w, h); this.maskMat.uniforms.texel.value.set(1 / w, 1 / h); this.maskMat.uniforms.pxScale.value = h / 1920; }
   render(renderer, writeBuffer, readBuffer) {
     this.needsSwap = this.active && this.inkOn;
