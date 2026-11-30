@@ -123,11 +123,11 @@ const FX = {
   pain: { eyes: 'squeeze', brow: [-0.45, 0.02], mouth: 'grit' },
   kind: { eyes: 'arc', brow: [-0.25, 0.04], mouth: 'smile' },
 };
-const EX = 0.32, EY = -0.09, MY = 0.27;      // eye x offset, eye height, mouth height (face units)
-const EW = 0.06, EH = 0.08;   // MiloQ: eye height ~0.09 of head height                   // dot eye half-width / half-height (1.3x taller than wide)
+const EX = 0.275, EY = 0.05, MY = 0.36;   // Ricks (match): eyes at ~0.53 of head height, mouth ~0.71, eyes 0.28 W apart      // eye x offset, eye height, mouth height (face units)
+const EW = 0.088, EH = 0.115;   // Ricks dot eyes ~0.09 x 0.12 W   // MiloQ: eye height ~0.09 of head height                   // dot eye half-width / half-height (1.3x taller than wide)
 // Ricks-readable feature sizes (W = head width = 1.96 face units): lash line 0.17 W, shock eyes 0.22 W, brows
 // 0.17 x 0.045 W, neutral mouth 0.11 W. The small solid pupils and the white head stay.
-const LIDW = 0.17, WIDE_W = 0.215, WIDE_H = 0.235, PUPIL = 0.055, BROW_L = 0.165, BROW_T = 0.088, SMALL_M = 0.11;
+const LIDW = 0.17, WIDE_W = 0.215, WIDE_H = 0.235, PUPIL = 0.06, BROW_L = 0.158, BROW_T = 0.042, SMALL_M = 0.075, FL = 0.05;   // FL: Ricks feature line ~0.025 W
 const h01 = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 const ease = (k) => k * k * (3 - 2 * k);
 const F_SWEAT = (e) => !!(FX[e] && FX[e].sweat);
@@ -180,18 +180,18 @@ export function drawStickyFace(x, S, spec, expr, t = 0, talk = 0, live = null) {
         const yl = ey - h + 2 * h * L, tl = lt * 0.09 * L * 1.4, y0 = yl + d * tl, y1 = yl - d * tl, lw = LIDW * 1.05;
         x.save(); x.beginPath(); x.ellipse(cx, cy, w * 1.12, h * 1.12, 0, 0, 7); x.clip(); x.beginPath(); x.moveTo(ex - lw, y0); x.lineTo(ex - lw, ey - h * 1.4); x.lineTo(ex + lw, ey - h * 1.4); x.lineTo(ex + lw, y1); x.closePath();
         x.fillStyle = skin; x.fill(); x.restore();
-        P(() => { x.moveTo(ex - LIDW, y0 + 0.006); x.quadraticCurveTo(ex, Math.min(y0, y1) - 0.03, ex + LIDW, y1 + 0.006); }, null, 0.042);
+        P(() => { x.moveTo(ex - LIDW, y0 + 0.006); x.quadraticCurveTo(ex, Math.min(y0, y1) - 0.03, ex + LIDW, y1 + 0.006); }, null, FL);
       }
     }
-    else if (e === 'arc') P(() => { x.moveTo(ex - 0.12, ey + 0.045); x.quadraticCurveTo(ex, ey - 0.12, ex + 0.12, ey + 0.045); }, null, 0.044);
-    else if (e === 'closed') P(() => { x.moveTo(ex - 0.13, ey + 0.01); x.quadraticCurveTo(ex, ey + 0.06, ex + 0.13, ey + 0.01); }, null, 0.042);
-    else if (e === 'squeeze') P(() => { x.moveTo(ex - d * 0.11, ey - 0.07); x.lineTo(ex + d * 0.06, ey); x.lineTo(ex - d * 0.11, ey + 0.07); }, null, 0.042);
+    else if (e === 'arc') P(() => { x.moveTo(ex - 0.12, ey + 0.045); x.quadraticCurveTo(ex, ey - 0.12, ex + 0.12, ey + 0.045); }, null, FL);
+    else if (e === 'closed') P(() => { x.moveTo(ex - 0.13, ey + 0.01); x.quadraticCurveTo(ex, ey + 0.06, ex + 0.13, ey + 0.01); }, null, FL);
+    else if (e === 'squeeze') P(() => { x.moveTo(ex - d * 0.11, ey - 0.07); x.lineTo(ex + d * 0.06, ey); x.lineTo(ex - d * 0.11, ey + 0.07); }, null, FL);
     // brows: a tapered crescent 0.17 x 0.045 W sitting just above the eye (wide eyes push it up)
-    const [tilt, bl] = brow(d), by = ey - eyeTop - 0.075 - bl - lift + EH * 0.85;
+    const [tilt, bl] = brow(d), by = ey - eyeTop - 0.135 - bl - lift;
     x.save(); x.translate(ex, by); x.rotate(-d * tilt);
     const bw = spec.brows === 'thin' ? BROW_T * 0.55 : BROW_T, bL = BROW_L;
     if (spec.wig || spec.brows === 'bushy') P(() => { x.moveTo(-bL, 0.0); x.quadraticCurveTo(0, -0.04 - bw * 2.4, bL, 0.0); x.quadraticCurveTo(0, -0.04, -bL, 0.0); }, spec.browC || '#eeebe6', 0.02);
-    else P(() => { x.moveTo(-bL, 0.0); x.quadraticCurveTo(0, -0.04 - bw * 2, bL, 0.0); x.quadraticCurveTo(0, -0.04, -bL, 0.0); x.closePath(); }, spec.browC || INK, 0.018, spec.browC || INK);
+    else P(() => { x.moveTo(-bL, 0.012); x.quadraticCurveTo(0, -0.04, bL, 0.012); }, null, bw * 1.45, spec.browC || INK);   // Ricks: a thick round-capped stroke, 0.16 x 0.03 W
     x.restore();
   }
   if (spec.glasses) { x.lineWidth = 0.018; x.strokeStyle = '#3a2a1e'; for (const d of [-1, 1]) { x.beginPath(); x.arc(d * EX, EY, 0.135, 0, 7); x.stroke(); } x.beginPath(); x.moveTo(-EX + 0.135, EY); x.quadraticCurveTo(0, EY - 0.04, EX - 0.135, EY); x.stroke(); }
@@ -199,21 +199,21 @@ export function drawStickyFace(x, S, spec, expr, t = 0, talk = 0, live = null) {
   const my = MY, m = lv.talkM || (talk > 0.05 ? 'talk' : mouth0);
   x.save(); if (m !== 'talk') { const mw = lv.mw || 1; x.translate(0, my); x.scale(mw, mSquash); x.translate(0, -my); }
   if (m === 'talk') { const hh = 0.05 + 0.15 * talk, hw = 0.16 + 0.05 * talk, mp = () => { x.moveTo(-hw, my - 0.02); x.quadraticCurveTo(0, my - 0.04, hw, my - 0.02); x.quadraticCurveTo(hw * 0.9, my + hh, 0, my + hh); x.quadraticCurveTo(-hw * 0.9, my + hh, -hw, my - 0.02); x.closePath(); };
-    P(mp, '#4a1a22'); x.save(); x.beginPath(); mp(); x.clip(); x.fillStyle = '#ffffff'; x.fillRect(-hw, my - 0.06, hw * 2, 0.065); x.fillStyle = '#e0687c'; x.beginPath(); x.ellipse(0, my + hh, hw * 0.6, 0.05, 0, 0, 7); x.fill(); x.restore(); P(mp, null, 0.024); }
-  if (m === 'small') { const tilt = -Math.max(-1, Math.min(1, (lv.turn || 0) * 2)) * 0.07; x.save(); x.translate(0, my); x.rotate(tilt); P(() => { x.moveTo(-SMALL_M, 0); x.quadraticCurveTo(0, 0.04, SMALL_M, 0); }, null, 0.026); x.restore(); }
-  if (m === 'teeth') { P(() => x.roundRect(-0.13, my - 0.03, 0.26, 0.08, 0.03), '#ffffff', 0.024); P(() => { x.moveTo(-0.13, my + 0.01); x.lineTo(0.13, my + 0.01); for (const xx of [-0.065, 0, 0.065]) { x.moveTo(xx, my - 0.03); x.lineTo(xx, my + 0.05); } }, null, 0.01); }
-  if (m === 'wideO') { const ow = 0.096, oh = 0.128, oy = my + 0.04; P(() => x.ellipse(0, oy, ow, oh, 0, 0, 7), '#4a1a22', 0.026); x.save(); x.beginPath(); x.ellipse(0, oy, ow, oh, 0, 0, 7); x.clip(); x.fillStyle = '#ffffff'; x.fillRect(-ow, oy - oh, ow * 2, 0.05); P(() => x.ellipse(0, oy + oh * 0.85, ow * 0.7, 0.05, 0, 0, 7), '#e0687c'); x.restore(); P(() => x.ellipse(0, oy, ow, oh, 0, 0, 7), null, 0.026); }
-  if (m === 'smile') P(() => { x.moveTo(-0.18, my - 0.035); x.quadraticCurveTo(0, my + 0.12, 0.18, my - 0.035); }, null, 0.028);
-  if (m === 'smirk') P(() => { x.moveTo(-0.12, my + 0.02); x.quadraticCurveTo(0.04, my + 0.06, 0.16, my - 0.035); }, null, 0.028);
-  if (m === 'flat') P(() => { x.moveTo(-0.075, my + 0.01); x.lineTo(0.075, my + 0.005); }, null, 0.024);
-  if (m === 'frown') P(() => { x.moveTo(-0.1, my + 0.05); x.quadraticCurveTo(0, my - 0.03, 0.1, my + 0.05); }, null, 0.026);
+    P(mp, '#4a1a22'); x.save(); x.beginPath(); mp(); x.clip(); x.fillStyle = '#ffffff'; x.fillRect(-hw, my - 0.06, hw * 2, 0.065); x.fillStyle = '#e0687c'; x.beginPath(); x.ellipse(0, my + hh, hw * 0.6, 0.05, 0, 0, 7); x.fill(); x.restore(); P(mp, null, FL * 0.95); }
+  if (m === 'small') { const tilt = -Math.max(-1, Math.min(1, (lv.turn || 0) * 2)) * 0.07; x.save(); x.translate(0, my); x.rotate(tilt); P(() => { x.moveTo(-SMALL_M, 0); x.quadraticCurveTo(0, 0.04, SMALL_M, 0); }, null, FL * 0.95); x.restore(); }
+  if (m === 'teeth') { P(() => x.roundRect(-0.13, my - 0.03, 0.26, 0.08, 0.03), '#ffffff', FL * 0.85); P(() => { x.moveTo(-0.13, my + 0.01); x.lineTo(0.13, my + 0.01); for (const xx of [-0.065, 0, 0.065]) { x.moveTo(xx, my - 0.03); x.lineTo(xx, my + 0.05); } }, null, 0.01); }
+  if (m === 'wideO') { const ow = 0.096, oh = 0.128, oy = my + 0.04; P(() => x.ellipse(0, oy, ow, oh, 0, 0, 7), '#4a1a22', FL * 0.85); x.save(); x.beginPath(); x.ellipse(0, oy, ow, oh, 0, 0, 7); x.clip(); x.fillStyle = '#ffffff'; x.fillRect(-ow, oy - oh, ow * 2, 0.05); P(() => x.ellipse(0, oy + oh * 0.85, ow * 0.7, 0.05, 0, 0, 7), '#e0687c'); x.restore(); P(() => x.ellipse(0, oy, ow, oh, 0, 0, 7), null, FL * 0.95); }
+  if (m === 'smile') P(() => { x.moveTo(-0.18, my - 0.035); x.quadraticCurveTo(0, my + 0.12, 0.18, my - 0.035); }, null, FL * 0.95);
+  if (m === 'smirk') P(() => { x.moveTo(-0.12, my + 0.02); x.quadraticCurveTo(0.04, my + 0.06, 0.16, my - 0.035); }, null, FL * 0.95);
+  if (m === 'flat') P(() => { x.moveTo(-0.075, my + 0.01); x.lineTo(0.075, my + 0.005); }, null, FL * 0.95);
+  if (m === 'frown') P(() => { x.moveTo(-0.1, my + 0.05); x.quadraticCurveTo(0, my - 0.03, 0.1, my + 0.05); }, null, FL * 0.95);
   if (m === 'wobble') P(() => { x.moveTo(-0.11, my + 0.02); for (let i = 1; i <= 6; i++) x.lineTo(-0.11 + i * 0.0367, my + (i % 2 ? -0.012 : 0.02)); }, null, 0.022);
-  if (m === 'o') { P(() => x.ellipse(0, my + 0.03, 0.06, 0.08, 0, 0, 7), '#4a1a22', 0.024); x.save(); x.beginPath(); x.ellipse(0, my + 0.03, 0.06, 0.08, 0, 0, 7); x.clip(); P(() => x.ellipse(0, my + 0.1, 0.04, 0.03, 0, 0, 7), '#e0687c'); x.restore(); P(() => x.ellipse(0, my + 0.03, 0.06, 0.08, 0, 0, 7), null, 0.024); }
+  if (m === 'o') { P(() => x.ellipse(0, my + 0.03, 0.06, 0.08, 0, 0, 7), '#4a1a22', FL * 0.85); x.save(); x.beginPath(); x.ellipse(0, my + 0.03, 0.06, 0.08, 0, 0, 7); x.clip(); P(() => x.ellipse(0, my + 0.1, 0.04, 0.03, 0, 0, 7), '#e0687c'); x.restore(); P(() => x.ellipse(0, my + 0.03, 0.06, 0.08, 0, 0, 7), null, FL * 0.95); }
   if (m === 'grin') {
     const mp = () => { x.moveTo(-0.28, my - 0.05); x.quadraticCurveTo(0, my - 0.0, 0.28, my - 0.05); x.quadraticCurveTo(0.24, my + 0.17, 0, my + 0.18); x.quadraticCurveTo(-0.24, my + 0.17, -0.28, my - 0.05); x.closePath(); };
     P(mp, '#4a1a22'); x.save(); x.beginPath(); mp(); x.clip(); x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(-0.3, my - 0.07); x.lineTo(0.3, my - 0.07); x.lineTo(0.3, my + 0.07); x.quadraticCurveTo(0, my + 0.14, -0.3, my + 0.07); x.fill();
-    x.lineWidth = 0.012; x.strokeStyle = INK; x.beginPath(); for (const tx of [-0.17, -0.06, 0.06, 0.17]) { x.moveTo(tx, my - 0.03); x.lineTo(tx, my + 0.1 - Math.abs(tx) * 0.2); } x.moveTo(-0.27, my + 0.07); x.quadraticCurveTo(0, my + 0.14, 0.27, my + 0.07); x.stroke(); x.restore(); P(mp, null, 0.026); }
-  if (m === 'grit') { P(() => x.roundRect(-0.12, my - 0.03, 0.24, 0.09, 0.03), '#ffffff', 0.024); P(() => { x.moveTo(-0.12, my + 0.015); x.lineTo(0.12, my + 0.015); for (const xx of [-0.06, 0, 0.06]) { x.moveTo(xx, my - 0.03); x.lineTo(xx, my + 0.06); } }, null, 0.01); }
+    x.lineWidth = 0.012; x.strokeStyle = INK; x.beginPath(); for (const tx of [-0.17, -0.06, 0.06, 0.17]) { x.moveTo(tx, my - 0.03); x.lineTo(tx, my + 0.1 - Math.abs(tx) * 0.2); } x.moveTo(-0.27, my + 0.07); x.quadraticCurveTo(0, my + 0.14, 0.27, my + 0.07); x.stroke(); x.restore(); P(mp, null, FL * 0.95); }
+  if (m === 'grit') { P(() => x.roundRect(-0.12, my - 0.03, 0.24, 0.09, 0.03), '#ffffff', FL * 0.85); P(() => { x.moveTo(-0.12, my + 0.015); x.lineTo(0.12, my + 0.015); for (const xx of [-0.06, 0, 0.06]) { x.moveTo(xx, my - 0.03); x.lineTo(xx, my + 0.06); } }, null, 0.01); }
   x.restore();
   if (spec.tache) { x.fillStyle = spec.tacheC || '#3b2a22'; const ty = my - 0.06; x.beginPath(); x.moveTo(0, ty - 0.05);
     x.bezierCurveTo(-0.08, ty - 0.08, -0.2, ty - 0.06, -0.27, ty - 0.1); x.bezierCurveTo(-0.26, ty + 0.0, -0.14, ty + 0.03, -0.05, ty + 0.0); x.quadraticCurveTo(0, ty - 0.02, 0.05, ty + 0.0);
@@ -238,6 +238,7 @@ function ik2(THREE, A, T, l1, l2, pole, outMid) {
 // mesh cut to the painted silhouette (so the depth pass and DOF see the head's true outline, not a square). The face
 // is a second layer just in front, drawn by drawStickyFace. A back canvas shows the back of the head.
 const INK_T = 0.008;             // the one ink weight (metres, visible line) used on every part: canvas strokes and 3D hulls (ink 3.4: .0062 -> .008)
+const HEAD_INK = 0.0148, HEAD_SWELL = 2.0;   // head outline (m) and how much thicker it gets under the chin (x)
 const HS = 3.0;                  // painted canvas spans HS * R each way
 const OW = 1.06, OH = 0.95, OTOP = 0.065;   // head oval half-width / half-height (R) and how much wider the top is (~1.12:1)
 const RK = 1.08;                 // face frame: 1 radian of the old sphere decal = RK * R on the flat head
@@ -276,9 +277,9 @@ function paintHead(THREE, x, S, spec, back = false, part = 'all') {
     x.strokeStyle = wigD; x.lineWidth = T * 0.7; for (const [px, py, pr] of puffs) { if (pr > 0.5) continue; x.beginPath(); x.arc(px - Math.sign(px) * 0.03, py + 0.02, pr * 0.55, Math.PI * (px > 0 ? -0.2 : 0.3), Math.PI * (px > 0 ? 0.7 : 1.2)); x.stroke(); } }
 
   // --- the head: a slightly wide oval, pure pearly white, crisp even ink line ---
-  if (on('head')) { ovalPath(x); x.fillStyle = skin; x.fill(); shadeIn(() => ovalPath(x), skin, shadeC); ovalPath(x); inkP(null);
-    // heavier lower crescent (ink 3.4; MiloQ 1.3-1.9x, Ricks 1.3x at the bottom): the outer edge grows to +0.45 T at the chin
-    x.beginPath(); const N = 64; for (let i = 0; i <= N; i++) { const th = (i / N) * Math.PI, g = T * 0.5 + T * 0.45 * Math.max(0, Math.sin(th) - 0.15) / 0.85, [a, b] = ovalPt(th, g); i ? x.lineTo(a, b) : x.moveTo(a, b); }
+  if (on('head')) { const HT = HEAD_INK / R; ovalPath(x); x.fillStyle = skin; x.fill(); shadeIn(() => ovalPath(x), skin, shadeC); ovalPath(x); inkP(null, HT);
+    // Ricks head line (match): ~2.6 % W on the sides and top, swelling to ~5 % W under the chin (outer edge grows)
+    x.beginPath(); const N = 64; for (let i = 0; i <= N; i++) { const th = (i / N) * Math.PI, g = HT * 0.5 + HT * HEAD_SWELL * Math.max(0, Math.sin(th) - 0.1) / 0.9, [a, b] = ovalPt(th, g); i ? x.lineTo(a, b) : x.moveTo(a, b); }
     for (let i = N; i >= 0; i--) { const [a, b] = ovalPt((i / N) * Math.PI, 0); x.lineTo(a, b); } x.closePath(); x.fillStyle = INK; x.fill(); }
 
   // --- hair cap painted over the top of the head (sits under the hat brim, never through it) ---
@@ -318,7 +319,7 @@ function cutoutGeo(THREE, cv, size, n = 96) {
 // limb tube on a quadratic curve (through hip-knee-ankle or shoulder-elbow-wrist), rebuilt in place each pose (no allocations)
 function makeTube(THREE, r0, r1, rings = 11, rad = 8) {
   const N = rings * (rad + 1), P = new Float32Array(N * 3), Nn = new Float32Array(N * 3), idx = [];
-  for (let i = 0; i < rings - 1; i++) for (let j = 0; j < rad; j++) { const a = i * (rad + 1) + j, b = a + rad + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  for (let i = 0; i < rings - 1; i++) for (let j = 0; j < rad; j++) { const a = i * (rad + 1) + j, b = a + rad + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }   // outward winding (was inward: the ink hull covered the fill)
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(Nn, 3)); g.setIndex(idx);
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2);
   const p = new THREE.Vector3(), t = new THREE.Vector3(), n = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), tmp = new THREE.Vector3();
@@ -364,13 +365,29 @@ export function makeSticky(THREE, spec = {}) {
   spec.costume = { seed: spec.seed || 3, ...spec.costume };
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const add = (m, x, y, z, p = body) => { m.position.set(x, y, z); m.castShadow = false; m.receiveShadow = false; p.add(m); return m; };
-  const R = 0.245, HIP = 0.81, TOP = 1.29, HC = TOP + 0.18, FT = 0.26, FZ = 0.55, HZ = 0.055;   // FT torso depth, FZ limb depth, HZ head layer in front of the torso
+  // Ricks proportions (match round 1): head W 0.57 m (R .27), torso ~0.9 W tall, legs ~1.35 W, figure ~3.1 W tall
+  const R = spec.R ?? 0.27, HIP = spec.hip ?? 0.77, TOP = spec.top ?? 1.37, HC = TOP + 0.95 * R - 0.03, FT = 0.26, FZ = 0.55, HZ = 0.055;
+  const RS = R / 0.245;   // head scale vs the old build (hats scale with it)   // FT torso depth, FZ limb depth, HZ head layer in front of the torso
   const INKM = inkMaterial(THREE, INK_T, 0.6);   // one ink weight on every 3D part (world-space, like the painted head line)
-  const inked = (m) => { const h = new THREE.Mesh(m.geometry, INKM); h.userData.noInk = h.userData.ink = true; h.castShadow = h.receiveShadow = false; h.frustumCulled = m.frustumCulled; m.add(h); return m; };
+  const INKL = inkMaterial(THREE, 0.0026, 0.45);   // Ricks limbs: a thin dark line round a mauve fill
+  // Ricks two-tone body shading (match round 1): albedo x mix(shade, lit) by the sun term, a soft terminator and a
+  // slightly darker rim; self-contained (does not need the scene lights), driven by setLight's sun direction
+  const TTU = { uSunW: { value: new THREE.Vector3(0.45, 0.75, 0.5).normalize() }, uShade: { value: new THREE.Color(...(spec.shade || [0.78, 0.70, 0.88])) }, uLit: { value: new THREE.Color(...(spec.lit || [1.54, 1.47, 1.35])) }, uTint: { value: new THREE.Color(1, 1, 1) } };
+  const twoTone = (o, invS = [1, 1, 1]) => { const m = new THREE.MeshBasicMaterial(o); const IS = { uInvS: { value: new THREE.Vector3(...invS) } }; m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, TTU, IS);
+      sh.vertexShader = 'varying vec3 vWN; varying vec3 vVN;\nuniform vec3 uInvS;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vWN = normalize(mat3(modelMatrix) * (normal * uInvS)); vVN = normalize(normalMatrix * normal);');
+      sh.fragmentShader = 'varying vec3 vWN; varying vec3 vVN;\nuniform vec3 uSunW, uShade, uLit, uTint;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  { vec3 n = normalize(vWN); float l = dot(n, normalize(uSunW)); float k = smoothstep(-0.12, 0.22, l);
+    float rim = 1.0 - abs(normalize(vVN).z); diffuseColor.rgb *= mix(uShade, uLit, k) * (1.0 - 0.22 * rim * rim * rim) * uTint; }`); };
+    m.customProgramCacheKey = () => 'stickyTwoTone'; return m; };
+  const inked = (m, im = INKM) => { const h = new THREE.Mesh(m.geometry, im); h.userData.noInk = h.userData.ink = true; h.castShadow = h.receiveShadow = false; h.frustumCulled = m.frustumCulled; m.add(h); return m; };
   // torso: a tunic / jacket - a tall rounded rectangle, rounded shoulders, narrowing a little to a flat hem
   // torso half-width: 0.185 = 0.71 W (chars 3.8, was 0.135 = 0.52 W); spec.bw overrides
-  const tw = spec.wide || 1, BW = (spec.bw ?? 0.185) * tw, prof = [], NP = 30, RT = 0.055, RB = 0.022, BWb = BW * 0.9;
-  const torsoR = (y) => { const v = (y - HIP) / (TOP - HIP); let r = BWb + (BW - BWb) * Math.min(1, v / 0.75);
+  // Ricks bean: ~0.62 W wide, ~0.95 W tall below the head, widest low (k 1.06 at the hem, 0.82 at the shoulders), an elliptical round bottom and round shoulders
+  const tw = spec.wide || 1, BW = (spec.bw ?? (spec.bean !== false ? 0.184 : 0.185)) * tw, prof = [], NP = 40, RT = 0.055, RB = 0.022, BWb = BW * 0.9, BEAN = spec.bean !== false;
+  const torsoR = (y) => { const v = (y - HIP) / (TOP - HIP); let r;
+    if (BEAN) { r = BW * (1.06 - 0.24 * v * v); const vb = 0.26, vt = 0.16;
+      if (v < vb) r *= Math.sqrt(Math.max(0, 1 - ((vb - v) / vb) ** 2)); if (v > 1 - vt) r *= Math.sqrt(Math.max(0, 1 - ((v - 1 + vt) / vt) ** 2)); return Math.max(0.002, r); }
+    r = BWb + (BW - BWb) * Math.min(1, v / 0.75);
     if (y > TOP - RT) r = r - RT + Math.sqrt(Math.max(0, RT * RT - (y - (TOP - RT)) ** 2));
     if (y < HIP + RB) r = r - RB + Math.sqrt(Math.max(0, RB * RB - (HIP + RB - y) ** 2)); return Math.max(0.002, r); };
   prof.push(new THREE.Vector2(0.002, HIP));
@@ -379,14 +396,16 @@ export function makeSticky(THREE, spec = {}) {
   const torsoGeo = new THREE.LatheGeometry(prof, 28);
   const ctex = costumeTex(THREE, spec.costume); ctex.wrapS = THREE.RepeatWrapping;   // bright 2-step toon: mostly self-lit colour, the sun adds one clean light step
   const step2 = grad(THREE, 'step2', [205, 255]); step2.minFilter = step2.magFilter = THREE.NearestFilter; step2.needsUpdate = true;
-  const torso = inked(add(new THREE.Mesh(torsoGeo, new THREE.MeshToonMaterial({ color: '#5a5a5a', map: ctex, emissive: '#f4f4f4', emissiveMap: ctex, gradientMap: step2 })), 0, 0, 0)); torso.rotation.y = Math.PI; torso.scale.z = FT;
+  const torso = inked(add(new THREE.Mesh(torsoGeo, BEAN ? twoTone({ map: ctex, color: '#ffffff' }, [1, 1, 1 / FT]) : new THREE.MeshToonMaterial({ color: '#5a5a5a', map: ctex, emissive: '#f4f4f4', emissiveMap: ctex, gradientMap: step2 })), 0, 0, 0), BEAN ? inkMaterial(THREE, 0.0125, 0.8) : INKM); torso.rotation.y = Math.PI; torso.scale.z = FT;   // Ricks bean line ~2.5 % W
   if (spec.costume.coat && spec.tails === true) { const tg = new THREE.CylinderGeometry(BW * 0.9, BW, 0.2, 24, 1, true, Math.PI * 0.62, Math.PI * 1.76);
     const tail = inked(add(new THREE.Mesh(tg, cloth(THREE, spec.costume.coat, { side: THREE.DoubleSide })), 0, HIP + 0.02, 0)); tail.scale.z = 0.76; }
   // limbs: thin dark noodles, one smooth tube each through the joints (MiloQ ~0.028 m legs incl. ink), mitten hands, small flat shoes
   const limbC = new THREE.Color(LIMB).lerp(new THREE.Color(spec.legC), 0.12);
   const flatM = (c, e = 0.8) => new THREE.MeshToonMaterial({ color: c, gradientMap: step2, emissive: c.clone().multiplyScalar(e) });
-  const legM = flatM(limbC);
-  const tube = (r0, r1, m) => { const T = makeTube(THREE, r0, r1); const me = inked(add(new THREE.Mesh(T.geo, m), 0, 0, 0)); me.frustumCulled = false; me.children[0].frustumCulled = false; me.userData.tube = T; return me; };
+  const LIMBC = spec.limbC || (BEAN ? '#86707a' : null);   // Ricks: mauve limbs with a thin dark line
+  const legM = LIMBC ? twoTone({ color: new THREE.Color(LIMBC) }) : flatM(limbC);
+  const limbInk = LIMBC ? INKL : INKM, LR = LIMBC ? 1.45 : 1;   // limb radius x (Ricks ~0.042 W incl. the line)
+  const tube = (r0, r1, m, im = limbInk) => { const T = makeTube(THREE, r0, r1); const me = inked(add(new THREE.Mesh(T.geo, m), 0, 0, 0), im); me.frustumCulled = false; me.children[0].frustumCulled = false; me.userData.tube = T; return me; };
   const footC = spec.boots ? new THREE.Color(spec.boots).lerp(new THREE.Color(LIMB), 0.5) : new THREE.Color(LIMB).lerp(new THREE.Color(spec.shoe), 0.4);
   const shoeM = flatM(footC, 0.45);
   // shoes: small flat-bottomed ovals (about 1.5 long : 0.9 wide : 0.55 tall), toes toward the camera, a little splayed
@@ -395,20 +414,21 @@ export function makeSticky(THREE, spec = {}) {
     g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.55, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); G.shadowTex = new THREE.CanvasTexture(c); }
   const footShadow = () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.2), new THREE.MeshBasicMaterial({ map: G.shadowTex, color: '#1a1420', transparent: true, opacity: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
     m.rotation.x = -Math.PI / 2; m.renderOrder = 1; m.userData.noCheck = m.userData.noDepth = m.userData.noInk = true; root.add(m); return m; };
-  const legs = [-1, 1].map((s) => ({ s, hip: new THREE.Vector3(s * (0.058 + (BW / tw - 0.135) * 0.16) * tw, HIP + 0.04, 0), tube: tube(0.0085, 0.0075, legM),
-    boot: spec.boots ? tube(0.0135, 0.012, shoeM) : null,
+  const legs = [-1, 1].map((s) => ({ s, hip: new THREE.Vector3(s * (0.058 + (BW / tw - 0.135) * 0.16) * tw, HIP + 0.04, 0), tube: tube(0.0085 * LR, 0.0078 * LR, legM),
+    boot: spec.boots ? tube(0.0135 * Math.sqrt(LR), 0.012 * Math.sqrt(LR), shoeM, INKM) : null,
     shoe: inked(add(new THREE.Mesh(shoeG, shoeM), 0, 0, 0)), shadow: footShadow() }));
   const sleeveM = spec.sleeve ? cloth(THREE, spec.sleeve) : null;
-  const handG = new THREE.SphereGeometry(0.021, 12, 8).scale(1, 1.18, 0.72);
+  const handG = LIMBC ? new THREE.SphereGeometry(0.0165, 12, 8).scale(1, 1.08, 0.8) : new THREE.SphereGeometry(0.021, 12, 8).scale(1, 1.18, 0.72);   // Ricks: tiny round hands ~0.06 W
   // shoulder caps take the costume colour right where they sit on the jacket (sampled from the painted texture)
   const capMat = (u) => { const cv = ctex.image, S = cv.width, d = cv.getContext('2d').getImageData(Math.round(u * S), Math.round(S * (1 - (1 + 0.85 * NP) / (NP + 2))), 1, 1).data;
     const c = new THREE.Color().setRGB(d[0] / 255, d[1] / 255, d[2] / 255, THREE.SRGBColorSpace); return new THREE.MeshToonMaterial({ color: c.clone().multiplyScalar(0.35), emissive: c.clone().multiplyScalar(0.95), gradientMap: step2 }); };
   const capG = new THREE.SphereGeometry(0.028, 14, 10).scale(1.0, 0.9, 0.6);
   const arms = {}; for (const s of ['l', 'r']) { const sg = s === 'l' ? -1 : 1;
-    const tb = tube(0.0068, 0.0062, legM), sl = sleeveM ? tube(0.02, 0.017, sleeveM) : null;
-    const hand = inked(add(new THREE.Mesh(handG, legM), 0, 0, 0)); const grip = new THREE.Group(); hand.add(grip);
+    const tb = tube(0.0068 * LR, 0.0064 * LR, legM), sl = sleeveM ? tube(0.02, 0.017, sleeveM, INKM) : null;
+    const hand = inked(add(new THREE.Mesh(handG, legM), 0, 0, 0), limbInk); const grip = new THREE.Group(); hand.add(grip);
     const shY = HIP + 0.85 * (TOP - HIP), sh = new THREE.Vector3(sg * (torsoR(shY) - 0.01), shY, 0);
     const cap = inked(add(new THREE.Mesh(capG, capMat(sg > 0 ? 0.75 : 0.25)), sh.x + sg * 0.004, sh.y, 0));   // a small rounded shoulder cap so the arm joins the jacket on purpose
+    if (BEAN) cap.visible = false;   // Ricks arms come straight out of the bean's sides
     arms[s] = { tube: tb, sleeve: sl, hand, grip, sh, sg, cap }; }
   // soft elliptical contact shadow (stays flat on the ground and world-aligned; face2cam counter-turns it)
   const shadowG = new THREE.Group(); root.add(shadowG);
@@ -443,12 +463,12 @@ export function makeSticky(THREE, spec = {}) {
     const kind = spec.hat === 'cocked' ? 'tricorn' : spec.hat;
     const m = makeHat(THREE, kind, { color: spec.hatC, trim: spec.trimC, plume: spec.plume, dots: spec.dots, pom: spec.pom, flat: spec.hatFlat ?? true });
     const F = HAT_FIT[kind] || HAT_FIT.tricorn, side = (sd % 2 ? 1 : -1);
-    m.scale.set(F.s[0], F.s[1], F.s[2] * HAT_Z); m.position.set(0, -R * 0.78 + F.dy, 0.01 + HZ + (F.dz || 0)); m.rotation.set(F.rx, 0, side * F.rz); hat.add(m); hat.userData.kind = kind;
+    const HK = spec.hatK || (BEAN ? (HAT_RICKS[kind] || [RS, RS, RS]) : [1, 1, 1]); m.scale.set(F.s[0] * HK[0], F.s[1] * HK[1], F.s[2] * HAT_Z * HK[2]); m.position.set(0, -R * 0.78 + F.dy + (HK[3] || 0), 0.01 + HZ + (F.dz || 0)); m.rotation.set(F.rx, 0, side * F.rz); hat.add(m); hat.userData.kind = kind;
     m.traverse((o) => { if (!o.isMesh) return; o.castShadow = false; o.receiveShadow = false; if (o.userData.ink) o.material = INKM; }); }
 
   // ---------- rig ----------
   const tmp = new THREE.Vector3(), mid = new THREE.Vector3(), tmpW = new THREE.Vector3(), T3 = new THREE.Vector3(), P3 = new THREE.Vector3(), E3 = new THREE.Vector3(), M2 = new THREE.Vector3();
-  const THI = 0.425, SHIN = 0.425, UP = 0.32, LO = 0.32, FOOT = 0.028;   // FOOT: the ankle sits this much lower than the pose's foot y (shoe height)
+  const THI = (HIP + 0.04 - 0.022) * 0.5 / 0.985, SHIN = THI, UP = 0.32, LO = 0.32, FOOT = 0.028;   // FOOT: the ankle sits this much lower than the pose's foot y (shoe height)
   function leg(i, foot, lift = 0) {   // foot: [x, y, z] of the ankle in body space
     const l = legs[i]; T3.set(foot[0], foot[1] - FOOT, foot[2] * FZ); const end = ik2(THREE, l.hip, T3, THI, SHIN, P3.set(0, 0, 1), mid);
     l.tube.userData.tube.update(l.hip, mid, end);
@@ -486,7 +506,7 @@ export function makeSticky(THREE, spec = {}) {
     for (const m of headLayers) { m.material.color.copy(lightTint).multiplyScalar(glow); if (m === headMesh || m === decal || m === headBack) m.material.color.multiply(tmpC); } }
   // body materials: remember the authored colour / emissive so setLight can tint them (and go two-tone with o.lit)
   const bodyMats = [], seenM = new Set(), castable = [];
-  const regM = (m, col) => { if (!m || seenM.has(m)) return; seenM.add(m); const base = col ? new THREE.Color(col) : m.map || m.emissiveMap ? new THREE.Color(1, 1, 1) : m.emissive.clone();
+  const regM = (m, col) => { if (!m || seenM.has(m) || !m.emissive) return; seenM.add(m); const base = col ? new THREE.Color(col) : m.map || m.emissiveMap ? new THREE.Color(1, 1, 1) : m.emissive.clone();
     bodyMats.push({ m, c0: m.color.clone(), e0: m.emissive.clone(), c0n: base, e0n: base }); };
   regM(torso.material); regM(legM, limbC); regM(shoeM, footC); if (sleeveM) regM(sleeveM, spec.sleeve);
   for (const s of ['l', 'r']) { regM(arms[s].cap.material); castable.push(arms[s].tube, arms[s].hand); if (arms[s].sleeve) castable.push(arms[s].sleeve); }
@@ -519,7 +539,7 @@ export function makeSticky(THREE, spec = {}) {
     if (hairBack) hairBack.position.x = -tu * 0.14 * R; if (hairFront) hairFront.position.x = -tu * 0.1 * R; if (beardM) beardM.position.x = tu * 0.16 * R;
     ctex.offset.x = -0.06 * tu; if (hat && hat.children[0] && hat.children[0].userData.isHat) hat.children[0].rotation.y = tu * 0.45; }
   const api = {
-    root, body, head, arms, legs, spec, decal, R, TOP, turn: null,
+    root, body, head, arms, legs, spec, decal, R, TOP, turn: null, TTU,
     get hat() { return hat; },
     hand: (s) => arms[s].grip,
     handWorld(s, v = new THREE.Vector3()) { root.updateMatrixWorld(true); return arms[s].hand.getWorldPosition(v); },
@@ -573,6 +593,7 @@ export function makeSticky(THREE, spec = {}) {
     // tone.js lighting (colour .45, emissive tint x .55); o.cardShadow = heads and bodies cast card shadows (golden)
     setLight(preset, o = {}) { const ht = Array.isArray(preset) ? preset : HEAD_TINT[preset] || HEAD_TINT.day; lightTint.setRGB(ht[0], ht[1], ht[2]);
       if (o.sun) sunW.copy(o.sun).normalize(); else sunW.set(0, 0, 0);
+      if (o.sun) TTU.uSunW.value.copy(sunW); TTU.uTint.value.copy(lightTint);
       LU.uSide.value = o.side ?? 0.13; LU.uTop.value = o.top ?? 0.05;
       const blob = o.blob ?? (preset === 'day' ? 0.25 : 0); if (o.sun && blob) { const h = Math.hypot(sunW.x, sunW.z) || 1; blobOff.set(-sunW.x / h * blob, -sunW.z / h * blob); } else blobOff.set(0, 0);
       shadowG.children[0].position.set(blobOff.x, 0.01, blobOff.y);
@@ -652,6 +673,8 @@ export function makeSticky(THREE, spec = {}) {
 }
 // hats are squashed front to back inside the hat group so they read drawn, like the figures (loose clones keep it)
 const HAT_Z = 0.32;
+// Ricks hats are small on the big head (tricorn ~1.15 W wide, crown ~0.35 W): absolute scale vs the old hats
+const HAT_RICKS = { tricorn: [0.8, 0.78, 1, 0.055], captain: [0.84, 0.8, 1, 0.05], bicorn: [0.84, 0.8, 1, 0.05] };   // x, y, z scale, lift (m)
 // per-hat fit inside the hat group: scale (x, y, z), drop (m), back tilt rx and side tilt rz (radians)
 const HAT_FIT = {
   tricorn: { s: [1.09, 0.98, 1.08], dy: 0.005, rx: -0.03, rz: 0.08 },
