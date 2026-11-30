@@ -7,7 +7,7 @@
 //
 // Every function returns a THREE.Group, origin at the base centre at sea level unless noted. Textures are painted once
 // per module (kit.js paint, with height -> normal maps) and shared by every instance.
-import { paint, rng, shade, blotch } from './kit.js';
+import { paint, rng, shade, blotch, brushClumps, foliageTint, FOLIAGE } from './kit.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const CACHE = {};
@@ -91,24 +91,14 @@ function barkTex(THREE) {
       for (let i = 0; i < 5; i++) { const u = r() * w; x.fillStyle = 'rgba(45,30,18,.5)'; x.fillRect(u, yg - 9 - r() * 10, 2, 6 + r() * 8); } }
   }, { strength: 3 }));
 }
-// leaf-clump skin for the jungle canopies: hundreds of overlapping leaves, darker in the gaps, raised in the middle
+// leaf-clump skin for the jungle canopies (Ricks look): ~195 painterly brush clumps in four tiers (kit.js brushClumps)
 function canopyTex(THREE) {
-  return once('canopy', () => paint(THREE, 512, 512, (x, hx, w, h) => {
-    const r = rng(12); x.fillStyle = '#30582a'; x.fillRect(0, 0, w, h); hx.fillStyle = '#303030'; hx.fillRect(0, 0, w, h);
-    const cols = ['#386630', '#447634', '#52863a', '#5e923e', '#6e9e44', '#80ac4c', '#96bc58'];
-    for (let i = 0; i < 4200; i++) { const layer = i / 4200, cx = r() * w, cy = r() * h, L = 6 + r() * 8, a = r() * Math.PI * 2;
-      const col = cols[Math.min(cols.length - 1, Math.floor((layer * 0.7 + r() * 0.45) * cols.length))];
-      for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) { const px = cx + ox, py = cy + oy; if (px < -L || px > w + L || py < -L || py > h + L) continue;
-        x.save(); x.translate(px, py); x.rotate(a); x.fillStyle = col; x.beginPath(); x.moveTo(-L, 0); x.quadraticCurveTo(0, -L * 0.5, L, 0); x.quadraticCurveTo(0, L * 0.5, -L, 0); x.fill();
-        x.strokeStyle = 'rgba(16,40,10,.25)'; x.lineWidth = 1; x.stroke(); x.strokeStyle = 'rgba(220,250,160,.14)'; x.beginPath(); x.moveTo(-L * 0.8, 0); x.lineTo(L * 0.8, 0); x.stroke(); x.restore();
-        hx.save(); hx.translate(px, py); hx.rotate(a); const g = hx.createRadialGradient(0, 0, 0, 0, 0, L); g.addColorStop(0, `rgb(${170 + layer * 80},0,0)`); g.addColorStop(1, `rgb(${110 + layer * 60},0,0)`);
-        hx.fillStyle = g; hx.beginPath(); hx.moveTo(-L, 0); hx.quadraticCurveTo(0, -L * 0.5, L, 0); hx.quadraticCurveTo(0, L * 0.5, -L, 0); hx.fill(); hx.restore(); } }
-  }, { rx: 4, ry: 2, strength: 2.2 }));
+  return once('canopy', () => paint(THREE, 512, 512, (x, hx, w, h) => brushClumps(x, hx, w, h, rng(12)), { rx: 4, ry: 2, strength: 2.2 }));
 }
 // a cluster of leaves on a transparent card (for canopy fringes and bushes)
 function leafCardTex(THREE) {
   return once('leafcard', () => paint(THREE, 256, 256, (x, hx, w, h) => {
-    const r = rng(19), cols = ['#2f5a26', '#3a6a2c', '#467a32', '#528636', '#60923c', '#72a044', '#86ae4e'];
+    const r = rng(19), cols = ['#2f6a4a', '#3f8242', '#4f9a3a', '#66ae40', '#7cc046', '#92cc48', '#a8d84a'];
     for (let i = 0; i < 70; i++) { const k = i / 70, a = r() * Math.PI * 2, d = Math.pow(r(), 0.8) * w * 0.3, cx = w / 2 + Math.cos(a) * d, cy = h / 2 + Math.sin(a) * d, L = 16 + r() * 16, rot = a + (r() - 0.5) * 1.2;
       const col = cols[Math.min(6, Math.floor((k * 0.6 + r() * 0.5) * 7))];
       for (const [c, f] of [[x, col], [hx, `rgb(${120 + k * 120},0,0)`]]) { c.save(); c.translate(cx, cy); c.rotate(rot); c.fillStyle = f; c.beginPath(); c.moveTo(-L * 0.3, 0); c.quadraticCurveTo(L * 0.3, -L * 0.42, L, 0); c.quadraticCurveTo(L * 0.3, L * 0.42, -L * 0.3, 0); c.fill(); c.restore(); }
@@ -164,7 +154,7 @@ function sprayTex(THREE) {
 // ================= SHARED MATERIALS =================
 const mats = (THREE) => once('mats', () => {
   const F = frondTex(THREE), D = frondTex(THREE, true), B = barkTex(THREE), C = canopyTex(THREE), G = groundTex(THREE), R = rockTex(THREE);
-  return {
+  const T = {
     frond: new THREE.MeshStandardMaterial({ map: F.map, normalMap: F.normalMap, normalScale: new THREE.Vector2(0.7, 0.7), alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.62 }),
     dead: new THREE.MeshStandardMaterial({ map: D.map, normalMap: D.normalMap, alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.85 }),
     bark: new THREE.MeshStandardMaterial({ map: B.map, normalMap: B.normalMap, normalScale: new THREE.Vector2(1.1, 1.1), roughness: 0.88 }),
@@ -179,6 +169,8 @@ const mats = (THREE) => once('mats', () => {
     grass: new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.7 }),
     petal: new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.55 }),
   };
+  for (const k of ['frond', 'canopy', 'leafCard', 'grass']) foliageTint(THREE, T[k]);   // lit warm / shade cool foliage
+  return T;
 });
 
 // ================= PALM =================
@@ -453,4 +445,118 @@ export function farIsland(THREE, opts = {}) {
     const k = sstep(0, Hh * 0.7, y); const c = haze.clone().lerp(col, 0.55 + 0.45 * k); cc.push(c.r, c.g, c.b); }
   g.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3)); g.computeVertexNormals();
   const grp = new THREE.Group(); grp.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, fog: opts.fog ?? true }))); return grp;
+}
+
+// ================= SET DENSITY: FAR LAYER AND FOREGROUND OCCLUDERS =================
+// textures/REPORT.md: Ricks / MiloQ wide frames hold 12-16 props in 4-6 depth layers with a blurred foreground occluder;
+// 021 had 3-10 props in 3-4 layers, empty top and bottom thirds and never an occluder.
+//
+// farLayer(): a ring of far detail round a centre: hazy islands with little towns (white walls, terracotta roofs, a
+// fort tower, a jetty), sailing ships at 150-700 m and a flock of gulls circling 25-90 m up. Add once; call
+// grp.userData.update(t) per frame (gulls flap and circle, ships bob). Everything is MeshStandard so tone.js can wrap
+// it (wrapScene) and the scene fog hazes it toward the horizon colour. ~4k triangles, no measurable render cost.
+//
+//   const FAR = NAT.farLayer(THREE, { seed: 2, avoid: [[-90, -170, 120]] }); scene.add(FAR);  ...  FAR.userData.update(t);
+//   opts: centre [x,z] (0,0), islands (4), ships (5), gulls (14), gullCentre [x,y,z], gullRadius (40),
+//         avoid: [[x, z, radius], ...] keeps islands / ships off the action and the hero island
+export function farLayer(THREE, opts = {}) {
+  const r = rng((opts.seed ?? 1) * 211 + 5), grp = new THREE.Group(); grp.name = 'farLayer';
+  const [cx, cz] = opts.centre || [0, 0], avoid = opts.avoid || [];
+  const free = (x, z, rad) => avoid.every(([ax, az, ar]) => Math.hypot(x - ax, z - az) > ar + rad);
+  const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
+  const wall = std('#f2e8d8'), roof = std('#d27a62'), roof2 = std('#c8644a'), stone = std('#c9bcaa'), wood = std('#8a5a2e'), sail = std('#f6efe0', { side: THREE.DoubleSide }), hullC = ['#2f4a78', '#7a3a2a', '#3a3a40', '#2e5a4a'];
+  const prepG = (q) => { q = q.index ? q.toNonIndexed() : q; for (const k of Object.keys(q.attributes)) if (k !== 'position' && k !== 'normal') q.deleteAttribute(k); if (!q.attributes.normal) q.computeVertexNormals(); return q; };
+  const merge = (list, m) => { const g = new THREE.Mesh(mergeGeometries(list.map(prepG)), m); g.castShadow = false; g.receiveShadow = true; return g; };
+  // --- islands with towns ---
+  const nI = opts.islands ?? 4;
+  for (let i = 0, tries = 0; i < nI && tries < 80; tries++) { const a = r() * Math.PI * 2, d = 380 + r() * 420, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d, W = 120 + r() * 160;
+    if (!free(x, z, W * 0.6)) continue; i++;
+    const isl = new THREE.Group(); isl.position.set(x, 0, z); isl.lookAt(cx, 0, cz);   // the town faces the action
+    isl.add(farIsland(THREE, { seed: 50 + i * 7, width: W, color: ['#5f8f5a', '#6a9a5e', '#78a060'][i % 3], haze: '#b8d4c8', fog: true }));
+    const W2 = [], R2 = [], R3 = [], S2 = [], D = W * 0.45 / 2;
+    const nH = 10 + Math.floor(r() * 14);
+    for (let k = 0; k < nH; k++) { const hx = (r() - 0.5) * W * 0.55, hz = D * (0.55 + r() * 0.3), w = 4 + r() * 5, h = 3 + r() * 4, dd = 4 + r() * 4;
+      const b = new THREE.BoxGeometry(w, h, dd); b.translate(hx, h / 2, hz); W2.push(b);
+      const rf = new THREE.ConeGeometry(Math.max(w, dd) * 0.75, h * 0.55, 4, 1); rf.rotateY(Math.PI / 4); rf.scale(w / Math.max(w, dd), 1, dd / Math.max(w, dd)); rf.translate(hx, h + h * 0.27, hz); (r() < 0.5 ? R2 : R3).push(rf); }
+    { const tx = (r() - 0.5) * W * 0.3, t = new THREE.CylinderGeometry(4, 5, 16, 10); t.translate(tx, 8, D * 0.7); S2.push(t); const cr = new THREE.CylinderGeometry(5.4, 5.4, 2, 10); cr.translate(tx, 17, D * 0.7); S2.push(cr);
+      const jt = new THREE.BoxGeometry(3, 1, 22); jt.translate(tx + 15, 0.6, D + 10); S2.push(jt); }
+    isl.add(merge(W2, wall)); if (R2.length) isl.add(merge(R2, roof)); if (R3.length) isl.add(merge(R3, roof2)); isl.add(merge(S2, stone));
+    grp.add(isl); }
+  // --- ships: cheap sloops / brigs (hull, 1-2 masts, square sails + a jib) ---
+  const ships = [], nS = opts.ships ?? 5;
+  for (let i = 0, tries = 0; i < nS && tries < 80; tries++) { const a = r() * Math.PI * 2, d = 150 + r() * 550, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d, s = 0.9 + r() * 0.6;
+    if (!free(x, z, 25)) continue; i++;
+    const sh = new THREE.Group(); sh.position.set(x, 0, z); sh.rotation.y = r() * 6; sh.scale.setScalar(s);
+    const hs = new THREE.Shape(); hs.moveTo(-8, 2.2); hs.lineTo(9, 2.6); hs.quadraticCurveTo(7, -0.5, 4, -1.4); hs.lineTo(-6, -1.4); hs.quadraticCurveTo(-8.4, 0, -8, 2.2);
+    const hg = new THREE.ExtrudeGeometry(hs, { depth: 4.6, bevelEnabled: false, curveSegments: 4 }); hg.translate(0, 0, -2.3);
+    const hm = new THREE.Mesh(hg, std(hullC[i % hullC.length], { roughness: 0.7 })); sh.add(hm);
+    const band = new THREE.Mesh(new THREE.BoxGeometry(17, 0.5, 4.7), std(['#e0b04a', '#f2e8d8', '#b8322a'][i % 3])); band.position.set(0.4, 1.9, 0); sh.add(band);
+    const masts = i % 2 ? [[0, 16]] : [[-2.5, 15], [3.5, 17]], MG = [], SG = [];
+    for (const [mx, mh] of masts) { const m = new THREE.CylinderGeometry(0.18, 0.25, mh, 6); m.translate(mx, 2 + mh / 2, 0); MG.push(m);
+      for (const [y0, y1, w] of [[5, 9.5, 7], [10, 13.5, 5.4]]) { const p = new THREE.PlaneGeometry(1, 1, 4, 4), pp = p.attributes.position;
+        for (let k = 0; k < pp.count; k++) { const u = pp.getX(k), v = pp.getY(k); pp.setXYZ(k, 0.42 * Math.cos(u * Math.PI), 2 + (y0 + y1) / 2 + v * (y1 - y0), u * w); }
+        p.computeVertexNormals(); p.translate(mx, 0, 0); SG.push(p); } }
+    { const p = new THREE.BufferGeometry(), m0 = masts[masts.length - 1][0]; p.setAttribute('position', new THREE.Float32BufferAttribute([m0 + 0.3, 3, 0, 10.5, 3.2, 0, m0 + 0.3, 16, 0], 3)); p.computeVertexNormals(); SG.push(p); }
+    sh.add(merge(MG, wood)); sh.add(merge(SG, sail));
+    sh.traverse(o => { if (o.isMesh) o.castShadow = false; });
+    ships.push({ g: sh, ph: r() * 6 }); grp.add(sh); }
+  // --- gulls: white body + wings with dark tips that flap, circling ---
+  const gulls = [], nG = opts.gulls ?? 14, gc = opts.gullCentre || [cx, 30, cz], gR = opts.gullRadius ?? 40;
+  const tri = (P) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g; };
+  const bodyGeo = tri([0, 0, 0.35, 0, 0.05, -0.35, 0.5, 0.06, -0.05, 0, 0, 0.35, -0.5, 0.06, -0.05, 0, 0.05, -0.35]), tipGeo = tri([0, 0, 0.18, 0, 0, -0.18, 0.55, -0.02, -0.12]);
+  const gw = std('#fbfbf6', { side: THREE.DoubleSide }), gt = std('#3a3c44', { side: THREE.DoubleSide });
+  for (let i = 0; i < nG; i++) { const b = new THREE.Group(); b.scale.setScalar(1.1 + r() * 0.5);
+    b.add(new THREE.Mesh(bodyGeo, gw));
+    const L = new THREE.Group(), Rr = new THREE.Group(); L.position.x = 0.48; Rr.position.x = -0.48; Rr.scale.x = -1; L.add(new THREE.Mesh(tipGeo, gt)); Rr.add(new THREE.Mesh(tipGeo, gt)); b.add(L, Rr);
+    b.traverse(o => { if (o.isMesh) { o.castShadow = false; o.userData.noCheck = true; } });
+    gulls.push({ g: b, L, Rr, ph: r() * 6, rad: gR * (0.4 + r() * 0.8), h: gc[1] + (r() - 0.5) * 30, w: (0.12 + r() * 0.1) * (r() < 0.5 ? 1 : -1), fl: 5 + r() * 3 }); grp.add(b); }
+  grp.userData.update = (t) => {
+    for (const q of gulls) { const a = q.ph + t * q.w; q.g.position.set(gc[0] + Math.cos(a) * q.rad, q.h + Math.sin(t * 0.7 + q.ph) * 2, gc[2] + Math.sin(a) * q.rad);
+      q.g.rotation.set(0, -a + (q.w > 0 ? 0 : Math.PI), Math.sign(q.w) * 0.25); const f = Math.sin(t * q.fl + q.ph) * 0.45; q.L.rotation.z = f; q.Rr.rotation.z = -f; }
+    for (const s of ships) { s.g.position.y = Math.sin(t * 0.8 + s.ph) * 0.15; s.g.rotation.z = Math.sin(t * 0.6 + s.ph) * 0.02; } };
+  grp.traverse(o => { if (o.isMesh) o.userData.noFit = true; });   // pages: keep these out of camera-fit / overlap raycasts
+  grp.userData.gulls = gulls; grp.userData.ships = ships; grp.userData.update(0); return grp;
+}
+
+// foreground occluder: something big and near the lens in the bottom 15-20 % of a wide shot (or one side edge of a
+// medium shot), meant to be thrown out of focus by the DOF (nearOn). kinds:
+//   'rail'    a bulwark rail with stanchions, belaying pins and a hanging rope (ship sets)
+//   'rigging' shroud ropes with ratlines crossing a corner
+//   'leaves'  a spray of palm leaves (island sets)
+//   'crates'  crates and a barrel (docks, holds)
+// userData.place(cam, o) puts it in screen space (call every frame after the camera is set):
+//   o = { x: -1..1 NDC, y: -1..1 NDC of the object's base (-1 = bottom edge), dist: metres in front of the lens (0.4-0.6 x
+//         focus distance), cover: share of the frame height it reaches up to (default 0.18), scale (overrides cover), yaw }
+//   const FG = NAT.occluder(THREE, 'rail'); scene.add(FG);  per frame: FG.visible = !!s.fg; if (s.fg) FG.userData.place(cam, s.fg);
+export function occluder(THREE, kind = 'rail', opts = {}) {
+  const r = rng(opts.seed ?? 7), grp = new THREE.Group(); grp.name = 'occluder-' + kind; const M = mats(THREE);
+  const std = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 });
+  const wood = std(opts.wood || '#b27a44'), dark = std('#8a5a2e'), rope = std('#c8a46e');
+  const add = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = false; o.receiveShadow = true; grp.add(o); return o; };
+  if (kind === 'rail') {
+    add(new THREE.BoxGeometry(3.2, 0.12, 0.16), wood, 0, 0.55, 0); add(new THREE.BoxGeometry(3.2, 0.5, 0.06), dark, 0, 0.25, 0.06);
+    for (const x of [-1.3, -0.4, 0.5, 1.4]) add(new THREE.BoxGeometry(0.1, 0.6, 0.1), wood, x, 0.27, -0.02);
+    for (const x of [-0.9, -0.75, -0.6]) add(new THREE.CylinderGeometry(0.02, 0.025, 0.34, 8), dark, x, 0.7, -0.02);
+    const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(new THREE.Vector3(-0.75 + Math.sin(t * 6.2) * 0.08, 0.78 - t * 0.7, -0.08 - Math.cos(t * 6.2) * 0.05)); }
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.022, 6), rope);
+  } else if (kind === 'rigging') {
+    for (let s = 0; s < 3; s++) { const a = new THREE.Vector3(-0.8 + s * 0.35, 2.2, 0), b = new THREE.Vector3(-0.2 + s * 0.6, -0.4, 0), d = b.clone().sub(a), L = d.length();
+      const c = add(new THREE.CylinderGeometry(0.02, 0.02, L, 6), rope); c.position.copy(a).add(b).multiplyScalar(0.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); }
+    for (let k = 0; k < 7; k++) { const y = -0.2 + k * 0.32; const c = add(new THREE.CylinderGeometry(0.012, 0.012, 0.9, 5), rope, -0.1 - k * 0.08, y, 0); c.rotation.z = Math.PI / 2 + 0.05; }
+  } else if (kind === 'leaves') {
+    const geos = []; for (let i = 0; i < 5; i++) { const g = frondGeo(THREE, 2.2 + r() * 0.8, 1.0, -0.2 - r() * 0.5, 0.25, 6, (r() - 0.5) * 0.6); g.rotateY(-Math.PI / 2 + (r() - 0.5) * 1.2); g.rotateZ((r() - 0.5) * 0.4); geos.push(g); }
+    const m = new THREE.Mesh(mergeGeometries(geos), M.frond); m.castShadow = false; grp.add(m);
+  } else if (kind === 'crates') {
+    const cr = std('#cf9a64');
+    add(new THREE.BoxGeometry(0.75, 0.75, 0.75), cr, -0.5, 0.375, 0).rotation.y = 0.3; add(new THREE.BoxGeometry(0.6, 0.6, 0.6), cr, -0.45, 1.05, 0.05).rotation.y = -0.2;
+    add(new THREE.CylinderGeometry(0.3, 0.3, 0.9, 16), wood, 0.45, 0.45, 0.1); add(new THREE.CylinderGeometry(0.32, 0.32, 0.05, 16), dark, 0.45, 0.2, 0.1); add(new THREE.CylinderGeometry(0.32, 0.32, 0.05, 16), dark, 0.45, 0.7, 0.1);
+  }
+  grp.traverse(o => { if (o.isMesh) { o.userData.noCheck = true; o.userData.noFit = true; } });
+  const V = new THREE.Vector3(), F = new THREE.Vector3(), U = new THREE.Vector3(), R = new THREE.Vector3();
+  const bb = new THREE.Box3().setFromObject(grp), objH = Math.max(0.05, bb.max.y - Math.max(0, bb.min.y));
+  grp.userData.place = (cam, o = {}) => { const d = o.dist ?? 1.6, x = o.x ?? 0, y = o.y ?? -1; cam.updateMatrixWorld(true);
+    cam.getWorldDirection(F); R.setFromMatrixColumn(cam.matrixWorld, 0); U.setFromMatrixColumn(cam.matrixWorld, 1);
+    const th = Math.tan(cam.fov * Math.PI / 360), tw = th * cam.aspect; V.copy(cam.position).addScaledVector(F, d).addScaledVector(R, x * tw * d).addScaledVector(U, y * th * d);
+    grp.position.copy(V); grp.rotation.set(0, Math.atan2(-F.x, -F.z) + (o.yaw || 0), 0); grp.scale.setScalar(o.scale ?? (o.cover ?? 0.18) * 2 * th * d / objH); };
+  return grp;
 }
