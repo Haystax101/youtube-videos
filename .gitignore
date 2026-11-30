@@ -6,7 +6,9 @@ episodes/*/still_*.jpg
 episodes/*/*/still_*.jpg
 .render_tmp/
 __pycache__/
-assets/
+# assets/: release tars (EP/assets.txt) and assets/ext/ (tools/fetch_ext_assets.py, not redistributable); only ext-manifest.json is tracked
+assets/*
+!assets/ext-manifest.json
 prototypes/*/qv/
 voices/*.wav
 prototypes/*/chunks/
@@ -23,3 +25,6 @@ prototypes/*/qa/flicker.jpg
 episodes/**/qa/vanish.jpg
 prototypes/*/qa/vanish.jpg
 episodes/*/stills/
+prototypes/*/*/out/
+# committed CC0 model subset (the bare "models" line above is the TTS model cache)
+!prototypes/ricks-look/models/
