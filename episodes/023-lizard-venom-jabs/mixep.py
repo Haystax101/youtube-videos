@@ -64,8 +64,8 @@ def hum(d, f=120, g=0.25):
 def bang(at, g=1.0):   # a tin bursting: a hard hit, a crash and a wet splash
     place(first('impact', maxlen=0.8), at, 0.9 * g); place(first('crash', maxlen=1.2), at + 0.02, 0.5 * g); place(first('splash', 'water', maxlen=0.9), at + 0.05, 0.6 * g)
 # ---- hook: desert breeze and birds, a hiss and a drip; then the cafe chatter and a gasp
-bed('birds', 0, WT(0, 'The'), 0.4); place(first('cartoon', maxlen=0.5), WT(0, 'venom'), 0.25); place(beep(1800, 0.05, 0.3), WT(0, 'monster') + 0.2, 0.3)
-bed('street', WT(0, 'The'), B_(1), 0.5); bed('crowd', WT(0, 'The'), B_(1), 0.35); place(first('scream', 'crowd', maxlen=0.6), WT(0, 'jabs'), 0.2)
+bed('birds', 0, (WT(0, 'biggest') - 0.15), 0.4); place(first('cartoon', maxlen=0.5), WT(0, 'venom'), 0.25); place(beep(1800, 0.05, 0.3), WT(0, 'monster') + 0.2, 0.3)
+bed('street', (WT(0, 'biggest') - 0.15), B_(1), 0.5); bed('crowd', (WT(0, 'biggest') - 0.15), B_(1), 0.35); place(first('scream', 'crowd', maxlen=0.6), WT(0, 'jabs'), 0.2)
 # ---- Arizona: birds, a little wind in the brush, claws on gravel, a tumbleweed
 bed('birds', B_(1), WT(2, 'underground'), 0.5); bed('forest', B_(1), WT(2, 'underground'), 0.25)
 seg('footsteps_forest', B_(1) + 0.1, WT(1, 'And'), 0.25); place(first('whoosh', maxlen=1.0), WT(1, 'And') + 0.3, 0.3)

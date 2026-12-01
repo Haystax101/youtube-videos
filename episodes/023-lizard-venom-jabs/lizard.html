@@ -307,7 +307,7 @@ const EDESK = new THREE.Group(); EDESK.position.set(-3.6, 0, 0.6); EDESK.rotatio
   addInk(THREE, EDESK, 0.004); }
 // the director's office (to the right of the lab): carpet, wood panels, big desk, flag-less, bookshelf, plant
 const OF = new THREE.Group(); OF.position.set(12, 0, 0); LG.add(OF);
-{ add(new THREE.Mesh(new THREE.PlaneGeometry(10, 8).rotateX(-Math.PI / 2), std('#7a2a34', { roughness: 0.95 })), 0, 0.005, 0, OF).castShadow = false;
+{ add(new THREE.Mesh(new THREE.PlaneGeometry(10, 8).rotateX(-Math.PI / 2), std('#9a3a42', { roughness: 0.95 })), 0, 0.005, 0, OF).castShadow = false;
   const pw = plane(10, 3.4, withTex(T.dark, { roughness: 0.6 }), 0, 1.7, -2.6, OF); pw.receiveShadow = true;
   box(10, 0.12, 0.1, std('#c8a060'), 0, 1.0, -2.55, OF, 0.01);
   const desk = new THREE.Group(); desk.position.set(0, 0, -1.2); OF.add(desk); box(2.0, 0.08, 0.95, withTex(T.dark, { roughness: 0.4 }), 0, 0.76, 0, desk, 0.02); box(1.96, 0.7, 0.06, withTex(T.dark), 0, 0.38, 0.42, desk, 0.01); for (const s of [-1, 1]) box(0.5, 0.72, 0.9, withTex(T.dark), s * 0.72, 0.36, 0, desk, 0.02);
@@ -539,8 +539,8 @@ shot(0, 'desert', 'desert', move(frame(LZP.clone().add(V(0, 0.09, 0.2)), 0.42, 1
   (u, t) => { const m = ease(T0v - 0.3, T0v + 0.1, t); gila(GILA, LZP, 0, t, { mouth: m, lift: 0.15 * m, tongue: t > 0.2 && t < T0v - 0.4 });
     const jp = GILA.JAW.localToWorld(V(0, -0.012, 0.1)); DRIPS.forEach((d, i) => { const k = ((t - T0v + i * 0.35) % 1.05); d.visible = m > 0.5 && k > 0; if (d.visible) d.position.copy(jp).add(V((i - 1) * 0.01, -k * k * 0.35, 0)); }); }, { sunYaw: 40, sunEl: 36, noFit: true });
 const CAFE0 = TABLES[0];
-shot(WT(0, 'The'), 'street', 'cafe', move(frame(V(CAFE0[0] + 0.1, 1.05, CAFE0[1]), 1.9, 8, 6, 38), frame(V(CAFE0[0] + 0.1, 1.08, CAFE0[1]), 1.5, 2, 6, 38), 0.6),
-  (u, t) => { place(CUST, V(CAFE0[0] + 0.62, 0, CAFE0[1]), RY(-90), 'sit', u > 0.15 ? 'grin' : 'neutral', t, { seat: 0.47, hr: [0.12, 1.5, 0.3] }); inHand(PENS[0], CUST, 'r', [0, 0.02, 0.0], [0, 0, 1.35]);
+shot((WT(0, 'biggest') - 0.15), 'street', 'cafe', move(frame(V(CAFE0[0] + 0.1, 1.05, CAFE0[1]), 1.9, 8, 6, 38), frame(V(CAFE0[0] + 0.1, 1.08, CAFE0[1]), 1.5, 2, 6, 38), 0.6),
+  (u, t) => { place(CUST, V(CAFE0[0] + 0.62, 0, CAFE0[1]), RY(-90), 'sit', u > 0.15 ? 'grin' : 'neutral', t, { seat: 0.47, hr: [0.34, 1.62, 0.22] }); inHand(PENS[0], CUST, 'r', [0, 0.02, 0.0], [0, 0, 1.35]);
     gila(GILA2, V(CAFE0[0] - 0.05, 0.765, CAFE0[1] + 0.12), 160 - 40 * ease(0, 0.4, u), t, { s: 1.2, look: 0.3, tongue: u > 0.5 && u < 0.75 });
     place(EXTRA[0], V(TABLES[1][0] - 0.62, 0, TABLES[1][1]), RY(90), 'sit', u > 0.4 ? 'shock' : 'neutral', t, { seat: 0.47 }); place(EXTRA[1], V(TABLES[1][0] + 0.62, 0, TABLES[1][1]), RY(-90), 'sit', 'surprised', t, { seat: 0.47 }); }, { sunYaw: 40, sunEl: 40 });
 // ---- ARIZONA: meet the Gila monster
