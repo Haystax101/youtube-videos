@@ -26,3 +26,5 @@ Rich ambient life (crowd, birds, creaks, bells, diegetic singing/tunes); effects
 ## Render
 Stills: `node EP/rend.cjs stills 1.2,5.6`. Full: write the episode folder into `render-set-request.txt` and push (8 GitHub runners, ~15 min for 43 s);
 download `https://github.com/Haystax101/youtube-videos/releases/download/render-<slug>-<runid>/video.mp4`. Then `python3 tools/qa.py EP --fix`.
+
+- `longHair: true` (with `hair`) paints heavy locks falling to the shoulders behind the head.

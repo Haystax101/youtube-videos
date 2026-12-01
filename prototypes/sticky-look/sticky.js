@@ -248,6 +248,10 @@ function paintHead(THREE, x, S, spec, back = false, part = 'all') {
   if (on('hb') && hair && !wig) for (const sd of [-1, 1]) { const n = back ? 4 : 3;
     for (let i = 0; i < n; i++) { const th = -0.3 * Math.PI + i * 0.13 * Math.PI + r() * 0.04, [bx, by] = ovalPt(th, -0.18), L = 0.38 + r() * 0.12, a = th + 0.25 + r() * 0.2;
       lock(sd * bx, by, sd * (bx + Math.cos(a) * L), by + Math.sin(a) * L, 0.13, sd * (0.15 + r() * 0.1), hair); } }
+  // long hair (spec.longHair): heavy locks falling past the jaw to the shoulders, behind the head
+  if (on('hb') && hair && !wig && spec.longHair) for (const sd of [-1, 1]) { const n = back ? 6 : 4;
+    for (let i = 0; i < n; i++) { const th = -0.42 * Math.PI + i * (back ? 0.09 : 0.12) * Math.PI + r() * 0.03, [bx, by] = ovalPt(th, -0.12), L = 1.0 + r() * 0.25 - i * 0.08, a = 0.42 * Math.PI - i * 0.04;
+      lock(sd * bx, by, sd * (bx + Math.cos(a) * L * 0.5 + 0.12), Math.min(1.42, by + Math.sin(a) * L), 0.2, sd * (0.08 + r() * 0.06), hair); } }
   if (on('hb') && wig) { const puffs = []; for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) puffs.push([sd * (0.96 + 0.05 * i), -0.3 + i * 0.34, 0.25 + (i === 1 ? 0.02 : 0)]);
     if (back) puffs.push([0, -0.05, 0.85]);
     x.lineWidth = T * 2; x.strokeStyle = INK; for (const [px, py, pr] of puffs) { x.beginPath(); x.arc(px, py, pr, 0, 7); x.stroke(); }
