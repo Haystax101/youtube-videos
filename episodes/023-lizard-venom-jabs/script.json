@@ -1,0 +1,199 @@
+{
+ "title": "A lizard's venom started the weight loss jabs",
+ "style": "set3d",
+ "look": "sticky",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael",
+  "boss": "bm_lewis"
+ },
+ "speed": 1.2,
+ "cb_speed": 1.2,
+ "tail": 0.3,
+ "music": {
+  "mood": "chiptune"
+ },
+ "pronounce": {
+  "Gila": "Heela"
+ },
+ "label": "MONSTER *VENOM*",
+ "beats": [
+  {
+   "id": "hook",
+   "lines": [
+    {
+     "text": "Would you inject the venom of a monster? The biggest weight loss jabs started with one."
+    }
+   ],
+   "hold": 0.05,
+   "label": "MONSTER *VENOM*",
+   "hook": true
+  },
+  {
+   "id": "desert",
+   "lines": [
+    {
+     "text": "Meet the Gila monster: a fat, venomous lizard from the Arizona desert. And it hardly ever eats."
+    }
+   ],
+   "hold": 0.05,
+   "label": "ARIZONA"
+  },
+  {
+   "id": "meals",
+   "lines": [
+    {
+     "text": "It lives on three or four big meals a year, then hides underground for months."
+    }
+   ],
+   "hold": 0.05,
+   "label": "*4 MEALS* A YEAR"
+  },
+  {
+   "id": "lab",
+   "lines": [
+    {
+     "text": "In nineteen ninety two, a New York doctor called John Eng is testing animal venoms, hunting for new hormones."
+    }
+   ],
+   "hold": 0.05,
+   "label": "NEW YORK, 1992"
+  },
+  {
+   "id": "find",
+   "lines": [
+    {
+     "text": "In this lizard's venom, he finds a molecule that looks almost exactly like a hormone from your own gut."
+    }
+   ],
+   "hold": 0.05,
+   "label": "*EXENDIN FOUR*"
+  },
+  {
+   "id": "patent",
+   "lines": [
+    {
+     "text": "He asks the hospital to patent it."
+    },
+    {
+     "text": "No thanks.",
+     "speaker": "boss"
+    },
+    {
+     "text": "So he patents it himself."
+    }
+   ],
+   "hold": 0.05,
+   "label": "REJECTED"
+  },
+  {
+   "id": "drug",
+   "lines": [
+    {
+     "text": "In two thousand five, a copy of it becomes a diabetes drug, and opens the door to a whole family of jabs, Ozempic included."
+    }
+   ],
+   "hold": 0.05,
+   "label": "2005"
+  },
+  {
+   "id": "why",
+   "lines": [
+    {
+     "text": "So why would a lizard's venom make you lose weight?"
+    }
+   ],
+   "hold": 0.05
+  },
+  {
+   "id": "see",
+   "lines": [
+    {
+     "text": "You see, when you eat, your gut sends out a hormone that tells your body to release insulin, and tells your brain you're full. But your body destroys that message in about two minutes. The lizard's version lasts for hours."
+    }
+   ],
+   "hold": 0.05,
+   "label": "*2 MINUTES* VS HOURS"
+  },
+  {
+   "id": "text",
+   "lines": [
+    {
+     "text": "It's like a text saying I'm full that deletes itself after two minutes, while the lizard's keeps sending all day."
+    }
+   ],
+   "hold": 0.05
+  },
+  {
+   "id": "pay",
+   "lines": [
+    {
+     "text": "So millions of people are now eating less, thanks to a lizard that only eats four meals a year."
+    }
+   ],
+   "hold": 0.05
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "chiptune",
+   "ending_cta": "none",
+   "speed": 1.2,
+   "narrator": "chatterbox_michael",
+   "hook_form": "dare",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "better",
+   "look": "sticky",
+   "length": "ricks",
+   "structure": "ricks_spine"
+  },
+  "hypothesis": "A topical hook (Ozempic) plus a dare to the viewer and an ironic payoff with no CTA keeps the Ricks-length Short watched to the end.",
+  "notes": "Ends on the payoff word, no CTA (none arm). 'No thanks.' is a dramatised line: the VA declined to patent; Eng patented it himself and licensed it to Amylin. Text-message analogy is ours.",
+  "facts": [
+   {
+    "claim": "Gila monsters can live on three or four large meals a year, eating eggs and nestlings, and spend most of their time underground",
+    "sources": [
+     "https://news.ua.edu/?p=310",
+     "https://askabiologist.asu.edu/gila-monster-food"
+    ]
+   },
+   {
+    "claim": "John Eng, endocrinologist at the Bronx VA Medical Center, isolated exendin-4 from Gila monster venom in 1992; it resembles human GLP-1",
+    "sources": [
+     "https://365.military.com/benefits/veterans-health-care/lizard-venom-ozempic-how-va-research-changed-medicine.html",
+     "https://pubmed.ncbi.nlm.nih.gov/21194543/"
+    ]
+   },
+   {
+    "claim": "The VA declined to patent it; Eng patented it himself and licensed it to Amylin Pharmaceuticals",
+    "sources": [
+     "https://nautil.us/how-the-gila-monster-gave-the-world-ozempic-1266814/",
+     "https://365.military.com/benefits/veterans-health-care/lizard-venom-ozempic-how-va-research-changed-medicine.html"
+    ]
+   },
+   {
+    "claim": "Exenatide (Byetta), synthetic exendin-4, was approved by the FDA in 2005 for type 2 diabetes, the first GLP-1 drug; later GLP-1 drugs such as semaglutide (Ozempic) followed",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Exenatide",
+     "https://nautil.us/how-the-gila-monster-gave-the-world-ozempic-1266814/"
+    ]
+   },
+   {
+    "claim": "Human GLP-1 is broken down within about two minutes; exendin-4 stays active for hours. GLP-1 boosts insulin release and signals fullness",
+    "sources": [
+     "https://news.ua.edu/?p=310",
+     "https://www.aol.com/lifestyle/chance-discovery-became-basis-today-143600353.html"
+    ]
+   }
+  ],
+  "scores": {
+   "hook": 5,
+   "fact": 5,
+   "arc": 4,
+   "payoff": 5,
+   "visual": 4
+  }
+ }
+}

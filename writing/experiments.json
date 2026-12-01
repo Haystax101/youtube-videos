@@ -50,13 +50,12 @@
       "arms": [
         "question",
         "statement",
-        "number_first",
         "dare",
         "he_statement"
       ],
       "set_by": "beat 1 wording",
       "since": "2026-11-25",
-      "why": "question 'What happens if you...?' / statement 'You just got struck by lightning.' / number first '1,000 bees. 30 seconds.' / dare 'Would you...?' / he_statement (george 27 Nov, RicksClips style, for told-straight stories) 'He got shot in the chest, then did a speech straight after.'",
+      "why": "question 'What happens if you...?' / statement 'You just got struck by lightning.' / number first '1,000 bees. 30 seconds.' / dare 'Would you...?' / he_statement (george 27 Nov, RicksClips style, for told-straight stories) 'He got shot in the chest, then did a speech straight after.' | 2026-12-01: number_first dropped: george 27 Nov said hooks must be short and simple with no numbers (Deimos hook rejected).",
       "metric": "retention_3s"
     }
   },
@@ -227,6 +226,10 @@
       "set_by": "script.voices.narrator",
       "since": "2026-11-25",
       "why": "only am_michael has been used on lowpoly; voice is a big part of retention in faceless Shorts | 2026-11-25: george wants women's and softer voices A/B tested: added af_bella (warm US female), af_nicole (soft, breathy US female) and bf_emma (British female). | af_nicole dropped 27 Nov: george said it sounded like whispering. | paused 2026-11-29: george chose Chatterbox michael for all Shorts narration (28 Nov), so Kokoro narrator arms no longer apply."
+    },
+    "hook_form:number_first": {
+      "date": "2026-12-01",
+      "why": "conflicts with george 27 Nov rule: no numbers in hooks"
     }
   }
 }
