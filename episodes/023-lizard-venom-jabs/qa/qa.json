@@ -1,0 +1,65 @@
+{
+ "video": "episodes/023-lizard-venom-jabs/video.mp4",
+ "duration": 61.07,
+ "result": "FAIL",
+ "checks": [
+  {
+   "check": "black",
+   "status": "PASS",
+   "detail": "no dark patches or black tiles"
+  },
+  {
+   "check": "freeze",
+   "status": "PASS",
+   "detail": "picture keeps moving"
+  },
+  {
+   "check": "loudness",
+   "status": "PASS",
+   "detail": "-14.8 LUFS, true peak -4.4 dBTP (want -14 +/- 1.5, <= -1)"
+  },
+  {
+   "check": "clipping",
+   "status": "PASS",
+   "detail": "AUDIO OK"
+  },
+  {
+   "check": "hiss",
+   "status": "PASS",
+   "detail": "no broadband static"
+  },
+  {
+   "check": "silence",
+   "status": "PASS",
+   "detail": "no dead air"
+  },
+  {
+   "check": "balance",
+   "status": "PASS",
+   "detail": "narration -18.3 LUFS, music+SFX -27.1 LUFS: voice 8.8 LU on top (want >= 8)"
+  },
+  {
+   "check": "flicker",
+   "status": "FAIL",
+   "detail": "1 big one-frame pop(s) at 40.73s (z-fighting / a surface vanishing: see the No glitching in motion rules in make-set-video). 2 one-frame pop(s), worst at 40.73s, 46.50s -> look at qa/flicker.jpg (before / pop / after): a flashing facade, vanishing ground or swimming shadow is a FAIL; snow, sparks or a cut are fine"
+  },
+  {
+   "check": "vanish",
+   "status": "PASS",
+   "detail": "nothing blinks out for a frame"
+  },
+  {
+   "check": "length",
+   "status": "PASS",
+   "detail": "61.1 s (daily Shorts aim for 25-31 s; set videos up to 3 min)"
+  },
+  {
+   "check": "overlap",
+   "status": "PASS",
+   "detail": "0 on-screen overlap(s)"
+  }
+ ],
+ "contact_sheet": "episodes/023-lizard-venom-jabs/qa/contact.jpg",
+ "review": null,
+ "review_mtime": 1796107976.9106753
+}
