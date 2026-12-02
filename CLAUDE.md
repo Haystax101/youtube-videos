@@ -27,10 +27,13 @@ important ... I'm happy to reduce the number we put out". Every Short must clear
 step 6 before it is delivered. If one doesn't, fix it or drop it and deliver fewer that day; say in
 the post which concept was held back and why. Never ship a weak Short to hit the count.
 
-**Look guard (george, 2026-11-29 17:46: "don't wanna keep producing those low fidelity videos from before!"):**
-every Short uses the sticky look of the pirate hats v6 Short (`prototypes/sticky-look/`, template
-`episodes/021-pirate-hats`). If those are not on main, make no Shorts that run (do the analytics steps
-only) and tell george the sticky-look code isn't merged yet. Never fall back to the smol look or any
+**Look guard (george, 2026-12-02: "why don't the daily vids have the same quality upgrades from our research and work
+on the pirate video? we should ensure this will happen going forward"):** every Short uses the RICKS LOOK
+(`prototypes/ricks-look/`, README there; template `episodes/023-borrowed-ammo`): the pirate hats sticky look rebuilt
+against measured Ricks Clips frames (sRGB colour chain, world line art, depth of field, two-tone light, Ricks characters,
+held shots with snap zooms, glides and crossfades, effect sprites). `tools/qa.py` FAILs a Short from 026 on whose page
+drops any of it. If `prototypes/ricks-look/look.js` or the 023 template is not on main, make no Shorts that run (do the
+analytics steps only) and tell george. Never fall back to the plain sticky look (021/025 chain), the smol look or any
 older look below.
 
 **Shorts per day: up to 3** (george, 2026-11-24; fewer when the quality bar needs it). Each run repeats
@@ -51,7 +54,7 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
      and numbers, make the winner the default here or in the code, and start a new test from
      `backlog` (build what its `needs` says) or one you invent. Keep 3-6 tests active and keep
      adding ideas to the backlog: hooks, pacing, captions, music, sound, cameras, length,
-     labels, titles, formats, camera moves, set density (not the overall look: locked to the sticky look). Write one line in the LOG on what changed and why.
+     labels, titles, formats, camera moves, set density (not the overall look: locked to the Ricks look). Write one line in the LOG on what changed and why.
    - After a winner is set, about 1 Short in 5 still tries a non-default arm (explore_share).
 3. `python3 pipeline/experiments.py assign 3` gives each of today's Shorts its arms for every
    active test (balanced so the least-tested arms run first). Use them exactly; they vary
@@ -88,7 +91,7 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
      **Exception (george, 2026-11-25): Shorts don't have to be the Gary/"you" format.** When a
      fact isn't about something "you" do (an animal, a place, a historical event, an object),
      tell it straight without Gary: set `"noGary": true` in script.json (or `"gary": {"hide": true}`
-     on single beats), keep the same sticky look (see below), and build the new people, animals,
+     on single beats), keep the same Ricks look (see below), and build the new people, animals,
      props and sets the story needs. Still a hook to the viewer in the first 2 s,
      a cold open, sourced facts and an escalating arc; the ending skips the ghost/"You died"
      line and closes on the payoff plus the assigned CTA. Record `format` (gary_you / no_gary)
@@ -136,30 +139,35 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
      by default, so don't set `hud.counter`.
    - The `"experiment"` object also notes anything else deliberately different (setting,
      camera style, a one-off idea) and the hypothesis behind it.
-   - **The Shorts look is the STICKY LOOK (george, 2026-11-29 17:45: "that's the baseline. every video
-     from now should be in that style, including the darknet ones"; long-forms keep their own styles).**
-     It replaces the smol look for every Short, World of How and dark-story alike. Template: the pirate
-     hats Short `episodes/021-pirate-hats` (v6): `hats.html` sets and shots, `rend.cjs`, `score.py` +
-     `mixep.py` + `audio.sh`, `sheet.py`. Shared modules in `prototypes/sticky-look/` (README there):
-     `sticky.js` MiloQ-style flat characters (huge pure-white 2D head as wide as the torso, SMALL black
-     oval eyes, thick brows, toothy grins, small tunic torso, long thin dark curved limbs, tiny dark
-     mitten hands, flat shoes, one ink weight, no shading on heads, contact shadows; faces billboard to
-     the camera via `face2cam(cam)` and slide sideways to show which way a character faces), `hats.js`,
-     `props.js`, `nature.js`, `kit.js` (painted textures with normal maps, sky, sea). Sets are highly
-     detailed, textured and softly lit. Rules george set while iterating it:
-     - Characters MOVE ABOUT all the time: never stand like statues. Use the template's `place()` (weight
-       shift and look-around turn on standing poses) and `walkTo()` for walks and runs in most shots.
+   - **The Shorts look is the RICKS LOOK (george, 2026-12-02; it carries everything from the pirate hats sticky look,
+     2026-11-29, plus the measured Ricks Clips research of 29-30 Nov; long-forms keep their own styles).**
+     Template: `episodes/023-borrowed-ammo` (`ammo.html` sets and shots, `rend.cjs`, `score.py` + `mixep.py` +
+     `audio.sh`, `sheet.py`). Shared modules and the full must-keep list in `prototypes/ricks-look/README.md`:
+     `look.js` (srgb, ink, lens, grade neutral, sat 1.08), `tone.js` two-tone light with a per-shot sun cheat,
+     `sticky.js` Ricks characters (big pure-white flat head, small eyes, faces slide toward the turn, bean torso,
+     long thin limbs, hats over hair), `cam.js` camera grammar, `fx.js` effect sprites (10-20 a minute), `kit.js`,
+     `props.js`, `interiors.js`, `nature.js`, `modern.js`, `ship.js`, `flags.js`, `assets.js` (CC0 models).
+     Rules george set while iterating it:
+     - Characters MOVE ABOUT all the time: never stand like statues. Use `c.place()` (weight shift and look-around
+       turn on standing poses) and `c.walkTo()` for walks and runs in most shots.
+     - Camera: held shots with a slow push and snap-zoom bursts on key words, smooth glides between subjects and
+       5-frame crossfades on place or time changes. NO whip cuts (george 2026-11-30: dizzying; `CAM.limitWhips(S, 0)`).
      - Sound is rich, not bare: ambient life under everything (crowd, birds, creaks, bells, diegetic
        singing or tunes where they fit) with effects only a little under the narration. Template levels:
        effects `0.24*tanh(fx*0.15/0.24)`, beds x0.4, music 0.042 ducked; voice about 8.5 LU on top.
      - Ending lines must read naturally (a list of titles like "Pirate, hat thief, pirate hunter" sounded wrong).
      Copy the template folder to `episodes/NNN-slug/` and build new sets, characters and shots; follow the
-     `make-set-video` skill. Record `"look": "sticky"` in `experiment.vars`. Do NOT use the smol look,
-     `web/lowpoly.js`, storybook, paper, cartoon, noir or news for Shorts any more.
+     `make-set-video` skill. Record `"look": "ricks"` in `experiment.vars`. Do NOT use the plain sticky-look chain
+     (`prototypes/sticky-look/sticky.js` characters, the 021/025 renderer), the smol look, `web/lowpoly.js`,
+     storybook, paper, cartoon, noir or news for Shorts any more.
+   - **Build fast with parallel agents (george, 2026-11-30: "if building is the bottleneck let's parallelise through
+     agent deployment"):** push the script for the Chatterbox voice first and build while it runs; split the build
+     across Opus agents (never Fable), one owner per file: new reusable sets/props in `prototypes/ricks-look/`, shot
+     builders for parts of the page, and one for `score.py` + `mixep.py` + `audio.sh`. Review their stills as they land.
    - Gary is optional in this look: "you" is the viewer, played by a big-head character when the
      story is about something you do; history and animal facts are told straight. Keep the strong
      "you" cold-open hook (bold claim over the most striking image), escalating labels, sourced
-     facts and the assigned CTA. Length is whatever the story needs (pirate hats ~43 s); don't pad.
+     facts and the assigned CTA. Length follows the Ricks default above; don't pad.
    - **Faces and sets (george, 2026-11-26):** keep the pearly-white faces we already use, and make
      scenes super detailed with angular environments (strong shapes and hard edges, layered detail
      at every distance). See the `make-set-video` skill.
@@ -167,8 +175,8 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
      Start with the strongest idea and finish it through the quality gate before starting a second;
      deliver a second or third only if each also clears the bar.
 5. Build the sets, characters, props and shots the story needs in the episode's own page (copied
-   from the pirate hats template). Add any new reusable pose or character feature to
-   `prototypes/sticky-look/sticky.js` (props to `props.js`, hats to `hats.js`) so later Shorts get it too. Render stills with the page's
+   from the 023 Ricks-look template). Add any new reusable pose or character feature to
+   `prototypes/ricks-look/sticky.js` (props to `props.js`, hats to `hats.js`, sets to a module there) so later Shorts get it too. Render stills with the page's
    `rend.cjs stills t1,t2,...` and a contact sheet with `sheet.py` (one still every 1-2 s), and run
    `node tools/check_overlap.cjs EP/page.html` (the template already sets `window.QA` and
    `window.NODRAW`): 0 overlaps before the full render. Big heads need about 1 m between people.

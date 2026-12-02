@@ -1,0 +1,63 @@
+# Ricks look (Shorts baseline since 2 Dec 2026)
+
+george, 2 Dec: "why don't the daily vids have the same quality upgrades from our research and work on the pirate video?
+we should ensure this will happen going forward." This folder is that research: the sticky look of the pirate hats Short
+(021 v6) rebuilt against measured Ricks Clips frames (gap report https://claude.ai/artifact/QjQcnB2Y9Y8rgCxyGyGQGh,
+before/after clip `/mnt/project-files/gary-tries-it/look-gap/ricks-look-before-after.mp4`). Every Short uses it.
+
+**Template episode: `episodes/023-borrowed-ammo` (`ammo.html`).** Copy the folder to `episodes/NNN-slug/`, rename the page,
+keep the renderer, light, camera, focus, FX, caption and render plumbing exactly, and replace the sets, cast and shots.
+`tools/qa.py` FAILs a new Short (episode 026 on) whose page drops any piece of the list below.
+
+## What every Short must keep (the measured upgrades)
+1. **Colour chain:** `makeLook(THREE, {..., srgb: true, ink: true, lens: true, grade: 'neutral', sat: 1.08, bloom: 0.32})`
+   (`look.js`). Linear light to an sRGB output (the old chain was ~gamma 2.2 too dark and oversaturated), world line art
+   (`ink.js`), thin-lens depth of field (`lensdof.js`). The fitted 'day' grade went orange: keep 'neutral'.
+2. **Two-tone light:** `TONE.makeTone(THREE)`, `TN.wrapScene(scene, {skip: [sea, sky, clouds, characters]})` and a
+   per-shot preset (`TONE.PRESETS`: day, golden, dusk, night, storm, interior, or a tuned copy as in 023). A lit plateau,
+   soft terminator and a flat coloured shadow, never Lambert falloff to black. The sun is cheated per shot
+   (`TONE.sunDir(..., {side, yaw, el})`) so it rakes across the subject; shadows snap to texels (`snapFocus`).
+3. **Characters:** `makeSticky` from **this folder's** `sticky.js` (Ricks figure: bean torso, 1.75x features, mauve
+   limbs with a thin line, chin-heavy outline, small eyes, faces that slide toward the turn direction). Hats over hair
+   (george 30 Nov: Ricks rarely shows hair; any hair is a smooth helmet shape). Use `c.place(cam, ...)` (hold-and-accent
+   idle, weight shifts, look-arounds) and `c.walkTo(cam, ...)`: nobody stands like a statue. `c.setLight(type, {sun})`
+   every frame. Speaking characters get a moving mouth from `mouth.json` (written by `mixep.py`).
+4. **Camera grammar (`cam.js`, measured):** held framings with a slow push (`hold()`), 2-4 smootherstep bursts per 10 s
+   (snap zooms on key words, trucks, crane pull-backs), smooth glides between subjects in the same place, a 5-frame
+   `CAM.crossfader` on place or time changes, a held dutch angle on about a quarter of shots, camera kicks only on real
+   impacts. **No whip cuts** (george 30 Nov: dizzying): keep `CAM.limitWhips(S, 0)`. Median shot about 3 s.
+   MS/CU frames put heads at about 40 % of the height so the caption (67 %) never crosses a face.
+5. **Focus:** `CAM.dofCall(L, distanceToSpeakerEyes, CAM.DOFPX[shotType], fgProp)` every frame: sharp speaker,
+   blurred background, by shot type (wide, ms, cu, insert).
+6. **Effects (`fx.js`):** 10-20 flat ink effect sprites per minute on actions (dust on landings, sparkle, impact,
+   flash, steam, smoke). Ricks runs about 22 a minute; ours was about 1. The page logs `fx per minute` at load.
+7. **Sets:** painted textures with normal maps (`kit.js`), bevelled shapes with baked ink normals
+   (`ink.bakeInkNormals`, `props.setInk(true)`), fluffy textured clouds (`K.cloudSky`), fog for depth, free CC0 models
+   via `assets.js` (Quaternius committed in `models/`; FreeStylized and Sketchfab fetched at render time by
+   `tools/fetch_ext_assets.py`, with procedural fallbacks). Dense, detailed, angular, layered at every distance.
+8. **Captions:** one word at a time, Poppins 800, white with a 16 px ink stroke at y 1286; the hook label and
+   red `*word*`; yellow time/place chips (`#chip`).
+9. **Sound (unchanged from pirate hats v6):** Chatterbox michael via `voice-release.txt`, `score.py` score, `mixep.py`
+   recorded CC0 effects with rich ambient life under everything; effects only a little under the voice (about 8 LU).
+   Avoid recorded ticking-clock beds (they trip the hiss gate).
+
+## Modules
+- `look.js` renderer and post stack; `ink.js` world line art; `lensdof.js` depth of field; `tone.js` two-tone light.
+- `cam.js` camera grammar (camPath, snap, truck, crane, crossfader, autoDutch, dofCall, limitWhips).
+- `fx.js` 2D effect sprites and smoke columns.
+- `sticky.js` Ricks characters; `hats.js` (tricorn, captain, bandana, knit, straw, bicorn, beanie, flatcap, bowler, chef).
+- `kit.js` painted textures, sky dome, clouds, sea; `nature.js` palms, islands, rocks, grass; `props.js` deck, court
+  and office props; `interiors.js` palace and courtroom; `ship.js` galley hull; `flags.js` waving flags;
+  `modern.js` suburban road, car, speech board, fuel gauge; `assets.js` CC0 model and sky loader.
+- Animals: `prototypes/sticky-look/animals.js` (pig, dog) imports into a ricks page; check stills, since it was
+  built for the older chain.
+- Test pages: `assets-test/`, `sets-test/` (contact sheets).
+
+## Build and render (fast path, 30 Nov)
+- Push the script for the Chatterbox voice first (about 20 minutes on GitHub) and build while it runs.
+- Split the build across parallel Opus agents (never Fable), one owner per file: new reusable sets or props in this
+  folder, shots in the page, `score.py` + `mixep.py` + `audio.sh`. Review their stills as they land.
+- Stage characters as a function of time per set; cameras only in shots; compute positions analytically.
+- Stills: `node EP/rend.cjs stills t1,t2`; `node tools/check_overlap.cjs $PWD/EP/page.html 0.1` = 0 overlaps.
+- Full render: `render-set-request.txt` (8 GitHub runners; `local: 2` hands two parts to george's Mac when it is
+  connected). Then `python3 tools/qa.py EP --fix` and the contact-sheet review.

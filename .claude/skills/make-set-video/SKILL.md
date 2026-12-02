@@ -5,6 +5,12 @@ description: Make a "set" video in the one-continuous-camera three.js style (Arc
 
 # Making a set video
 
+**Shorts (george, 2 Dec 2026): start from `episodes/023-borrowed-ammo` and read `prototypes/ricks-look/README.md`
+first.** That is the Ricks look: the pirate hats sticky look plus the measured Ricks Clips upgrades (sRGB chain, world
+ink, depth of field, two-tone light, Ricks characters, camera grammar with glides and crossfades and no whips, effect
+sprites, CC0 models). `tools/qa.py` FAILs a Short from 026 on whose page drops any of it. The rules below still apply
+(quality bar, motion glitches, overlaps, sound); where they name the Archimedes, vivid or smol look, the Ricks look wins.
+
 george approved `prototypes/archimedes-claw/` (25 Nov 2026) after two rounds of notes. This skill
 holds every note from those rounds, so the next video should match the look on the first render.
 Copy that folder as the starting point. Don't start from an empty page.

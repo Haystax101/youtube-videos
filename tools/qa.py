@@ -23,6 +23,7 @@ Checks (each one PASS / WARN / FAIL):
   balance    if EP/voice.wav exists: narration vs everything else under it (want >= 8 LU louder)
   length     portrait videos: warn outside 20-180 s
   continuity tools/set_check.cjs on the page (--page, or the one .html in EP_DIR; needs window.SETCHECK)
+  look       episode 026+: the page uses the Ricks look (prototypes/ricks-look/README.md) = FAIL if a piece is missing
   overlap    tools/check_overlap.cjs on the same page (needs window.QA): characters through each other, heads
              or bodies inside props and furniture, from any camera that films them; FAIL if found, and FAIL
              if a set page has neither hook (then nothing checked it)
@@ -199,6 +200,23 @@ if page:
     elif o.returncode != 2:
         if ep: os.makedirs(os.path.join(ep, 'qa'), exist_ok=True); open(os.path.join(ep, 'qa', 'overlap.txt'), 'w').write(o.stdout)
         add('overlap', 'PASS' if o.returncode == 0 else 'FAIL', tail(o.stdout, 10) + (' -> full list in qa/overlap.txt' if o.returncode else ''))
+
+# ---- look: every new Short is built on the measured Ricks look (george 2 Dec: the daily Shorts must carry the research
+# upgrades). Applies to vertical World of How episodes from 026 on; see prototypes/ricks-look/README.md.
+if page and ep and H > W:
+    m_ep = re.match(r'(\d{3})-', os.path.basename(os.path.normpath(ep)))
+    if m_ep and int(m_ep.group(1)) >= 26 and os.path.basename(os.path.dirname(os.path.normpath(ep))) == 'episodes':
+        src = open(page).read(); miss = []
+        need = {'ricks-look/look.js': 'prototypes/ricks-look/look.js', 'ricks-look/sticky.js': 'Ricks characters (prototypes/ricks-look/sticky.js)',
+                'ricks-look/tone.js': 'two-tone light (tone.js)', 'ricks-look/cam.js': 'camera grammar (cam.js)', 'ricks-look/fx.js': 'effect sprites (fx.js)',
+                'wrapScene': 'TN.wrapScene(scene, ...)', 'crossfader': 'CAM.crossfader', 'dofCall': 'CAM.dofCall focus', 'limitWhips(S, 0)': 'CAM.limitWhips(S, 0) (no whips)'}
+        miss += [v for k, v in need.items() if k not in src]
+        mk = re.search(r'makeLook\(THREE,\s*\{(.*?)\}\);', src, re.S)
+        if not mk: miss.append('makeLook(...)')
+        else: miss += [f'makeLook {o}' for o in ('srgb: true', 'ink: true', 'lens: true') if o not in mk.group(1)]
+        old = [x for x in ('sticky-look/sticky.js', 'web/lowpoly.js', 'smol-look/look.js', 'smol-look/smol.js') if x in src]
+        if old: miss.append('drop the old look: ' + ', '.join(old))
+        add('look', 'FAIL' if miss else 'PASS', ('missing Ricks-look pieces: ' + '; '.join(miss) + ' -> copy episodes/023-borrowed-ammo (prototypes/ricks-look/README.md)') if miss else 'Ricks look chain, characters, light, camera, focus and FX all present')
 
 # ---- contact sheet for the Claude review
 times = []
