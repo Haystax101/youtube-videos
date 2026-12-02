@@ -441,7 +441,8 @@ const WK0 = FP(-2.2, 6.8), WK1 = FP(-2.2, 2.2);
 const ches1 = (u, t, k0 = 0, k1 = 1) => { const k = lerp(k0, k1, u); walkTo(CHES, WK0, WK1, k, 0, 1, RY(-150), 'idle', 'surprised', t, { hl: [-0.3, 0.72, 0.05] }); inHand(BAG, CHES, 'l', [0, 0, 0]); upright(BAG); };
 const oilLife = (t) => { pumps(t); place(WORK1, V(0.6, 0.3, -2.3), RY(-70), 'grab', 'focus', t, { k: 0.4 + Math.sin(t * 5) * 0.4, look: 0.3 }); inHand(SCRAPER, WORK1, 'r', [0, 0, 0], [0.3, 0, 0.6]);
   place(WORK3, V(3.4, 0, -0.2), RY(-40), 'hips', 'bored', t, { ph: 2 }); place(WORK2, V(1.8, 0, -0.5), RY(-20), 'idle', 'neutral', t, { ph: 1 });
-  SMOKE.forEach((m, i) => { const k = ((t * 0.25 + i / SMOKE.length) % 1); m.position.set(5.0 + k * 1.5, 3.5 + k * 4, -3.5 - k * 0.8); m.scale.setScalar(0.6 + k * 2); m.material.opacity = 0.55 * (1 - k); }); };
+  smoke(t); };
+function smoke(t) { SMOKE.forEach((m, i) => { const k = ((t * 0.25 + i / SMOKE.length) % 1); m.position.set(5.0 + k * 1.5, 3.5 + k * 4, -3.5 - k * 0.8); m.scale.setScalar(0.6 + k * 2); m.material.opacity = 0.55 * (1 - k); }); }
 const T1 = BS(1);
 shot(T1 - 0.05, 'field', 'field', move(frame(V(-0.8, 2.6, -1.0), 10.5, 24, 12, 40), frame(V(-1.0, 2.2, 0.0), 8.0, 16, 9, 40), 0.2),
   (u, t) => { oilLife(t); ches1(u, t, 0, 0.45); }, { sunYaw: 45, sunEl: 38, cut: true });
@@ -456,7 +457,7 @@ shot(WT(2, 'rod') - 0.1, 'field', 'field', move(frame(V(0.1, 1.5, -2.9), 1.1, -2
   (u, t) => { oilLife(t); }, { sunYaw: 40, sunEl: 40, noFit: true });
 // ---- the cut: a worker cuts his hand, rubs the gunk on it; Chesebrough notices
 const W2P = V(1.75, 0, -0.35), T3c = WT(3, 'cut'), T3r = WT(3, 'rub');
-const cutLife = (u, t) => { pumps(t); const hurt = t > T3c - 0.1, rub = t > T3r - 0.15;
+const cutLife = (u, t) => { pumps(t); smoke(t); const hurt = t > T3c - 0.1, rub = t > T3r - 0.15;
   const jig = Math.sin(t * 14) * 0.03; place(WORK2, W2P, RY(-15), 'idle', rub ? 'happy' : hurt ? 'pain' : 'neutral', t, rub ? { hl: [-0.06, 1.15, 0.3], hr: [0.07 + jig, 1.2 + jig, 0.32], look: 0.3 } : hurt ? { hl: [-0.1, 1.45, 0.3], hr: [0.3, 0.9, 0.2], look: 0.3 } : { hl: [-0.28, 0.9, 0.2], look: 0.3 });
   inHand(CUTMK, WORK2, 'l', [0, 0.0, 0.05], [0, 0, 0.4]); CUTMK.visible = hurt && !rub; if (rub) { inHand(DAB, WORK2, 'l', [0, 0.01, 0.03]); DAB.visible = true; }
   place(CHES, V(-0.15, 0, 0.75), RY(40), t > WT(3, 'But') + 0.3 ? 'brow' : 'idle', t > T3r ? 'surprised' : 'focus', t, { hl: [-0.3, 0.72, 0.05], look: 0.3 }); inHand(BAG, CHES, 'l'); upright(BAG);
