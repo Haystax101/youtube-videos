@@ -146,7 +146,7 @@ SETDEF.server = {
   state(t) {
     const U = SERVER.userData, wake = WT(2, 'database'), on = t >= wake, a = t - wake;
     // power-up stutter then on, with the odd flicker
-    let tube = 0; if (on) { tube = a < 1.1 ? (Math.sin(a * 47) > 0.2 && Math.sin(a * 13) > -0.5 ? 1 : 0.08) : (Math.sin(t * 31) * Math.sin(t * 7.7) > 0.93 ? 0.25 : 1); } else tube = Math.sin(t * 2.3) * Math.sin(t * 17) > 0.97 ? 0.15 : 0;
+    let tube = 0; if (on) { tube = sstep(0, 0.6, a) * (0.92 + 0.08 * Math.sin(t * 1.7)); } // smooth: one-frame stutters read as glitches
     U.tubeL.intensity = 3.2 * tube; U.tubeG.material.opacity = 0.7 * tube; U.tube.material.color.set(tube > 0.5 ? '#f4fbff' : '#3a4048'); U.hemi.intensity = 0.95 + 0.0 * tube; U.key.intensity = 0.55 + 0.25 * tube; U.moonL.intensity = 3.2 * (1 - tube * 0.6);
     // LEDs: dark room has one red blink; awake, everything chatters
     const blink = Math.sin(t * 5) > 0.3; U.hdd.material.color.set(on ? (Math.sin(t * 37) > 0 ? '#ff2a3a' : '#5a0a10') : blink ? '#ff2a3a' : '#3a0a10'); U.hddG.material.opacity = on ? 0.5 + 0.4 * (Math.sin(t * 37) > 0) : blink ? 0.95 : 0; U.redL.intensity = on ? 0.2 : blink ? 0.45 : 0;
