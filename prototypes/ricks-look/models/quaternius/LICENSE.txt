@@ -1,0 +1,10 @@
+Stylized Nature MegaKit (Standard, free version) by Quaternius (@Quaternius)
+Source: https://quaternius.com/packs/stylizednaturemegakit.html  (https://quaternius.itch.io/stylized-nature-megakit)
+Licence: CC0 1.0 Universal (Public Domain Dedication), https://creativecommons.org/publicdomain/zero/1.0/
+         (from License_Standard.txt in "Stylized Nature MegaKit[Standard].zip")
+
+Subset committed here (only what prototypes/ricks-look/assets.js uses):
+  CommonTree_1, Bush_Common_Flowers, Fern_1, Rock_Medium_1, Plant_1_Big, Grass_Common_Tall (glTF + .bin, unchanged geometry)
+Optimised on 2026-11-30: textures downscaled to 1024 px (Flowers, Grass 512 px), Bark_NormalTree and Rocks_Diffuse
+re-encoded as JPEG (no alpha), glTF JSON minified with image URIs updated. The free kit has no palm tree.
+Credit is not required by CC0; "Models by Quaternius" is appreciated.

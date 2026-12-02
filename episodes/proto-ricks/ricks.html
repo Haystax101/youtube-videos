@@ -1,0 +1,541 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 800; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;inset:0}
+#cap{position:absolute;left:0;right:0;top:1286px;text-align:center}
+#xf{opacity:0;pointer-events:none}
+#cap span{display:inline-block;font:800 100px Poppins;color:#fff;-webkit-text-stroke:16px #17121c;paint-order:stroke fill;transform-origin:50% 60%;text-shadow:0 8px 0 rgba(0,0,0,.3)}
+#lab{position:absolute;left:60px;right:60px;top:250px;text-align:center;font:800 92px/1.08 Poppins;color:#fff;-webkit-text-stroke:15px #17121c;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#lab b{color:#ff3b30}
+#chip{position:absolute;left:0;right:0;top:300px;text-align:center}
+#chip span{display:inline-block;font:800 64px Poppins;color:#17121c;background:#ffd23a;padding:10px 34px;border-radius:22px;border:7px solid #17121c;box-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#chip span b{color:#d8261c}
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><canvas id="xf" width="1080" height="1920"></canvas><div id="lab"></div><div id="chip"><span></span></div><div id="cap"><span></span></div></div>
+<script type="module">
+// "These pirates attacked a ship just to steal hats" (Fish #298, Benjamin Hornigold, 1717).
+// The first Short in the "sticky" look (george, 29 Nov: get as close as we can to @heymiloq): tall pill-bodied
+// characters with ink stick limbs, pearly egg heads and real hats (prototypes/sticky-look/sticky.js), inside a dense,
+// softly lit ship set with normal-mapped painted textures, sky reflections and stylised water (sticky-look/kit.js).
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { makeLook, inkClass } from '../../prototypes/ricks-look/look.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { talkFlap, addInk } from '../../prototypes/smol-look/bighead.js';
+import { makeSticky, cloth, mouthTrack, wordsTrack } from '../../prototypes/ricks-look/sticky.js';
+import * as K from '../../prototypes/ricks-look/kit.js';
+import * as NAT from '../../prototypes/ricks-look/nature.js';
+import * as PR from '../../prototypes/ricks-look/props.js';
+import * as CAM from '../../prototypes/ricks-look/cam.js';
+import { makeFX } from '../../prototypes/ricks-look/fx.js';
+import * as TONE from '../../prototypes/ricks-look/tone.js';
+const TL = await (await fetch('./timeline.json')).json();
+const SCRIPT = await (await fetch('./script.json')).json();
+const MOUTH = await fetch('./mouth.json').then(r => (r.ok ? r.json() : null)).catch(() => null);   // voice level per frame per speaker (audio step)
+const W = 1080, H = 1920, DUR = TL.duration + 0.5;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const rng = K.rng;
+const WORDS = TL.beats.flatMap((b, bi) => b.words.map(w => ({ ...w, bi })));
+const clean = w => w.replace(/[^A-Za-z0-9'-]/g, '');
+const WT = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi === bi && clean(w.w).toLowerCase() === word.toLowerCase() && ++c === n) return w.s; throw new Error(`no word ${word} in beat ${bi}`); };
+
+// ---------- renderer ----------
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 4000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass }, exposure: 1.0, sat: 1.08, warm: 0.0, bloom: 0.32, srgb: true, ink: true, lens: true, grade: window.GRADE ?? 'neutral' });
+const renderer = L.renderer; L.bloomPass.threshold = 0.96; L.bloomPass.strength = 0.28;
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffe3b8', 3.2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025;
+{ const sc = sun.shadow.camera; sc.left = sc.bottom = -12; sc.right = sc.top = 12; sc.near = 1; sc.far = 160; } scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight('#9cc0ff', 0.5); fill.position.set(30, 20, 40); scene.add(fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY);
+const TN = TONE.makeTone(THREE); PR.setInk(true);   // WORLD test: bake inkN on props
+scene.fog = new THREE.Fog('#cfe0ee', 60, 900);
+const PE = (n) => { const P = TONE.PRESETS[n], e = P.env; return { top: e.top, mid: e.mid, horizon: e.horizon, glow: e.glow, fog: e.fog, hemi: e.hemi, sun: e.sun, fill: e.fill, exp: e.exp, sea: e.sea, env: e.envI, lamps: e.lamps, sunEl: P.sunEl, tone: n }; };
+const ENV = { day: PE('day'), night: PE('night'), dawn: PE('golden'), storm: PE('storm') };
+const ENVMAPS = {};
+function envMapFor(name) { if (!ENVMAPS[name]) { SKY.material.userData.set(ENV[name]); ENVMAPS[name] = K.envFrom(THREE, renderer, SKY); } return ENVMAPS[name]; }
+// shadow camera moves in whole texels only (no swimming shadow edges)
+const LZ = V(0, 0, 1), LX = V(1, 0, 0), LY = V(0, 1, 0);
+function snapFocus(f, dir, half) { LZ.copy(dir).normalize(); LX.set(0, 1, 0).cross(LZ).normalize(); LY.copy(LZ).cross(LX); const tx = 2 * half / 4096;
+  const a = Math.round(f.dot(LX) / tx) * tx, b = Math.round(f.dot(LY) / tx) * tx, c = f.dot(LZ); return V(0, 0, 0).copy(LX).multiplyScalar(a).addScaledVector(LY, b).addScaledVector(LZ, c); }
+
+// ---------- materials ----------
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.78, ...o });
+function add(m, x = 0, y = 0, z = 0, p = scene) { m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; p.add(m); return m; }
+const box = (w, h, d, mat, x, y, z, p, r = 0.02) => add(new THREE.Mesh(r ? new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.1, h / 2.1, d / 2.1)) : new THREE.BoxGeometry(w, h, d), mat), x, y, z, p);
+const cyl = (r1, r2, h, mat, x, y, z, p, seg = 20) => add(new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), mat), x, y, z, p);
+const withTex = (T, o = {}) => std('#ffffff', { ...T, normalScale: new THREE.Vector2(K.NORMAL_SCALE, K.NORMAL_SCALE), ...o });
+const T = {
+  deck: K.planks(THREE, { base: K.ALBEDO.deck, n: 8, seed: 11, rx: 1, ry: 1 }),
+  deckM: K.planks(THREE, { base: K.ALBEDO.deckM, n: 8, seed: 12 }),
+  crate: K.planks(THREE, { base: K.ALBEDO.crate, n: 4, seed: 13, butt: false }),
+  dark: K.planks(THREE, { base: K.ALBEDO.dark, n: 3, seed: 14, butt: false, nails: false }),
+  stave: K.planks(THREE, { base: K.ALBEDO.stave, n: 1, seed: 15, butt: false, nails: false, w: 512, h: 128 }),
+  rope: K.ropeTex(THREE), sand: K.sandTex(THREE), stone: K.stoneTex(THREE),
+};
+// barrels: staves run vertically, so turn the plank texture
+T.stave.map.rotation = Math.PI / 2; T.stave.normalMap.rotation = Math.PI / 2; T.stave.map.repeat.set(1, 12); T.stave.normalMap.repeat.set(1, 12);
+const M = {
+  deck: withTex(T.deck, { roughness: 0.72 }), deckM: withTex(T.deckM, { roughness: 0.72 }), crate: withTex(T.crate), dark: withTex(T.dark, { roughness: 0.6 }),
+  stave: withTex(T.stave, { roughness: 0.62 }), rope: withTex(T.rope, { roughness: 0.9 }), sand: withTex(T.sand, { roughness: 0.95 }), stone: withTex(T.stone, { roughness: 0.9 }),
+  iron: std(K.ALBEDO.iron, { roughness: 0.42, metalness: 0.55 }), brass: std('#d8a640', { roughness: 0.3, metalness: 0.85 }), black: std('#1c1a1c', { roughness: 0.5 }),
+  red: std('#b02a24', { roughness: 0.55 }), lamp: new THREE.MeshBasicMaterial({ color: '#ffd28a', toneMapped: false }), glass: std('#ffe2a0', { emissive: '#ffb84a', emissiveIntensity: 0.0, roughness: 0.2, transparent: true, opacity: 0.85 }),
+  palmTrunk: std('#a8845a', { roughness: 0.9 }), cream: std('#efe4cc'), white: std('#f2efe8'),
+};
+const lamps = [], glows = [], GLOW = new Set();
+const prop = (fn, p, x, y, z, ry = 0, o = {}) => { const g = PR[fn](THREE, o); g.position.set(x, y, z); g.rotation.y = ry; p.add(g); return g; };
+const hang = (p, x, y, z, o = {}) => { const g = prop('lantern', p, x, y, z, 0, o); lamps.push(g.userData.light); (g.userData.glow || []).forEach(m => GLOW.add(m)); return g; };
+
+// ================= THE SEA AND THE ISLANDS =================
+const SEA = K.makeSea(THREE, { size: 3200 }); scene.add(SEA);
+const FOAM = K.foamTex(THREE);
+// a tropical island behind the action (to the north-west), and blue islands far out
+const ISLAND = NAT.island(THREE, { seed: 3, seaU: SEA.userData.U, tufts: 40, edgeBushes: 35 }); ISLAND.position.set(-90, 0, -170); scene.add(ISLAND);
+// far islands: hazy blue silhouettes
+for (const [x, z, s, c] of [[-500, -900, 1, '#6f93b6'], [300, -1100, 1.4, '#7a9cbc'], [900, -700, 0.9, '#7fa0c0'], [-1100, -600, 1.2, '#86a4c2'], [700, 900, 1.1, '#8aa8c4']]) {
+  const f = NAT.farIsland(THREE, { seed: Math.abs(x) % 97, width: 300 * s, color: c }); f.position.set(x, 0, z); scene.add(f); }
+// clouds
+const CLOUDS = K.cloudSky(THREE, { seed: 31 }); scene.add(CLOUDS);   // WORLD: 3 depth layers of painted cumulus
+
+// ================= SHIPS =================
+// A gaff-rigged sloop, about 18 m long, bow toward +x. Deck at y = DECK. Everything placed in the ship's local space.
+const DECK = 1.5;
+const BULWARK = K.planks(THREE, { base: K.ALBEDO.bulwark, n: 8, seed: 7, joists: 3 });
+function buildShip(o) {
+  const g = new THREE.Group(); g.userData = { o };
+  const Ls = 18, B = 2.9, TOPB = DECK + 0.72, KEEL = -1.6;
+  const hw = (x) => { const k = (x + Ls / 2) / Ls; if (k > 0.62) { const b = (k - 0.62) / 0.38; return B * Math.sqrt(Math.max(0, 1 - b * b * b * 1.0)) * (1 - 0.1 * b); } return B * (0.86 + 0.14 * Math.sin(Math.min(1, k / 0.62) * Math.PI / 2)); };
+  const sheer = (x) => { const k = x / (Ls / 2); return 0.25 * k * k + (k < 0 ? 0.35 * k * k : 0.2 * k * k * k); };
+  const NX = 64, NV = 28, pos = [], uv = [], idx = [];
+  for (let i = 0; i <= NX; i++) { const x = -Ls / 2 + i / NX * Ls, w = Math.max(0.02, hw(x)), top = TOPB + sheer(x), bot = KEEL + (x > Ls * 0.32 ? (x - Ls * 0.32) / (Ls * 0.18) * 1.8 : 0);
+    for (let j = 0; j <= NV; j++) { const v = j / NV, th = (v - 0.5) * Math.PI; const c = Math.cos(th), s = Math.sin(th);
+      const y = top - (top - bot) * Math.pow(Math.abs(c), 0.42); pos.push(x, y, w * Math.sign(s) * Math.pow(Math.abs(s), 0.32)); uv.push(x / 4.5, 1 - Math.abs(v - 0.5) * 2); } }
+  for (let i = 0; i < NX; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + NV + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); hg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); hg.setIndex(idx); hg.computeVertexNormals();
+  // uv.y: 1 at the gunwale, 0 at the keel. Texture rows from the top: cap (dark), paint band, wale, planks, waterline grime
+  const ht = K.hullTex(THREE, { wood: o.wood || '#6e4a2e', seed: o.seed || 5, bands: [{ v0: 0.0, v1: 0.05, color: '#2a1c14' }, { v0: 0.07, v1: 0.17, color: o.band || '#1f2a3a', ports: 0 }, { v0: 0.19, v1: 0.23, color: o.wale || '#e0b04a' }] });
+  ht.map.repeat.set(1, 1); const hull = add(new THREE.Mesh(hg, std('#ffffff', { ...ht, roughness: 0.66, side: THREE.DoubleSide, normalScale: new THREE.Vector2(0.8, 0.8) })), 0, 0, 0, g);
+  K.insideFace(THREE, hull.material, BULWARK, { repeat: [1, 5] });   // WORLD: red plank bulwark on the inside (Ricks #9a3a26)
+  // transom (flat stern) with a carved board and windows
+  const tw = hw(-Ls / 2), tt = TOPB + sheer(-Ls / 2);
+  const tr = box(0.14, tt - 0.2, tw * 2 - 0.05, std('#ffffff', { ...K.planks(THREE, { base: K.ALBEDO.dark, n: 6, seed: 19 }) }), -Ls / 2 + 0.02, (tt + 0.1) / 2 + 0.05, 0, g, 0.03);
+  box(0.16, 0.5, tw * 1.6, std(o.band || '#1f2a3a'), -Ls / 2 - 0.02, tt - 0.5, 0, g, 0.04);
+  for (const z of [-0.7, 0, 0.7]) { box(0.1, 0.36, 0.42, M.glass, -Ls / 2 - 0.06, tt - 1.15, z, g, 0.03); }
+  // deck: planks inside the hull outline
+  const sh = new THREE.Shape(); for (let i = 0; i <= NX; i++) { const x = -Ls / 2 + i / NX * Ls; sh.lineTo(x, -(hw(x) - 0.12)); } for (let i = NX; i >= 0; i--) { const x = -Ls / 2 + i / NX * Ls; sh.lineTo(x, hw(x) - 0.12); }
+  const dg = new THREE.ShapeGeometry(sh, 2).rotateX(-Math.PI / 2); const dp = dg.attributes.position, duv = dg.attributes.uv; for (let i = 0; i < dp.count; i++) duv.setXY(i, dp.getX(i) / 6, dp.getZ(i) / 1.4);
+  add(new THREE.Mesh(dg, o.deckM || M.deck), 0, DECK, 0, g);
+  // cap rail (a dark wooden tube on the gunwale) and stanchions inside the bulwark
+  const railPts = []; for (let i = 0; i <= NX; i++) { const x = -Ls / 2 + i / NX * Ls; railPts.push(V(x, TOPB + sheer(x) + 0.02, hw(x) - 0.02)); } for (let i = NX; i >= 0; i--) { const x = -Ls / 2 + i / NX * Ls; railPts.push(V(x, TOPB + sheer(x) + 0.02, -(hw(x) - 0.02))); }
+  add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPts, true), 260, 0.09, 8, true), M.dark), 0, 0, 0, g);
+  for (let x = -Ls / 2 + 0.6; x < Ls / 2 - 1.2; x += 1.0) for (const s of [-1, 1]) { const w = hw(x) - 0.14; box(0.1, TOPB + sheer(x) - DECK, 0.09, M.dark, x, (TOPB + sheer(x) + DECK) / 2, s * w, g, 0.02); }
+  // waterline foam ring
+  const fg = new THREE.RingGeometry(0.98, 1.25, 64, 1); const foam = add(new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ map: FOAM, transparent: true, depthWrite: false, opacity: 0.8, toneMapped: false })), 0.6, 0.06, 0, g);
+  foam.rotation.x = -Math.PI / 2; foam.scale.set(Ls * 0.54, B * 1.2, 1); foam.castShadow = foam.receiveShadow = false; foam.renderOrder = 1; g.userData.foam = foam;
+  // ---- mast, bowsprit, boom, gaff
+  const MX = 2.4, MH = 15;
+  const mastM = std('#ffffff', { ...K.planks(THREE, { base: K.ALBEDO.mast, n: 1, seed: 23, butt: false, nails: false, w: 256, h: 256 }), roughness: 0.6 });
+  cyl(0.15, 0.2, MH, mastM, MX, DECK + MH / 2, 0, g, 16); for (const y of [3, 7, 11]) cyl(0.22, 0.22, 0.1, M.iron, MX, DECK + y, 0, g, 16);
+  box(0.9, 0.12, 0.9, M.dark, MX, DECK + MH - 2.2, 0, g, 0.02);                       // crosstrees
+  cyl(0.11, 0.1, 4.4, M.dark, MX, DECK + MH + 1.6, 0, g, 12);                        // topmast
+  const bs = cyl(0.12, 0.08, 7, mastM, Ls / 2 + 2.0, TOPB + sheer(Ls / 2) + 0.6, 0, g, 12); bs.rotation.z = -Math.PI / 2 + 0.28;   // bowsprit
+  const boom = cyl(0.1, 0.09, 10.5, mastM, MX - 5.1, DECK + 2.2, 0, g, 12); boom.rotation.z = Math.PI / 2 - 0.03;
+  const gaff = cyl(0.09, 0.08, 6.6, mastM, MX - 3.1, DECK + 10.4, 0, g, 12); gaff.rotation.z = Math.PI / 2 - 0.55;
+  // mainsail: quad between mast, boom, gaff (billowed), jib: triangle from topmast to bowsprit
+  const sail = K.sailTex(THREE, { base: o.sail || '#dccaa6', seed: o.seed || 3 });
+  const sailM = new THREE.MeshStandardMaterial({ ...sail, side: THREE.DoubleSide, roughness: 0.85, normalScale: new THREE.Vector2(0.6, 0.6) }); sailM.userData.toneWarm = 0.8;   // WORLD: sails glow warm in shade (tone.js)
+  const quad = (P, n = 16, bill = 0.9) => { const gq = new THREE.PlaneGeometry(1, 1, n, n); const p = gq.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) + 0.5, v = p.getY(i) + 0.5;
+      const a = P[0].clone().lerp(P[1], u), b = P[3].clone().lerp(P[2], u), q = a.lerp(b, v); q.z += Math.sin(u * Math.PI) * Math.sin(v * Math.PI) * bill; p.setXYZ(i, q.x, q.y, q.z); } gq.computeVertexNormals(); return gq; };
+  const ms = add(new THREE.Mesh(quad([V(MX - 0.2, DECK + 2.35, 0), V(MX - 10.2, DECK + 2.0, 0), V(MX - 5.9, DECK + 12.2, 0), V(MX - 0.2, DECK + 9.4, 0)], 18, o.billow ?? 1.2), sailM), 0, 0, 0, g);
+  const jib = add(new THREE.Mesh(quad([V(MX + 0.4, DECK + 1.2, 0), V(Ls / 2 + 4.8, TOPB + 1.9, 0), V(MX + 0.6, DECK + MH + 2.6, 0), V(MX + 0.5, DECK + MH + 2.6, 0)], 14, (o.billow ?? 1.2) * 0.8), sailM), 0, 0, 0, g);
+  g.userData.sails = [ms, jib]; ms.castShadow = jib.castShadow = false;   // film cheat: sails never shade the deck
+  // rigging: shrouds with ratlines, stays
+  const ropeM = std('#6a5036', { roughness: 0.8 }), line = (a, b, r = 0.022, m = ropeM) => { const d = b.clone().sub(a), L2 = d.length(); const c = add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, L2, 5), m), 0, 0, 0, g); c.position.copy(a).add(b).multiplyScalar(0.5); c.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); c.castShadow = true; return c; };
+  for (const s of [-1, 1]) { const top = V(MX, DECK + MH - 2.2, s * 0.35); const feet = [-1.0, -0.2, 0.6].map(dx => V(MX + dx, TOPB + 0.05, s * (hw(MX + dx) + 0.06)));
+    feet.forEach((f) => line(top, f, 0.026)); for (let k = 1; k < 16; k++) { const kk = k / 16; const a = top.clone().lerp(feet[0], 1 - kk), b = top.clone().lerp(feet[2], 1 - kk); line(a, b, 0.014); } }
+  line(V(MX, DECK + MH + 3.5, 0), V(Ls / 2 + 5.2, TOPB + 2.0, 0), 0.025);   // forestay
+  line(V(MX, DECK + MH + 3.5, 0), V(-Ls / 2 + 0.6, TOPB + 0.9, 0), 0.022);   // backstay
+  line(V(MX - 5.9, DECK + 12.2, 0), V(MX, DECK + MH - 1.0, 0), 0.016); line(V(MX - 10.2, DECK + 2.0, 0), V(-Ls / 2 + 1.0, TOPB + 0.3, 0), 0.02);
+  // flag at the masthead
+  const flagC = document.createElement('canvas'); flagC.width = 512; flagC.height = 320; o.flag(flagC.getContext('2d'), 512, 320);
+  const ft = new THREE.CanvasTexture(flagC); ft.colorSpace = THREE.SRGBColorSpace;
+  const flag = add(new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.6, 16, 6), new THREE.MeshStandardMaterial({ map: ft, side: THREE.DoubleSide, roughness: 0.9 })), MX - 1.35, DECK + MH + 2.8, 0, g); g.userData.flag = flag; g.userData.flagTex = ft; g.userData.flagC = flagC;
+  // ---- deck furniture: hatch grating, cannons, capstan, tiller, barrels, crates, coiled rope, lantern
+  prop('grating', g, -0.4, DECK, 0, Math.PI / 2 * 0);
+  const cannon = (x, s) => prop('cannon', g, x, DECK, s * (hw(x) - 1.0), s > 0 ? 0 : Math.PI);
+  if (o.cannons !== false) for (const x of [-4.2, -1.8, 4.6]) for (const s of [-1, 1]) cannon(x, s);
+  prop('capstan', g, 3.9, DECK, 0, 0, { barLength: 0.5 });
+  const tiller = box(1.4, 0.12, 0.14, M.dark, -Ls / 2 + 0.85, TOPB - 0.25, 0, g, 0.03); tiller.rotation.z = 0.12;
+  // stern lantern on an iron bracket; a deck lantern on a hook on the mast and one on a post aft
+  { const br = box(0.6, 0.06, 0.06, M.iron, -Ls / 2 - 0.25, tt + 1.05, 0, g, 0.01); cyl(0.03, 0.03, 0.5, M.iron, -Ls / 2 + 0.02, tt + 0.82, 0, g, 6); hang(g, -Ls / 2 - 0.5, tt + 1.02, 0, { distance: 16 }); }
+  { box(0.06, 0.06, 0.4, M.iron, MX, DECK + 2.3, 0.33, g, 0.01); hang(g, MX, DECK + 2.27, 0.5, { distance: 12 }); }
+  { cyl(0.05, 0.06, 2.4, M.dark, -5.6, DECK + 1.2, -0.9, g, 8); box(0.06, 0.06, 0.4, M.iron, -5.6, DECK + 2.36, -0.72, g, 0.01); hang(g, -5.6, DECK + 2.33, -0.55, { distance: 12 }); }
+  return g;
+}
+const barrel = (p, x, y, z, s = 1) => { const b = new THREE.Group(); b.position.set(x, y, z); b.scale.setScalar(s); p.add(b);
+  const prof = []; for (let i = 0; i <= 10; i++) { const v = i / 10; prof.push(new THREE.Vector2(0.3 + Math.sin(v * Math.PI) * 0.06, v * 0.9)); }
+  add(new THREE.Mesh(new THREE.LatheGeometry(prof, 24), M.stave), 0, 0, 0, b); add(new THREE.Mesh(new THREE.CircleGeometry(0.31, 24).rotateX(-Math.PI / 2), M.crate), 0, 0.88, 0, b);
+  for (const v of [0.12, 0.3, 0.6, 0.78]) { const r = 0.3 + Math.sin(v * Math.PI) * 0.06 + 0.008; add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.045, 24, 1, true), M.iron), 0, v * 0.9, 0, b); } return b; };
+const crate = (p, x, y, z, s = 0.8, ry = 0) => { const c = box(s, s, s, M.crate, x, y + s / 2, z, p, 0.03); c.rotation.y = ry; for (const e of [[0, s / 2 - 0.03], [0, -s / 2 + 0.03]]) { box(s + 0.02, 0.07, 0.07, M.dark, 0, e[1], s / 2, c, 0.01); box(s + 0.02, 0.07, 0.07, M.dark, 0, e[1], -s / 2, c, 0.01); } return c; };
+const coil = (p, x, y, z, r = 0.32) => { const c = new THREE.Group(); c.position.set(x, y, z); p.add(c); for (let i = 0; i < 4; i++) add(new THREE.Mesh(new THREE.TorusGeometry(r - i * 0.05, 0.035, 8, 28).rotateX(Math.PI / 2), M.rope), 0, 0.04 + i * 0.05, 0, c); return c; };
+const jolly = (x, w, h) => { x.fillStyle = '#16141a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * 0.04})`; x.fillRect(Math.random() * w, Math.random() * h, 3, 1); }
+  x.fillStyle = '#f2eee4'; x.beginPath(); x.ellipse(w / 2, h * 0.4, 62, 58, 0, 0, 7); x.fill(); x.fillRect(w / 2 - 36, h * 0.48, 72, 40); x.fillStyle = '#16141a'; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(w / 2 + s * 24, h * 0.4, 16, 19, 0, 0, 7); x.fill(); } x.beginPath(); x.moveTo(w / 2, h * 0.46); x.lineTo(w / 2 - 8, h * 0.52); x.lineTo(w / 2 + 8, h * 0.52); x.fill();
+  for (let k = -2; k <= 2; k++) x.fillRect(w / 2 + k * 13 - 2, h * 0.58, 4, 22); x.strokeStyle = '#f2eee4'; x.lineWidth = 20; x.lineCap = 'round'; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(w / 2 - 120, h * 0.8 + s * -40); x.lineTo(w / 2 + 120, h * 0.8 + s * 40); x.stroke(); } };
+const ensign = (x, w, h) => { x.fillStyle = '#c4282a'; x.fillRect(0, 0, w, h); const cw = w * 0.42, ch = h * 0.5; x.fillStyle = '#1e3a8a'; x.fillRect(0, 0, cw, ch); x.strokeStyle = '#fff'; x.lineWidth = 26; x.beginPath(); x.moveTo(0, 0); x.lineTo(cw, ch); x.moveTo(cw, 0); x.lineTo(0, ch); x.stroke();
+  x.strokeStyle = '#c4282a'; x.lineWidth = 9; x.stroke(); x.fillStyle = '#fff'; x.fillRect(cw / 2 - 22, 0, 44, ch); x.fillRect(0, ch / 2 - 22, cw, 44); x.fillStyle = '#c4282a'; x.fillRect(cw / 2 - 12, 0, 24, ch); x.fillRect(0, ch / 2 - 12, cw, 24); };
+// the pirate sloop (black and red) and the trading sloop (blue and yellow)
+const PIR = buildShip({ band: '#2a2a34', wale: '#b8322a', wood: '#7a4e2c', sail: '#e6d8b8', seed: 5, flag: jolly });
+scene.add(PIR);
+const MER = buildShip({ band: '#2d5aa0', wale: '#e8c04a', wood: '#9a6a3e', sail: '#f6f0e2', seed: 8, flag: ensign, cannons: false, deckM: M.deckM, billow: 1.0 });
+scene.add(MER); MER.position.set(0, 0, -7.2);
+const FLAGS = { jolly: PIR.userData.flagTex, ensign: MER.userData.flagTex };
+// clutter on the pirate deck
+{ const g = PIR; prop('barrel', g, -6.6, DECK, 1.6, 0.3, { seed: 1 }); prop('barrel', g, -6.0, DECK, 2.0, 1.1, { seed: 2, scale: 0.9 }); prop('barrel', g, 6.6, DECK, -1.3, 0.4, { seed: 4 }); prop('barrel', g, 6.9, DECK, -0.55, 0, { seed: 5, scale: 0.9 });
+  prop('crate', g, 3.4, DECK, -1.9, 0.2, { seed: 1 }); prop('crate', g, 3.5, DECK + 0.75, -1.85, -0.3, { size: 0.6, seed: 2, mark: false }); prop('crate', g, 1.2, DECK, 2.0, 0.4, { size: 0.7, seed: 3, mark: 'GUNPOWDER' });
+  prop('ropeCoil', g, 0.7, DECK, -2.0, 0, { seed: 1 }); prop('ropeCoil', g, -3.0, DECK, 2.1, 1, { seed: 2, radius: 0.28 }); prop('ropeCoil', g, 7.4, DECK, 0.6, 2, { seed: 3, radius: 0.26 });
+  prop('cannonballs', g, -2.7, DECK, -2.0); prop('bucket', g, -1.0, DECK, 2.1, 0, { water: true }); prop('mop', g, -1.35, DECK, 2.2, 0.4); prop('chest', g, -7.6, DECK, -1.6, 0.9, { open: 0 }); }
+{ const g = MER; for (const [x, z, s, i] of [[-4.6, 1.5, 0.8, 1], [-4.6, 0.7, 0.8, 2], [-3.8, 1.4, 0.75, 3], [4.4, -1.4, 0.8, 4], [4.4, -0.6, 0.7, 5], [3.6, -1.6, 0.7, 6]]) prop('crate', g, x, DECK, z, (x * z) % 0.4, { size: s, seed: 10 + i, mark: i % 2 ? 'SUGAR' : 'COCOA' });
+  for (const [x, z, i] of [[-6.4, -1.5, 1], [-5.4, -1.3, 2], [5.8, 1.4, 3]]) prop('barrel', g, x, DECK, z, i, { seed: 20 + i });
+  const sackM = std('#c8b48a', { roughness: 0.95 }); for (const [x, z] of [[1.0, 1.9], [1.5, 2.0], [1.25, 1.7]]) { const s = add(new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), sackM), x, DECK + 0.26, z, g); s.scale.set(1, 0.75, 0.8); }
+  prop('ropeCoil', g, 2.2, DECK, -1.9, 0, { seed: 7 }); }
+// floating hats (thrown overboard at night; drift past in the morning)
+const FLOAT = [];
+
+// ================= THE REEF (1719) =================
+const REEF = NAT.reef(THREE, { seed: 4, seaU: SEA.userData.U }); REEF.position.set(160, 0, 120); scene.add(REEF);
+const FAR = NAT.farLayer(THREE, { seed: 2, avoid: [[-90, -170, 150], [160, 120, 60], [0, 0, 80]], gullCentre: [0, 22, 0], gullRadius: 34 }); scene.add(FAR);
+const FG = NAT.occluder(THREE, 'rail'); FG.visible = false; scene.add(FG);
+
+// ================= CHARACTERS =================
+const drawPatch = (x, S) => { const k = S / 512, cx = S / 2 + 70 * k, cy = S * 0.55; x.fillStyle = '#1a1316'; x.beginPath(); x.ellipse(cx, cy, 42 * k, 46 * k, 0, 0, 7); x.fill(); x.lineWidth = 7 * k; x.strokeStyle = '#1a1316'; x.beginPath(); x.moveTo(S / 2 - 160 * k, cy - 90 * k); x.lineTo(cx, cy - 20 * k); x.lineTo(S / 2 + 170 * k, cy + 10 * k); x.stroke(); };
+const HORN = makeSticky(THREE, { seed: 1, costume: { base: '#d8c6a0', coat: '#8a1e2c', trim: '#e0b84a', buttons: '#f2d27a', cravat: '#f6f2ea' }, hat: 'captain', hatC: '#1e1a22', trimC: '#e0b84a', plume: '#f4efe6', wig: '#e9e6e0', tache: true, tacheC: '#5a4a40', boots: '#3a2418', brows: 'thick', wide: 1.08 });
+const TEACH = makeSticky(THREE, { seed: 2, costume: { base: '#3a2a22', coat: '#26222a', sash: '#c0302a', belt: '#2a1a12', buttons: '#c8a050', shirt: '#efe8da' }, hat: 'tricorn', hatC: '#2a2226', trimC: '#8a6a40', beard: '#1c1618', hair: '#1c1618', boots: '#2a1a14' });
+const CREW = [
+  makeSticky(THREE, { seed: 3, costume: { base: '#f0ece2', stripes: '#2a4a8a', stripeN: 8, belt: '#4a2c1a', buckle: '#c9a24a' }, hat: 'bandana', hatC: '#c43a2e', dots: '#f6efe4', hair: '#8a4a22', legC: '#1a1416' }),
+  makeSticky(THREE, { seed: 4, costume: { base: '#d8c39a', vest: '#5a3a24', vestStripe: '#7a5236', neckerchief: '#2e7a5a' }, hat: 'knit', hatC: '#a8322c', trimC: '#e8d8b8', hair: '#3a2a1e', stubble: true, drawExtra: drawPatch }),
+  makeSticky(THREE, { seed: 5, costume: { base: '#7a8a5a', braces: '#3a2a1e', patch: '#a89268', belt: '#3a2416' }, hat: 'straw', hatC: '#d8b870', trimC: '#7a3a2a', hair: '#c8862e' }),
+  makeSticky(THREE, { seed: 6, costume: { base: '#f0ece2', stripes: '#b8322a', stripeN: 9, sash: '#2a5a9a' }, hat: 'tricorn', hatC: '#4a3426', trimC: '#3a2a1e', hair: '#1c1618', tache: true }),
+  makeSticky(THREE, { seed: 7, costume: { base: '#5a7a9a', vest: '#c8a050', buttons: '#5a3a1e' }, hat: 'bandana', hatC: '#2a5a9a', dots: '#f6efe4', hair: '#5a3a24', beard: '#5a3a24' }),
+  makeSticky(THREE, { seed: 8, costume: { base: '#e8dcc0', braces: '#8a2a22', belt: '#3a2416' }, hat: 'knit', hatC: '#2a3a5a', trimC: '#c8c8c8', hair: '#d8a050', stubble: true }),
+];
+const MCAP = makeSticky(THREE, { seed: 9, costume: { base: '#f2eee6', coat: '#2a4a7a', trim: '#c8a050', buttons: '#e8c86a', cravat: '#ffffff' }, hat: 'tricorn', hatC: '#1e1a22', trimC: '#c8a050', wig: '#d8d2c8', glasses: true, boots: '#2a1a14' });
+const SAILORS = [
+  makeSticky(THREE, { seed: 10, costume: { base: '#e8e2d6', stripes: '#3a6aa8', stripeN: 10, belt: '#4a2c1a' }, hat: 'knit', hatC: '#3a6a9a', trimC: '#f0e8d8', hair: '#6a4426' }),
+  makeSticky(THREE, { seed: 11, costume: { base: '#b8a27a', vest: '#7a3a2a', neckerchief: '#e8c04a' }, hat: 'straw', hatC: '#e2c47e', trimC: '#2a5a9a', hair: '#2a1e18' }),
+  makeSticky(THREE, { seed: 12, costume: { base: '#7a9ab8', braces: '#5a3a24', belt: '#3a2416' }, hat: 'knit', hatC: '#c88a2a', trimC: '#7a3a2a', hair: '#c8862e', tache: true }),
+];
+const PASS = makeSticky(THREE, { seed: 13, costume: { base: '#f2eee6', coat: '#6a4a32', trim: '#3a2a1e', buttons: '#c8a050', cravat: '#ffffff', vest: '#c8a878' }, hat: 'tricorn', hatC: '#16141a', trimC: '#16141a', wig: '#f0ece4', boots: '#1e1719' });
+const CAST = [HORN, TEACH, ...CREW, MCAP, ...SAILORS, PASS];
+inkClass(SKY, 'hidden'); inkClass(CLOUDS, 'hidden'); inkClass(SEA, 'occluder'); CAST.forEach(ch => inkClass(ch.root, 'occluder'));
+scene.traverse(o => { if (o.isMesh && o.material && o.material.userData && o.material.userData.toneWarm) o.userData.inkClass = 'silhouette'; });
+const LIGHT_OF = { day: 'day', dawn: 'golden', night: 'night', storm: 'storm' };
+// the pirate's line: mouth follows the voice level (mouth.json from the audio step, else a syllable envelope from the word times)
+CREW[3].setTalk(mouthTrack(MOUTH, 'pirate') || wordsTrack(WORDS, 'pirate'));
+CAST.forEach(c => { scene.add(c.root); c.root.visible = false; c.hat0 = c.hat; c.hatHome = c.hat ? { p: c.hat.position.clone() } : null; });
+// props in hands
+const MUGS = [0, 1, 2, 3, 4].map(() => PR.tankard(THREE)); MUGS.forEach(m => m.scale.setScalar(1.15));
+const CUTLASSES = [0, 1, 2].map(() => PR.cutlass(THREE));
+const BOOK = new THREE.Group(); { box(0.26, 0.03, 0.2, std('#5a2a1e'), 0, 0, 0, BOOK, 0.01); box(0.24, 0.02, 0.18, M.cream, 0, 0.02, 0, BOOK, 0.005); const q = cyl(0.006, 0.002, 0.3, M.white, 0.05, 0.12, 0.02, BOOK, 6); q.rotation.z = -0.6; }
+const SCROLL = new THREE.Group(); { box(0.34, 0.42, 0.01, std('#efe2c0'), 0, 0, 0, SCROLL, 0.004); for (const y of [-0.21, 0.21]) cyl(0.025, 0.025, 0.38, std('#c8a878'), 0, y, 0, SCROLL, 8).rotation.z = Math.PI / 2; add(new THREE.Mesh(new THREE.CircleGeometry(0.035, 12), M.red), 0.08, -0.12, 0.007, SCROLL); }
+const SPY = PR.spyglass(THREE);
+const HANDHELD = [...MUGS, ...CUTLASSES, BOOK, SCROLL, SPY];
+[...MUGS, ...CUTLASSES, BOOK, SCROLL, SPY].forEach(p => addInk(THREE, p, 0.004));
+HANDHELD.forEach(p => p.traverse(m => (m.userData.noCheck = true)));
+
+// ---------- sky-reflection env per lighting ----------
+let curEnv = '';
+function setEnv(name) { if (name === curEnv) return; curEnv = name; const E = ENV[name]; 
+  SKY.material.userData.set(E); scene.environment = envMapFor(name); SKY.material.userData.set(E);
+  scene.fog.color.set(E.fog[0]); scene.fog.near = E.fog[1]; scene.fog.far = E.fog[2];
+  hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+  renderer.toneMappingExposure = E.exp; SEA.material.color.set(E.sea[0]); SEA.userData.U.uDeep.value.set(E.sea[1]);
+  const TP = TONE.PRESETS[E.tone]; TN.set(TP); SEA.userData.U.uCrest.value.set(TP.env.seaCrest); CLOUDS.children.forEach(c => c.userData.mat.userData.set(TP.env.clouds));
+  scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) o.material.envMapIntensity = o === SEA ? TP.env.seaEnv : E.env; });
+  lamps.forEach(l => (l.intensity = E.lamps * (l.distance > 14 ? 14 : 8))); M.glass.emissiveIntensity = E.lamps * 2.4; GLOW.forEach(m => { if (m.emissiveIntensity !== undefined) m.emissiveIntensity = E.lamps ? 2.5 * E.lamps : 0.15; });
+}
+
+// ---------- camera helpers ----------
+const D2R = Math.PI / 180;
+// frame(target, width shown across the frame, yaw (deg, 0 = camera on +z side), elevation (deg), fov)
+function frame(tg, width, yaw, elev = 8, fov = 38) { const hf = 2 * Math.atan(Math.tan(fov * D2R / 2) * W / H), d = width / 2 / Math.tan(hf / 2);
+  const dir = V(Math.sin(yaw * D2R) * Math.cos(elev * D2R), Math.sin(elev * D2R), Math.cos(yaw * D2R) * Math.cos(elev * D2R)); return { p: tg.clone().addScaledVector(dir, d), l: tg.clone(), fov }; }
+const mix = (A, B, k, dof) => ({ p: A.p.clone().lerp(B.p, k), l: A.l.clone().lerp(B.l, k), fov: lerp(A.fov, B.fov, k), dof });
+const move = (A, B, dof = 0) => (u) => mix(A, B, ease(0, 1, u), dof);
+// characters stand in a ship's local space: ship-relative point -> world
+const onShip = (ship, x, z, y = DECK) => { ship.updateMatrixWorld(true); return ship.localToWorld(V(x, y, z)); };
+// george 29 Nov: characters must move about, never stand like statues. Every standing pose gets a slow weight shift and
+// look-around turn (so faces slide to the side now and then); walkTo() moves a character between two marks.
+// place()/walkTo() live in sticky.js now (hold-and-accent idle, planted walks, word-locked faces); thin wrappers keep the shot code
+function place(c, p, ry = 0, pose = 'idle', expr = 'neutral', t = 0, o = {}) { c.place(cam, p, ry, pose, expr, t, o); }
+function walkTo(c, a, b, u, u0, u1, ry, pose, expr, t, o = {}) { c.walkTo(cam, a, b, u, u0, u1, ry, pose, expr, t, o); }
+const hatOff = (...cs) => cs.forEach(c => { if (c.hat0) c.hat0.visible = false; });
+const S = [];
+const shot = (t, env, camf, act, o = {}) => S.push({ t, env, camf, act, ...o });
+// ---- Ricks camera grammar (prototypes/ricks-look/cam.js): a held framing with a slow push, plus smootherstep bursts.
+// hold(t0, {tg, w, yaw, elev, fov, roll, ox, oy}, [bursts], {push, zin, type}). Bursts: {T (abs s) | at, f, wMul | w, ox, dElev...}.
+// MS / CU frames lower the look point by 10 % of frame height so heads sit at ~0.40 and the caption (67 %) never crosses a face.
+const HEADUP = -0.08 * 16 / 9;   // head centre lands at ~0.42 (depth study 0.40-0.44) with tg at head height
+const hold = (t0, base, bursts = [], o = {}) => { const type = o.type || CAM.autoType(base.w);
+  const f = CAM.camPath(THREE, frame, [{ oy: type === 'cu' || type === 'ms' ? HEADUP : 0, ...base }, ...bursts], { push: o.push ?? 0.0018, zin: o.zin || 0, t0 });
+  f.sec = true; f.type = type; return f; };
+const B2 = 2 / 30;
+// turn a hand-held prop so its top face (+y) looks at the camera (inserts read the page, not its edge)
+const QT = new THREE.Quaternion(), QP = new THREE.Quaternion();
+function faceCam(o) { o.parent.updateMatrixWorld(true); o.parent.getWorldQuaternion(QP); const to = cam.position.clone().sub(o.getWorldPosition(V(0, 0, 0))).normalize();
+  QT.setFromUnitVectors(V(0, 1, 0), to); o.quaternion.copy(QP.invert().multiply(QT)); }   // bursts start ~2 f after their word
+const FX = makeFX(THREE, scene);
+// a prop's world position in a held pose (for insert framing): pose the holder once, still, at t = 0
+function heldAt(c, p, ry, pose, item, ip, ir) { place(c, p, ry, pose, 'neutral', 0, { still: true }); c.hand('r').add(item); item.position.set(...ip); item.rotation.set(...ir);
+  c.root.updateMatrixWorld(true); const w = item.getWorldPosition(V(0, 0, 0)); c.hand('r').remove(item); c.root.visible = false; return w; }
+
+const TEST = new URLSearchParams(location.search).get('test') ? null : null;
+// ---------- loose hats: clones of each character's hat that can fly, float, stack and be carried ----------
+const LOOSE = new Map(); CAST.forEach((c, i) => { if (!c.hat0) return; const arr = []; for (let k = 0; k < 2; k++) { const h = c.hat0.clone(); h.visible = false; h.traverse(m => (m.userData.noCheck = true)); scene.add(h); arr.push(h); } LOOSE.set(c, arr); });
+const looseOf = (c, k = 0) => LOOSE.get(c)[k];
+function hatAt(c, p, rot = [0, 0, 0], k = 0) { const h = looseOf(c, k); h.visible = true; h.position.copy(p); h.rotation.set(...rot); return h; }
+// a hat flying along an arc from a to b (k 0..1), tumbling
+function hatFly(c, a, b, k, spin = 6, idx = 0, h0 = 1.6) { const p = a.clone().lerp(b, k); p.y += Math.sin(k * Math.PI) * h0; return hatAt(c, p, [k * spin * 0.6, k * spin, k * spin * 0.3], idx); }
+// a hat bobbing on the water
+function hatFloat(c, x, z, t, ph = 0, idx = 1) { const y = Math.sin(t * 1.1 + x * 0.21) * 0.09 + Math.sin(t * 0.9 - z * 0.17) * 0.08 + 0.15; return hatAt(c, V(x, y, z), [Math.sin(t * 1.3 + ph) * 0.12, ph, Math.cos(t * 1.1 + ph) * 0.12], idx); }
+// a hat sitting on top of another character's hat (a pirate wearing his loot)
+function hatStack(c, wearer, n, idx = 0) { wearer.root.updateMatrixWorld(true); const p = wearer.head.localToWorld(V(0, wearer.R * 0.78 + 0.13 * n + 0.02, -0.01)); return hatAt(c, p, [0, wearer.root.rotation.y + (n % 2 ? 0.12 : -0.12), (n % 2 ? 0.08 : -0.06)], idx); }
+// a hat held in a hand
+function hatInHand(c, holder, side = 'r', idx = 0) { holder.root.updateMatrixWorld(true); const p = holder.handWorld(side); return hatAt(c, p.add(V(0, 0.08, 0)), [0.3, holder.root.rotation.y, 0.2], idx); }
+
+// rain (storm) round the camera
+const NR = 1600, rainGeo = new THREE.BufferGeometry(), rainPos = new Float32Array(NR * 6), rr = rng(5), rainSeed = []; for (let i = 0; i < NR; i++) rainSeed.push([rr() * 40, rr() * 24, rr() * 40]);
+rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+const RAIN = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: '#c8d4e4', transparent: true, opacity: 0.5, fog: false })); RAIN.frustumCulled = false; RAIN.userData.noDepth = true; scene.add(RAIN);
+function rain(t) { const cp = cam.position; for (let i = 0; i < NR; i++) { const [bx, by, bz] = rainSeed[i]; const x = cp.x - 20 + ((bx - cp.x + t * 3) % 40 + 40) % 40, y = cp.y - 10 + ((by - t * 18) % 24 + 24) % 24, z = cp.z - 20 + ((bz - cp.z) % 40 + 40) % 40;
+  rainPos.set([x, y, z, x - 0.12, y + 0.7, z], i * 6); } rainGeo.attributes.position.needsUpdate = true; }
+
+// ---------- shots: start time (voice time), lighting, camera(u) and action(u, t) ----------
+// Ship frame: x along the ship (bow +x), z across (starboard +z), deck at DECK. frame() yaw 0 looks from +z (starboard).
+const RY = (deg) => deg * D2R;
+const P = (x, z, y = DECK) => onShip(PIR, x, z, y), Mr = (x, z, y = DECK) => onShip(MER, x, z, y);
+const DY = DECK + 1.45;   // head height on deck
+// ---- HOOK: the raid, hats flying
+shot(0, 'day', move(frame(Mr(-0.8, 0.3, DY - 0.2), 4.0, 30, 15, 44), frame(Mr(-0.8, 0.3, DY - 0.2), 3.4, 22, 13, 44), 0.25),
+  (u, t) => { const k = ease(0.05, 0.6, u);
+    place(SAILORS[1], Mr(-1.2, 0.5), RY(20), 'head', 'shock', t); hatOff(SAILORS[1]);
+    place(CREW[0], Mr(0.0, 0.9), RY(-30), 'raise', 'grin', t); hatFly(SAILORS[1], Mr(-1.2, 0.5, DECK + 1.9), CREW[0].handWorld('r'), k, 4, 0, 0.5);
+    place(SAILORS[0], Mr(-2.6, -0.4), RY(30), 'head', 'worried', t + 0.4); hatOff(SAILORS[0]);
+    place(CREW[4], Mr(-1.9, -1.1), RY(10), 'grab', 'grin', t, { k: 1 }); hatInHand(SAILORS[0], CREW[4]);
+    hatFly(SAILORS[2], Mr(1.4, -1.0, DECK + 2.2), Mr(-3.4, 1.6, DECK + 1.2), (u * 0.9 + 0.1), 9, 0, 1.2); }, { mer: 'side', sunYaw: 40 });
+shot(WT(0, 'steal'), 'day', move(frame(Mr(0.2, 0.4, DY + 0.25), 1.6, 18, 2, 40), frame(Mr(0.2, 0.4, DY + 0.25), 1.35, 10, 2, 40), 0.7),
+  (u, t) => { place(CREW[3], Mr(0.2, 0.4), RY(15), 'hips', 'grin', t); hatStack(SAILORS[1], CREW[3], 1); hatStack(SAILORS[0], CREW[3], 2); hatStack(MCAP, CREW[3], 3);
+    place(SAILORS[2], Mr(-1.6, -0.9), RY(40), 'head', 'sad', t); hatOff(SAILORS[2]); }, { mer: 'side', sunYaw: 55 });
+// ---- 1717: the ship, the captain, the crew, the man who became Blackbeard
+shot(WT(1, 'Seventeen'), 'day', move(frame(P(1, 0, 6), 40, 62, 9, 42), frame(P(1, 0, 6), 31, 48, 6, 42), 0),
+  (u, t) => { place(HORN, P(-7.2, 0.7), RY(80), 'hips', 'smug', t); CREW.forEach((c, i) => i % 2 ? place(c, P(-3.6 + i * 1.35, 0.9), RY(60), 'idle', 'happy', t + i) : walkTo(c, P(-4.4 + i * 1.35, -0.9), P(-2.6 + i * 1.35, -0.9), u, 0, 1, RY(90), 'idle', 'happy', t + i, { ph: i })); place(TEACH, P(5.2, 0.6), RY(60), 'idle', 'grin', t); }, { mer: 'far', sunYaw: 60, sunEl: 30 });
+shot(WT(1, 'Captain'), 'day', move(frame(P(-6.6, 0.8, DY + 0.1), 2.2, 58, -6, 40), frame(P(-6.6, 0.8, DY + 0.1), 1.8, 66, -5, 40), 0.55),
+  (u, t) => { place(HORN, P(-6.6, 0.8), RY(62), 'hips', 'smug', t); walkTo(CREW[5], P(-3.4, -1.5), P(-5.4, -1.5), u, 0.1, 0.95, RY(-90), 'idle', 'neutral', t); }, { mer: 'far', sunYaw: 45 });
+shot(WT(1, 'most'), 'day', move(frame(P(-1.2, 0, DY - 0.1), 6.5, 72, 4, 42), frame(P(-1.2, 0, DY - 0.1), 5.6, 82, 4, 42), 0.25),
+  (u, t) => { CREW.forEach((c, i) => { place(c, P(-3.4 + (i % 3) * 1.45, i < 3 ? -0.8 : 1.0), RY(72 + (i % 2 ? 10 : -10)), 'sword', 'grin', t, { ph: i * 1.1, still: i === 3 }); c.hand('r').add(CUTLASSES[i % 3]); });
+    place(HORN, P(-6.4, 0.8), RY(75), 'raise', 'grin', t); }, { mer: 'far', sunYaw: 50 });
+shot(WT(1, 'One', 2), 'day', move(frame(P(5.2, 1.0, DY + 0.15), 1.7, 64, 0, 38), frame(P(5.2, 1.0, DY + 0.15), 1.35, 58, 0, 38), 0.7),
+  (u, t) => { place(TEACH, P(5.2, 1.0), RY(66), 'hips', u > 0.45 ? 'grin' : 'smug', t); walkTo(CREW[2], P(1.4, -1.3), P(2.9, -1.3), u, 0, 1, RY(90), 'idle', 'neutral', t); }, { mer: 'far', sunYaw: 40 });
+shot(WT(1, 'Blackbeard') - 0.35, 'day', move(frame(P(5.2, 1.0, DY + 0.2), 1.25, 60, 2, 36), frame(P(5.2, 1.0, DY + 0.2), 1.0, 56, 2, 36), 0.8),
+  (u, t) => { place(TEACH, P(5.2, 1.0), RY(62), 'sword', 'grin', t); TEACH.hand('r').add(CUTLASSES[0]); }, { mer: 'far', sunYaw: 35, noWhip: true });
+// ---- THAT NIGHT: the party, the hats go overboard
+shot(WT(2, 'One'), 'night', move(frame(P(-1.6, 0.2, DY), 5.0, 70, 6, 40), frame(P(-1.6, 0.2, DY), 4.3, 60, 6, 40), 0.3),
+  (u, t) => { CREW.slice(0, 5).forEach((c, i) => { const jig = i % 2 === 1; place(c, P(-3.6 + i * 1.2, (i % 2 ? 0.75 : -0.55)), RY(70 + i * 6), jig ? 'jig' : 'sway', jig ? 'grin' : 'sleepy', t, { ph: i * 1.3 }); if (!jig) c.hand('r').add(MUGS[i]); });
+    place(TEACH, P(1.4, 0.4), RY(70), 'raise', 'grin', t); TEACH.hand('r').add(MUGS[4]); }, { mer: 'hide', sunYaw: -60, sunEl: 40 });
+shot(WT(2, 'roaring'), 'night', move(frame(P(-2.4, -0.55, DY + 0.05), 1.6, 76, 2, 38), frame(P(-2.4, -0.55, DY + 0.05), 1.3, 70, 2, 38), 0.7),
+  (u, t) => { place(CREW[1], P(-2.4, -0.55), RY(74), 'sway', 'sleepy', t); CREW[1].hand('r').add(MUGS[0]); place(CREW[2], P(-3.8, 0.8), RY(70), 'jig', 'grin', t); }, { mer: 'hide', sunYaw: -50, sunEl: 40 });
+shot(WT(2, 'throws'), 'night', move(frame(P(-8.6, 0, DY - 0.1), 4.8, 96, 4, 55), frame(P(-8.6, 0, DY - 0.1), 4.4, 96, 4, 55), 0.0),
+  (u, t) => { [CREW[0], CREW[3], CREW[5]].forEach((c, i) => { const k = clamp(u * 1.6 - i * 0.25); place(c, P(-6.2, -0.95 + i * 0.95), RY(-90 + (i - 1) * 12), 'throw', 'grin', t, { k });
+      if (k < 0.5) hatInHand(c, c); else hatFly(c, c.handWorld('r'), P(-13.5 - i * 1.2, (i - 1) * 1.8, 0.1), (k - 0.5) * 2, 8, 0, 1.6); hatOff(c); }); }, { mer: 'hide', sunYaw: 150, sunEl: 35, noFit: true, noRoll: true });
+shot(WT(2, 'sea'), 'night', move(frame(P(-0.6, 5.4, 0.9), 4.6, 8, 9, 42), frame(P(-0.6, 5.4, 0.9), 3.8, -6, 7, 42), 0.3),
+  (u, t) => { const b = P(0, 0, 0); [CREW[0], CREW[3], CREW[5], CREW[1], CREW[4]].forEach((c, i) => hatFloat(c, b.x - 3 + i * 1.4 + Math.sin(i * 3) * 0.6, b.z + 5 + (i % 3) * 1.1, t, i * 1.3));
+    [CREW[2], TEACH].forEach((c, i) => { place(c, P(-3.4 + i * 2.8, 1.0 + i * 0.5), RY(20), u > 0.3 + i * 0.2 ? 'point' : 'cheer', 'grin', t, { ph: i }); }); }, { mer: 'hide', sunYaw: -30, sunEl: 40 });
+// ---- NEXT MORNING: no hats
+shot(WT(3, 'By'), 'dawn', move(frame(P(-1.4, 0.1, DY - 0.05), 4.6, 74, 2, 40), frame(P(-1.4, 0.1, DY - 0.05), 3.8, 80, 2, 40), 0.3),
+  (u, t) => { CREW.forEach((c, i) => { const x = -3.6 + (i % 3) * 1.4 + (i > 2 ? 0.6 : 0), z = i > 2 ? 0.9 : -0.6, pz = i % 3 === 0 ? 'brow' : i % 3 === 1 ? 'head' : 'slump';
+      if (i === 0 || i === 2) walkTo(c, P(x + (i ? 1.0 : -1.0), z), P(x, z), u, 0.05, 0.7, RY(74), pz, i % 2 ? 'pain' : 'sad', t, { ph: i }); else place(c, P(x, z), RY(74 + (i % 2 ? 12 : -8)), pz, i % 2 ? 'pain' : 'sad', t, { ph: i }); hatOff(c); });
+    hatFloat(CREW[0], P(0, 0, 0).x + 30, P(0, 0, 0).z + 40, t, 1); }, { mer: 'hide', sunYaw: 55, sunEl: 20 });
+shot(WT(3, 'hats'), 'dawn', move(frame(P(-2.2, -0.6, DY + 0.25), 1.4, 78, -2, 36), frame(P(-2.2, -0.6, DY + 0.25), 1.15, 84, -2, 36), 0.8),
+  (u, t) => { place(CREW[1], P(-2.2, -0.6), RY(80), 'head', 'pain', t); hatOff(CREW[1]); place(CREW[4], P(-3.8, 0.8), RY(70), 'brow', 'sad', t); hatOff(CREW[4]); }, { mer: 'hide', sunYaw: 60, sunEl: 20, noWhip: true });
+// ---- OFF HONDURAS: the attack on the sloop.  RESTAGED 18.5-33.6 s in the Ricks camera grammar (cam.js): held framings
+// with a slow push, smootherstep snap zooms / a crane on the words, 5 f crossfades on place and time changes (xf), a
+// zoom-dissolve (zin), held dutch angles on 3 of 12 shots, two inserts, DOF by shot type, fx sprites on actions.
+{ const t0 = WT(4, 'So');
+shot(t0, 'day', hold(t0, { tg: P(-2.0, -1.0, DY + 0.5), w: 9, yaw: 200, elev: 14, fov: 44 }, [{ T: WT(4, 'attack') + B2, f: 24, wMul: 0.55 }], { push: 0.0015, type: 'ws' }),
+  (u, t) => { CREW.forEach((c, i) => { const z = i === 5 ? -1.1 : -1.8; walkTo(c, P(-3.6 + i * 1.3 - (i === 1 ? 0.25 : 0), 0.6), P(-3.6 + i * 1.3 - (i === 1 ? 0.25 : 0), z), u, 0.02 + i * 0.05, 0.45 + i * 0.05, RY(180), 'sword', 'grin', t, { ph: i, run: true, still: true }); hatOff(c); c.hand('r').add(CUTLASSES[i % 3]); });
+    SAILORS.forEach((c, i) => place(c, Mr(-2 + i * 1.6, 0.4), RY(0), 'shrug', 'shock', t)); place(MCAP, Mr(-5.6, 0.2), 0, 'shrug', 'shock', t); }, { mer: 'side', sunYaw: 50, xf: true }); }
+{ const t0 = WT(4, 'swarm');
+shot(t0, 'day', hold(t0, { tg: Mr(-0.4, 0, DY - 0.3), w: 4.4, yaw: 155, elev: 14, fov: 44, roll: 8 }, [], { push: 0.0022, type: 'fs' }),
+  (u, t) => { const k = ease(0, 1, u); CREW.slice(0, 4).forEach((c, i) => { place(c, Mr(-2.6 + i * 1.3, -2.0 + k * 1.4 + (i % 2) * 0.3), RY(-15 + i * 6), 'run', 'grin', t, { ph: i * 0.7 }); hatOff(c); c.hand('r').add(CUTLASSES[i % 3]); });
+    SAILORS.forEach((c, i) => place(c, Mr(-2.2 + i * 1.5, 1.1), RY(170), 'shrug', 'shock', t)); }, { mer: 'side', sunYaw: -40,
+    fx: [[t0 + 0.05, 'dust', () => CREW[1].root.position, 1.1], [t0 + 0.35, 'dust', () => CREW[2].root.position, 1.0]] }); }
+{ const t0 = WT(4, 'take');
+shot(t0, 'day', hold(t0, { tg: Mr(-0.5, 0.6, DY), w: 2.6, yaw: 164, elev: 3, fov: 40, ox: 0.17 }, [{ T: WT(4, 'most') + B2, f: 24, wMul: 0.7 }], { type: 'ms' }),
+  (u, t) => { const k = ease(0.1, 0.55, u); place(CREW[0], Mr(-0.1, 0.0), RY(25), 'grab', 'grin', t, { k: 1 - Math.abs(k - 0.5) * 0.6 }); hatOff(CREW[0]);
+    place(SAILORS[1], Mr(-0.9, 1.1), RY(150), k > 0.5 ? 'head' : 'idle', k > 0.5 ? 'shock' : 'worried', t); if (k >= 0.5) { hatOff(SAILORS[1]); hatInHand(SAILORS[1], CREW[0]); } },
+  { mer: 'side', sunYaw: -45, focusOn: CREW[0], fx: [[t0 + 0.55, 'sparkle', () => CREW[0].handWorld('r').add(V(0, 0.1, 0)), 1.0]] }); }
+{ const t0 = WT(4, 'Hats');
+shot(t0, 'day', hold(t0, { tg: Mr(0.2, 0.2, DY + 0.1), w: 1.5, yaw: 162, elev: 0, fov: 38, roll: -10 }, [{ T: WT(4, 'Hand') + B2, f: 22, wMul: 0.65 }], { type: 'cu' }),
+  (u, t) => {
+    place(CREW[3], Mr(0.2, 0.2), RY(160), 'point', 'angry', t); hatOff(CREW[3]); place(SAILORS[2], Mr(-1.2, 1.4), RY(170), 'clutch', 'worried', t); },
+  { mer: 'side', sunYaw: -40, focusOn: CREW[3], fx: [[t0 + 0.4, 'steam', () => CREW[3].head.getWorldPosition(V(0, 0, 0)).add(V(0.15, 0.3, 0)), 0.9]] }); }
+// ---- the passenger's account: MS, then an insert of his journal
+const BOOKAT = heldAt(PASS, Mr(-4.9, -0.2), RY(36), 'hold', BOOK, [-0.08, 0.02, 0.06], [0.5, 0, 0]);
+{ const t0 = WT(5, 'A');
+shot(t0, 'day', hold(t0, { tg: Mr(-4.9, -0.2, DY), w: 2.2, yaw: 36, elev: 2, fov: 38, ox: -0.17 }, [], { type: 'ms', push: 0.0018 }),
+  (u, t) => { place(PASS, Mr(-4.9, -0.2), RY(36), 'hold', u > 0.55 ? 'surprised' : 'focus', t); hatOff(PASS); PASS.hand('r').add(BOOK); BOOK.position.set(-0.08, 0.02, 0.06); BOOK.rotation.set(0.5, 0, 0);
+    walkTo(CREW[1], Mr(-1.6, -1.3), Mr(-3.6, -1.3), u, 0, 1, RY(-90), 'idle', 'grin', t); hatOff(CREW[1]); hatStack(SAILORS[0], CREW[1], 1); hatStack(PASS, CREW[1], 2); }, { mer: 'side', sunYaw: 45, focusOn: PASS, xf: true }); }
+{ const t0 = WT(5, 'only');
+shot(t0, 'day', hold(t0, { tg: BOOKAT.clone(), w: 1.2, yaw: 36, elev: 8, fov: 36, oy: -0.05 }, [], { type: 'cu', push: 0.0024 }),   // prop CU: face whole above the prop (big heads make a face-free insert impossible)
+  (u, t) => { place(PASS, Mr(-4.9, -0.2), RY(36), 'hold', 'focus', t, { still: true }); hatOff(PASS); PASS.hand('r').add(BOOK); BOOK.position.set(-0.08, 0.02, 0.06); faceCam(BOOK); }, { mer: 'side', sunYaw: 45, focusOn: PASS }); }
+// ---- MONTHS LATER: he won't rob British ships; the vote
+{ const t0 = WT(6, 'But');
+shot(t0, 'day', hold(t0, { tg: P(6.0, 0.85, DY + 0.1), w: 2.4, yaw: -44, elev: 2, fov: 40, ox: 0.17 }, [], { type: 'ms', zin: 1.5 }),
+  (u, t) => { walkTo(HORN, P(5.7, 1.3), P(6.0, 0.85), u, 0, 0.35, RY(-70), u < 0.55 ? 'hips' : 'shrug', u < 0.55 ? 'focus' : 'smug', t); walkTo(CREW[3], P(3.6, -0.7), P(5.0, -0.7), u, 0.1, 0.6, RY(-60), 'hips', 'angry', t); },
+  { mer: 'british', sunYaw: -50, focusOn: HORN, xf: true }); }
+{ const t0 = WT(6, 'British');
+shot(t0, 'day', hold(t0, { tg: P(6.4, 0.8, DY), w: 3.2, yaw: -20, elev: 9, fov: 40 }, [{ at: 0.1, f: 32, wMul: 2.4, dElev: 10 }], { type: 'ws', push: 0 }),
+  (u, t) => { place(HORN, P(6.4, 0.8), RY(90), 'point', 'neutral', t, { still: true }); }, { mer: 'british', sunYaw: 40 }); }
+{ const t0 = WT(6, 'votes');
+shot(t0, 'day', hold(t0, { tg: P(-1.6, 0, DY), w: 5.4, yaw: 70, elev: 6, fov: 42 }, [{ T: t0 + B2, f: 24, wMul: 0.62 }], { type: 'fs' }),
+  (u, t) => { CREW.forEach((c, i) => place(c, P(-3.6 + (i % 3) * 1.45, i < 3 ? -0.8 : 0.9), RY(70 - (i % 3) * 8), u > 0.2 ? 'raise' : 'hips', 'angry', t, { ph: i })); place(TEACH, P(0.4, 1.5), RY(80), 'raise', 'smug', t);
+    walkTo(HORN, P(1.2, 0.0), P(1.8, 0.0), u, 0.4, 0.85, RY(-100), 'idle', u > 0.35 ? 'shock' : 'worried', t, { ry0: RY(-100) }); }, { mer: 'far', sunYaw: 45 }); }
+// ---- 1718: the pardon (MS, then a prop close-up of the King's seal), and the hunt
+const SCROLLAT = heldAt(HORN, P(-6.2, 0.8), RY(60), 'hold', SCROLL, [-0.1, 0.05, 0.06], [-0.25, 0, 0]);
+{ const t0 = WT(7, 'He');
+shot(t0, 'day', hold(t0, { tg: P(-6.2, 0.8, DY + 0.1), w: 2.2, yaw: 58, elev: 0, fov: 38, ox: -0.17 }, [], { type: 'ms' }),
+  (u, t) => { place(HORN, P(-6.2, 0.8), RY(60), 'hold', 'smug', t); HORN.hand('r').add(SCROLL); SCROLL.position.set(-0.1, 0.05, 0.06); SCROLL.rotation.set(-0.25, 0, 0); }, { mer: 'far', pirFlag: 'ensign', sunYaw: 45, focusOn: HORN, xf: true }); }
+{ const t0 = WT(7, "King's");
+shot(t0, 'day', hold(t0, { tg: SCROLLAT.clone(), w: 0.95, yaw: 60, elev: 8, fov: 36, oy: -0.05 }, [], { type: 'cu', push: 0.0022 }),
+  (u, t) => { place(HORN, P(-6.2, 0.8), RY(60), 'hold', 'smug', t, { still: true }); HORN.hand('r').add(SCROLL); SCROLL.position.set(-0.1, 0.05, 0.06); SCROLL.rotation.set(-0.25, 0, 0); },
+  { mer: 'far', pirFlag: 'ensign', sunYaw: 45, focusOn: HORN, fx: [[WT(7, 'pardon'), 'glow', () => SCROLL.localToWorld(V(0.08, -0.12, 0.02)), 0.3]] }); }
+{ const t0 = WT(7, 'hunting');
+shot(t0, 'day', hold(t0, { tg: P(6.3, 0.9, DY), w: 2.6, yaw: 68, elev: 20, fov: 40, roll: 7 }, [{ T: WT(7, 'pirates') + B2, f: 24, wMul: 0.62 }], { type: 'ms' }),
+  (u, t) => { place(HORN, P(6.3, 0.9), RY(78), 'point', 'angry', t); }, { mer: 'enemy', pirFlag: 'ensign', sunYaw: -60, focusOn: HORN }); }
+// ---- 1719: the reef
+shot(WT(8, 'A'), 'storm', (u) => { const A = frame(REEF.position.clone().add(V(-6, 4, -1)), 30, 70 + u * 10, 8, 44); A.dof = 0; return A; },
+  (u, t) => { }, { mer: 'hide', wreck: (u) => ease(0.2, 0.75, u), pirFlag: 'ensign', rain: 1, sunYaw: 40, sunEl: 50 });
+shot(WT(8, 'The'), 'storm', move(frame(REEF.position.clone().add(V(-6, 0.3, 9)), 1.8, 40, 14, 40), frame(REEF.position.clone().add(V(-6, 0.3, 9)), 1.4, 30, 12, 40), 0.6),
+  (u, t) => { hatFloat(HORN, REEF.position.x - 6, REEF.position.z + 9, t, 0.4); }, { mer: 'hide', wreck: () => 1, pirFlag: 'ensign', rain: 1, sunYaw: 40, sunEl: 50, noWhip: true });
+shot(WT(9, 'Follow'), 'dawn', move(frame(REEF.position.clone().add(V(-6, 0.4, 9)), 5, 40, 16, 42), frame(REEF.position.clone().add(V(-6, 1.4, 9)), 14, 40, 24, 42), 0.2),
+  (u, t) => { hatFloat(HORN, REEF.position.x - 6, REEF.position.z + 9, t, 0.4); }, { mer: 'hide', wreck: () => 1, pirFlag: 'ensign', sunYaw: 60, sunEl: 14 });
+
+// ---- TEMP measurement rigs (chars agent): ?rig=walk|idle|talk
+const RIG = new URLSearchParams(location.search).get('rig');
+if (RIG) { S.length = 0;
+  const RC = { walk: [CREW[0]], idle: [CREW[2], CREW[4]], talk: [CREW[3]] }[RIG];
+  const pr = (v) => { const q = v.clone().project(cam); return [(q.x + 1) * 540, (1 - q.y) * 960]; };
+  window.RIGPROBE = () => RC.map(c => { scene.updateMatrixWorld(true); const h = c.head.getWorldPosition(V(0, 0, 0)), rt = V(1, 0, 0).applyQuaternion(cam.quaternion);
+    const hp = pr(h), hr = pr(h.clone().addScaledVector(rt, c.R * 1.06)), ft = c.legs.map(l => pr(l.shoe.getWorldPosition(V(0, 0, 0)))), g = pr(c.root.getWorldPosition(V(0, 0, 0)));
+    return { head: hp, W: 2 * Math.hypot(hr[0] - hp[0], hr[1] - hp[1]), feet: ft, ground: g, roll: c.head.rotation.z, nod: c.head.rotation.x, slide: c.decal.material.map.offset.x }; });
+  const lvl = (t) => WORDS.some(w => w.speaker === 'pirate' && t >= w.s - 0.03 && t < w.e + 0.03) ? talkFlap(t) : 0;
+  if (RIG === 'walk') shot(0, 'day', (u) => frame(P(-1, 0.3, DECK + 0.9), 3.8, 0, 20, 38), (u, t) => { walkTo(CREW[0], P(-3.4, 0.3), P(1.4, 0.3), clamp(t / 4.2), 0, 1, RY(90), 'idle', 'neutral', t); hatOff(CREW[0]); }, { mer: 'hide', sunYaw: 50, noWhip: true, noFit: true });
+  if (RIG === 'idle') shot(0, 'day', (u) => frame(P(-1, 0.4, DECK + 1.0), 3.4, 0, 20, 38), (u, t) => { place(CREW[2], P(-1.6, 0.3), RY(10), 'idle', 'neutral', t); place(CREW[4], P(-0.45, 0.6), RY(-20), 'idle', 'neutral', t, { calm: true }); }, { mer: 'hide', sunYaw: 50, noWhip: true, noFit: true });
+  if (RIG === 'talk') shot(0, 'day', (u) => frame(P(-1, 0.4, DECK + 1.45), 1.9, 0, 4, 38), (u, t) => { const talk = CREW[3].setTalk ? undefined : lvl(t); place(CREW[3], P(-1, 0.4), RY(10), 'point', 'angry', t, { talk }); hatOff(CREW[3]); }, { mer: 'hide', sunYaw: 50, noWhip: true, noFit: true });
+}
+// ---------- camera fit: pull in front of anything between the lens and the subject (masts, rails, sails) ----------
+const ray = new THREE.Raycaster(), fitCache = new Map();
+function fitShot(si) { if (fitCache.has(si)) return fitCache.get(si); const s = S[si]; let k = 1; const saved = { t: 0 };
+  const OCC = []; scene.traverse(o => { if (o.isMesh && !o.userData.ink && !o.userData.noFit && o.visible && o !== SEA && o !== SKY && !(o.material && o.material.transparent)) OCC.push(o); });
+  const vis = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  const sides = []; const seen = new Set(); OCC.forEach(o => { if (!seen.has(o.material)) { seen.add(o.material); sides.push([o.material, o.material.side]); o.material.side = THREE.DoubleSide; } });
+  for (const u of [0, 0.5, 1]) { const c = s.camf(u), dir = c.p.clone().sub(c.l), d = dir.length(); ray.set(c.l, dir.normalize()); ray.far = d; ray.camera = cam;
+    const hits = ray.intersectObjects(OCC, false).filter(h => vis(h.object) && !CAST.some(ch => { for (let o = h.object; o; o = o.parent) if (o === ch.root) return true; return false; }) && h.distance > 0.4);
+    if (hits.length) k = Math.min(k, (hits[0].distance - 0.15) / d); }
+  sides.forEach(([m, sd]) => (m.side = sd)); k = Math.max(k, 0.3); fitCache.set(si, k); return k; }
+
+// ---------- captions: one word at a time; the hook label and the time chips ----------
+const capEl = document.querySelector('#cap span'), labEl = document.getElementById('lab'), chipEl = document.querySelector('#chip span');
+function capText(i) { const w = WORDS[i], lk = clean(w.w).toLowerCase(), nx = i + 1 < WORDS.length ? clean(WORDS[i + 1].w).toLowerCase() : '', pv = i > 0 ? clean(WORDS[i - 1].w).toLowerCase() : '';
+  if (lk === 'seventeen' && nx === 'seventeen') return '1717'; if (lk === 'seventeen' && pv === 'seventeen') return ''; return clean(w.w); }
+function caption(t) { let ci = -1; WORDS.forEach((w, i) => { if (t >= w.s - 0.08 && t < w.e + 0.12) ci = i; }); if (ci < 0) { capEl.textContent = ''; return; }
+  let tx = capText(ci), j = ci; while (!tx && j > 0) { j--; tx = capText(j); } capEl.textContent = tx; capEl.style.color = WORDS[ci].speaker && WORDS[ci].speaker !== 'narrator' ? '#ffd23a' : '#ffffff';
+  const k = clamp((t - WORDS[j].s + 0.08) / 0.09); capEl.style.transform = `scale(${0.82 + 0.18 * k})`; capEl.style.opacity = capEl.textContent ? k : 0; }
+const HOOKL = (SCRIPT.beats[0].label || '').replace(/\*(.+?)\*/g, '<b>$1</b>');
+function labels(t) { const b1 = TL.beats[1];
+  if (t < b1.start - 0.1) { if (labEl.innerHTML !== HOOKL) labEl.innerHTML = HOOKL; const k = clamp(t / 0.18); labEl.style.opacity = 1; labEl.style.transform = `scale(${0.7 + 0.3 * k})`; } else labEl.style.opacity = 0;
+  let txt = '', k = 0; TL.beats.forEach((b, i) => { const lb = SCRIPT.beats[i] && SCRIPT.beats[i].label; if (i > 0 && lb && t >= b.start - 0.05 && t < b.start + 1.9) { txt = lb; k = clamp((t - b.start + 0.05) / 0.15) * clamp((b.start + 1.9 - t) / 0.2); } });
+  const html = txt.replace(/\*(.+?)\*/g, '<b>$1</b>'); if (chipEl.innerHTML !== html) chipEl.innerHTML = html; chipEl.style.opacity = txt ? k : 0; chipEl.style.transform = `scale(${0.6 + 0.4 * k})`; }
+
+// ---------- per frame ----------
+const shotAt = (t) => { let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k].t) i = k; return i; };
+// shot lengths; cam.js shots take seconds (wrapped to the 0..1 shot fraction the rest of the page uses, unclamped so a
+// crossfade can carry the outgoing move on); whips are opt-in (s.whip) and capped at one per video (camera study)
+S.forEach((s, i) => { s.len = (S[i + 1] ? S[i + 1].t : DUR) - s.t; if (s.camf.sec) { const f = s.camf; s.secCam = true; s.dofType = s.dofType || f.type; s.camf = (un) => f(un * s.len); }
+  (s.fx || []).forEach(([T, type, at, size]) => FX.add({ T, type, at, size, shot: i })); });
+CAM.limitWhips(S, 1);
+const KICKS = S.flatMap(s => s.kicks || []);   // [[t, gain]] on real impacts only
+const XF = CAM.crossfader(document.getElementById('xf'), document.getElementById('gl'));
+function renderShot(si, t) {
+  const s = S[si], nxt = TEST != null ? null : S[si + 1], u = t - s.t, len = s.len, un = TEST != null ? 0.5 : clamp(u / len);
+  CAST.forEach(c => { c.root.visible = false; if (c.hat0 && c.hat0.parent === c.head) c.hat0.visible = true; });
+  HANDHELD.forEach(g => { if (g.parent) g.parent.remove(g); });
+  setEnv(s.env);
+  LOOSE.forEach(arr => arr.forEach(h => (h.visible = false)));
+  // ships: where the trading sloop is, which flags fly, and the wreck
+  const ms = s.mer || 'hide'; MER.visible = ms !== 'hide';
+  if (ms === 'side') { MER.position.set(0, 0, -7.2); MER.rotation.set(0, 0, 0); }
+  if (ms === 'far') { MER.position.set(260, 0, -520); MER.rotation.set(0, 0.6, 0); }
+  if (ms === 'british') { MER.position.set(60 - t * 0.8, 0, -46); MER.rotation.set(0, Math.PI, 0); }
+  if (ms === 'enemy') { MER.position.set(120, 0, 30); MER.rotation.set(0, -0.5, 0); }
+  MER.userData.flag.material.map = ms === 'enemy' ? FLAGS.jolly : FLAGS.ensign; PIR.userData.flag.material.map = s.pirFlag === 'ensign' ? FLAGS.ensign : FLAGS.jolly;
+  PIR.position.set(0, 0, 0); PIR.rotation.set(0, 0, 0);
+  RAIN.visible = !!s.rain; if (s.rain) rain(t);
+  // ships bob on the swell
+  for (const [sh, ph] of [[PIR, 0], [MER, 1.7]]) { const sw = s.noRoll && sh === PIR ? 0 : s.env === 'storm' ? 4 : 1; sh.position.y = Math.sin(t * 1.1 + ph) * 0.06 * sw; sh.rotation.x = Math.sin(t * 0.9 + ph) * 0.012 * sw; sh.rotation.z = Math.sin(t * 0.7 + ph) * 0.006 * sw;
+    const f = sh.userData.flag, fp = f.geometry.attributes.position; if (!f.userData.base) f.userData.base = fp.array.slice(); const b = f.userData.base;
+    for (let i = 0; i < fp.count; i++) { const x = b[i * 3] + 1.3; fp.setZ(i, Math.sin(x * 2.2 - t * 6 + ph) * 0.12 * x / 2.6); } fp.needsUpdate = true; f.geometry.computeVertexNormals(); }
+  SEA.userData.U.uT.value = t;
+  if (s.wreck) { const k = s.wreck(un); PIR.position.set(REEF.position.x - 14 + k * 10, -k * 0.9, REEF.position.z - 1); PIR.rotation.set(k * 0.32, 0.2, -k * 0.12 + Math.sin(t * 2.3) * 0.02 * (1 - k)); }
+  // camera
+  const c = s.camf(s.secCam && TEST == null ? Math.max(0, u / len) : un); const fk = TEST != null || s.noFit ? 1 : fitShot(si);
+  if (fk < 0.999) { c.p.sub(c.l).multiplyScalar(fk).add(c.l); c.fov = Math.min(80, 2 * Math.atan(Math.tan(c.fov * D2R / 2) / fk) / D2R); }
+  cam.position.copy(c.p); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.lookAt(c.l);
+  const roll = c.roll || (s.roll || 0) * D2R; if (roll) cam.rotateZ(roll);   // held dutch angle
+  CAM.applyKick(cam, CAM.kickAt(t, KICKS));
+  s.act(un, t);   // after the camera: flat cut-out characters turn to face it (face2cam in place())
+  FX.update(t, si);
+  // whip pan (opt-in, max one per video): 5 f into the cut and 5 f out, <= 90 px/f, motion blurred
+  let wy = 0, wb = 0;
+  if (nxt && nxt.whip) { const n = Math.round((t - nxt.t) * 30); if (n < 0) ({ yaw: wy, blur: wb } = CAM.whipAt(n, cam, nxt.dir)); }
+  if (s.whip && TEST == null) { const n = Math.round(u * 30); if (n >= 0) ({ yaw: wy, blur: wb } = CAM.whipAt(n, cam, s.dir)); }
+  if (wy) cam.rotateY(wy); L.whip(wb, 0);
+  // depth of field: cam.js shots focus on the eyes (s.focusOn) with blur by shot type; old shots keep today's amount
+  if (s.secCam) { const fwd = cam.getWorldDirection(V(0, 0, 0)), eye = s.focusOn ? s.focusOn.head.getWorldPosition(V(0, 0, 0)) : c.l;
+    CAM.dofCall(L, Math.max(0.3, eye.clone().sub(cam.position).dot(fwd)), CAM.DOFPX[s.dofType] ?? 0, s.fgProp ? 1 : 0); }
+  else CAM.dofCall(L, c.p.distanceTo(c.l), (c.dof || 0) * 0.35 * 26, 0);
+  SKY.position.copy(cam.position); CLOUDS.position.set(cam.position.x * 0.9, 0, cam.position.z * 0.9);
+  // shadow focus follows the look-at point
+  const TP = TONE.PRESETS[ENV[curEnv].tone]; const half = TONE.applyShadow(sun, TP, c.p.distanceTo(c.l) > 20 ? 24 : 9);
+  // film lighting: the sun (or moon) is cheated per shot to rake across the subject from the camera's side
+  const dir = TONE.sunDir(THREE, c.p, c.l, TP, { side: Math.sign(s.sunYaw ?? 1) || 1, yaw: s.toneYaw, el: s.toneEl }); CLOUDS.children[0].userData.mat.userData.set({ sunDir: dir });
+  FAR.userData.update(t); FG.visible = !!s.fg; if (s.fg) FG.userData.place(cam, s.fg); SKY.material.uniforms.sd.value.copy(dir); const f = snapFocus(c.l.clone(), dir, half); sun.target.position.copy(f); sun.position.copy(f).add(dir.clone().normalize().multiplyScalar(60));
+  CAST.forEach(ch => { if (ch.root.visible) ch.setLight(LIGHT_OF[s.env] || 'day', { sun: dir }); });
+  scene.updateMatrixWorld(true);
+  if (window.NODRAW) return;
+  L.render();
+}
+window.renderFrame = (t) => {
+  const si = TEST != null ? +TEST : shotAt(t), xa = TEST == null && si > 0 && !window.NODRAW ? XF.alpha(S[si], t) : 0;
+  if (xa > 0) { renderShot(si - 1, t); XF.grab(); }   // 5 f crossfade: the outgoing shot carries on under an overlay
+  renderShot(si, t); XF.show(xa);
+  caption(t); labels(t);
+};
+window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, root: c.root, head: c.head, seat: null })).filter(a => a.root.visible) };
+window.DURATION = DUR; window.SHOTS = S.map(s => s.t);
+S.forEach(s => { if (s.t <= 9.5 && 9.5 < (S[S.indexOf(s) + 1]?.t ?? 99)) s.fg = { x: -0.2, y: -1.05, dist: 1.2, cover: 0.2 }; if (s.t <= 20 && 20 < (S[S.indexOf(s) + 1]?.t ?? 99)) s.fg = { x: 0.2, y: -1.05, dist: 3, cover: 0.16 }; });
+{ let n = 0, m = 0; scene.traverse(o => { if (o.isMesh && o.geometry.attributes.inkN) { n++; const A = o.geometry.attributes.inkN.array; for (let i = 0; i < A.length; i++) if (A[i]) { m++; break; } } }); console.error('INK meshes with inkN', n, 'nonzero', m); }
+window.TONE_WRAPPED = TN.wrapScene(scene, { skip: [SEA, SKY, CLOUDS, RAIN, ...CAST.map(c => c.root), ...[...LOOSE.values()].flat()] });
+renderFrame(0); window.READY = true; window.DONE = true;
+</script></body></html>
