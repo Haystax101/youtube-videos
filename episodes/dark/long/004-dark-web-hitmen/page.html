@@ -1,0 +1,304 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Can You Really Hire a Hitman on the Dark Web?</title>
+<style>html,body{margin:0;background:#000}#stage{position:relative;width:1920px;height:1080px;overflow:hidden}canvas{display:block}</style>
+</head><body><div id="stage"><canvas id="cv"></canvas></div>
+<script type="module">
+import { W, H, INK, YEL, RED, PAPER, drawChar, camera, caption, dateTag, nameCard, clamp, lerp, ease, easeOut, easeInOut, pop, hash, textOutlined, rr, fillStroke, shade } from '/prototypes/casefile2d/engine.js';
+import { corkboard, mapInsert, glowSpot, documentInsert } from '/prototypes/casefile2d/sets.js';
+import { FLOOR, newspaper, room, windowFrame, plant, courtroom, subscribeSet, bookshelf, tableSide, laptopSide, cabinet, cell, wallClock, frameArt } from '/prototypes/casefile2d/sets2.js';
+import { emailWindow, checklist, wantedPoster, deskPhone } from '/prototypes/casefile2d/sets4.js';
+import { bubble, calendarCard, hackerDen } from '/prototypes/casefile2d/sets3.js';
+import { monitor } from '/prototypes/casefile2d/sets5.js';
+import { gavelHold, cameraHold, torchHold, mugHold, cuffsHold, evidenceBox, judge, cellFront, flash, walkPath } from '/prototypes/casefile2d/sets7.js';
+import { policeCar, suburbHouse, hitSite, bountyPots, leakDump, chatLog, wikiPage, addressMatch, policeVan, apartmentBlock, renamedSites } from '/prototypes/casefile2d/sets6.js';
+window.QA2D = true;
+
+// ---------- cast (our own characters) ----------
+const STEVE = { name: 'Steve', hair: 'short', hairColor: '#6b4a2a', outfit: 'shirt', color: '#7d9ab8', legs: '#2f3440', glasses: true, id: 301 };
+const AMY = { name: 'Amy', hair: 'long', hairColor: '#8a5a32', outfit: 'tee', color: '#c45a6a', legs: '#3a4a63', id: 302 };
+const DET = { name: 'Det', hair: 'side', hairColor: '#2a1c16', outfit: 'suit', color: '#4a4f5a', legs: '#2a2b33', tie: '#7a2f2a', id: 303 };
+const DET2 = { name: 'Det2', hair: 'long', hairColor: '#c9a24a', outfit: 'suit', color: '#3a4150', legs: '#2a2b33', id: 304 };
+const COP = { name: 'Cop', hair: 'buzz', hairColor: '#2a2420', outfit: 'police', color: '#1f2733', legs: '#1f2733', cap: true, id: 305 };
+const CHRIS = { name: 'Chris', hair: 'messy', hairColor: '#3a2a20', outfit: 'tee', color: '#2f7a72', legs: '#2f3440', beard: true, id: 306 };
+const YURA = { name: 'Yura', hair: 'beanie', hairColor: '#15171c', outfit: 'hoodie', color: '#23262d', legs: '#1a1c22', mood: 'smug', id: 307 };
+const NV = { name: 'Nv', hair: 'long', hairColor: '#e0c07a', outfit: 'tee', color: '#6a5a8a', legs: '#2f3440', id: 308 };
+const CA = { name: 'Ca', hair: 'buzz', hairColor: '#4a3a2a', outfit: 'hoodie', color: '#5a6a4a', legs: '#2a2b33', id: 309 };
+const FL = { name: 'Fl', hair: 'side', hairColor: '#2a1c16', outfit: 'shirt', color: '#d98b4a', legs: '#3a2f45', id: 310 };
+const HACK = { name: 'Hack', hair: 'beanie', hairColor: '#15171c', outfit: 'hoodie', color: '#2c2f3a', legs: '#1a1c22', mood: 'smug', id: 311 };
+const RO = (i) => ({ name: 'Ro' + i, hair: 'buzz', hairColor: '#1e1816', outfit: 'police', color: '#1d2a44', legs: '#1d2a44', cap: true, capColor: '#1d2a44', id: 320 + i });
+const BAILIFF = { name: 'Bailiff', hair: 'buzz', hairColor: '#3a2a20', outfit: 'police', color: '#3a4a5a', legs: '#2a3340', cap: true, capColor: '#2a3340', id: 330 };
+const GUARD = { name: 'Guard', hair: 'side', hairColor: '#2a1c16', outfit: 'police', color: '#4a5560', legs: '#30363c', cap: true, capColor: '#30363c', id: 331 };
+const SUS = (i) => ({ name: 'Sus' + i, hair: 'beanie', hairColor: '#15171c', outfit: 'hoodie', color: ['#2c2f3a', '#3a2f2c'][i % 2], legs: '#1a1c22', id: 340 + i });
+const face = (who) => (c, tt) => drawChar(c, { ...who, x: 0, y: 0, headOnly: true, qaSkip: true }, tt);
+const walkTo = (L, t0, d, x0, x1) => { const w = clamp((L - t0) / d); return { x: lerp(x0, x1, ease(w)), walk: w > 0 && w < 1 ? w * d * 2.2 : 0, face: x1 > x0 ? 1 : -1, moving: w > 0 && w < 1 }; };
+const T = (c, s, x, y, font, fill = INK, align = 'center') => { c.save(); c.font = font; c.fillStyle = fill; c.textAlign = align; c.textBaseline = 'middle'; c.fillText(s, x, y); c.restore(); };
+const bg = (c, col) => { c.fillStyle = col; c.fillRect(-400, -400, W + 800, H + 800); };
+const deskBg = (c, col) => { bg(c, col); c.fillStyle = 'rgba(255,255,255,.035)'; for (let x = -400; x < W + 400; x += 80) c.fillRect(x, -400, 3, H + 800); glowSpot(c, W / 2, H / 2, 900, 'rgba(120,170,220,.12)'); };
+const btc = (c, x, y, r = 40) => { c.beginPath(); c.arc(x, y, r, 0, 7); fillStroke(c, '#f2a13a', INK, Math.max(2, r / 12)); T(c, '₿', x, y + r * 0.06, `${Math.round(r * 1.3)}px "Lilita One"`, '#fff'); };
+const stamp = (c, text, x, y, k, rot = -0.12, col = '#c7342a', size = 72) => { const st = clamp(k / 0.25); if (st <= 0) return; c.save(); c.translate(x, y); c.rotate(rot); c.scale(2 - st, 2 - st); c.globalAlpha = st; c.font = `${size}px "Lilita One"`; const w = c.measureText(text).width + 70; rr(c, -w / 2, -size * 0.85, w, size * 1.7, 12); c.strokeStyle = col; c.lineWidth = 10; c.stroke(); T(c, text, 0, 4, `${size}px "Lilita One"`, col); c.restore(); };
+const cross = (c, x, y, s = 1) => { c.save(); c.translate(x, y); c.scale(s, s); c.strokeStyle = INK; c.lineWidth = 26; c.lineCap = 'round'; c.beginPath(); c.moveTo(-40, -40); c.lineTo(40, 40); c.moveTo(40, -40); c.lineTo(-40, 40); c.stroke(); c.strokeStyle = RED; c.lineWidth = 16; c.stroke(); c.restore(); };
+const photo = (c, x, y, s, who, rot = 0.03) => { c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s); rr(c, -110, -130, 220, 260, 6); fillStroke(c, '#fbf7ec', INK, 4); c.fillStyle = '#9fc0cf'; c.fillRect(-92, -112, 184, 184); c.save(); c.beginPath(); c.rect(-92, -112, 184, 184); c.clip(); c.translate(0, 30); c.scale(0.95, 0.95); drawChar(c, { ...who, x: 0, y: 0, headOnly: true, qaSkip: true, mood: 'neutral' }, 0); c.restore(); c.strokeStyle = INK; c.lineWidth = 3; c.strokeRect(-92, -112, 184, 184); c.restore(); };
+
+// ---------- chapter title: full card and a small tag that slides in over the first shot ----------
+function chapterCard(c, t, L, n, title) {
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a1c24'); g.addColorStop(1, '#170c12'); c.fillStyle = g; c.fillRect(-400, -400, W + 800, H + 800);
+  c.fillStyle = 'rgba(255,255,255,.04)'; for (let i = 0; i < 24; i++) c.fillRect(-400, i * 50, W + 800, 2);
+  const p = easeOut(clamp(L / 0.45)); c.save(); c.translate(W / 2, H / 2 + (1 - p) * 60); c.rotate(-0.015); c.globalAlpha = p;
+  c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(-620, -210, 1260, 440); rr(c, -640, -230, 1260, 440, 6); fillStroke(c, PAPER, INK, 5);
+  rr(c, -640, -230, 1260, 90, 6); fillStroke(c, RED, INK, 5); T(c, 'CHAPTER ' + n, -10, -184, '64px "Lilita One"', '#fff');
+  T(c, title, -10, 10, `${title.length > 22 ? 76 : title.length > 16 ? 96 : 120}px "Lilita One"`, INK);
+  const u = easeOut(clamp((L - 0.4) / 0.6)); c.strokeStyle = RED; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.moveTo(-420, 110); c.lineTo(-420 + 820 * u, 110); c.stroke();
+  c.restore();
+}
+// ---------- rooms ----------
+const bedroomIn = (c, t, o = {}) => { room(c, t, { wall: '#b8a9c4', wall2: '#9686a6', wainscot: 640, floor: '#6b5244', dark: o.dark ?? 0.1, items: cc => { windowFrame(cc, 1380, 180, 360, 300, t); frameArt(cc, 300, 200, 200, 150, 'land'); cabinet(cc, 140, FLOOR - 230); } });
+  rr(c, 560, FLOOR - 170, 620, 120, 12); fillStroke(c, '#efe8dc', INK, 4); rr(c, 560, FLOOR - 205, 620, 50, 14); fillStroke(c, '#6a5a8a', INK, 4); rr(c, 1140, FLOOR - 300, 40, 300, 6); fillStroke(c, '#8a6446', INK, 4);
+  if (o.tape) { c.save(); c.strokeStyle = INK; c.lineWidth = 24; c.beginPath(); c.moveTo(-200, 300); c.lineTo(2100, 520); c.stroke(); c.strokeStyle = YEL; c.lineWidth = 18; c.stroke(); for (let i = 0; i < 8; i++) { c.save(); c.translate(80 + i * 270, 326 + i * 25.7); c.rotate(0.095); T(c, 'POLICE LINE', 0, 0, '20px "Lilita One"'); c.restore(); } c.restore(); } };
+const familyRoom = (c, t, o = {}) => { room(c, t, { wall: '#d9cbb0', wall2: '#b3a284', wainscot: 640, floor: '#6b5a48', dark: o.dark ?? 0.15, items: cc => { bookshelf(cc, 180, 180, 300, 380, 4); windowFrame(cc, 1420, 200, 320, 280, t); } });
+  tableSide(c, 960, 560, FLOOR - 200, '#8a6a48'); monitor(c, 900, FLOOR - 470, 320, 200, ([x, y, w, h]) => { c.fillStyle = '#1a0c10'; c.fillRect(x, y, w, h); c.fillStyle = '#5a1418'; c.fillRect(x, y, w, 46); T(c, 'BESA MAFIA', x + w / 2, y + 24, '28px "Lilita One"', '#f2e6d0'); c.fillStyle = '#f2a13a'; for (let r = 0; r < 4; r++) { c.fillRect(x + w - 70, y + 70 + r * 30, 50, 10); c.fillStyle = '#cfc4b8'; c.fillRect(x + 20, y + 70 + r * 30, 140, 10); c.fillStyle = '#f2a13a'; } }); glowSpot(c, 900, FLOOR - 370, 300, 'rgba(255,60,50,.22)'); };
+const flatLondon = (c, t, o = {}) => { room(c, t, { wall: '#5f7a8a', wall2: '#4a6070', wainscot: 660, floor: '#4a3a30', dark: o.dark ?? 0.25, lamps: [[700, 120]], items: cc => { windowFrame(cc, 1300, 160, 420, 330, t); cc.save(); cc.beginPath(); cc.rect(1306, 166, 408, 318); cc.clip(); cc.fillStyle = '#1a2240'; cc.fillRect(1306, 166, 408, 318); for (let i = 0; i < 9; i++) { cc.fillStyle = '#2a3150'; const bx = 1306 + i * 48, bh = 80 + hash(i) * 160; cc.fillRect(bx, 484 - bh, 44, bh); cc.fillStyle = '#ffd88a'; for (let r = 0; r < 4; r++) if (hash(i * 5 + r) > 0.5) cc.fillRect(bx + 10, 484 - bh + 16 + r * 30, 10, 12); } cc.restore(); bookshelf(cc, 140, 200, 320, 360, 9); } });
+  tableSide(c, 980, 620, FLOOR - 200, '#6a4a38'); laptopSide(c, 1060, FLOOR - 200, t, { face: -1 }); glowSpot(c, 1060, FLOOR - 280, 260, 'rgba(120,200,255,.3)'); };
+const hackerRoomDark = (c, t) => hackerDen(c, t);
+
+const { boot } = await import('/prototypes/casefile2d/runtime.js');
+await boot(new URL('./', location.href).href, ({ cue, end, tl }) => {
+  const B = (b, w = 0) => cue(b, w);
+  const nth = (b, w, n) => { const ws = tl.beats[b].words.filter(x => x.w.toLowerCase().replace(/[^a-z0-9']/g, '') === w); if (!ws[n - 1]) throw new Error(`nth ${b} ${w} ${n}`); return ws[n - 1].s; };
+  const S = [];
+  const add = (t0, name, draw, overlay, dark = 0.08) => S.push({ t0, name, draw, overlay, dark });
+  const MN = [-92.96, 44.83], LONDON = [-0.12, 51.5], NV_ = [-119.8, 39.5], CAL = [-120.66, 35.28], TPA = [-82.46, 27.95], BUC = [26.1, 44.43];
+  const V = true;
+
+  // ================= COLD OPEN =================
+  add(0, 'map minnesota', (ctx, t, k, L) => { const z = easeInOut(clamp(L / 3.2));
+    mapInsert(ctx, t, { vivid: V, view: { lon: lerp(-98, MN[0], z), lat: lerp(40, MN[1], z), span: lerp(60, 9, Math.pow(z, 0.7)) }, local: L, highlight: { 'United States of America': '#e0c27a' }, pins: [{ at: MN, label: 'COTTAGE GROVE', t0: 2.2 }] }); },
+    (ctx, t, k, L) => { dateTag(ctx, '13 NOVEMBER 2016', L - 0.2); }, 0.04);
+  add(B(0, 'cottage') - 0.1, 'quiet suburb', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 520, z: 1.0 }, { x: 980, y: 540, z: 1.1 }, k); suburbHouse(ctx, t, { downLit: true }); },
+    (ctx, t, k, L) => { dateTag(ctx, 'COTTAGE GROVE · MINNESOTA', L - 0.2); }, 0.06);
+  add(B(1, 0) - 0.05, '911 call', (ctx, t, k, L) => { deskBg(ctx, '#1c2230'); const p = easeOut(clamp(L / 0.4));
+    ctx.save(); ctx.translate(960, 520); ctx.scale(p, p); rr(ctx, -220, -380, 440, 760, 50); fillStroke(ctx, '#1f2228', INK, 6); rr(ctx, -196, -340, 392, 680, 20); fillStroke(ctx, '#e8eef4', INK, 3);
+    T(ctx, 'CALLING', 0, -230, '900 40px "Nunito"', '#6b7280'); T(ctx, '911', 0, -130, '130px "Lilita One"', INK); const pulse = (L * 1.2) % 1;
+    ctx.strokeStyle = `rgba(63,174,94,${1 - pulse})`; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(0, 160, 70 + pulse * 90, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 160, 70, 0, 7); fillStroke(ctx, '#3fae5e', INK, 4);
+    ctx.save(); ctx.translate(0, 160); ctx.rotate(-0.6); rr(ctx, -40, -14, 80, 28, 14); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore(); ctx.restore(); },
+    (ctx, t, k, L) => { caption(ctx, 'A MAN CALLS 911', W / 2, 1000, L - 0.2, 9, { size: 70 }); }, 0.04);
+  add(B(1, 'he') - 0.1, 'police arrive', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 560, z: 1.08 }, { x: 1040, y: 560, z: 1.14 }, k); const open = clamp((L - 2.9) / 0.4); suburbHouse(ctx, t, { downLit: true });
+    if (open > 0) { ctx.save(); ctx.globalAlpha = open; rr(ctx, 830, FLOOR - 230, 140, 230, 4); fillStroke(ctx, '#ffe2a0', INK, 4); ctx.restore(); rr(ctx, 830, FLOOR - 230, lerp(140, 26, open), 230, 4); fillStroke(ctx, '#7a2f2a', INK, 4); }
+    [0, 1].forEach(i => { const w = walkPath(L, 1.5 + i * 0.35, 1.5, 1380 + i * 90, 960 + i * 150, 1.3); if (!w.started) return; drawChar(ctx, { ...COP, id: 305 + i * 7, x: w.x, y: FLOOR + 30, s: 0.82, walk: w.walk, face: w.moving ? w.face : -1, mood: 'worried', arms: w.done && i === 0 ? [0.1, 1.5] : undefined }, t); });
+    policeCar(ctx, lerp(2400, 1500, easeOut(clamp(L / 1.6))), FLOOR + 250, t, { lights: true, s: 0.95, face: -1 }); },
+    (ctx, t, k, L) => { caption(ctx, 'HIS WIFE, AMY', W / 2, 150, t - B(1, 'amy'), 9, { size: 72 }); }, 0.06);
+  add(B(1, 'there') - 0.1, 'bedroom tape', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 560, z: 1.05 }, { x: 960, y: 540, z: 1.14 }, k); bedroomIn(ctx, t, { tape: true, dark: 0.25 });
+    const d = walkPath(L, 0.1, 1.3, 180, 430); drawChar(ctx, { ...DET, x: d.x, y: FLOOR + 10, face: 1, walk: d.walk, mood: 'worried', eyes: d.done ? 'down' : undefined, arms: d.done ? [0.3, lerp(0.06, 0.9, ease(clamp((L - 1.5) / 0.4)))] : undefined }, t);
+    const raise = ease(clamp((L - 0.4) / 0.4)); drawChar(ctx, { ...COP, x: 1520, y: FLOOR + 10, face: -1, mood: 'neutral', arms: [0.06, lerp(0.06, 1.75, raise)], hold: cameraHold, holdSide: 1 }, t); photo(ctx, 1240, 560, 0.7, AMY, 0.04);
+    flash(ctx, L - 1.2, 0.45); flash(ctx, L - 2.3, 0.45); },
+    (ctx, t, k, L) => { caption(ctx, 'IT LOOKS LIKE SUICIDE', W / 2, 1000, t - B(1, 'it') - 0.1, 9, { size: 66 }); }, 0.08);
+  add(B(2, 0) - 0.05, 'family computer', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 560, z: 1.08 }, { x: 900, y: 520, z: 1.3 }, k); familyRoom(ctx, t);
+    const w = walkPath(L, 0, 1.1, 300, 640), back = easeOut(clamp((L - 2.3) / 0.3)) * 40; const typing = w.done && L < 2.3;
+    drawChar(ctx, { ...DET2, x: w.x - back, y: FLOOR, face: 1, walk: w.walk, mood: L > 2.3 ? 'shock' : 'neutral', arms: w.done ? (typing ? [0.55 + Math.sin(t * 17) * 0.08, 0.95 + Math.sin(t * 15 + 1) * 0.08] : [0.3, lerp(0.95, 1.6, back / 40)]) : undefined, glow: { color: 'rgba(255,60,50,.4)', side: 1 } }, t); },
+    (ctx, t, k, L) => { caption(ctx, 'SOMETHING STRANGE', W / 2, 150, t - B(2, 'something'), 2.4, { size: 64 }); }, 0.1);
+  add(B(2, 'months') - 0.1, 'dark web visits', (ctx, t, k, L) => { deskBg(ctx, '#141820'); const o = B(2, 'months') - 0.1;
+    documentInsert(ctx, t, { local: L, header: 'BROWSER HISTORY · FAMILY COMPUTER', lines: [{ text: 'tor browser · opened', at: 0.3 }, { text: 'besamafia…onion', at: B(2, 'website') - o, size: 56, color: RED, circle: [0, 15, B(2, 'dark') - o + 0.4] }, { text: 'months before', at: 1.0 }] }); }, null, 0.05);
+  add(B(2, 'a') - 0.1, 'kill anyone', (ctx, t, k, L) => { const o = B(2, 'a') - 0.1; camera(ctx, { x: 960, y: 540, z: 1.0 }, { x: 960, y: 560, z: 1.07 }, k);
+    hitSite(ctx, t, L, { banner: 'WE KILL ANYONE · PAY IN BITCOIN', bannerAt: B(2, 'kill') - o - 0.2 }); },
+    (ctx, t, k, L) => { caption(ctx, 'IN PLAIN ENGLISH', W / 2, 1010, t - B(2, 'plain') + 0.2, 1.8, { size: 60 }); }, 0.04);
+  add(B(3, 0) - 0.05, 'the question', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 540, z: 1.0 }, { x: 960, y: 560, z: 1.07 }, k);
+    corkboard(ctx, t, { local: L, title: 'Dark web hitmen', cards: [
+      { x: 960, y: 520, w: 320, h: 320, kind: 'note', title: 'Hire a hitman', sub: 'pay in bitcoin', at: 0.05, rot: -0.03, icon: (c, x, y) => { btc(c, x, y - 10, 46); } },
+      { x: 480, y: 480, w: 210, h: 230, kind: 'q', at: 0.4, rot: 0.04 }, { x: 1440, y: 470, w: 210, h: 230, kind: 'q', at: 0.6, rot: -0.04 }], strings: [[0, 1, 0.6], [0, 2, 0.8]] }); },
+    (ctx, t, k, L) => { caption(ctx, 'CAN YOU REALLY HIRE ONE?', W / 2, 1000, L - 0.3, 9, { size: 70 }); }, 0.04);
+  add(B(3, 'and') - 0.1, 'in prison', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 560, z: 1.12 }, { x: 960, y: 540, z: 1.25 }, k); cell(ctx, t);
+    drawChar(ctx, { ...NV, x: 560, y: FLOOR, face: 1, mood: 'sad', color: '#e07a30', eyes: L > 1.6 ? undefined : 'down' }, t);
+    const p = walkPath(L, 0, 1.4, 1420, 930); drawChar(ctx, { ...CA, x: p.x, y: FLOOR, face: p.moving ? -1 : (L > 2.4 ? 0 : -1), walk: p.walk, mood: 'sad', outfit: 'tee', color: '#e07a30', arms: [-0.35, -0.35], hold: cuffsHold, holdSide: -1 }, t);
+    cellFront(ctx, clamp((L - 1.7) / 0.35));
+    const g = walkPath(L, 0.1, 1.3, 1720, 1640); drawChar(ctx, { ...GUARD, x: g.x, y: FLOOR + 60, s: 1.05, face: -1, walk: g.walk, mood: 'neutral', arms: [0.06, L > 1.5 && L < 2.2 ? 1.45 : 0.06] }, t); },
+    (ctx, t, k, L) => { caption(ctx, 'SO WHY ARE SO MANY IN PRISON?', W / 2, 150, t - B(3, 'why') + 0.2, 9, { size: 62 }); }, 0.1);
+
+  // ================= CHAPTER 1: THE MENU =================
+  add(B(4, 0) - 0.05, 'ch1', (ctx, t, k, L) => { chapterCard(ctx, t, L, 1, 'THE MENU'); }, null, 0.04);
+  add(B(5, 0) - 0.05, '2013', (ctx, t, k, L) => { calendarCard(ctx, t, L, 'THE YEAR', '2013', {}); }, (ctx, t, k, L) => { caption(ctx, 'OLDER THAN YOU THINK', W / 2, 1000, L - 0.3, 9, { size: 64 }); }, 0.04);
+  add(B(5, 'in') - 0.1, 'assassination market', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 540, z: 1.0 }, { x: 960, y: 560, z: 1.06 }, k); bountyPots(ctx, t, L, { fill: 3.0 }); },
+    (ctx, t, k, L) => { caption(ctx, 'BITCOIN IN A POT · A NAME ON IT', W / 2, 1010, t - B(5, 'anyone'), 9, { size: 56 }); }, 0.04);
+  add(B(6, 0) - 0.05, 'top target', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 540, z: 1.0 }, { x: 600, y: 640, z: 1.32 }, k); bountyPots(ctx, t, L + 4, { amount: B(6, 'eighty') - B(6, 0) - 0.4 }); },
+    (ctx, t, k, L) => { caption(ctx, 'NOBODY EVER COLLECTED', W / 2, 1000, t - B(6, 'nobody'), 9, { size: 66, fill: '#9fe0a0' }); }, 0.04);
+  add(B(7, 0) - 0.05, '2015', (ctx, t, k, L) => { calendarCard(ctx, t, L, '2 YEARS LATER', '2015', {}); }, null, 0.04);
+  add(B(7, 'it') - 0.1, 'besa mafia', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 520, z: 1.12 }, { x: 960, y: 540, z: 1.0 }, k); hitSite(ctx, t, L, {}); },
+    (ctx, t, k, L) => { caption(ctx, 'CLAIMED: THE ALBANIAN MAFIA', W / 2, 1010, t - B(7, 'claimed'), 9, { size: 62 }); }, 0.04);
+  add(B(8, 0) - 0.05, 'price list', (ctx, t, k, L) => { const o = B(8, 0) - 0.05; camera(ctx, { x: 760, y: 560, z: 1.15 }, { x: 760, y: 600, z: 1.25 }, k);
+    hitSite(ctx, t, L, { items: [{ label: 'A beating', price: '₿ 1', at: B(8, 'beating') - o - 0.2 }, { label: 'A broken bone', price: '₿ 2', at: B(8, 'broken') - o - 0.2 }, { label: 'A killing', price: '₿ 10', at: B(8, 'killing') - o - 0.2, hl: true }, { label: '…made to look like an accident', price: '+ extra', at: B(8, 'accident') - o - 0.4 }] }); },
+    (ctx, t, k, L) => { caption(ctx, 'A PRICE LIST', W / 2, 1000, L - 0.2, 2, { size: 70 }); }, 0.04);
+  add(B(9, 0) - 0.05, 'order form', (ctx, t, k, L) => { const o = B(9, 0) - 0.05; camera(ctx, { x: 1200, y: 600, z: 1.12 }, { x: 1200, y: 620, z: 1.18 }, k);
+    hitSite(ctx, t, L + 3, { items: [{ label: 'A beating', price: '₿ 1', at: 0 }, { label: 'A broken bone', price: '₿ 2', at: 0 }, { label: 'A killing', price: '₿ 10', at: 0, hl: true }], form: { at: 0.2, pay: B(9, 'waited') - o - 3 } }); },
+    (ctx, t, k, L) => { caption(ctx, 'NAME · ADDRESS · PHOTO', W / 2, 1010, t - B(9, 'name'), 2.6, { size: 64 }); }, 0.04);
+  add(B(9, 'and') - 0.1, 'people paid', (ctx, t, k, L) => { deskBg(ctx, '#1c1820'); const n = Math.floor(easeOut(clamp(L / 2.2)) * 30);
+    for (let i = 0; i < n; i++) { const x = 400 + (i % 10) * 125, y = 360 + Math.floor(i / 10) * 140 + Math.sin(t * 2 + i) * 6; btc(ctx, x, y, 48); } },
+    (ctx, t, k, L) => { caption(ctx, 'PEOPLE DID PAY', W / 2, 160, L - 0.1, 9, { size: 76 }); caption(ctx, 'SOME PAID THOUSANDS', W / 2, 1000, t - B(9, 'some'), 9, { size: 66, fill: '#f2a13a' }); }, 0.04);
+
+  // ================= CHAPTER 2: THE HACK =================
+  add(B(10, 0) - 0.05, 'ch2', (ctx, t, k, L) => { chapterCard(ctx, t, L, 2, 'THE HACK'); }, null, 0.04);
+  add(B(11, 0) - 0.05, 'hacker', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 560, z: 1.12 }, { x: 960, y: 520, z: 1.28 }, k); hackerDen(ctx, t); },
+    (ctx, t, k, L) => { dateTag(ctx, 'MAY 2016', L - 0.2); caption(ctx, 'A HACKER BREAKS IN', W / 2, 1000, t - B(11, 'hacker'), 9, { size: 66 }); }, 0.1);
+  add(B(11, 'dumped') - 0.1, 'dumped', (ctx, t, k, L) => { leakDump(ctx, t, L, { crack: 0.2, at: [0.6, 0.8, 1.0, 1.2, 99] }); },
+    (ctx, t, k, L) => { caption(ctx, 'THE WHOLE DATABASE, ONLINE', W / 2, 1010, L - 0.3, 9, { size: 62 }); }, 0.04);
+  add(B(12, 0) - 0.05, 'inside', (ctx, t, k, L) => { const o = B(12, 0) - 0.05; camera(ctx, { x: 960, y: 540, z: 1.0 }, { x: 1180, y: 560, z: 1.12 }, k);
+    leakDump(ctx, t, L, { crack: -1, at: [B(12, 'usernames') - o - 0.3, B(12, 'emails') - o - 0.3, B(12, 'private') - o - 0.3, B(12, 'orders') - o - 0.3, B(12, 'victims') - o - 0.4] }); },
+    (ctx, t, k, L) => { caption(ctx, 'NAMES · ADDRESSES · PHOTOS', W / 2, 1010, t - B(12, 'full') , 9, { size: 60, fill: '#ff8a7a' }); }, 0.04);
+  add(B(13, 0) - 0.05, 'no hitman', (ctx, t, k, L) => { deskBg(ctx, '#151a24'); const p = easeOut(clamp(L / 0.5));
+    ctx.save(); ctx.translate(960, 480); ctx.scale(p, p); rr(ctx, -380, -300, 760, 600, 16); fillStroke(ctx, PAPER, INK, 5); rr(ctx, -380, -300, 760, 90, 16); fillStroke(ctx, '#3b6fb6', INK, 5); T(ctx, 'SEARCH THE LEAK', 0, -255, '50px "Lilita One"', '#fff');
+    rr(ctx, -320, -170, 640, 90, 12); fillStroke(ctx, '#fff', INK, 3); T(ctx, 'hitman', -290, -125, 'bold 46px "Courier New"', INK, 'left'); T(ctx, '0 RESULTS', 0, 60, '110px "Lilita One"', RED); ctx.restore(); },
+    (ctx, t, k, L) => { caption(ctx, 'NOT A SINGLE HITMAN', W / 2, 1000, t - B(13, 'single'), 9, { size: 76 }); }, 0.04);
+  add(B(14, 0) - 0.05, 'paid then nothing', (ctx, t, k, L) => { const o = B(14, 0) - 0.05;
+    chatLog(ctx, t, L, { msgs: [{ me: true, text: 'Paid. When will it be done?', at: 0.3 }, { me: false, text: 'Soon. Be patient.', at: B(14, 'nothing') - o - 0.4 }, { me: true, text: "It's been three weeks.", at: B(14, 'complained') - o }, { me: false, text: 'There is a problem…', at: B(14, 'excuse') - o }] }); },
+    (ctx, t, k, L) => { caption(ctx, 'AN EXCUSE EVERY TIME', W / 2, 1010, t - B(14, 'excuse'), 9, { size: 64 }); }, 0.04);
+  add(B(15, 0) - 0.05, 'excuses', (ctx, t, k, L) => { const o = B(15, 0) - 0.05; camera(ctx, { x: 960, y: 540, z: 1.0 }, { x: 960, y: 600, z: 1.1 }, k);
+    chatLog(ctx, t, L, { msgs: [{ me: false, text: 'Our hitman was arrested.', at: 0.1 }, { me: false, text: 'The target has police protection.', at: B(15, 'target') - o - 0.2 }, { me: false, text: 'The car bomb needs more money.', at: B(15, 'car') - o - 0.2 }, { me: false, text: 'Pay a little more. Next week.', at: B(15, 'pay') - o - 0.2, admin: 'red' }] }); }, null, 0.04);
+  add(B(16, 0) - 0.05, 'scam', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 540, z: 1.1 }, { x: 960, y: 540, z: 1.0 }, k); hitSite(ctx, t, 3, {}); ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(-400, -400, W + 800, H + 800);
+    stamp(ctx, 'SCAM', 960, 560, t - B(16, 'scam'), -0.12, '#ff4a3a', 170); },
+    (ctx, t, k, L) => { caption(ctx, 'NEVER KILLED ANYONE', W / 2, 1000, t - B(16, 'never'), B(16, 'took') - B(16, 'never') - 0.3, { size: 70 }); caption(ctx, 'IT JUST TOOK THE MONEY', W / 2, 1000, t - B(16, 'took') + 0.2, 9, { size: 66, fill: '#f2a13a' }); }, 0.04);
+
+  // ================= CHAPTER 3: THE MAN WHO READ THE ORDERS =================
+  add(B(17, 0) - 0.05, 'ch3', (ctx, t, k, L) => { chapterCard(ctx, t, L, 3, 'THE MAN WHO READ THE ORDERS'); }, null, 0.04);
+  add(B(18, 0) - 0.05, 'london', (ctx, t, k, L) => { camera(ctx, { x: 1000, y: 560, z: 1.12 }, { x: 1040, y: 540, z: 1.24 }, k); flatLondon(ctx, t);
+    const w = walkPath(L, 0, 1.8, 380, 820), ty = w.done && L > 2.2; drawChar(ctx, { ...CHRIS, x: w.x, y: FLOOR, face: 1, walk: w.walk, mood: 'neutral', arms: ty ? [0.55 + Math.sin(t * 15) * 0.07, 0.65 + Math.sin(t * 12) * 0.07] : (w.done ? [0.06, lerp(1.3, 0.65, clamp((L - 1.8) / 0.4))] : [0.06, 1.3]), hold: ty ? null : mugHold, holdSide: 1, glow: { color: 'rgba(120,200,255,.45)', side: 1 } }, t); },
+    (ctx, t, k, L) => { dateTag(ctx, 'LONDON', L - 0.2); nameCard(ctx, 'CHRIS MONTEIRO', 'BLOGGER · LONDON', t - B(18, 'chris')); }, 0.1);
+  add(B(18, 'one') - 0.1, 'wiki edit', (ctx, t, k, L) => { const o = B(18, 'one') - 0.1; camera(ctx, { x: 960, y: 540, z: 1.0 }, { x: 960, y: 560, z: 1.08 }, k);
+    wikiPage(ctx, t, L, { edit: B(18, 'except') - o - 0.3 }); }, null, 0.04);
+  add(B(19, 0) - 0.05, 'went to look', (ctx, t, k, L) => { camera(ctx, { x: 1060, y: 560, z: 1.4 }, { x: 1060, y: 540, z: 1.5 }, k); flatLondon(ctx, t, { dark: 0.35 });
+    const lean = ease(clamp((L - 0.6) / 1.2)) * 26 - easeOut(clamp((L - 2.2) / 0.3)) * 46; drawChar(ctx, { ...CHRIS, x: 820 + lean, y: FLOOR, face: 1, mood: L > 2.2 ? 'shock' : 'neutral', arms: L > 2.2 ? [0.4, 1.4] : [0.55 + Math.sin(t * 16) * 0.08, 0.65 + Math.sin(t * 13) * 0.08], glow: { color: 'rgba(255,70,60,.45)', side: 1 } }, t); },
+    (ctx, t, k, L) => { caption(ctx, 'HOLES IN ITS SECURITY', W / 2, 150, t - B(19, 'holes'), 2.4, { size: 66 }); }, 0.1);
+  add(B(19, 'and') - 0.1, 'reading orders', (ctx, t, k, L) => { const o = B(19, 'and') - 0.1; deskBg(ctx, '#141820');
+    documentInsert(ctx, t, { local: L, header: 'NEW ORDERS', source: 'details removed', lines: [{ text: '#4471   target: ███████   ₿ 6', at: 0.2 }, { text: '#4472   target: ███████   ₿ 10', at: 0.7 }, { text: '#4473   target: ███████   ₿ 4', at: 1.2 }, { text: '#4474   target: ███████   ₿ 12', at: 1.7 }] }); },
+    (ctx, t, k, L) => { caption(ctx, 'FOR YEARS', W / 2, 1000, t - B(19, 'years'), 9, { size: 76 }); }, 0.05);
+  add(B(20, 0) - 0.05, 'not jokes', (ctx, t, k, L) => { const o = B(20, 0) - 0.05; camera(ctx, { x: 960, y: 540, z: 1.0 }, { x: 960, y: 560, z: 1.07 }, k);
+    const who = [['Husbands', B(20, 'husbands')], ['Wives', B(20, 'wives')], ['Business partners', B(20, 'business')], ['Ex boyfriends', B(20, 'ex')], ['Stepmothers', B(20, 'stepmothers')]];
+    corkboard(ctx, t, { local: L, title: 'Who they wanted dead', cards: who.map(([s, at], i) => ({ x: 330 + i * 315, y: 520 + (i % 2) * 120, w: 270, h: 300, kind: 'note', title: s, at: at - o - 0.2, rot: (i % 2 ? 0.04 : -0.04), icon: (c, x, y) => { c.save(); c.translate(x, y + 20); c.scale(0.5, 0.5); drawChar(c, { ...[STEVE, AMY, DET, CA, FL][i], x: 0, y: 0, headOnly: true, qaSkip: true }, 0); c.restore(); } })) }); },
+    (ctx, t, k, L) => { caption(ctx, 'REAL PEOPLE, REAL ADDRESSES', W / 2, 1000, t - B(20, 'real'), 9, { size: 62 }); }, 0.04);
+  add(B(21, 0) - 0.05, 'to police', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 540, z: 1.0 }, { x: 960, y: 560, z: 1.06 }, k);
+    emailWindow(ctx, t, L, { from: 'Chris', subject: 'URGENT: possible murder plot', body: ['To the police,', '', 'This person has paid a website', 'to have someone killed. Details attached.'], file: 'order_4473.txt' }); },
+    (ctx, t, k, L) => { caption(ctx, 'IGNORED AT FIRST', W / 2, 1010, t - B(21, 'ignored'), 2.2, { size: 64, fill: '#ff8a7a' }); }, 0.04);
+  add(B(21, 'one') - 0.1, 'four plots', (ctx, t, k, L) => { const o = B(21, 'one') - 0.1;
+    mapInsert(ctx, t, { vivid: V, view: { lon: lerp(-20, 0, k), lat: 32, span: 300 }, local: L, dimAll: true, pins: [[-87.6, 41.9], [-96.8, 32.78], [103.8, 1.35], [121.5, 25.05]].map((p, i) => ({ at: p, t0: B(21, 'four') - o - 0.3 + i * 0.25, color: '#3fae5e' })) }); },
+    (ctx, t, k, L) => { caption(ctx, 'FOUR MURDER PLOTS DISRUPTED', W / 2, 1000, t - B(21, 'four'), 9, { size: 64, fill: '#9fe0a0' }); }, 0.04);
+  add(B(22, 0) - 0.05, 'remember him', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 520, z: 1.14 }, { x: 960, y: 540, z: 1.0 }, k); suburbHouse(ctx, t, { downLit: true }); },
+    (ctx, t, k, L) => { caption(ctx, 'REMEMBER COTTAGE GROVE?', W / 2, 150, L - 0.2, 9, { size: 70 }); }, 0.06);
+
+  // ================= CHAPTER 4: DOG DAY GOD =================
+  add(B(23, 0) - 0.05, 'ch4', (ctx, t, k, L) => { chapterCard(ctx, t, L, 4, '"DOGDAYGOD"'); }, null, 0.04);
+  add(B(24, 0) - 0.05, 'dogdaygod msg', (ctx, t, k, L) => { const o = B(24, 0) - 0.05;
+    chatLog(ctx, t, L, { me: 'dogdaygod', title: 'LEAKED MESSAGES · 15 FEB 2016', msgs: [{ me: true, text: 'I need a job done.', at: 0.5 }, { me: false, text: 'Tell us the job.', at: 1.6 }, { me: true, text: 'How much to kill a woman in Minnesota?', at: B(24, 'how') - o - 0.2 }, { me: true, text: 'Make it look like a car accident.', at: B(24, 'make') - o - 0.2 }] }); },
+    (ctx, t, k, L) => { caption(ctx, '"DOGDAYGOD"', W / 2, 1010, t - B(24, 'dog'), 9, { size: 80, fill: YEL }); }, 0.04);
+  add(B(25, 0) - 0.05, 'quote', (ctx, t, k, L) => { const o = B(25, 0) - 0.05;
+    chatLog(ctx, t, L + 9, { me: 'dogdaygod', title: 'LEAKED MESSAGES · 15 FEB 2016', msgs: [{ me: true, text: 'How much to kill a woman in Minnesota?', at: 0 }, { me: true, text: 'Make it look like a car accident.', at: 0 }, { me: false, text: '$5,000.', at: B(25, 'five') - o + 9 - 0.3, admin: 'red' }, { me: false, text: '$6,000 for the accident.', at: B(25, 'six') - o + 9 - 0.3, admin: 'red' }] }); },
+    (ctx, t, k, L) => { caption(ctx, 'HE PAID IN BITCOIN', W / 2, 1010, t - B(25, 'paid'), 9, { size: 64, fill: '#f2a13a' }); }, 0.04);
+  add(B(26, 0) - 0.05, 'chasing', (ctx, t, k, L) => { const o = B(26, 0) - 0.05; camera(ctx, { x: 960, y: 540, z: 1.0 }, { x: 960, y: 600, z: 1.1 }, k);
+    chatLog(ctx, t, L, { me: 'dogdaygod', msgs: [{ me: true, text: 'Nothing has happened.', at: 0.2 }, { me: false, text: 'Our man is in position.', at: 0.9 }, { me: true, text: 'When??', at: B(26, 'kept') - o }, { me: false, text: 'Police were nearby. Next week.', at: B(26, 'excuses') - o - 0.5 }] }); }, null, 0.04);
+  add(B(27, 0) - 0.05, 'november', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 560, z: 1.06 }, { x: 1000, y: 560, z: 1.14 }, k); suburbHouse(ctx, t, { tape: true, downLit: true, upLit: true }); rr(ctx, 830, FLOOR - 230, 140, 230, 4); fillStroke(ctx, '#ffe2a0', INK, 4); rr(ctx, 830, FLOOR - 230, 26, 230, 4); fillStroke(ctx, '#7a2f2a', INK, 4);
+    const sweep = Math.sin(t * 1.6) * 0.35; drawChar(ctx, { ...COP, x: 420, y: FLOOR + 30, s: 0.82, face: 1, mood: 'neutral', arms: [0.06, 1.25 + sweep], hold: torchHold(1), holdSide: 1 }, t);
+    const b = walkPath(L, 0.2, 2.6, 900, 1260); drawChar(ctx, { ...COP, id: 312, x: b.x, y: FLOOR + 30, s: 0.82, face: 1, walk: b.walk, mood: 'neutral', arms: [1.2, 1.2] }, t); evidenceBox(ctx, b.x, FLOOR + 30, 1, 0.82);
+    policeCar(ctx, 1500, FLOOR + 250, t, { lights: true, s: 0.95, face: -1 }); },
+    (ctx, t, k, L) => { dateTag(ctx, 'NOVEMBER 2016', L - 0.1); nameCard(ctx, 'AMY ALLWINE', 'SHOT DEAD AT HOME', t - B(27, 'amy')); }, 0.06);
+  add(B(28, 0) - 0.05, 'interview', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 560, z: 1.12 }, { x: 960, y: 540, z: 1.22 }, k);
+    room(ctx, t, { wall: '#8a9aa8', wall2: '#6a7a88', wainscot: 640, floor: '#3d3f41', tiles: true, lamps: [[960, 100]], items: c => { rr(c, 1340, 200, 360, 220, 6); fillStroke(c, '#1c2230', INK, 5); c.fillStyle = 'rgba(160,200,230,.18)'; c.fillRect(1352, 212, 336, 196); } });
+    tableSide(ctx, 960, 520, FLOOR - 190, '#7a7f86'); drawChar(ctx, { ...STEVE, x: 600, y: FLOOR, face: 1, mood: 'sad', talk: Math.floor(t * 3) % 2 === 0 && L < 3 }, t); const sl = easeOut(clamp((L - 0.5) / 0.5)); drawChar(ctx, { ...DET, x: 1320 - sl * 40, y: FLOOR, face: -1, mood: L > 0.5 ? 'angry' : 'neutral', arms: [0.06, lerp(0.06, 1.2, ease(clamp((L - 0.3) / 0.3))) - sl * 0.15] }, t);
+    ctx.save(); ctx.translate(lerp(1210, 980, sl), FLOOR - 196); ctx.rotate(-0.04 * (1 - sl)); rr(ctx, -80, -10, 160, 14, 3); fillStroke(ctx, '#d9b46a', INK, 3); ctx.restore(); },
+    (ctx, t, k, L) => { nameCard(ctx, 'STEPHEN ALLWINE', 'HER HUSBAND', L - 0.4); bubble(ctx, 760, 330, 'SHE KILLED HERSELF', t - B(28, 'said'), { dur: 2.0, size: 40 }); }, 0.06);
+  add(B(28, 'but') - 0.1, 'address match', (ctx, t, k, L) => { const o = B(28, 'but') - 0.1; addressMatch(ctx, t, L, { gap: B(28, 'same') - o - 0.9, match: B(28, 'same') - o + 0.4 }); },
+    (ctx, t, k, L) => { caption(ctx, 'A DELETED BACKUP', W / 2, 140, L - 0.3, 2.4, { size: 64 }); }, 0.04);
+  add(B(28, 'they') - 0.1, 'evidence list', (ctx, t, k, L) => { const o = B(28, 'they') - 0.1; camera(ctx, { x: 960, y: 540, z: 1.0 }, { x: 960, y: 580, z: 1.08 }, k);
+    checklist(ctx, t, L, { title: 'WHAT INVESTIGATORS FOUND', items: [{ text: 'SAME BITCOIN ADDRESS', at: 0.1 }, { text: 'ON THE DARK WEB SINCE 2014', at: B(28, 'dark') - o - 0.3 }, { text: 'AFFAIRS', at: B(28, 'affairs') - o - 0.2 }] }); }, null, 0.04);
+  add(B(29, 0) - 0.05, 'courtroom', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 540, z: 1.0 }, { x: 960, y: 520, z: 1.1 }, k); courtroom(ctx, t); const o = B(29, 0) - 0.05; judge(ctx, t, L, [B(29, 'guilty') - o, B(29, 'murder') - o + 0.1], { mood: L > B(29, 'guilty') - o - 0.6 ? 'angry' : 'neutral' });
+    const bl = walkPath(L, B(29, 'guilty') - o + 0.2, 1.1, 1650, 790); drawChar(ctx, { ...BAILIFF, x: bl.x, y: FLOOR + 40, s: 0.95, face: bl.moving ? -1 : -1, walk: bl.walk, mood: 'neutral', arms: bl.done ? [0.06, 1.3] : undefined }, t);
+    drawChar(ctx, { ...STEVE, x: 620, y: FLOOR + 40, face: L > B(29, 'murder') - o ? 1 : 0, mood: t > B(29, 'guilty') ? 'shock' : 'worried', s: 0.95 }, t); },
+    (ctx, t, k, L) => { dateTag(ctx, 'JANUARY 2018', L - 0.1); caption(ctx, 'GUILTY · FIRST DEGREE MURDER', W / 2, 1000, t - B(29, 'guilty'), 9, { size: 62, fill: RED }); }, 0.06);
+  add(B(29, 'he') - 0.1, 'life', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 560, z: 1.18 }, { x: 960, y: 540, z: 1.3 }, k); cell(ctx, t);
+    const p = walkPath(L, 0, 1.3, 1420, 900); drawChar(ctx, { ...STEVE, x: p.x, y: FLOOR, face: p.moving ? -1 : 0, walk: p.walk, mood: 'sad', eyes: L > 2.6 ? 'down' : undefined, color: '#e07a30', outfit: 'tee', arms: p.moving ? [-0.35, -0.35] : undefined, hold: p.moving ? cuffsHold : null, holdSide: -1 }, t);
+    cellFront(ctx, clamp((L - 1.5) / 0.35));
+    const g = walkPath(L, 0.1, 1.2, 1720, 1640); drawChar(ctx, { ...GUARD, x: g.x, y: FLOOR + 60, s: 1.05, face: -1, walk: g.walk, mood: 'neutral', arms: [0.06, L > 1.3 && L < 2.0 ? 1.45 : 0.06] }, t); },
+    (ctx, t, k, L) => { caption(ctx, 'LIFE IN PRISON', W / 2, 150, L - 0.1, 9, { size: 84 }); caption(ctx, 'THE FAKE HITMAN NEVER CAME', W / 2, 1000, t - B(29, 'fake'), 9, { size: 60 }); }, 0.1);
+
+  // ================= CHAPTER 5: THE CUSTOMERS =================
+  add(B(30, 0) - 0.05, 'ch5', (ctx, t, k, L) => { chapterCard(ctx, t, L, 5, 'THE CUSTOMERS'); }, null, 0.04);
+  add(B(31, 0) - 0.05, 'customers board', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 540, z: 1.0 }, { x: 960, y: 560, z: 1.06 }, k);
+    corkboard(ctx, t, { local: L, title: 'Customers in court', cards: [STEVE, NV, CA, FL].map((who, i) => ({ x: 380 + i * 390, y: 540, w: 280, h: 320, kind: 'note', title: ['Minnesota', 'Nevada', 'California', 'Florida'][i], at: 0.2 + i * 0.35, rot: (i % 2 ? 0.04 : -0.03), icon: (c, x, y) => { c.save(); c.translate(x, y + 30); c.scale(0.55, 0.55); drawChar(c, { ...who, x: 0, y: 0, headOnly: true, qaSkip: true }, 0); c.restore(); } })) }); },
+    (ctx, t, k, L) => { caption(ctx, 'NOT THE ONLY ONE', W / 2, 1000, t - B(31, 'not'), 9, { size: 70 }); }, 0.04);
+  add(B(32, 0) - 0.05, 'nevada', (ctx, t, k, L) => { const z = easeInOut(clamp(L / 1.4));
+    mapInsert(ctx, t, { vivid: V, view: { lon: lerp(-98, NV_[0], z), lat: lerp(39, NV_[1], z), span: lerp(60, 20, z) }, local: L, highlight: { 'United States of America': '#e0c27a' }, pins: [{ at: NV_, label: 'NEVADA', t0: 1.0 }] }); },
+    (ctx, t, k, L) => { caption(ctx, '12 BITCOIN · ABOUT $5,000', W / 2, 1000, t - B(32, 'twelve'), 9, { size: 64, fill: '#f2a13a' }); }, 0.04);
+  add(B(32, 'to') - 0.1, 'nevada woman', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 560, z: 1.2 }, { x: 980, y: 540, z: 1.3 }, k);
+    room(ctx, t, { wall: '#d8b89a', wall2: '#b8987a', wainscot: 640, floor: '#6b5a48', dark: 0.2, items: c => { windowFrame(c, 1400, 200, 320, 280, t); plant(c, 260, FLOOR, 1.1); } });
+    tableSide(ctx, 1080, 520, FLOOR - 200, '#8a6a48'); laptopSide(ctx, 1080, FLOOR - 200, t, { face: -1 }); drawChar(ctx, { ...NV, x: 860, y: FLOOR, face: 1, mood: 'angry', arms: L > 1.6 && L < 1.9 ? [0.4, 1.05] : [0.55 + Math.sin(t * 16) * 0.08, 0.65 + Math.sin(t * 13 + 2) * 0.08], glow: { color: 'rgba(255,70,60,.4)', side: 1 } }, t); },
+    (ctx, t, k, L) => { caption(ctx, 'TO KILL HER EX HUSBAND', W / 2, 150, t - B(32, 'ex') + 0.3, 2.6, { size: 64 }); }, 0.08);
+  add(B(32, 'years') - 0.1, 'handed over', (ctx, t, k, L) => { const o = B(32, 'years') - 0.1; camera(ctx, { x: 960, y: 540, z: 1.0 }, { x: 960, y: 560, z: 1.06 }, k);
+    emailWindow(ctx, t, L, { from: 'A member of the public', subject: 'Messages from a hitman site', body: ['To the FBI,', '', 'These are her messages with the site.', 'She paid to have a man killed.'], file: 'messages.zip' }); },
+    (ctx, t, k, L) => { caption(ctx, '5 YEARS IN FEDERAL PRISON', W / 2, 1010, t - B(32, 'sentenced'), 9, { size: 62, fill: RED }); }, 0.04);
+  add(B(33, 0) - 0.05, 'california', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 560, z: 1.12 }, { x: 960, y: 540, z: 1.22 }, k); courtroom(ctx, t); const o = B(33, 0) - 0.05; judge(ctx, t, L, [B(33, 'convicted') - o], {});
+    const out = walkPath(L, 3.0, 2.2, 620, -180), bl = walkPath(L, 1.8, 1.0, 1650, 780), bx = out.started ? out.x + 150 : bl.x;
+    drawChar(ctx, { ...BAILIFF, x: bx, y: FLOOR + 40, s: 0.95, face: -1, walk: out.started ? out.walk : bl.walk, mood: 'neutral', arms: bl.done ? [0.06, 1.25] : undefined }, t);
+    drawChar(ctx, { ...CA, x: out.x, y: FLOOR + 40, face: out.started ? -1 : 1, walk: out.walk, mood: L > B(33, 'convicted') - o ? 'shock' : 'worried', s: 0.95, arms: L > 2.6 ? [-0.35, -0.35] : undefined, hold: L > 2.6 ? cuffsHold : null, holdSide: -1 }, t); },
+    (ctx, t, k, L) => { dateTag(ctx, 'CALIFORNIA', L - 0.1); caption(ctx, 'A HIT ON HIS STEPMOTHER', W / 2, 1000, t - B(33, 'stepmother') + 0.2, 9, { size: 64 }); }, 0.06);
+  add(nth(33, 'in', 2) - 0.1, 'florida', (ctx, t, k, L) => { newspaper(ctx, t, { local: L, paper: 'THE TAMPA LEDGER', date: 'FLORIDA', headline: 'WOMAN JAILED OVER\nFAKE HITMAN SITE' }); },
+    (ctx, t, k, L) => { caption(ctx, 'MORE THAN 6 YEARS', W / 2, 1000, t - B(33, 'six') + 0.2, 9, { size: 70, fill: RED }); }, 0.04);
+  add(B(34, 0) - 0.05, 'none happened', (ctx, t, k, L) => { const o = B(34, 0) - 0.05; camera(ctx, { x: 960, y: 540, z: 1.0 }, { x: 960, y: 580, z: 1.08 }, k);
+    documentInsert(ctx, t, { local: L, header: 'MURDER FOR HIRE', source: 'the law, in most places', lines: [{ text: 'Paying someone to kill = a crime', at: B(34, 'trying') - o - 0.2 }, { text: 'even if the hitman is fake', at: B(34, 'whether') - o, hl: [0, 26, B(34, 'real') - o] }] }); },
+    (ctx, t, k, L) => { caption(ctx, 'NONE OF THE HITS HAPPENED', W / 2, 150, L - 0.2, Math.min(2.2, B(34, 'it') - (t - L) - 0.25), { size: 62 }); caption(ctx, "IT DIDN'T MATTER", W / 2, 150, t - B(34, 'it'), 1.8, { size: 72, fill: RED }); }, 0.05);
+  add(B(35, 0) - 0.05, 'refund threat', (ctx, t, k, L) => { const o = B(35, 0) - 0.05;
+    chatLog(ctx, t, L, { msgs: [{ me: true, text: 'Nothing happened. It has been months.', at: B(35, 'unhappy') - o - 0.3 }, { me: true, text: 'I want my money back.', at: B(35, 'refund') - o - 0.5 }, { me: false, text: 'Stop asking.', at: B(35, 'stop') - o - 0.2, admin: 'red' }, { me: false, text: 'Or your messages go to the police.', at: B(35, 'or') - o - 0.1, admin: 'red' }] }); },
+    (ctx, t, k, L) => { caption(ctx, 'A NASTY SECOND ACT', W / 2, 1010, L - 0.2, 2.2, { size: 64 }); }, 0.04);
+
+  // ================= CHAPTER 6: YURA =================
+  add(B(36, 0) - 0.05, 'ch6', (ctx, t, k, L) => { chapterCard(ctx, t, L, 6, 'YURA'); }, null, 0.04);
+  add(B(37, 0) - 0.05, 'yura', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 560, z: 1.2 }, { x: 960, y: 520, z: 1.36 }, k);
+    bg(ctx, '#0c0f18'); glowSpot(ctx, 960, 380, 700, 'rgba(200,60,60,.18)'); ctx.fillStyle = '#141826'; ctx.fillRect(-400, FLOOR - 40, W + 800, 600);
+    for (let i = 0; i < 5; i++) { const mx = 520 + i * 220; rr(ctx, mx - 95, 260 + (i % 2) * 30, 190, 130, 8); fillStroke(ctx, '#140c10', '#05070b', 4); ctx.fillStyle = 'rgba(255,110,90,.55)'; for (let r = 0; r < 5; r++) ctx.fillRect(mx - 80, 276 + (i % 2) * 30 + r * 20, 40 + hash(i * 7 + r + Math.floor(t * 2)) * 110, 8); }
+    const n = Math.floor(clamp(L / 4.2) * 14); for (let i = 0; i < n; i++) btc(ctx, 1260 + (i % 4) * 44 - (Math.floor(i / 4) % 2) * 22, FLOOR + 40 - Math.floor(i / 4) * 30, 24);
+    for (let i = 0; i < 9; i++) { const k0 = i * 0.45, q = clamp((L - k0) / 0.6); if (q <= 0 || q >= 1) continue; const sx = 520 + (i % 5) * 220, sy = 330; btc(ctx, lerp(sx, 1300, q), lerp(sy, FLOOR + 20, q) - Math.sin(q * Math.PI) * 160, 24); }
+    drawChar(ctx, { ...YURA, x: 960, y: FLOOR + 70, s: 1.25, face: 0, arms: [0.45 + Math.sin(t * 7) * 0.2, 0.45 - Math.sin(t * 7) * 0.2], glow: { color: 'rgba(255,90,70,.4)', side: 1 } }, t); },
+    (ctx, t, k, L) => { caption(ctx, '"YURA"', W / 2, 150, t - B(37, 'yura'), 9, { size: 96 }); }, 0.12);
+  add(B(38, 0) - 0.05, 'renamed', (ctx, t, k, L) => { const o = B(38, 0) - 0.05; renamedSites(ctx, t, L, { at: [0.1, B(38, 'camorra') - o - 0.2, B(38, 'crime') - o - 0.2, B(38, 'number') - o - 0.2] }); },
+    (ctx, t, k, L) => { caption(ctx, 'SAME PRICE LISTS · SAME EXCUSES', W / 2, 1010, t - B(38, 'same'), 9, { size: 58 }); }, 0.04);
+  add(B(39, 0) - 0.05, 'romania map', (ctx, t, k, L) => { const z = easeInOut(clamp(L / 2.0));
+    mapInsert(ctx, t, { vivid: V, view: { lon: lerp(10, BUC[0], z), lat: lerp(48, BUC[1], z), span: lerp(60, 16, z) }, local: L, highlight: { Romania: '#f2c86b' }, routes: [{ from: [-77, 38.9], to: BUC, at: 0.1, dur: 1.4, color: '#2b4f8a' }], pins: [{ at: BUC, label: 'ROMANIA', t0: 1.3 }] }); },
+    (ctx, t, k, L) => { dateTag(ctx, '2022', L - 0.1); caption(ctx, 'AT THE REQUEST OF THE UNITED STATES', W / 2, 1000, t - B(39, 'request'), 9, { size: 56 }); }, 0.04);
+  add(B(39, 'romanian') - 0.1, 'raid', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 560, z: 1.05 }, { x: 1000, y: 560, z: 1.12 }, k); apartmentBlock(ctx, t);
+    const kick = clamp((L - 0.75) / 0.12); rr(ctx, 860, FLOOR - 200, 180, 200, 4); fillStroke(ctx, kick > 0 ? '#ffd88a' : '#3a4150', INK, 4); if (kick > 0) { rr(ctx, 860, FLOOR - 200, lerp(180, 30, kick), 200, 4); fillStroke(ctx, '#3a4150', INK, 4); }
+    [0, 1, 2].forEach(i => { const w = walkPath(L, 0.15 + i * 0.35, 0.7, 1350 + i * 120, 950, 1.6); const fa = 1 - clamp((L - 0.85 - i * 0.35) / 0.15); if (fa <= 0) return; ctx.save(); ctx.globalAlpha = fa; drawChar(ctx, { ...RO(i), x: w.x, y: FLOOR + 50, s: 0.85, walk: w.walk, face: -1, mood: 'angry', arms: i === 0 && L > 0.6 ? [0.06, 1.5] : undefined }, t); ctx.restore(); });
+    const out = walkPath(L, 1.75, 1.15, 950, 1240); if (out.started) { drawChar(ctx, { ...SUS(0), x: out.x, y: FLOOR + 50, s: 0.85, face: 1, walk: out.walk, mood: 'sad', arms: [-0.35, -0.35], hold: cuffsHold, holdSide: -1 }, t); drawChar(ctx, { ...RO(0), x: out.x - 120, y: FLOOR + 50, s: 0.85, face: 1, walk: out.walk, mood: 'angry', arms: [0.06, 1.2] }, t); }
+    policeVan(ctx, lerp(2400, 1560, easeOut(clamp(L / 0.8))), FLOOR + 230, t, { s: 0.9, face: -1 }); flash(ctx, L - 0.75, 0.3); },
+    (ctx, t, k, L) => { caption(ctx, 'FIVE MEN ARRESTED', W / 2, 150, t - B(39, 'five'), 9, { size: 76 }); }, 0.06);
+  add(B(39, 'investigators') - 0.1, 'half million', (ctx, t, k, L) => { const o = B(39, 'investigators') - 0.1; deskBg(ctx, '#1c1820'); const p = easeOut(clamp((L - (B(39, 'half') - o - 0.3)) / 1.2));
+    textOutlined(ctx, '€' + Math.round(500000 * p).toLocaleString('en-GB'), W / 2, 430, { size: 170, fill: '#f2a13a', lw: 16 }); textOutlined(ctx, 'TAKEN BY THE SCAM', W / 2, 240, { size: 62, fill: '#f6efdd', lw: 10 }); T(ctx, 'investigators’ estimate', W / 2, 600, '900 40px "Nunito"', '#d9cfbd');
+    const q = clamp((L - (B(39, 'thousands') - o)) / 0.4); if (q > 0) { ctx.save(); ctx.globalAlpha = q; T(ctx, 'THOUSANDS OF ORDERS', W / 2, 760, '76px "Lilita One"', '#efe6da'); ctx.restore(); } },
+    (ctx, t, k, L) => { caption(ctx, 'NOT ONE HIT', W / 2, 960, t - B(39, 'not'), 9, { size: 100, fill: '#9fe0a0' }); }, 0.04);
+
+  // ================= CHAPTER 7: SO CAN YOU HIRE A HITMAN? =================
+  add(B(40, 0) - 0.05, 'ch7', (ctx, t, k, L) => { chapterCard(ctx, t, L, 7, 'SO CAN YOU HIRE A HITMAN?'); }, null, 0.04);
+  add(B(41, 0) - 0.05, 'no', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 540, z: 1.0 }, { x: 960, y: 540, z: 1.06 }, k); renamedSites(ctx, t, L + 9, { at: [0, 0.1, 0.2, 0.3] }); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(-400, -400, W + 800, H + 800); stamp(ctx, 'ALL SCAMS', 960, 520, t - B(41, 'scam') + 0.1, -0.1, '#ff4a3a', 140); },
+    (ctx, t, k, L) => { caption(ctx, 'NO', W / 2, 160, t - B(41, 'no'), 9, { size: 140 }); }, 0.04);
+  add(B(41, 'there') - 0.1, 'man with list', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 560, z: 1.2 }, { x: 960, y: 540, z: 1.3 }, k);
+    bg(ctx, '#0c0f18'); glowSpot(ctx, 960, 420, 700, 'rgba(200,60,60,.16)'); ctx.fillStyle = '#141826'; ctx.fillRect(-400, FLOOR - 40, W + 800, 600);
+    drawChar(ctx, { ...YURA, x: 960, y: FLOOR + 70, s: 1.25, face: 0, arms: [0.3, 2.2], hold: (c) => { c.save(); c.rotate(-0.15); rr(c, -60, -90, 120, 160, 6); fillStroke(c, '#efe6da', INK, 3); c.fillStyle = '#8a1c1c'; c.fillRect(-50, -80, 100, 20); c.fillStyle = '#9aa0ab'; for (let r = 0; r < 5; r++) c.fillRect(-46, -46 + r * 22, 70, 8); c.restore(); } }, t); },
+    (ctx, t, k, L) => { caption(ctx, 'NO ALBANIAN MAFIA', W / 2, 150, t - B(41, 'albanian') + 0.2, 2.4, { size: 70 }); caption(ctx, 'A PRICE LIST, AND EXCUSES', W / 2, 1000, t - B(41, 'price'), 9, { size: 62 }); }, 0.12);
+  add(B(42, 0) - 0.05, 'not harmless', (ctx, t, k, L) => { const o = B(42, 0) - 0.05; deskBg(ctx, '#141820');
+    documentInsert(ctx, t, { local: L, header: 'THE ORDERS', source: 'details removed', lines: [{ text: '#4471   target: ███████   PAID', at: 0.2 }, { text: '#4472   target: ███████   PAID', at: 0.5 }, { text: 'THE ORDERS ARE REAL', at: B(42, 'orders') - o - 0.2, size: 46, color: RED }] }); },
+    (ctx, t, k, L) => { caption(ctx, 'NOT HARMLESS', W / 2, 1000, L - 0.3, 2.4, { size: 76 }); }, 0.05);
+  add(B(42, 'and') - 0.1, 'did it himself', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 520, z: 1.14 }, { x: 960, y: 540, z: 1.0 }, k); suburbHouse(ctx, t, { tape: true, upLit: true }); ctx.fillStyle = 'rgba(10,10,30,.25)'; ctx.fillRect(-400, -400, W + 800, H + 800); },
+    (ctx, t, k, L) => { caption(ctx, 'HE DID IT HIMSELF', W / 2, 1000, t - B(42, 'himself') + 0.3, 9, { size: 76, fill: RED }); }, 0.06);
+  add(B(43, 0) - 0.05, 'invisible', (ctx, t, k, L) => { camera(ctx, { x: 960, y: 560, z: 1.12 }, { x: 960, y: 520, z: 1.28 }, k); hackerDen(ctx, t); },
+    (ctx, t, k, L) => { caption(ctx, 'THEY THOUGHT THEY WERE INVISIBLE', W / 2, 1000, t - B(43, 'invisible') + 0.6, 2.6, { size: 58 }); }, 0.1);
+  add(B(43, 'instead') - 0.1, 'confession', (ctx, t, k, L) => { const o = B(43, 'instead') - 0.1; deskBg(ctx, '#1f2430');
+    [['A WRITTEN CONFESSION', Math.min(B(43, 'written') - o, 0.5), '#efe6da'], ["A TARGET'S PHOTO", B(43, "target's") - o, '#cfe0ee'], ['A PAYMENT RECORD', B(43, 'payment') - o, '#f6dcb0']].forEach(([s, at, col], i) => { const p = easeOut(clamp((L - at + 0.2) / 0.4)); if (p <= 0) return; const x = 420 + i * 540;
+      ctx.save(); ctx.translate(x, 520 + (1 - p) * 60); ctx.rotate((i - 1) * 0.05); ctx.globalAlpha = p; rr(ctx, -230, -280, 460, 560, 10); fillStroke(ctx, col, INK, 5);
+      if (i === 0) { ctx.fillStyle = '#7a8090'; for (let r = 0; r < 8; r++) ctx.fillRect(-180, -200 + r * 46, 300 + hash(r) * 60, 12); } else if (i === 1) { photo(ctx, 0, -60, 1.1, AMY, 0); } else { btc(ctx, 0, -80, 90); T(ctx, '1Dg5…x9Qk', 0, 70, 'bold 40px "Courier New"'); }
+      T(ctx, s, 0, 220, `${s.length > 17 ? 34 : 40}px "Lilita One"`); ctx.restore(); }); },
+    (ctx, t, k, L) => { caption(ctx, 'CAN NEVER BE DELETED', W / 2, 1010, t - B(43, 'never'), 9, { size: 64, fill: '#f2a13a' }); }, 0.04);
+  add(B(44, 0) - 0.05, 'fake vs killers', (ctx, t, k, L) => { deskBg(ctx, '#170c12'); const a = easeOut(clamp((L - 0.1) / 0.4)), b = easeOut(clamp((L - (B(44, 'killers') - B(44, 0)) + 0.2) / 0.4));
+    if (a > 0) { ctx.save(); ctx.globalAlpha = a; ctx.translate(520, 520); rr(ctx, -340, -360, 680, 720, 14); fillStroke(ctx, '#221a1e', INK, 5); T(ctx, 'THE HITMEN', 0, -280, '64px "Lilita One"', '#f2e6d0');
+      ctx.save(); ctx.translate(0, 160); ctx.globalAlpha = a * 0.35; drawChar(ctx, { ...HACK, x: 0, y: 0, s: 1.1, qaSkip: true }, t); ctx.restore(); cross(ctx, 0, 20, 2.4); T(ctx, 'FAKE', 0, 290, '80px "Lilita One"', '#ff6a5a'); ctx.restore(); }
+    if (b > 0) { ctx.save(); ctx.globalAlpha = b; ctx.translate(1400, 520); rr(ctx, -340, -360, 680, 720, 14); fillStroke(ctx, PAPER, INK, 5); T(ctx, 'THE KILLERS', 0, -280, '64px "Lilita One"');
+      drawChar(ctx, { ...STEVE, x: 0, y: 200, s: 1.1, mood: 'sad', color: '#e07a30', outfit: 'tee', qaSkip: true }, t); T(ctx, 'REAL', 0, 290, '80px "Lilita One"', RED); ctx.restore(); } }, null, 0.04);
+  add(B(45, 0) - 0.05, 'would you', (ctx, t, k, L) => { camera(ctx, { x: 1000, y: 560, z: 1.12 }, { x: 1040, y: 540, z: 1.22 }, k); flatLondon(ctx, t); const turn = t > B(45, 'tell') - 0.3;
+    drawChar(ctx, { ...CHRIS, x: 820, y: FLOOR, face: turn ? 0 : 1, mood: turn ? 'smug' : 'neutral', talk: turn && Math.floor(t * 4) % 2 === 0, arms: turn ? [0.06, 0.06] : [0.55 + Math.sin(t * 15) * 0.07, 0.65 + Math.sin(t * 12) * 0.07], glow: { color: 'rgba(120,200,255,.45)', side: 1 } }, t); },
+    (ctx, t, k, L) => { caption(ctx, 'WOULD YOU HAVE KEPT READING?', W / 2, 150, L - 0.2, 9, { size: 64 }); caption(ctx, 'TELL US IN THE COMMENTS', W / 2, 1000, t - B(45, 'tell') + 0.2, 9, { size: 62 }); }, 0.1);
+  add(B(45, 'and') - 0.1, 'subscribe', (ctx, t, k, L) => { const pt = t - B(45, 'subscribe'); subscribeSet(ctx, t, { press: clamp(pt / 0.15) * (1 - clamp((pt - 0.6) / 0.3) * 0.6), thumb: 0 });
+    const w = walkPath(L, 0, 1.2, 380, 1030); drawChar(ctx, { ...CHRIS, x: w.x, y: FLOOR, s: 1.15, face: 1, walk: w.walk, mood: pt > 0 ? 'smug' : 'neutral', arms: w.done ? [0.06, pt < -0.25 ? lerp(0.06, 2.9, ease(clamp((pt + 0.6) / 0.35))) : lerp(2.9, 2.4, clamp((pt + 0.25) / 0.2))] : undefined }, t); },
+    (ctx, t, k, L) => { caption(ctx, 'SUBSCRIBE FOR MORE DARK WEB STORIES', W / 2, 150, t - B(45, 'subscribe') + 0.3, 9, { size: 56 }); }, 0.06);
+  return S;
+}, { duration: window.TEST_DURATION });
+</script></body></html>
