@@ -1,0 +1,206 @@
+{
+ "title": "He burned his own hands to sell Vaseline",
+ "style": "set3d",
+ "look": "sticky",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael",
+  "crowd": "bm_george"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 0.3,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {
+  "Chesebrough": "Cheese-bruh"
+ },
+ "label": "BURNED *ON PURPOSE*",
+ "beats": [
+  {
+   "id": "hook",
+   "hook": true,
+   "hold": 0.05,
+   "label": "BURNED *ON PURPOSE*",
+   "lines": [
+    {
+     "text": "Would you set your own hand on fire to sell a jar of jelly? One man did it in front of crowds."
+    }
+   ]
+  },
+  {
+   "id": "oil",
+   "hold": 0.05,
+   "label": "PENNSYLVANIA, 1859",
+   "lines": [
+    {
+     "text": "In eighteen fifty nine, a chemist called Robert Chesebrough visits the new oil wells of Pennsylvania."
+    }
+   ]
+  },
+  {
+   "id": "gunk",
+   "hold": 0.05,
+   "label": "*ROD WAX*",
+   "lines": [
+    {
+     "text": "Workers keep scraping a sticky gunk called rod wax off the pumps."
+    }
+   ]
+  },
+  {
+   "id": "cuts",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But when they cut or burn themselves, they rub that gunk on the wound."
+    }
+   ]
+  },
+  {
+   "id": "lab",
+   "hold": 0.05,
+   "label": "BROOKLYN",
+   "lines": [
+    {
+     "text": "He takes it home to Brooklyn and cleans it into a clear jelly."
+    }
+   ]
+  },
+  {
+   "id": "nobody",
+   "hold": 0.05,
+   "label": "*NOBODY* BUYS IT",
+   "lines": [
+    {
+     "text": "He calls it Vaseline. But no shop wants a jelly made from oil waste."
+    }
+   ]
+  },
+  {
+   "id": "demo",
+   "hold": 0.05,
+   "label": "THE DEMO",
+   "lines": [
+    {
+     "text": "So in front of crowds, he burns his own skin with acid or flame, then spreads the jelly on."
+    },
+    {
+     "text": "He's mad!",
+     "speaker": "crowd"
+    }
+   ]
+  },
+  {
+   "id": "sells",
+   "hold": 0.05,
+   "label": "*1,400 JARS* A DAY",
+   "lines": [
+    {
+     "text": "By eighteen seventy four, shops sell over fourteen hundred jars a day."
+    }
+   ]
+  },
+  {
+   "id": "why",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But how can sticky oil waste help a wound heal?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "label": "*MOIST* HEALS FASTER",
+   "lines": [
+    {
+     "text": "You see, a cut heals when new skin cells crawl across it. If it dries out, a hard scab forms, and the cells must dig under it. The jelly doesn't kill germs or heal anything. It just stops the water escaping, so the wound stays moist and closes faster."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like cling film on half an avocado. It doesn't make it fresher, it just stops it drying out."
+    }
+   ]
+  },
+  {
+   "id": "pay",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Chesebrough lived to ninety six, and claimed his secret was eating a spoonful of it every day."
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "suspense",
+   "ending_cta": "none",
+   "speed": 1.12,
+   "narrator": "chatterbox_michael",
+   "hook_form": "question",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "better",
+   "look": "sticky",
+   "length": "ricks",
+   "structure": "ricks_spine"
+  },
+  "hypothesis": "A shocking self-harm-for-sales image under a 'would you' question hook, a slower 1.12 read and suspense music, ending on an ironic payoff with no CTA.",
+  "notes": "'He's mad!' is a dramatised crowd line. Acid or flame per Wikipedia (Lindsay 2000, House of Invention); the burn demos and the spoonful claim are his own showmanship and self-report, so the payoff says 'claimed'. Rod wax was a nuisance cleaned off the pumps (not proven to damage them). Mechanism is moist wound healing (Winter 1962) and occlusion (petrolatum cuts water loss through skin); petrolatum is not antibacterial. Avocado analogy is ours.",
+  "facts": [
+   {
+    "claim": "In 1859 chemist Robert Chesebrough visited the Titusville, Pennsylvania oil fields and studied the waxy 'rod wax' that built up on the pumps; workers cleaned it off as a nuisance but used it on cuts and burns",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Robert_Chesebrough",
+     "https://library.scconline.org/v073n03/69"
+    ]
+   },
+   {
+    "claim": "He purified it in his Brooklyn lab into a clear jelly and named it Vaseline",
+    "sources": [
+     "https://library.scconline.org/v073n03/69",
+     "https://en.wikipedia.org/wiki/Robert_Chesebrough"
+    ]
+   },
+   {
+    "claim": "Drug stores wouldn't stock it until he toured New York demonstrating it; in front of audiences he burned his skin with acid or an open flame and spread the jelly on",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Robert_Chesebrough",
+     "https://library.scconline.org/v073n03/69"
+    ]
+   },
+   {
+    "claim": "By 1874 stores sold over 1,400 jars a day",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Robert_Chesebrough"
+    ]
+   },
+   {
+    "claim": "Wounds kept moist re-surface about twice as fast as ones left to dry and scab (Winter 1962); petrolatum is an occlusive that cuts water loss and is used after surgery in place of antibiotic ointment, with similar infection rates",
+    "sources": [
+     "https://www.nature.com/articles/193293a0",
+     "https://pubmed.ncbi.nlm.nih.gov/8604042/",
+     "https://library.scconline.org/v073n03/71"
+    ]
+   },
+   {
+    "claim": "He lived to 96 and claimed he ate a spoonful of Vaseline every day",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Robert_Chesebrough",
+     "https://library.scconline.org/v073n03/69",
+     "https://www.snopes.com/fact-check/vaseline-inventor-ate-petroleum-jelly-daily/"
+    ]
+   }
+  ]
+ }
+}
