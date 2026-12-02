@@ -10,3 +10,4 @@
 | 004 | stuxnet | 2026-11-26 | DD 29 | vivid | Kokoro | 2:34 | posted, 1.3k views |
 | 006 | ransomware-help | 2026-11-27 | FBI sting (news) | vivid | Kokoro | | ready, not posted |
 | 007 | courthouse | 2026-11-29 | DD 59 | sticky | Chatterbox michael | 2:06 | posted, 1.6k views |
+| 008 | talktalk | 2026-12-02 | DD 4 (TalkTalk 2015) | noir-toon (video poker engine) | Chatterbox michael | 1:57 | built same evening with parallel agents; 8 runners + Mac render |
