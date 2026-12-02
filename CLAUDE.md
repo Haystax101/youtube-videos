@@ -273,10 +273,12 @@ established style (george, 2026-12-02: "their style seems to work so i think we 
    takeaway only where it fits, ironic last line. Spell everything as spoken (lint). Narration is Chatterbox
    "michael" (`"narrator_engine": "chatterbox"`, `cb_speed` 1.12) via `chatterbox-request.txt`, as in 007-courthouse.
    Check names by ear with sherpa ASR. Push the script for the voice first and build while it runs.
-4. Look: the template is `episodes/dark/004-stuxnet` (src/ parts concatenated by `build.sh` into the page,
-   `chars2d.js` pale pearly-white faces, vivid detailed angular sets, score.py + mix.py + audio.sh); `002-video-poker`
-   (best Short so far, 3.5k views by 2 Dec) is the same family. Copy the folder and build new sets and shots. Keep the
-   overlay canvas `willReadFrequently` + pixel-fill fix (or label cards flash). Characters must act, not stand still;
+4. Look: george prefers the fidelity of `episodes/dark/007-courthouse` (thinner-bodied characters, better thought-out
+   scenery; 2 Dec), so that is the template (court.html sets and shots, sets.js, rend.cjs, score.py + mixep.py +
+   audio.sh, sheet.py). Stage it the way `002-video-poker` (best Short, 3.5k views) was staged: bright saturated
+   lighting (no dim rooms), big faces filling the frame at emotional beats, chunky readable captions and screens.
+   The older noir-toon family (`004-stuxnet`, `002-video-poker`: src/ parts + `build.sh`, `chars2d.js`) stays
+   available; if you use it keep the overlay canvas `willReadFrequently` + pixel-fill fix (or label cards flash). Characters must act, not stand still;
    bustling scenes (george on 007). One home set plus at most 3 other places, and a hero prop or screen that shows
    the trick, the score and the stakes (the poker screen). Camera calmer (george, 2 Dec: the latest Short felt "too
    fast paced" and disorientating): held shots with slow pushes, glides, crossfades only for place or time changes,
