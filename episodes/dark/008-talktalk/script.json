@@ -1,0 +1,185 @@
+{
+ "title": "The Teenagers Who Hacked A Phone Giant",
+ "channel": "dark-stories",
+ "style": "set",
+ "look": "noir-toon",
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 1.0,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {
+  "Tiscali": "tiss-car-lee",
+  "Dido": "die-doh",
+  "Norwich": "norritch",
+  "Antrim": "ant-rim"
+ },
+ "label": "ROBBED BY *TEENAGERS*",
+ "experiment": {
+  "vars": {
+   "format": "dark_story",
+   "look": "noir-toon (002 video poker family)",
+   "voice": "chatterbox_michael",
+   "music": "suspense",
+   "length": "2min"
+  },
+  "hypothesis": "A plain, big topic (teenagers hacking a household phone company) with an ironic payoff performs like video poker.",
+  "darknet_diaries": "Episode 4: Panic! at the TalkTalk Board Room (darknetdiaries.com/episode/4)",
+  "facts": [
+   {
+    "claim": "Attack on 21 Oct 2015 via SQL injection on three web pages inherited from Tiscali (bought 2009); outdated database software, fix available over 3.5 years; earlier SQL injection attempts 17 July and 2-3 Sept 2015 went unnoticed; 156,959 customers' personal data, 15,656 bank account numbers and sort codes; record 400,000 pound fine",
+    "source": "ICO monetary penalty notice and press release, 5 Oct 2016 (ico.org.uk); https://en.wikipedia.org/wiki/2015_TalkTalk_data_breach"
+   },
+   {
+    "claim": "A DDoS hit the site around the same time as the data theft",
+    "source": "ICO investigation timeline https://ico.org.uk/about-the-ico/media-centre/talktalk-cyber-attack-how-the-ico-investigation-unfolded"
+   },
+   {
+    "claim": "Ransom demand in bitcoin emailed to CEO Dido Harding",
+    "source": "BBC / Guardian reporting Oct 2015; Daniel Kelley sentencing coverage, June 2019"
+   },
+   {
+    "claim": "15-year-old arrested in County Antrim on 26 Oct 2015; six people arrested, all under 21",
+    "source": "Metropolitan Police / PSNI statements via Newsweek https://www.newsweek.com/talktalk-hack-teenage-boy-arrested-northern-ireland-2-387587"
+   },
+   {
+    "claim": "Norwich teenager given 12-month rehabilitation order (Dec 2016), admitted seven offences, had been showing off",
+    "source": "https://itv.com/news/2016-12-13/boy-17-behind-massive-talktalk-data-hack-sentenced-to-12-month-rehabilitation-order"
+   },
+   {
+    "claim": "Daniel Kelley of Llanelli jailed four years (June 2019), blackmailed Harding and other executives, demanded 465 bitcoin, received about 4,400 pounds",
+    "source": "https://www.theregister.com/2019/06/10/talktalk_hacker_jailed/ ; https://itv.com/news/2019-06-10/hacker-sentenced-to-four-years-after-cyber-attack-on-talktalk"
+   },
+   {
+    "claim": "Attack cost TalkTalk up to 60 million pounds and 101,000 customers",
+    "source": "https://www.theregister.com/2016/02/02/talktalk_hack_cost_60m_lost_100k_customers/"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "label": "ROBBED BY *TEENAGERS*",
+   "lines": [
+    {
+     "text": "A giant phone company got robbed by teenagers. They walked in through a website the company forgot it even owned."
+    }
+   ],
+   "hook": true,
+   "hold": 0.2
+  },
+  {
+   "id": "london",
+   "label": "LONDON, *OCTOBER 2015*",
+   "lines": [
+    {
+     "text": "October, twenty fifteen. TalkTalk is one of Britain's biggest phone and broadband companies, with millions of customers. One Wednesday, its website starts to buckle under a flood of fake traffic."
+    }
+   ]
+  },
+  {
+   "id": "inject",
+   "label": "THE *SIDE DOOR*",
+   "lines": [
+    {
+     "text": "While engineers fight the flood, someone is quietly typing commands into three old web pages. And the database behind them starts answering."
+    }
+   ]
+  },
+  {
+   "id": "tiscali",
+   "label": "THE *FORGOTTEN* PAGES",
+   "lines": [
+    {
+     "text": "Those pages came from Tiscali, a company TalkTalk had bought six years earlier. The software behind them was years out of date. A fix had existed for over three years. Nobody installed it."
+    }
+   ]
+  },
+  {
+   "id": "warnings",
+   "label": "TWO *WARNINGS*",
+   "lines": [
+    {
+     "text": "And this wasn't the first time. Hackers had tried the same trick in July, and again in September. Nobody was watching those pages, so nobody noticed."
+    }
+   ]
+  },
+  {
+   "id": "data",
+   "label": "157,000 *CUSTOMERS*",
+   "lines": [
+    {
+     "text": "This time, the attackers walk out with the names, addresses and phone numbers of almost one hundred and fifty seven thousand customers. And more than fifteen thousand bank account numbers."
+    }
+   ]
+  },
+  {
+   "id": "ransom",
+   "label": "THE *RANSOM*",
+   "lines": [
+    {
+     "text": "Then the boss, Dido Harding, gets an email. Pay up in bitcoin, it says, or we dump your customers' data."
+    }
+   ]
+  },
+  {
+   "id": "hunt",
+   "label": "THE *HUNT*",
+   "lines": [
+    {
+     "text": "The police cyber crime unit takes over, and the trail leads somewhere nobody expected. Not to a crime gang. To kids."
+    }
+   ]
+  },
+  {
+   "id": "antrim",
+   "label": "NORTHERN IRELAND, *DAY 5*",
+   "lines": [
+    {
+     "text": "Five days after the attack, officers knock on a door in County Antrim and arrest a fifteen year old boy. Within weeks, six people are arrested. Every one of them is under twenty one."
+    }
+   ]
+  },
+  {
+   "id": "kelley",
+   "label": "THE *BLACKMAILER*",
+   "lines": [
+    {
+     "text": "A teenager in Norwich admits he found the hole, and showed it off online. And in Wales, a young man named Daniel Kelley admits he blackmailed Harding and other bosses for hundreds of bitcoins."
+    }
+   ]
+  },
+  {
+   "id": "bill",
+   "label": "THE *BILL*",
+   "lines": [
+    {
+     "text": "For TalkTalk, it's a disaster. The attack costs it around sixty million pounds, and over a hundred thousand customers walk away. Then regulators hand it a record fine for leaving the door open."
+    }
+   ]
+  },
+  {
+   "id": "payout",
+   "label": "THE *PAYOUT*",
+   "lines": [
+    {
+     "text": "In twenty nineteen, Kelley is jailed for four years. His blackmail, the court hears, earned him about four thousand four hundred pounds."
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "label": "THE *OLD DOOR*",
+   "lines": [
+    {
+     "text": "So when a company buys another company, it buys its old websites too. TalkTalk forgot that. The teenagers didn't."
+    }
+   ]
+  }
+ ]
+}
