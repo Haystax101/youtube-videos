@@ -19,6 +19,7 @@ export async function boot(epUrl, buildShots, opt = {}) {
   const cue = (b, w = 0) => { const B = tl.beats[b]; if (typeof w === 'number') return w < 0 ? B.end : (B.words[w] ? B.words[w].s : B.start);
     const i = B.words.findIndex(x => x.w.toLowerCase().replace(/[^a-z0-9']/g, '') === w.toLowerCase()); if (i < 0) throw new Error(`cue ${b} ${w}`); return B.words[i].s; };
   const end = b => tl.beats[b].end;
+  let xcv = null, xctx = null;
   const shots = buildShots({ cue, end, tl }); const DUR = opt.duration || tl.duration;
   shots.forEach((s, i) => { if (s.t1 == null) s.t1 = shots[i + 1] ? shots[i + 1].t0 : DUR; });
   window.SHOTS = shots.map(s => [s.t0, s.t1, s.name || '']);
@@ -26,12 +27,19 @@ export async function boot(epUrl, buildShots, opt = {}) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H);
     if (window.QA2D) window.__chars = [];
-    let s = shots.find(s => t >= s.t0 && t < s.t1) || shots[shots.length - 1];
+    const si = shots.findIndex(s => t >= s.t0 && t < s.t1), s = shots[si < 0 ? shots.length - 1 : si];
     const local = t - s.t0, k = Math.min(1, local / Math.max(0.01, s.t1 - s.t0));
-    ctx.save(); s.draw(ctx, t, k, local); ctx.restore();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    if (s.overlay) { ctx.save(); s.overlay(ctx, t, k, local); ctx.restore(); }
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const paint = (c, sh, tt) => { const lo = tt - sh.t0, kk = Math.min(1, lo / Math.max(0.01, sh.t1 - sh.t0));
+      c.save(); sh.draw(c, tt, kk, lo); c.restore(); c.setTransform(1, 0, 0, 1, 0, 0);
+      if (sh.overlay) { c.save(); sh.overlay(c, tt, kk, lo); c.restore(); } c.setTransform(1, 0, 0, 1, 0, 0); };
+    // optional crossfade: a shot with xf > 0 (or boot opt.xfade) dissolves in from the previous shot over xf seconds
+    const xf = s.xf ?? opt.xfade ?? 0, prev = si > 0 ? shots[si - 1] : null;
+    if (xf > 0 && prev && local < xf) {
+      paint(ctx, prev, t); const q = window.__chars; if (q) window.__chars = [];
+      if (!xcv) { xcv = document.createElement('canvas'); xcv.width = W; xcv.height = H; xctx = xcv.getContext('2d', { willReadFrequently: true }); }
+      xctx.setTransform(1, 0, 0, 1, 0, 0); xctx.globalAlpha = 1; xctx.globalCompositeOperation = 'source-over'; xctx.fillStyle = '#111'; xctx.fillRect(0, 0, W, H);
+      paint(xctx, s, t); const a = local / xf; ctx.globalAlpha = a * a * (3 - 2 * a); ctx.drawImage(xcv, 0, 0); ctx.globalAlpha = 1;
+    } else paint(ctx, s, t);
     post(ctx, t, { dark: s.dark || 0 });
     // tiny pixel fill so a headless compositor always presents a fresh frame
     ctx.fillStyle = `rgba(0,0,0,${0.004 + (Math.round(t * 30) % 2) * 0.002})`; ctx.fillRect(0, 0, 1, 1);
