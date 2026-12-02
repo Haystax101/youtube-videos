@@ -6,6 +6,16 @@
 //         sweat, zzz }
 const INK = '#16121f';
 export const KINDS = {
+  harding: { skin: '#f6d0b0', coat: '#1e2a44', coat2: '#2a3a5e', shirt: '#fffaf0', legs: '#1e2a44', shoe: '#14121a', hair: '#e8c98a', brows: '#b8945a', neck: 'none', hairStyle: 'parted', earrings: true },
+  ukCop: { skin: '#f3c095', coat: '#1a1d2a', coat2: '#262a3a', shirt: '#1a1d2a', legs: '#1a1d2a', shoe: '#0e0b16', hair: '#5a3a22', brows: '#5a3a22', neck: 'none', hairStyle: 'short', cap: '#14161f', capText: 'POLICE', vestText: 'POLICE', stripe: '#d8f03a', badge: true },
+  ukCop2: { skin: '#c98a5e', coat: '#1a1d2a', coat2: '#262a3a', shirt: '#1a1d2a', legs: '#1a1d2a', shoe: '#0e0b16', hair: '#1a1418', brows: '#1a1418', neck: 'none', hairStyle: 'bun', cap: '#14161f', capText: 'POLICE', vestText: 'POLICE', stripe: '#d8f03a', badge: true },
+  teen: { skin: '#f6caa6', coat: '#2e5a8a', coat2: '#3a6fa6', shirt: '#2e5a8a', legs: '#2a2b33', shoe: '#e8e2d6', hair: '#6b4a2a', brows: '#5a3a22', neck: 'hoodie', hairStyle: 'spiky' },
+  teenPj: { skin: '#f6caa6', coat: '#7a9ad0', coat2: '#8eb0e6', shirt: '#7a9ad0', legs: '#7a9ad0', shoe: '#e8e2d6', hair: '#6b4a2a', brows: '#5a3a22', neck: 'none', hairStyle: 'spiky', check: true },
+  teen2: { skin: '#f2c39c', coat: '#3a3a44', coat2: '#4a4a56', shirt: '#3a3a44', legs: '#1f2a44', shoe: '#e8e2d6', hair: '#c9a46a', brows: '#a8822e', neck: 'hoodie', hairStyle: 'short' },
+  kelley: { skin: '#f3c095', coat: '#2a2c38', coat2: '#3a3d4d', shirt: '#2a2c38', legs: '#1f2a44', shoe: '#14121a', hair: '#2b1d16', brows: '#2b1d16', neck: 'hoodie', hairStyle: 'buzz', stubble: true },
+  kelleySuit: { skin: '#f3c095', coat: '#22232e', coat2: '#30313f', shirt: '#ffffff', legs: '#22232e', shoe: '#14121a', hair: '#2b1d16', brows: '#2b1d16', neck: 'tie', tie: '#5a6a8a', hairStyle: 'buzz', stubble: true },
+  techA: { skin: '#e9b48c', coat: '#6a2a8a', coat2: '#7f3aa6', shirt: '#fffaf0', legs: '#2a2537', shoe: '#14121a', hair: '#141016', brows: '#141016', neck: 'none', hairStyle: 'short', glasses: true },
+  techB: { skin: '#f6caa6', coat: '#6a2a8a', coat2: '#7f3aa6', shirt: '#fffaf0', legs: '#2a2537', shoe: '#14121a', hair: '#b8742e', brows: '#8a4a1a', neck: 'none', hairStyle: 'bun', earrings: true },
   kane: { skin: '#f0bf98', coat: '#8a2f3a', coat2: '#a53c48', shirt: '#8a2f3a', legs: '#3a3f55', shoe: '#2a1a12', hair: '#9a9aa2', brows: '#6a6a72', neck: 'none', hairStyle: 'short', tache: 'walrus', glasses: true, shortSleeve: true },
   nestor: { skin: '#f3c79f', coat: '#2f4f7a', coat2: '#3c6396', shirt: '#2f4f7a', legs: '#2a2b33', shoe: '#e8e2d6', hair: '#3a2a1e', brows: '#3a2a1e', neck: 'none', hairStyle: 'buzz', stubble: true },
   guard: { skin: '#b9825a', coat: '#16141c', coat2: '#25222e', shirt: '#16141c', legs: '#16141c', shoe: '#0e0b16', hair: '#141016', brows: '#141016', neck: 'none', hairStyle: 'buzz', vestText: 'SECURITY', jaw: true },

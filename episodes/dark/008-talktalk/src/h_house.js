@@ -1,6 +1,6 @@
 
 // ---------- HOUSE: Nestor's place near Pittsburgh at night. Front wall at z 0 (door x -0.5..0.5), room inside z -5..0 ----------
-const sidingTex = canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#7d8aa0'; x.fillRect(0, 0, w, h); for (let i = 0; i < 16; i++) { x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(0, i * 32 + 28, w, 4); x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(0, i * 32, w, 3); } }, true);
+const sidingTex = canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#d9d2c4'; x.fillRect(0, 0, w, h); const rr = rng(21); for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${rr() < 0.5 ? '90,80,70' : '255,255,255'},${rr() * 0.16})`; x.fillRect(rr() * w, rr() * h, 3, 3); } }, true);
 const wallpaperTex = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#d9c9a8'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(150,110,70,.22)'; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { x.beginPath(); x.ellipse(i * 64 + (j % 2) * 32 + 16, j * 64 + 32, 8, 14, 0, 0, 7); x.fill(); } }, true);
 { const G = HOUSE, U = G.userData;
   skyDome(G, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#04030c'); g.addColorStop(0.45, '#141a3a'); g.addColorStop(0.52, '#2a2a4a'); g.addColorStop(1, '#0a0a14'); x.fillStyle = g; x.fillRect(0, 0, w, h); const r = rng(5); for (let i = 0; i < 300; i++) { x.fillStyle = `rgba(255,255,255,${0.3 + r() * 0.6})`; x.fillRect(r() * w, r() * h * 0.44, 2, 2); }
@@ -38,7 +38,7 @@ const wallpaperTex = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#d9c9a8';
     mesh(cyl(0.03, 0.03, 1.5, 6), '#2a2a30', -3.3, 0.75, -4.3, G, 2); mesh(cyl(0.18, 0.28, 0.32, 14, 1, true), toon('#f4e2b8', { side: THREE.DoubleSide }), -3.3, 1.6, -4.3, G, 3); glow(G, -3.3, 1.55, -4.2, '#ffd890', 1.2, 0.5);
     mesh(rbox(0.9, 0.6, 0.05, 0.01), '#d9a43a', 0, 1.8, -4.95, G, 2); mesh(new THREE.PlaneGeometry(0.8, 0.5), toon('#4a7a9a'), 0, 1.8, -4.92, G, 0); }
   // police SUVs on the road, light bars flashing
-  U.suvs = [[-3.2, 9.0, 0.15], [3.6, 9.8, -0.2]].map(([x, z, r]) => { const c = profileCar(G, [[-2.4, 0.35], [2.4, 0.35], [2.45, 1.0], [1.6, 1.15], [1.1, 1.85], [-2.35, 1.9], [-2.45, 1.0]], 4.8, 1.9, '#16141c', { wheels: [[1.55, 0.9], [1.55, -0.9], [-1.55, 0.9], [-1.55, -0.9]], wr: 0.4 }); c.root.position.set(x, 0, z); c.root.rotation.y = r;
+  U.suvs = [[-3.2, 9.0, 0.15], [3.6, 9.8, -0.2]].map(([x, z, r]) => { const c = profileCar(G, [[-2.4, 0.35], [2.4, 0.35], [2.45, 1.0], [1.6, 1.15], [1.1, 1.85], [-2.35, 1.9], [-2.45, 1.0]], 4.8, 1.9, '#f4f6fb', { wheels: [[1.55, 0.9], [1.55, -0.9], [-1.55, 0.9], [-1.55, -0.9]], wr: 0.4 }); c.root.position.set(x, 0, z); c.root.rotation.y = r;
     mesh(rbox(2.0, 0.5, 1.96), '#f4f6fb', -0.4, 1.1, 0, c.root, 0); const lr = mesh(rbox(0.5, 0.14, 0.9, 0.03), basic('#ff2a3a'), -0.15, 2.0, 0, c.root, 2); const lb = mesh(rbox(0.5, 0.14, 0.9, 0.03), basic('#2a6aff'), -0.75, 2.0, 0, c.root, 2);
     const gr = glow(c.root, -0.15, 2.1, 0, '#ff2a3a', 3.5, 0.6), gb = glow(c.root, -0.75, 2.1, 0, '#2a6aff', 3.5, 0.6); const pr = new THREE.PointLight('#ff2a3a', 0, 14, 1.4); pr.position.set(-0.15, 2.3, 0); c.root.add(pr); const pb = new THREE.PointLight('#2a6aff', 0, 14, 1.4); pb.position.set(-0.75, 2.3, 0); c.root.add(pb);
     return { ...c, lr, lb, gr, gb, pr, pb }; });
@@ -46,5 +46,31 @@ const wallpaperTex = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#d9c9a8';
   for (const [x, z] of [[-6.5, -1], [6.8, -2], [-9, 2]]) { mesh(sph(1.1, 10), '#1f4a2e', x, 1.1, z, G, 4); mesh(sph(0.8, 10), '#24583a', x + 0.6, 1.6, z + 0.3, G, 3.5); }
   for (const x of [-15, 15]) { mesh(rbox(7, 3, 5), '#4a4e5e', x, 1.5, -2.5, G, 4); mesh(new THREE.PlaneGeometry(1.2, 0.8), basic(x < 0 ? '#3a3e5a' : '#ffcf7a'), x + 1.5, 1.6, 0.01, G, 0); }
 }
-const HOCARD = { nestor: makeCard(HOUSE, 'nestor', 1.78), s1: makeCard(HOUSE, 'swat', 1.84), s2: makeCard(HOUSE, 'swat2', 1.8), s3: makeCard(HOUSE, 'swat', 1.78) };
 const RAM = (() => { const g = new THREE.Group(); HOUSE.add(g); mesh(cyl(0.11, 0.11, 0.9, 14).rotateZ(Math.PI / 2), '#2a2a30', 0, 0, 0, g, 3); mesh(cyl(0.13, 0.13, 0.12, 14).rotateZ(Math.PI / 2), '#d7263d', 0.45, 0, 0, g, 2); for (const s of [-0.18, 0.18]) mesh(new THREE.TorusGeometry(0.1, 0.02, 6, 12, Math.PI), '#9a9aa2', s, 0.11, 0, g, 1.5); g.position.set(0, -5, 0); return g; })();
+const HOCARD = { boy: makeCard(HOUSE, 'teenPj', 1.62), mum: makeCard(HOUSE, 'lady2', 1.68), c1: makeCard(HOUSE, 'ukCop', 1.82), c2: makeCard(HOUSE, 'ukCop2', 1.72), c3: makeCard(HOUSE, 'ukCop', 1.78) };
+// Battenburg stripe on the white police cars
+for (const c of HOUSE.userData.suvs) { const tc = textCanvas(512, 64, x => { for (let i = 0; i < 16; i++) { x.fillStyle = i % 2 ? '#1f4ad8' : '#e8f03a'; x.fillRect(i * 32, 0, 32, 32); x.fillStyle = i % 2 ? '#e8f03a' : '#1f4ad8'; x.fillRect(i * 32, 32, 32, 32); } }); tc.update();
+  for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 0.36), basic('#ffffff', { map: tc.t })); m.position.set(0, 0.72, s * 0.99); if (s < 0) m.rotation.y = Math.PI; m.userData.noOutline = true; c.root.add(m); }
+  const tc2 = textCanvas(512, 96, x => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, 512, 96); x.fillStyle = '#1f2f5a'; x.font = '900 70px Poppins'; x.textAlign = 'center'; x.fillText('POLICE', 256, 74); }); tc2.update();
+  for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.26), basic('#ffffff', { map: tc2.t })); m.position.set(0.5, 1.25, s * 0.995); if (s < 0) m.rotation.y = Math.PI; m.userData.noOutline = true; c.root.add(m); } }
+SETDEF.house = {
+  state(t) {
+    const U = HOUSE.userData; Object.values(HOCARD).forEach(hideCard); RAM.position.y = -5; U.splinters.forEach(m => m.position.y = -5);
+    const fl = Math.floor(t * 4) % 2, pul = 0.5 + 0.5 * Math.sin(t * 9); U.suvs.forEach((c, i) => { const a = (i % 2) ? pul : 1 - pul; c.lr.material.color.set(a > 0.5 ? '#2a6aff' : '#10204a'); c.lb.material.color.set(a > 0.5 ? '#10204a' : '#2a6aff'); c.gr.material.opacity = 0.25 + 0.5 * a; c.gb.material.opacity = 0.75 - 0.5 * a; c.gr.material.color.set('#2a6aff'); c.pr.intensity = 0; c.pb.intensity = 1.5 + 1.5 * a; });
+    const kn = WT(8, 'knock'), op = WT(8, 'arrest') - 0.9, ar = WT(8, 'arrest');
+    U.door.rotation.y = -1.4 * sstep(op, op + 0.7, t);
+    const w = clamp((t - VB(8) - 0.1) / 2.2), Dr = V(0.05, 0.25, 1.05);
+    const lead = path([V(-1.6, 0, 7.4), V(-0.4, 0.08, 3.0), Dr], sstep(0, 1, w));
+    const knocking = t > kn - 0.15 && t < kn + 0.9; const kk = knocking ? (Math.floor((t - kn + 0.15) * 4.2) % 2 ? [1.7, 0.9] : [1.45, 1.25]) : DOWN;
+    showCard(HOCARD.c1, lead, { expr: 'neutral', walk: w > 0 && w < 1 ? t * 3.4 : 0, armR: kk, blink: blinkAt(t) });
+    showCard(HOCARD.c2, lead.clone().add(V(-0.95, 0, 0.75)), { expr: 'neutral', walk: w > 0 && w < 1 ? t * 3.4 + 1 : 0, armL: [1.0, 1.2], blink: blinkAt(t, 1) });
+    showCard(HOCARD.c3, lead.clone().add(V(1.0, 0, 0.95)), { expr: t > ar ? 'neutral' : 'annoyed', walk: w > 0 && w < 1 ? t * 3.4 + 2 : 0, blink: blinkAt(t, 2) });
+    if (t > op - 0.3) { const sh = t > ar - 0.1, bz = lerp(-1.6, -0.45, sstep(op, op + 1.0, t)); showCard(HOCARD.boy, V(0.0, 0.25, bz), { expr: sh ? 'shocked' : 'neutral', sweat: sh ? 1 : 0, armR: sh ? [0.6, 1.4] : DOWN, armL: sh ? [0.6, 1.4] : DOWN, blink: blinkAt(t, 0.5) });
+      showCard(HOCARD.mum, V(-1.3, 0, -2.4), { expr: sh ? 'shocked' : 'annoyed', walk: t < op + 1.2 ? t * 3 : 0, armR: sh ? UP : DOWN, blink: blinkAt(t, 1.3) }); }
+  },
+  off() { Object.values(HOCARD).forEach(hideCard); RAM.position.y = -5; },
+  cams: { street: { p: V(-1.2, 2.2, 7.6), l: V(0, 1.6, 0), fov: 54 }, streetB: { p: V(-0.8, 1.9, 6.0), l: V(0, 1.5, 0), fov: 50 },
+    door: { p: V(2.6, 1.7, 5.4), l: V(-0.2, 1.3, 0.6), fov: 50 }, doorB: { p: V(2.1, 1.65, 4.6), l: V(-0.2, 1.3, 0.5), fov: 48 },
+    boy: { p: V(1.2, 1.5, -3.0), l: V(-0.1, 1.3, 0.6), fov: 50 }, boyB: { p: V(1.0, 1.48, -2.6), l: V(-0.1, 1.3, 0.6), fov: 48 },
+    cars: { p: V(5.5, 1.3, 13.5), l: V(0, 1.4, 6), fov: 50 }, carsB: { p: V(3.2, 1.4, 12.5), l: V(-1, 1.5, 4), fov: 50 } },
+  fog: new THREE.Fog('#10142a', 25, 75), warm: 0 };
