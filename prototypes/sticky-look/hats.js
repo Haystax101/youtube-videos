@@ -384,10 +384,24 @@ function brodie(THREE, o) {
   g.userData.bottom = 0.1; return g;
 }
 
+// Victorian hats (025 Vaseline Short): a tall top hat, a round bowler, a flat cloth cap. Same conventions as brodie.
+function victorian(THREE, kind, o) {
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body); body.position.set(0, 0.12, 0); body.rotation.x = -0.06;
+  const m = mat(THREE, o.color, feltTex(THREE), { roughness: 0.8, ns: 0.5 });
+  const prof = kind === 'tophat' ? [[0.3, -0.02], [0.296, -0.008], [0.26, 0.0], [0.19, 0.004], [0.18, 0.06], [0.186, 0.2], [0.196, 0.3], [0.196, 0.32], [0.0, 0.322]]
+    : kind === 'bowler' ? [[0.27, -0.006], [0.262, 0.006], [0.22, 0.0], [0.19, 0.004], [0.19, 0.04], [0.18, 0.1], [0.15, 0.15], [0.09, 0.175], [0.0, 0.182]]
+    : [[0.2, -0.004], [0.205, 0.03], [0.2, 0.07], [0.16, 0.1], [0.08, 0.112], [0.0, 0.115]];
+  const hg = shell(THREE, prof, 0.008, 48, { uRep: 3 }); hg.scale(1, 1, 0.92); body.add(new THREE.Mesh(hg, m));
+  if (kind !== 'flatcap') { const band = new THREE.Mesh(new THREE.CylinderGeometry(kind === 'tophat' ? 0.183 : 0.192, kind === 'tophat' ? 0.181 : 0.191, 0.04, 40, 1, true), mat(THREE, o.trim, null, { roughness: 0.6 })); band.scale.z = 0.92; band.position.y = 0.03; band.material.side = THREE.DoubleSide; body.add(band); }
+  else { const peak = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.012, 32, 1, false, -Math.PI / 2.4, Math.PI / 1.2), m); peak.scale.set(1.1, 1, 1.15); peak.position.set(0, 0.0, 0.04); body.add(peak); }
+  g.userData.bottom = 0.1; return g;
+}
+
 const DEF = {
   tricorn: { color: '#2a2226', trim: '#b08a4a' }, captain: { color: '#1e1a22', trim: '#e0b84a', plume: '#f4efe6' },
   bandana: { color: '#c43a2e', dots: null }, knit: { color: '#a8322c', trim: null, pom: true }, straw: { color: '#d8b870', trim: '#7a3a2a' },
   bicorn: { color: '#1e1a22', trim: '#e0b84a' }, brodie: { color: '#6b6a3e', trim: '#4a4a2a' },
+  tophat: { color: '#22202a', trim: '#6a2a2a' }, bowler: { color: '#3a2c24', trim: '#1e1814' }, flatcap: { color: '#6a6a5a', trim: '#4a4a3a' },
 };
 export const HAT_KINDS = Object.keys(DEF);
 // ---- flat cel mode (opts.flat, used by the sticky cut-out figures): every textured / physical material becomes a hard
@@ -416,7 +430,7 @@ function flatten(THREE, g, kind) {
 export function makeHat(THREE, kind = 'tricorn', opts = {}) {
   THREE_BA = THREE.Float32BufferAttribute;
   const o = { ...(DEF[kind] || DEF.tricorn), ...Object.fromEntries(Object.entries(opts).filter(([, v]) => v !== undefined)) };
-  const g = kind === 'captain' ? tricorn(THREE, o, true) : kind === 'bandana' ? bandana(THREE, o) : kind === 'knit' ? knit(THREE, o) : kind === 'straw' ? straw(THREE, o) : kind === 'bicorn' ? bicorn(THREE, o) : kind === 'brodie' ? brodie(THREE, o) : tricorn(THREE, o, false);
+  const g = kind === 'captain' ? tricorn(THREE, o, true) : kind === 'bandana' ? bandana(THREE, o) : kind === 'knit' ? knit(THREE, o) : kind === 'straw' ? straw(THREE, o) : kind === 'bicorn' ? bicorn(THREE, o) : kind === 'brodie' ? brodie(THREE, o) : ['tophat', 'bowler', 'flatcap'].includes(kind) ? victorian(THREE, kind, o) : tricorn(THREE, o, false);
   g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   if (opts.flat) flatten(THREE, g, kind);
   addInk(THREE, g, 0.006);
