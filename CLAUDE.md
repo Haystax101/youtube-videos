@@ -258,13 +258,18 @@ established style (george, 2026-12-02: "their style seems to work so i think we 
 1. Stats: our YT_* token is World of How's, so read Sluth's PUBLIC numbers (views, likes, comments, age) with the Data
    API (`pipeline/youtube.py` `token()` + `get(API+'/channels'|'/playlistItems'|'/videos', ...)`, channel id above) and
    append one dated line per video to `episodes/dark/stats.md`. Say in the post which Short is ahead and why you think so
-   (label guesses as guesses). Match uploads to episodes by title.
+   (label guesses as guesses). Match uploads to episodes by title. When Claude in Chrome is available (george is
+   signed in to Sluth's YouTube Studio), also read each Short's stayed-to-watch, average view duration, % viewed and
+   "still watching at 0:30" from `studio.youtube.com/video/ID/analytics/hub_engagement` and add them to the line.
+   **Read `writing/sluth-formula.md` before writing** (why the jackpot Short won; its rules bind steps 2-4).
 2. Pick the story from `writing/dark-ideas.md` (top of the queue first; move it to Used). Leads: Darknet Diaries
    episodes (darknetdiaries.com transcripts, leads only) and recent cases. Source every claim yourself from court
    records, DOJ press releases and serious reporting; never copy DD wording or audio. Allegations stay "allegedly".
-   Big, plain topics beat niche ones (dark web, hackers, heists, casinos, scams).
-3. Script `episodes/dark/NNN-slug/script.json` (next free number): about 2:00-2:30, cold open on the most dramatic
-   moment with a short bold hook (no numbers or jargon in the hook), chronological story with a turn, a small security
+   Big, plain topics beat niche ones (dark web, hackers, heists, casinos, scams). Prefer one protagonist the viewer
+   roots for against a big system, with a trick anyone can follow (sluth-formula.md); skip jargon-heavy stories.
+3. Script `episodes/dark/NNN-slug/script.json` (next free number): 1:50-2:10, cold open on the most dramatic
+   moment with a paradox hook of at most 2 sentences (no numbers, places or jargon), the trick on screen by 0:20 (no
+   admin or backstory first), chronological story with a turn, at most 3 big numbers, a small security
    takeaway only where it fits, ironic last line. Spell everything as spoken (lint). Narration is Chatterbox
    "michael" (`"narrator_engine": "chatterbox"`, `cb_speed` 1.12) via `chatterbox-request.txt`, as in 007-courthouse.
    Check names by ear with sherpa ASR. Push the script for the voice first and build while it runs.
@@ -272,7 +277,12 @@ established style (george, 2026-12-02: "their style seems to work so i think we 
    `chars2d.js` pale pearly-white faces, vivid detailed angular sets, score.py + mix.py + audio.sh); `002-video-poker`
    (best Short so far, 3.5k views by 2 Dec) is the same family. Copy the folder and build new sets and shots. Keep the
    overlay canvas `willReadFrequently` + pixel-fill fix (or label cards flash). Characters must act, not stand still;
-   bustling scenes and a moving camera (george on 007). Tone-only SFX, never filtered noise.
+   bustling scenes (george on 007). One home set plus at most 3 other places, and a hero prop or screen that shows
+   the trick, the score and the stakes (the poker screen). Camera calmer (george, 2 Dec: the latest Short felt "too
+   fast paced" and disorientating): held shots with slow pushes, glides, crossfades only for place or time changes,
+   no whips or shakes, shots of 1.5 s or more except deliberate bursts. Sound: 2-3 signature sounds from the
+   story's world used as escalating motifs, a place bed under every scene, a themed cue per scene, near-silence
+   before the turn (george agreed the SFX were "not intriguing"). Tone-built or recorded SFX, never filtered noise.
 5. Render on 8 GitHub runners via `render-set-request.txt` (make-set-video skill). Quality gate: `qa-video` skill,
    `python3 tools/qa.py EP --page EP/page.html --fix` with no FAIL, plus your review of `EP/qa/contact.jpg` against the
    bar (high fidelity, vibrant, nothing that looks unrealistic or cheap, readable maps and screens).

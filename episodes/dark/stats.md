@@ -3,3 +3,7 @@
 ## 2026-12-02 13:30 UTC (15 subs, 8,764 views)
 - Video poker 3,472 · Courthouse 1,581 · Stuxnet 1,275 · Mt Gox 1,211 · Bayonet 900 · Citibank 141
 - Long-forms: dark web bosses 323 · North Korea 1 · WannaCry 3
+
+## 2026-12-02 23:15 UTC (15 subs, 8,910 views; Studio retention via Chrome)
+- Video poker 3,484 (stay 76.5%, 0:30 90.4%, avg 1:38, 79%) · Courthouse 1,599 (74.2%, 70.9%, 1:22, 65%) · Stuxnet 1,277 (79.5%, 55.1%, 1:09, 45%) · Mt Gox 1,211 (71.8%, 81.4%, 2:05, 70%) · Bayonet 900 (72.9%, 53.8%, 1:07, 44%) · Phone hackers 929 in 6 h (72.2%) · Citibank 141
+- Long-forms: dark web bosses 323 · hitman 3 · WannaCry 3 · North Korea 1
