@@ -1,0 +1,77 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}#stage{position:relative;width:1080px;height:1920px;overflow:hidden}canvas{position:absolute;inset:0}
+#lab{position:absolute;inset:0;pointer-events:none;font:700 24px sans-serif;color:#fff;text-shadow:0 2px 3px #000}#lab div{position:absolute}</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><canvas id="out" width="1080" height="1920" style="display:none"></canvas><div id="lab"></div></div>
+<script type="module">
+// Sticky-look animals bench (animals.js): pig + dog in every pose and expression, the suited pig beside a sticky person.
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { makeLook } from '../../smol-look/look.js';
+import { makeSticky } from '../sticky.js';
+import { makePig, makeDog } from '../animals.js';
+import * as K from '../kit.js';
+import * as NAT from '../nature.js';
+const W = 1080, H = 1920;
+const V = (x, y, z) => new THREE.Vector3(x, y, z), D = (a) => a * Math.PI / 180;
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.05, 4000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass }, exposure: 1.0, sat: 1.12, warm: 0.02, bloom: 0.32 });
+const renderer = L.renderer; L.bloomPass.threshold = 0.96; L.bloomPass.strength = 0.28;
+const SUND = V(-0.55, 0.5, 0.7).normalize();
+const sky = K.skyDome(THREE, { top: '#3f86d8', mid: '#94c6f0', horizon: '#f4e6c8', glow: '#ffe0a0', sunDir: SUND }); scene.add(sky);
+scene.environment = K.envFrom(THREE, renderer, sky);
+scene.add(new THREE.HemisphereLight('#d4e6ff', '#8a7a4a', 1.35));
+const sun = new THREE.DirectionalLight('#ffe2b0', 3.0); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.02;
+{ const c = sun.shadow.camera; c.left = c.bottom = -6; c.right = c.top = 6; c.near = 0.5; c.far = 60; } scene.add(sun, sun.target); sun.position.copy(SUND).multiplyScalar(25);
+const fill = new THREE.DirectionalLight('#9cc0ff', 0.55); fill.position.set(30, 20, 40); scene.add(fill);
+// grass ground + a muddy patch + a fence so the animals read against a set
+const gT = K.paint(THREE, 512, 512, (x, hx, w, h) => { const r = K.rng(5); x.fillStyle = '#5aa83a'; x.fillRect(0, 0, w, h); K.blotch(x, w, h, r, 260, ['#4e9832', '#66b444', '#58a238'], 0.08, 0.16, 12, 60);
+  for (let i = 0; i < 4000; i++) { const px = r() * w, py = r() * h; x.strokeStyle = r() < 0.5 ? 'rgba(220,255,150,.15)' : 'rgba(20,60,10,.15)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(px, py); x.lineTo(px + (r() - 0.5) * 4, py - 6); x.stroke(); } }, { rx: 24, ry: 24, strength: 1.2 });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ ...gT, roughness: 0.95 })); ground.receiveShadow = true; scene.add(ground);
+const wallT = K.planks(THREE, { base: '#8a6a44', n: 6, rx: 6, ry: 1, seed: 3 });
+const wall = new THREE.Mesh(new THREE.BoxGeometry(20, 1.0, 0.12), new THREE.MeshStandardMaterial({ ...wallT, roughness: 0.85 })); wall.position.set(0, 0.5, -2.2); wall.castShadow = wall.receiveShadow = true; scene.add(wall);
+for (let i = 0; i < 8; i++) { const t = NAT.grassTuft(THREE, { seed: i }); t.position.set(-3 + i * 0.9, 0, -1.6 + (i % 3) * 0.2); scene.add(t); }
+
+const PIG = makePig(THREE, { seed: 7 });
+const SUIT = makePig(THREE, { seed: 9, suit: true, rope: true });
+const DOG = makeDog(THREE, { seed: 3 });
+const MAN = makeSticky(THREE, { seed: 4, costume: { base: '#7a8a5a', braces: '#3a2a1e', belt: '#3a2416' }, hat: 'straw', hatC: '#d8b870', trimC: '#7a3a2a', hair: '#c8862e' });
+const ALL = [PIG, SUIT, DOG, MAN]; ALL.forEach(a => scene.add(a.root));
+const hideAll = () => ALL.forEach(a => (a.root.visible = false));
+function put(a, x, z, ry, pose, expr, t = 1.3, o = {}) { a.root.visible = true; a.root.position.set(x, 0, z); a.root.rotation.set(0, ry, 0); a.pose(pose, t, o); a.face(expr, t - 0.5, 0); a.face(expr, t, 0); }
+function look(tg, dist, az, el, fov = 30) { dist *= LK; cam.fov = fov; cam.aspect = W / H; cam.updateProjectionMatrix(); cam.position.set(tg.x + Math.sin(D(az)) * Math.cos(D(el)) * dist, tg.y + Math.sin(D(el)) * dist, tg.z + Math.cos(D(az)) * Math.cos(D(el)) * dist); cam.lookAt(tg); }
+const out = document.getElementById('out'), ox = out.getContext('2d'), gl = document.getElementById('gl'), lab = document.getElementById('lab');
+const label = (x, y, t) => { const d = document.createElement('div'); d.style.left = x + 10 + 'px'; d.style.top = y + 6 + 'px'; d.textContent = t; lab.appendChild(d); };
+let LK = 1;
+function tile(x, y, w, h, text) { ALL.forEach(a => { if (a.root.visible) a.face2cam(cam); }); scene.updateMatrixWorld(true); L.render(); const ar = w / h, sh = Math.min(H, W / ar), sw = sh * ar; ox.drawImage(gl, (W - sw) / 2, (H - sh) / 2, sw, sh, x, y, w, h); if (text) label(x, y, text); }
+window.renderFrame = () => { lab.innerHTML = ''; L.dof(0, 0); out.style.display = 'block'; ox.fillStyle = '#222'; ox.fillRect(0, 0, W, H);
+  // row 0: lineup with a person for scale
+  hideAll(); put(MAN, -0.9, 0, D(20), 'idle', 'grin'); MAN.root.visible = true; put(SUIT, 0.15, 0.1, D(-60), 'stand', 'worried'); put(PIG, 1.3, -0.3, D(-110), 'walk', 'neutral', 1.1); put(DOG, 2.3, 0.2, D(-40), 'stand', 'happy');
+  LK = 1.75; look(V(0.7, 0.75, 0), 6.0, 15, 10, 34); tile(0, 0, 1080, 600, 'lineup: person, suited pig (rope), pig walking, dog');
+  const TW = 360, TH = 330, Y0 = 600;
+  const cells = [
+    ['pig stand', () => { put(PIG, 0, 0, D(-55), 'stand', 'neutral', 2.0); look(V(0, 0.38, 0), 2.6, 0, 8); }],
+    ['pig walk', () => { put(PIG, 0, 0, D(-90), 'walk', 'neutral', 1.13); look(V(0, 0.38, 0), 2.6, 0, 8); }],
+    ['pig trot', () => { put(PIG, 0, 0, D(-90), 'trot', 'happy', 1.07); look(V(0, 0.38, 0), 2.6, 0, 8); }],
+    ['pig sit', () => { put(PIG, 0, 0, D(-40), 'sit', 'smug', 1.5); look(V(0, 0.4, 0), 2.6, 0, 8); }],
+    ['pig look (turn 1)', () => { put(PIG, 0, 0, D(-70), 'look', 'blank', 1.5, { turn: 1 }); look(V(0, 0.38, 0), 2.6, 0, 8); }],
+    ['suit + rope, front', () => { put(SUIT, 0, 0, D(-20), 'stand', 'worried', 2.2); look(V(0, 0.42, 0.1), 2.4, 0, 10); }],
+    ['pig worried', () => { put(PIG, 0, 0, D(-20), 'stand', 'worried', 2.6); look(V(0, 0.46, 0.35), 1.1, 0, 6); }],
+    ['pig smug', () => { put(PIG, 0, 0, D(-20), 'stand', 'smug', 4.1); look(V(0, 0.46, 0.35), 1.1, 0, 6); }],
+    ['pig blank / shock', () => { put(PIG, 0, 0, D(-20), 'stand', 'shock', 5.0); look(V(0, 0.46, 0.35), 1.1, 0, 6); }],
+    ['dog stand', () => { put(DOG, 0, 0, D(-55), 'stand', 'happy', 2.0); look(V(0, 0.42, 0), 2.3, 0, 8); }],
+    ['dog trot', () => { put(DOG, 0, 0, D(-90), 'trot', 'neutral', 1.07); look(V(0, 0.42, 0), 2.3, 0, 8); }],
+    ['dog sit', () => { put(DOG, 0, 0, D(-35), 'sit', 'blank', 1.5); look(V(0, 0.42, 0), 2.3, 0, 8); }],
+    ['dog worried', () => { put(DOG, 0, 0, D(-20), 'stand', 'worried', 3.3); look(V(0, 0.6, 0.25), 1.1, 0, 6); }],
+    ['suit back 3/4', () => { put(SUIT, 0, 0, D(-140), 'walk', 'neutral', 1.2); look(V(0, 0.42, 0), 2.6, 0, 12); }],
+    ['pig + man, from behind man', () => { put(MAN, -0.3, 0.6, D(160), 'idle', 'neutral', 1.2); put(SUIT, 0.4, -0.6, D(0), 'stand', 'worried', 1.2); look(V(0, 0.8, 0), 4.6, 160, 10); }],
+  ];
+  LK = 1.9; cells.forEach(([name, fn], i) => { hideAll(); fn(); tile((i % 3) * TW, Y0 + Math.floor(i / 3) * (TH + 4), TW, TH, name); });
+};
+window.READY = true;
+</script></body></html>
