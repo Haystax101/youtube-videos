@@ -1,0 +1,800 @@
+{
+ "title": "The Dark Web Explained Like You're 5",
+ "channel": "dark-stories",
+ "format": "landscape",
+ "look": "casefile2d",
+ "voices": {
+  "narrator": "chatterbox_michael"
+ },
+ "narrator_engine": "chatterbox",
+ "cb_speed": 1.08,
+ "speed": 1.0,
+ "tail": 1.5,
+ "pronounce": {
+  "F": "F",
+  "B": "B",
+  "I": "I",
+  "C": "C"
+ },
+ "chapters": [
+  {
+   "beat": 0,
+   "title": "COLD OPEN"
+  },
+  {
+   "beat": 7,
+   "title": "CHAPTER ONE. WHAT EVEN IS THE DARK WEB"
+  },
+  {
+   "beat": 25,
+   "title": "CHAPTER TWO. SO WHAT'S DOWN THOSE ALLEYS"
+  },
+  {
+   "beat": 36,
+   "title": "CHAPTER THREE. HOW DO YOU PAY"
+  },
+  {
+   "beat": 52,
+   "title": "CHAPTER FOUR. HOW DOES IT GET TO YOU"
+  },
+  {
+   "beat": 59,
+   "title": "CHAPTER FIVE. CAN'T YOU JUST GET SCAMMED"
+  },
+  {
+   "beat": 67,
+   "title": "CHAPTER SIX. SO HOW DOES ANYONE GET CAUGHT"
+  },
+  {
+   "beat": 77,
+   "title": "CHAPTER SEVEN. SO IS THE DARK WEB EVIL"
+  }
+ ],
+ "experiment": {
+  "titles": [
+   "The Dark Web Explained Like You're 5",
+   "How the Dark Web Actually Works (Explained Like You're 5)"
+  ],
+  "facts_file": "/mnt/project-files/dark-stories/long/005-dark-web-eli5/005-dark-web-eli5-script.md (Sources)",
+  "hypothesis": "Crayon Capital's ELI5 format (title median 558k) on our biggest topic; calmer held shots after george's Shorts feedback (too fast, disorienting)",
+  "doc": "https://claude.ai/artifact/AtKjgW2ydsJ6oM8p3Foea5"
+ },
+ "beats": [
+  {
+   "id": "cold1",
+   "lines": [
+    {
+     "text": "August, twenty seventeen. A Frenchman lands in Atlanta, on his first ever trip to America."
+    }
+   ]
+  },
+  {
+   "id": "cold2",
+   "lines": [
+    {
+     "text": "He is here for one thing. The World Beard and Moustache Championships, in Austin, Texas. He has been growing for this."
+    }
+   ]
+  },
+  {
+   "id": "cold3",
+   "lines": [
+    {
+     "text": "He never makes it to the contest."
+    }
+   ]
+  },
+  {
+   "id": "cold4",
+   "lines": [
+    {
+     "text": "Because online, this man is Oxy Monster. A senior moderator on Dream Market, one of the biggest drug shops on the dark web."
+    }
+   ]
+  },
+  {
+   "id": "cold5",
+   "lines": [
+    {
+     "text": "His name, his location, and his money are all hidden behind a network the American Navy built, so that nobody could be traced."
+    }
+   ]
+  },
+  {
+   "id": "cold6",
+   "lines": [
+    {
+     "text": "So how do you catch a man that nobody can see? And what even is the place he was hiding in?"
+    }
+   ]
+  },
+  {
+   "id": "cold7",
+   "lines": [
+    {
+     "text": "To find out, you first need to understand the dark web. And don't worry. We're going to explain it like you're five."
+    }
+   ]
+  },
+  {
+   "id": "ch1",
+   "lines": [
+    {
+     "text": "Chapter one. What even is the dark web?"
+    }
+   ]
+  },
+  {
+   "id": "ice1",
+   "lines": [
+    {
+     "text": "You've probably seen the iceberg picture. The internet you use is the tip. Underneath is the deep web. And right at the bottom, the dark web. Hitmen, horror, and a man in a hoodie typing very fast."
+    }
+   ]
+  },
+  {
+   "id": "ice2",
+   "lines": [
+    {
+     "text": "That picture is mostly nonsense."
+    }
+   ]
+  },
+  {
+   "id": "ice3",
+   "lines": [
+    {
+     "text": "The deep web is just everything Google can't see. Your emails. Your bank account. Your school's homework portal. It's huge, and it's boring."
+    }
+   ]
+  },
+  {
+   "id": "ice4",
+   "lines": [
+    {
+     "text": "The dark web is the opposite. It's tiny. A few thousand websites that you can only open with a special browser called Tor."
+    }
+   ]
+  },
+  {
+   "id": "ice5",
+   "lines": [
+    {
+     "text": "If the internet were a city, the dark web wouldn't be some secret underworld. It would be a few alleys, behind the bins."
+    }
+   ]
+  },
+  {
+   "id": "tor1",
+   "lines": [
+    {
+     "text": "So how does Tor work? Imagine you want to pass a note across the classroom, without the teacher knowing it came from you."
+    }
+   ]
+  },
+  {
+   "id": "tor2",
+   "lines": [
+    {
+     "text": "You put the note in an envelope for your friend at the back. Then you put that envelope inside another one, for the kid by the window. Then inside another one, for the kid next to you."
+    }
+   ]
+  },
+  {
+   "id": "tor3",
+   "lines": [
+    {
+     "text": "Each kid opens one envelope, reads, pass this to so and so, and passes it on. Nobody in the chain knows both who wrote the note, and who it's for."
+    }
+   ]
+  },
+  {
+   "id": "tor4",
+   "lines": [
+    {
+     "text": "Envelopes inside envelopes. Layers, like an onion. That's why Tor's logo is an onion, and why dark web addresses end in dot onion."
+    }
+   ]
+  },
+  {
+   "id": "navy1",
+   "lines": [
+    {
+     "text": "And here's the strange part. Tor was built by the American Navy. In the nineteen nineties, researchers at the Naval Research Laboratory wanted spies and sailors to use the internet without being followed."
+    }
+   ]
+  },
+  {
+   "id": "navy2",
+   "lines": [
+    {
+     "text": "But they had a problem. If the only people using Tor are Navy spies, then anyone using Tor is a Navy spy. A hiding place needs a crowd."
+    }
+   ]
+  },
+  {
+   "id": "navy3",
+   "lines": [
+    {
+     "text": "So they gave it away. To everyone. For free. Today, about two million people use it every day."
+    }
+   ]
+  },
+  {
+   "id": "navy4",
+   "lines": [
+    {
+     "text": "Which gives us the first rule of the dark web. You can only hide in a crowd if there is a crowd."
+    }
+   ]
+  },
+  {
+   "id": "harv1",
+   "lines": [
+    {
+     "text": "December, twenty thirteen. A Harvard student really doesn't want to sit his final exam. So he emails a bomb threat to the university. Using Tor. Very sneaky."
+    }
+   ]
+  },
+  {
+   "id": "harv2",
+   "lines": [
+    {
+     "text": "Except, he sent it over Harvard's own wifi. The F B I didn't need to crack Tor. They just asked Harvard one question. Who on your network was using Tor this morning?"
+    }
+   ]
+  },
+  {
+   "id": "harv3",
+   "lines": [
+    {
+     "text": "It was a very short list. Eldo Kim admitted it the same day."
+    }
+   ]
+  },
+  {
+   "id": "harv4",
+   "lines": [
+    {
+     "text": "To be fair, the exam did get interrupted."
+    }
+   ]
+  },
+  {
+   "id": "ch2",
+   "lines": [
+    {
+     "text": "Chapter two. So what's down those alleys?"
+    }
+   ]
+  },
+  {
+   "id": "mkt1",
+   "lines": [
+    {
+     "text": "Some of it is people who just need privacy. We'll come back to them. But the alleys everyone has heard of are the shops. Dark web markets."
+    }
+   ]
+  },
+  {
+   "id": "mkt2",
+   "lines": [
+    {
+     "text": "Picture Ebay. Sellers, listings, photos, star ratings, a little shopping basket. Now swap the trainers for drugs, stolen credit cards, and fake passports. That's a dark web market."
+    }
+   ]
+  },
+  {
+   "id": "mkt3",
+   "lines": [
+    {
+     "text": "The sellers are called vendors. They have shopfronts. They have customer service. They have reviews. Arrived in four days. Great packaging. Would buy again. Five stars."
+    }
+   ]
+  },
+  {
+   "id": "mkt4",
+   "lines": [
+    {
+     "text": "The first big one was Silk Road, in twenty eleven. We made a whole video about its boss and how he got caught, so we'll keep this short."
+    }
+   ]
+  },
+  {
+   "id": "mkt5",
+   "lines": [
+    {
+     "text": "What matters is the problem every one of these markets has to solve. Trust. Everyone there is a criminal. Nobody uses their real name. And if you get ripped off, you can't exactly call the police."
+    }
+   ]
+  },
+  {
+   "id": "esc1",
+   "lines": [
+    {
+     "text": "So markets use escrow. Imagine two kids swapping a football card for a bag of sweets, and neither one trusts the other. So they both hand their stuff to a grown up."
+    }
+   ]
+  },
+  {
+   "id": "esc2",
+   "lines": [
+    {
+     "text": "The grown up checks the card, checks the sweets, and only then swaps them over."
+    }
+   ]
+  },
+  {
+   "id": "esc3",
+   "lines": [
+    {
+     "text": "On a dark web market, the market is the grown up. You pay. The market holds your money. The vendor posts your order. You click received, and the market releases the money to the vendor."
+    }
+   ]
+  },
+  {
+   "id": "esc4",
+   "lines": [
+    {
+     "text": "Minus a little cut, of course. The grown up wants some sweets too."
+    }
+   ]
+  },
+  {
+   "id": "esc5",
+   "lines": [
+    {
+     "text": "Remember the grown up. It's going to go horribly wrong."
+    }
+   ]
+  },
+  {
+   "id": "ch3",
+   "lines": [
+    {
+     "text": "Chapter three. How do you pay?"
+    }
+   ]
+  },
+  {
+   "id": "pay1",
+   "lines": [
+    {
+     "text": "Not with a bank card. Bank cards have names on them. So, bitcoin."
+    }
+   ]
+  },
+  {
+   "id": "pay2",
+   "lines": [
+    {
+     "text": "Most people think bitcoin is anonymous. It's almost the opposite. Imagine a giant notebook, glued to the wall of the town hall."
+    }
+   ]
+  },
+  {
+   "id": "pay3",
+   "lines": [
+    {
+     "text": "Every payment anyone ever makes gets written in it. Forever. For anyone to read. The only trick is that instead of names, the notebook uses codes."
+    }
+   ]
+  },
+  {
+   "id": "pay4",
+   "lines": [
+    {
+     "text": "So it doesn't say, Dave paid Steve. It says, code one paid code two."
+    }
+   ]
+  },
+  {
+   "id": "pay5",
+   "lines": [
+    {
+     "text": "That's fine, right up until one of those codes touches your real name. Like when you swap your bitcoin for real money, at a company that has a copy of your passport."
+    }
+   ]
+  },
+  {
+   "id": "zh1",
+   "lines": [
+    {
+     "text": "Which is where we meet James Jong."
+    }
+   ]
+  },
+  {
+   "id": "zh2",
+   "lines": [
+    {
+     "text": "In twenty twelve, Jong found a bug in Silk Road's withdraw button. If he pressed it lots of times, really fast, the market paid him again, and again, and again."
+    }
+   ]
+  },
+  {
+   "id": "zh3",
+   "lines": [
+    {
+     "text": "He fired off more than a hundred and forty withdrawals in a few seconds, and walked away with about fifty thousand bitcoin."
+    }
+   ]
+  },
+  {
+   "id": "zh4",
+   "lines": [
+    {
+     "text": "Yes. Somebody robbed the drug market."
+    }
+   ]
+  },
+  {
+   "id": "zh5",
+   "lines": [
+    {
+     "text": "For nine years, nothing happened. But the notebook never forgets. Investigators followed the stolen coins, until a small payment linked them to Jong."
+    }
+   ]
+  },
+  {
+   "id": "zh6",
+   "lines": [
+    {
+     "text": "In November twenty twenty one, agents searched his house in Georgia. They found the bitcoin on a tiny computer, hidden under blankets, inside a popcorn tin, in a bathroom cupboard."
+    }
+   ]
+  },
+  {
+   "id": "zh7",
+   "lines": [
+    {
+     "text": "By the time the government announced it, that popcorn tin was worth three point three six billion dollars."
+    }
+   ]
+  },
+  {
+   "id": "mix1",
+   "lines": [
+    {
+     "text": "So criminals try to break the trail with mixers. Think of a cloakroom where everyone's coats get thrown in one big pile, and you leave with a different coat of the same size."
+    }
+   ]
+  },
+  {
+   "id": "mix2",
+   "lines": [
+    {
+     "text": "The police answer to that is simple. They arrest the cloakroom."
+    }
+   ]
+  },
+  {
+   "id": "mix3",
+   "lines": [
+    {
+     "text": "In twenty twenty four, a man convicted of running one of the oldest mixers, Bitcoin Fog, was sentenced to twelve and a half years. He still says it wasn't him."
+    }
+   ]
+  },
+  {
+   "id": "ch4",
+   "lines": [
+    {
+     "text": "Chapter four. How does it get to you?"
+    }
+   ]
+  },
+  {
+   "id": "post1",
+   "lines": [
+    {
+     "text": "Now the weirdest part. You've bought drugs, from a stranger, with code money, through three envelopes. How does it actually get to you?"
+    }
+   ]
+  },
+  {
+   "id": "post2",
+   "lines": [
+    {
+     "text": "The post. The same postman who brings your birthday cards."
+    }
+   ]
+  },
+  {
+   "id": "post3",
+   "lines": [
+    {
+     "text": "Vendors vacuum seal everything, hide it inside something boring, and send it like any other parcel. They call it stealth, and customers rate it. Stealth, ten out of ten. Thought it was a candle."
+    }
+   ]
+  },
+  {
+   "id": "post4",
+   "lines": [
+    {
+     "text": "And this is where the invisible internet bumps into the real world. A real person has to pack that parcel. A real person has to drop it at a real post office, in front of a real camera. And it has to arrive at a real front door."
+    }
+   ]
+  },
+  {
+   "id": "post5",
+   "lines": [
+    {
+     "text": "In twenty twenty three, one police operation across nine countries arrested two hundred and eighty eight people who'd been buying or selling on dark web markets."
+    }
+   ]
+  },
+  {
+   "id": "post6",
+   "lines": [
+    {
+     "text": "The network hid their clicks. It couldn't hide their parcels."
+    }
+   ]
+  },
+  {
+   "id": "ch5",
+   "lines": [
+    {
+     "text": "Chapter five. Can't you just get scammed?"
+    }
+   ]
+  },
+  {
+   "id": "ex1",
+   "lines": [
+    {
+     "text": "Remember the grown up holding everyone's sweets? Here's the question nobody asks. What if the grown up runs off?"
+    }
+   ]
+  },
+  {
+   "id": "ex2",
+   "lines": [
+    {
+     "text": "March, twenty fifteen. Evolution is the biggest market on the dark web. Its two bosses, who call themselves Verto and Kimble, are holding millions in customers' bitcoin."
+    }
+   ]
+  },
+  {
+   "id": "ex3",
+   "lines": [
+    {
+     "text": "Then, one day, the site is just gone. Along with an estimated twelve million dollars."
+    }
+   ]
+  },
+  {
+   "id": "ex4",
+   "lines": [
+    {
+     "text": "It's called an exit scam, and it keeps happening. Because who are the victims going to complain to? Hello, officer. Someone stole my drug money."
+    }
+   ]
+  },
+  {
+   "id": "ex5",
+   "lines": [
+    {
+     "text": "That's the dark web's open secret. A lot of it is scams. Especially the famous stuff."
+    }
+   ]
+  },
+  {
+   "id": "ex6",
+   "lines": [
+    {
+     "text": "Hitmen for hire have turned out, again and again, to be scammers who take the money and do nothing. We made a whole video about that, too."
+    }
+   ]
+  },
+  {
+   "id": "ex7",
+   "lines": [
+    {
+     "text": "And the red rooms, where you pay to watch something terrible live? Nobody has ever found one. Just pages that take your bitcoin, and show you a loading screen."
+    }
+   ]
+  },
+  {
+   "id": "ch6",
+   "lines": [
+    {
+     "text": "Chapter six. So how does anyone get caught?"
+    }
+   ]
+  },
+  {
+   "id": "cau1",
+   "lines": [
+    {
+     "text": "By now, you might be thinking. If all of this is so anonymous, how does anyone get caught?"
+    }
+   ]
+  },
+  {
+   "id": "cau2",
+   "lines": [
+    {
+     "text": "Here's the secret. The maths almost never breaks. People do."
+    }
+   ]
+  },
+  {
+   "id": "cau3",
+   "lines": [
+    {
+     "text": "Silk Road's boss once asked a coding question online, from his real email address. Alphabay's boss put his personal email address in the site's own welcome emails."
+    }
+   ]
+  },
+  {
+   "id": "cau4",
+   "lines": [
+    {
+     "text": "And sometimes, the police don't catch the shopkeepers at all. They become the shopkeeper."
+    }
+   ]
+  },
+  {
+   "id": "han1",
+   "lines": [
+    {
+     "text": "June, twenty seventeen. Dutch police secretly take over a market called Hansa. They don't shut it down. They run it. For a month."
+    }
+   ]
+  },
+  {
+   "id": "han2",
+   "lines": [
+    {
+     "text": "Then the F B I shuts Alphabay, the biggest market in the world, and its customers do the obvious thing. They move to Hansa. The number of vendors jumps from about a thousand to about eight thousand."
+    }
+   ]
+  },
+  {
+   "id": "han3",
+   "lines": [
+    {
+     "text": "It's like running away from one shop with your pockets full, hiding in the shop next door, and finding out the shop next door is a police station."
+    }
+   ]
+  },
+  {
+   "id": "han4",
+   "lines": [
+    {
+     "text": "When Hansa finally closed, police had collected around ten thousand buyers' addresses."
+    }
+   ]
+  },
+  {
+   "id": "han5",
+   "lines": [
+    {
+     "text": "If you want the full story of how those bosses got caught, that's our other video. It's linked at the end."
+    }
+   ]
+  },
+  {
+   "id": "ch7",
+   "lines": [
+    {
+     "text": "Chapter seven. So is the dark web evil?"
+    }
+   ]
+  },
+  {
+   "id": "good1",
+   "lines": [
+    {
+     "text": "So is the dark web just a crime supermarket? Here's the twist. Remember the crowd you need to hide in? Criminals are only part of that crowd."
+    }
+   ]
+  },
+  {
+   "id": "good2",
+   "lines": [
+    {
+     "text": "The B B C has a dark web website, so people in countries that block the B B C can still read the news. Facebook has one too."
+    }
+   ]
+  },
+  {
+   "id": "good3",
+   "lines": [
+    {
+     "text": "Big newspapers run dark web drop boxes, so whistleblowers can send them secrets without being traced. Journalists use it. Activists use it. Ordinary people living under governments that read their messages use it."
+    }
+   ]
+  },
+  {
+   "id": "good4",
+   "lines": [
+    {
+     "text": "The tool that hides a drug dealer is the same tool that hides a dissident. You can't build one without building the other. Which is exactly why the Navy gave it away."
+    }
+   ]
+  },
+  {
+   "id": "end1",
+   "lines": [
+    {
+     "text": "Which brings us back to Atlanta. How did they find Oxy Monster? Not by breaking Tor."
+    }
+   ]
+  },
+  {
+   "id": "end2",
+   "lines": [
+    {
+     "text": "Oxy Monster had a tip jar. Yes. A drug market moderator, with a tip jar. A bitcoin address where happy customers could say thanks."
+    }
+   ]
+  },
+  {
+   "id": "end3",
+   "lines": [
+    {
+     "text": "Agents read the notebook. Fifteen of the seventeen payments out of that tip jar went to accounts belonging to one man. Gal Valerius."
+    }
+   ]
+  },
+  {
+   "id": "end4",
+   "lines": [
+    {
+     "text": "Then they read his posts. Oxy Monster's posts on the forum. Gal's posts on his public Instagram and Twitter. Same habits. The same double exclamation marks. The same quotation marks. The occasional post in French."
+    }
+   ]
+  },
+  {
+   "id": "end5",
+   "lines": [
+    {
+     "text": "And the same sign off. Cheers."
+    }
+   ]
+  },
+  {
+   "id": "end6",
+   "lines": [
+    {
+     "text": "All they had to do was wait for him to come to America. And he did. For the beard contest."
+    }
+   ]
+  },
+  {
+   "id": "end7",
+   "lines": [
+    {
+     "text": "On his laptop at the airport, agents found Tor, the logins for Dream Market, about half a million dollars in bitcoin, and an encryption key with a name on it. Oxy Monster."
+    }
+   ]
+  },
+  {
+   "id": "end8",
+   "lines": [
+    {
+     "text": "In twenty eighteen, he was sentenced to twenty years in prison."
+    }
+   ]
+  },
+  {
+   "id": "end9",
+   "lines": [
+    {
+     "text": "So that's the dark web. A Navy invention, given away for free, that hides you in envelopes, pays in a notebook everyone can read, and delivers by post. The technology is almost perfect. The people using it aren't."
+    }
+   ]
+  },
+  {
+   "id": "end10",
+   "lines": [
+    {
+     "text": "Oxy Monster hid behind the best privacy tool ever built. And he was caught by the word, cheers."
+    }
+   ]
+  }
+ ]
+}
