@@ -1,0 +1,70 @@
+{
+ "video": "episodes/dark/008-talktalk/video.fixed.mp4",
+ "duration": 116.76,
+ "result": "FAIL",
+ "checks": [
+  {
+   "check": "dark",
+   "status": "WARN",
+   "detail": "dark stretch at 3.83-5.40s (91% dark), 5.60-6.30s (74% dark), 6.63-6.77s (86% dark), 23.07-23.17s (61% dark), 23.67-24.20s (88% dark), 28.93-31.17s (68% dark), 48.70-50.23s (73% dark), 62.37-64.13s (63% dark), 66.97-68.43s (64% dark), 83.73-83.87s (69% dark), 83.93-84.40s (64% dark), 84.80-85.23s (64% dark), 85.40-85.53s (62% dark), 85.60-86.10s (67% dark), 86.17-86.33s (63% dark), 100.40-102.07s (67% dark), 103.50-105.90s (62% dark), 105.97-106.10s (60% dark), 106.40-107.93s (74% dark): fine if the shot is meant to be dark, a bug if the camera is inside a wall or prop"
+  },
+  {
+   "check": "guard",
+   "status": "WARN",
+   "detail": "63 frame(s) still flagged after retries at 2.07s, 2.80s, 2.83s, 3.83s, 8.27s, 8.43s, 8.60s, 8.73s, 8.80s, 8.83s (genuine dark shot, or a glitch: check them)"
+  },
+  {
+   "check": "freeze",
+   "status": "PASS",
+   "detail": "picture keeps moving"
+  },
+  {
+   "check": "loudness",
+   "status": "PASS",
+   "detail": "-14.0 LUFS, true peak -4.4 dBTP (want -14 +/- 1.5, <= -1)"
+  },
+  {
+   "check": "clipping",
+   "status": "PASS",
+   "detail": "AUDIO OK"
+  },
+  {
+   "check": "hiss",
+   "status": "PASS",
+   "detail": "no broadband static"
+  },
+  {
+   "check": "silence",
+   "status": "PASS",
+   "detail": "no dead air"
+  },
+  {
+   "check": "balance",
+   "status": "WARN",
+   "detail": "voice.wav does not line up with the final mix (corr 0.05); skipped"
+  },
+  {
+   "check": "flicker",
+   "status": "WARN",
+   "detail": "13 one-frame pop(s), worst at 26.80s, 6.73s, 69.87s, 51.83s, 52.13s, 51.77s, 107.63s, 93.07s -> look at qa/flicker.jpg (before / pop / after): a flashing facade, vanishing ground or swimming shadow is a FAIL; snow, sparks or a cut are fine"
+  },
+  {
+   "check": "vanish",
+   "status": "PASS",
+   "detail": "nothing blinks out for a frame"
+  },
+  {
+   "check": "length",
+   "status": "PASS",
+   "detail": "116.8 s (daily Shorts aim for 25-31 s; set videos up to 3 min)"
+  },
+  {
+   "check": "overlap",
+   "status": "FAIL",
+   "detail": "the page has neither window.QA nor window.SETCHECK, so nothing checked that characters and props stay out of each other; add the one-line window.QA hook (tools/check_overlap.cjs header)"
+  }
+ ],
+ "contact_sheet": "episodes/dark/008-talktalk/qa/contact.jpg",
+ "review": null,
+ "review_mtime": 1796235957.1564329
+}
