@@ -1,0 +1,24 @@
+# Sluth story queue
+
+Leads only: source every claim from court records, DOJ releases or serious reporting. Top of the queue first.
+Prefer big, plain topics (dark web, hackers, heists, casinos, scams); niche ones got no reach on long-form.
+
+## Queue
+- Carna botnet: an anonymous researcher hijacks 420,000 devices to map the whole internet (Darknet Diaries 13)
+- DigiNotar: one hacked Dutch certificate company lets someone spy on 300,000 Iranians' Gmail (DD 3)
+- VTech: a hacker gets into a toy company and finds millions of children's photos and chats (DD 2)
+- TalkTalk: teenagers hack a phone company, then extort it (DD 4)
+- Operation Justina / Anonymous hospital attack (DD 14)
+- Ukraine/FBI arrest of a fake IT support ransomware gang (Nov 2026 news; check what is public)
+- ASOS "hacked" push alert (Oct 2026): only if more is public
+
+## Made (posted or ready)
+- 001 Operation Bayonet / AlphaBay (posted 26 Nov, 900 views by 2 Dec)
+- 002 Citibank / Vladimir Levin (posted, 141)
+- 002 Mt Gox (DD 9, posted, 1.2k)
+- 002 Video poker / Kane and Nestor (DD 18, posted, 3.5k, best)
+- 003 Phone hackers (DD 1): ready, not posted
+- 004 Stuxnet (DD 29, posted, 1.3k)
+- 005 Xbox Underground (DD 45-46): rejected look, not posted
+- 006 RansomwareHelp sting (allegation only): ready, not posted
+- 007 Courthouse / Iowa pen testers (DD 59, posted, 1.6k)
