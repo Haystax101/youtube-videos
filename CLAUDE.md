@@ -246,3 +246,38 @@ Length is flexible, roughly 6-12 minutes; stop when the idea runs out, don't pad
 5. Run the quality gate (`qa-video` skill) on the downloaded video. Log a row in `episodes/long/LOG.md`, deliver to `/mnt/project-files/gary-tries-it/long/`
    and post to george with title, description (with chapter timestamps from
    `timeline.json` card beats) and tags; upload if enabled.
+
+## Sluth daily dark Short
+
+Sluth (YouTube channel UCJZDiv9Ym9TY-hrdy9yzTXg) is george's darknet true-story channel. Daily since
+george's go-ahead on 2026-12-02: **one Short a day, a second only if both clear the quality gate**; george uploads
+by hand. Quality over quantity: if the day's Short fails the bar, fix it or deliver nothing and say why. None of the
+World of How rules above apply here (Ricks look, Fish facts, experiments.json, Gary, CTA arms): Sluth keeps its own
+established style (george, 2026-12-02: "their style seems to work so i think we keep their existing style").
+
+1. Stats: our YT_* token is World of How's, so read Sluth's PUBLIC numbers (views, likes, comments, age) with the Data
+   API (`pipeline/youtube.py` `token()` + `get(API+'/channels'|'/playlistItems'|'/videos', ...)`, channel id above) and
+   append one dated line per video to `episodes/dark/stats.md`. Say in the post which Short is ahead and why you think so
+   (label guesses as guesses). Match uploads to episodes by title.
+2. Pick the story from `writing/dark-ideas.md` (top of the queue first; move it to Used). Leads: Darknet Diaries
+   episodes (darknetdiaries.com transcripts, leads only) and recent cases. Source every claim yourself from court
+   records, DOJ press releases and serious reporting; never copy DD wording or audio. Allegations stay "allegedly".
+   Big, plain topics beat niche ones (dark web, hackers, heists, casinos, scams).
+3. Script `episodes/dark/NNN-slug/script.json` (next free number): about 2:00-2:30, cold open on the most dramatic
+   moment with a short bold hook (no numbers or jargon in the hook), chronological story with a turn, a small security
+   takeaway only where it fits, ironic last line. Spell everything as spoken (lint). Narration is Chatterbox
+   "michael" (`"narrator_engine": "chatterbox"`, `cb_speed` 1.12) via `chatterbox-request.txt`, as in 007-courthouse.
+   Check names by ear with sherpa ASR. Push the script for the voice first and build while it runs.
+4. Look: the template is `episodes/dark/004-stuxnet` (src/ parts concatenated by `build.sh` into the page,
+   `chars2d.js` pale pearly-white faces, vivid detailed angular sets, score.py + mix.py + audio.sh); `002-video-poker`
+   (best Short so far, 3.5k views by 2 Dec) is the same family. Copy the folder and build new sets and shots. Keep the
+   overlay canvas `willReadFrequently` + pixel-fill fix (or label cards flash). Characters must act, not stand still;
+   bustling scenes and a moving camera (george on 007). Tone-only SFX, never filtered noise.
+5. Render on 8 GitHub runners via `render-set-request.txt` (make-set-video skill). Quality gate: `qa-video` skill,
+   `python3 tools/qa.py EP --page EP/page.html --fix` with no FAIL, plus your review of `EP/qa/contact.jpg` against the
+   bar (high fidelity, vibrant, nothing that looks unrealistic or cheap, readable maps and screens).
+6. Append a row to `episodes/dark/LOG.md`, commit script, timeline and code to `main` (never .mp4/.wav), push.
+7. Deliver: re-encode (`-crf 20 -maxrate 16M -bufsize 32M`) to `/mnt/project-files/dark-stories/NNN-slug.mp4` plus
+   `NNN-slug-upload.md` (title, description with sources and "Further listening: Darknet Diaries, episode N", 3-5
+   hashtags in the description only, never in the title; 3 layout-only thumbnail prompts, no generated thumbnails),
+   then post both to george with a suggested upload time (about 18:00 London).

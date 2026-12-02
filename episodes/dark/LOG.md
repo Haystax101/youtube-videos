@@ -1,0 +1,12 @@
+# Sluth Shorts log
+
+| # | slug | date | story (lead) | look | voice | length | notes |
+|---|---|---|---|---|---|---|---|
+| 001 | alphabay | 2026-11-26 | Operation Bayonet | noir-toon | Kokoro | 2:32 | posted, 900 views (2 Dec) |
+| 002 | citibank | 2026-11-26 | Vladimir Levin | noir-toon | Kokoro | 2:30 | posted, 141 views; hashtags in title |
+| 002 | mt-gox | 2026-11-26 | DD 9 | noir-toon | Kokoro | 2:58 | posted, 1.2k views |
+| 002 | video-poker | 2026-11-26 | DD 18 | noir-toon | Kokoro | 2:05 | posted, 3.5k views (best) |
+| 003 | phone-hackers | 2026-11-26 | DD 1 | noir-toon | Kokoro | | ready, not posted |
+| 004 | stuxnet | 2026-11-26 | DD 29 | vivid | Kokoro | 2:34 | posted, 1.3k views |
+| 006 | ransomware-help | 2026-11-27 | FBI sting (news) | vivid | Kokoro | | ready, not posted |
+| 007 | courthouse | 2026-11-29 | DD 59 | sticky | Chatterbox michael | 2:06 | posted, 1.6k views |
