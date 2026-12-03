@@ -1,0 +1,202 @@
+{
+ "title": "America's giant snow cruiser could only drive backwards",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael",
+  "crew": "bm_lewis"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 0.3,
+ "music": {
+  "mood": "epic"
+ },
+ "pronounce": {},
+ "label": "CAN'T DRIVE ON *SNOW*",
+ "beats": [
+  {
+   "id": "hook",
+   "hook": true,
+   "label": "CAN'T DRIVE ON *SNOW*",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "What happens when you build a giant car for Antarctica, and it can't drive on snow?"
+    }
+   ]
+  },
+  {
+   "id": "setting",
+   "label": "CHICAGO, 1939",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "In nineteen thirty nine, Thomas Poulter built the Snow Cruiser, a red monster as long as four cars, with a plane on its roof."
+    }
+   ]
+  },
+  {
+   "id": "bridge",
+   "label": "OHIO",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "On the way to the port, the steering failed and it rolled off a bridge into a stream."
+    }
+   ]
+  },
+  {
+   "id": "ramp",
+   "label": "ANTARCTICA, 1940",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "In Antarctica, as it rolled off the ship, one wheel smashed straight through the ramp."
+    }
+   ]
+  },
+  {
+   "id": "spin",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then they hit the throttle. The tyres just spun, and it sank three feet into the snow."
+    }
+   ]
+  },
+  {
+   "id": "chains",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Spare tyres, chains, nothing worked. A snow car that couldn't drive on snow."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So how do you move a thirty four tonne bus that won't go forwards?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, Poulter made the tyres completely smooth, so snow couldn't clog the tread. But no tread means nothing to grip."
+    }
+   ]
+  },
+  {
+   "id": "reverse",
+   "hold": 0.05,
+   "lines": [
+    {
+     "speaker": "crew",
+     "text": "Try it backwards!"
+    },
+    {
+     "text": "And in reverse, for some reason, the giant wheels actually bit."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like slipping up an icy hill in socks, then finding you do better walking backwards."
+    }
+   ]
+  },
+  {
+   "id": "trip",
+   "label": "ABOUT 90 MILES",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So they drove it backwards. Their longest trip, about ninety miles, was entirely in reverse."
+    }
+   ]
+  },
+  {
+   "id": "found",
+   "label": "1958",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then the war came and it was abandoned. In nineteen fifty eight, explorers dug it out of twenty three feet of snow."
+    }
+   ]
+  },
+  {
+   "id": "pay",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then the ice shelf it sat on broke off into the sea. The car that could barely move is now somewhere nobody can find it."
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "epic",
+   "ending_cta": "none",
+   "speed": 1.12,
+   "narrator": "chatterbox_michael",
+   "hook_form": "question",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "survives",
+   "look": "ricks",
+   "length": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d"
+  },
+  "ending_cta": "none",
+  "hypothesis": "First daily Short on the Ricks-look template (george 2 Dec). A comic engineering failure with a strong question hook over the most absurd image (a huge red snow bus spinning its wheels) tests whether a funny failure holds as well as the history-crime stories; epic score at the calm 1.12 pace.",
+  "facts": [
+   {
+    "claim": "The Antarctic Snow Cruiser was designed by Thomas Poulter (second in command of Byrd's second Antarctic expedition), built at the Pullman Company near Chicago in 1939 (first started 24 October 1939); about 17 m long (55 ft 9 in), 6 m wide, 34,000 kg (75,000 lb), crew of five, living quarters, galley and lab, with a pad on the roof carrying a Beechcraft biplane.",
+    "source": "Wikipedia, 'Antarctic Snow Cruiser'; Polar Record, 'Dr Poulter's Antarctic Snow Cruiser' (doi 10.1017/S0032247400028321)"
+   },
+   {
+    "claim": "On the drive to Boston a steering failure sent it off a small bridge on the Lincoln Highway into a stream near Gomer, Ohio, where it stayed for three days.",
+    "source": "Wikipedia; Ohio State University Byrd Polar Center, 'Antarctic Snow Cruiser, Gomer, Ohio'"
+   },
+   {
+    "claim": "Shipped on USCGC North Star, it arrived at Little America (Bay of Whales) in January 1940; while unloading, one wheel broke through the timber ramp.",
+    "source": "Wikipedia; Papers Past, Gisborne Herald 10 Jan 1940 'Byrd's Snowcruiser'"
+   },
+   {
+    "claim": "Its 3 m Goodyear tyres were smooth and treadless (chosen so snow would not encrust them); they spun and sank up to 3 ft into the snow; spare tyres on the front and chains on the rear did not fix it.",
+    "source": "Wikipedia; Hagerty, 'The lost 1939 Antarctic Snow Cruiser...'"
+   },
+   {
+    "claim": "The crew found the tyres gripped better in reverse; the longest trek, 92 miles (148 km; other accounts about 100 miles), was driven entirely backwards. Script says 'about ninety miles'.",
+    "source": "Wikipedia; The Drive (2020), 'There's a massive Antarctic exploration vehicle lost somewhere at the bottom of the world'"
+   },
+   {
+    "claim": "Funding stopped as the US turned to World War Two; it was left at Little America III (December 1940). In 1958 an expedition dug it out from under 23 ft (7 m) of snow; later expeditions found no trace. Part of the Ross Ice Shelf broke off through Little America in 1963, and it is presumed lost at sea or buried.",
+    "source": "Wikipedia; The Drive (2020); Hagerty"
+   }
+  ],
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 4,
+   "pace": 4,
+   "craft": 4
+  },
+  "notes": "'Try it backwards!' is a dramatised crew line. Payoff hedged: nobody knows where it is (sea or ice)."
+ }
+}
