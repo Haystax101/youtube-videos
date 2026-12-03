@@ -28,3 +28,6 @@ episodes/*/stills/
 prototypes/*/*/out/
 # committed CC0 model subset (the bare "models" line above is the TTS model cache)
 !prototypes/ricks-look/models/
+episodes/**/chunks/
+episodes/**/frame_guard.json
+episodes/**/qa/
