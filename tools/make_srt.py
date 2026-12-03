@@ -2,7 +2,7 @@
 import json, re, sys
 FIX = [(r'\b((?:[A-Z] ){1,4}[A-Z])(?=s?\b)', lambda m: m.group(1).replace(' ', '')), (r'\bAlpha Bay\b', 'AlphaBay'), (r'\bWanna Cry\b', 'WannaCry'), (r'\bNot Petya\b', 'NotPetya'), (r'\bMursk\b', 'Maersk'),
        (r'\bIlfracoom\b', 'Ilfracombe'), (r'\bHyuk\b', 'Hyok'), (r'\bdee doss\b', 'DDoS'), (r'\bME Doc\b', 'M.E.Doc'), (r'\bMalware Tech\b', 'MalwareTech'),
-       (r'\bEternal Blue\b', 'EternalBlue'), (r'\bBessa\b', 'Besa'), (r'\bnine one one\b', '911'), (r'\bMontairo\b', 'Monteiro'), (r'\b[Dd]og day god\b', 'dogdaygod'),
+       (r'\bEternal Blue\b', 'EternalBlue'), (r'\bBessa\b', 'Besa'), (r'\bnine one one\b', '911'), (r'\bMontairo\b', 'Monteiro'), (r'\bOxy Monster\b', 'OxyMonster'), (r'\bValerius\b', 'Vallerius'), (r'\bJames Jong\b', 'James Zhong'), (r'\bJong\b', 'Zhong'), (r'\bAlphabay\b', 'AlphaBay'), (r'\bEbay\b', 'eBay'), (r'\b[Dd]og day god\b', 'dogdaygod'),
        (r'\btwenty (ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b', lambda m: str(2000 + ['ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'].index(m.group(1)) + 10))]
 def clean(t):
     for a, b in FIX: t = re.sub(a, b, t)

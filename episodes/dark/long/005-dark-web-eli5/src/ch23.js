@@ -712,19 +712,21 @@ export default function ({ add, B, nth, end }) {
 
   { // hammering WITHDRAW: paid again, and again, and again
     const tPr = B(43, 'pressed') - 0.1, ag = [nth(43, 'again', 1), nth(43, 'again', 2), nth(43, 'again', 3)];
-    const clicks = (t) => Math.max(0, Math.floor((t - tPr) / 0.13) + 1) * (t > tPr ? 1 : 0);
+    const P = 0.3, clicks = (t) => Math.max(0, Math.floor((t - tPr) / P) + 1) * (t > tPr ? 1 : 0);   // calm steady clicking (QA flagged a per-frame list pop at 0.13 s)
     add(tWd, 'withdraw button', (c, t, k, L) => {
       deskBg(c, '#141a26'); cam(c, k, { x: 960, y: 500, z: 1.0 }, { x: 960, y: 500, z: 1.06 });
       monitor(c, 300, 90, 1320, 740, ([x, y, w, h]) => {
         c.fillStyle = '#f4f1e4'; c.fillRect(x, y, w, h); c.fillStyle = '#efe8d0'; c.fillRect(x, y, w, 100); T(c, 'Silk Road', x + 40, y + 52, '56px "Special Elite"', '#2f6a3a', 'left'); T(c, 'my account', x + 380, y + 60, '28px "Special Elite"', '#6a6a5a', 'left');
         T(c, 'Withdraw bitcoin', x + 80, y + 170, '34px "Special Elite"', INK, 'left'); rr(c, x + 80, y + 210, 560, 56, 6); fillStroke(c, '#fff', '#8a8470', 2.5); T(c, '1Jx7… (my address)', x + 100, y + 239, '26px "Special Elite"', '#6a6a5a', 'left');
-        const n = clicks(t), down = t > tPr && ((t - tPr) % 0.13) < 0.05;
+        const n = clicks(t), down = t > tPr && ((t - tPr) % P) < 0.1;
         c.save(); c.translate(x + 360, y + 400); c.scale(down ? 0.94 : 1, down ? 0.94 : 1); rr(c, -230, -64, 460, 128, 20); fillStroke(c, down ? '#2f8a4a' : '#3fae5e', INK, 5); T(c, 'WITHDRAW', 0, 6, '72px "Lilita One"', '#fff'); c.restore();
         cursor(c, x + 470 + (down ? 4 : 0), y + 420 + (down ? 4 : 0), 1.6, down ? 1 : 0);
         // toasts stacking on the right
         T(c, 'Sent: ' + n, x + w - 60, y + 160, '900 40px "Nunito"', n ? '#c7342a' : '#6a6a5a', 'right');
         c.save(); c.beginPath(); c.rect(x + 760, y + 200, w - 790, h - 220); c.clip();
-        for (let i = Math.max(0, n - 7); i < n; i++) { const yy = y + 230 + (n - 1 - i) * 66 - (1 - clamp(((t - tPr) - (i * 0.13)) / 0.1)) * 30; rr(c, x + 780, yy, w - 830, 54, 10); fillStroke(c, '#dff3e2', INK, 2.5); T(c, '✔ withdrawal sent', x + 800, yy + 28, '800 26px "Nunito"', '#2f6a3a', 'left'); }
+        const fr = t > tPr ? clamp((((t - tPr) % P)) / 0.2) : 1, sl = (1 - (1 - fr) * (1 - fr)) * 66 - 66;   // whole stack eases down one row per click
+        for (let i = Math.max(0, n - 8); i < n; i++) { const yy = y + 230 + (n - 1 - i) * 66 + sl; c.globalAlpha = i === n - 1 ? fr : 1; rr(c, x + 780, yy, w - 830, 54, 10); fillStroke(c, '#dff3e2', INK, 2.5); T(c, '✔ withdrawal sent', x + 800, yy + 28, '800 26px "Nunito"', '#2f6a3a', 'left'); }
+        c.globalAlpha = 1;
         c.restore();
         ag.forEach((a, i) => { const pk = clamp((t - a + 0.1) / 0.3); if (pk > 0) { c.save(); c.translate(x + 200 + i * 260, y + 600); c.rotate(-0.1 + i * 0.08); c.scale(pop(pk), pop(pk)); rr(c, -110, -42, 220, 84, 12); fillStroke(c, '#f4c542', INK, 4); T(c, 'PAID!', 0, 4, '54px "Lilita One"', INK); c.restore(); } });
       });
