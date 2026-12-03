@@ -1,0 +1,92 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 800 900; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+html,body{margin:0;background:#000;overflow:hidden} #stage{position:relative;width:1080px;height:1920px;overflow:hidden} canvas{position:absolute;inset:0}
+#lab{position:absolute;left:0;right:0;top:40px;text-align:center;font:800 40px Poppins;color:#fff;-webkit-text-stroke:8px #17121c;paint-order:stroke fill}
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><div id="lab"></div></div>
+<script type="module">
+// Test page for snowcruiser.js (the 1939 Antarctic Snow Cruiser + Beechcraft Staggerwing) on plain snow.
+// One tile per page load (?tile=NAME), through makeLook (sRGB, ink, no lens, grade 'neutral', sat 1.08) with tone.js
+// two-tone light, as episodes/023-borrowed-ammo. Render: node rend.cjs   Sheet: python3 sheet.py
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { makeLook, inkClass } from '../look.js';
+import { makeSticky } from '../sticky.js';
+import * as K from '../kit.js';
+import * as PR from '../props.js';
+import * as TONE from '../tone.js';
+import { snowCruiser, staggerwing } from '../snowcruiser.js';
+
+const q = new URLSearchParams(location.search), TILE = q.get('tile') || 'f34', W = 1080, H = 1920, T0 = 1.3;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 4000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass }, exposure: 1.0, sat: 1.08, warm: 0.0, bloom: 0.32, srgb: true, ink: true, lens: false, grade: 'neutral' });
+L.bloomPass.threshold = 0.96; L.bloomPass.strength = 0.28; PR.setInk(true);
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9), sun = new THREE.DirectionalLight('#ffffff', 2.4), fill = new THREE.DirectionalLight('#9cc0ff', 0.4);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); { const sc = sun.shadow.camera; sc.near = 1; sc.far = 200; } fill.position.set(30, 20, 40); scene.add(hemi, sun, sun.target, fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY); inkClass(SKY, 'hidden');
+const TN = TONE.makeTone(THREE);
+const skip = [SKY], CAST = [];
+let tonePreset = TONE.PRESETS.day, shadowHalf = 14, sunOpt = {};
+const look = (c) => { cam.position.copy(c.p); cam.lookAt(c.l); cam.userData.look = c.l.clone(); };
+const char = (spec, p, ry, pose = 'idle', expr = 'neutral', o = {}) => { const c = makeSticky(THREE, spec); scene.add(c.root); CAST.push({ c, p, ry, pose, expr, o }); skip.push(c.root); inkClass(c.root, 'occluder'); return c; };
+const LABEL = (s) => { document.getElementById('lab').textContent = s; };
+
+// plain Antarctic snow: painted wind ripples (sastrugi), blue shade blotches, sparkle; a few low drifts for depth
+function snowTex() { return K.paint(THREE, 1024, 1024, (x, hx, w, h) => { const r = K.rng(12), base = '#e4ecf6'; x.fillStyle = base; x.fillRect(0, 0, w, h);
+  K.blotch(x, w, h, r, 70, [K.shade(base, 0.9), 'rgb(214,226,246)', 'rgb(246,248,252)'], 0.12, 0.24, 40, 200);
+  for (let i = 0; i < 160; i++) { const u = r() * w, v = r() * h, l = 60 + r() * 160; x.strokeStyle = 'rgba(176,196,232,.35)'; x.lineWidth = 3 + r() * 4; x.beginPath(); x.moveTo(u, v); x.quadraticCurveTo(u + l / 2, v - 8 + r() * 16, u + l, v + (r() - 0.5) * 10); x.stroke();
+    hx.strokeStyle = '#a8a8a8'; hx.lineWidth = 8; hx.beginPath(); hx.moveTo(u, v - 4); hx.quadraticCurveTo(u + l / 2, v - 12, u + l, v - 4); hx.stroke(); }
+  for (let i = 0; i < 2500; i++) { x.fillStyle = 'rgba(255,255,255,.8)'; x.fillRect(r() * w, r() * h, 2, 2); } }, { strength: 1.6, rx: 1, ry: 1 }); }
+function snowField() { const t = snowTex(); t.map.repeat.set(60, 60); t.normalMap.repeat.set(60, 60);
+  const m = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.9 });
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200).rotateX(-Math.PI / 2), m); g.receiveShadow = true; g.userData.inkClass = 'silhouette'; scene.add(g);
+  const dm = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughness: 0.9, color: '#f2f6ff' }); const r = K.rng(5);
+  for (let i = 0; i < 26; i++) { const a = r() * Math.PI * 2, d = 45 + r() * 160, s = 6 + r() * 18; const d1 = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), dm);
+    d1.scale.set(s * (1.5 + r()), s * 0.18, s); d1.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); d1.rotation.y = r() * 3; d1.castShadow = d1.receiveShadow = true; d1.userData.inkClass = 'silhouette'; scene.add(d1); }
+  // far ice ridge
+  for (let i = 0; i < 12; i++) { const a = -0.9 + i * 0.32, d = 380 + r() * 80, s = 30 + r() * 40; const m2 = new THREE.Mesh(new THREE.ConeGeometry(s, s * (0.4 + r() * 0.4), 5), new THREE.MeshStandardMaterial({ color: '#dfe8f6', roughness: 0.9 }));
+    m2.position.set(Math.cos(a) * d, s * 0.15, -Math.sin(a) * d - 60); m2.rotation.y = r() * 3; scene.add(m2); } }
+const env = (preset = 'day') => { tonePreset = TONE.PRESETS[preset]; const e = tonePreset.env; SKY.material.userData.set(e); scene.fog = new THREE.Fog(e.fog[0], e.fog[1], e.fog[2]);
+  const CL = K.cloudSky(THREE, { seed: 31 }); scene.add(CL); inkClass(CL, 'hidden'); skip.push(CL); CL.children.forEach(c => c.userData.mat.userData.set(e.clouds)); };
+const PARKA = (i) => ({ costume: { base: ['#e8742a', '#2f4f9a', '#3f8a5a'][i % 3], vest: '#f2ece0', buttons: '#f2c24a' }, hat: ['knit', 'beanie', 'flatcap'][i % 3], seed: 50 + i });
+
+let SC = null;
+const cruiser = (o = {}) => { SC = snowCruiser(THREE, o); scene.add(SC); return SC; };
+const TILES = {
+  f34() { env(); snowField(); cruiser(); char(PARKA(0), V(4.5, 0, 6.2), 0.9, 'point', 'grin'); look({ p: V(19, 5.2, 22), l: V(-0.8, 3.0, 0) }); LABEL('3/4 front'); },
+  side() { env(); snowField(); cruiser(); char(PARKA(1), SC.userData.marks.door.clone().add(V(0.9, 0, 0.3)), 0, 'wave', 'grin'); look({ p: V(0.5, 3.4, 40), l: V(0, 3.0, 0) }); LABEL('side'); },
+  r34() { env(); snowField(); cruiser(); look({ p: V(-21, 7.5, 18), l: V(-0.5, 3.2, 0) }); sunOpt = { side: -1 }; LABEL('rear 3/4'); },
+  wheel() { env(); snowField(); cruiser(); char(PARKA(2), V(4.8, 0, 4.4), -2.4, 'hips', 'worried'); look({ p: V(7.2, 1.0, 9.4), l: V(3.2, 1.9, 2.4) }); shadowHalf = 8; LABEL('wheel close-up: no tread'); },
+  top() { env(); snowField(); cruiser(); look({ p: V(-12, 19, 12), l: V(-1.2, 4.2, 0) }); LABEL('top: plane on the roof'); },
+  chains() { env(); snowField(); cruiser({ chains: true, spares: true }); SC.userData.spin(0.4); look({ p: V(15, 2.4, 19), l: V(-0.5, 2.2, 0) }); LABEL('chains + spare tyres on'); },
+  nose() { env(); snowField(); cruiser(); look({ p: V(16, 4.5, 6), l: V(6.5, 3.2, 0) }); LABEL('nose'); },
+  night() { env('night'); snowField(); cruiser({ lights: 1 }); look({ p: V(22, 5, 24), l: V(0, 2.8, 0) }); LABEL('night: lights(1)'); },
+  plane() { env(); snowField(); const p = staggerwing(THREE, {}); scene.add(p); p.rotation.y = 0.35; look({ p: V(7.5, 3.0, 11), l: V(-1.6, 1.5, 0) }); shadowHalf = 8; LABEL('staggerwing alone'); },
+  retract() { env(); snowField(); cruiser(); SC.userData.setRetract(1); look({ p: V(0.5, 3.0, 48), l: V(0, 2.2, 0) }); LABEL('setRetract(1)'); },
+};
+TILES[TILE]();
+if (window.ASSETS_READY) await window.ASSETS_READY;
+TN.set(tonePreset); const E = tonePreset.env; hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+window.TONE_WRAPPED = TN.wrapScene(scene, { skip, env: E.envI ?? 0.25 });
+scene.environment = K.envFrom(THREE, L.renderer, SKY);
+const lk = cam.userData.look; const dir = TONE.sunDir(THREE, cam.position, lk, tonePreset, sunOpt);
+sun.target.position.copy(lk); sun.position.copy(lk).addScaledVector(dir, 80); SKY.material.userData.set({ sunDir: dir }); SKY.position.copy(cam.position);
+{ const sc = sun.shadow.camera, h = Math.max(shadowHalf, 14); sc.left = sc.bottom = -h; sc.right = sc.top = h; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025 * h / 9; }
+cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+for (const { c, p, ry, pose, expr, o } of CAST) { c.place(cam, p, ry, pose, expr, T0, { still: true, ...o }); c.setLight(tonePreset.head || 'day', { sun: dir, lit: true }); }
+L.dof(10, 0, 0);
+let tris = 0, calls = 0, scTris = 0; scene.traverse((o) => { if (o.isMesh && o.visible) { calls++; const t = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; tris += t; } });
+if (SC) SC.traverse((o) => { if (o.isMesh) scTris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+const cnt = (r, vis) => { let t = 0; r?.traverse((o) => { if (o.isMesh && (!vis || o.visible)) t += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; }); return Math.round(t); };
+const BR = SC ? { body: cnt(SC.userData.body) - cnt(SC.userData.plane), plane: cnt(SC.userData.plane), wheels: SC.userData.wheels.reduce((a, w) => a + cnt(w), 0), chains: SC.userData.chains.reduce((a, w) => a + cnt(w), 0), spares: SC.userData.spares.reduce((a, w) => a + cnt(w), 0) } : null;
+window.INFO = { br: BR, tile: TILE, tris: Math.round(tris), meshes: calls, cruiserTrisAll: Math.round(scTris), tone: window.TONE_WRAPPED };
+window.renderFrame = () => L.render(); L.render(); window.READY = true;
+</script></body></html>

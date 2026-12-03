@@ -1,0 +1,84 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 800 900; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+html,body{margin:0;background:#000;overflow:hidden} #stage{position:relative;width:1080px;height:1920px;overflow:hidden} canvas{position:absolute;inset:0}
+#lab{position:absolute;left:0;right:0;top:40px;text-align:center;font:800 40px Poppins;color:#fff;-webkit-text-stroke:8px #17121c;paint-order:stroke fill}
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><div id="lab"></div></div>
+<script type="module">
+// Test page for period.js (Snow Cruiser Short sets): factoryYard, countryBridge, northStar, icyHill. One tile per load
+// (?tile=SET_CAM, e.g. yard_wide), through makeLook (sRGB, ink, grade 'neutral', sat 1.08) and tone.js 'day', with
+// sticky.js characters at the sets' marks for scale and a plain red stand-in for the 17 m Snow Cruiser (built elsewhere).
+// Render: node rend.cjs yard_wide,bridge_crash,...   Sheet: python3 sheet.py
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { makeLook, inkClass } from '../look.js';
+import { makeSticky } from '../sticky.js';
+import * as K from '../kit.js';
+import * as PR from '../props.js';
+import * as TONE from '../tone.js';
+import * as PER from '../period.js';
+
+const q = new URLSearchParams(location.search), TILE = q.get('tile') || 'yard_wide', W = 1080, H = 1920, T0 = 1.3;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(39, W / H, 0.05, 4000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass }, exposure: 1.0, sat: 1.08, warm: 0.0, bloom: 0.32, srgb: true, ink: true, lens: false, grade: 'neutral' });
+L.bloomPass.threshold = 0.96; L.bloomPass.strength = 0.28; PR.setInk(true);
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9), sun = new THREE.DirectionalLight('#ffffff', 2.4), fill = new THREE.DirectionalLight('#9cc0ff', 0.4);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); { const sc = sun.shadow.camera; sc.near = 1; sc.far = 300; } fill.position.set(30, 20, 40); scene.add(hemi, sun, sun.target, fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY); inkClass(SKY, 'hidden');
+const TN = TONE.makeTone(THREE);
+const skip = [SKY], CAST = [], UPD = [];
+const tonePreset = TONE.PRESETS.day; let SEA = null, CLOUDS = null, shadowHalf = 14, sunOpt = {};
+const look = (c) => { cam.position.copy(c.p); cam.lookAt(c.l); cam.userData.look = c.l.clone(); };
+const char = (spec, p, ry, pose = 'idle', expr = 'neutral', o = {}) => { const c = makeSticky(THREE, spec); scene.add(c.root); CAST.push({ c, p, ry, pose, expr, o }); skip.push(c.root); inkClass(c.root, 'occluder'); return c; };
+const e = tonePreset.env; SKY.material.userData.set(e); scene.fog = new THREE.Fog(e.fog[0], e.fog[1], e.fog[2]);
+CLOUDS = K.cloudSky(THREE, { seed: 31 }); scene.add(CLOUDS); inkClass(CLOUDS, 'hidden'); skip.push(CLOUDS); CLOUDS.children.forEach(c => c.userData.mat.userData.set(e.clouds));
+const LABEL = (s) => { document.getElementById('lab').textContent = s; };
+const set = (S) => { scene.add(S); skip.push(...(S.userData.skipTone || [])); UPD.push(S.userData.update); return S; };
+const COAT = (i) => ({ costume: { base: ['#3a3a44', '#6a4a32', '#2f4f7a', '#7a2a34', '#4a5a3a', '#8a6a4a'][i % 6], vest: '#f2ece0' }, hat: ['bowler', 'flatcap', 'flatcap', 'bowler', 'knit', 'flatcap'][i % 6], seed: 40 + i });
+// stand-in for the Snow Cruiser (17 x 6 x 4.5 m, 3 m tyres): only so the sets read at scale here
+function cruiser(pos, yaw = 0, pitch = 0) { const g = new THREE.Group(), red = new THREE.MeshStandardMaterial({ color: '#d8302a', roughness: 0.4 }), blk = new THREE.MeshStandardMaterial({ color: '#2e2e34', roughness: 0.8 });
+  const b = new THREE.Mesh(new THREE.BoxGeometry(17, 3.0, 6), red); b.position.y = 2.6; g.add(b); const c = new THREE.Mesh(new THREE.BoxGeometry(3, 1.0, 5), red); c.position.set(6.2, 4.6, 0); g.add(c);
+  for (const x of [-3, 3]) for (const z of [-2.4, 2.4]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 1, 24), blk); w.rotation.x = Math.PI / 2; w.position.set(x, 1.5, z); g.add(w); }
+  g.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } }); g.position.copy(pos); g.rotation.order = 'YXZ'; g.rotation.y = yaw; g.rotation.z = -pitch; scene.add(g); return g; }
+
+async function yard(camName) { const Y = set(await PER.factoryYard(THREE, {})); const m = Y.userData.marks; cruiser(m.vehicle);
+  m.crowd.forEach((p, i) => char(COAT(i), p, m.crowdFace[i], i % 3 ? 'idle' : 'point', i % 2 ? 'happy' : 'neutral'));
+  char({ costume: { base: '#2a2a34', vest: '#f2ece0' }, hat: 'bowler', seed: 7 }, m.press, 2.4, 'point', 'grin'); char(COAT(9), m.pressCam, 2.0);
+  look(Y.userData.cams[camName]); shadowHalf = camName === 'wide' ? 40 : 18; LABEL('factoryYard ' + camName); }
+async function bridge(camName) { const B = set(await PER.countryBridge(THREE, {})); const m = B.userData.marks, c = B.userData.crash; cruiser(c.pos, c.yaw, c.pitch);
+  m.onlookers.forEach((p, i) => char(COAT(i + 2), p, m.onlookerFace[i], i % 3 === 1 ? 'point' : 'idle', 'worried'));
+  look(B.userData.cams[camName]); shadowHalf = camName === 'farm' || camName === 'wide' ? 40 : 20; LABEL('countryBridge ' + camName); }
+function ship(camName) { SEA = K.makeSea(THREE, { size: 3200 }); scene.add(SEA); inkClass(SEA, 'occluder'); skip.push(SEA);
+  const S = set(PER.northStar(THREE, { ice: true })); const m = S.userData.marks;
+  m.crew.forEach((p, i) => char({ costume: { base: i % 2 ? '#2f3f6a' : '#3a3a44', vest: '#f2ece0' }, hat: i === 3 ? 'captain' : 'knit', seed: 60 + i }, p, i === 3 ? 1.2 : Math.PI / 2, 'idle', 'neutral'));
+  if (camName === 'bridge') char({ costume: { base: '#2f3f6a', vest: '#f2ece0' }, hat: 'captain', seed: 70 }, m.bridge, Math.PI / 2, 'idle', 'neutral');
+  look(S.userData.cams[camName]); shadowHalf = camName === 'wide' || camName === 'side' ? 45 : 16; LABEL('northStar ' + camName); }
+async function hill(camName) { const Hh = set(await PER.icyHill(THREE, {})); const m = Hh.userData.marks;
+  char({ costume: { base: '#c8402a', vest: '#f2ece0' }, hat: 'beanie', seed: 3 }, m.slip, Math.PI / 2, 'idle', 'worried'); char({ costume: { base: '#2f6ab8', vest: '#f2ece0' }, hat: 'beanie', seed: 4 }, m.top, -Math.PI / 2, 'point', 'grin');
+  look(Hh.userData.cams[camName]); shadowHalf = camName === 'wide' ? 30 : 14; LABEL('icyHill ' + camName); }
+const [setName, camName] = TILE.split('_');
+await ({ yard, bridge, ship, hill })[setName](camName);
+try { const A = await import('../assets.js'); await A.ready(); } catch (e) { /* none */ }
+TN.set(tonePreset); const E = tonePreset.env; hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+window.TONE_WRAPPED = TN.wrapScene(scene, { skip, env: E.envI ?? 0.25 });
+scene.environment = K.envFrom(THREE, L.renderer, SKY);
+const lk = cam.userData.look; const dir = TONE.sunDir(THREE, cam.position, lk, tonePreset, sunOpt);
+const ctr = lk.clone(); sun.target.position.copy(ctr); sun.position.copy(ctr).addScaledVector(dir, 150); SKY.material.userData.set({ sunDir: dir }); SKY.position.copy(cam.position);
+{ const sc = sun.shadow.camera, h = Math.max(shadowHalf, 10); sc.left = sc.bottom = -h; sc.right = sc.top = h; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025 * h / 9; }
+if (CLOUDS) { CLOUDS.position.set(cam.position.x * 0.9, 0, cam.position.z * 0.9); CLOUDS.children[0]?.userData.mat.userData.set({ sunDir: dir }); }
+cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+for (const { c, p, ry, pose, expr, o } of CAST) { c.place(cam, p, ry, pose, expr, T0, { still: true, ...o }); c.setLight(tonePreset.head || 'day', { sun: dir, lit: true }); }
+UPD.forEach(f => f && f(T0)); if (SEA?.userData?.U?.uT) SEA.userData.U.uT.value = T0;
+L.dof(10, 0, 0);
+let tris = 0, calls = 0; scene.traverse((o) => { if (o.isMesh && o.visible) { calls++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
+window.INFO = { tile: TILE, tris: Math.round(tris), meshes: calls, tone: window.TONE_WRAPPED };
+window.renderFrame = () => L.render(); L.render(); window.READY = true;
+</script></body></html>
