@@ -1,0 +1,170 @@
+{
+ "title": "A Toy Company Leaked Millions Of Kids' Photos",
+ "channel": "dark-stories",
+ "style": "set",
+ "look": "noir-toon",
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 1.0,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {
+  "VTech": "vee-tek",
+  "Bracknell": "brack-nell"
+ },
+ "label": "THE *TOY* HACK",
+ "experiment": {
+  "vars": {
+   "format": "dark_story",
+   "look": "noir-toon (002 video poker family)",
+   "voice": "chatterbox_michael",
+   "music": "suspense",
+   "length": "2min"
+  },
+  "hypothesis": "A plain, emotional topic (a toy company exposing kids' photos) with a villain-twist ending (the company blames parents) beats niche hacks.",
+  "darknet_diaries": "Episode 2: The Peculiar Case of the VTech Hacker (darknetdiaries.com/episode/2)",
+  "facts": [
+   {
+    "claim": "Breach in November 2015 hit 4,854,209 parent accounts and 6,368,509 child profiles (names, genders, birth dates); parent names, emails, passwords and home addresses",
+    "source": "VTech statements Dec 2015 via https://www.cnbc.com/2015/12/02/vtech-hack-data-of-64m-kids-exposed.html ; https://www.theregister.com/2015/12/02/vtech_breach_breakdown/"
+   },
+   {
+    "claim": "The hacker told Motherboard he used SQL injection; he downloaded more than 190 GB of photos, plus a year of parent-child chat logs from Kid Connect, shared 3,832 images to verify, and said he would do nothing with the data",
+    "source": "Motherboard (Vice), 27 and 30 Nov 2015; https://www.engadget.com/2015-12-01-vtech-breach-kids-photos-chat-logs.html ; https://www.eweek.com/security/vtech-hacker-obtains-kids-photos-chat-logs/"
+   },
+   {
+    "claim": "Chat logs were not encrypted; FTC says VTech did not encrypt the information despite its privacy policy saying most would be",
+    "source": "FTC press release, 8 Jan 2018 https://www.ftc.gov/news-events/news/press-releases/2018/01/electronic-toy-maker-vtech-settles-ftc-allegations-it-violated-childrens-privacy-law-ftc-act"
+   },
+   {
+    "claim": "21-year-old man arrested in Bracknell on 15 Dec 2015 by SEROCU, electronic items seized, released on bail, not named",
+    "source": "https://www.securityweek.com/suspect-arrested-uk-over-vtech-hack/ ; https://www.bankinfosecurity.com/vtech-breach-suspect-arrested-a-8750"
+   },
+   {
+    "claim": "VTech updated its terms on 24 Dec 2015: users acknowledge information sent may be intercepted and VTech is not liable; UK ICO: organisations handling data are responsible for keeping it secure",
+    "source": "https://www.eff.org/deeplinks/2016/03/vtech-we-are-not-liable-if-we-fail-protect-your-data-eff-oh-yes-you-are ; https://www.itpro.com/hacking/26031/hacked-vtech-changes-tcs-to-leave-parents-responsible-for-data-breaches"
+   },
+   {
+    "claim": "FTC: VTech paid $650,000, its first children's privacy case involving internet-connected toys; Kid Connect had 638,000 child accounts",
+    "source": "FTC press release, 8 Jan 2018; https://techcrunch.com/2018/01/08/after-breach-exposing-millions-of-parents-and-kids-toymaker-vtech-handed-a-650k-fine-by-ftc"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "label": "THE *TOY* HACK",
+   "lines": [
+    {
+     "text": "A toy company let a stranger see millions of children's photos. Then it told parents that was their problem."
+    }
+   ],
+   "hook": true,
+   "hold": 0.2
+  },
+  {
+   "id": "hk",
+   "label": "HONG KONG, *NOVEMBER 2015*",
+   "lines": [
+    {
+     "text": "November, twenty fifteen. VTech is one of the biggest makers of children's tablets and learning toys in the world. Its app lets kids send photos, voice notes and messages to their parents."
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "label": "AN *OLD* TRICK",
+   "lines": [
+    {
+     "text": "Then a stranger finds one of VTech's websites, and types in a trick hackers have known about for years. The database behind it starts answering."
+    }
+   ]
+  },
+  {
+   "id": "parents",
+   "label": "4.8 MILLION *PARENTS*",
+   "lines": [
+    {
+     "text": "Out come the names, emails, passwords and home addresses of almost five million parents. And over six million children, with their names and birthdays."
+    }
+   ]
+  },
+  {
+   "id": "photos",
+   "label": "THE *PHOTOS*",
+   "lines": [
+    {
+     "text": "Then he goes deeper. On another server, he finds pictures of children and their parents, and a whole year of their private chats. He downloads more than one hundred and ninety gigabytes of photos."
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "label": "THE *TURN*",
+   "lines": [
+    {
+     "text": "But he doesn't sell any of it. Instead, he contacts a reporter at Motherboard, and sends thousands of the photos, just to prove it's real. He says he'll never use the data."
+    }
+   ]
+  },
+  {
+   "id": "story",
+   "label": "THE *STORY* BREAKS",
+   "lines": [
+    {
+     "text": "The story explodes around the world. Parents learn their kids' chats were stored with no encryption at all, readable by anyone who got in."
+    }
+   ]
+  },
+  {
+   "id": "arrest",
+   "label": "BRACKNELL, *DECEMBER*",
+   "lines": [
+    {
+     "text": "Two weeks later, police in Bracknell, England, raid a house, take away the computers, and arrest a twenty one year old man. He's released on bail, and never publicly named."
+    }
+   ]
+  },
+  {
+   "id": "print",
+   "label": "THE *SMALL PRINT*",
+   "lines": [
+    {
+     "text": "Then, on Christmas Eve, VTech quietly changes its terms. Parents must now agree that anything they send may be intercepted, and that VTech isn't responsible."
+    }
+   ]
+  },
+  {
+   "id": "backlash",
+   "label": "THE *BACKLASH*",
+   "lines": [
+    {
+     "text": "Britain's data watchdog hits back. The law is clear, it says. The company holding the data keeps it safe, not the parents."
+    }
+   ]
+  },
+  {
+   "id": "fine",
+   "label": "THE *FINE*",
+   "lines": [
+    {
+     "text": "In twenty eighteen, American regulators fine VTech six hundred and fifty thousand dollars, their first ever case over internet connected toys."
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "label": "THE *LESSON*",
+   "lines": [
+    {
+     "text": "VTech built toys to teach children about the world. The only lesson it taught parents was to read the small print."
+    }
+   ]
+  }
+ ]
+}
