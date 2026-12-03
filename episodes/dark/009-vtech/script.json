@@ -2,7 +2,7 @@
  "title": "A Toy Company Leaked Millions Of Kids' Photos",
  "channel": "dark-stories",
  "style": "set",
- "look": "noir-toon",
+ "look": "sticky (007 courthouse family)",
  "narrator_engine": "chatterbox",
  "voices": {
   "narrator": "am_michael"
@@ -21,12 +21,12 @@
  "experiment": {
   "vars": {
    "format": "dark_story",
-   "look": "noir-toon (002 video poker family)",
+   "look": "sticky (007 courthouse family)",
    "voice": "chatterbox_michael",
    "music": "suspense",
    "length": "2min"
   },
-  "hypothesis": "A plain, emotional topic (a toy company exposing kids' photos) with a villain-twist ending (the company blames parents) beats niche hacks.",
+  "hypothesis": "sluth-formula: one home set (the hacker's bedroom) with a hero screen showing the trick by 0:20, 3 on-screen numbers, a big company that blames parents; calmer camera.",
   "darknet_diaries": "Episode 2: The Peculiar Case of the VTech Hacker (darknetdiaries.com/episode/2)",
   "facts": [
    {
@@ -52,6 +52,10 @@
    {
     "claim": "FTC: VTech paid $650,000, its first children's privacy case involving internet-connected toys; Kid Connect had 638,000 child accounts",
     "source": "FTC press release, 8 Jan 2018; https://techcrunch.com/2018/01/08/after-breach-exposing-millions-of-parents-and-kids-toymaker-vtech-handed-a-650k-fine-by-ftc"
+   },
+   {
+    "claim": "VTech suspended its Learning Lodge app store and related services after the breach",
+    "source": "https://www.theregister.com/2015/12/02/vtech_breach_breakdown/ ; VTech FAQ Dec 2015"
    }
   ]
  },
@@ -61,36 +65,36 @@
    "label": "THE *TOY* HACK",
    "lines": [
     {
-     "text": "A toy company let a stranger see millions of children's photos. Then it told parents that was their problem."
+     "text": "A hacker broke into a toy company and found millions of children's photos. Then the company told parents it was their fault."
     }
    ],
    "hook": true,
    "hold": 0.2
   },
   {
-   "id": "hk",
-   "label": "HONG KONG, *NOVEMBER 2015*",
+   "id": "who",
+   "label": "NOVEMBER *2015*",
    "lines": [
     {
-     "text": "November, twenty fifteen. VTech is one of the biggest makers of children's tablets and learning toys in the world. Its app lets kids send photos, voice notes and messages to their parents."
+     "text": "Nobody knows his name. One night, he's poking around the website of VTech, a giant company that makes tablets and toys for little kids."
     }
    ]
   },
   {
    "id": "trick",
-   "label": "AN *OLD* TRICK",
+   "label": "THE *TRICK*",
    "lines": [
     {
-     "text": "Then a stranger finds one of VTech's websites, and types in a trick hackers have known about for years. The database behind it starts answering."
+     "text": "One of its pages has a box where you type your details. But he doesn't type his details. He types a line of code. And instead of checking it, the website runs it, and starts answering him."
     }
    ]
   },
   {
-   "id": "parents",
-   "label": "4.8 MILLION *PARENTS*",
+   "id": "kids",
+   "label": "6.4 MILLION *KIDS*",
    "lines": [
     {
-     "text": "Out come the names, emails, passwords and home addresses of almost five million parents. And over six million children, with their names and birthdays."
+     "text": "So he asks for more. Out come the names, emails, passwords and home addresses of almost five million parents. Then the children. Over six million of them, with names and birthdays."
     }
    ]
   },
@@ -99,7 +103,7 @@
    "label": "THE *PHOTOS*",
    "lines": [
     {
-     "text": "Then he goes deeper. On another server, he finds pictures of children and their parents, and a whole year of their private chats. He downloads more than one hundred and ninety gigabytes of photos."
+     "text": "Then he finds a second server, and on it, something worse. Photos of children and their parents. A whole year of their private chats. He downloads one hundred and ninety gigabytes of photos."
     }
    ]
   },
@@ -108,25 +112,25 @@
    "label": "THE *TURN*",
    "lines": [
     {
-     "text": "But he doesn't sell any of it. Instead, he contacts a reporter at Motherboard, and sends thousands of the photos, just to prove it's real. He says he'll never use the data."
+     "text": "He could sell all of it. Instead, he emails a reporter at Motherboard, and sends thousands of the photos, just to prove it's real. He says he'll never use the data. He wants the world to see how easy it was."
     }
    ]
   },
   {
    "id": "story",
-   "label": "THE *STORY* BREAKS",
+   "label": "THE STORY *BREAKS*",
    "lines": [
     {
-     "text": "The story explodes around the world. Parents learn their kids' chats were stored with no encryption at all, readable by anyone who got in."
+     "text": "The story goes around the world. Parents find out their children's chats were stored with no encryption at all, readable by anyone who got in. VTech shuts down its app store."
     }
    ]
   },
   {
    "id": "arrest",
-   "label": "BRACKNELL, *DECEMBER*",
+   "label": "THE *RAID*",
    "lines": [
     {
-     "text": "Two weeks later, police in Bracknell, England, raid a house, take away the computers, and arrest a twenty one year old man. He's released on bail, and never publicly named."
+     "text": "Two weeks later, police raid a house in Bracknell, England, take the computers, and arrest a twenty one year old man. He's let go on bail, and never publicly named."
     }
    ]
   },
@@ -135,7 +139,7 @@
    "label": "THE *SMALL PRINT*",
    "lines": [
     {
-     "text": "Then, on Christmas Eve, VTech quietly changes its terms. Parents must now agree that anything they send may be intercepted, and that VTech isn't responsible."
+     "text": "Then, on Christmas Eve, VTech quietly changes its terms. Anyone using its toys must now agree that their data could be intercepted by strangers, and that VTech isn't to blame."
     }
    ]
   },
@@ -144,7 +148,7 @@
    "label": "THE *BACKLASH*",
    "lines": [
     {
-     "text": "Britain's data watchdog hits back. The law is clear, it says. The company holding the data keeps it safe, not the parents."
+     "text": "Britain's data watchdog hits back. The law is clear, it says. The company holding the data has to keep it safe, not the parents."
     }
    ]
   },
@@ -153,7 +157,7 @@
    "label": "THE *FINE*",
    "lines": [
     {
-     "text": "In twenty eighteen, American regulators fine VTech six hundred and fifty thousand dollars, their first ever case over internet connected toys."
+     "text": "In twenty eighteen, American regulators fine VTech six hundred and fifty thousand dollars. It's their first ever case over internet connected toys."
     }
    ]
   },
@@ -162,7 +166,7 @@
    "label": "THE *LESSON*",
    "lines": [
     {
-     "text": "VTech built toys to teach children about the world. The only lesson it taught parents was to read the small print."
+     "text": "So before your kid's toy goes online, ask who's guarding the photos. VTech built toys to teach children about the world. The only lesson it taught parents was to read the small print."
     }
    ]
   }

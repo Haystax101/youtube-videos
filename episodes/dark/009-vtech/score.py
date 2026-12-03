@@ -1,165 +1,125 @@
-"""Score for the TalkTalk hack (GeneralUser GS soundfont): a dark cyber-thriller with a synth-bass pulse.
-Hook: a low drone and ticking pulse, a hit on "robbed", a riser into the rewind. London 2015: a calm, sparse piano
-over a warm pad that tightens on the flood. The injection: a 16th-note synth-bass pulse with celesta pings on the
-commands. Tiscali and the old holes: the pulse drops out, low strings and lonely piano, hits on each "Nobody".
-The theft: the pulse comes back faster, four-on-the-floor kick, strings climbing to the ransom. The ransom: a hit on
-"Pay", taiko under the threat. The police: a low drone and a heartbeat-slow pulse. The arrest: taiko build into a big
-hit on "arrest". The kids: the pulse again, lighter. The fallout: low brass, a hit on "record fine". The court:
-held strings, timpani on "jailed", a small celesta on "pounds". The lesson: the pulse thins out, a riser and a sting
-on the last word ("didn't"), then the chord rings out.
-Every cue is tied to a beat start or a word (WT), never fixed seconds, so the final Chatterbox voice re-times it.
-Times are VOICE seconds (timeline.json); mix.py inserts the 1 s rewind after the hook.
-Usage: python3 score.py EP_DIR  -> EP_DIR/music.wav"""
-import sys, os, re, json, numpy as np, soundfile as sf
+"""Original suspense score for dark story 007 "The Courthouse" (GeneralUser GS samples via pipeline/sf2.py). Music arm: suspense.
+A sly heist theme (pizzicato walking bass, muted clarinet, brushed hi-hat) for the job and the break-in, night celesta and
+low strings for the courthouse, a pulsing ostinato for the alarm and the wait, ominous low brass for the sheriff, a hit on
+"arrested", a lonely cello in the cell, ticking pizz for the paperwork gap, a building ostinato for the lawsuit, a brass
+lift on the settlement, and the heist theme resolving for the lesson.
+Usage: python3 score.py EP_DIR -> EP_DIR/music.wav"""
+import sys, json, os, numpy as np, soundfile as sf
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')); sys.path.insert(0, f'{REPO}/pipeline')
 from sf2 import SoundFont, reverb
-SR = 24000; EP = sys.argv[1]
-tl = json.load(open(f'{EP}/timeline.json')); T = tl['duration'] + 0.8
-B = [b['start'] for b in tl['beats']] + [T]; words = [(i, w) for i, b in enumerate(tl['beats']) for w in b['words']]
-def _k(s): return re.sub(r"[^a-z0-9]", '', s.lower())
+SR = 24000
+here = sys.argv[1]
+tl = json.load(open(f'{here}/timeline.json')); B = tl['beats']
 def WT(bi, word, n=1):
     c = 0
-    for i, w in words:
-        if i == bi and _k(w['w']) == _k(word):
+    for w in B[bi]['words']:
+        if w['w'].strip('.,!?:').lower() == word.lower():
             c += 1
             if c == n: return w['s']
-    raise KeyError(f'beat {bi}: {word}')
-F = SoundFont(f'{REPO}/models/GeneralUser-GS.sf2', SR); out = np.zeros(int((T + 4) * SR))
-STR, SLOW, PIZZ, TREM, TIMP, CELESTA, VIBES, HIT, BRASS, HORN, TBN, CELLO, PIANO, CBASS, TAIKO = \
-    48, 49, 45, 44, 47, 8, 11, 55, 61, 60, 57, 42, 0, 43, 116
-SBASS, SBASS2, WARM, CHOIR, SWEEP, ATMOS = 38, 39, 89, 91, 95, 99
-KICK, SNARE, SIDE, CLAP, HAT, OHAT, CRASH, TOM = 36, 38, 37, 39, 42, 46, 49, 41
+    raise KeyError(word)
+T_END = tl['duration'] + 0.8
+F = SoundFont(f'{REPO}/models/GeneralUser-GS.sf2', SR)
+out = np.zeros(int((T_END + 4) * SR))
+STR, TREM, PIZZ, CELLO, CBASS, TIMP, CHOIR, HORN, TBN, TPT, TUBA, CLAR, BSN, CELESTA, VIB, PIANO, FLUTE = 48, 44, 45, 42, 43, 47, 52, 60, 57, 56, 58, 71, 70, 8, 11, 0, 73
 def n(t, prog, key, vel, dur, gain=1.0, bank=0):
-    if t < 0 or t > T: return
-    a = F.note(prog, key, int(min(127, max(1, vel))), dur, bank=bank) * gain; s = int(t * SR); e = min(len(out), s + len(a)); out[s:e] += a[:e - s]
-def d(t, key, vel, g=0.3): n(t, 0, key, vel, 0.6, g, bank=128)
-def chord(t, prog, keys, vel, dur, gain=1.0):
-    for k in keys: n(t, prog, k, vel, dur, gain)
-def hit(t, root=38, g=1.0):  # orchestral stab: brass + timpani + low strings + a deep tom
-    chord(t, BRASS, [root + 12, root + 15, root + 19], 118, 0.7, 0.45 * g); n(t, TIMP, root, 125, 1.2, 0.9 * g)
-    n(t, CBASS, root, 115, 1.0, 0.6 * g); n(t, HIT, root + 12, 110, 0.6, 0.28 * g); d(t, TOM, 120, 0.35 * g)
-def riser(t0, t1, root=50, g=0.4):
-    for k, key in enumerate([root, root + 3, root + 7, root + 12]): n(t0, TREM, key, 60 + k * 10, t1 - t0, g)
-    t = t0; s = 0.25
-    while t < t1 - 0.03: d(t, SIDE, 60 + int(50 * (t - t0) / max(0.1, t1 - t0)), 0.12 * g / 0.4); t += s; s = max(0.06, s * 0.85)
-def arp(t, keys, step=0.07, prog=CELESTA, vel=100, g=0.3):
-    for k, key in enumerate(keys): n(t + k * step, prog, key, vel, 0.6, g)
-# the pulse: an 8th/16th synth-bass ostinato over a chord loop, optional kick, hats and pad
-Cm = [(36, [0, 3, 7]), (32, [0, 4, 7]), (31, [0, 4, 7]), (36, [0, 3, 7])]      # Cm  Ab  G  Cm
-Cm2 = [(36, [0, 3, 7]), (39, [0, 4, 7]), (34, [0, 4, 7]), (31, [0, 4, 7])]     # Cm  Eb  Bb  G
-Dark = [(36, [0, 3, 7]), (37, [0, 4, 7]), (36, [0, 3, 7]), (35, [0, 3, 6])]    # Cm  Db  Cm  Bdim (phrygian menace)
-def pulse(t0, t1, bpm, prog, g=1.0, sub=2, kick=0, hats=True, pad=True, snare=False, bassg=0.42, padg=0.11):
-    b = 60 / bpm; bar = 4 * b; t = t0; i = 0
-    while t < t1 - 0.05:
-        root, iv = prog[i % len(prog)]
-        if pad: chord(t, WARM, [root + 24 + x for x in iv], 70, min(bar, t1 - t) + 0.3, padg * g)
-        steps = 4 * sub
-        for q in range(steps):
-            tq = t + q * b / sub
-            if tq >= t1 - 0.05: break
-            key = root + (12 if (sub == 4 and q % 4 == 2) else 0) + (7 if q % 8 == 6 else 0)
-            n(tq, SBASS, key, 100 if q % sub == 0 else 80, b / sub * 0.8, bassg * g)
-            if hats and q % 2 == 1: d(tq, HAT, 60 + (15 if q % 4 == 3 else 0), 0.07 * g)
-            if kick == 1 and q % (2 * sub) == 0: d(tq, KICK, 100, 0.32 * g)
-            if kick == 2 and q % sub == 0: d(tq, KICK, 105, 0.3 * g)
-            if snare and q % (2 * sub) == sub: d(tq, CLAP, 85, 0.16 * g)
-        t += bar; i += 1
-def drone(t0, t1, keys, g=0.22, prog=STR, vel=70):
-    if t1 > t0: chord(t0, prog, keys, vel, t1 - t0, g)
-def piano_line(t0, t1, notes, step, g=0.22, vel=80):
-    t = t0; i = 0
-    while t < t1 - 0.1: n(t, PIANO, notes[i % len(notes)], vel - (0 if i % 4 == 0 else 10), step * 1.6, g); t += step; i += 1
-MOTIF = [72, 75, 74, 67, 72, 75, 79, 74]
+    if t < 0 or t > T_END: return
+    a = F.note(prog, key, int(min(127, vel)), dur, bank=bank) * gain
+    s = int(t * SR); e = min(len(out), s + len(a)); out[s:e] += a[: e - s]
+def drum(t, key, vel, g): n(t, 0, key, vel, 0.3, g, bank=128)
+def env(t, a, b, fade=0.3): return float(np.clip(min((t - a) / fade + 1, (b - t) / fade + 1), 0, 1))
+Dm = [50, 53, 57]; Bb = [46, 50, 53]; C = [48, 52, 55]; A = [45, 49, 52]; Gm = [43, 46, 50]; F_ = [41, 45, 48]; Em7b5 = [52, 55, 58]
+def hit(t, g=1.0):
+    n(t, TIMP, 38, 125, 0.9, 0.9 * g); drum(t, 36, 120, 0.5 * g)
+    for k in [26, 38, 45]: n(t, TBN, k, 112, 0.8, 0.3 * g)
+def stab(t, ch, g=1.0):
+    for k in ch: n(t, TBN, k - 12, 110, 0.5, 0.26 * g); n(t, HORN, k, 105, 0.5, 0.22 * g); n(t, STR, k + 12, 105, 0.35, 0.18 * g)
+def heist(a, b, bpm=112, g=1.0, mel=True):
+    """sly walking pizz bass in D minor, brushed hi-hat, muted clarinet melody (original)"""
+    q = 60 / bpm; t = a; i = 0
+    walk = [38, 41, 43, 44, 45, 44, 43, 41, 38, 41, 43, 46, 45, 43, 41, 40]
+    while t < b:
+        e = env(t, a, b, 0.2)
+        n(t, PIZZ, walk[i % 16], 105, q * 0.8, 0.45 * e * g); n(t, CBASS, walk[i % 16] - 12, 90, q * 0.7, 0.18 * e * g)
+        drum(t + q / 2, 42, 70, 0.18 * e * g); drum(t, 42, 50 + (i % 2) * 30, 0.12 * e * g)
+        if i % 4 == 3: drum(t + q * 0.75, 42, 60, 0.12 * e * g)
+        t += q; i += 1
+    if mel:
+        mel_ = [(62, 1), (0, .5), (65, .5), (64, 1), (62, .5), (61, .5), (62, 2), (0, 1), (69, .5), (68, .5), (67, 1), (65, .5), (64, .5), (65, 1), (62, 2)]
+        t = a + q * 2; k = 0
+        while t < b - q:
+            key, d = mel_[k % len(mel_)]
+            if key: n(t, CLAR, key, 92, q * d * 0.95, 0.3 * env(t, a, b, 0.3) * g)
+            t += q * d; k += 1
+def pulse(a, b, bpm, keys, g=1.0, prog=STR):
+    s = 60 / bpm / 2; t = a; i = 0
+    while t < b:
+        e = env(t, a, b, 0.1); k = keys[(i // 8) % len(keys)]
+        n(t, prog, k, 95 if i % 2 == 0 else 70, s * 0.8, 0.26 * e * g)
+        if i % 4 == 0: n(t, CBASS, k - 12, 100, s * 3, 0.3 * e * g)
+        if i % 8 == 0: n(t, TIMP, k - 12 if k - 12 > 35 else k, 90, 0.3, 0.25 * e * g)
+        t += s; i += 1
+def pad(a, b, ch, prog=STR, g=1.0, oct=0):
+    for k in ch: n(a, prog, k + oct, 80, max(0.3, b - a), 0.16 * g)
+S_ = lambda i: B[i]['start']
+# ---- 0 hook: a low hit and a choir under "paid to break in", a second hit on "arrested"
+hit(0.05, 0.9); pad(0.05, S_(1) - 0.2, [38, 45, 50], TREM, 1.2); n(0.05, CHOIR, 50, 95, S_(1) - 0.3, 0.2)
+hit(WT(0, 'arrested'), 1.0); stab(WT(0, 'arrested'), [50, 53, 56], 0.9)
+# ---- 1-3 the job: the heist theme
+heist(S_(1) - 0.05, S_(4) - 0.1, 112, 0.95)
+n(WT(2, 'penetration'), VIB, 74, 90, 0.8, 0.25); n(WT(3, 'allowed'), CELESTA, 81, 95, 1.0, 0.3)
+# ---- 4 night: celesta over low strings, a clock-like pizz tick
+a4, b4 = S_(4) - 0.05, S_(5) - 0.05
+pad(a4, b4, [38, 45, 50], STR, 1.0); n(a4, CHOIR, 57, 80, b4 - a4, 0.1)
+for k, t in enumerate(np.arange(a4, b4, 0.5)): n(t, PIZZ, [62, 69][k % 2], 80, 0.2, 0.22 * env(t, a4, b4, 0.2))
+for k, t in enumerate(np.arange(a4 + 0.25, b4, 1.0)): n(t, CELESTA, [74, 77, 76, 72, 74, 69][k % 6], 85, 0.9, 0.22)
+stab(WT(4, 'unlocked'), [50, 53, 57], 0.5)
+# ---- 5 the alarm: heist theme, then a hit and a pulsing wait
+a5, w5, b5 = S_(5) - 0.05, WT(5, 'alarm', 2), S_(6) - 0.05
+heist(a5, w5 - 0.1, 120, 0.8, mel=False); hit(w5, 0.9); stab(w5, [50, 56, 59], 0.8)
+pulse(w5 + 0.3, b5, 132, [50, 50, 49, 50], 0.9, TREM)
+# ---- 6 deputies: the pulse goes on, then relief on "checks out" and "free to go"
+a6, c6, b6 = S_(6) - 0.05, WT(6, 'Everything'), S_(7) - 0.05
+pulse(a6, c6, 132, [50, 48, 46, 45], 1.0)
+pad(c6, b6 - 0.2, [50, 54, 57, 62], STR, 1.1); n(c6, CELESTA, 78, 95, 1.2, 0.25); n(WT(6, 'free'), VIB, 74, 90, 1.0, 0.25)
+# ---- 7 the sheriff: ominous low brass
+a7, b7 = S_(7) - 0.05, S_(8) - 0.05
+hit(WT(7, 'sheriff'), 0.8)
+for k, (t, ch) in enumerate([(WT(7, 'sheriff'), [38, 44]), (WT(7, 'Chad'), [37, 43]), (WT(7, 'This'), [36, 42]), (WT(7, 'nobody'), [35, 41])]):
+    for key in ch: n(t, TBN, key, 100, 1.6, 0.26); n(t, TUBA, ch[0] - 12, 100, 1.6, 0.25)
+pad(a7, b7, [38, 44, 50], TREM, 1.0)
+# ---- 8 arrested: the big hit
+a8, b8 = S_(8) - 0.05, S_(9) - 0.05
+hit(WT(8, 'arrested'), 1.3); stab(WT(8, 'arrested'), [50, 53, 56, 59], 1.1); n(WT(8, 'arrested'), CHOIR, 50, 110, 1.5, 0.25)
+pulse(WT(8, 'arrested') + 0.6, b8, 120, [50, 49], 0.7, TREM); stab(WT(8, 'kit'), [46, 50, 53], 0.6)
+# ---- 9 jail: a lonely cello
+a9, b9 = S_(9) - 0.05, S_(10) - 0.05
+pad(a9, b9, [38, 45], STR, 0.8)
+t = a9 + 0.2
+for key, d in [(62, 1.0), (60, 0.5), (58, 0.5), (57, 1.5), (55, 0.5), (57, 1.0), (53, 1.5), (50, 2.0)]:
+    if t < b9: n(t, CELLO, key, 95, d * 0.98, 0.42 * env(t, a9, b9, 0.3))
+    t += d * 0.75
+# ---- 10 the gap: ticking pizz, a question
+a10, b10 = S_(10) - 0.05, S_(11) - 0.05
+for k, t in enumerate(np.arange(a10, b10, 0.3)): n(t, PIZZ, [62, 65, 69, 65, 64, 67, 70, 67][k % 8], 85, 0.15, 0.3 * env(t, a10, b10, 0.1))
+n(WT(10, 'state'), VIB, 74, 85, 0.6, 0.22); n(WT(10, 'county'), VIB, 70, 85, 0.6, 0.22)
+# ---- 11 dropped: lighter, a little sour
+a11, b11 = S_(11) - 0.05, S_(12) - 0.05
+pad(a11, WT(11, 'But'), [50, 54, 57], STR, 0.9); n(WT(11, 'dropped'), CELESTA, 81, 95, 1.0, 0.28)
+pad(WT(11, 'But'), b11, [50, 53, 56], TREM, 0.9)
+# ---- 12 they sue: building ostinato
+a12, b12 = S_(12) - 0.05, S_(13) - 0.05
+pulse(a12, b12, 120, [50, 48, 46, 48], 1.0); stab(WT(12, 'sue'), [50, 53, 57], 0.7)
+# ---- 13 the settlement: brass lift
+a13, s13, b13 = S_(13) - 0.05, WT(13, 'Six'), S_(14) - 0.05
+pulse(a13, s13 - 0.05, 132, [50, 52, 53, 55], 1.0)
+hit(s13, 0.8); stab(s13, [50, 54, 57, 62], 1.2)
+for k, key in enumerate([62, 66, 69, 74]): n(s13 + k * 0.18, TPT, key, 110, 0.8, 0.28)
+pad(s13 + 0.6, WT(13, 'And') - 0.1, [50, 54, 57, 62], STR, 1.0); pad(WT(13, 'And'), b13, [50, 53, 56], TREM, 0.9)
+# ---- 14 the lesson: the heist theme resolves
+a14, end = S_(14) - 0.05, T_END - 1.0
+heist(a14, end, 112, 0.85)
+for key in [38, 50, 57, 62, 65]: n(end, STR, key, 100, 1.8, 0.24)
+n(end, TIMP, 38, 110, 0.9, 0.6); n(end, CELESTA, 74, 95, 1.6, 0.3)
 
-# ---- HOOK (0..B1): drone, ticking pulse, a hit on "robbed", the website motif, a riser into the rewind
-drone(0, B[1], [36, 43, 48], 0.2, SLOW); chord(0, SWEEP, [48, 51, 55], 60, B[1], 0.12)
-t = 0.05; k = 0
-while t < B[1] - 0.1: n(t, SBASS, 36, 95 if k % 4 == 0 else 75, 0.12, 0.35); d(t, HAT, 55, 0.06); t += 60 / 116 / 2; k += 1
-x = WT(0, 'robbed'); hit(x, 36, 1.0); d(x, CRASH, 100, 0.2)
-n(WT(0, 'teenagers'), CELESTA, 84, 100, 0.8, 0.3); n(WT(0, 'teenagers') + 0.18, CELESTA, 87, 95, 0.8, 0.25)
-x = WT(0, 'website'); arp(x, [72, 75, 79, 84], 0.09, CELESTA, 95, 0.25)
-x = WT(0, 'forgot'); chord(x, TREM, [48, 51, 54], 85, B[1] - x, 0.28); riser(WT(0, 'forgot'), B[1] - 0.05, 48, 0.35)
-
-# ---- LONDON, 2015 (B1..B2): sparse piano over a warm pad, then the flood tightens it
-x1 = WT(1, 'Wednesday') - 0.1
-chord(B[1], WARM, [48, 51, 55, 60], 75, x1 - B[1] + 0.4, 0.16); n(B[1], CBASS, 36, 90, x1 - B[1], 0.3)
-piano_line(B[1] + 0.1, x1, [72, 67, 75, 67, 74, 67, 72, 70], 0.52, 0.2)
-n(WT(1, 'TalkTalk'), VIBES, 79, 100, 1.0, 0.28); n(WT(1, 'millions'), VIBES, 84, 100, 1.0, 0.25)
-pulse(x1, B[2] - 0.05, 112, Cm, g=0.85, sub=2, kick=0)
-x = WT(1, 'flood'); chord(x, TREM, [48, 51, 55, 60], 95, B[2] - x, 0.3); n(x, TIMP, 36, 110, 1.0, 0.5)
-
-# ---- THE INJECTION (B2..B3): a 16th-note pulse, celesta pings on each command, the database answers
-pulse(B[2], B[3] - 0.05, 112, Cm2, g=1.0, sub=4, kick=1)
-for w, key in [('quietly', 79), ('typing', 82), ('commands', 84), ('three', 87), ('database', 91)]: n(WT(2, w), CELESTA, key, 105, 0.7, 0.3)
-x = WT(2, 'answering'); arp(x, [84, 87, 91, 96, 99], 0.06, CELESTA, 110, 0.3); chord(x, SLOW, [48, 51, 55], 80, B[3] - x, 0.22)
-
-# ---- TISCALI (B3..B5): the pulse drops out, low strings and a lonely piano, a hit on each "Nobody"
-drone(B[3], B[5], [36, 43], 0.24, SLOW); chord(B[3], CHOIR, [60, 63, 67], 55, B[5] - B[3], 0.07)
-piano_line(B[3] + 0.1, WT(3, 'Nobody') - 0.1, [84, 79, 75, 79], 0.75, 0.16, 75)
-x = WT(3, 'Nobody'); hit(x, 37, 0.7); chord(x, TREM, [49, 52, 55], 80, B[4] - x, 0.25)
-t = B[4]; k = 0
-while t < WT(4, 'Nobody') - 0.1: n(t, SBASS, 36, 90 if k % 2 == 0 else 70, 0.25, 0.3); n(t, PIANO, [72, 75][k % 2], 70, 0.4, 0.1); t += 60 / 96; k += 1
-for w in ['July', 'September']: n(WT(4, w), TIMP, 36, 105, 0.8, 0.45); n(WT(4, w), CELESTA, 79, 90, 0.6, 0.22)
-x = WT(4, 'Nobody'); chord(x, TREM, [48, 51, 54, 57], 80, B[5] - x, 0.28)
-x = WT(4, 'noticed'); hit(x, 35, 0.6); riser(x, B[5] - 0.05, 48, 0.3)
-
-# ---- THE THEFT (B5..B6): the pulse returns faster, four-on-the-floor, strings climb on every figure
-pulse(B[5], B[6] - 0.05, 124, Dark, g=1.0, sub=4, kick=2, snare=True)
-for k, w in enumerate(['names', 'addresses', 'phone', 'thousand', 'bank']):
-    chord(WT(5, w), STR, [60 + 2 * k, 63 + 2 * k, 67 + 2 * k], 90 + 4 * k, 0.9, 0.2 + 0.02 * k)
-x = WT(5, 'customers'); n(x, TIMP, 36, 120, 1.0, 0.55); d(x, CRASH, 95, 0.18)
-riser(WT(5, 'bank') - 0.4, B[6] - 0.05, 50, 0.4)
-
-# ---- THE RANSOM (B6..B7): the email lands, a big hit on "Pay", taiko under the threat
-x = B[6]; d(x, CRASH, 110, 0.25); chord(x, TREM, [48, 51, 54], 95, WT(6, 'Pay') - x, 0.3)
-pulse(B[6], WT(6, 'Pay') - 0.05, 124, Dark, g=0.8, sub=4, kick=0, pad=False)
-n(WT(6, 'email'), CELESTA, 91, 105, 0.8, 0.3)
-x = WT(6, 'Pay'); hit(x, 36, 1.3); d(x, CRASH, 120, 0.3); chord(x, SLOW, [36, 48, 51, 55], 100, B[7] - x, 0.3)
-t = WT(6, 'bitcoin'); b = 60 / 124 / 2; k = 0
-while t < B[7] - 0.15: n(t, TAIKO, 45, 95 + min(25, k * 2), 0.3, 0.34); t += b * (2 if k % 4 == 3 else 1); k += 1
-x = WT(6, 'data'); n(x, TIMP, 36, 120, 1.0, 0.5)
-
-# ---- THE POLICE (B7..B8): a low drone and a heartbeat pulse, a turn on "kids"
-drone(B[7], B[8], [36, 43, 48], 0.22, SLOW); chord(B[7], ATMOS, [60, 67], 60, B[8] - B[7], 0.1)
-t = B[7] + 0.05
-while t < WT(7, 'Not') - 0.1: n(t, SBASS, 36, 100, 0.18, 0.4); n(t + 0.22, SBASS, 36, 80, 0.15, 0.3); d(t, KICK, 85, 0.2); t += 60 / 70
-x = WT(7, 'Not'); chord(x, TREM, [48, 51, 54, 57], 85, B[8] - x, 0.28)
-x = WT(7, 'kids'); arp(x, [79, 84, 87, 91], 0.1, CELESTA, 95, 0.28); n(x, CBASS, 36, 100, 1.0, 0.4)
-
-# ---- THE ARREST (B8..B9): taiko build to the door, a big hit on "arrest", then six arrests
-x0 = B[8]; xa = WT(8, 'arrest')
-chord(x0, TREM, [36, 43, 48, 51], 90, xa - x0, 0.32)
-t = x0 + 0.05; b = 60 / 130; k = 0
-while t < xa - 0.05: n(t, TAIKO, 45, 85 + min(35, k * 3), 0.3, 0.36); t += b / (2 if t > WT(8, 'door') else 1); k += 1
-hit(xa, 36, 1.4); d(xa, CRASH, 120, 0.32); chord(xa + 0.3, STR, [36, 48, 51, 55], 100, WT(8, 'Within') - xa, 0.28)
-pulse(WT(8, 'Within') - 0.05, B[9] - 0.05, 118, Cm, g=0.9, sub=4, kick=1)
-for w in ['six', 'arrested']: n(WT(8, w), TIMP, 36, 110, 0.6, 0.45)
-x = WT(8, 'Every'); chord(x, BRASS, [48, 51, 55], 105, 0.9, 0.3)
-
-# ---- THE KIDS (B9..B10): the pulse again, lighter, celesta on the hole and the bitcoins
-pulse(B[9], B[10] - 0.05, 118, Cm2, g=0.85, sub=2, kick=1)
-for w, key in [('hole', 84), ('online', 87), ('Kelley', 79), ('blackmailed', 75), ('bitcoins', 91)]: n(WT(9, w), CELESTA, key, 100, 0.7, 0.28)
-x = WT(9, 'blackmailed'); chord(x, TREM, [48, 51, 54], 90, B[10] - x, 0.22)
-
-# ---- THE FALLOUT (B10..B11): low brass, timpani on the money, a hit on "record fine"
-x = B[10]; chord(x, TBN, [36, 43], 95, 2.4, 0.38); n(x, TIMP, 36, 115, 1.0, 0.5); drone(x, B[11], [36, 43, 48], 0.22, SLOW)
-t = B[10] + 0.05
-while t < WT(10, 'record') - 0.1: n(t, SBASS, 36, 85, 0.2, 0.3); d(t, KICK, 80, 0.18); t += 60 / 104
-for w in ['million', 'pounds', 'away']: n(WT(10, w), TIMP, 36, 105, 0.6, 0.4)
-x = WT(10, 'record'); hit(x, 34, 1.1); d(x, CRASH, 105, 0.22); chord(x + 0.2, TREM, [46, 49, 53], 85, B[11] - x, 0.26)
-
-# ---- THE COURT (B11..B12): held strings, timpani on "jailed", a small ironic celesta on "pounds"
-x = B[11]; chord(x, SLOW, [36, 48, 51, 55], 75, B[12] - x, 0.28); n(x, CBASS, 36, 90, B[12] - x, 0.32)
-x = WT(11, 'jailed'); n(x, TIMP, 36, 125, 1.2, 0.6); chord(x, BRASS, [48, 51, 55], 110, 0.8, 0.3)
-x = WT(11, 'pounds'); arp(x, [96, 91, 87], 0.12, CELESTA, 85, 0.2)
-
-# ---- THE LESSON (B12..): the pulse thins out, the motif, a riser and a sting on the last word
-xs = WT(12, 'didnt')
-pulse(B[12], WT(12, 'TalkTalk') - 0.05, 112, Cm, g=0.75, sub=2, kick=0)
-piano_line(B[12] + 0.05, xs - 0.1, MOTIF, 0.535, 0.18)
-x = WT(12, 'forgot'); chord(x, TREM, [48, 51, 54, 57], 90, xs - x, 0.28)
-riser(WT(12, 'teenagers') - 0.4, xs - 0.02, 48, 0.4)
-hit(xs, 36, 1.5); d(xs, CRASH, 125, 0.35); chord(xs, SLOW, [36, 48, 55, 60, 63], 105, T - xs + 1.5, 0.32); arp(xs + 0.05, [84, 87, 91, 96], 0.07, CELESTA, 110, 0.28)
-
-mix = reverb(out, SR, 1.8, 0.22)[: int(T * SR)]; fo = int(0.6 * SR); mix[-fo:] *= np.linspace(1, 0, fo); mix /= np.abs(mix).max() + 1e-9
-sf.write(f'{EP}/music.wav', mix.astype(np.float32), SR); print('music', round(T, 1), 's')
+mix = reverb(out, SR, 1.6, 0.22)[: int(T_END * SR)]; mix /= np.abs(mix).max() + 1e-9
+sf.write(f'{here}/music.wav', mix.astype(np.float32), SR); print('music', round(len(mix) / SR, 1), 's')
