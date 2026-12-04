@@ -1,0 +1,102 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 800 900; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+html,body{margin:0;background:#000;overflow:hidden} #stage{position:relative;width:1080px;height:1920px;overflow:hidden} canvas{position:absolute;inset:0}
+#lab{position:absolute;left:0;right:0;top:40px;text-align:center;font:800 40px Poppins;color:#fff;-webkit-text-stroke:8px #17121c;paint-order:stroke fill}
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><div id="lab"></div></div>
+<script type="module">
+// Test page for greece.js. Was: polar.js (iceField, shelfEdge + timberRamp, camp, penguins, snowPit + bulldozer, iceberg, shelfBreak) and
+// the polar hats (furhood, aviator). One tile per page load (?tile=NAME), same renderer / light chain as sets-test.
+// Render: node rend.cjs ice_wide,shelf_wide,...   Sheet: python3 sheet.py
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { makeLook, inkClass } from '../look.js';
+import { makeSticky } from '../sticky.js';
+import * as K from '../kit.js';
+import * as PR from '../props.js';
+import * as TONE from '../tone.js';
+import * as GR from '../greece.js';
+
+const q = new URLSearchParams(location.search), TILE = q.get('tile') || 'garden_wide', W = 1080, H = 1920, T0 = 1.3;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, W / H, 0.1, 4000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass }, exposure: 1.0, sat: 1.08, warm: 0.0, bloom: 0.32, srgb: true, ink: true, lens: q.get('lens') !== '0', grade: 'neutral' });
+L.bloomPass.threshold = 0.96; L.bloomPass.strength = 0.28; PR.setInk(true);
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9), sun = new THREE.DirectionalLight('#ffffff', 2.4), fill = new THREE.DirectionalLight('#9cc0ff', 0.4);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); { const sc = sun.shadow.camera; sc.near = 1; sc.far = 400; } fill.position.set(30, 20, 40); scene.add(hemi, sun, sun.target, fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY); inkClass(SKY, 'hidden');
+const TN = TONE.makeTone(THREE);
+const skip = [SKY], CAST = [], UPD = [];
+let tonePreset = TONE.PRESETS.day, sunFixed = null, shadowHalf = 14, focus = null, dofPx = 0, room = null, SEA = null, CLOUDS = null;
+const look = (c) => { cam.position.copy(c.p); cam.lookAt(c.l); cam.userData.look = c.l.clone(); };
+const char = (spec, p, ry, pose = 'idle', expr = 'neutral', o = {}) => { const c = makeSticky(THREE, spec); scene.add(c.root); CAST.push({ c, p, ry, pose, expr, o }); skip.push(c.root); inkClass(c.root, 'occluder'); return c; };
+const outdoor = () => { const e = tonePreset.env; SKY.material.userData.set(e); scene.fog = new THREE.Fog(e.fog[0], e.fog[1], e.fog[2]);
+  CLOUDS = K.cloudSky(THREE, { seed: 31 }); scene.add(CLOUDS); inkClass(CLOUDS, 'hidden'); skip.push(CLOUDS); CLOUDS.children.forEach(c => c.userData.mat.userData.set(e.clouds)); };
+const set = (S) => { outdoor(); scene.add(S); if (S.userData.fog) scene.fog = new THREE.Fog(...S.userData.fog); skip.push(...(S.userData.skipTone || [])); if (S.userData.update) UPD.push(S.userData.update); return S; };
+const sea = () => { SEA = K.makeSea(THREE, { size: 4000, color: '#1f64a8', deep: '#143c7c' }); scene.add(SEA); inkClass(SEA, 'occluder'); skip.push(SEA); return SEA; };
+const LABEL = (s) => { document.getElementById('lab').textContent = s; };
+const CREW = (i, hat = 'furhood') => ({ costume: { base: ['#3f5a7a', '#8a3a2a', '#5a6a3a', '#2f4f9a'][i % 4], vest: '#e8dcc4', buttons: '#f2c24a' }, hat, hatC: hat === 'aviator' ? '#6a4028' : ['#3f5a7a', '#a8452f', '#5f6f3f', '#2f4f9a'][i % 4], seed: 60 + i, boots: '#3a2a22' });
+// a stand-in for the bus (the page builds the real one): only to judge scale, shown in a few tiles
+const indoor = (R) => { room = R; scene.add(R); tonePreset = R.userData.light; sunFixed = R.userData.sunDir; skip.push(...R.userData.skipTone); scene.fog = new THREE.Fog(...R.userData.fog); UPD.push(R.userData.update); };
+const busStandIn = (p, ry = 0) => { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: '#c8322a', roughness: 0.5 }), t = new THREE.MeshStandardMaterial({ color: '#2c2f38', roughness: 0.8 });
+  const b = new THREE.Mesh(new THREE.BoxGeometry(17, 3.2, 6), m); b.position.y = 2.9; g.add(b); for (const x of [-5.5, 5.5]) for (const z of [-2.4, 2.4]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 1, 24), t); w.rotation.x = Math.PI / 2; w.position.set(x, 1.5, z); g.add(w); }
+  g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); g.position.copy(p); g.rotation.y = ry; scene.add(g); return g; };
+
+
+const PPL = (i, hat = 'flatcap') => ({ costume: { base: ['#2f4f9a', '#8a3a2a', '#5a6a3a', '#3f5a7a', '#7a2a5a'][i % 5], vest: '#e8dcc4', buttons: '#f2c24a' }, hat, hatC: ['#3a3a40', '#6a4028', '#2f4f9a', '#8a3a2a'][i % 4], seed: 60 + i, boots: '#3a2a22' });
+const KING = { costume: { base: '#3f5a3a', vest: '#c8a44a', buttons: '#f2c24a' }, hat: 'captain', hatC: '#3f5a3a', seed: 7, boots: '#2a1a12' };
+const OUT = (S) => { set(S); return S.userData; };
+const TILES = {
+  garden_wide() { const u = OUT(GR.tatoiGarden(THREE, {})); char(KING, u.marks.path.start.clone().add(V(0, 0, -3)), Math.PI, 'walk'); char(PPL(1, 'straw'), u.marks.steward, -0.8, 'point'); u.marks.servants.forEach((p, i) => char(PPL(i + 2, 'none'), p, u.marks.servantFace[i])); look(u.cams.wide); shadowHalf = 30; LABEL('garden wide'); },
+  garden_path() { const u = OUT(GR.tatoiGarden(THREE, {})); focus = char(KING, u.marks.path.start.clone().add(V(0, 0, -4.5)), Math.PI, 'walk', 'grin'); look(u.cams.path); dofPx = 12; LABEL('garden path'); },
+  garden_fight() { const u = OUT(GR.tatoiGarden(THREE, {})); focus = char(KING, u.marks.fight.clone().add(V(-1.6, 0, 1.6)), 2.2, 'point', 'worried'); look(u.cams.fight); dofPx = 12; LABEL('garden fight'); },
+  garden_perch() { const u = OUT(GR.tatoiGarden(THREE, {})); focus = char(PPL(1, 'straw'), u.marks.steward, 0.6, 'hips', 'grin'); look(u.cams.perch); dofPx = 12; LABEL('garden perch'); },
+  garden_palace() { const u = OUT(GR.tatoiGarden(THREE, {})); u.marks.servants.forEach((p, i) => char(PPL(i + 2, 'none'), p, u.marks.servantFace[i])); look(u.cams.palace); shadowHalf = 40; LABEL('garden palace'); },
+  garden_vines() { const u = OUT(GR.tatoiGarden(THREE, {})); focus = char(KING, u.marks.vines.clone().add(V(0, 0, 4)), 0.2, 'idle', 'grin'); look(u.cams.vines); dofPx = 10; LABEL('garden vines'); },
+  garden_bench() { const u = OUT(GR.tatoiGarden(THREE, {})); focus = char(KING, u.marks.bench, u.marks.benchYaw, 'sit', 'grin', { seat: 0.45 }); look({ p: u.marks.bench.clone().add(V(3.6, 1.4, 1.2)), l: u.marks.bench.clone().add(V(0, 1.0, 0)) }); dofPx = 12; LABEL('garden bench'); },
+  sick_wide() { const R = GR.sickroom(THREE, {}); indoor(R); const m = R.userData.marks; m.doctors.forEach((p, i) => char(PPL(i, i ? 'bowler' : 'none'), p, m.doctorFace[i], 'hips', 'worried')); look(R.userData.cams.wide); LABEL('sickroom wide'); },
+  sick_bed() { const R = GR.sickroom(THREE, {}); indoor(R); const m = R.userData.marks; m.doctors.forEach((p, i) => char(PPL(i, 'none'), p, m.doctorFace[i], 'idle', 'worried')); look(R.userData.cams.bed); LABEL('sickroom bed'); },
+  sick_door() { const R = GR.sickroom(THREE, {}); indoor(R); const m = R.userData.marks; char(PPL(0, 'bowler'), m.door, Math.PI * 0.85, 'walk'); look(R.userData.cams.door); LABEL('sickroom door'); },
+  sick_table() { const R = GR.sickroom(THREE, {}); indoor(R); look(R.userData.cams.table); dofPx = 0; LABEL('sickroom table'); },
+  athens_wide() { const u = OUT(GR.athensStreet(THREE, {})); u.marks.crowd.forEach((p, i) => char(PPL(i, ['flatcap', 'bowler', 'none', 'straw'][i % 4]), p, u.marks.crowdFace[i], i % 3 ? 'idle' : 'point')); char(PPL(4, 'bowler'), u.marks.table, 0, 'hips'); look(u.cams.wide); shadowHalf = 25; LABEL('athens wide'); },
+  athens_crowd() { const u = OUT(GR.athensStreet(THREE, {})); u.marks.crowd.forEach((p, i) => char(PPL(i, ['flatcap', 'bowler', 'none', 'straw'][i % 4]), p, u.marks.crowdFace[i], i % 3 ? 'idle' : 'point', 'grin')); look(u.cams.crowd); LABEL('athens crowd'); },
+  athens_table() { const u = OUT(GR.athensStreet(THREE, {})); focus = char(PPL(4, 'bowler'), u.marks.table, 0, 'hips'); char(PPL(1), u.marks.crowd[0], u.marks.crowdFace[0]); look(u.cams.table); dofPx = 12; LABEL('athens table'); },
+  athens_acropolis() { const u = OUT(GR.athensStreet(THREE, {})); look(u.cams.acropolis); shadowHalf = 40; LABEL('athens acropolis'); },
+  anatolia_wide() { const u = OUT(GR.anatoliaRetreat(THREE, {})); u.marks.road.slice(0, 5).forEach((p, i) => char(PPL(2, 'none'), p, Math.PI + 0.2, 'walk', 'worried')); look(u.cams.wide); shadowHalf = 40; LABEL('anatolia wide'); },
+  anatolia_road() { const u = OUT(GR.anatoliaRetreat(THREE, {})); u.marks.road.slice(0, 4).forEach((p, i) => char(PPL(2, 'none'), p, Math.PI + 0.2, 'walk', 'worried')); look(u.cams.road); LABEL('anatolia road'); },
+  anatolia_aerial() { const u = OUT(GR.anatoliaRetreat(THREE, {})); look(u.cams.aerial); shadowHalf = 80; LABEL('anatolia aerial'); },
+  study_wide() { const R = GR.churchillStudy(THREE, {}); indoor(R); char(PPL(3, 'none'), R.userData.marks.desk, 0, 'sit', 'neutral', { seat: 0.48 }); look(R.userData.cams.wide); LABEL('study wide'); },
+  study_desk() { const R = GR.churchillStudy(THREE, {}); indoor(R); focus = char(PPL(3, 'none'), R.userData.marks.desk, 0, 'sit', 'grin', { seat: 0.48 }); look(R.userData.cams.desk); dofPx = 14; LABEL('study desk'); },
+  study_page() { const R = GR.churchillStudy(THREE, {}); indoor(R); look(R.userData.cams.page); LABEL('study page'); },
+  germ_wide() { const D = GR.germDiagram(THREE, {}); set(D); D.userData.update(1.3, { k: +(q.get('k') ?? 0.5) }); look(D.userData.cams.wide); LABEL('germ wide k=' + (q.get('k') ?? 0.5)); },
+  germ_bite() { const D = GR.germDiagram(THREE, {}); set(D); D.userData.update(1.3, { k: +(q.get('k') ?? 0.2) }); look(D.userData.cams.bite); LABEL('germ bite k=' + (q.get('k') ?? 0.2)); },
+  germ_late() { const D = GR.germDiagram(THREE, {}); set(D); D.userData.update(1.3, { k: 0.9 }); look(D.userData.cams.wide); LABEL('germ wide k=0.9'); },
+};
+
+window.SCENE = scene; window.THREE = THREE;
+await TILES[TILE]();
+if (window.ASSETS_READY) await window.ASSETS_READY;
+// light: tone preset (+ the interior's own), hemi / sun / fill levels
+TN.set(tonePreset); const E = tonePreset.env; hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+window.TONE_WRAPPED = TN.wrapScene(scene, { skip, env: E.envI ?? 0.25 });
+scene.environment = K.envFrom(THREE, L.renderer, SKY);
+if (room) for (const l of room.userData.lamps) l.intensity = E.lamps * (l.userData.k || 4);
+const lk = cam.userData.look; const dir = sunFixed ? sunFixed.clone() : TONE.sunDir(THREE, cam.position, lk, tonePreset);
+const ctr = room ? V(0, 2, 0) : lk.clone(); sun.target.position.copy(ctr); sun.position.copy(ctr).addScaledVector(dir, 200); SKY.material.userData.set({ sunDir: dir }); SKY.position.copy(cam.position);
+{ const sc = sun.shadow.camera, h = room ? 10 : Math.max(shadowHalf, cam.position.distanceTo(lk) * 0.8); sc.left = sc.bottom = -h; sc.right = sc.top = h; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025 * h / 9; }
+if (CLOUDS) { CLOUDS.position.set(cam.position.x * 0.9, 0, cam.position.z * 0.9); CLOUDS.children[0]?.userData.mat.userData.set({ sunDir: dir }); }
+cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+for (const { c, p, ry, pose, expr, o } of CAST) { c.place(cam, p, ry, pose, expr, T0, { still: true, ...o }); c.setLight(tonePreset.head || 'day', { sun: dir, lit: true }); }
+UPD.forEach(f => f(T0, window.UPDO)); if (SEA?.userData?.U?.uT) SEA.userData.U.uT.value = T0;
+if (dofPx && focus) { const fwd = cam.getWorldDirection(V(0, 0, 0)), eye = focus.head.getWorldPosition(V(0, 0, 0)); L.dof(Math.max(0.3, eye.sub(cam.position).dot(fwd)), dofPx, 0); } else L.dof(10, 0, 0);
+let tris = 0, calls = 0; scene.traverse((o) => { if (o.isMesh && o.visible) { calls++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
+window.INFO = { tile: TILE, tris: Math.round(tris), meshes: calls, tone: window.TONE_WRAPPED };
+window.renderFrame = () => L.render(); L.render(); window.READY = true;
+</script></body></html>

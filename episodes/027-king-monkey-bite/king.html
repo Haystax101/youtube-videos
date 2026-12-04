@@ -1,0 +1,369 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 800; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;inset:0}
+#cap{position:absolute;left:0;right:0;top:1286px;text-align:center}
+#xf{opacity:0;pointer-events:none}
+#lab,#chip,#cap{z-index:5}
+#cap span{display:inline-block;font:800 100px Poppins;color:#fff;-webkit-text-stroke:16px #17121c;paint-order:stroke fill;transform-origin:50% 60%;text-shadow:0 8px 0 rgba(0,0,0,.3)}
+#lab{position:absolute;left:60px;right:60px;top:250px;text-align:center;font:800 92px/1.08 Poppins;color:#fff;-webkit-text-stroke:15px #17121c;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#lab b{color:#ff3b30}
+#chip{position:absolute;left:0;right:0;top:300px;text-align:center}
+#chip span{display:inline-block;font:800 64px Poppins;color:#17121c;background:#ffd23a;padding:10px 34px;border-radius:22px;border:7px solid #17121c;box-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#chip span b{color:#d8261c}
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><canvas id="xf" width="1080" height="1920"></canvas><canvas id="ovl" width="1080" height="1920"></canvas><div id="lab"></div><div id="chip"><span></span></div><div id="cap"><span></span></div></div>
+<script type="module">
+// "A king of Greece died from a monkey bite" (Fish #618; King Alexander, 1920). Ep 027 on the Ricks-look template
+// (episodes/023-borrowed-ammo): sRGB chain, world ink, lens DOF, two-tone light, Ricks characters, held shots with
+// smootherstep bursts and glides, 5 f crossfades on place / time changes, no whips. Sets: prototypes/ricks-look/greece.js;
+// animals: beasts.js (Barbary macaque, German shepherd).
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { makeLook, inkClass } from '../../prototypes/ricks-look/look.js';
+import { makeSticky, mouthTrack, wordsTrack, at } from '../../prototypes/ricks-look/sticky.js';
+import * as K from '../../prototypes/ricks-look/kit.js';
+import * as CAM from '../../prototypes/ricks-look/cam.js';
+import { makeFX } from '../../prototypes/ricks-look/fx.js';
+import * as TONE from '../../prototypes/ricks-look/tone.js';
+import * as GR from '../../prototypes/ricks-look/greece.js';
+import * as BST from '../../prototypes/ricks-look/beasts.js';
+const TL = await (await fetch('./timeline.json')).json();
+const SCRIPT = await (await fetch('./script.json')).json();
+const W = 1080, H = 1920, DUR = TL.beats.at(-1).words.at(-1).e + 0.3;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const WORDS = TL.beats.flatMap((b, bi) => b.words.map(w => ({ ...w, bi })));
+const clean = w => w.replace(/[^A-Za-z0-9'-]/g, '');
+const WT = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi === bi && clean(w.w).toLowerCase() === word.toLowerCase() && ++c === n) return w.s; throw new Error(`no word ${word} in beat ${bi}`); };
+const TB = (i) => TL.beats[i].start;
+const D2R = Math.PI / 180, RY = (d) => d * D2R;
+
+// ---------- renderer ----------
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 6000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass }, exposure: 1.0, sat: 1.08, warm: 0.0, bloom: 0.32, srgb: true, ink: true, lens: true, grade: window.GRADE ?? 'neutral' });
+const renderer = L.renderer; L.bloomPass.threshold = 0.96; L.bloomPass.strength = 0.28;
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffe3b8', 3.2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025;
+{ const sc = sun.shadow.camera; sc.left = sc.bottom = -12; sc.right = sc.top = 12; sc.near = 1; sc.far = 200; } scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight('#9cc0ff', 0.5); fill.position.set(30, 20, 40); scene.add(fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY);
+const CLOUDS = K.cloudSky(THREE, { seed: 26 }); scene.add(CLOUDS);
+const TN = TONE.makeTone(THREE);
+scene.fog = new THREE.Fog('#d4e2f0', 120, 2600);
+{ const g = JSON.parse(JSON.stringify(TONE.PRESETS.golden)); Object.assign(g.env, { fog: ['#e8c89a', 60, 900], exp: 1.0 }); TONE.PRESETS.dust = g; }
+const PE = (n) => { const P = TONE.PRESETS[n], e = P.env; return { top: e.top, mid: e.mid, horizon: e.horizon, glow: e.glow, fog: e.fog, hemi: e.hemi, sun: e.sun, fill: e.fill, exp: e.exp, env: e.envI, lamps: e.lamps, tone: n }; };
+const ENV = { day: PE('day'), golden: PE('golden'), dust: PE('dust') };
+const ENVMAPS = {};
+function envMapFor(name) { if (!ENVMAPS[name]) { SKY.material.userData.set(ENV[name]); ENVMAPS[name] = K.envFrom(THREE, renderer, SKY); } return ENVMAPS[name]; }
+const LZ = V(0, 0, 1), LX = V(1, 0, 0), LY = V(0, 1, 0);
+function snapFocus(f, dir, half) { LZ.copy(dir).normalize(); LX.set(0, 1, 0).cross(LZ).normalize(); LY.copy(LZ).cross(LX); const tx = 2 * half / 4096;
+  const a = Math.round(f.dot(LX) / tx) * tx, b = Math.round(f.dot(LY) / tx) * tx, c = f.dot(LZ); return V(0, 0, 0).copy(LX).multiplyScalar(a).addScaledVector(LY, b).addScaledVector(LZ, c); }
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.78, ...o });
+
+// ================= SETS (far apart; only the current one is visible) =================
+const SETPOS = { garden: V(0, 0, 0), sick: V(4000, 0, 0), germ: V(8000, 0, 0), athens: V(-4000, 0, 0), anatolia: V(-8000, 0, 0), study: V(12000, 0, 0) };
+const SETS = { garden: GR.tatoiGarden(THREE, {}), sick: GR.sickroom(THREE, {}), germ: GR.germDiagram(THREE, {}), athens: GR.athensStreet(THREE, {}), anatolia: GR.anatoliaRetreat(THREE, { smoke: false }), study: GR.churchillStudy(THREE, {}) };
+for (const [k, g] of Object.entries(SETS)) { g.position.copy(SETPOS[k]); scene.add(g); g.updateMatrixWorld(true); }
+const INDOOR = { sick: SETS.sick, study: SETS.study };
+// furniture a character sits in or stands beside under (the canopy bed, the desk with its chair): merged meshes whose box
+// holds the bed / desk mark are excluded from the overlap check (box-based; the characters don't actually pass through)
+{ const bb = new THREE.Box3(); for (const [g, n] of [[SETS.sick, 'bed'], [SETS.sick, 'bedHead'], [SETS.study, 'desk']]) { const pt = g.localToWorld(g.userData.marks[n].clone());
+  g.traverse(o => { if (o.isMesh) { bb.setFromObject(o); bb.expandByScalar(0.3); if (bb.containsPoint(pt)) o.userData.noCheck = true; } }); } }
+const GD = SETS.garden, SR = SETS.sick, GM = SETS.germ, AT = SETS.athens, AN = SETS.anatolia, ST = SETS.study;
+const M_ = (g, n) => g.userData.marks[n];
+const wp = (g, v) => g.localToWorld(v.clone());
+const mk = (g, n) => wp(g, M_(g, n));
+const mki = (g, n, i) => wp(g, M_(g, n)[i]);
+
+// ================= ANIMALS =================
+const DOG = BST.shepherd(THREE, { seed: 2 }); scene.add(DOG);
+const MAC1 = BST.macaque(THREE, { seed: 3 }); scene.add(MAC1);   // the steward's monkey Fritz fights
+const MAC2 = BST.macaque(THREE, { seed: 7, fur: '#b89048' }); scene.add(MAC2);   // the one that bites
+const BEASTS = [DOG, MAC1, MAC2]; BEASTS.forEach(b => b.traverse(o => (o.userData.noCheck = true)));   // the bite is meant to touch the leg
+function beast(b, p, ry, pose, t, o = {}) { b.visible = true; b.position.copy(p); b.rotation.set(0, ry, 0); b.userData.update(t, { pose, ...o }); b.updateMatrixWorld(true); }
+// a leap from A to B (k 0..1): the arc is the page's, the body pose is the macaque's
+function leap(b, A, B, k, t) { const p = A.clone().lerp(B, k); p.y += Math.sin(Math.PI * k) * (0.9 + A.distanceTo(B) * 0.18); const d = B.clone().sub(A); beast(b, p, Math.atan2(d.x, d.z), 'leap', t, { k }); }
+// the biter clinging to a character's shin (sticky legs at local x +-0.085)
+function biteOn(b, c, t, side = 1) { const ry = c.root.rotation.y, leg = V(0.085 * side, 0, 0.02).applyAxisAngle(V(0, 1, 0), ry).add(c.root.position), dir = V(side, 0, -0.25).normalize().applyAxisAngle(V(0, 1, 0), ry);
+  b.userData.update(t, { pose: 'bite' }); const gz = b.userData.marks.grip.z; b.visible = true; b.position.copy(leg).addScaledVector(dir, gz); b.rotation.set(0, Math.atan2(-dir.x, -dir.z), 0); b.updateMatrixWorld(true); }
+
+// ================= PROPS =================
+const SAW = new THREE.Group(); { const steel = std('#c8ccd4', { roughness: 0.35, metalness: 0.6 }), wood = std('#8a5a32');
+  const bl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.012, 0.42), steel); bl.position.z = 0.24; SAW.add(bl);
+  for (let i = 0; i < 14; i++) { const th = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.03, 3), steel); th.rotation.x = Math.PI; th.position.set(0, -0.012, 0.05 + i * 0.028); SAW.add(th); }
+  const h = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.11, 0.1), wood); SAW.add(h); SAW.traverse(m => { if (m.isMesh) m.castShadow = true; }); scene.add(SAW); }
+// the sheet over the king's legs (the sticky figure has no lying pose: he sits up against the pillows)
+const SHEET = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.22, 1.5), std('#f4f1ea', { roughness: 0.9 })); SHEET.castShadow = SHEET.receiveShadow = true; scene.add(SHEET);
+const BANDAGE = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.22, 16), std('#fbfaf6', { roughness: 0.95 })); scene.add(BANDAGE);
+
+// ================= CHARACTERS =================
+const UNI = { base: '#e8dcc4', coat: '#7a7448', vest: '#e8dcc4', buttons: '#e2b456', belt: '#3a2a1e' };
+const KING = makeSticky(THREE, { seed: 11, costume: UNI, hat: 'kepiroyal', hatC: '#7d7a5a', tache: true, boots: '#2a1a14' });
+const KINGB = makeSticky(THREE, { seed: 11, costume: { base: '#f4f1ea', coat: '#f4f1ea', vest: '#f4f1ea', buttons: '#c8c4bc' }, hat: 'none', tache: true });   // in bed, nightshirt
+const ASPA = makeSticky(THREE, { seed: 12, costume: { base: '#f6eef0', coat: '#c46a8a', vest: '#f6eef0', buttons: '#f2d070' }, hat: 'straw', hatC: '#efd8c8', boots: '#f4eee8' });
+const STEW = makeSticky(THREE, { seed: 13, costume: { base: '#e8e2d6', braces: '#3a2a1e', belt: '#3a2416' }, hat: 'flatcap', hatC: '#6a6a72', boots: '#2a1a14', stubble: true });
+const SERV = [0, 1].map(i => makeSticky(THREE, { seed: 14 + i, costume: { base: '#f4f2ee', coat: '#f4f2ee', vest: '#f4f2ee', buttons: '#e2b456' }, hat: 'flatcap', hatC: ['#2a2a32', '#3a2e28'][i], boots: '#1e1719' }));
+const DOCS = [
+  makeSticky(THREE, { seed: 21, costume: { base: '#f4f2ee', coat: '#f4f2ee', vest: '#e8e4dc', tie: '#2a2a34', buttons: '#9a9a9a' }, hat: 'homburg', hatC: '#2c2a30', glasses: true, beard: true }),
+  makeSticky(THREE, { seed: 22, costume: { base: '#f4f2ee', coat: '#2c2a30', vest: '#e8e4dc', tie: '#7a2a2a', buttons: '#9a9a9a' }, hat: 'bowler', hatC: '#2a2628', tache: true }),
+  makeSticky(THREE, { seed: 23, costume: { base: '#f4f2ee', vest: '#e8e4dc', buttons: '#d42a2a' }, hat: 'nursecap', hatC: '#f6f4ee' }),
+];
+const OLGA = makeSticky(THREE, { seed: 24, costume: { base: '#e8e4dc', coat: '#2a2430', vest: '#2a2430', buttons: '#c8c4bc' }, hat: 'homburg', hatC: '#2a2430', glasses: true });
+const KID = makeSticky(THREE, { seed: 25, costume: { base: '#f0a63a', stripes: '#3a6ac8', stripeN: 5 }, hat: 'beanie', hatC: '#d8322a', shoe: '#f4f2ee', legC: '#2a3a5a' });
+const VENIZ = makeSticky(THREE, { seed: 26, costume: { base: '#f4f2ee', coat: '#2a3a2e', vest: '#e8e4dc', tie: '#2a2a2a', buttons: '#9a9a9a' }, hat: 'homburg', hatC: '#24242a', glasses: true, beard: true });
+const CONST = makeSticky(THREE, { seed: 27, costume: UNI, hat: 'kepiroyal', hatC: '#7d7a5a', tache: true, beard: true, boots: '#2a1a14' });
+const CROWD = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => makeSticky(THREE, { seed: 30 + i, costume: { base: ['#e8e2d6', '#f0ece2', '#d8c8a8'][i % 3], coat: ['#4a3a2e', '#2e3a4e', '#5a4a3a', '#3a4a3a', '#6a3a2e'][i % 5], tie: ['#2a5a9a', '#a8322c', '#c89a3a'][i % 3] },
+  hat: ['flatcap', 'bowler', 'straw', 'homburg', 'flatcap'][i % 5], hatC: ['#6a6a72', '#2a2628', '#e0c070', '#3a2e28', '#8a7a62'][i % 5], tache: i % 3 === 1, boots: '#1e1719' }));
+const SOLD = [0, 1, 2, 3, 4].map(i => makeSticky(THREE, { seed: 50 + i, costume: { base: '#c8bc98', coat: '#7a7448', vest: '#c8bc98', buttons: '#5a5232', belt: '#3a2a1e' }, hat: 'kepi', hatC: '#8a7f52', tache: i % 2 === 0, boots: '#2a1a14' }));
+const CHURCH = makeSticky(THREE, { seed: 60, costume: { base: '#f4f2ee', coat: '#2a2a34', vest: '#3a3a44', tie: '#2a4a8a', buttons: '#c8c4bc' }, hat: 'homburg', hatC: '#2c2a30' });
+const CAST = [KING, KINGB, ASPA, STEW, ...SERV, ...DOCS, OLGA, KID, VENIZ, CONST, ...CROWD, ...SOLD, CHURCH];
+inkClass(SKY, 'hidden'); inkClass(CLOUDS, 'hidden'); CAST.forEach(ch => inkClass(ch.root, 'occluder'));
+CAST.forEach(c => { scene.add(c.root); c.root.visible = false; });
+
+// ---------- env per shot ----------
+let curEnv = '';
+function setEnv(name) { if (name === curEnv) return; curEnv = name; const E = ENV[name];
+  SKY.material.userData.set(E); scene.environment = envMapFor(name); SKY.material.userData.set(E);
+  hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+  const TP = TONE.PRESETS[E.tone]; TN.set(TP); CLOUDS.children.forEach(c => c.userData.mat && c.userData.mat.userData.set(TP.env.clouds));
+  scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) o.material.envMapIntensity = E.env; }); }
+let indoorOn = '';
+function indoorEnv(G, name) { const Lt = G.userData.light, e = Lt.env; TN.set(Lt);
+  hemi.color.set(e.hemi[0]); hemi.groundColor.set(e.hemi[1]); hemi.intensity = e.hemi[2]; sun.color.set(e.sun[0]); sun.intensity = e.sun[1]; fill.intensity = e.fill;
+  scene.fog.color.set(e.fog[0]); scene.fog.near = e.fog[1]; scene.fog.far = e.fog[2];
+  (G.userData.lamps || []).forEach(l => (l.intensity = e.lamps * (l.userData.k || 1)));
+  if (indoorOn !== name) { indoorOn = name; G.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) o.material.envMapIntensity = e.envI; }); } }
+
+// ---------- camera helpers ----------
+function frame(tg, width, yaw, elev = 8, fov = 38) { const hf = 2 * Math.atan(Math.tan(fov * D2R / 2) * W / H), d = width / 2 / Math.tan(hf / 2);
+  const dir = V(Math.sin(yaw * D2R) * Math.cos(elev * D2R), Math.sin(elev * D2R), Math.cos(yaw * D2R) * Math.cos(elev * D2R)); return { p: tg.clone().addScaledVector(dir, d), l: tg.clone(), fov }; }
+function place(c, p, ry = 0, pose = 'idle', expr = 'neutral', t = 0, o = {}) { c.place(cam, p, ry, pose, expr, t, o); }
+function walkTo(c, a, b, u, u0, u1, ry, pose, expr, t, o = {}) { c.walkTo(cam, a, b, u, u0, u1, ry, pose, expr, t, o); }
+const S = [];
+const shot = (t, env, camf, act, o = {}) => S.push({ t, env, camf, act, ...o });
+const HEADUP = -0.08 * 16 / 9;
+const hold = (t0, base, bursts = [], o = {}) => { const type = o.type || CAM.autoType(base.w);
+  const f = CAM.camPath(THREE, frame, [{ oy: type === 'cu' || type === 'ms' ? HEADUP : 0, ...base }, ...bursts], { push: o.push ?? 0.0018, zin: o.zin || 0, t0 });
+  f.sec = true; f.type = type; return f; };
+function fromCam(g, c, fov = 40, wMul = 1) { const p = wp(g, c.p), l = wp(g, c.l), d = p.clone().sub(l), D = d.length(), hf = 2 * Math.atan(Math.tan(fov * D2R / 2) * W / H);
+  return { tg: l, w: 2 * D * Math.tan(hf / 2) * wMul, yaw: Math.atan2(d.x, d.z) / D2R, elev: Math.asin(d.y / D) / D2R, fov }; }
+const B2 = 2 / 30;
+const FX = makeFX(THREE, scene);
+const fx = (T, type, atf, size = 1) => FX.add({ T, type, at: atf, size, shot: S.length - 1 });
+const yawTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
+const headOf = (c) => () => c.head.getWorldPosition(V(0, 0, 0));
+const shinOf = (c) => () => c.root.localToWorld(V(0.1, 0.35, 0.1));
+
+// ================= SHOTS =================
+const FIGHT = mk(GD, 'fight'), PSTART = M_(GD, 'path').start, PEND = M_(GD, 'path').end, PS = wp(GD, PSTART), PE_ = wp(GD, PEND), PERCH = mk(GD, 'perch'), PTOP = mk(GD, 'perchTop');
+// the fight spot: dog at +x, monkey 1 at -x, the king steps in from +z
+const DOGP = FIGHT.clone().add(V(0.9, 0, 0)), MAC1P = FIGHT.clone().add(V(-0.7, 0, 0)), KINGP = FIGHT.clone().add(V(0.5, 0, 1.3)), M2FROM = FIGHT.clone().add(V(-3.2, 2.2, -2.2));
+
+// ---- 1 HOOK (0-3.3): the strangest moment: the king pulls his dog off one monkey while a second monkey clings to his leg
+{ const t0 = 0, Tm = WT(0, 'monkey');
+shot(t0, 'day', hold(t0, { tg: KINGP.clone().add(V(-0.3, 1.25, 0)), w: 2.4, yaw: -30, elev: 8, fov: 40 }, [{ T: Tm - 0.05, f: 14, tg: KINGP.clone().add(V(-0.1, 1.3, 0)), w: 1.7, yaw: -40, elev: 6 }], { push: 0.002, type: 'ms' }),
+  (u, t) => { place(KING, KINGP, RY(-70), 'grab', t < Tm ? 'shock' : 'pain', t);
+    beast(DOG, DOGP, RY(-90), 'fight', t); beast(MAC1, MAC1P, RY(90), 'threat', t);
+    const k = ease(0.2, 1.1, t); if (k < 1) leap(MAC2, M2FROM, KINGP.clone().add(V(-0.25, 0.25, 0)), k, t); else biteOn(MAC2, KING, t, -1); },
+  { place: 'garden', sunYaw: 50, focusOn: KING, dofType: 'ms', noFit: true });
+  fx(1.1, 'impact', shinOf(KING), 0.9); fx(0.5, 'dust', () => DOGP.clone().add(V(0, 0.2, 0)), 1.0); fx(Tm, 'flash', headOf(KING), 0.8); S.at(-1).kicks = [[1.1, 0.6]]; }
+
+// ---- 2 ATHENS, 1920: the young king and his secret wife come down the palace steps; servants bow
+{ const t0 = TB(1), Tw = WT(1, 'secret'), A = wp(GD, V(-0.2, 0, -22)), B = wp(GD, V(-0.2, 0, -16.5));
+shot(t0, 'day', hold(t0, fromCam(GD, GD.userData.cams.palace, 40, 0.8), [{ T: Tw - 0.05, f: 24, tg: B.clone().add(V(0.5, 1.2, 0)), w: 2.8, yaw: -6, elev: 3 }], { push: 0.0016, type: 'ws' }),
+  (u, t) => { const k = ease(t0, Tw + 0.3, t); walkTo(KING, A, B, k, 0, 0.98, 0, 'idle', 'happy', t, { ry0: 0 }); walkTo(ASPA, A.clone().add(V(1.0, 0, 0)), B.clone().add(V(1.0, 0, 0)), k, 0, 0.98, RY(-15), 'idle', 'happy', t, { ry0: 0 });
+    SERV.forEach((c, i) => place(c, mki(GD, 'servants', i), M_(GD, 'servantFace')[i], t > Tw ? 'head' : 'attention', t > Tw ? 'surprised' : 'neutral', t + i)); },
+  { place: 'garden', sunYaw: 40, focusOn: KING, xf: true, noFit: true, dofSeq: [[0, 'ws'], [Tw, 'ms']] }); }
+
+// ---- 3 TATOI: the king walks the path with Fritz; the dog spots the monkey and goes for it on 'fight'
+{ const t0 = TB(2), Tf = WT(2, 'fight'), Td = WT(2, 'shepherd');
+shot(t0, 'day', hold(t0, fromCam(GD, GD.userData.cams.path, 40, 1.0), [{ T: Td, f: 26, tg: PS.clone().lerp(PE_, 0.55).add(V(0, 0.6, 0)), w: 2.4, yaw: 35, elev: 4 }, { T: Tf - 0.1, f: 20, ...fromCam(GD, GD.userData.cams.fight, 40, 1.0) }], { push: 0.0016, type: 'ws' }),
+  (u, t) => { const k = ease(t0, Tf, t), kp = PS.clone().lerp(PE_, k * 0.9); walkTo(KING, PS, PE_, k * 0.9, 0, 1, yawTo(PS, PE_), 'idle', t < Tf ? 'happy' : 'shock', t);
+    if (t < Tf - 0.3) beast(DOG, kp.clone().add(V(0.9, 0, 0.4)), yawTo(PS, PE_), 'walk', t, { speed: 0.8 });
+    else { const kk = ease(Tf - 0.3, Tf + 0.4, t); beast(DOG, kp.clone().add(V(0.9, 0, 0.4)).lerp(DOGP, kk), yawTo(kp, MAC1P), kk < 1 ? 'trot' : 'fight', t, { speed: 1.8 }); }
+    beast(MAC1, MAC1P, RY(90), t < Tf - 0.4 ? 'sit' : 'threat', t); },
+  { place: 'garden', sunYaw: 45, focusOn: KING, xf: true, dofSeq: [[0, 'ws'], [Td, 'ms']] });
+  fx(Tf + 0.2, 'dust', () => DOGP.clone().add(V(0, 0.2, 0)), 1.1); }
+
+// ---- 4 THE BITE: he dives in, grabs the dog; the second monkey leaps from the vines and bites on 'teeth'
+{ const t0 = TB(3), Tsec = WT(3, 'second'), Tt = WT(3, 'teeth'), Tl = WT(3, 'leg'), K0 = KINGP.clone().add(V(1.4, 0, 2.2));
+shot(t0, 'day', hold(t0, fromCam(GD, GD.userData.cams.fight, 40, 1.05), [{ T: Tsec - 0.1, f: 20, tg: KINGP.clone().add(V(-0.3, 0.8, 0)), w: 2.2, yaw: -24, elev: 5 }, { T: Tt - 0.05, f: 12, tg: KINGP.clone().add(V(-0.1, 0.4, 0)), w: 1.1, yaw: -40, elev: 3 }, { T: Tl + 0.25, f: 22, tg: KINGP.clone().add(V(0, 1.2, 0)), w: 2.0, yaw: -30, elev: 3 }], { push: 0.0018, type: 'ms' }),
+  (u, t) => { const kd = ease(t0, t0 + 0.9, t); if (kd < 1) walkTo(KING, K0, KINGP, kd, 0, 1, yawTo(K0, KINGP), 'run', 'angry', t); else place(KING, KINGP, RY(-70), 'grab', t < Tt ? 'angry' : 'pain', t);
+    beast(DOG, DOGP, RY(-90), 'fight', t); beast(MAC1, MAC1P, RY(90), 'threat', t);
+    const kl = ease(Tsec - 0.2, Tt, t); if (t < Tsec - 0.2) beast(MAC2, PTOP, yawTo(PTOP, KINGP), 'threat', t); else if (kl < 1) leap(MAC2, PTOP, KINGP.clone().add(V(-0.25, 0.25, 0)), kl, t); else biteOn(MAC2, KING, t, -1);
+    place(STEW, mk(GD, 'steward'), yawTo(mk(GD, 'steward'), KINGP), t > Tt ? 'head' : 'point', t > Tt ? 'shock' : 'worried', t); },
+  { place: 'garden', sunYaw: 55, focusOn: KING, dofSeq: [[0, 'ws'], [Tsec, 'ms'], [Tt, 'cu'], [Tl + 0.25, 'ms']], xf: false });
+  fx(Tt + 0.02, 'impact', shinOf(KING), 1.1); fx(Tt + 0.05, 'flash', shinOf(KING), 0.7); fx(t0 + 0.6, 'dust', () => KINGP.clone().add(V(0, 0.15, 0)), 1.0); fx(Tsec, 'dust', () => PTOP.clone(), 0.8); S.at(-1).kicks = [[Tt, 1.0]]; }
+
+// ---- sickroom staging: the king sits up in bed against the pillows, legs under the sheet
+const BED = mk(SR, 'bed'), BEDHEAD = mk(SR, 'bedHead'), BYAW = M_(SR, 'bedYaw') + Math.PI;   // he faces down the bed (+z local)
+function inBed(t, expr, o = {}) { const hip = BEDHEAD.clone().lerp(BED, 0.55).setY(BED.y - 0.05); place(KINGB, hip, BYAW, 'sit', expr, t, { seat: 0.45, still: !!o.still, ...o });
+  KINGB.root.position.y = BED.y - 0.45; KINGB.root.rotateX(-(o.lean ?? 0.18)); KINGB.root.updateMatrixWorld(true);
+  SHEET.visible = false; SHEET.position.copy(BED).add(V(0, 0.02, 0)); SHEET.position.addScaledVector(V(Math.sin(BYAW), 0, Math.cos(BYAW)), 0.35); SHEET.rotation.set(0, BYAW, 0); }
+const DOCP = (i) => mki(SR, 'doctors', i), DOCF = (i) => M_(SR, 'doctorFace')[i];
+
+// ---- 5 DAY 1: doctors wash and bandage the leg; the king smiles it off on 'nothing'
+{ const t0 = TB(4), Tw = WT(4, 'wash'), Tn = WT(4, 'nothing');
+shot(t0, 'in', hold(t0, fromCam(SR, SR.userData.cams.wide, 40, 1.0), [{ T: Tw - 0.05, f: 26, ...fromCam(SR, SR.userData.cams.wide, 40, 0.62) }], { push: 0.0018, type: 'ws' }),
+  (u, t) => { inBed(t, t > Tn - 0.3 ? 'happy' : 'neutral'); place(DOCS[0], DOCP(0), DOCF(0), t > Tw ? 'hold' : 'idle', 'focus', t); place(DOCS[2], DOCP(1).add(V(-0.5, 0, 0.5)), DOCF(1), 'hold', 'kind', t); place(DOCS[1], DOCP(2), DOCF(2), 'hips', 'neutral', t);
+    BANDAGE.visible = t > WT(4, 'bandage'); BANDAGE.position.copy(BED).add(V(0, 0.2, 0)).addScaledVector(V(Math.sin(BYAW), 0, Math.cos(BYAW)), 0.7); BANDAGE.rotation.set(Math.PI / 2, BYAW, 0); },
+  { place: 'sick', focusOn: KINGB, xf: true, dofSeq: [[0, 'ws'], [Tw, 'ms']] });
+  fx(Tw + 0.1, 'splash', () => mk(SR, 'table').add(V(0, 0.15, 0)), 0.6); fx(Tn, 'sparkle', headOf(KINGB), 0.7); }
+
+// ---- 6 WEEK 2: fever; a surgeon lifts a saw on 'cutting', the others shake their heads on 'dares'
+{ const t0 = TB(5), Tc = WT(5, 'cutting'), Td = WT(5, 'dares');
+shot(t0, 'in', hold(t0, { tg: BEDHEAD.clone().add(V(0, 0.55, 0.3)), w: 2.0, yaw: -28, elev: 2, fov: 40, roll: 6 }, [{ T: Tc - 0.1, f: 26, ...fromCam(SR, SR.userData.cams.bed, 40, 1.15), roll: 0 }], { push: 0.0022, type: 'ms' }),
+  (u, t) => { inBed(t, 'pain', { lean: 0.42 }); place(DOCS[0], DOCP(0), DOCF(0), t > Tc ? 'raise' : 'chin', t > Td ? 'worried' : 'focus', t); place(DOCS[1], DOCP(2), DOCF(2), t > Td ? 'head' : 'hips', 'worried', t); place(DOCS[2], DOCP(1).add(V(-0.5, 0, 0.5)), DOCF(1), t > Td ? 'shrug' : 'clutch', 'sad', t);
+    SAW.visible = t > Tc - 0.2; const h = DOCS[0].root.localToWorld(V(0.42, 1.12, 0.25)); SAW.position.copy(h); SAW.rotation.set(-0.9, DOCF(0), 0); },
+  { place: 'sick', focusOn: KINGB, xf: true, expMul: 0.85, dofSeq: [[0, 'ms'], [Tc, 'ws']] });
+  for (let T = t0 + 0.3; T < TB(6) - 0.2; T += 1.1) fx(T, 'steam', () => headOf(KINGB)().add(V(0, 0.45, 0)), 0.7); fx(Tc, 'glow', () => SAW.position.clone(), 0.6); }
+
+// ---- 7 DAY 23: night; his grandmother comes through the door on 'grandmother'; the bed is still
+{ const t0 = TB(6), Tg = WT(6, 'grandmother'), Td = WT(6, 'dies'), D0 = mk(SR, 'door'), D1 = D0.clone().lerp(BED, 0.35).setY(D0.y);
+shot(t0, 'in', hold(t0, fromCam(SR, SR.userData.cams.door, 40, 1.1), [{ T: Td - 0.2, f: 30, ...fromCam(SR, SR.userData.cams.wide, 40, 1.05) }], { push: 0.0014, type: 'ws' }),
+  (u, t) => { inBed(t, t > Td ? 'sleepy' : 'sad', { lean: 0.5, still: t > Td }); const k = ease(Tg - 0.4, Td, t); if (t > Tg - 0.4) walkTo(OLGA, D0, D1, k, 0, 1, yawTo(D0, BED), 'idle', t > Td ? 'sad' : 'worried', t, { pose1: t > Td ? 'clutch' : 'idle' });
+    place(DOCS[0], DOCP(0), DOCF(0), 'slump', 'sad', t); place(DOCS[2], DOCP(1).add(V(-0.5, 0, 0.5)), DOCF(1), 'clutch', 'sad', t); },
+  { place: 'sick', xf: true, expMul: 0.62, dofType: 'ws' }); }
+
+// ---- 8 THE MYSTERY: back in the garden, the monkey sits on its perch eating grapes as if nothing happened
+{ const t0 = TB(7);
+shot(t0, 'day', hold(t0, { tg: PTOP.clone().add(V(0, 0.5, 0)), w: 1.3, yaw: 20, elev: 2, fov: 40, roll: -6 }, [{ T: WT(7, 'king') - 0.1, f: 14, wMul: 0.75 }], { push: 0.0024, type: 'ms' }),
+  (u, t) => { beast(MAC2, PTOP, RY(15), 'sit', t, { look: RY(25) }); },
+  { place: 'garden', sunYaw: 40, xf: true, dofType: 'ms', noFit: true }); }
+
+// ---- 9 YOU SEE: the bite cut-away: germs pour in, multiply and stream along the blood vessel
+{ const t0 = TB(8), Tg = WT(8, 'germs'), Tb = WT(8, 'blood'), Ta = WT(8, 'antibiotics');
+shot(t0, 'day', hold(t0, fromCam(GM, GM.userData.cams.wide, 40, 1.0), [{ T: Tg - 0.05, f: 20, ...fromCam(GM, GM.userData.cams.bite, 40, 1.0) }, { T: Tb - 0.1, f: 26, ...fromCam(GM, GM.userData.cams.wide, 40, 0.9) }], { push: 0.0016, type: 'insert' }),
+  (u, t) => { GM.userData.update(t, { k: ease(t0, Ta + 0.3, t) }); },
+  { place: 'germ', xf: true, dofType: 'insert', noFit: true });
+  fx(Ta, 'impact', () => mk(GM, 'vessel').add(V(0, 0.2, 0.5)), 0.8); }
+
+// ---- 10 THE ANALOGY: a kid on the garden bench with a cut finger that turns red and hot; blowing on it doesn't help
+{ const t0 = TB(9), Tr = WT(9, 'red'), Tc = WT(9, 'cool'), BP = mk(GD, 'bench');
+shot(t0, 'day', hold(t0, { tg: BP.clone().add(V(0, 1.05, 0)), w: 2.1, yaw: (M_(GD, 'benchYaw') / D2R) + 15, elev: 3, fov: 40 }, [{ T: Tr - 0.05, f: 14, wMul: 0.72 }], { push: 0.002, type: 'ms' }),
+  (u, t) => { place(KID, BP, M_(GD, 'benchYaw'), 'sit', t > Tc ? 'pain' : (t > Tr ? 'worried' : 'sceptical'), t, { seat: 0.45 }); },
+  { place: 'garden', sunYaw: 40, focusOn: KID, xf: true, dofType: 'ms' });
+  fx(Tr, 'glow', () => KID.root.localToWorld(V(0.18, 0.95, 0.25)), 0.7); fx(Tr + 0.4, 'glow', () => KID.root.localToWorld(V(0.18, 0.95, 0.25)), 0.9); fx(Tc, 'steam', () => KID.root.localToWorld(V(0.18, 1.05, 0.25)), 0.6); }
+
+// ---- 11 NOVEMBER 1920: the vote; the prime minister slumps on 'loses'; the old king waves from a balcony on 'home'
+{ const CONSTYAW = 70; const t0 = TB(10), Tv = WT(10, 'votes'), Tl = WT(10, 'loses'), Th = WT(10, 'exiled'), cr = M_(AT, 'crowd'), cf = M_(AT, 'crowdFace');
+shot(t0, 'day', hold(t0, fromCam(AT, AT.userData.cams.table, 40, 1.4), [{ T: Tl - 0.05, f: 16, tg: mk(AT, 'table').add(V(0, 1.5, 0)), w: 2.2, yaw: 8, elev: 2 }, { T: Th - 0.1, f: 30, ...fromCam(AT, AT.userData.cams.wide, 40, 1.0) }], { push: 0.0016, type: 'ws' }),
+  (u, t) => { place(VENIZ, mk(AT, 'table').add(V(0, 0, -0.9)), 0, t > Tl ? 'slump' : 'hips', t > Tl ? 'sad' : 'smug', t);
+    if (t > Th - 0.2) place(CONST, wp(AT, cr[0]), RY(fromCam(AT, AT.userData.cams.wide).yaw), t > Th + 0.3 ? 'wave' : 'attention', 'grin', t);
+    CROWD.forEach((c, i) => { if (!cr[i + 2]) return; place(c, wp(AT, cr[i + 2]), cf[i + 2] ?? 0, t > Th + 0.3 ? (i % 2 ? 'cheer' : 'wave') : (i % 3 ? 'idle' : 'point'), t > Th ? 'grin' : (t > Tl ? 'surprised' : 'neutral'), t + i * 0.37, { calm: true }); }); },
+  { place: 'athens', sunYaw: 40, focusOn: VENIZ, xf: true, dofSeq: [[0, 'ws'], [Tl, 'ms'], [Th, 'ws']] });
+  fx(Tv, 'impact', () => mk(AT, 'ballot').add(V(0, 0.4, 0)), 0.6); fx(Th + 0.4, 'sparkle', () => mk(AT, 'balcony').add(V(0, 2.2, 0)), 1.0); }
+
+// ---- 12 1922: the retreat along a dusty Anatolian road, smoke over the burning fields; impact on 'crushed'
+{ const t0 = TB(11), Tc = WT(11, 'crushed'), rd = M_(AT === null ? AN : AN, 'road');
+shot(t0, 'dust', hold(t0, fromCam(AN, AN.userData.cams.road, 40, 1.0), [{ T: Tc - 0.1, f: 30, ...fromCam(AN, AN.userData.cams.wide, 40, 1.0) }], { push: 0.0014, type: 'ws' }),
+  (u, t) => { SOLD.forEach((c, i) => { const a = wp(AN, rd[Math.min(rd.length - 1, i + 1)]), b = wp(AN, rd[Math.min(rd.length - 1, i + 3)]); walkTo(c, a.clone().add(V((i % 2 - 0.5) * 1.2, 0, 0)), b.clone().add(V((i % 2 - 0.5) * 1.2, 0, 0)), ease(t0, DUR, t), 0, 1, yawTo(a, b), 'idle', i % 2 ? 'worried' : 'sad', t + i); }); },
+  { place: 'anatolia', sunYaw: 40, xf: true, dofType: 'ws', noFit: true, smoke: true });
+  fx(Tc, 'impact', () => mk(AN, 'gun').add(V(0, 1, 0)), 1.6); fx(Tc + 0.05, 'smoke', () => mk(AN, 'gun').add(V(0, 0.6, 0)), 1.6); S.at(-1).kicks = [[Tc, 0.9]]; }
+
+// ---- 13 THE PAYOFF: Churchill at his desk; glide down to the page on 'quarter'
+{ const t0 = TB(12), Tq = WT(12, 'quarter'), Tm = WT(12, "monkey's");
+shot(t0, 'in', hold(t0, fromCam(ST, ST.userData.cams.desk, 40, 1.15), [{ T: Tq - 0.1, f: 26, ...fromCam(ST, ST.userData.cams.page, 40, 1.0) }], { push: 0.0016, type: 'ms' }),
+  (u, t) => { place(CHURCH, mk(ST, 'desk'), 0, 'sit', t > Tq ? 'smug' : 'focus', t, { seat: 0.48 }); },
+  { place: 'study', focusOn: CHURCH, xf: true, dofSeq: [[0, 'ms'], [Tq, 'insert']] });
+// ---- 14 on "monkey's bite": back to the garden, the monkey bares its teeth at the camera; it holds through the CTA
+shot(Tm - 0.1, 'day', hold(Tm - 0.1, { tg: PTOP.clone().add(V(0, 0.45, 0)), w: 1.05, yaw: 14, elev: 2, fov: 40 }, [{ T: Tm + 0.5, f: 10, wMul: 0.8 }], { push: 0.0022, type: 'cu' }),
+  (u, t) => { beast(MAC2, PTOP, RY(14), t < WT(13, 'Comment') ? 'threat' : 'sit', t, { look: RY(0) }); },
+  { place: 'garden', sunYaw: 40, xf: true, dofType: 'cu', noFit: true });
+  fx(Tm + 0.35, 'impact', () => PTOP.clone().add(V(0, 0.5, 0.3)), 0.8); S.at(-1).kicks = [[Tm + 0.35, 0.5]]; }
+
+// ---------- camera fit (pull in front of occluders) ----------
+const ray = new THREE.Raycaster(), fitCache = new Map();
+function fitShot(si) { if (fitCache.has(si)) return fitCache.get(si); const s = S[si]; let k = 1;
+  const OCC = []; scene.traverse(o => { if (o.isMesh && !o.userData.ink && !o.userData.noFit && o.visible && o !== SKY && !(o.material && o.material.transparent)) OCC.push(o); });
+  const vis = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  for (const u of [0, 0.5, 1]) { const c = s.camf(u), dir = c.p.clone().sub(c.l), d = dir.length(); ray.set(c.l, dir.normalize()); ray.far = d; ray.camera = cam;
+    const hits = ray.intersectObjects(OCC, false).filter(h => vis(h.object) && h.distance > 0.4 && !CAST.some(ch => { for (let o = h.object; o; o = o.parent) if (o === ch.root) return true; return false; }) && !BEASTS.some(b => { for (let o = h.object; o; o = o.parent) if (o === b) return true; return false; }));
+    if (hits.length) k = Math.min(k, (hits[0].distance - 0.15) / d); }
+  k = Math.max(k, 0.3); fitCache.set(si, k); return k; }
+
+// ---------- captions ----------
+const capEl = document.querySelector('#cap span'), labEl = document.getElementById('lab'), chipEl = document.querySelector('#chip span');
+const NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+function capText(i) { const lk = (j) => j >= 0 && j < WORDS.length ? clean(WORDS[j].w).toLowerCase() : ''; const w = lk(i), n = NUMW[w];
+  if (w === 'nineteen' && NUMW[lk(i + 1)] >= 20) return '19' + String(NUMW[lk(i + 1)] + (NUMW[lk(i + 2)] < 10 ? NUMW[lk(i + 2)] : 0));
+  if (NUMW[w] >= 20 && lk(i - 1) === 'nineteen') return '';
+  if (n < 10 && NUMW[lk(i - 1)] >= 20) return '';
+  if (n >= 20 && NUMW[lk(i + 1)] < 10) return String(n + NUMW[lk(i + 1)]);
+  if (n >= 10 && w !== 'one') return String(n);
+  return clean(WORDS[i].w); }
+function caption(t) { let ci = -1; WORDS.forEach((w, i) => { if (t >= w.s - 0.08 && t < w.e + 0.12) ci = i; }); if (ci < 0) { capEl.textContent = ''; return; }
+  let tx = capText(ci), j = ci; while (!tx && j > 0) { j--; tx = capText(j); } capEl.textContent = tx; capEl.style.color = '#ffffff';
+  const k = clamp((t - WORDS[j].s + 0.08) / 0.09); capEl.style.transform = `scale(${0.82 + 0.18 * k})`; capEl.style.opacity = capEl.textContent ? 1 : 0; }
+const HOOKL = (SCRIPT.beats[0].label || '').replace(/\*(.+?)\*/g, '<b>$1</b>');
+function labels(t) { const b1 = TL.beats[1];
+  if (t < b1.start - 0.1) { if (labEl.innerHTML !== HOOKL) labEl.innerHTML = HOOKL; const k = clamp(t / 0.18); labEl.style.opacity = 1; labEl.style.transform = `scale(${0.7 + 0.3 * k})`; } else labEl.style.opacity = 0;
+  let txt = '', k = 0; TL.beats.forEach((b, i) => { const lb = SCRIPT.beats[i] && SCRIPT.beats[i].label, st = b.start, ln = 1.9;
+    if (i > 0 && lb && t >= st - 0.05 && t < st + ln) { txt = lb; k = clamp((t - st + 0.05) / 0.15) * clamp((st + ln - t) / 0.2); } });
+  const html = txt.replace(/\*(.+?)\*/g, '<b>$1</b>'); if (chipEl.innerHTML !== html) chipEl.innerHTML = html; chipEl.style.opacity = txt ? 1 : 0; chipEl.style.transform = `scale(${0.6 + 0.4 * k})`; }
+
+// ---------- per frame ----------
+const shotAt = (t) => { let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k].t) i = k; return i; };
+S.forEach((s, i) => { s.len = (S[i + 1] ? S[i + 1].t : DUR) - s.t; if (s.camf.sec) { const f = s.camf; s.secCam = true; s.dofType = s.dofType || f.type; s.camf = (un) => f(un * s.len); } });
+CAM.limitWhips(S, 0);
+const KICKS = S.flatMap(s => s.kicks || []);
+const XF = CAM.crossfader(document.getElementById('xf'), document.getElementById('gl'));
+const SMOKE = (M_(AN, 'smoke') || []).map((p, i) => ({ p: wp(AN, p), col: FX.smokeColumn({ n: 7, size: 2.4, rise: 16, P: 4.4 + i * 0.4, dark: 0.5, seed: i + 3 }) }));
+function renderShot(si, t) {
+  const s = S[si], u = t - s.t, len = s.len, un = clamp(u / len);
+  CAST.forEach(c => { c.root.visible = false; }); BEASTS.forEach(b => (b.visible = false)); SAW.visible = SHEET.visible = BANDAGE.visible = false;
+  const IG = INDOOR[s.place], envName = s.env === 'in' ? 'day' : s.env;
+  if (!IG) setEnv(envName); else if (curEnv !== 'in:' + s.place) { curEnv = ''; setEnv('day'); curEnv = 'in:' + s.place; indoorOn = ''; }
+  for (const [k, g] of Object.entries(SETS)) g.visible = k === s.place;
+  if (!IG) { const F = SETS[s.place].userData.fog || ENV[envName].fog; scene.fog.color.set(F[0]); scene.fog.near = F[1]; scene.fog.far = F[2]; }
+  const G = SETS[s.place]; if (G.userData.update && s.place !== 'germ') G.userData.update(t);
+  const c = s.camf(s.secCam ? Math.max(0, u / len) : un); const fk = s.noFit ? 1 : fitShot(si);
+  if (fk < 0.999) { c.p.sub(c.l).multiplyScalar(fk).add(c.l); c.fov = Math.min(80, 2 * Math.atan(Math.tan(c.fov * D2R / 2) / fk) / D2R); }
+  cam.position.copy(c.p); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.lookAt(c.l);
+  const roll = c.roll || (s.roll || 0) * D2R; if (roll) cam.rotateZ(roll);
+  CAM.applyKick(cam, CAM.kickAt(t, KICKS));
+  s.act(un, t);
+  const { flash } = FX.update(t, si) || { flash: 0 };
+  SMOKE.forEach(m => { m.col.at.copy(m.p); m.col.update(t, !!s.smoke); });
+  L.whip(0, 0);
+  const fwd = cam.getWorldDirection(V(0, 0, 0)), who = s.focusOn, eye = who && who.root.visible ? who.head.getWorldPosition(V(0, 0, 0)) : c.l;
+  let dofT = s.dofType; if (s.dofSeq) for (const [tt, ty] of s.dofSeq) if (t >= tt) dofT = ty;
+  CAM.dofCall(L, Math.max(0.3, eye.clone().sub(cam.position).dot(fwd)), CAM.DOFPX[dofT] ?? 0, 0);
+  SKY.position.copy(cam.position); CLOUDS.position.set(cam.position.x * 0.9, 0, cam.position.z * 0.9); CLOUDS.visible = !IG && s.place !== 'germ';
+  const TP = TONE.PRESETS[ENV[envName].tone]; const half = TONE.applyShadow(sun, TP, c.p.distanceTo(c.l) > 20 ? 26 : 9);
+  const dir = TONE.sunDir(THREE, c.p, c.l, TP, { side: Math.sign(s.sunYaw ?? 1) || 1, yaw: s.toneYaw, el: s.sunEl }); CLOUDS.children[0] && CLOUDS.children[0].userData.mat && CLOUDS.children[0].userData.mat.userData.set({ sunDir: dir });
+  SKY.material.uniforms.sd && SKY.material.uniforms.sd.value.copy(dir); const f = snapFocus(c.l.clone(), dir, half); sun.target.position.copy(f); sun.position.copy(f).add(dir.clone().normalize().multiplyScalar(80));
+  let headT = envName === 'dust' ? [1, 0.92, 0.8] : 'day', sdir = dir;
+  if (IG) { indoorEnv(IG, s.place); sdir = IG.userData.sunDir.clone(); headT = IG.userData.light.head || 'interior'; TONE.applyShadow(sun, TP, 9);
+    const rc = IG.position.clone(); sun.target.position.copy(rc); sun.position.copy(rc).add(sdir.clone().multiplyScalar(60)); }
+  renderer.toneMappingExposure = (IG ? (IG.userData.light.env.exp ?? (TONE.PRESETS.interior && TONE.PRESETS.interior.env.exp) ?? 1) : ENV[envName].exp) * (1 + (flash || 0)) * (s.expMul || 1);
+  CAST.forEach(ch => { if (ch.root.visible) ch.setLight(headT, { sun: sdir }); });
+  scene.updateMatrixWorld(true);
+  if (window.NODRAW) return;
+  L.render();
+}
+window.renderFrame = (t) => {
+  const si = shotAt(t), xa = si > 0 && !window.NODRAW ? XF.alpha(S[si], t) : 0;
+  if (xa > 0) { renderShot(si - 1, t); XF.grab(); }
+  renderShot(si, t); XF.show(xa); if (window.DBGP) console.error('dbg', t, si, cam.position.toArray().map(v => v.toFixed(1)).join(','), cam.fov.toFixed(1), KING.root.visible && KING.root.position.toArray().map(v => v.toFixed(1)).join(','), KING.root.scale.x);
+  caption(t); labels(t);
+};
+window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, root: c.root, head: c.head, seat: null })).filter(a => a.root.visible) };
+window.DURATION = DUR; window.SHOTS = S.map(s => s.t);
+const SKIP = [SKY, CLOUDS, ...CAST.map(c => c.root), ...Object.values(SETS).flatMap(g => g.userData.skipTone || [])];
+window.TONE_WRAPPED = TN.wrapScene(scene, { skip: SKIP });
+console.error('fx per minute', FX.perMinute(DUR).toFixed(1), 'shots', S.length);
+renderFrame(0); window.READY = true; window.DONE = true;
+</script></body></html>
