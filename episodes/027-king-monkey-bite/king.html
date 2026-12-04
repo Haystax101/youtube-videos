@@ -167,122 +167,21 @@ const headOf = (c) => () => c.head.getWorldPosition(V(0, 0, 0));
 const shinOf = (c) => () => c.root.localToWorld(V(0.1, 0.35, 0.1));
 
 // ================= SHOTS =================
-const FIGHT = mk(GD, 'fight'), PSTART = M_(GD, 'path').start, PEND = M_(GD, 'path').end, PS = wp(GD, PSTART), PE_ = wp(GD, PEND), PERCH = mk(GD, 'perch'), PTOP = mk(GD, 'perchTop');
-// the fight spot: dog at +x, monkey 1 at -x, the king steps in from +z
-const DOGP = FIGHT.clone().add(V(0.9, 0, 0)), MAC1P = FIGHT.clone().add(V(-0.7, 0, 0)), KINGP = FIGHT.clone().add(V(0.5, 0, 1.3)), M2FROM = FIGHT.clone().add(V(-3.2, 2.2, -2.2));
-
-// ---- 1 HOOK (0-3.3): the strangest moment: the king pulls his dog off one monkey while a second monkey clings to his leg
-{ const t0 = 0, Tm = WT(0, 'monkey');
-shot(t0, 'day', hold(t0, { tg: KINGP.clone().add(V(-0.3, 1.25, 0)), w: 2.4, yaw: -30, elev: 8, fov: 40 }, [{ T: Tm - 0.05, f: 14, tg: KINGP.clone().add(V(-0.1, 1.3, 0)), w: 1.7, yaw: -40, elev: 6 }], { push: 0.002, type: 'ms' }),
-  (u, t) => { place(KING, KINGP, RY(-70), 'grab', t < Tm ? 'shock' : 'pain', t);
-    beast(DOG, DOGP, RY(-90), 'fight', t); beast(MAC1, MAC1P, RY(90), 'threat', t);
-    const k = ease(0.2, 1.1, t); if (k < 1) leap(MAC2, M2FROM, KINGP.clone().add(V(-0.25, 0.25, 0)), k, t); else biteOn(MAC2, KING, t, -1); },
-  { place: 'garden', sunYaw: 50, focusOn: KING, dofType: 'ms', noFit: true });
-  fx(1.1, 'impact', shinOf(KING), 0.9); fx(0.5, 'dust', () => DOGP.clone().add(V(0, 0.2, 0)), 1.0); fx(Tm, 'flash', headOf(KING), 0.8); S.at(-1).kicks = [[1.1, 0.6]]; }
-
-// ---- 2 ATHENS, 1920: the young king and his secret wife come down the palace steps; servants bow
-{ const t0 = TB(1), Tw = WT(1, 'secret'), A = wp(GD, V(-0.2, 0, -22)), B = wp(GD, V(-0.2, 0, -16.5));
-shot(t0, 'day', hold(t0, fromCam(GD, GD.userData.cams.palace, 40, 0.8), [{ T: Tw - 0.05, f: 24, tg: B.clone().add(V(0.5, 1.2, 0)), w: 2.8, yaw: -6, elev: 3 }], { push: 0.0016, type: 'ws' }),
-  (u, t) => { const k = ease(t0, Tw + 0.3, t); walkTo(KING, A, B, k, 0, 0.98, 0, 'idle', 'happy', t, { ry0: 0 }); walkTo(ASPA, A.clone().add(V(1.0, 0, 0)), B.clone().add(V(1.0, 0, 0)), k, 0, 0.98, RY(-15), 'idle', 'happy', t, { ry0: 0 });
-    SERV.forEach((c, i) => place(c, mki(GD, 'servants', i), M_(GD, 'servantFace')[i], t > Tw ? 'head' : 'attention', t > Tw ? 'surprised' : 'neutral', t + i)); },
-  { place: 'garden', sunYaw: 40, focusOn: KING, xf: true, noFit: true, dofSeq: [[0, 'ws'], [Tw, 'ms']] }); }
-
-// ---- 3 TATOI: the king walks the path with Fritz; the dog spots the monkey and goes for it on 'fight'
-{ const t0 = TB(2), Tf = WT(2, 'fight'), Td = WT(2, 'shepherd');
-shot(t0, 'day', hold(t0, fromCam(GD, GD.userData.cams.path, 40, 1.0), [{ T: Td, f: 26, tg: PS.clone().lerp(PE_, 0.55).add(V(0, 0.6, 0)), w: 2.4, yaw: 35, elev: 4 }, { T: Tf - 0.1, f: 20, ...fromCam(GD, GD.userData.cams.fight, 40, 1.0) }], { push: 0.0016, type: 'ws' }),
-  (u, t) => { const k = ease(t0, Tf, t), kp = PS.clone().lerp(PE_, k * 0.9); walkTo(KING, PS, PE_, k * 0.9, 0, 1, yawTo(PS, PE_), 'idle', t < Tf ? 'happy' : 'shock', t);
-    if (t < Tf - 0.3) beast(DOG, kp.clone().add(V(0.9, 0, 0.4)), yawTo(PS, PE_), 'walk', t, { speed: 0.8 });
-    else { const kk = ease(Tf - 0.3, Tf + 0.4, t); beast(DOG, kp.clone().add(V(0.9, 0, 0.4)).lerp(DOGP, kk), yawTo(kp, MAC1P), kk < 1 ? 'trot' : 'fight', t, { speed: 1.8 }); }
-    beast(MAC1, MAC1P, RY(90), t < Tf - 0.4 ? 'sit' : 'threat', t); },
-  { place: 'garden', sunYaw: 45, focusOn: KING, xf: true, dofSeq: [[0, 'ws'], [Td, 'ms']] });
-  fx(Tf + 0.2, 'dust', () => DOGP.clone().add(V(0, 0.2, 0)), 1.1); }
-
-// ---- 4 THE BITE: he dives in, grabs the dog; the second monkey leaps from the vines and bites on 'teeth'
-{ const t0 = TB(3), Tsec = WT(3, 'second'), Tt = WT(3, 'teeth'), Tl = WT(3, 'leg'), K0 = KINGP.clone().add(V(1.4, 0, 2.2));
-shot(t0, 'day', hold(t0, fromCam(GD, GD.userData.cams.fight, 40, 1.05), [{ T: Tsec - 0.1, f: 20, tg: KINGP.clone().add(V(-0.3, 0.8, 0)), w: 2.2, yaw: -24, elev: 5 }, { T: Tt - 0.05, f: 12, tg: KINGP.clone().add(V(-0.1, 0.4, 0)), w: 1.1, yaw: -40, elev: 3 }, { T: Tl + 0.25, f: 22, tg: KINGP.clone().add(V(0, 1.2, 0)), w: 2.0, yaw: -30, elev: 3 }], { push: 0.0018, type: 'ms' }),
-  (u, t) => { const kd = ease(t0, t0 + 0.9, t); if (kd < 1) walkTo(KING, K0, KINGP, kd, 0, 1, yawTo(K0, KINGP), 'run', 'angry', t); else place(KING, KINGP, RY(-70), 'grab', t < Tt ? 'angry' : 'pain', t);
-    beast(DOG, DOGP, RY(-90), 'fight', t); beast(MAC1, MAC1P, RY(90), 'threat', t);
-    const kl = ease(Tsec - 0.2, Tt, t); if (t < Tsec - 0.2) beast(MAC2, PTOP, yawTo(PTOP, KINGP), 'threat', t); else if (kl < 1) leap(MAC2, PTOP, KINGP.clone().add(V(-0.25, 0.25, 0)), kl, t); else biteOn(MAC2, KING, t, -1);
-    place(STEW, mk(GD, 'steward'), yawTo(mk(GD, 'steward'), KINGP), t > Tt ? 'head' : 'point', t > Tt ? 'shock' : 'worried', t); },
-  { place: 'garden', sunYaw: 55, focusOn: KING, dofSeq: [[0, 'ws'], [Tsec, 'ms'], [Tt, 'cu'], [Tl + 0.25, 'ms']], xf: false });
-  fx(Tt + 0.02, 'impact', shinOf(KING), 1.1); fx(Tt + 0.05, 'flash', shinOf(KING), 0.7); fx(t0 + 0.6, 'dust', () => KINGP.clone().add(V(0, 0.15, 0)), 1.0); fx(Tsec, 'dust', () => PTOP.clone(), 0.8); S.at(-1).kicks = [[Tt, 1.0]]; }
-
-// ---- sickroom staging: the king sits up in bed against the pillows, legs under the sheet
-const BED = mk(SR, 'bed'), BEDHEAD = mk(SR, 'bedHead'), BYAW = M_(SR, 'bedYaw') + Math.PI;   // he faces down the bed (+z local)
-function inBed(t, expr, o = {}) { const hip = BEDHEAD.clone().lerp(BED, 0.55).setY(BED.y - 0.05); place(KINGB, hip, BYAW, 'sit', expr, t, { seat: 0.45, still: !!o.still, ...o });
-  KINGB.root.position.y = BED.y - 0.45; KINGB.root.rotateX(-(o.lean ?? 0.18)); KINGB.root.updateMatrixWorld(true);
-  SHEET.visible = false; SHEET.position.copy(BED).add(V(0, 0.02, 0)); SHEET.position.addScaledVector(V(Math.sin(BYAW), 0, Math.cos(BYAW)), 0.35); SHEET.rotation.set(0, BYAW, 0); }
-const DOCP = (i) => mki(SR, 'doctors', i), DOCF = (i) => M_(SR, 'doctorFace')[i];
-
-// ---- 5 DAY 1: doctors wash and bandage the leg; the king smiles it off on 'nothing'
-{ const t0 = TB(4), Tw = WT(4, 'wash'), Tn = WT(4, 'nothing');
-shot(t0, 'in', hold(t0, fromCam(SR, SR.userData.cams.wide, 40, 1.0), [{ T: Tw - 0.05, f: 26, ...fromCam(SR, SR.userData.cams.wide, 40, 0.62) }], { push: 0.0018, type: 'ws' }),
-  (u, t) => { inBed(t, t > Tn - 0.3 ? 'happy' : 'neutral'); place(DOCS[0], DOCP(0), DOCF(0), t > Tw ? 'hold' : 'idle', 'focus', t); place(DOCS[2], DOCP(1).add(V(-0.5, 0, 0.5)), DOCF(1), 'hold', 'kind', t); place(DOCS[1], DOCP(2), DOCF(2), 'hips', 'neutral', t);
-    BANDAGE.visible = t > WT(4, 'bandage'); BANDAGE.position.copy(BED).add(V(0, 0.2, 0)).addScaledVector(V(Math.sin(BYAW), 0, Math.cos(BYAW)), 0.7); BANDAGE.rotation.set(Math.PI / 2, BYAW, 0); },
-  { place: 'sick', focusOn: KINGB, xf: true, dofSeq: [[0, 'ws'], [Tw, 'ms']] });
-  fx(Tw + 0.1, 'splash', () => mk(SR, 'table').add(V(0, 0.15, 0)), 0.6); fx(Tn, 'sparkle', headOf(KINGB), 0.7); }
-
-// ---- 6 WEEK 2: fever; a surgeon lifts a saw on 'cutting', the others shake their heads on 'dares'
-{ const t0 = TB(5), Tc = WT(5, 'cutting'), Td = WT(5, 'dares');
-shot(t0, 'in', hold(t0, { tg: BEDHEAD.clone().add(V(0, 0.55, 0.3)), w: 2.0, yaw: -28, elev: 2, fov: 40, roll: 6 }, [{ T: Tc - 0.1, f: 26, ...fromCam(SR, SR.userData.cams.bed, 40, 1.15), roll: 0 }], { push: 0.0022, type: 'ms' }),
-  (u, t) => { inBed(t, 'pain', { lean: 0.42 }); place(DOCS[0], DOCP(0), DOCF(0), t > Tc ? 'raise' : 'chin', t > Td ? 'worried' : 'focus', t); place(DOCS[1], DOCP(2), DOCF(2), t > Td ? 'head' : 'hips', 'worried', t); place(DOCS[2], DOCP(1).add(V(-0.5, 0, 0.5)), DOCF(1), t > Td ? 'shrug' : 'clutch', 'sad', t);
-    SAW.visible = t > Tc - 0.2; const h = DOCS[0].root.localToWorld(V(0.42, 1.12, 0.25)); SAW.position.copy(h); SAW.rotation.set(-0.9, DOCF(0), 0); },
-  { place: 'sick', focusOn: KINGB, xf: true, expMul: 0.85, dofSeq: [[0, 'ms'], [Tc, 'ws']] });
-  for (let T = t0 + 0.3; T < TB(6) - 0.2; T += 1.1) fx(T, 'steam', () => headOf(KINGB)().add(V(0, 0.45, 0)), 0.7); fx(Tc, 'glow', () => SAW.position.clone(), 0.6); }
-
-// ---- 7 DAY 23: night; his grandmother comes through the door on 'grandmother'; the bed is still
-{ const t0 = TB(6), Tg = WT(6, 'grandmother'), Td = WT(6, 'dies'), D0 = mk(SR, 'door'), D1 = D0.clone().lerp(BED, 0.35).setY(D0.y);
-shot(t0, 'in', hold(t0, fromCam(SR, SR.userData.cams.door, 40, 1.1), [{ T: Td - 0.2, f: 30, ...fromCam(SR, SR.userData.cams.wide, 40, 1.05) }], { push: 0.0014, type: 'ws' }),
-  (u, t) => { inBed(t, t > Td ? 'sleepy' : 'sad', { lean: 0.5, still: t > Td }); const k = ease(Tg - 0.4, Td, t); if (t > Tg - 0.4) walkTo(OLGA, D0, D1, k, 0, 1, yawTo(D0, BED), 'idle', t > Td ? 'sad' : 'worried', t, { pose1: t > Td ? 'clutch' : 'idle' });
-    place(DOCS[0], DOCP(0), DOCF(0), 'slump', 'sad', t); place(DOCS[2], DOCP(1).add(V(-0.5, 0, 0.5)), DOCF(1), 'clutch', 'sad', t); },
-  { place: 'sick', xf: true, expMul: 0.62, dofType: 'ws' }); }
-
-// ---- 8 THE MYSTERY: back in the garden, the monkey sits on its perch eating grapes as if nothing happened
-{ const t0 = TB(7);
-shot(t0, 'day', hold(t0, { tg: PTOP.clone().add(V(0, 0.5, 0)), w: 1.3, yaw: 20, elev: 2, fov: 40, roll: -6 }, [{ T: WT(7, 'king') - 0.1, f: 14, wMul: 0.75 }], { push: 0.0024, type: 'ms' }),
-  (u, t) => { beast(MAC2, PTOP, RY(15), 'sit', t, { look: RY(25) }); },
-  { place: 'garden', sunYaw: 40, xf: true, dofType: 'ms', noFit: true }); }
-
-// ---- 9 YOU SEE: the bite cut-away: germs pour in, multiply and stream along the blood vessel
-{ const t0 = TB(8), Tg = WT(8, 'germs'), Tb = WT(8, 'blood'), Ta = WT(8, 'antibiotics');
-shot(t0, 'day', hold(t0, fromCam(GM, GM.userData.cams.wide, 40, 1.0), [{ T: Tg - 0.05, f: 20, ...fromCam(GM, GM.userData.cams.bite, 40, 1.0) }, { T: Tb - 0.1, f: 26, ...fromCam(GM, GM.userData.cams.wide, 40, 0.9) }], { push: 0.0016, type: 'insert' }),
-  (u, t) => { GM.userData.update(t, { k: ease(t0, Ta + 0.3, t) }); },
-  { place: 'germ', xf: true, dofType: 'insert', noFit: true });
-  fx(Ta, 'impact', () => mk(GM, 'vessel').add(V(0, 0.2, 0.5)), 0.8); }
-
-// ---- 10 THE ANALOGY: a kid on the garden bench with a cut finger that turns red and hot; blowing on it doesn't help
-{ const t0 = TB(9), Tr = WT(9, 'red'), Tc = WT(9, 'cool'), BP = mk(GD, 'bench');
-shot(t0, 'day', hold(t0, { tg: BP.clone().add(V(0, 1.05, 0)), w: 2.1, yaw: (M_(GD, 'benchYaw') / D2R) + 15, elev: 3, fov: 40 }, [{ T: Tr - 0.05, f: 14, wMul: 0.72 }], { push: 0.002, type: 'ms' }),
-  (u, t) => { place(KID, BP, M_(GD, 'benchYaw'), 'sit', t > Tc ? 'pain' : (t > Tr ? 'worried' : 'sceptical'), t, { seat: 0.45 }); },
-  { place: 'garden', sunYaw: 40, focusOn: KID, xf: true, dofType: 'ms' });
-  fx(Tr, 'glow', () => KID.root.localToWorld(V(0.18, 0.95, 0.25)), 0.7); fx(Tr + 0.4, 'glow', () => KID.root.localToWorld(V(0.18, 0.95, 0.25)), 0.9); fx(Tc, 'steam', () => KID.root.localToWorld(V(0.18, 1.05, 0.25)), 0.6); }
-
-// ---- 11 NOVEMBER 1920: the vote; the prime minister slumps on 'loses'; the old king waves from a balcony on 'home'
-{ const CONSTYAW = 70; const t0 = TB(10), Tv = WT(10, 'votes'), Tl = WT(10, 'loses'), Th = WT(10, 'exiled'), cr = M_(AT, 'crowd'), cf = M_(AT, 'crowdFace');
-shot(t0, 'day', hold(t0, fromCam(AT, AT.userData.cams.table, 40, 1.4), [{ T: Tl - 0.05, f: 16, tg: mk(AT, 'table').add(V(0, 1.5, 0)), w: 2.2, yaw: 8, elev: 2 }, { T: Th - 0.1, f: 30, ...fromCam(AT, AT.userData.cams.wide, 40, 1.0) }], { push: 0.0016, type: 'ws' }),
-  (u, t) => { place(VENIZ, mk(AT, 'table').add(V(0, 0, -0.9)), 0, t > Tl ? 'slump' : 'hips', t > Tl ? 'sad' : 'smug', t);
-    if (t > Th - 0.2) place(CONST, wp(AT, cr[0]), RY(fromCam(AT, AT.userData.cams.wide).yaw), t > Th + 0.3 ? 'wave' : 'attention', 'grin', t);
-    CROWD.forEach((c, i) => { if (!cr[i + 2]) return; place(c, wp(AT, cr[i + 2]), cf[i + 2] ?? 0, t > Th + 0.3 ? (i % 2 ? 'cheer' : 'wave') : (i % 3 ? 'idle' : 'point'), t > Th ? 'grin' : (t > Tl ? 'surprised' : 'neutral'), t + i * 0.37, { calm: true }); }); },
-  { place: 'athens', sunYaw: 40, focusOn: VENIZ, xf: true, dofSeq: [[0, 'ws'], [Tl, 'ms'], [Th, 'ws']] });
-  fx(Tv, 'impact', () => mk(AT, 'ballot').add(V(0, 0.4, 0)), 0.6); fx(Th + 0.4, 'sparkle', () => mk(AT, 'balcony').add(V(0, 2.2, 0)), 1.0); }
-
-// ---- 12 1922: the retreat along a dusty Anatolian road, smoke over the burning fields; impact on 'crushed'
-{ const t0 = TB(11), Tc = WT(11, 'crushed'), rd = M_(AT === null ? AN : AN, 'road');
-shot(t0, 'dust', hold(t0, fromCam(AN, AN.userData.cams.road, 40, 1.0), [{ T: Tc - 0.1, f: 30, ...fromCam(AN, AN.userData.cams.wide, 40, 1.0) }], { push: 0.0014, type: 'ws' }),
-  (u, t) => { SOLD.forEach((c, i) => { const a = wp(AN, rd[Math.min(rd.length - 1, i + 1)]), b = wp(AN, rd[Math.min(rd.length - 1, i + 3)]); walkTo(c, a.clone().add(V((i % 2 - 0.5) * 1.2, 0, 0)), b.clone().add(V((i % 2 - 0.5) * 1.2, 0, 0)), ease(t0, DUR, t), 0, 1, yawTo(a, b), 'idle', i % 2 ? 'worried' : 'sad', t + i); }); },
-  { place: 'anatolia', sunYaw: 40, xf: true, dofType: 'ws', noFit: true, smoke: true });
-  fx(Tc, 'impact', () => mk(AN, 'gun').add(V(0, 1, 0)), 1.6); fx(Tc + 0.05, 'smoke', () => mk(AN, 'gun').add(V(0, 0.6, 0)), 1.6); S.at(-1).kicks = [[Tc, 0.9]]; }
-
-// ---- 13 THE PAYOFF: Churchill at his desk; glide down to the page on 'quarter'
-{ const t0 = TB(12), Tq = WT(12, 'quarter'), Tm = WT(12, "monkey's");
-shot(t0, 'in', hold(t0, fromCam(ST, ST.userData.cams.desk, 40, 1.15), [{ T: Tq - 0.1, f: 26, ...fromCam(ST, ST.userData.cams.page, 40, 1.0) }], { push: 0.0016, type: 'ms' }),
-  (u, t) => { place(CHURCH, mk(ST, 'desk'), 0, 'sit', t > Tq ? 'smug' : 'focus', t, { seat: 0.48 }); },
-  { place: 'study', focusOn: CHURCH, xf: true, dofSeq: [[0, 'ms'], [Tq, 'insert']] });
-// ---- 14 on "monkey's bite": back to the garden, the monkey bares its teeth at the camera; it holds through the CTA
-shot(Tm - 0.1, 'day', hold(Tm - 0.1, { tg: PTOP.clone().add(V(0, 0.45, 0)), w: 1.05, yaw: 14, elev: 2, fov: 40 }, [{ T: Tm + 0.5, f: 10, wMul: 0.8 }], { push: 0.0022, type: 'cu' }),
-  (u, t) => { beast(MAC2, PTOP, RY(14), t < WT(13, 'Comment') ? 'threat' : 'sit', t, { look: RY(0) }); },
-  { place: 'garden', sunYaw: 40, xf: true, dofType: 'cu', noFit: true });
-  fx(Tm + 0.35, 'impact', () => PTOP.clone().add(V(0, 0.5, 0.3)), 0.8); S.at(-1).kicks = [[Tm + 0.35, 0.5]]; }
+// Shots live in three modules, one owner each, built in time order (S must stay sorted by start time):
+//   shots_a.js beats 0-3 (hook, Athens, the walk, the bite)   shots_b.js beats 4-7 (treatment, fever, death, mystery)
+//   shots_c.js beats 8-13 (germs, analogy, election, retreat, Churchill, CTA)
+// Each exports build(X). X is everything the page has; modules add their own characters with X.addCast(c),
+// animals with X.addBeast(b) and props with X.addProp(o) (hidden at the start of every frame).
+const PROPS = [SAW, SHEET, BANDAGE];
+const X = { THREE, scene, cam, W, H, DUR, TL, SCRIPT, WORDS, V, clamp, lerp, ease, clean, WT, TB, D2R, RY, K, CAM, GR, BST, TONE, makeSticky, inkClass, at,
+  SETS, GD, SR, GM, AT, AN, ST, M_, wp, mk, mki, DOG, MAC1, MAC2, BEASTS, beast, leap, biteOn, SAW, SHEET, BANDAGE, PROPS, std,
+  UNI, KING, KINGB, ASPA, STEW, SERV, DOCS, OLGA, KID, VENIZ, CONST, CROWD, SOLD, CHURCH, CAST,
+  frame, place, walkTo, S, shot, HEADUP, hold, fromCam, B2, FX, fx, yawTo, headOf, shinOf,
+  addCast(c) { inkClass(c.root, 'occluder'); scene.add(c.root); c.root.visible = false; CAST.push(c); return c; },
+  addBeast(b) { b.traverse(o => (o.userData.noCheck = true)); scene.add(b); b.visible = false; BEASTS.push(b); return b; },
+  addProp(o) { scene.add(o); o.visible = false; PROPS.push(o); return o; } };
+for (const m of ['./shots_a.js', './shots_b.js', './shots_c.js']) await (await import(m + '?v=' + Date.now())).build(X);
+for (let i = 1; i < S.length; i++) if (S[i].t < S[i - 1].t) throw new Error(`shots out of order at ${i}: ${S[i].t} < ${S[i - 1].t}`);
 
 // ---------- camera fit (pull in front of occluders) ----------
 const ray = new THREE.Raycaster(), fitCache = new Map();
@@ -323,7 +222,7 @@ const XF = CAM.crossfader(document.getElementById('xf'), document.getElementById
 const SMOKE = (M_(AN, 'smoke') || []).map((p, i) => ({ p: wp(AN, p), col: FX.smokeColumn({ n: 7, size: 2.4, rise: 16, P: 4.4 + i * 0.4, dark: 0.5, seed: i + 3 }) }));
 function renderShot(si, t) {
   const s = S[si], u = t - s.t, len = s.len, un = clamp(u / len);
-  CAST.forEach(c => { c.root.visible = false; }); BEASTS.forEach(b => (b.visible = false)); SAW.visible = SHEET.visible = BANDAGE.visible = false;
+  CAST.forEach(c => { c.root.visible = false; }); BEASTS.forEach(b => (b.visible = false)); PROPS.forEach(o => (o.visible = false));
   const IG = INDOOR[s.place], envName = s.env === 'in' ? 'day' : s.env;
   if (!IG) setEnv(envName); else if (curEnv !== 'in:' + s.place) { curEnv = ''; setEnv('day'); curEnv = 'in:' + s.place; indoorOn = ''; }
   for (const [k, g] of Object.entries(SETS)) g.visible = k === s.place;
