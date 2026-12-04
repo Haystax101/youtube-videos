@@ -11,3 +11,7 @@
 ## 2026-12-03 08:45 UTC (15 subs, channel total lags; public counts)
 - Video poker 3,513 · Courthouse 1,605 · Stuxnet 1,277 · Mt Gox 1,211 · Phone hackers 1,030 in 16 h (18 likes, 3 comments) · Bayonet 900 · Citibank 141
 - Long-forms: dark web bosses 324 · hitman 3 · WannaCry 3 · North Korea 1
+
+## 2026-12-04 08:45 UTC (15 subs, 10,087 views; public counts)
+- Video poker 3,543 · Courthouse 1,609 · Stuxnet 1,277 · Mt Gox 1,211 · Phone hackers 1,107 (18 likes, 3 comments) · Bayonet 900 · Citibank 141
+- Long-forms: dark web bosses 325 · hitman 6 · WannaCry 3 · North Korea 1 (TalkTalk and VTech not uploaded yet)
