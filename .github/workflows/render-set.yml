@@ -160,6 +160,15 @@ jobs:
           python3 tools/qa.py "$EP" --fix || echo "::warning::QA found problems, see qa.json in the release"
           if [ -f "$EP/video.fixed.mp4" ]; then mv "$EP/video.fixed.mp4" "$EP/video.mp4"; fi
           cp "$EP/qa/qa.json" "$EP/qa/contact.jpg" "$EP/" 2>/dev/null || true
+      # GitHub release assets are capped at 2 GB; a long-form's near-lossless master is bigger (005: 3.3 GB), so
+      # re-encode anything over 1.9 GB to a high-quality H.264 delivery file (12 Mb/s cap keeps 20 min under 1.9 GB).
+      - name: Shrink for release
+        run: |
+          SZ=$(stat -c %s "$EP/video.mp4"); echo "video.mp4 is $SZ bytes"
+          if [ "$SZ" -gt 1900000000 ]; then
+            ffmpeg -y -loglevel error -i "$EP/video.mp4" -c:v libx264 -preset medium -crf 18 -maxrate 12M -bufsize 24M -pix_fmt yuv420p -c:a copy "$EP/video.small.mp4"
+            mv "$EP/video.small.mp4" "$EP/video.mp4"; ls -l "$EP/video.mp4"
+          fi
       # Claude sessions can't reach the artifact storage host, so publish to a pre-release.
       - name: Publish to release
         env:

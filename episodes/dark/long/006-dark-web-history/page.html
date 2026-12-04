@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><title>The ENTIRE History of the Dark Web, Explained</title>
+<style>html,body{margin:0;background:#000}#stage{position:relative;width:1920px;height:1080px;overflow:hidden}canvas{display:block}</style>
+</head><body><div id="stage"><canvas id="cv"></canvas></div>
+<script type="module">
+// 006 The ENTIRE History of the Dark Web, Explained. Shots live in src/ (one module per part, each owned by one builder):
+//   src/open.js cold open (c1-c9) + closing (e1-e5)   src/p1.js part I (p1-n10)   src/p2.js part II (p2-s16)
+//   src/p3.js part III (p3-h15)   src/p45.js parts IV-V (p4-y8)   src/p6.js part VI (p6-r15)
+// Each module: export default function ({ add, B, nth, end, tl }) { add(t0, name, draw, overlay, dark, xf) ... }
+// Calm grammar (george 2 Dec): held shots of 6-8 s with slow push-ins, xf crossfades on place/time changes, no whip cuts.
+window.QA2D = true;
+const parts = await Promise.all(['open', 'p1', 'p2', 'p3', 'p45', 'p6'].map(n => import(`./src/${n}.js`).then(m => m.default).catch(e => { console.error('module ' + n, e); return null; })));
+const { boot } = await import('/prototypes/casefile2d/runtime.js');
+// beats can be addressed by script.json id ('s7') or by index
+const IDS = (await (await fetch(new URL('./script.json', location.href))).json()).beats.map(b => b.id);
+const I = b => { if (typeof b !== 'string') return b; const i = IDS.indexOf(b); if (i < 0) throw new Error('no beat ' + b); return i; };
+await boot(new URL('./', location.href).href, ({ cue, end: end0, tl }) => {
+  const B = (b, w = 0) => cue(I(b), w), end = b => end0(I(b));
+  const nth = (b, w, n) => { const ws = tl.beats[I(b)].words.filter(x => x.w.toLowerCase().replace(/[^a-z0-9']/g, '') === w); if (!ws[n - 1]) throw new Error(`nth ${b} ${w} ${n}`); return ws[n - 1].s; };
+  const S = [];
+  const add = (t0, name, draw, overlay, dark = 0.06, xf = 0) => S.push({ t0, name, draw, overlay, dark, xf });
+  for (const p of parts) if (p) p({ add, B, nth, end, tl });
+  S.sort((a, b) => a.t0 - b.t0); S[0].t0 = 0;
+  return S;
+}, { duration: window.TEST_DURATION });
+</script></body></html>
