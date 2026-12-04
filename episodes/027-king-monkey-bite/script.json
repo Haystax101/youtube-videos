@@ -1,0 +1,211 @@
+{
+ "title": "A king of Greece died from a monkey bite",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.28,
+ "cb_speed": 1.28,
+ "tail": 0.3,
+ "music": {
+  "mood": "chiptune"
+ },
+ "pronounce": {},
+ "label": "KILLED BY A *MONKEY*",
+ "beats": [
+  {
+   "id": "hook",
+   "hook": true,
+   "label": "KILLED BY A *MONKEY*",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "He survived a world war as king, then lost a fight with a pet monkey."
+    }
+   ]
+  },
+  {
+   "id": "setting",
+   "label": "ATHENS, 1920",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's nineteen twenty. Alexander is the young king of Greece, just home with a secret wife."
+    }
+   ]
+  },
+  {
+   "id": "walk",
+   "label": "TATOI PALACE",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "On a walk in the palace gardens, his German shepherd, Fritz, picks a fight with a monkey."
+    }
+   ]
+  },
+  {
+   "id": "bite",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Alexander dives in to save his dog, and a second monkey sinks its teeth deep into his leg."
+    }
+   ]
+  },
+  {
+   "id": "bandage",
+   "label": "DAY 1",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Servants chase the monkeys off, and doctors wash and bandage the bites. It looks like nothing."
+    }
+   ]
+  },
+  {
+   "id": "fever",
+   "label": "WEEK 2",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then the leg swells and he burns with fever. Surgeons talk about cutting it off, but nobody dares."
+    }
+   ]
+  },
+  {
+   "id": "dies",
+   "label": "DAY 23",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "His mother isn't allowed into the country. His grandmother arrives, twelve hours after he dies."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So how does one little bite kill a king?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, a monkey's mouth is full of germs. They got into his blood, and in nineteen twenty there were no antibiotics."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like a cut that turns red and hot, except nothing could cool it down."
+    }
+   ]
+  },
+  {
+   "id": "election",
+   "label": "NOVEMBER 1920",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "With no king, Greece votes, the prime minister loses his own seat, and the old exiled king comes home."
+    }
+   ]
+  },
+  {
+   "id": "war",
+   "label": "1922",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Greece's allies walk away, and two years later its army is crushed in Turkey."
+    }
+   ]
+  },
+  {
+   "id": "pay",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Winston Churchill later wrote that a quarter of a million people died of this monkey's bite."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Comment what you want to know next."
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "chiptune",
+   "ending_cta": "comment_next",
+   "speed": 1.28,
+   "narrator": "chatterbox_michael",
+   "hook_form": "he_statement",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "dies",
+   "look": "ricks",
+   "length": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d"
+  },
+  "ending_cta": "comment_next",
+  "hypothesis": "A tiny cause with a giant consequence (a pet monkey's bite topples a government and helps lose a war) under a RicksClips 'he' statement hook; tests the fastest pace arm (1.28) and chiptune at Ricks length, and whether a death ending with a history-scale payoff holds viewers like 023 (40 s average view).",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 4,
+   "pace": 4,
+   "craft": 5
+  },
+  "facts": [
+   {
+    "claim": "Alexander (born 1 August 1893) reigned as King of Greece from 11 June 1917 to 25 October 1920, through the First World War; he married the commoner Aspasia Manos secretly on 17 November 1919, a major scandal that forced the couple to leave Greece for several months.",
+    "source": "Wikipedia, 'Alexander of Greece'; Van der Kiste, Kings of the Hellenes (1994), pp. 113-121"
+   },
+   {
+    "claim": "On 2 October 1920, walking in the grounds of the Tatoi estate, his German shepherd Fritz attacked a domestic Barbary macaque belonging to the steward of the palace vineyards; while Alexander tried to separate them another macaque bit him deeply on the leg and torso; servants chased the monkeys away.",
+    "source": "Wikipedia, 'Alexander of Greece' (citing Van der Kiste p. 122 and 'Monkey Bites King of Greece', Portsmouth Herald, 14 Oct 1920)"
+   },
+   {
+    "claim": "The wounds were promptly cleaned and dressed but not cauterised; infection set in; doctors considered amputating the leg but none would take responsibility; he died of sepsis on 25 October 1920 aged 27 (23 days after the bite).",
+    "source": "Wikipedia, 'Alexander of Greece' (Van der Kiste pp. 122-124)"
+   },
+   {
+    "claim": "The government refused to let his mother, Queen Sophia, re-enter Greece; his grandmother Queen Olga was allowed back alone and arrived about twelve hours after he died.",
+    "source": "Wikipedia, 'Alexander of Greece' (Van der Kiste pp. 123-124)"
+   },
+   {
+    "claim": "Animal bites carry mouth bacteria deep into tissue; before antibiotics (penicillin was discovered in 1928 and used widely only from the 1940s) a deep infected wound could spread into the blood as sepsis.",
+    "source": "WHO/CDC guidance on animal bite infection; Wikipedia 'Sepsis' and 'History of penicillin'"
+   },
+   {
+    "claim": "His death caused a constitutional crisis: in the November 1920 election Eleftherios Venizelos's party lost and Venizelos lost his own seat; after a referendum his exiled father Constantine I was restored; the Allies cooled on Greece (Britain, France and Italy declared neutrality in May 1921) and the Greek army was routed in Anatolia in August-September 1922.",
+    "source": "Wikipedia, 'Alexander of Greece', 'Greco-Turkish War (1919-1922)'"
+   },
+   {
+    "claim": "Churchill: 'It is perhaps no exaggeration to remark that a quarter of a million persons died of this monkey's bite.'",
+    "source": "Winston Churchill, The World Crisis, vol. 5: The Aftermath (1929), p. 409"
+   }
+  ]
+ }
+}
