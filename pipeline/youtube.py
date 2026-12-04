@@ -16,7 +16,7 @@ Usage:
 Each uploaded episode gets EP/youtube.json with its videoId, so stats can be joined
 back to the episode's script.json "experiment" settings.
 """
-import argparse, datetime as dt, json, os, sys
+import argparse, datetime as dt, json, os, subprocess, sys
 from pathlib import Path
 import requests
 
@@ -132,7 +132,11 @@ def link_manual_uploads(tok, ch):
         else:
             pending.append((ep, json.loads(tl.read_text())["duration"]))
     for ep, dur in pending:
-        cands = [u for u in uploads if u["id"] not in taken and abs(u["secs"] - dur) <= 1.0]
+        # an upload can't predate the episode (026 was once length-matched to 014's upload from a week earlier)
+        made = subprocess.run(["git", "log", "--diff-filter=A", "--format=%cI", "--", str(ep / "script.json")], cwd=EPISODES.parent,
+                              capture_output=True, text=True).stdout.split()
+        made = min(made)[:10] if made else ""
+        cands = [u for u in uploads if u["id"] not in taken and abs(u["secs"] - dur) <= 1.0 and u["published"][:10] >= made]
         others = [e for e, d in pending if e != ep and abs(d - dur) <= 1.0 and not (e / "youtube.json").exists()]
         if len(cands) == 1 and not others:
             u = cands[0]; write_link(ep, u["id"], u["title"], u["published"], "length-match (uploaded by hand)"); taken.add(u["id"])
