@@ -1,0 +1,425 @@
+{
+ "title": "Can You Really Hire a Hitman on the Dark Web?",
+ "channel": "dark-stories",
+ "format": "landscape",
+ "look": "casefile2d",
+ "voices": {
+  "narrator": "chatterbox_michael"
+ },
+ "speed": 1.0,
+ "tail": 1.0,
+ "pronounce": {},
+ "chapters": [
+  {
+   "beat": 0,
+   "title": "COLD OPEN"
+  },
+  {
+   "beat": 4,
+   "title": "CHAPTER ONE. THE MENU"
+  },
+  {
+   "beat": 10,
+   "title": "CHAPTER TWO. THE HACK"
+  },
+  {
+   "beat": 17,
+   "title": "CHAPTER THREE. THE MAN WHO READ THE ORDERS"
+  },
+  {
+   "beat": 23,
+   "title": "CHAPTER FOUR. DOG DAY GOD"
+  },
+  {
+   "beat": 30,
+   "title": "CHAPTER FIVE. THE CUSTOMERS"
+  },
+  {
+   "beat": 36,
+   "title": "CHAPTER SIX. YURA"
+  },
+  {
+   "beat": 40,
+   "title": "CHAPTER SEVEN. SO CAN YOU HIRE A HITMAN ON THE DARK WEB?"
+  }
+ ],
+ "experiment": {
+  "titles": [
+   "Can You Really Hire a Hitman on the Dark Web?",
+   "What Happens When You Order a Hit on the Dark Web",
+   "The Dark Web Hitmen Who Never Killed Anyone"
+  ],
+  "facts_file": "/mnt/project-files/dark-stories/long/004-dark-web-hitmen/004-dark-web-hitmen-script.md (Sources)",
+  "hypothesis": "big dark web topic (boss video 1.6k impressions, 4.7% CTR) beats niche topics"
+ },
+ "beats": [
+  {
+   "id": "cold1",
+   "lines": [
+    {
+     "text": "November the thirteenth, twenty sixteen. Cottage Grove, a quiet suburb outside Minneapolis."
+    }
+   ]
+  },
+  {
+   "id": "cold2",
+   "lines": [
+    {
+     "text": "A man calls nine one one. He says he has come home and found his wife, Amy, dead on their bedroom floor. There is a gun beside her. It looks like she took her own life."
+    }
+   ]
+  },
+  {
+   "id": "cold3",
+   "lines": [
+    {
+     "text": "But when detectives go through the family computer, they find something strange. Months earlier, someone in that house had been visiting a website on the dark web. A website that said, in plain English, that it would kill anyone you wanted, for the right price in bitcoin."
+    }
+   ]
+  },
+  {
+   "id": "cold4",
+   "lines": [
+    {
+     "text": "So can you really hire a hitman on the dark web? And if you can't, why are so many people in prison for trying?"
+    }
+   ]
+  },
+  {
+   "id": "ch1",
+   "lines": [
+    {
+     "text": "Chapter one. The menu."
+    }
+   ]
+  },
+  {
+   "id": "menu1",
+   "lines": [
+    {
+     "text": "The idea is older than you might think. In twenty thirteen, a site called Assassination Market appeared on the dark web. Anyone could put bitcoin into a pot with a famous name on it."
+    }
+   ]
+  },
+  {
+   "id": "menu2",
+   "lines": [
+    {
+     "text": "The top target was the head of America's central bank, with about eighty thousand dollars on his head. Nobody ever collected."
+    }
+   ]
+  },
+  {
+   "id": "menu3",
+   "lines": [
+    {
+     "text": "Two years later, a slicker site arrived. It was called Bessa Mafia, and it claimed to be run by the Albanian mafia."
+    }
+   ]
+  },
+  {
+   "id": "menu4",
+   "lines": [
+    {
+     "text": "It had a price list. A beating. A broken bone. A killing. Pay extra, and they would make it look like an accident."
+    }
+   ]
+  },
+  {
+   "id": "menu5",
+   "lines": [
+    {
+     "text": "You paid in bitcoin, you filled in a form with the target's name, address and photo, and you waited. And people did pay. Some paid thousands of dollars."
+    }
+   ]
+  },
+  {
+   "id": "ch2",
+   "lines": [
+    {
+     "text": "Chapter two. The hack."
+    }
+   ]
+  },
+  {
+   "id": "hack1",
+   "lines": [
+    {
+     "text": "In May twenty sixteen, a hacker broke into Bessa Mafia and dumped its whole database online."
+    }
+   ]
+  },
+  {
+   "id": "hack2",
+   "lines": [
+    {
+     "text": "Inside were the customers' usernames and emails. The admin's private messages with them. The orders. And a folder called victims, full of the names, addresses and photos of the people they wanted dead."
+    }
+   ]
+  },
+  {
+   "id": "hack3",
+   "lines": [
+    {
+     "text": "What the leak did not contain was a single hitman."
+    }
+   ]
+  },
+  {
+   "id": "hack4",
+   "lines": [
+    {
+     "text": "The messages told the real story. Customers paid, and then nothing happened. When they complained, the admin had an excuse every time."
+    }
+   ]
+  },
+  {
+   "id": "hack5",
+   "lines": [
+    {
+     "text": "The hitman was arrested. The target had police protection. The car bomb needed more money. Pay a little more, and it will be done next week."
+    }
+   ]
+  },
+  {
+   "id": "hack6",
+   "lines": [
+    {
+     "text": "Bessa Mafia was a scam. It had never killed anyone. It just took the money."
+    }
+   ]
+  },
+  {
+   "id": "ch3",
+   "lines": [
+    {
+     "text": "Chapter three. The man who read the orders."
+    }
+   ]
+  },
+  {
+   "id": "blog1",
+   "lines": [
+    {
+     "text": "In London, a blogger called Chris Montairo had written an article saying dark web hitman sites were all scams. One day, someone in Romania edited it. Every hitman site is a scam, the new line said. Except Bessa Mafia."
+    }
+   ]
+  },
+  {
+   "id": "blog2",
+   "lines": [
+    {
+     "text": "So he went to have a look. He found holes in the site's security, and for years he quietly read the new orders as they came in."
+    }
+   ]
+  },
+  {
+   "id": "blog3",
+   "lines": [
+    {
+     "text": "They were not jokes. They were husbands, wives, business partners, ex boyfriends and stepmothers. Real people, with real addresses, ordered by people who meant it."
+    }
+   ]
+  },
+  {
+   "id": "blog4",
+   "lines": [
+    {
+     "text": "He passed what he found to police and to journalists. Some of it was ignored at first. But some of it landed. One television investigation built on his tips disrupted four murder plots, with arrests in two American states and two other countries."
+    }
+   ]
+  },
+  {
+   "id": "blog5",
+   "lines": [
+    {
+     "text": "Remember the man in Cottage Grove? This is where he comes back."
+    }
+   ]
+  },
+  {
+   "id": "ch4",
+   "lines": [
+    {
+     "text": "Chapter four. Dog day god."
+    }
+   ]
+  },
+  {
+   "id": "dog1",
+   "lines": [
+    {
+     "text": "In the leaked messages there was a customer called dog day god. In February twenty sixteen, he asked how much it would cost to kill a woman in Minnesota, and make it look like a car accident."
+    }
+   ]
+  },
+  {
+   "id": "dog2",
+   "lines": [
+    {
+     "text": "Five thousand dollars, he was told. Six thousand for the accident. He paid in bitcoin."
+    }
+   ]
+  },
+  {
+   "id": "dog3",
+   "lines": [
+    {
+     "text": "Nothing happened. Dog day god kept chasing. Bessa Mafia kept making excuses."
+    }
+   ]
+  },
+  {
+   "id": "dog4",
+   "lines": [
+    {
+     "text": "Then, in November, Amy Allwine was shot dead in her home."
+    }
+   ]
+  },
+  {
+   "id": "dog5",
+   "lines": [
+    {
+     "text": "Her husband, Stephen, said it was suicide. But investigators found a deleted backup on his devices with the same bitcoin address dog day god had sent to Bessa Mafia. They found he had been on the dark web since twenty fourteen. And they found he had been having affairs."
+    }
+   ]
+  },
+  {
+   "id": "dog6",
+   "lines": [
+    {
+     "text": "In January twenty eighteen, a jury found Stephen Allwine guilty of first degree murder. He got life in prison. The fake hitman never came. Prosecutors said he did it himself."
+    }
+   ]
+  },
+  {
+   "id": "ch5",
+   "lines": [
+    {
+     "text": "Chapter five. The customers."
+    }
+   ]
+  },
+  {
+   "id": "cust1",
+   "lines": [
+    {
+     "text": "Allwine was the worst case, but he was not the only customer to end up in court."
+    }
+   ]
+  },
+  {
+   "id": "cust2",
+   "lines": [
+    {
+     "text": "A Nevada woman sent twelve bitcoin, about five thousand dollars at the time, to Bessa Mafia to have her ex husband killed. Years later, her messages with the site were handed to investigators. She was sentenced to five years in federal prison."
+    }
+   ]
+  },
+  {
+   "id": "cust3",
+   "lines": [
+    {
+     "text": "In California, a man was convicted of trying to hire a killer for his stepmother through a copycat site. In Florida, a woman got more than six years for ordering a hit through another fake."
+    }
+   ]
+  },
+  {
+   "id": "cust4",
+   "lines": [
+    {
+     "text": "None of the hits happened. It didn't matter. Trying to hire someone to commit murder is a serious crime on its own, whether or not the hitman is real."
+    }
+   ]
+  },
+  {
+   "id": "cust5",
+   "lines": [
+    {
+     "text": "And the scam had a nasty second act. When unhappy customers asked for a refund, some were told to stop asking, or their messages would go to the police."
+    }
+   ]
+  },
+  {
+   "id": "ch6",
+   "lines": [
+    {
+     "text": "Chapter six. Yura."
+    }
+   ]
+  },
+  {
+   "id": "yura1",
+   "lines": [
+    {
+     "text": "So who was behind it? Bessa Mafia's admin went by the name Yura."
+    }
+   ]
+  },
+  {
+   "id": "yura2",
+   "lines": [
+    {
+     "text": "When one site got exposed, the same operation came back with a new name. Camorra Hitman. Crime Bay. The Number One Hitman Marketplace. Same price lists. Same excuses."
+    }
+   ]
+  },
+  {
+   "id": "yura3",
+   "lines": [
+    {
+     "text": "In twenty twenty two, at the request of the United States, Romanian police arrested five men they said were running it. Investigators estimated the scam had taken around half a million euros. Thousands of orders over the years. Not one hit."
+    }
+   ]
+  },
+  {
+   "id": "ch7",
+   "lines": [
+    {
+     "text": "Chapter seven. So can you hire a hitman on the dark web?"
+    }
+   ]
+  },
+  {
+   "id": "end1",
+   "lines": [
+    {
+     "text": "The honest answer is no. Every dark web hitman site that researchers have looked into has turned out to be a scam. There is no Albanian mafia on the other end. There is a man with a price list, and a list of excuses."
+    }
+   ]
+  },
+  {
+   "id": "end2",
+   "lines": [
+    {
+     "text": "But that doesn't make these sites harmless. The orders are real. The people placing them really want someone dead. And when the hitman never shows up, at least one of them decided to do it himself."
+    }
+   ]
+  },
+  {
+   "id": "end3",
+   "lines": [
+    {
+     "text": "Every one of those customers thought bitcoin and the dark web made them invisible. Instead, they handed a stranger a written confession, a target's photo, and a payment record that can never be deleted."
+    }
+   ]
+  },
+  {
+   "id": "end4",
+   "lines": [
+    {
+     "text": "The hitmen were fake. The killers weren't."
+    }
+   ]
+  },
+  {
+   "id": "end5",
+   "lines": [
+    {
+     "text": "Would you have kept reading those orders, like Chris did? Tell us in the comments. And if you liked this, subscribe for more dark web stories."
+    }
+   ]
+  }
+ ]
+}

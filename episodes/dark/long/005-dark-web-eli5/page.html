@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><title>The Dark Web Explained Like You're 5</title>
+<style>html,body{margin:0;background:#000}#stage{position:relative;width:1920px;height:1080px;overflow:hidden}canvas{display:block}</style>
+</head><body><div id="stage"><canvas id="cv"></canvas></div>
+<script type="module">
+// 005 The Dark Web Explained Like You're 5. Shots live in src/ (one module per part, each owned by one builder):
+//   src/oxy.js  cold open (beats 0-6), chapter 7 (77-81), ending (82-91)
+//   src/ch1.js  chapter 1 (7-24)      src/ch23.js chapters 2-3 (25-51)      src/ch456.js chapters 4-6 (52-76)
+// Each module: export default function ({ add, B, nth, end, tl }) { add(t0, name, draw, overlay, dark, xf) ... }
+// Calm grammar (george 2 Dec): held shots of 6-8 s with slow push-ins, xf crossfades on place/time changes, no whip cuts.
+window.QA2D = true;
+const parts = await Promise.all(['oxy', 'ch1', 'ch23', 'ch456'].map(n => import(`./src/${n}.js`).then(m => m.default).catch(e => { console.error('module ' + n, e); return null; })));
+const { boot } = await import('/prototypes/casefile2d/runtime.js');
+await boot(new URL('./', location.href).href, ({ cue, end, tl }) => {
+  const B = (b, w = 0) => cue(b, w);
+  const nth = (b, w, n) => { const ws = tl.beats[b].words.filter(x => x.w.toLowerCase().replace(/[^a-z0-9']/g, '') === w); if (!ws[n - 1]) throw new Error(`nth ${b} ${w} ${n}`); return ws[n - 1].s; };
+  const S = [];
+  const add = (t0, name, draw, overlay, dark = 0.06, xf = 0) => S.push({ t0, name, draw, overlay, dark, xf });
+  for (const p of parts) if (p) p({ add, B, nth, end, tl });
+  S.sort((a, b) => a.t0 - b.t0); S[0].t0 = 0;
+  return S;
+}, { duration: window.TEST_DURATION });
+</script></body></html>
