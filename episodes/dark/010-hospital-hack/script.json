@@ -1,0 +1,180 @@
+{
+ "title": "He Hacked A Children's Hospital. Disney Caught Him.",
+ "channel": "dark-stories",
+ "style": "set",
+ "look": "sticky (007 courthouse family)",
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 1.0,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {
+  "Gottesfeld": "gott-iss-feld",
+  "Justina": "juss-tee-nah",
+  "FBI": "eff bee eye"
+ },
+ "label": "SAVED BY *DISNEY*",
+ "experiment": {
+  "vars": {
+   "format": "dark_story",
+   "look": "sticky (007 courthouse family)",
+   "voice": "chatterbox_michael",
+   "music": "suspense",
+   "length": "2min"
+  },
+  "hypothesis": "sluth-formula: one shocking protagonist vs a big system, a trick anyone gets (make thousands of hacked routers visit one website), an absurd twist (a Disney cruise ship rescues him), three numbers.",
+  "darknet_diaries": "Episode 14: #OpJustina (darknetdiaries.com/episode/14)",
+  "facts": [
+   {
+    "claim": "Justina Pelletier, 14, admitted to Boston Children's Hospital in Feb 2013; doctors diagnosed a psychiatric (somatoform) disorder over her earlier mitochondrial disease diagnosis; the state took custody and she spent nearly a year in a psychiatric ward; a judge returned her to her parents on 17 June 2014 after 16 months",
+    "source": "https://www.wbur.org/news/2014/06/18/pelletier-back-home ; https://www.cbsnews.com/boston/news/justina-pelletier-released-into-custody-of-her-parents-in-connecticut/"
+   },
+   {
+    "claim": "In 2014 Martin Gottesfeld attacked Wayside Youth and Family Support Network, then launched a massive DDoS on Boston Children's Hospital that disrupted its network for at least two weeks, cutting internet services staff used to treat patients; cost about $600,000",
+    "source": "US Attorney's Office, District of Massachusetts, 1 Aug 2018: https://www.justice.gov/usao-ma/pr/jury-convicts-man-who-hacked-boston-childrens-hospital-and-wayside-youth-family-support"
+   },
+   {
+    "claim": "He used a botnet of over 40,000 network routers infected with custom malware",
+    "source": "https://www.securityweek.com/hacktivist-gets-10-year-prison-sentence-ddos-attack-hospitals/"
+   },
+   {
+    "claim": "Investigated (FBI search) from October 2014",
+    "source": "https://medcitynews.com/2019/01/boston-childrens-hospital-hacker/ ; https://www.theregister.co.uk/2019/01/11/opjustina_hacker_ten_years/"
+   },
+   {
+    "claim": "Feb 2016: he and his wife fled in a small boat that got into trouble off Cuba; a Disney cruise ship picked them up; the Bahamas alerted the FBI; he was arrested when the ship returned to port in Miami",
+    "source": "https://www.wdwinfo.com/news-stories/disney-cruise-ship-picks-up-suspected-computer-hacker-stranded-at-sea/ ; https://news.sophos.com/en-us/2018/08/06/guilty-court-sinks-childrens-hospital-attacker-found-stranded-on-a-boat"
+   },
+   {
+    "claim": "Convicted 1 Aug 2018; sentenced 10 Jan 2019 to 121 months and about $443,000 restitution; said he had no regrets",
+    "source": "https://www.securityweek.com/hacktivist-gets-10-year-prison-sentence-ddos-attack-hospitals/ ; https://thehackernews.com/2019/01/ddos-attack-anonymous-hacker.html"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "label": "SAVED BY *DISNEY*",
+   "lines": [
+    {
+     "text": "A hacker attacked a children's hospital to save one girl. Then he fled on a tiny boat, and a Disney cruise ship rescued him."
+    }
+   ],
+   "hook": true,
+   "hold": 0.2
+  },
+  {
+   "id": "girl",
+   "label": "BOSTON, *2014*",
+   "lines": [
+    {
+     "text": "Boston, twenty fourteen. A teenage girl named Justina has spent nearly a year in a hospital psych ward, after her doctors and her parents fought over what was really wrong with her."
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "label": "THE *TRICK*",
+   "lines": [
+    {
+     "text": "A computer engineer named Martin Gottesfeld reads her story and decides to fight back. He has secretly taken over thousands of home internet routers. Now he tells every single one to visit the hospital's website, again and again, all at once."
+    }
+   ]
+  },
+  {
+   "id": "first",
+   "label": "THE *FIRST* HIT",
+   "lines": [
+    {
+     "text": "First, he hits the youth centre where Justina has just been moved, and knocks its website offline. Then he turns his whole army of routers on the hospital itself."
+    }
+   ]
+  },
+  {
+   "id": "flood",
+   "label": "40,000 *ROUTERS*",
+   "lines": [
+    {
+     "text": "More than forty thousand machines hammer the same door at once. Imagine forty thousand people ringing one doorbell, nonstop. The website buckles. Then the whole hospital network goes down with it."
+    }
+   ]
+  },
+  {
+   "id": "down",
+   "label": "TWO *WEEKS*",
+   "lines": [
+    {
+     "text": "For at least two weeks, doctors and nurses lose internet services they use to treat sick children. Fixing it costs the hospital around six hundred thousand dollars."
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "label": "THE *TWIST*",
+   "lines": [
+    {
+     "text": "And then the twist. Two months later, a judge sends Justina home to her family. Not because of the attack. The judge simply decided she could go."
+    }
+   ]
+  },
+  {
+   "id": "raid",
+   "label": "THE *FBI*",
+   "lines": [
+    {
+     "text": "That autumn, FBI agents search Martin's home and take his computers. But they don't arrest him. So he waits. For more than a year."
+    }
+   ]
+  },
+  {
+   "id": "boat",
+   "label": "THE *ESCAPE*",
+   "lines": [
+    {
+     "text": "Then, one day in February, he and his wife slip away in a small boat, heading for Cuba. Out at sea, the boat runs into trouble."
+    }
+   ]
+  },
+  {
+   "id": "ship",
+   "label": "THE *RESCUE*",
+   "lines": [
+    {
+     "text": "A giant white cruise ship spots them and pulls them aboard. It's a Disney cruise. Then the Bahamas call the FBI."
+    }
+   ]
+  },
+  {
+   "id": "miami",
+   "label": "THE *ARREST*",
+   "lines": [
+    {
+     "text": "When the ship docks in Miami, the FBI is waiting for him."
+    }
+   ]
+  },
+  {
+   "id": "court",
+   "label": "10 *YEARS*",
+   "lines": [
+    {
+     "text": "In twenty eighteen, a jury finds him guilty. A judge sends him to prison for more than ten years. He says he has no regrets."
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "label": "THE *ENDING*",
+   "lines": [
+    {
+     "text": "He hacked a children's hospital to rescue a girl who was already on her way home. Then he needed rescuing himself. And Disney gave him a free ride, straight back to the FBI."
+    }
+   ]
+  }
+ ]
+}

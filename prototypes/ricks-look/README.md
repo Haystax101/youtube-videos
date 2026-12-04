@@ -40,6 +40,10 @@ keep the renderer, light, camera, focus, FX, caption and render plumbing exactly
 9. **Sound (unchanged from pirate hats v6):** Chatterbox michael via `voice-release.txt`, `score.py` score, `mixep.py`
    recorded CC0 effects with rich ambient life under everything; effects only a little under the voice (about 8 LU).
    Avoid recorded ticking-clock beds (they trip the hiss gate).
+   **Only use SFX folders that are in the `sfx-v1` release** (the render runners only have those): car, crickets, cuffs,
+   office, radio, steps, train and typing exist only on some local machines, and a mix that uses them fails the join on
+   GitHub (026 had to be joined by hand). Runner-safe extras: accordion, click, ding, glitch, hum, keyboard, plane, port,
+   stamp, tyre, truck, underwater, water, whistle, whoosh, wind.
 
 ## Modules
 - `look.js` renderer and post stack; `ink.js` world line art; `lensdof.js` depth of field; `tone.js` two-tone light.

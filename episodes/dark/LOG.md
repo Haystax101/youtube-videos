@@ -11,3 +11,5 @@
 | 006 | ransomware-help | 2026-11-27 | FBI sting (news) | vivid | Kokoro | | ready, not posted |
 | 007 | courthouse | 2026-11-29 | DD 59 | sticky | Chatterbox michael | 2:06 | posted, 1.6k views |
 | 008 | talktalk | 2026-12-02 | DD 4 (TalkTalk 2015) | noir-toon (video poker engine) | Chatterbox michael | 1:57 | built same evening with parallel agents; 8 runners + Mac render |
+| 009 | vtech | 2026-12-03 | DD 2 (VTech 2015) | sticky (007 family), sluth-formula: bedroom home set + hero monitor | Chatterbox michael | 1:54 | parallel agents (2 set builders, sound); 8 runners |
+| 010 | hospital-hack | 2026-12-04 | DD 14 (OpJustina 2014-16) | sticky (007 family), sluth-formula: flat home set + hero monitor; hospital, sea, Miami port | Chatterbox michael | 1:53 | parallel agents (2 set builders, sound); 8 runners; QA pass (1 warn: deliberate site-shake pops) |

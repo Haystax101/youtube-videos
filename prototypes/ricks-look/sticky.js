@@ -122,6 +122,8 @@ const FX = {
   sleepy: { eyes: 'dot', lid: 0.78, brow: [0.0, -0.02], mouth: 'flat' },
   pain: { eyes: 'squeeze', brow: [-0.45, 0.02], mouth: 'grit' },
   kind: { eyes: 'arc', brow: [-0.25, 0.04], mouth: 'smile' },
+  fever: { eyes: 'dot', lid: 0.55, lt: -0.35, brow: [-0.4, 0.02], mouth: 'wobble', sweat: true },   // ep 027: flushed red (EXPR_TINT), heavy lids, sweating
+  laugh: { eyes: 'closed', brow: [-0.2, 0.06], mouth: 'grin' },
 };
 const EX = 0.275, EY = 0.05, MY = 0.36;   // Ricks (match): eyes at ~0.53 of head height, mouth ~0.71, eyes 0.28 W apart      // eye x offset, eye height, mouth height (face units)
 const EW = 0.088, EH = 0.115;   // Ricks dot eyes ~0.09 x 0.12 W   // MiloQ: eye height ~0.09 of head height                   // dot eye half-width / half-height (1.3x taller than wide)
@@ -389,9 +391,9 @@ export function wordsTrack(words, speaker) { const W = words.filter((w) => (w.sp
 // head tints per light preset (light 3.5: Ricks heads take the scene light; V ~.91 lit, tinted at night/golden)
 export const HEAD_TINT = { day: [1, 0.97, 0.96], golden: [1, 0.85, 0.68], dawn: [1, 0.85, 0.68], night: [0.72, 0.7, 0.92], storm: [0.86, 0.88, 0.94], interior: [1, 0.95, 0.88], none: [1, 1, 1] };
 // expression tints (chars 3.3): anger floods violet, fright goes pale blue
-const EXPR_TINT = { angry: ['#8a5ad8', 0.3], shock: ['#c9d6ff', 0.4] };   // anger at 30 % keeps the head readably white (full #8a5ad8 floods it purple)
+const EXPR_TINT = { angry: ['#8a5ad8', 0.3], shock: ['#c9d6ff', 0.4], fever: ['#ff6a5a', 0.38] };   // anger at 30 % keeps the head readably white (full #8a5ad8 floods it purple)
 // standing poses that get the hold-and-accent idle
-const LIVELY = new Set(['offer', 'signPoint', 'toast', 'salute', 'attention', 'wag', 'telescope', 'lean', 'pointup', 'chin', 'idle', 'hips', 'shrug', 'point', 'sword', 'raise', 'brow', 'head', 'hold', 'slump', 'clutch', 'grab', 'sway']);
+const LIVELY = new Set(['stop', 'nod', 'cover', 'offer', 'signPoint', 'toast', 'salute', 'attention', 'wag', 'telescope', 'lean', 'pointup', 'chin', 'idle', 'hips', 'shrug', 'point', 'sword', 'raise', 'brow', 'head', 'hold', 'slump', 'clutch', 'grab', 'sway']);
 let CHAR_N = 0;
 
 // Ricks figures wear a hat or cap or go bald (george 30 Nov): with no hat and no hair given, a seeded simple hat or none
@@ -649,7 +651,7 @@ export function makeSticky(THREE, spec = {}) {
       let roll = 0;
       if (LIVELY.has(pose) && !o.still) { const [yw, rl, sh] = accent(t, o.calm, o.accents); ry += yw * (o.look ?? 1); roll = rl;
         root.position.x += sh * Math.cos(ry); root.position.z -= sh * Math.sin(ry); }
-      root.rotation.set(0, ry, 0); if (cam) api.face2cam(cam);
+      root.rotation.set(0, ry, 0); if (cam) api.face2cam(cam, pose === 'lie' ? 0 : (o.k2cam ?? 0.8)); if (pose === 'lie') autoTurn = o.turn ?? 0;
       api.pose(pose, t, o); head.rotation.z += roll; api.face(expr, t, o.talk || 0, o); },
     // walk from a to b between shot fractions u0..u1 (eased), facing the way it walks, legs scissoring along the
     // travel direction with planted feet; before u0 / after u1 it stands (place) facing o.ry0 / ry
@@ -724,6 +726,22 @@ export function makeSticky(THREE, spec = {}) {
       if (name === 'row') { const a = t * (o.rate || 3.4) + ph, c = Math.sin(a); body.position.y = (o.seat ?? 0.42) - HIP + 0.04; body.rotation.x = 0.1 + c * 0.2;   // seated, pulling the oars
         fl = [-0.13, 0.05 - body.position.y, 0.46]; fr = [0.13, 0.05 - body.position.y, 0.46]; hl = [-0.36, 0.98 + c * 0.06, 0.36 + c * 0.26]; hr = [0.36, 0.98 + c * 0.06, 0.36 + c * 0.26]; }
       if (name === 'sitHold') { body.position.y = (o.seat ?? 0.42) - HIP + 0.04; fl = [-0.11, 0.05 - body.position.y, 0.42]; fr = [0.11, 0.05 - body.position.y, 0.42]; hl = [-0.11, 1.0 + body.position.y * 0.3, 0.32]; hr = [0.11, 1.0 + body.position.y * 0.3, 0.32]; }   // seated, a letter held in both hands
+      // ep 027 (king monkey bite): chores, sickbed and border poses
+      if (name === 'broom' || o.swing) { const a = Math.sin(t * (o.rate || 8) + ph);   // both hands on a broom handle, swung overhead and down (o.swing overlays it on walk / run)
+        hr = [0.3 + a * 0.06, 1.55 + a * 0.34, 0.26]; hl = [0.06 + a * 0.04, 1.28 + a * 0.2, 0.32]; if (name === 'broom') { body.rotation.x = 0.06 - a * 0.06; head.rotation.z = a * 0.04; } }
+      if (name === 'wash' || name === 'wrap') { const sd = o.side ?? -1, y = o.handY ?? 0.98, z = o.reach ?? 0.42;   // kneeling, both hands at the side (sd: -1 = his left, the viewer's left when he faces you)
+        body.position.y = -0.36; fl = [-0.11, 0.05 + 0.36, 0.34]; fr = [0.11, 0.05, -0.38]; body.rotation.z = -sd * 0.08; body.rotation.x = 0.1; head.rotation.z = -sd * 0.06;
+        if (name === 'wash') { const s = Math.sin(t * 10 + ph) * 0.07; hl = [sd * 0.3 + s, y, z]; hr = [sd * 0.46 + s, y - 0.02, z]; }   // scrubbing with a cloth
+        else { const a = t * 8 + ph; hl = [sd * 0.36 + Math.cos(a) * 0.07, y + Math.sin(a) * 0.09, z + Math.sin(a) * 0.08]; hr = [sd * 0.36 - Math.cos(a) * 0.07, y - Math.sin(a) * 0.09, z - Math.sin(a) * 0.08]; } }   // winding a bandage round
+      if (name === 'cover') { hl = [-0.07, 1.5, 0.34]; hr = [0.07, 1.47, 0.36]; body.rotation.x = 0.05; head.rotation.x = 0.04; }   // both hands over the mouth
+      if (name === 'stop') { hr = [0.34, 1.62, 0.52]; hl = [-0.25, 0.98, 0.02]; elbowsOut = false; body.rotation.x = -0.05; }   // arm out, palm up: halt
+      if (name === 'nod') { head.rotation.x = Math.max(0, Math.sin(t * 7 + ph)) * 0.16; hl = [-0.11, 1.04, 0.3]; hr = [0.11, 1.04, 0.3]; }   // hands folded, nodding
+      if (name === 'shake') { head.rotation.z = Math.sin(t * 9 + ph) * 0.1; head.position.x = Math.sin(t * 9 + ph) * 0.025; }   // head shaken: no
+      if (name === 'lie') { const a = o.lie ?? 1.25, hy = HIP + 0.04, seat = o.seat ?? 0.5;   // on his back (head toward -z, feet +z), hips o.seat above the root, propped o.lie rad back from upright
+        body.rotation.x = -a; body.position.set(0, seat - hy * Math.cos(a) + br * 0.004, hy * Math.sin(a)); const LL = 0.74;   // legs flat along the mattress (bent at the hip)
+        fl = [-0.1, hy - LL * Math.sin(a), LL * Math.cos(a) / FZ]; fr = [0.1, hy - LL * Math.sin(a), LL * Math.cos(a) / FZ];
+        hl = [-0.14, 1.0, 0.36]; hr = [0.12, 1.04, 0.36]; head.rotation.x = o.chin ?? 0.45; if (o.toss) { const q = Math.sin(t * 2.6 + ph); head.rotation.z = q * 0.12 * o.toss; body.rotation.z = q * 0.04 * o.toss; } }
+      if (o.fl) fl = o.fl; if (o.fr) fr = o.fr;
       if (o.hl) hl = o.hl; if (o.hr) hr = o.hr;
       leg(0, fl, lift[0]); leg(1, fr, lift[1]); arm('l', hl, elbowsOut ? [-1.4, 0.1, -0.2] : undefined); arm('r', hr, elbowsOut ? [1.4, 0.1, -0.2] : undefined);   // hands on hips: elbows out
     },

@@ -1,0 +1,406 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 800; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;inset:0}
+#cap{position:absolute;left:0;right:0;top:1286px;text-align:center}
+#xf{opacity:0;pointer-events:none}
+#lab,#chip,#cap{z-index:5}
+#cap span{display:inline-block;font:800 100px Poppins;color:#fff;-webkit-text-stroke:16px #17121c;paint-order:stroke fill;transform-origin:50% 60%;text-shadow:0 8px 0 rgba(0,0,0,.3)}
+#lab{position:absolute;left:60px;right:60px;top:250px;text-align:center;font:800 92px/1.08 Poppins;color:#fff;-webkit-text-stroke:15px #17121c;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#lab b{color:#ff3b30}
+#chip{position:absolute;left:0;right:0;top:300px;text-align:center}
+#chip span{display:inline-block;font:800 64px Poppins;color:#17121c;background:#ffd23a;padding:10px 34px;border-radius:22px;border:7px solid #17121c;box-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#chip span b{color:#d8261c}
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><canvas id="xf" width="1080" height="1920"></canvas><canvas id="ovl" width="1080" height="1920"></canvas><div id="lab"></div><div id="chip"><span></span></div><div id="cap"><span></span></div></div>
+<script type="module">
+// "America's giant snow cruiser could only drive backwards" (Fish #330; the Antarctic Snow Cruiser, 1939-1958). Ep 026:
+// the first daily Short on the Ricks-look template (episodes/023-borrowed-ammo): sRGB chain, world ink, lens DOF,
+// two-tone light, Ricks characters, held shots with smootherstep bursts and glides, 5 f crossfades on place / time
+// changes, no whips. Sets: prototypes/ricks-look/snowcruiser.js, polar.js, period.js.
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { makeLook, inkClass } from '../../prototypes/ricks-look/look.js';
+import { addInk } from '../../prototypes/smol-look/bighead.js';
+import { makeSticky, mouthTrack, wordsTrack, at } from '../../prototypes/ricks-look/sticky.js';
+import * as K from '../../prototypes/ricks-look/kit.js';
+import * as CAM from '../../prototypes/ricks-look/cam.js';
+import { makeFX } from '../../prototypes/ricks-look/fx.js';
+import * as TONE from '../../prototypes/ricks-look/tone.js';
+import { snowCruiser } from '../../prototypes/ricks-look/snowcruiser.js';
+import * as POL from '../../prototypes/ricks-look/polar.js';
+import * as PER from '../../prototypes/ricks-look/period.js';
+const TL = await (await fetch('./timeline.json')).json();
+const SCRIPT = await (await fetch('./script.json')).json();
+const MOUTH = await fetch('./mouth.json').then(r => (r.ok ? r.json() : null)).catch(() => null);
+const W = 1080, H = 1920, DUR = TL.beats.at(-1).words.at(-1).e + 0.3;   // CTA arm none: ends 0.3 s after the payoff word
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const WORDS = TL.beats.flatMap((b, bi) => b.words.map(w => ({ ...w, bi })));
+const clean = w => w.replace(/[^A-Za-z0-9'-]/g, '');
+const WT = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi === bi && clean(w.w).toLowerCase() === word.toLowerCase() && ++c === n) return w.s; throw new Error(`no word ${word} in beat ${bi}`); };
+const TB = (i) => TL.beats[i].start;
+const D2R = Math.PI / 180, RY = (d) => d * D2R;
+
+// ---------- renderer ----------
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 6000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass }, exposure: 1.0, sat: 1.08, warm: 0.0, bloom: 0.32, srgb: true, ink: true, lens: true, grade: window.GRADE ?? 'neutral' });
+const renderer = L.renderer; L.bloomPass.threshold = 0.96; L.bloomPass.strength = 0.28;
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffe3b8', 3.2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025;
+{ const sc = sun.shadow.camera; sc.left = sc.bottom = -12; sc.right = sc.top = 12; sc.near = 1; sc.far = 200; } scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight('#9cc0ff', 0.5); fill.position.set(30, 20, 40); scene.add(fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY);
+const CLOUDS = K.cloudSky(THREE, { seed: 26 }); scene.add(CLOUDS);
+const TN = TONE.makeTone(THREE);
+scene.fog = new THREE.Fog('#d4e2f0', 120, 2600);
+TONE.PRESETS.polar = POL.POLAR;
+// a stormy polar night for the abandoned bus, and a pink-gold polar dusk for the payoff
+{ const g = JSON.parse(JSON.stringify(TONE.PRESETS.storm)); Object.assign(g.env, { top: '#2e3a58', mid: '#4c5a7a', horizon: '#7a86a2', fog: ['#7a86a2', 30, 700], hemi: ['#b8c8e4', '#4a5068', 1.2], exp: 0.95 }); TONE.PRESETS.blizzard = g; }
+{ const g = JSON.parse(JSON.stringify(TONE.PRESETS.golden)); Object.assign(g.tone, { lit: [1.5, 1.05, 0.82], shade: [0.42, 0.42, 0.78], lift: [0.04, 0.035, 0.06] });
+  Object.assign(g.env, { top: '#5a5aa0', mid: '#e0a0a8', horizon: '#ffc8a0', glow: '#ffc080', fog: ['#e8c0b8', 200, 3000], sea: ['#2a3a70', '#3a5ac8'], hemi: ['#ffd8c8', '#6a6a90', 1.35], exp: 1.05 }); g.sunEl = 12; TONE.PRESETS.polardusk = g; }
+const PE = (n) => { const P = TONE.PRESETS[n], e = P.env; return { top: e.top, mid: e.mid, horizon: e.horizon, glow: e.glow, fog: e.fog, hemi: e.hemi, sun: e.sun, fill: e.fill, exp: e.exp, env: e.envI, lamps: e.lamps, tone: n }; };
+const ENV = { day: PE('day'), polar: PE('polar'), blizzard: PE('blizzard'), dusk: PE('polardusk') };
+const ENVMAPS = {};
+function envMapFor(name) { if (!ENVMAPS[name]) { SKY.material.userData.set(ENV[name]); ENVMAPS[name] = K.envFrom(THREE, renderer, SKY); } return ENVMAPS[name]; }
+const LZ = V(0, 0, 1), LX = V(1, 0, 0), LY = V(0, 1, 0);
+function snapFocus(f, dir, half) { LZ.copy(dir).normalize(); LX.set(0, 1, 0).cross(LZ).normalize(); LY.copy(LZ).cross(LX); const tx = 2 * half / 4096;
+  const a = Math.round(f.dot(LX) / tx) * tx, b = Math.round(f.dot(LY) / tx) * tx, c = f.dot(LZ); return V(0, 0, 0).copy(LX).multiplyScalar(a).addScaledVector(LY, b).addScaledVector(LZ, c); }
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.78, ...o });
+
+// ================= SETS (far apart; only the current one is visible) =================
+const SETPOS = { field: V(0, 0, 0), shelf: V(4000, 0, 0), pit: V(8000, 0, 0), brk: V(12000, 0, 0), yard: V(-4000, 0, 0), bridge: V(-8000, 0, 0), hill: V(-12000, 0, 0) };
+const FIELD = POL.iceField(THREE, { ruts: true }); const CAMP = POL.camp(THREE, {}); CAMP.position.set(-46, 0, -58); CAMP.rotation.y = 0.3; FIELD.add(CAMP);
+const SHELF = POL.shelfEdge(THREE, {});
+const PIT = POL.snowPit(THREE, { placeholder: false }); const DOZER = POL.bulldozer(THREE, {}); PIT.add(DOZER);
+const BRK = POL.shelfBreak(THREE, {});
+const YARD = await PER.factoryYard(THREE, {}), BRIDGE = await PER.countryBridge(THREE), HILL = await PER.icyHill(THREE, {});
+const SETS = { field: FIELD, shelf: SHELF, pit: PIT, brk: BRK, yard: YARD, bridge: BRIDGE, hill: HILL };
+for (const [k, g] of Object.entries(SETS)) { g.position.copy(SETPOS[k]); scene.add(g); g.updateMatrixWorld(true); }
+const FOGS = { field: FIELD.userData.fog, shelf: SHELF.userData.fog, pit: PIT.userData.fog, brk: BRK.userData.fog };
+const M_ = (g, n) => g.userData.marks[n];
+const wp = (g, v) => g.localToWorld(v.clone());   // set-local -> world
+const mk = (g, n) => wp(g, M_(g, n));
+// penguins: a group by the bus on the field, a few on the shelf ice, a couple on the break-off piece
+const PENG = POL.penguins(THREE, 6, { spread: 3.5, seed: 4 }); scene.add(PENG);
+const PENG2 = POL.penguins(THREE, 5, { spread: 3, seed: 9 }); scene.add(PENG2);
+// four 1930s sedans parked nose to tail beside the bus (as long as four cars)
+const CARS4 = [0, 1, 2, 3].map(i => { const c = PER.oldCar(THREE, { kind: 'sedan', color: ['#2a3a5a', '#5a2a2a', '#2a4a3a', '#3a3a3e'][i] }); YARD.add(c); return c; });
+// the treaded tyre leaned beside the smooth one for the 'You see' insert
+const TREAD = new THREE.Group(); { const rub = std('#1e1d24', { roughness: 0.85 }), hub = std('#b8bcc6', { roughness: 0.4, metalness: 0.5 });
+  const t = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.38, 14, 48), rub); t.scale.z = 1.05; t.castShadow = true; TREAD.add(t);
+  for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, lug = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.16, 0.5), rub); lug.position.set(Math.cos(a) * 1.53, Math.sin(a) * 1.53, (i % 2 ? 0.17 : -0.17)); lug.rotation.z = a; lug.castShadow = true; TREAD.add(lug); }
+  const d = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.5, 32), hub); d.rotation.x = Math.PI / 2; TREAD.add(d);
+  addInk(THREE, TREAD, 0.006); TREAD.traverse(m => (m.userData.noCheck = true)); scene.add(TREAD); }
+
+// ================= THE SNOW CRUISER =================
+const SC = snowCruiser(THREE, { plane: true, chains: false, spares: false, lights: 0 }); scene.add(SC);
+const SCU = SC.userData;
+// place the bus: ground centre p (world), yaw (rad, front = local +x), pitch (+ = nose up), roll, wheel roll angle
+function bus(p, yaw = 0, o = {}) { SC.visible = true; if (SCU.plane) SCU.plane.visible = true; SC.position.copy(p); SC.rotation.order = 'YXZ'; SC.rotation.set(0, yaw, 0); SC.rotation.z = o.pitch || 0; SC.rotation.x = o.roll || 0;
+  SCU.spin(o.spin || 0); SCU.setChains(!!o.chains); SCU.setSpares(!!o.spares); SCU.lights(o.lights || 0); SC.updateMatrixWorld(true); }
+const scW = (v) => SC.localToWorld(v.clone());
+
+// ================= CHARACTERS =================
+const PARKA = (base, trim) => ({ base, coat: base, trim, buttons: '#2a2226', belt: '#3a2a1e' });
+const POUL = makeSticky(THREE, { seed: 61, costume: { base: '#f2efe8', coat: '#3a4458', tie: '#a8322c', buttons: '#2a2a2a' }, hat: 'bowler', hatC: '#2a2628', glasses: true, boots: '#1e1719' });
+const POULP = makeSticky(THREE, { seed: 62, costume: PARKA('#c8562a', '#efe4cc'), hat: 'furhood', hatC: '#c8562a', trimC: '#efe4cc', glasses: true, boots: '#3a2a1e' });
+const CREW = [
+  makeSticky(THREE, { seed: 63, costume: PARKA('#2f5d8a', '#efe4cc'), hat: 'furhood', hatC: '#2f5d8a', trimC: '#efe4cc', boots: '#3a2a1e', stubble: true }),   // shouts "Try it backwards!"
+  makeSticky(THREE, { seed: 64, costume: PARKA('#6a7a34', '#e8dcc0'), hat: 'aviator', hatC: '#6a4028', trimC: '#efe4cc', boots: '#3a2a1e' }),
+  makeSticky(THREE, { seed: 65, costume: PARKA('#a8342a', '#efe4cc'), hat: 'knit', hatC: '#e8b830', trimC: '#2a3a5a', boots: '#3a2a1e', tache: true }),
+];
+const CROWD = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => makeSticky(THREE, { seed: 70 + i, costume: { base: ['#e8e2d6', '#f0ece2', '#d8c8a8'][i % 3], coat: ['#4a3a2e', '#2e3a4e', '#5a4a3a', '#3a4a3a', '#6a3a2e'][i % 5], tie: ['#a8322c', '#2a5a9a', '#c89a3a'][i % 3] },
+  hat: ['flatcap', 'bowler', 'flatcap', 'bowler', 'beanie'][i % 5], hatC: ['#6a6a72', '#2a2628', '#8a7a62', '#3a2e28', '#a8322c'][i % 5], tache: i % 4 === 1, boots: '#1e1719' }));
+const FARM = [0, 1, 2].map(i => makeSticky(THREE, { seed: 90 + i, costume: { base: ['#5a7ab0', '#c8b48a', '#e8e2d6'][i], braces: '#3a2a1e', belt: '#3a2416' }, hat: ['straw', 'flatcap', 'bowler'][i], hatC: ['#e0c070', '#6a6a72', '#2a2628'][i], boots: '#2a1a14', stubble: i === 0 }));
+const SOCKS = makeSticky(THREE, { seed: 95, costume: { base: '#e0a030', stripes: '#c8462a', stripeN: 6 }, hat: 'beanie', hatC: '#2a62b8', shoe: '#f4f2ee', legC: '#2a3a5a' });
+const EXPL = [0, 1].map(i => makeSticky(THREE, { seed: 97 + i, costume: PARKA(['#e86a1a', '#d8b020'][i], '#efe4cc'), hat: 'furhood', hatC: ['#e86a1a', '#d8b020'][i], trimC: '#efe4cc', boots: '#2a2a2a', glasses: i === 1 }));
+const CAST = [POUL, POULP, ...CREW, ...CROWD, ...FARM, SOCKS, ...EXPL];
+inkClass(SKY, 'hidden'); inkClass(CLOUDS, 'hidden'); CAST.forEach(ch => inkClass(ch.root, 'occluder'));
+CREW[0].setTalk(mouthTrack(MOUTH, 'crew') || wordsTrack(WORDS, 'crew'));
+CAST.forEach(c => { scene.add(c.root); c.root.visible = false; });
+const CHAINS = PER.oldCar ? null : null;   // (chains are on the bus model: SCU.setChains)
+
+// ---------- env per shot ----------
+let curEnv = '';
+function setEnv(name) { if (name === curEnv) return; curEnv = name; const E = ENV[name];
+  SKY.material.userData.set(E); scene.environment = envMapFor(name); SKY.material.userData.set(E);
+  hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+  const TP = TONE.PRESETS[E.tone]; TN.set(TP); CLOUDS.children.forEach(c => c.userData.mat && c.userData.mat.userData.set(TP.env.clouds));
+  scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) o.material.envMapIntensity = E.env; }); }
+
+// ---------- camera helpers ----------
+function frame(tg, width, yaw, elev = 8, fov = 38) { const hf = 2 * Math.atan(Math.tan(fov * D2R / 2) * W / H), d = width / 2 / Math.tan(hf / 2);
+  const dir = V(Math.sin(yaw * D2R) * Math.cos(elev * D2R), Math.sin(elev * D2R), Math.cos(yaw * D2R) * Math.cos(elev * D2R)); return { p: tg.clone().addScaledVector(dir, d), l: tg.clone(), fov }; }
+function place(c, p, ry = 0, pose = 'idle', expr = 'neutral', t = 0, o = {}) { c.place(cam, p, ry, pose, expr, t, o); }
+function walkTo(c, a, b, u, u0, u1, ry, pose, expr, t, o = {}) { c.walkTo(cam, a, b, u, u0, u1, ry, pose, expr, t, o); }
+const S = [];
+const shot = (t, env, camf, act, o = {}) => S.push({ t, env, camf, act, ...o });
+const HEADUP = -0.08 * 16 / 9;
+const hold = (t0, base, bursts = [], o = {}) => { const type = o.type || CAM.autoType(base.w);
+  const f = CAM.camPath(THREE, frame, [{ oy: type === 'cu' || type === 'ms' ? HEADUP : 0, ...base }, ...bursts], { push: o.push ?? 0.0018, zin: o.zin || 0, t0 });
+  f.sec = true; f.type = type; return f; };
+// a set's suggested camera {p, l} -> a hold() base framing
+function fromCam(g, c, fov = 40, wMul = 1) { const p = wp(g, c.p), l = wp(g, c.l), d = p.clone().sub(l), D = d.length(), hf = 2 * Math.atan(Math.tan(fov * D2R / 2) * W / H);
+  return { tg: l, w: 2 * D * Math.tan(hf / 2) * wMul, yaw: Math.atan2(d.x, d.z) / D2R, elev: Math.asin(d.y / D) / D2R, fov }; }
+const B2 = 2 / 30;
+const FX = makeFX(THREE, scene);
+// snow spray off the spinning wheels: puffs every dt between t0 and t1 at the given wheel marks
+function spray(t0, t1, wheels, o = {}) { const dt = o.dt || 0.5; for (let T = t0; T < t1; T += dt) for (const w of wheels) FX.add({ T: T + (w.charCodeAt(5) % 2) * dt / 2, type: 'dust', at: () => scW(SCU.marks[w]).setY(o.y ?? 0.3).add(V(o.dx || 0, 0, 0)), size: o.size || 1.3, shot: o.shot ?? S.length - 1 }); }
+const fx = (T, type, atf, size = 1) => FX.add({ T, type, at: atf, size, shot: S.length - 1 });
+
+// ================= SHOTS =================
+const FV = () => mk(FIELD, 'vehicle');                       // the bus's mark on the ice field
+const FP = (x, z) => FV().add(V(x, 0, z));                  // a point near it (bus frame = world axes: front +x)
+const SINK = 0.9;                                            // "three feet into the snow"
+
+// ---- 1 HOOK (0-4.8): the strangest moment: low at the rear wheel as the giant tyres spin and throw snow; the crew
+//      gape; snap out to the whole red monster on 'Antarctica', then push back in to the wheel on 'snow?'
+{ const t0 = 0;
+shot(t0, 'polar', hold(t0, { tg: FP(-1.5, 3).setY(2.0), w: 12.5, yaw: 32, elev: 5, fov: 42 }, [{ T: WT(0, 'Antarctica') + B2, f: 22, tg: FP(0, 0).setY(2.8), w: 21, yaw: 28, elev: 8 }, { T: WT(0, 'snow') - 0.05, f: 18, tg: FP(-3.4, 3.2).setY(1.6), w: 8.5, yaw: 40, elev: 4 }], { push: 0.002, type: 'ws' }),
+  (u, t) => { bus(FP(0, 0).setY(-0.25 - t * 0.05), 0, { spin: t * 9 });
+    place(CREW[0], FP(-7.2, 7.0), RY(130), 'head', 'shock', t); place(CREW[1], FP(-5.6, 8.4), RY(160), 'shrug', 'worried', t); place(POULP, FP(1.5, 6.4), RY(200), 'point', 'angry', t, { accents: [WT(0, 'drive')] });
+    PENG.position.copy(FP(-9.5, 4.2)); PENG.rotation.y = RY(70); PENG.visible = true; },
+  { place: 'field', sunYaw: 60, dofType: 'ws', noFit: true });
+  spray(0.1, TB(1), ['wheelRL', 'wheelFL'], { size: 1.5 }); }
+
+// ---- 2 CHICAGO, 1939: the Pullman yard; Poulter on the press stand, the crowd cheers 'Snow Cruiser'; glide along the
+//      bus on 'monster', across the four parked cars on 'four cars', crane up to the plane on 'plane'
+{ const t0 = TB(1), Y = YARD, vm = mk(Y, 'vehicle'), cr = M_(Y, 'crowd'), cf = M_(Y, 'crowdFace');
+  const YW0 = fromCam(Y, Y.userData.cams.wide); CARS4.forEach((c, i) => { c.position.set(-6.4 + i * 4.3, 0, 6.2); c.rotation.y = 0; });
+shot(t0, 'day', hold(t0, YW0, [
+    { T: WT(1, 'Thomas') + B2, f: 26, ...YW0, tg: mk(Y, 'press').add(V(0, 1.7, 0)), w: 4.4, elev: -3 },
+    { T: WT(1, 'monster') - 0.1, f: 30, ...YW0, tg: vm.clone().add(V(0, 2.4, 0)), w: 26 },
+    { T: WT(1, 'four') - 0.05, f: 22, ...YW0, tg: vm.clone().add(V(0, 1.0, 5)), w: 22, elev: YW0.elev + 6 },
+    { T: WT(1, 'plane') - 0.05, f: 26, ...YW0, tg: vm.clone().add(V(-3, 5.6, 0)), w: 13, elev: YW0.elev + 10 }], { push: 0.0015, type: 'ws' }),
+  (u, t) => { bus(vm, 0, {}); const cheer = at(t, WT(1, 'Snow'));
+    place(POUL, mk(Y, 'press'), RY(0), at(t, WT(1, 'built')) ? 'raise' : 'wave', [[t0, 'smug'], [WT(1, 'built'), 'grin']], t, { accents: [WT(1, 'Poulter'), WT(1, 'monster')] });
+    CROWD.forEach((c, i) => { if (!cr[i]) return; place(c, wp(Y, cr[i]), cf[i] ?? 0, cheer && i % 2 === 0 ? 'cheer' : (i % 3 ? 'idle' : 'point'), cheer ? 'grin' : 'happy', t + i * 0.37, { calm: true }); }); },
+  { place: 'yard', sunYaw: 40, focusOn: POUL, xf: true, dofSeq: [[0, 'ws'], [WT(1, 'Thomas'), 'ms'], [WT(1, 'monster'), 'ws']] }); }
+
+// ---- 3 OHIO: down the Lincoln Highway the bus swerves on 'failed', rolls off the bridge on 'rolled', noses into the stream
+{ const t0 = TB(2), G = BRIDGE, cr = G.userData.crash, crash = wp(G, cr.pos), road = mk(G, 'road'), br = mk(G, 'bridge');
+  const dir = br.clone().sub(road).setY(0).normalize(), yaw0 = Math.atan2(-dir.z, dir.x), A = br.clone().addScaledVector(dir, -38), B = br.clone().addScaledVector(dir, -9);
+  const T1 = WT(2, 'failed'), T2 = WT(2, 'rolled'), T3 = WT(2, 'stream') + 0.1, ol = M_(G, 'onlookers'), of = M_(G, 'onlookerFace');
+  const busAt = (t) => { if (t < T1) { const k = (t - t0) / (T1 - t0); return { p: A.clone().lerp(B, k * 0.8), yaw: yaw0, pitch: 0, spin: (t - t0) * 7 }; }
+    if (t < T2) { const k = ease(T1, T2, t), p0 = A.clone().lerp(B, 0.8); return { p: p0.lerp(B, k), yaw: yaw0 + Math.sin((t - T1) * 18) * 0.06 * (1 - k) + 0.12 * k, pitch: 0, spin: (t - t0) * 7 }; }
+    const k = ease(T2, T3, t); return { p: B.clone().lerp(crash, k), yaw: lerp(yaw0 + 0.12, cr.yaw, k), pitch: -cr.pitch * k, spin: (T2 - t0) * 7 + k * 3 }; };
+shot(t0, 'day', hold(t0, fromCam(G, G.userData.cams.wide, 40, 1.0), [{ T: T2 + 0.1, f: 30, ...fromCam(G, G.userData.cams.crash, 40, 1.15) }], { push: 0.0012, type: 'ws' }),
+  (u, t) => { const b = busAt(t); bus(b.p, b.yaw, { pitch: b.pitch, spin: b.spin });
+    FARM.forEach((c, i) => { if (!ol[i * 2 + 3]) return; const P = wp(G, ol[i * 2 + 3]); if (t < T3) place(c, P, of[i * 2 + 3] ?? 0, 'idle', 'neutral', t, { calm: true }); else place(c, P, of[i * 2 + 3] ?? 0, i === 1 ? 'head' : 'point', 'shock', t); }); },
+  { place: 'bridge', sunYaw: 50, xf: true, dofType: 'ws', noFit: true });
+  fx(T3 - 0.05, 'splash', () => wp(G, cr.nose || cr.pos), 2.4); fx(T3 + 0.1, 'splash', () => crash.clone().add(V(3, 0, 1)), 1.8); fx(T3, 'impact', () => wp(G, cr.nose || cr.pos).add(V(0, 1, 0)), 1.2);
+  spray(T1, T2, ['wheelFL'], { size: 0.8, y: 0.4 }); S.at(-1).kicks = [[T3, 0.8]]; }
+
+// ---- 4 ANTARCTICA, 1940: the bus rolls down the timber ramp off the ship; on 'smashed' a plank snaps under a front wheel
+{ const t0 = TB(3), G = SHELF, top = mk(G, 'deckBus'), foot = mk(G, 'rampFoot'), ice = mk(G, 'iceBus'), RP = G.userData.ramp;
+  const yaw = Math.PI / 2, Tm = WT(3, 'rolled'), Ts = WT(3, 'smashed'), slope = RP.userData.slope || 0.16;
+  const mid = foot.clone().lerp(top, 0.55).setY(lerp(foot.y, top.y, 0.55));
+  const busAt = (t) => { const k = ease(Tm - 0.3, Ts, t); const p = top.clone().lerp(mid, k); const onRamp = k > 0.25; return { p, pitch: onRamp ? -slope : -slope * k * 4, roll: 0 }; };
+shot(t0, 'polar', hold(t0, fromCam(G, G.userData.cams.ramp, 40, 1.2), [{ T: Ts + B2, f: 16, wMul: 0.72 }], { push: 0.0016, type: 'ws' }),
+  (u, t) => { const b = busAt(t); const drop = t > Ts ? ease(Ts, Ts + 0.25, t) : 0; bus(b.p.clone().add(V(0, -0.55 * drop, 0)), yaw, { pitch: b.pitch - 0.08 * drop, roll: 0.06 * drop, spin: -(t - t0) * 1.6 });
+    RP.userData.breakPlank && RP.userData.breakPlank(t < Ts ? 0 : ease(Ts, Ts + 0.4, t));
+    place(CREW[1], foot.clone().add(V(-7, 0, -4)), RY(60), at(t, Ts) ? 'head' : 'wave', at(t, Ts) ? 'shock' : 'happy', t); place(CREW[2], foot.clone().add(V(6.5, 0, -5)), RY(-60), at(t, Ts) ? 'shrug' : 'point', at(t, Ts) ? 'worried' : 'neutral', t);
+    PENG2.position.copy(foot.clone().add(V(-4, 0, -12))); PENG2.rotation.y = RY(20); PENG2.visible = true; },
+  { place: 'shelf', sunYaw: 70, xf: true, dofType: 'ws', noFit: true });
+  fx(Ts + 0.02, 'impact', () => wp(SHELF, RP.userData.breakPos ? RP.localToWorld(RP.userData.breakPos.clone()).sub(SHELF.position).add(SHELF.position).sub(SHELF.position) : M_(G, 'rampFoot')).add(V(0, 0.4, 0)), 1.6);
+  fx(Ts + 0.05, 'dust', () => mid.clone().add(V(0, 0.3, 0)), 1.6); S.at(-1).kicks = [[Ts, 1.1]]; }
+
+// ---- 5 THE THROTTLE: low on the front wheel; the tyre spins, snow flies, and the bus sinks; crane back on 'sank'
+{ const t0 = TB(4), Tt = WT(4, 'throttle'), Tsank = WT(4, 'sank');
+shot(t0, 'polar', hold(t0, { tg: FP(4.2, 3.2).setY(1.5), w: 5.2, yaw: 62, elev: 2, fov: 44 }, [{ T: Tt + B2, f: 14, wMul: 0.8 }, { T: Tsank - 0.05, f: 34, tg: FP(0, 0).setY(2.2), w: 22, yaw: 40, elev: 10 }], { push: 0.0018, type: 'ms' }),
+  (u, t) => { const s = ease(WT(4, 'spun'), WT(4, 'snow') + 0.2, t); bus(FP(0, 0).setY(-SINK * s), 0, { spin: t < Tt ? 0 : (t - Tt) * 11 });
+    place(POULP, FP(1.2, 7.2), RY(200), at(t, Tsank) ? 'head' : 'point', at(t, Tsank) ? 'shock' : 'focus', t); place(CREW[2], FP(-4.5, 7.6), RY(170), 'idle', 'worried', t); },
+  { place: 'field', sunYaw: -50, dofType: 'ms', noFit: true });
+  spray(Tt + 0.1, TB(5), ['wheelFL', 'wheelRL'], { size: 1.6 }); }
+
+// ---- 6 SPARE TYRES, CHAINS, NOTHING: the crew bolt on spares and chains; it still spins; a penguin waddles past
+{ const t0 = TB(5), Tsp = WT(5, 'Spare'), Tch = WT(5, 'chains'), Tn = WT(5, 'nothing'), Ta = WT(5, 'A');
+shot(t0, 'polar', hold(t0, { tg: FP(-4.6, 3.6).setY(1.3), w: 6.5, yaw: 20, elev: 6, fov: 42 }, [{ T: Ta - 0.1, f: 30, tg: FP(-1, 1).setY(2.2), w: 26, yaw: 28, elev: 8 }], { push: 0.0016, type: 'ms', roll: 0 }),
+  (u, t) => { bus(FP(0, 0).setY(-SINK), 0, { spares: t >= Tsp, chains: t >= Tch, spin: t > Tn ? (t - Tn) * 10 : 0 });
+    place(CREW[0], FP(-4.8, 4.6), RY(200), t < Tn ? 'grab' : 'slump', t < Tn ? 'focus' : 'sad', t); place(CREW[1], FP(-2.6, 4.8), RY(160), t < Tn ? 'hold' : 'shrug', t < Tn ? 'focus' : 'worried', t);
+    place(POULP, FP(4.4, 5.4), RY(200), t < Tn ? 'point' : 'head', t < Tn ? 'focus' : 'shock', t);
+    const k = ease(Ta - 0.3, DUR, t); PENG.position.copy(FP(-12 + k * 70, 9)); PENG.rotation.y = RY(90); PENG.visible = true; PENG.userData.walk = 1; },
+  { place: 'field', sunYaw: 50, focusOn: CREW[0], dofSeq: [[0, 'ms'], [Ta, 'ws']] });
+  fx(Tsp + 0.1, 'impact', () => FP(4.3, 3.2).setY(1.2), 0.9); fx(Tch + 0.1, 'sparkle', () => FP(-4.3, 3.3).setY(1.4), 0.9); spray(Tn, Ta + 0.5, ['wheelRL'], { size: 1.4 }); }
+
+// ---- 7 THE MYSTERY: dusk-blue hush; the stuck bus, the crew scratching their heads (held dutch, slow push)
+{ const t0 = TB(6);
+shot(t0, 'polar', hold(t0, { tg: FP(-2, 2).setY(2.3), w: 23, yaw: -32, elev: 3, fov: 40, roll: 6 * D2R }, [{ T: WT(6, 'forwards') - 0.2, f: 22, wMul: 0.82 }], { push: 0.0014, type: 'ws' }),
+  (u, t) => { bus(FP(0, 0).setY(-SINK), 0, { spares: true, chains: true });
+    place(CREW[0], FP(-7.5, 6.2), RY(150), 'head', 'worried', t); place(CREW[2], FP(-4.6, 7.4), RY(175), 'shrug', 'sceptical', t); place(POULP, FP(-1.6, 6.8), RY(200), 'hips', 'focus', t, { accents: [WT(6, 'move'), WT(6, 'forwards')] }); },
+  { place: 'field', sunYaw: 40, dofType: 'ws', xf: true }); }
+
+// ---- 8 YOU SEE: the smooth tyre close up (insert); the treaded tyre leaned beside it; it spins and slides on 'grip'
+{ const t0 = TB(7), Tsm = WT(7, 'smooth'), Tb = WT(7, 'But'), Tg = WT(7, 'grip');
+shot(t0, 'polar', hold(t0, { tg: FP(-3.0, 3.4).setY(1.2), w: 6.2, yaw: 18, elev: 4, fov: 40 }, [{ T: Tsm + B2, f: 18, wMul: 0.62 }, { T: Tb, f: 24, tg: FP(-1.8, 3.6).setY(1.1), w: 7.5, yaw: 22, elev: 6 }], { push: 0.0018, type: 'insert' }),
+  (u, t) => { bus(FP(0, 0).setY(-0.2), 0, { spin: t > Tb ? (t - Tb) * 9 : 0 }); TREAD.visible = t > Tb - 0.4;
+    TREAD.position.copy(FP(0.2, 4.9).setY(1.5)); TREAD.rotation.set(0, 0, -0.12);
+    place(POULP, FP(1.9, 5.6), RY(220), t < Tb ? 'point' : 'shrug', t < Tb ? 'smug' : 'worried', t); },
+  { place: 'field', sunYaw: 55, dofType: 'insert', noFit: true, xf: true, tag: true });
+  spray(Tb + 0.1, Tg + 0.6, ['wheelRL'], { size: 1.1 }); }
+
+// ---- 9 TRY IT BACKWARDS!: the crewman shouts (MS); glide wide as the bus crawls out backwards and the crew cheer on 'bit'
+{ const t0 = TB(8), Ta = WT(8, 'And'), Tr = WT(8, 'reverse'), Tbit = WT(8, 'bit');
+shot(t0, 'polar', hold(t0, { tg: FP(-9.0, 6.4).setY(1.62), w: 2.8, yaw: 30, elev: 2, fov: 40, ox: 0.1 }, [{ T: Ta + B2, f: 30, tg: FP(-6, 2).setY(2.4), w: 26, yaw: 24, elev: 8 }], { push: 0.0018, type: 'ms' }),
+  (u, t) => { const k = ease(Tr, DUR, t), x = -k * 9; bus(FP(x, 0).setY(-SINK * (1 - ease(Tr, Tbit + 0.4, t))), 0, { spares: true, chains: true, spin: -(t > Tr ? (t - Tr) * 6 : 0) });
+    place(CREW[0], FP(-9.0, 6.4), RY(60), at(t, Ta) ? (at(t, Tbit) ? 'cheer' : 'point') : 'point', at(t, Tbit) ? 'grin' : 'angry', t, { accents: [WT(8, 'backwards')] });
+    place(CREW[1], FP(-12.2, 8.0), RY(90), at(t, Tbit) ? 'cheer' : 'idle', at(t, Tbit) ? 'grin' : 'sceptical', t); place(POULP, FP(-4.8, 8.2), RY(160), at(t, Tbit) ? 'cheer' : 'hips', at(t, Tbit) ? 'grin' : 'surprised', t); },
+  { place: 'field', sunYaw: 50, focusOn: CREW[0], dofSeq: [[0, 'ms'], [Ta + 0.3, 'ws']] });
+  spray(Tr, TB(9), ['wheelFL', 'wheelRL'], { size: 1.3, dx: 1.6 }); }
+
+// ---- 10 THE ANALOGY: an icy suburban hill; you slip in your socks, then turn round and walk up backwards
+{ const t0 = TB(9), G = HILL, ud = G.userData, bot = M_(G, 'bottom'), top = M_(G, 'top'), Tt = WT(9, 'then'), Tw = WT(9, 'walking');
+  const onHill = (k) => { const p = bot.clone().lerp(top, k); p.y = ud.heightAt ? ud.heightAt(p.x) : p.y; return wp(G, p); };
+  const upYaw = Math.atan2(top.x - bot.x, top.z - bot.z);
+shot(t0, 'day', hold(t0, fromCam(G, ud.cams.bottom, 40, 1.0), [{ T: Tt + 0.1, f: 30, tg: onHill(0.42).add(V(0, 1.1, 0)), w: 9 }], { push: 0.0016, type: 'ws' }),
+  (u, t) => { let k; if (t < Tt) k = 0.12 + 0.1 * Math.abs(Math.sin((t - t0) * 2.2)); else k = 0.12 + ease(Tt + 0.4, TB(10), t) * 0.55;
+    const p = onHill(k); if (t < Tt) place(SOCKS, p, upYaw, 'wobble', 'worried', t, { still: true }); else if (t < Tt + 0.4) place(SOCKS, p, upYaw + Math.PI * ease(Tt, Tt + 0.4, t), 'idle', 'sceptical', t, { still: true });
+    else walkTo(SOCKS, onHill(0.12), onHill(0.67), ease(Tt + 0.4, TB(10), t), 0, 1, upYaw + Math.PI, 'idle', 'smug', t, { ry0: upYaw + Math.PI });
+    if (t >= Tt + 0.4) SOCKS.root.rotation.y += Math.PI * 0.0; },
+  { place: 'hill', sunYaw: 40, focusOn: SOCKS, xf: true, dofType: 'ws' });
+  fx(WT(9, 'slipping') + 0.1, 'sparkle', () => onHill(0.14).add(V(0, 0.2, 0)), 0.8); fx(WT(9, 'hill'), 'impact', () => onHill(0.13).add(V(0, 0.3, 0)), 0.8); }
+
+// ---- 11 ABOUT 90 MILES: aerial crane over the ice as the bus drives off backwards along its own ruts
+{ const t0 = TB(10);
+shot(t0, 'polar', hold(t0, { tg: FP(-14, 0).setY(1), w: 46, yaw: 50, elev: 32, fov: 42 }, [{ T: WT(10, 'ninety') - 0.1, f: 45, wMul: 2.2, dElev: 12 }], { push: 0.0012, type: 'ws' }),
+  (u, t) => { const x = -(t - t0) * 3.4 - 6; bus(FP(x, 0), 0, { spin: -(t - t0) * 2.3, chains: true, spares: true });
+    place(CREW[2], FP(6, 4), RY(-90), 'wave', 'grin', t); place(CREW[1], FP(7.5, 2.2), RY(-90), 'cheer', 'happy', t); },
+  { place: 'field', sunYaw: 30, xf: true, dofType: 'ws', noFit: true });
+  spray(t0, TB(11), ['wheelRL'], { size: 1.5, dt: 0.4, dx: -1.6 }); }
+
+// ---- 12 THE WAR CAME: Little America in a blizzard, the bus abandoned, snow drifting over it
+{ const t0 = TB(11), Tin = WT(11, 'In'), C = CAMP, cp = mk(C, 'flag');
+shot(t0, 'blizzard', hold(t0, { tg: cp.clone().add(V(8, 2.5, 6)), w: 30, yaw: 30, elev: 7, fov: 42 }, [{ T: WT(11, 'abandoned'), f: 30, wMul: 1.3 }], { push: 0.0012, type: 'ws' }),
+  (u, t) => { bus(cp.clone().add(V(10, -0.6, 7)), 0.2, { chains: true, lights: 0 }); },
+  { place: 'field', sunYaw: 30, xf: true, dofType: 'ws', snow: true });
+// ---- 13 1958: the explorers' trench, the bulldozer, the red roof at the bottom; glide down the steps on 'dug'
+  const G = PIT, vm = mk(G, 'vehicle'), rim = mk(G, 'rim');
+  DOZER.position.copy(G.worldToLocal(rim.clone()).add(V(-6, 0, -4))); DOZER.rotation.y = 0.4;
+shot(Tin, 'polar', hold(Tin, fromCam(G, G.userData.cams.wide, 40, 1.0), [{ T: WT(11, 'dug') + B2, f: 30, ...fromCam(G, G.userData.cams.down, 40, 1.7) }], { push: 0.0014, type: 'ws' }),
+  (u, t) => { bus(vm, 0, { lights: 0 }); SCU.plane.visible = false; DOZER.userData.update && DOZER.userData.update(t, { run: 1 }); DOZER.userData.setBlade && DOZER.userData.setBlade(0.3 + 0.3 * Math.sin(t * 2));
+    const lad = M_(G, 'ladder') ? mk(G, 'ladder') : rim.clone();
+    place(EXPL[0], rim.clone().add(V(2, 0, 1.5)), RY(-150), 'point', 'surprised', t); place(EXPL[1], lad.clone().add(V(0.8, 0, 0.6)), RY(160), 'climb', 'focus', t); },
+  { place: 'pit', sunYaw: 50, xf: true, dofType: 'ws' });
+  fx(WT(11, 'dug') + 0.1, 'dust', () => mk(G, 'roof').add(V(0, 0.4, 0)), 1.6); fx(WT(11, 'twenty'), 'sparkle', () => mk(G, 'roof').add(V(2, 0.8, 0)), 1.0); }
+
+// ---- 14 THE PAYOFF: polar dusk; the shelf cracks on 'broke' and the piece with the bus drifts out to sea; crane back
+{ const t0 = TB(12), G = BRK, Tbr = WT(12, 'broke');
+  const PB = G.userData.piece; G.userData.split(0); G.updateMatrixWorld(true); const pOff = PB.worldToLocal(mk(G, 'piece').add(V(0, 0, 8)));
+shot(t0, 'dusk', hold(t0, { tg: mk(G, 'piece').add(V(0, 2, 8)), w: 30, yaw: 205, elev: 12, fov: 42 }, [{ T: Tbr + B2, f: 24, w: 60, dElev: 8 }, { T: WT(12, 'nobody') - 0.2, f: 60, w: 150, dElev: 18 }], { push: 0.0012, type: 'ws' }),
+  (u, t) => { const k = t < Tbr ? 0 : ease(Tbr, DUR + 1.5, t); G.userData.split(k);
+    G.updateMatrixWorld(true); const P = PB.localToWorld(pOff.clone());
+    bus(P, 0.3 + PB.rotation.y, { pitch: PB.rotation.x * 0.5, roll: PB.rotation.z, lights: 0 }); SCU.plane.visible = false; },
+  { place: 'brk', sunYaw: -60, xf: true, dofType: 'ws', noFit: true });
+  fx(Tbr, 'impact', () => mk(G, 'crack').add(V(0, 1, 0)), 2.2); fx(Tbr + 0.05, 'dust', () => mk(G, 'crack').add(V(0, 0.5, 0)), 2.4); S.at(-1).kicks = [[Tbr, 1.2]]; }
+
+// ---------- camera fit (pull in front of occluders) ----------
+const ray = new THREE.Raycaster(), fitCache = new Map();
+function fitShot(si) { if (fitCache.has(si)) return fitCache.get(si); const s = S[si]; let k = 1;
+  const OCC = []; scene.traverse(o => { if (o.isMesh && !o.userData.ink && !o.userData.noFit && o.visible && o !== SKY && !(o.material && o.material.transparent)) OCC.push(o); });
+  const vis = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  for (const u of [0, 0.5, 1]) { const c = s.camf(u), dir = c.p.clone().sub(c.l), d = dir.length(); ray.set(c.l, dir.normalize()); ray.far = d; ray.camera = cam;
+    const hits = ray.intersectObjects(OCC, false).filter(h => vis(h.object) && h.distance > 0.4 && !CAST.some(ch => { for (let o = h.object; o; o = o.parent) if (o === ch.root) return true; return false; }));
+    if (hits.length) k = Math.min(k, (hits[0].distance - 0.15) / d); }
+  k = Math.max(k, 0.3); fitCache.set(si, k); return k; }
+
+// ---------- captions ----------
+const capEl = document.querySelector('#cap span'), labEl = document.getElementById('lab'), chipEl = document.querySelector('#chip span');
+const NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+function capText(i) { const lk = (j) => j >= 0 && j < WORDS.length ? clean(WORDS[j].w).toLowerCase() : ''; const w = lk(i), n = NUMW[w];
+  // 'nineteen thirty nine' -> 1939; 'thirty four' -> 34; following parts of a number show nothing (the first stays up)
+  if (w === 'nineteen' && NUMW[lk(i + 1)] >= 20) return '19' + String(NUMW[lk(i + 1)] + (NUMW[lk(i + 2)] < 10 ? NUMW[lk(i + 2)] : 0));
+  if (NUMW[w] >= 20 && lk(i - 1) === 'nineteen') return '';
+  if (n < 10 && NUMW[lk(i - 1)] >= 20) return '';
+  if (n >= 20 && NUMW[lk(i + 1)] < 10) return String(n + NUMW[lk(i + 1)]);
+  if (n >= 10 && w !== 'one') return String(n);
+  return clean(WORDS[i].w); }
+function caption(t) { let ci = -1; WORDS.forEach((w, i) => { if (t >= w.s - 0.08 && t < w.e + 0.12) ci = i; }); if (ci < 0) { capEl.textContent = ''; return; }
+  let tx = capText(ci), j = ci; while (!tx && j > 0) { j--; tx = capText(j); } capEl.textContent = tx; capEl.style.color = WORDS[ci].speaker && WORDS[ci].speaker !== 'narrator' ? '#ffd23a' : '#ffffff';
+  const k = clamp((t - WORDS[j].s + 0.08) / 0.09); capEl.style.transform = `scale(${0.82 + 0.18 * k})`; capEl.style.opacity = capEl.textContent ? 1 : 0; }
+const HOOKL = (SCRIPT.beats[0].label || '').replace(/\*(.+?)\*/g, '<b>$1</b>');
+const LABT = { 10: WT(10, 'ninety') - 0.1, 11: WT(11, 'nineteen') - 0.1 };
+function labels(t) { const b1 = TL.beats[1];
+  if (t < b1.start - 0.1) { if (labEl.innerHTML !== HOOKL) labEl.innerHTML = HOOKL; const k = clamp(t / 0.18); labEl.style.opacity = 1; labEl.style.transform = `scale(${0.7 + 0.3 * k})`; } else labEl.style.opacity = 0;
+  let txt = '', k = 0; TL.beats.forEach((b, i) => { const lb = SCRIPT.beats[i] && SCRIPT.beats[i].label, st = LABT[i] ?? b.start, ln = 1.9;
+    if (i > 0 && lb && t >= st - 0.05 && t < st + ln) { txt = lb; k = clamp((t - st + 0.05) / 0.15) * clamp((st + ln - t) / 0.2); } });
+  const html = txt.replace(/\*(.+?)\*/g, '<b>$1</b>'); if (chipEl.innerHTML !== html) chipEl.innerHTML = html; chipEl.style.opacity = txt ? 1 : 0; chipEl.style.transform = `scale(${0.6 + 0.4 * k})`; }
+// the 'You see' tags: SMOOTH on the bus tyre, TREAD on the leaned one
+const ovl = document.getElementById('ovl').getContext('2d');
+function tag(x, y, txt, col, k) { ovl.save(); ovl.translate(x, y); ovl.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k); ovl.globalAlpha = Math.min(1, k * 2); ovl.font = '800 64px Poppins'; ovl.textAlign = 'center';
+  const w = ovl.measureText(txt).width + 60; ovl.fillStyle = 'rgba(0,0,0,.3)'; ovl.fillRect(-w / 2 + 6, -50, w, 96); ovl.fillStyle = col; ovl.strokeStyle = '#17121c'; ovl.lineWidth = 8;
+  ovl.beginPath(); ovl.roundRect(-w / 2, -56, w, 96, 22); ovl.fill(); ovl.stroke(); ovl.fillStyle = '#17121c'; ovl.fillText(txt, 0, 14); ovl.restore(); }
+const proj = (v) => { const p = v.clone().project(cam); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H, p.z < 1]; };
+function overlays(t, si) { ovl.clearRect(0, 0, W, H); const s = S[si]; if (!s.tag) return; const Tsm = WT(7, 'smooth'), Tb = WT(7, 'But');
+  if (t >= Tsm - 0.05) { const [x, y, ok] = proj(scW(SCU.marks.wheelRL).add(V(0, 1.7, 0.4))); if (ok) tag(clamp(x, 220, 860), clamp(y - 60, 520, 1150), 'NO TREAD', '#ffd23a', clamp((t - Tsm + 0.05) / 0.15)); }
+  if (t >= Tb + 0.1 && TREAD.visible) { const [x, y, ok] = proj(TREAD.position.clone().add(V(0, 1.9, 0))); if (ok) tag(clamp(x, 220, 860), clamp(y - 40, 520, 1150), 'TREAD', '#7ae07a', clamp((t - Tb - 0.1) / 0.15)); } }
+
+// ---------- per frame ----------
+const shotAt = (t) => { let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k].t) i = k; return i; };
+S.forEach((s, i) => { s.len = (S[i + 1] ? S[i + 1].t : DUR) - s.t; if (s.camf.sec) { const f = s.camf; s.secCam = true; s.dofType = s.dofType || f.type; s.camf = (un) => f(un * s.len); } });
+CAM.limitWhips(S, 0);
+const KICKS = S.flatMap(s => s.kicks || []);
+const XF = CAM.crossfader(document.getElementById('xf'), document.getElementById('gl'));
+const SNOWFALL = (() => { const n = 900, g = new THREE.BufferGeometry(), a = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) a[i] = Math.random();
+  g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const m = new THREE.PointsMaterial({ color: '#ffffff', size: 0.16, transparent: true, opacity: 0.9, depthWrite: false });
+  const p = new THREE.Points(g, m); p.userData.base = a.slice(); p.frustumCulled = false; p.userData.noDepth = true; scene.add(p); return p; })();
+function renderShot(si, t) {
+  const s = S[si], u = t - s.t, len = s.len, un = clamp(u / len);
+  CAST.forEach(c => { c.root.visible = false; }); SC.visible = false; PENG.visible = PENG2.visible = false; TREAD.visible = false;
+  setEnv(s.env);
+  for (const [k, g] of Object.entries(SETS)) g.visible = k === s.place || (k === 'field' && false);
+  const F = FOGS[s.place] || (s.env === 'blizzard' ? ENV.blizzard.fog : ENV[s.env].fog); scene.fog.color.set(F[0]); scene.fog.near = F[1]; scene.fog.far = F[2];
+  if (s.env === 'blizzard') { scene.fog.color.set(ENV.blizzard.fog[0]); scene.fog.near = 25; scene.fog.far = 420; }
+  const G = SETS[s.place]; G.userData.update && G.userData.update(t);
+  // camera
+  const c = s.camf(s.secCam ? Math.max(0, u / len) : un); const fk = s.noFit ? 1 : fitShot(si);
+  if (fk < 0.999) { c.p.sub(c.l).multiplyScalar(fk).add(c.l); c.fov = Math.min(80, 2 * Math.atan(Math.tan(c.fov * D2R / 2) / fk) / D2R); }
+  cam.position.copy(c.p); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.lookAt(c.l);
+  const roll = c.roll || (s.roll || 0) * D2R; if (roll) cam.rotateZ(roll);
+  CAM.applyKick(cam, CAM.kickAt(t, KICKS));
+  s.act(un, t);
+  PENG.userData.update(t); PENG2.userData.update(t);
+  FX.update(t, si);
+  // snowfall in the blizzard (and a light fall in the analogy street is the set's own)
+  SNOWFALL.visible = !!s.snow; if (s.snow) { const P = SNOWFALL.geometry.attributes.position, b = SNOWFALL.userData.base; for (let i = 0; i < P.count; i++) {
+    P.setXYZ(i, cam.position.x + (b[i * 3] - 0.5) * 60 + Math.sin(t * 2 + i) * 0.5 - t * 6 % 60, cam.position.y + (((b[i * 3 + 1] - t * 0.25) % 1 + 1) % 1 - 0.5) * 30, cam.position.z + (b[i * 3 + 2] - 0.5) * 60); } P.needsUpdate = true; }
+  L.whip(0, 0);
+  const fwd = cam.getWorldDirection(V(0, 0, 0)), who = s.focusOn, eye = who && who.root.visible ? who.head.getWorldPosition(V(0, 0, 0)) : c.l;
+  let dofT = s.dofType; if (s.dofSeq) for (const [tt, ty] of s.dofSeq) if (t >= tt) dofT = ty;
+  CAM.dofCall(L, Math.max(0.3, eye.clone().sub(cam.position).dot(fwd)), CAM.DOFPX[dofT] ?? 0, 0);
+  SKY.position.copy(cam.position); CLOUDS.position.set(cam.position.x * 0.9, 0, cam.position.z * 0.9); CLOUDS.visible = s.env !== 'blizzard';
+  const TP = TONE.PRESETS[ENV[s.env].tone]; const half = TONE.applyShadow(sun, TP, c.p.distanceTo(c.l) > 20 ? 26 : 10);
+  const dir = TONE.sunDir(THREE, c.p, c.l, TP, { side: Math.sign(s.sunYaw ?? 1) || 1, yaw: s.toneYaw, el: s.sunEl }); CLOUDS.children[0] && CLOUDS.children[0].userData.mat && CLOUDS.children[0].userData.mat.userData.set({ sunDir: dir });
+  SKY.material.uniforms.sd && SKY.material.uniforms.sd.value.copy(dir); const f = snapFocus(c.l.clone(), dir, half); sun.target.position.copy(f); sun.position.copy(f).add(dir.clone().normalize().multiplyScalar(80));
+  renderer.toneMappingExposure = ENV[s.env].exp * (s.expMul || 1);
+  const headT = s.env === 'blizzard' ? 'storm' : (s.env === 'dusk' ? [1, 0.9, 0.82] : 'day');
+  CAST.forEach(ch => { if (ch.root.visible) ch.setLight(headT, { sun: dir }); });
+  scene.updateMatrixWorld(true);
+  if (window.NODRAW) return;
+  L.render();
+}
+window.renderFrame = (t) => {
+  const si = shotAt(t), xa = si > 0 && !window.NODRAW ? XF.alpha(S[si], t) : 0;
+  if (xa > 0) { renderShot(si - 1, t); XF.grab(); }
+  renderShot(si, t); XF.show(xa);
+  caption(t); labels(t); overlays(t, si);
+};
+const BUSACT = { name: 'bus', root: SC, head: SC };
+window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, root: c.root, head: c.head, seat: null })).filter(a => a.root.visible) };
+window.DURATION = DUR; window.SHOTS = S.map(s => s.t);
+const SKIP = [SKY, CLOUDS, SNOWFALL, ...CAST.map(c => c.root), ...Object.values(SETS).flatMap(g => g.userData.skipTone || [])];
+window.TONE_WRAPPED = TN.wrapScene(scene, { skip: SKIP });
+console.error('fx per minute', FX.perMinute(DUR).toFixed(1), 'shots', S.length);
+renderFrame(0); window.READY = true; window.DONE = true;
+</script></body></html>

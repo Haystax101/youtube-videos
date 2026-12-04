@@ -800,6 +800,64 @@ export function cannonballPile(T3, opts = {}) {
   B.to(g); return finish(g, 'cannonballPile');
 }
 
+// ---- ep 027 (King Alexander, 1920): the doctor's empty medicine cabinet, a fountain pen, a cigar ----
+// medicine cabinet ~0.9 x 1.85 x 0.4 m, floor-standing, white enamelled wood, red cross on the cornice, two glazed doors
+// hinged on the outer edges (g.userData.setOpen(k), k 0..1 = 0..105 deg), bare shelves inside (dust rings, one empty
+// bottle lying on its side, a cobweb), two drawers in the plinth. Front toward +z, origin at the floor centre.
+// userData.shelves = local points on the shelf fronts (for hands and fx), userData.doors = [left, right] pivots.
+export function medicineCabinet(T3, opts = {}) {
+  init(T3); const B = new Bld(), g = new THREE.Group(), W = opts.w ?? 0.9, H = opts.h ?? 1.85, D = opts.d ?? 0.4, t = 0.035, PL = 0.62, paint = opts.paint || '#f4f1e8', inner = opts.inner || '#c8dcd2';
+  const box = (w, h, d, m, tint, edge = 0.18) => { const b = rbox(w, h, d, 0.008); vcol(b, tint, edge); B.add(b, 'paint', m); };
+  box(W, H - 0.08, t, M(0, (H - 0.08) / 2 + 0.04, -D / 2 + t / 2), inner, 0);                                   // back (pale green inside)
+  for (const sx of [-1, 1]) box(t, H - 0.08, D, M(sx * (W / 2 - t / 2), (H - 0.08) / 2 + 0.04, 0), paint);       // sides
+  box(W + 0.02, 0.08, D + 0.02, M(0, 0.04, 0.005), shadeHex(paint, 0.86));                                      // toe kick
+  box(W + 0.1, 0.06, D + 0.08, M(0, H - 0.03, 0.02), paint); box(W + 0.06, 0.16, D + 0.04, M(0, H - 0.13, 0.01), paint);   // cornice
+  box(W - 0.04, 0.03, D - 0.04, M(0, PL, 0), paint);                                                             // plinth top
+  for (const y of [PL + 0.36, PL + 0.72]) box(W - 2 * t, 0.025, D - t - 0.02, M(0, y, 0.0), shadeHex(inner, 1.08), 0.1);   // shelves
+  box(W - 2 * t, PL - 0.1, t, M(0, PL / 2 + 0.03, D / 2 - t / 2), paint);                                       // plinth front
+  for (let j = 0; j < 2; j++) { const y = 0.22 + j * 0.24; box(W - 0.14, 0.2, 0.02, M(0, y, D / 2 + 0.008), shadeHex(paint, 0.95));
+    const k = new THREE.SphereGeometry(0.02, 10, 8); vcol(k, '#e4b24a'); B.add(k, 'brass', M(0, y, D / 2 + 0.03)); }
+  // red cross plaque on the cornice
+  { const pl = rbox(0.2, 0.12, 0.012, 0.004); vcol(pl, '#fbfaf6'); B.add(pl, 'paint', M(0, H - 0.13, D / 2 + 0.03));
+    for (const [w, h] of [[0.12, 0.034], [0.034, 0.096]]) { const c = new THREE.BoxGeometry(w, h, 0.006); vcol(c, '#d42a2a'); B.add(c, 'paint', M(0, H - 0.13, D / 2 + 0.04)); } }
+  // what is left on the shelves: dust rings where bottles stood, one empty bottle on its side, a cobweb in the top corner
+  for (const [x, y] of [[-0.25, PL + 0.375], [-0.05, PL + 0.375], [0.18, PL + 0.735], [-0.2, PL + 0.735], [0.28, PL + 0.015]]) { const r = new THREE.RingGeometry(0.03, 0.04, 16); vcol(r, '#a8b4ac'); B.add(r, 'paint', M(x, y + 0.002, 0.02, -Math.PI / 2)); }
+  { const b = lathe([[0, 0], [0.035, 0], [0.038, 0.06], [0.016, 0.09], [0.014, 0.12], [0, 0.12]], 14); vcol(b, '#ffffff'); B.add(b, 'bottle', M(0.12, PL + 0.375 + 0.036, 0.02, 0, 0.4, Math.PI / 2)); }
+  { const pts = []; for (let i = 0; i < 6; i++) { const a = i / 5 * Math.PI / 2; pts.push([[W / 2 - t, H - 0.22, -D / 2 + t], [W / 2 - t - Math.cos(a) * 0.16, H - 0.22 - Math.sin(a) * 0.16, -D / 2 + t + 0.06]]); }
+    for (const [a, b] of pts) tube(B, [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 0.01, (a[2] + b[2]) / 2], b], 0.0016, 'paint', { segs: 4, radial: 3, tint: '#f4f4f4' });
+    for (const rr of [0.06, 0.11]) { const arc = []; for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI / 2; arc.push([W / 2 - t - Math.cos(a) * rr, H - 0.22 - Math.sin(a) * rr + 0.008, -D / 2 + t + rr * 0.37]); } tube(B, arc, 0.0014, 'paint', { segs: 10, radial: 3, tint: '#f4f4f4' }); } }
+  B.to(g);
+  // glazed doors: frame bars + a glass pane, hinged at the outer edges
+  const doors = [-1, 1].map(sx => { const piv = new THREE.Group(); piv.position.set(sx * (W / 2 - 0.005), PL + 0.02, D / 2 + 0.012); g.add(piv);
+    const DB = new Bld(), dw = W / 2 - 0.01, dh = H - 0.22 - PL - 0.02, fw = 0.055, cx = -sx * dw / 2;
+    for (const [x, y, w, h] of [[cx, fw / 2, dw, fw], [cx, dh - fw / 2, dw, fw], [cx - dw / 2 + fw / 2, dh / 2, fw, dh], [cx + dw / 2 - fw / 2, dh / 2, fw, dh], [cx, dh * 0.5, dw, 0.03]]) { const b = rbox(w, h, 0.03, 0.006); vcol(b, paint, 0.2); DB.add(b, 'paint', M(x, y, 0)); }
+    const kn = new THREE.SphereGeometry(0.018, 10, 8); vcol(kn, '#e4b24a'); DB.add(kn, 'brass', M(cx - sx * (dw / 2 - 0.035), dh * 0.55, 0.03));
+    DB.to(piv); const gl = new THREE.Mesh(new THREE.PlaneGeometry(dw - 2 * fw + 0.01, dh - 2 * fw + 0.01), xmat('cabGlass', () => STD({ color: '#dff0f4', roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.18, envMapIntensity: 2, depthWrite: false, side: THREE.DoubleSide })));
+    gl.position.set(cx, dh / 2, 0); gl.castShadow = false; gl.userData.noFit = true; gl.renderOrder = 2; piv.add(gl); piv.userData.sx = sx; return piv; });
+  g.userData.doors = doors; g.userData.setOpen = (k) => { for (const d of doors) d.rotation.y = d.userData.sx * Math.max(0, Math.min(1, k)) * 1.83; };
+  g.userData.shelves = [V3(0, PL + 0.36, D / 2 - 0.02), V3(0, PL + 0.72, D / 2 - 0.02)]; g.userData.setOpen(opts.open ?? 0);
+  return finish(g, 'medicineCabinet');
+}
+// fountain pen (~0.14 m x scale): nib tip at the origin, barrel up +y. Black barrel, gold band, clip and nib.
+export function fountainPen(T3, opts = {}) {
+  init(T3); const B = new Bld(), g = new THREE.Group();
+  const nib = new THREE.ConeGeometry(0.0055, 0.022, 10); vcol(nib, '#f0c050'); B.add(nib, 'brass', M(0, 0.011, 0));
+  const sec = lathe([[0.0035, 0.02], [0.0065, 0.024], [0.0072, 0.05], [0, 0.05]], 12); vcol(sec, '#1c1a20'); B.add(sec, 'paint');
+  const bar = lathe([[0, 0.05], [0.0082, 0.05], [0.0082, 0.13], [0.007, 0.142], [0, 0.145]], 14); vcol(bar, '#1c1a20'); B.add(bar, 'paint');
+  const band = new THREE.CylinderGeometry(0.0086, 0.0086, 0.008, 14); vcol(band, '#e4b24a'); B.add(band, 'brass', M(0, 0.106, 0));
+  const clip = new THREE.BoxGeometry(0.003, 0.045, 0.002); vcol(clip, '#e4b24a'); B.add(clip, 'brass', M(0, 0.12, 0.0092));
+  B.to(g); g.scale.setScalar(opts.scale ?? 1.6); return finish(g, 'fountainPen');
+}
+// cigar (~0.14 m x scale): mouth end at the origin, lit end along +z with a glowing ember (userData.tip, local)
+export function cigar(T3, opts = {}) {
+  init(T3); const B = new Bld(), g = new THREE.Group(), L = 0.14;
+  const body = lathe([[0, 0], [0.008, 0.004], [0.011, 0.02], [0.0115, L - 0.006], [0.011, L], [0, L]], 12); vcol(body, '#7a4a26', 0, (x, y) => 0.9 + 0.1 * Math.sin(y * 300)); B.add(body, 'leather', M(0, 0, 0, Math.PI / 2));
+  const band = new THREE.CylinderGeometry(0.0118, 0.0118, 0.012, 12); vcol(band, '#c8302a'); B.add(band, 'paint', M(0, 0, 0.028, Math.PI / 2));
+  const ash = new THREE.CylinderGeometry(0.0108, 0.011, 0.012, 12); vcol(ash, '#b8b4ae'); B.add(ash, 'paint', M(0, 0, L + 0.004, Math.PI / 2));
+  B.to(g); const em = new THREE.Mesh(new THREE.CircleGeometry(0.0105, 14), xmat('ember', () => new THREE.MeshBasicMaterial({ color: '#ff7a2a' }))); em.position.set(0, 0, L + 0.0105); g.add(em);
+  g.userData.tip = V3(0, 0, L + 0.012); g.scale.setScalar(opts.scale ?? 1.5); return finish(g, 'cigar');
+}
+
 export const ALL = { barrel, crate, cannon, ropeCoil, lantern, bucket, mop, cannonballs, tankard, cutlass, spyglass, bottle, chest, grating, capstan,
-  rowboat, telescope, wineGlass, pewterCup, ruleBook, epaulette, captainBadge, quill, inkwell, hourglass, gavel, powderBarrel, cannonball, cannonballPile };
+  rowboat, telescope, wineGlass, pewterCup, ruleBook, epaulette, captainBadge, quill, inkwell, hourglass, gavel, powderBarrel, cannonball, cannonballPile, medicineCabinet, fountainPen, cigar };
 

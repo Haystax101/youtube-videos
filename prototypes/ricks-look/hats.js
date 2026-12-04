@@ -7,7 +7,9 @@
 // Origin = the CENTRE of the character's head (egg: sphere r 0.235 scaled 1, 1.06, 0.94, face toward +z), so a hat
 // added to the head at (0,0,0) sits snugly on it. Every hat is a closed solid with an inside (crown lining, sweatband),
 // so it also reads alone: knocked off, floating, upside down or piled up. hat.userData.bottom = lowest y when worn.
-// Kinds: tricorn, captain, bandana, knit, straw, bicorn, and the simple Ricks hats beanie, flatcap, bowler, chef. Each is under ~4.5k triangles.
+// Kinds: tricorn, captain, bandana, knit, straw, bicorn, and the simple Ricks hats beanie, flatcap, bowler, chef, and the
+// polar furhood (parka hood with a fur ruff round the face; opts.fur) and aviator (1930s leather flying cap, goggles up),
+// and the 1920s kepi (Greek officer's peaked cap; kepiroyal or opts.braid = gold royal braid), nursecap (Red Cross veil), homburg, topper. Each is under ~4.5k triangles.
 // makeHat(THREE, kind, { flat: true }) gives flat cel colours (no textures, 2-tone ramp, simple lines) for 2D cut-out figures.
 import { paint, rng, shade, blotch } from './kit.js';
 import { addInk } from '../smol-look/bighead.js';
@@ -402,11 +404,85 @@ function chef(THREE, o) {   // chef's toque: a plain band and a puffy three-lobe
     const l = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 18), m); l.position.set(px, py, 0); l.scale.set(sx, 0.82, 0.95); g.add(l); }
   g.userData.bottom = 0.08; return g; }
 
+// ---- polar hats (1940 Antarctic crew, polar.js) ----
+function furhood(THREE, o) {   // parka hood: a cloth shell round the back and sides of the head, a fluffy fur ruff framing the face
+  const g = new THREE.Group(), fur = o.fur || '#ece0c6', furM = mat(THREE, fur, null, { roughness: 1 }), furD = mat(THREE, shade(fur, 0.86), null, { roughness: 1 });
+  const hood = new THREE.Mesh(new THREE.SphereGeometry(0.3, 40, 20, Math.PI, Math.PI, 0, Math.PI * 0.86), mat(THREE, o.color, null, { roughness: 0.92, side: THREE.DoubleSide })); hood.scale.set(1.02, 1.08, 1); hood.position.y = 0.01; g.add(hood);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.285, 0.05, 10, 48), mat(THREE, shade(o.color, 0.85), null, { roughness: 0.92 })); rim.scale.set(1, 1.1, 0.8); rim.position.set(0, 0.0, 0.0); g.add(rim);
+  const ruff = new THREE.Mesh(new THREE.TorusGeometry(0.262, 0.048, 10, 48), furM); ruff.scale.set(1, 1.1, 0.8); ruff.position.z = 0.03; g.add(ruff);
+  const r = rng(77), N = 30; for (let i = 0; i < N; i++) { const a = i / N * TAU + (r() - 0.5) * 0.08, rr = 0.262 + (r() - 0.3) * 0.03, s = 0.038 + r() * 0.022;
+    const tuft = new THREE.Mesh(new THREE.SphereGeometry(s, 10, 8), i % 3 ? furM : furD); tuft.position.set(Math.cos(a) * rr * 1.02, Math.sin(a) * rr * 1.12, 0.035 + r() * 0.02); tuft.scale.set(1, 1, 0.7); g.add(tuft); }
+  g.userData.bottom = -0.33; return g; }
+function aviator(THREE, o) {   // 1930s leather flying cap: a close dome with seams, ear flaps with a chin strap, fleece edge, goggles pushed up on the forehead
+  const g = new THREE.Group(), lm = mat(THREE, o.color, null, { roughness: 0.55 }), ld = mat(THREE, shade(o.color, 0.82), null, { roughness: 0.55 });
+  const cap = dome(THREE, domeProf(0.262, 0.02, 0.27, 0.5), o.color); cap.material = lm; g.add(cap);
+  for (const a of [-0.5, 0, 0.5]) { const sm = new THREE.Mesh(new THREE.TorusGeometry(0.262, 0.006, 4, 40, Math.PI), ld); sm.rotation.set(0, Math.PI / 2 + a, 0); sm.position.y = 0.02; sm.scale.set(1, 1.03, 0.96); g.add(sm); }
+  const fleece = mat(THREE, o.fur || '#efe4cc', null, { roughness: 1 }); const edge = new THREE.Mesh(new THREE.TorusGeometry(0.262, 0.022, 8, 48), fleece); edge.rotation.x = Math.PI / 2; edge.position.y = 0.025; edge.scale.set(1, 0.96, 1); g.add(edge);
+  for (const s of [-1, 1]) { const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.16, 4, 12), lm); f.position.set(s * 0.255, -0.07, 0.01); f.scale.set(0.45, 1, 1); g.add(f);
+    const fe = new THREE.Mesh(new THREE.CapsuleGeometry(0.082, 0.16, 4, 12), fleece); fe.position.set(s * 0.245, -0.07, 0.01); fe.scale.set(0.3, 1.04, 1.06); g.add(fe);
+    const st = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.14, 0.02), ld); st.position.set(s * 0.22, -0.22, 0.03); st.rotation.z = s * 0.5; g.add(st); }
+  const strap = new THREE.Mesh(new THREE.TorusGeometry(0.266, 0.016, 6, 48), mat(THREE, '#3a3036', null, { roughness: 0.7 })); strap.rotation.x = Math.PI / 2 - 0.25; strap.position.set(0, 0.12, -0.01); g.add(strap);
+  const brass = mat(THREE, '#d8a84a', null, { roughness: 0.35, metalness: 0.5 }), lens = mat(THREE, '#8ac8e8', null, { roughness: 0.1, emissive: '#2a5a7a', emissiveIntensity: 0.25 });
+  for (const s of [-1, 1]) { const gg = new THREE.Group(); gg.position.set(s * 0.085, 0.165, 0.2); gg.rotation.set(-0.45, s * 0.3, 0); g.add(gg);
+    const rimG = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.07, 0.05, 24), brass); rimG.rotation.x = Math.PI / 2; gg.add(rimG);
+    const l = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.054, 0.052, 24), lens); l.rotation.x = Math.PI / 2; l.position.z = 0.002; gg.add(l);
+    const hl = new THREE.Mesh(new THREE.CircleGeometry(0.016, 12), mat(THREE, '#ffffff', null, { roughness: 0.2 })); hl.position.set(-0.02, 0.02, 0.03); gg.add(hl); }
+  const br = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.025, 0.03), brass); br.position.set(0, 0.17, 0.235); br.rotation.x = -0.45; g.add(br);
+  g.userData.bottom = -0.3; return g; }
+
+// ---- 1920s hats (Greece 1920 / 1929, beasts.js Short) ----
+function kepi(THREE, o) {   // 1920 Greek army officer's peaked cap: a stiff khaki crown flaring over a band, a dark leather peak, chin strap, a gold badge; opts.braid = royal gold braid
+  const g = new THREE.Group(), cm = mat(THREE, o.color, null, { roughness: 0.9 }), dk = mat(THREE, o.peak || '#2a2220', null, { roughness: 0.45 }), gold = mat(THREE, o.trim || '#e0b84a', null, { roughness: 0.4, metalness: 0.3 });
+  const bandC = o.braid ? (o.trim || '#e0b84a') : (o.band || shade(o.color, 0.72));
+  g.add(ring(THREE, 0.25, 0.085, 0.07, bandC, 0.006));
+  const crown = new THREE.Mesh(shell(THREE, [[0.252, 0.0], [0.27, 0.045], [0.3, 0.085], [0.3, 0.1], [0.24, 0.112], [0.0, 0.116]], 0.012, 40), cm); crown.position.y = 0.15; crown.scale.set(1, 1, 1.02); g.add(crown);
+  const top = new THREE.Mesh(new THREE.TorusGeometry(0.296, 0.012, 6, 48).rotateX(Math.PI / 2), mat(THREE, shade(o.color, 0.86), null, { roughness: 0.9 })); top.position.y = 0.243; top.scale.set(1, 1, 1.02); g.add(top);   // piping round the top
+  const pk = new THREE.Mesh(new THREE.CylinderGeometry(0.255, 0.255, 0.014, 40, 1, false, -Math.PI * 0.4, Math.PI * 0.8).scale(1, 1, 0.66), dk); pk.position.set(0, 0.07, 0.1); pk.rotation.x = 0.34; g.add(pk);
+  if (o.braid) { const e = new THREE.Mesh(new THREE.TorusGeometry(0.255, 0.009, 6, 40, Math.PI * 0.8).scale(1, 0.66, 1), gold); e.rotation.set(Math.PI / 2 + 0.34, 0, Math.PI * 0.1); e.position.set(0, 0.075, 0.1); g.add(e); }
+  const strap = new THREE.Mesh(new THREE.TorusGeometry(0.252, 0.009, 6, 40, Math.PI * 0.9), o.braid ? gold : dk); strap.rotation.set(Math.PI / 2, 0, Math.PI * 0.05); strap.position.y = 0.095; g.add(strap);
+  for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.013, 10, 8), gold); b.position.set(s * 0.215, 0.097, 0.13); g.add(b); }
+  // badge: a gold oval wreath with a white-and-blue roundel (crown on the braided cap)
+  const bd = new THREE.Group(); bd.position.set(0, 0.2, 0.27); bd.rotation.x = -0.1; g.add(bd);
+  const wr = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.009, 6, 20), gold); wr.scale.set(0.9, 1.1, 1); bd.add(wr);
+  const rd = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.01, 18).rotateX(Math.PI / 2), mat(THREE, '#2f5fb0', null, { roughness: 0.5 })); bd.add(rd);
+  const cr = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.008, 0.012), mat(THREE, '#f4f2ee', null, { roughness: 0.5 })); cr.position.z = 0.006; bd.add(cr); const cr2 = cr.clone(); cr2.rotation.z = Math.PI / 2; bd.add(cr2);
+  if (o.braid) { const cw = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.016, 0.03, 5), gold); cw.position.set(0, 0.056, 0); bd.add(cw); }
+  g.userData.bottom = 0.07; return g; }
+function nursecap(THREE, o) {   // 1920 Red Cross nurse's starched white head-veil: a stiff band across the brow with a red cross, a soft cap and veil falling behind and beside the head
+  const g = new THREE.Group(), wm = mat(THREE, o.color, null, { roughness: 0.85, side: THREE.DoubleSide }), rm = mat(THREE, o.cross || '#d42a2a', null, { roughness: 0.6 });
+  g.add(dome(THREE, domeProf(0.262, 0.06, 0.24, 0.55), o.color));
+  g.add(ring(THREE, 0.266, 0.075, 0.05, shade(o.color, 0.97), 0.012));
+  // veil: a sheet hanging from the cap round the back and sides down to the jaw
+  const fn = (u, v) => { const th = Math.PI * 0.42 + u * Math.PI * 1.16, r = 0.27 + 0.06 * v + 0.012 * Math.sin(th * 7) * v, y = 0.1 - 0.42 * v; return new THREE.Vector3(Math.sin(th) * r, y, Math.cos(th) * r * 0.96); };
+  g.add(new THREE.Mesh(sheet(THREE, fn, 40, 6, { thick: 0.01, closedU: false }), wm));
+  const cb = new THREE.Group(); cb.position.set(0, 0.09, 0.268); g.add(cb);
+  cb.add(new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.022, 0.012), rm)); cb.add(new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.075, 0.012), rm));
+  g.userData.bottom = 0.05; return g; }
+function homburg(THREE, o) {   // dark felt homburg: a tall crown with a gutter crease down the middle, a wide band and a stiff brim curled up all round with a bound edge
+  const g = new THREE.Group(), fm = mat(THREE, o.color, null, { roughness: 0.85 });
+  const cg = shell(THREE, [[0.205, 0.0], [0.2, 0.08], [0.19, 0.16], [0.17, 0.2], [0.11, 0.22], [0.0, 0.215]], 0.012, 48);
+  { const p = cg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); if (y > 0.15) { const k = Math.exp(-(x * x) / 0.0025) * (y - 0.15) / 0.07; p.setY(i, y - 0.045 * k); } } cg.computeVertexNormals(); }
+  const c = new THREE.Mesh(cg, fm); c.position.y = 0.12; c.scale.set(1, 1, 1.06); g.add(c);
+  g.add(ring(THREE, 0.208, 0.045, 0.12, o.trim || '#1a1618', 0.005));
+  const fn = (u, v) => { const th = u * TAU, r = 0.2 + 0.1 * v, y = 0.12 + 0.05 * Math.pow(v, 2.2) * (0.7 + 0.3 * Math.pow(Math.abs(Math.sin(th)), 1.2)); return new THREE.Vector3(Math.sin(th) * r, y, Math.cos(th) * r * 1.02); };
+  g.add(new THREE.Mesh(sheet(THREE, fn, 64, 4, { thick: 0.012, sign: -1 }), fm));
+  const edge = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.008, 6, 64).rotateX(Math.PI / 2), mat(THREE, o.trim || '#1a1618', null, { roughness: 0.7 })); edge.position.y = 0.162; edge.scale.set(1, 1, 1.02); g.add(edge);
+  g.userData.bottom = 0.12; return g; }
+function topper(THREE, o) {   // silk top hat: a tall slightly waisted crown, a band and a brim curled at the sides
+  const g = new THREE.Group(), fm = mat(THREE, o.color, null, { roughness: 0.35 });
+  const cr = new THREE.Mesh(shell(THREE, [[0.2, 0.0], [0.19, 0.12], [0.188, 0.22], [0.2, 0.33], [0.2, 0.345], [0.0, 0.35]], 0.012, 48), fm); cr.position.y = 0.13; g.add(cr);
+  g.add(ring(THREE, 0.198, 0.06, 0.13, o.trim || '#1a1618', 0.004));
+  const fn = (u, v) => { const th = u * TAU, r = 0.195 + 0.1 * v, y = 0.13 + 0.04 * v * v * Math.pow(Math.abs(Math.sin(th)), 1.5) - 0.01 * v * Math.pow(Math.cos(th), 2); return new THREE.Vector3(Math.sin(th) * r, y, Math.cos(th) * r * 0.98); };
+  g.add(new THREE.Mesh(sheet(THREE, fn, 64, 4, { thick: 0.012, sign: -1 }), fm)); g.userData.bottom = 0.13; return g; }
+
 const DEF = {
   tricorn: { color: '#2a2226', trim: '#b08a4a' }, captain: { color: '#1e1a22', trim: '#e0b84a', plume: '#f4efe6' },
   bandana: { color: '#c43a2e', dots: null }, knit: { color: '#a8322c', trim: null, pom: true }, straw: { color: '#d8b870', trim: '#7a3a2a' },
   bicorn: { color: '#1e1a22', trim: '#e0b84a' },
   beanie: { color: '#c0392b', trim: null, pom: false }, flatcap: { color: '#8a95a6', trim: null }, bowler: { color: '#2a2628', trim: '#3a2a2a' }, chef: { color: '#f4f2ee' },
+  furhood: { color: '#3f5a7a', fur: '#ece0c6' }, aviator: { color: '#6a4028', fur: '#efe4cc' },
+  kepi: { color: '#8a7f52', trim: '#e0b84a', peak: '#2a2220', braid: false }, kepiroyal: { color: '#7d7a5a', trim: '#e8c050', peak: '#1e1a1c', braid: true }, nursecap: { color: '#f6f4ee', cross: '#d42a2a' },
+  homburg: { color: '#2c2a30', trim: '#141216' }, topper: { color: '#1e1c22', trim: '#141216' },
 };
 export const HAT_KINDS = Object.keys(DEF);
 // ---- flat cel mode (opts.flat, used by the sticky cut-out figures): every textured / physical material becomes a hard
@@ -435,7 +511,7 @@ function flatten(THREE, g, kind) {
 export function makeHat(THREE, kind = 'tricorn', opts = {}) {
   THREE_BA = THREE.Float32BufferAttribute;
   const o = { ...(DEF[kind] || DEF.tricorn), ...Object.fromEntries(Object.entries(opts).filter(([, v]) => v !== undefined)) };
-  const SIMPLE = { beanie, flatcap, bowler, chef };
+  const SIMPLE = { beanie, flatcap, bowler, chef, furhood, aviator, kepi, kepiroyal: kepi, nursecap, homburg, topper };
   const g = SIMPLE[kind] ? SIMPLE[kind](THREE, o) : kind === 'captain' ? tricorn(THREE, o, true) : kind === 'bandana' ? bandana(THREE, o) : kind === 'knit' ? knit(THREE, o) : kind === 'straw' ? straw(THREE, o) : kind === 'bicorn' ? bicorn(THREE, o) : tricorn(THREE, o, false);
   g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   if (opts.flat) flatten(THREE, g, kind);
