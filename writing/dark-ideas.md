@@ -6,11 +6,11 @@ Prefer big, plain topics (dark web, hackers, heists, casinos, scams); niche ones
 ## Queue
 - Carna botnet: an anonymous researcher hijacks 420,000 devices to map the whole internet (Darknet Diaries 13)
 - DigiNotar: one hacked Dutch certificate company lets someone spy on 300,000 Iranians' Gmail (DD 3)
-- Operation Justina / Anonymous hospital attack (DD 14)
 - Ukraine/FBI arrest of a fake IT support ransomware gang (Nov 2026 news; check what is public)
 - ASOS "hacked" push alert (Oct 2026): only if more is public
 
 ## Made (posted or ready)
+- 010 Operation Justina (DD 14): hospital DDoS, Disney cruise rescue, 4 Dec 2026
 - 001 Operation Bayonet / AlphaBay (posted 26 Nov, 900 views by 2 Dec)
 - 002 Citibank / Vladimir Levin (posted, 141)
 - 002 Mt Gox (DD 9, posted, 1.2k)
