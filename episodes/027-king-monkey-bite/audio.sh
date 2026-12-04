@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Soundtrack for the Snow Cruiser Short (epic arm): Chatterbox voice -> score -> recorded sfx mix -> loudness.
+# Soundtrack for the King Alexander monkey-bite Short (chiptune arm): Chatterbox voice -> score -> recorded sfx mix -> loudness.
 set -euo pipefail
 EP="$1"; HERE="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$HERE/../.." && pwd)"
 # Chatterbox narration (george 28 Nov): voice.wav + timeline.json come from the cbvoice-* release named in voice-release.txt
