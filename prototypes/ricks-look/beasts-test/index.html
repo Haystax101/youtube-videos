@@ -1,0 +1,112 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 800 900; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+html,body{margin:0;background:#000;overflow:hidden} #stage{position:relative;width:1080px;height:1920px;overflow:hidden} canvas{position:absolute;inset:0}
+#lab{position:absolute;left:0;right:0;top:40px;text-align:center;font:800 40px Poppins;color:#fff;-webkit-text-stroke:8px #17121c;paint-order:stroke fill}
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><div id="lab"></div></div>
+<script type="module">
+// Test page for beasts.js (macaque, shepherd) and the 1920s hats (kepi, kepiroyal, nursecap, homburg, topper).
+// One tile per page load (?tile=NAME[&t=SECONDS][&k=0..1]). Render: node rend.cjs mac_sit,dog_walk,...   Sheet: python3 sheet.py
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { makeLook, inkClass } from '../look.js';
+import { makeSticky } from '../sticky.js';
+import * as K from '../kit.js';
+import * as PR from '../props.js';
+import * as TONE from '../tone.js';
+import * as NAT from '../nature.js';
+import * as BST from '../beasts.js';
+
+const q = new URLSearchParams(location.search), TILE = q.get('tile') || 'mac_sit', W = 1080, H = 1920, T0 = +(q.get('t') ?? 1.3), KK = q.get('k');
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, W / H, 0.05, 4000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass }, exposure: 1.0, sat: 1.08, warm: 0.0, bloom: 0.32, srgb: true, ink: true, lens: q.get('lens') !== '0', grade: 'neutral' });
+L.bloomPass.threshold = 0.96; L.bloomPass.strength = 0.28; PR.setInk(true);
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9), sun = new THREE.DirectionalLight('#ffffff', 2.4), fill = new THREE.DirectionalLight('#9cc0ff', 0.4);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); { const sc = sun.shadow.camera; sc.near = 1; sc.far = 400; } fill.position.set(30, 20, 40); scene.add(hemi, sun, sun.target, fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY); inkClass(SKY, 'hidden');
+const TN = TONE.makeTone(THREE);
+const skip = [SKY], CAST = [], UPD = [];
+let tonePreset = TONE.PRESETS[q.get('preset') || 'day'], shadowHalf = 6, focus = null, dofPx = 0, CLOUDS = null;
+const look = (p, l) => { cam.position.copy(p); cam.lookAt(l); cam.userData.look = l.clone(); };
+const char = (spec, p, ry, pose = 'idle', expr = 'neutral', o = {}) => { const c = makeSticky(THREE, spec); scene.add(c.root); CAST.push({ c, p, ry, pose, expr, o }); skip.push(c.root); inkClass(c.root, 'occluder'); return c; };
+const LABEL = (s) => { document.getElementById('lab').textContent = s; };
+// a palace-garden lawn: painted grass, a gravel path, clipped hedges, flowers, a stone urn
+function garden() { const e = tonePreset.env; SKY.material.userData.set(e); scene.fog = new THREE.Fog(e.fog[0], e.fog[1], e.fog[2]);
+  CLOUDS = K.cloudSky(THREE, { seed: 31 }); scene.add(CLOUDS); inkClass(CLOUDS, 'hidden'); skip.push(CLOUDS); CLOUDS.children.forEach(c => c.userData.mat.userData.set(e.clouds));
+  const gt = K.paint(THREE, 512, 512, (x, hx, w, h) => { const r = K.rng(3); x.fillStyle = '#5f9a3a'; x.fillRect(0, 0, w, h); K.blotch(x, w, h, r, 120, [K.shade('#5f9a3a', 0.85), K.shade('#5f9a3a', 1.15)], 0.15, 0.3, 20, 70);
+    for (let i = 0; i < 4000; i++) { const px = r() * w, py = r() * h; x.strokeStyle = `rgba(${r() < 0.5 ? '40,80,30' : '150,200,90'},.35)`; x.lineWidth = 1.5; x.beginPath(); x.moveTo(px, py); x.lineTo(px + (r() - 0.5) * 3, py - 4 - r() * 5); x.stroke(); } }, { rx: 14, ry: 14, strength: 1 });
+  const gm = new THREE.MeshStandardMaterial({ color: '#ffffff', map: gt.map, normalMap: gt.normalMap, roughness: 0.95 });
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), gm); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; scene.add(g);
+  const pt = K.sandTex(THREE, { base: '#d8c8a0' }); const pm = new THREE.MeshStandardMaterial({ color: '#ffffff', map: pt.map, normalMap: pt.normalMap, roughness: 1 });
+  const path = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 80), pm); path.rotation.x = -Math.PI / 2; path.position.set(-2.4, 0.005, 0); path.receiveShadow = true; scene.add(path);
+  const hm = new THREE.MeshStandardMaterial({ color: '#2f6a3a', roughness: 0.9 });
+  for (let i = -6; i < 6; i++) { const hb = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.3, 1.0), hm); hb.position.set(i * 2.8, 0.65, -5); hb.castShadow = hb.receiveShadow = true; scene.add(hb);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.6, 2.4, 8), hm); cone.position.set(i * 2.8 + 1.4, 1.2, -5.8); cone.castShadow = true; scene.add(cone); }
+  for (let i = 0; i < 14; i++) { const f = NAT.flowers(THREE, { seed: i + 1, height: 0.35 }); f.position.set(-6 + i * 0.9, 0, -4.2 + (i % 3) * 0.2); scene.add(f); }
+  for (let i = 0; i < 10; i++) { const t = NAT.grassTuft(THREE, { seed: i + 3, height: 0.18 }); t.position.set((i * 1.37 % 5) - 2, 0, (i * 0.91 % 3) - 0.5); scene.add(t); }
+}
+const MAC = (o = {}, p = V(0, 0, 0), ry = 0, u = {}) => { const m = BST.macaque(THREE, o); m.position.copy(p); m.rotation.y = ry; scene.add(m); UPD.push(t => m.userData.update(t, u)); return m; };
+const DOG = (o = {}, p = V(0, 0, 0), ry = 0, u = {}) => { const d = BST.shepherd(THREE, o); d.position.copy(p); d.rotation.y = ry; scene.add(d); UPD.push(t => d.userData.update(t, u)); return d; };
+const K_ = (d) => (KK != null ? +KK : d);
+const KING = { costume: { base: '#7d7a5a', vest: '#e8dcc4', buttons: '#e8c050' }, hat: 'kepiroyal', hatC: '#7d7a5a', seed: 7, boots: '#2a2022' };
+// portrait MS on an animal: from the front-ish 3/4, framing its height
+const msOn = (h, side = 0.5, dist = 1.6, y = 0.35) => look(V(Math.sin(side) * dist * 1.25, y + 0.08, Math.cos(side) * dist * 1.25), V(0, y * 0.9, 0));
+// macaque on the character's left shin: grip (root-local, ~0.1 m in front of the monkey) lands on the leg axis
+function biteSetup() { garden(); const ry = 0.5, c = char(KING, V(0, 0, 0), ry, 'clutch', 'shock'); const m = MAC({ seed: 6 }, V(0, 0, 0), 0, { pose: 'bite' });
+  const leg = V(0.085, 0, 0.02).applyAxisAngle(V(0, 1, 0), ry), dir = V(1, 0, -0.25).normalize();
+  m.userData.update(T0, { pose: 'bite' }); const gz = m.userData.marks.grip.z; m.position.copy(leg).addScaledVector(dir, gz); m.rotation.y = Math.atan2(-dir.x, -dir.z); }
+const TILES = {
+  mac_sit() { garden(); MAC({ seed: 1 }, V(0, 0, 0), 0, { pose: 'sit' }); msOn(0.6, 0.5, 1.5, 0.32); LABEL('macaque sit'); },
+  mac_sit2() { garden(); MAC({ seed: 1 }, V(0, 0, 0), 0, { pose: 'sit' }); msOn(0.6, -0.4, 1.5, 0.32); LABEL('macaque sit (scratch)'); },
+  mac_walk() { garden(); MAC({ seed: 2 }, V(0, 0, 0), 0, { pose: 'walk' }); msOn(0.5, 1.2, 1.6, 0.3); LABEL('macaque walk'); },
+  mac_threat() { garden(); MAC({ seed: 3 }, V(0, 0, 0), 0, { pose: 'threat' }); msOn(0.5, 0.45, 1.3, 0.34); LABEL('macaque threat'); },
+  mac_threat_cu() { garden(); MAC({ seed: 3 }, V(0, 0, 0), 0, { pose: 'threat' }); look(V(0.3, 0.52, 1.1), V(0, 0.44, 0.1)); LABEL('macaque threat CU'); },
+  mac_leap() { garden(); MAC({ seed: 4 }, V(0, 0.25, 0), 0, { pose: 'leap', k: K_(0.62) }); msOn(0.6, 1.3, 1.8, 0.45); LABEL('macaque leap k ' + K_(0.62)); },
+  mac_leap0() { garden(); MAC({ seed: 4 }, V(0, 0, 0), 0, { pose: 'leap', k: 0.15 }); msOn(0.6, 1.3, 1.6, 0.3); LABEL('macaque leap k .15'); },
+  mac_leap1() { garden(); MAC({ seed: 4 }, V(0, 0.1, 0), 0, { pose: 'leap', k: 0.42 }); msOn(0.6, 1.3, 1.8, 0.4); LABEL('macaque leap k .42'); },
+  mac_leap3() { garden(); MAC({ seed: 4 }, V(0, 0.3, 0), 0, { pose: 'leap', k: 0.9 }); msOn(0.6, 0.9, 1.8, 0.5); LABEL('macaque leap k .9'); },
+  mac_cu_front() { garden(); MAC({ seed: 1 }, V(0, 0, 0), 0, { pose: 'sit', look: 0 }); look(V(0, 0.55, 0.85), V(0, 0.52, 0)); LABEL('macaque face front'); },
+  mac_flee() { garden(); MAC({ seed: 5 }, V(0, 0, 0), 0, { pose: 'flee' }); msOn(0.5, 1.4, 1.7, 0.3); LABEL('macaque flee'); },
+  dog_walk() { garden(); DOG({}, V(0, 0, 0), 0, { pose: 'walk' }); msOn(0.7, 1.15, 2.2, 0.45); LABEL('shepherd walk'); },
+  dog_trot() { garden(); DOG({}, V(0, 0, 0), 0, { pose: 'trot' }); msOn(0.7, 1.4, 2.2, 0.45); LABEL('shepherd trot'); },
+  dog_sit() { garden(); DOG({}, V(0, 0, 0), 0, { pose: 'sit' }); msOn(0.8, 0.5, 2.0, 0.5); LABEL('shepherd sit'); },
+  dog_bark() { garden(); DOG({}, V(0, 0, 0), 0, { pose: 'bark' }); msOn(0.7, 0.7, 1.9, 0.5); LABEL('shepherd bark'); },
+  dog_fight() { garden(); DOG({}, V(0, 0, 0), 0, { pose: 'fight' }); msOn(0.7, 0.6, 1.9, 0.45); LABEL('shepherd fight'); },
+  dog_whine() { garden(); DOG({}, V(0, 0, 0), 0, { pose: 'whine' }); msOn(0.7, 0.8, 2.0, 0.45); LABEL('shepherd whine'); },
+  dog_side() { garden(); DOG({}, V(0, 0, 0), 0, { pose: 'bark' }); look(V(2.6, 0.6, 0.25), V(0, 0.45, 0.05)); LABEL('shepherd side'); },
+  dog_front() { garden(); DOG({}, V(0, 0, 0), 0, { pose: 'fight' }); look(V(0.2, 0.75, 1.5), V(0, 0.55, 0.2)); LABEL('shepherd front'); },
+  dog_cu() { garden(); DOG({}, V(0, 0, 0), 0, { pose: 'bark' }); look(V(0.75, 0.75, 1.2), V(0, 0.62, 0.38)); LABEL('shepherd bark CU'); },
+  fight() { garden(); DOG({}, V(-0.45, 0, 0), Math.PI / 2, { pose: 'fight' }); MAC({ seed: 3 }, V(0.45, 0, 0.0), -Math.PI / 2, { pose: 'threat' }); look(V(0.5, 0.7, 3.4), V(0, 0.36, 0)); LABEL('fight: dog vs macaque'); },
+  bite() { biteSetup(); look(V(1.5, 0.95, 2.6), V(0.1, 0.8, 0)); LABEL('macaque biting a shin'); },
+  bite_cu() { biteSetup(); look(V(0.9, 0.45, 1.25), V(0.08, 0.32, 0.05)); LABEL('bite CU'); },
+  hats() { garden(); focus = char({ costume: { base: '#8a7f52', vest: '#e8dcc4', buttons: '#e0b84a' }, hat: 'kepi', hatC: '#8a7f52', seed: 3 }, V(-0.55, 0, 0), 0.25, 'idle', 'grin');
+    char(KING, V(0.55, 0, 0.1), -0.25, 'hips', 'neutral'); look(V(0, 1.55, 4.6), V(0, 1.45, 0)); dofPx = 6; LABEL('kepi / kepiroyal'); },
+  hats2() { garden(); focus = char({ costume: { base: '#f4f2ee', vest: '#e8e4dc', buttons: '#d42a2a' }, hat: 'nursecap', hatC: '#f6f4ee', seed: 12 }, V(-0.55, 0, 0), 0.25, 'idle', 'worried');
+    char({ costume: { base: '#2c2a30', vest: '#e8e4dc', buttons: '#9a9a9a' }, hat: 'homburg', hatC: '#2c2a30', seed: 5 }, V(0.55, 0, 0.1), -0.25, 'hips', 'neutral'); look(V(0, 1.55, 4.6), V(0, 1.45, 0)); dofPx = 6; LABEL('nursecap / homburg'); },
+  hats3() { garden(); focus = char({ costume: { base: '#1e1c22', vest: '#f4f2ee', buttons: '#9a9a9a' }, hat: 'topper', hatC: '#1e1c22', seed: 9 }, V(0, 0, 0), 0.25, 'idle', 'grin'); look(V(0, 1.6, 2.6), V(0, 1.45, 0)); dofPx = 8; LABEL('topper'); },
+};
+
+await TILES[TILE]();
+TN.set(tonePreset); const E = tonePreset.env; hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+window.TONE_WRAPPED = TN.wrapScene(scene, { skip, env: E.envI ?? 0.25 });
+scene.environment = K.envFrom(THREE, L.renderer, SKY);
+const lk = cam.userData.look; const dir = TONE.sunDir(THREE, cam.position, lk, tonePreset);
+sun.target.position.copy(lk); sun.position.copy(lk).addScaledVector(dir, 200); SKY.material.userData.set({ sunDir: dir }); SKY.position.copy(cam.position);
+{ const sc = sun.shadow.camera, h = shadowHalf; sc.left = sc.bottom = -h; sc.right = sc.top = h; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025 * h / 9; }
+if (CLOUDS) { CLOUDS.position.set(cam.position.x * 0.9, 0, cam.position.z * 0.9); CLOUDS.children[0]?.userData.mat.userData.set({ sunDir: dir }); }
+cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+for (const { c, p, ry, pose, expr, o } of CAST) { c.place(cam, p, ry, pose, expr, T0, { still: true, ...o }); c.setLight(tonePreset.head || 'day', { sun: dir, lit: true }); }
+UPD.forEach(f => f(T0));
+if (dofPx && focus) { const fwd = cam.getWorldDirection(V(0, 0, 0)), eye = focus.head.getWorldPosition(V(0, 0, 0)); L.dof(Math.max(0.3, eye.sub(cam.position).dot(fwd)), dofPx, 0); } else L.dof(10, 0, 0);
+let tris = 0, calls = 0; scene.traverse((o) => { if (o.isMesh && o.visible) { calls++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
+window.INFO = { tile: TILE, tris: Math.round(tris), meshes: calls, tone: window.TONE_WRAPPED };
+window.renderFrame = () => L.render(); L.render(); window.READY = true;
+</script></body></html>
