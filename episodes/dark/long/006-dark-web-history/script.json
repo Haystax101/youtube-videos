@@ -1,0 +1,794 @@
+{
+ "title": "The ENTIRE History of the Dark Web, Explained",
+ "channel": "dark-stories",
+ "format": "landscape",
+ "look": "casefile2d",
+ "voices": {
+  "narrator": "chatterbox_michael"
+ },
+ "narrator_engine": "chatterbox",
+ "cb_speed": 1.08,
+ "speed": 1.0,
+ "tail": 1.5,
+ "pronounce": {
+  "F": "F",
+  "B": "B",
+  "I": "I"
+ },
+ "chapters": [
+  {
+   "beat": 0,
+   "title": "COLD OPEN"
+  },
+  {
+   "beat": 9,
+   "title": "PART ONE. THE NAVY'S HIDING PLACE"
+  },
+  {
+   "beat": 20,
+   "title": "PART TWO. THE FIRST KING"
+  },
+  {
+   "beat": 37,
+   "title": "PART THREE. CUT OFF ONE HEAD"
+  },
+  {
+   "beat": 53,
+   "title": "PART FOUR. THE BUNKER"
+  },
+  {
+   "beat": 61,
+   "title": "PART FIVE. THE EMPIRE NOBODY COULD TOUCH"
+  },
+  {
+   "beat": 70,
+   "title": "PART SIX. THE KINGS TURN ON THEIR OWN"
+  }
+ ],
+ "experiment": {
+  "titles": [
+   "The ENTIRE History of the Dark Web, Explained",
+   "Every King of the Dark Web, and How They Fell",
+   "How the FBI Took Down Every Dark Web Empire"
+  ],
+  "facts": "see SOURCES.md",
+  "hypothesis": "Whole-story title shape (Ember WW2 419k, Paint Maniac 790k) on our biggest topic, told as a chain of kingpins and busts (Pandemonium/Frank Unseen length 18-22 min); Ember bookend: library arrest -> pardon",
+  "doc": "https://claude.ai/artifact/Y4vSLZrSTKfCjMbAQVELbk"
+ },
+ "beats": [
+  {
+   "id": "c1",
+   "lines": [
+    {
+     "text": "October the first, twenty thirteen. San Francisco. A twenty nine year old man is sitting in the science fiction section of a public library, typing on his laptop."
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "lines": [
+    {
+     "text": "Behind him, a man and a woman start arguing. It gets loud, and he turns around to look."
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "lines": [
+    {
+     "text": "That was all they needed. A third person slides the open laptop off the table and hands it straight to the F B I."
+    }
+   ]
+  },
+  {
+   "id": "c4",
+   "lines": [
+    {
+     "text": "On the screen, still logged in, is the control panel of Silk Road, the biggest drug market the world had ever seen. The quiet man in the library is its owner, the Dread Pirate Roberts."
+    }
+   ]
+  },
+  {
+   "id": "c5",
+   "lines": [
+    {
+     "text": "He was the first king of the dark web. He would not be the last."
+    }
+   ]
+  },
+  {
+   "id": "c6",
+   "lines": [
+    {
+     "text": "Over the next ten years, a long line of people tried to take his crown. A former SpaceX engineer. A young Canadian in a Bangkok villa. A Dutchman who ran his empire from a military bunker. A Russian market worth five billion dollars. And a young man who taught police officers about cybercrime, while secretly running a drug market of his own."
+    }
+   ]
+  },
+  {
+   "id": "c7",
+   "lines": [
+    {
+     "text": "And on the other side, the people hunting them, getting a little bit cleverer every single time."
+    }
+   ]
+  },
+  {
+   "id": "c8",
+   "lines": [
+    {
+     "text": "This is the entire history of the dark web. Every king, every empire, and how every one of them fell."
+    }
+   ]
+  },
+  {
+   "id": "c9",
+   "lines": [
+    {
+     "text": "And it starts with the strangest twist of all. The dark web was built by the American government."
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "lines": [
+    {
+     "text": "Part one. The Navy's hiding place."
+    }
+   ],
+   "card": true
+  },
+  {
+   "id": "n1",
+   "lines": [
+    {
+     "text": "In the middle of the nineteen nineties, researchers at the United States Naval Research Laboratory had a problem. Their spies and sailors were starting to use the internet, and the internet is terrible at keeping secrets."
+    }
+   ]
+  },
+  {
+   "id": "n2",
+   "lines": [
+    {
+     "text": "Every message you send carries a return address, so anyone watching the line can see where it came from and where it's going."
+    }
+   ]
+  },
+  {
+   "id": "n3",
+   "lines": [
+    {
+     "text": "So they invented onion routing. Your message is wrapped in layers of encryption and bounced through three computers around the world. Each one peels off a single layer, and none of them knows both where the message started and where it ends up."
+    }
+   ]
+  },
+  {
+   "id": "n4",
+   "lines": [
+    {
+     "text": "Layers, like an onion. That's why it became known as Tor, the onion router, and why its logo is still an onion today."
+    }
+   ]
+  },
+  {
+   "id": "n5",
+   "lines": [
+    {
+     "text": "But the Navy hit a second problem. If the only people using this network are American spies, then anyone using it must be an American spy."
+    }
+   ]
+  },
+  {
+   "id": "n6",
+   "lines": [
+    {
+     "text": "A hiding place only works if there's a crowd to hide in. So the government did something remarkable. It gave Tor away, for free, to everyone on Earth."
+    }
+   ]
+  },
+  {
+   "id": "n7",
+   "lines": [
+    {
+     "text": "Tor could hide websites too, not just the people visiting them. Sites with strange addresses ending in dot onion, which only open through Tor, on servers nobody can find. That hidden corner of the internet is what we now call the dark web."
+    }
+   ]
+  },
+  {
+   "id": "n8",
+   "lines": [
+    {
+     "text": "For a few years, it was mostly activists, journalists and very nervous computer scientists. It was missing just one thing before the criminals could move in, and that thing was money."
+    }
+   ]
+  },
+  {
+   "id": "n9",
+   "lines": [
+    {
+     "text": "In two thousand and nine, a mysterious programmer calling himself Satoshi Nakamoto released Bitcoin. Digital cash with no bank, no names on the account, and nobody in charge."
+    }
+   ]
+  },
+  {
+   "id": "n10",
+   "lines": [
+    {
+     "text": "Now there was a hiding place nobody could trace, and money nobody could freeze. The government had built the perfect hideout. Someone was about to open a shop in it."
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "lines": [
+    {
+     "text": "Part two. The first king."
+    }
+   ],
+   "card": true
+  },
+  {
+   "id": "s1",
+   "lines": [
+    {
+     "text": "In early twenty eleven, a twenty six year old physics graduate from Texas named Ross Ulbrikt opened a website on Tor. He called it Silk Road."
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "lines": [
+    {
+     "text": "It looked a lot like Ebay. Sellers had shopfronts, listings had photos, and buyers left star ratings. Except the products were cannabis, cocaine, heroin and fake passports."
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "lines": [
+    {
+     "text": "Buyers paid in bitcoin, and the site held the money in the middle until each order arrived, so that even criminals could trust each other."
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "lines": [
+    {
+     "text": "Ross ran it under a name borrowed from the film The Princess Bride, the Dread Pirate Roberts. In the film, that name isn't one man at all. It's a title, handed from one pirate to the next, so the legend never dies."
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "lines": [
+    {
+     "text": "In June twenty eleven, a news website wrote about Silk Road, and overnight everyone knew where to find it. In under three years, it sold more than a billion dollars of drugs and other illegal goods."
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "lines": [
+    {
+     "text": "Ross saw himself as a freedom fighter, running a free market where nobody could tell you what to put in your own body. But by twenty thirteen, prosecutors say the freedom fighter was doing something much darker."
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "lines": [
+    {
+     "text": "They say that when one of his own staff stole from the site, Ross paid eighty thousand dollars to have him killed. And when a blackmailer threatened to expose his users, they say he paid hundreds of thousands of dollars more, for five more murders."
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "lines": [
+    {
+     "text": "None of those murders ever happened, and Ross was never convicted of ordering them. The people he was paying weren't real hitmen at all."
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "lines": [
+    {
+     "text": "The man he paid for the first killing was a federal agent called Carl Force, working undercover. Force and his team faked the death, and sent Ross a staged photo as proof."
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "lines": [
+    {
+     "text": "But Force had secrets of his own. Behind his bosses' backs, he tried to sell Ross inside information about the investigation, and stashed hundreds of thousands of dollars in bitcoin for himself. A Secret Service agent on the same team, Shaun Bridges, quietly drained around twenty thousand bitcoin out of Silk Road."
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "lines": [
+    {
+     "text": "Both agents ended up in prison. The police hunting the drug lord had been robbing the drug lord."
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "lines": [
+    {
+     "text": "So how did they finally find him? Not by breaking Tor. They found him through an old forum post."
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "lines": [
+    {
+     "text": "Back in twenty eleven, before Silk Road was famous, someone had advertised it on a bitcoin forum. Months later, the same username posted a job advert, and left an email address to reply to. Ross Ulbrikt, at gmail dot com."
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "lines": [
+    {
+     "text": "In twenty thirteen, a tax investigator called Gary Alford found that post simply by searching old forums on Google."
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "lines": [
+    {
+     "text": "Agents then opened a secret chat with the Dread Pirate Roberts and asked him to look at a problem on the site. The moment he logged in at the library, they moved."
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "lines": [
+    {
+     "text": "Ross was given two life sentences, plus forty years. The first king had fallen. But remember where his name came from. The Dread Pirate Roberts was never one man. It was a title."
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "lines": [
+    {
+     "text": "Part three. Cut off one head."
+    }
+   ],
+   "card": true
+  },
+  {
+   "id": "h1",
+   "lines": [
+    {
+     "text": "Silk Road was shut down on the second of October, twenty thirteen. Five weeks later, Silk Road two point oh opened its doors, with the same design, the same products, and a brand new Dread Pirate Roberts."
+    }
+   ]
+  },
+  {
+   "id": "h2",
+   "lines": [
+    {
+     "text": "What its staff didn't know was that one of their own moderators was a federal agent. He had joined the planning before the site even opened, and spent a year inside it, reporting everything."
+    }
+   ]
+  },
+  {
+   "id": "h3",
+   "lines": [
+    {
+     "text": "In November twenty fourteen, police arrested its boss, a twenty six year old former SpaceX engineer named Blake Benthall. The same week, in an operation called Onymous, police across Europe and America took down hundreds of dark web sites in one go."
+    }
+   ]
+  },
+  {
+   "id": "h4",
+   "lines": [
+    {
+     "text": "And still, the markets kept coming. Every time one fell, its customers simply moved on to the next one."
+    }
+   ]
+  },
+  {
+   "id": "h5",
+   "lines": [
+    {
+     "text": "Some of the new kings didn't even need the police to finish them off. In March twenty fifteen, the men running a market called Evolution switched it off, and vanished with around twelve million dollars of their own customers' money."
+    }
+   ]
+  },
+  {
+   "id": "h6",
+   "lines": [
+    {
+     "text": "Criminals had robbed the criminals, and there was nobody to complain to. On the dark web, this happens so often that it has its own name, an exit scam."
+    }
+   ]
+  },
+  {
+   "id": "h7",
+   "lines": [
+    {
+     "text": "Then came the biggest market of them all, Alphabay."
+    }
+   ]
+  },
+  {
+   "id": "h8",
+   "lines": [
+    {
+     "text": "Its boss was a young Canadian called Alexandre Kaz, who lived in a white villa in Bangkok with his wife and a collection of supercars. At its peak, Alphabay was around ten times the size of Silk Road."
+    }
+   ]
+  },
+  {
+   "id": "h9",
+   "lines": [
+    {
+     "text": "If you've seen our video on why every dark web boss gets caught, you already know how this one ends. If you haven't, go and watch it after this one, because it's the full story. And while you're here, a like and a subscribe really helps us make more of these."
+    }
+   ]
+  },
+  {
+   "id": "h10",
+   "lines": [
+    {
+     "text": "Here's the short version. Kaz had put his personal email address into the welcome emails his site sent to new users. In July twenty seventeen, police lured him out of his villa by reversing a car into his front gate, and found his laptop upstairs, still open and logged in."
+    }
+   ]
+  },
+  {
+   "id": "h11",
+   "lines": [
+    {
+     "text": "A week later, he was found dead in his cell."
+    }
+   ]
+  },
+  {
+   "id": "h12",
+   "lines": [
+    {
+     "text": "But the real trap had already been set, by the Dutch."
+    }
+   ]
+  },
+  {
+   "id": "h13",
+   "lines": [
+    {
+     "text": "Weeks earlier, Dutch police had secretly taken over another market, called Hansa. They didn't shut it down. They ran it, quietly collecting the details of every buyer who passed through."
+    }
+   ]
+  },
+  {
+   "id": "h14",
+   "lines": [
+    {
+     "text": "So when Alphabay suddenly vanished, thousands of panicking customers did the obvious thing. They fled to Hansa, straight into a market run by the police."
+    }
+   ]
+  },
+  {
+   "id": "h15",
+   "lines": [
+    {
+     "text": "When Hansa finally closed, the police had around ten thousand buyers' home addresses. And every dark web user had a brand new fear. The market you're shopping on might be run by the police."
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "lines": [
+    {
+     "text": "Part four. The bunker."
+    }
+   ],
+   "card": true
+  },
+  {
+   "id": "k1",
+   "lines": [
+    {
+     "text": "Every dark web site, however well hidden, still needs a real computer somewhere, plugged into a real wall. And in Germany, one man was offering the safest wall in Europe."
+    }
+   ]
+  },
+  {
+   "id": "k2",
+   "lines": [
+    {
+     "text": "His name was Herman Yohan Zennt, a Dutchman who had spent years running web hosting that asked no questions."
+    }
+   ]
+  },
+  {
+   "id": "k3",
+   "lines": [
+    {
+     "text": "In twenty thirteen, he bought a former military bunker, built during the Cold War under a hillside in a quiet wine town on the Mozelle river. Deep underground, behind thick blast doors, he filled it with servers, and rented them to almost anyone who could pay."
+    }
+   ]
+  },
+  {
+   "id": "k4",
+   "lines": [
+    {
+     "text": "Prosecutors said his customers included dark web drug markets like Wall Street Market and Cannabis Road, shops selling stolen data and forged documents, and the hackers behind a cyberattack that knocked around a million German internet routers offline."
+    }
+   ]
+  },
+  {
+   "id": "k5",
+   "lines": [
+    {
+     "text": "But the German police had been watching the bunker for years."
+    }
+   ]
+  },
+  {
+   "id": "k6",
+   "lines": [
+    {
+     "text": "On the twenty sixth of September, twenty nineteen, around six hundred officers stormed the hill. They arrested the men running it, and carried out around two hundred servers."
+    }
+   ]
+  },
+  {
+   "id": "k7",
+   "lines": [
+    {
+     "text": "In twenty twenty one, a German court sentenced Zennt to five years and nine months in prison. The dark web had learned a new lesson. You can hide behind as many layers as you like, but your servers still live in somebody's country."
+    }
+   ]
+  },
+  {
+   "id": "p5",
+   "lines": [
+    {
+     "text": "Part five. The empire nobody could touch."
+    }
+   ],
+   "card": true
+  },
+  {
+   "id": "y1",
+   "lines": [
+    {
+     "text": "While police in the West hunted one king after another, the biggest dark web market in history was growing quietly in Russia. It was called Hydra."
+    }
+   ]
+  },
+  {
+   "id": "y2",
+   "lines": [
+    {
+     "text": "Hydra didn't post its drugs. It buried them. Couriers hid packages in parks, under stones and behind bins, and buyers were sent a photo and a set of G P S coordinates to go and dig them up."
+    }
+   ]
+  },
+  {
+   "id": "y3",
+   "lines": [
+    {
+     "text": "It was a whole economy, with thousands of sellers, its own couriers, and its own services for turning bitcoin back into cash."
+    }
+   ]
+  },
+  {
+   "id": "y4",
+   "lines": [
+    {
+     "text": "By twenty twenty one, Hydra took around eighty percent of all the money spent on dark web markets anywhere in the world. Since it opened, around five billion dollars in crypto had flowed into it."
+    }
+   ]
+  },
+  {
+   "id": "y5",
+   "lines": [
+    {
+     "text": "And for years, nobody could touch it. Hydra only sold to Russian speakers, and Russia does not hand its own citizens over to the West."
+    }
+   ]
+  },
+  {
+   "id": "y6",
+   "lines": [
+    {
+     "text": "Then German investigators made a discovery. Hydra's servers weren't in Russia at all. They were sitting in a data centre in Germany."
+    }
+   ]
+  },
+  {
+   "id": "y7",
+   "lines": [
+    {
+     "text": "On the fifth of April, twenty twenty two, the German police switched Hydra off, and seized around twenty three million euros in bitcoin. Overnight, the biggest dark web market ever built was gone."
+    }
+   ]
+  },
+  {
+   "id": "y8",
+   "lines": [
+    {
+     "text": "In twenty twenty four, a Russian court sentenced a man it called Hydra's founder, Stanislav Moyseyev, to life in prison. Some Russian journalists say he wasn't really the founder at all. But for the first time, Russia had locked up a dark web king for life."
+    }
+   ]
+  },
+  {
+   "id": "p6",
+   "lines": [
+    {
+     "text": "Part six. The kings turn on their own."
+    }
+   ],
+   "card": true
+  },
+  {
+   "id": "r1",
+   "lines": [
+    {
+     "text": "By the twenty twenties, a new kind of dark web king had arrived. And this time, the victims weren't just the people buying drugs."
+    }
+   ]
+  },
+  {
+   "id": "r2",
+   "lines": [
+    {
+     "text": "Ransomware gangs break into hospitals, schools and businesses, lock up every computer, and demand millions to unlock them. On the dark web, they run their own websites, where they publish the files of every victim who refuses to pay."
+    }
+   ]
+  },
+  {
+   "id": "r3",
+   "lines": [
+    {
+     "text": "The biggest of them was called Lock Bit. It hit more than two thousand victims around the world, and collected more than a hundred million dollars in ransoms. It even offered people a thousand dollars to get its logo tattooed on their bodies."
+    }
+   ]
+  },
+  {
+   "id": "r4",
+   "lines": [
+    {
+     "text": "Then, in February twenty twenty four, Lock Bit's website suddenly changed. The gang's own leak site now belonged to Britain's National Crime Agency."
+    }
+   ]
+  },
+  {
+   "id": "r5",
+   "lines": [
+    {
+     "text": "The police kept Lock Bit's style, Lock Bit's layout, and even Lock Bit's famous countdown clocks. But now the countdowns were revealing the gang's own secrets, one by one."
+    }
+   ]
+  },
+  {
+   "id": "r6",
+   "lines": [
+    {
+     "text": "One countdown asked the question every hacker wanted answered. Who is Lock Bit Sup, the man in charge? In May, the police answered it. They named a Russian man called Dmitri Horoshev, and America put a ten million dollar reward on his head."
+    }
+   ]
+  },
+  {
+   "id": "r7",
+   "lines": [
+    {
+     "text": "Meanwhile, in the drug markets, the kings were turning on their own customers."
+    }
+   ]
+  },
+  {
+   "id": "r8",
+   "lines": [
+    {
+     "text": "Incognito Market sold more than a hundred million dollars of drugs to hundreds of thousands of buyers. Its boss called himself Pharaoh."
+    }
+   ]
+  },
+  {
+   "id": "r9",
+   "lines": [
+    {
+     "text": "In March twenty twenty four, Pharaoh shut the market down, and kept the money sitting in his users' accounts. Then he posted a message to everyone who had ever bought or sold there. And yes, this is an extortion."
+    }
+   ]
+  },
+  {
+   "id": "r10",
+   "lines": [
+    {
+     "text": "He said he had kept the records of more than half a million orders. Pay up, as much as twenty thousand dollars each, or he would publish everything for the police and the world to see."
+    }
+   ]
+  },
+  {
+   "id": "r11",
+   "lines": [
+    {
+     "text": "So who was Pharaoh? A twenty three year old from Taiwan named Lin Rway Shyang. And his day job is the best twist in this whole story."
+    }
+   ]
+  },
+  {
+   "id": "r12",
+   "lines": [
+    {
+     "text": "Lin was working at Taiwan's embassy on the Caribbean island of Saint Lucia. A few weeks after the extortion, he ran a four day training course for the island's police officers. The subject was cybercrime and cryptocurrency."
+    }
+   ]
+  },
+  {
+   "id": "r13",
+   "lines": [
+    {
+     "text": "But he made the oldest mistake in the book. Investigators followed the market's bitcoin to a crypto exchange account, opened with his own driving licence. In May twenty twenty four, he was arrested at J F K airport in New York."
+    }
+   ]
+  },
+  {
+   "id": "r14",
+   "lines": [
+    {
+     "text": "In February twenty twenty six, he was sentenced to thirty years in prison."
+    }
+   ]
+  },
+  {
+   "id": "r15",
+   "lines": [
+    {
+     "text": "And the hunt still hasn't stopped. In June twenty twenty five, police across six countries shut down Archetype, the longest running drug market on the dark web, and arrested its alleged boss in Barcelona. Its customers were already looking for the next one."
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "lines": [
+    {
+     "text": "Which brings us back to the library, and the man who started it all."
+    }
+   ]
+  },
+  {
+   "id": "e2",
+   "lines": [
+    {
+     "text": "Ross Ulbrikt spent more than eleven years in prison. Then, on the twenty first of January, twenty twenty five, the President of the United States gave him a full and unconditional pardon, and he walked out free."
+    }
+   ]
+  },
+  {
+   "id": "e3",
+   "lines": [
+    {
+     "text": "Now think about the kings who came after him. Alexandre Kaz died in a cell in Bangkok. The man Russia called Hydra's founder got life. Pharaoh got thirty years. Herman Zennt got almost six."
+    }
+   ]
+  },
+  {
+   "id": "e4",
+   "lines": [
+    {
+     "text": "The American Navy built a hiding place for its spies, and gave it to the whole world. The government spent eleven years keeping the first man who opened a shop in it behind bars."
+    }
+   ]
+  },
+  {
+   "id": "e5",
+   "lines": [
+    {
+     "text": "Nearly every king who copied him ended up caught, dead, or locked away for decades. The man who started it all just went home."
+    }
+   ]
+  }
+ ]
+}
