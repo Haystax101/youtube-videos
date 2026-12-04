@@ -23,6 +23,7 @@
 //     marks: bed (hips of a character lying on his back, head toward -z), bedHead (pillow point: y = head height),
 //            bedYaw (lying character's yaw), doctors [3] (+ doctorFace yaw), door, window, table (bedside table top)
 //     cams:  wide, bed (MS over the bed), door (from the door side), table (insert on basin, bottles, bandages)
+//     userData.footParts: footboard + foot posts (unmerged); update() shows them, a shot may hide them after it
 //   const A = GR.athensStreet(THREE, {});  Athens, November 1920, election day. The street runs along z; Acropolis at -z.
 //     marks: crowd [12] (+ crowdFace), table (official behind the polling table), ballot (box top), kiosk, balcony
 //            (standing spot on a first-floor balcony, y = floor), seller (newspaper seller)
@@ -469,13 +470,13 @@ export function sickroom(T, o = {}) { _T = T; const M = mats(T), root = new T.Gr
     const ch = k.group(0.4, H - 0.08, -1.5, 0); k.cyl(0.012, 0.012, 0.9, M.brass, 0, -0.45, 0, { p: ch, seg: 6 }); k.lathe([[0, 0], [0.1, 0.02], [0.32, 0.12], [0.36, 0.18], [0, 0.2]], M.brass, 0, -1.1, 0, { p: ch, seg: 16 });
     for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; k.lathe([[0, 0], [0.08, 0.02], [0.1, 0.14], [0.06, 0.18], [0, 0.18]], M.porcelain, Math.cos(a) * 0.34, -0.98, Math.sin(a) * 0.34, { p: ch, seg: 10 }); } }
   // the bed: carved headboard, four turned posts, half-tester canopy with velvet drapes, mattress, sheets, pillows, coverlet
-  const BX = 0.4, BZ0 = -3.4, BL = 2.25, BW = 1.75, MT = 0.74;
+  const BX = 0.4, BZ0 = -3.4, BL = 2.25, BW = 1.75, MT = 0.74, foot = [];   // foot: footboard + foot posts, kept unmerged so a shot can hide them
   { const g = k.group(BX, 0, 0, 0); const zc = BZ0 + BL / 2;
     k.box(BW + 0.12, 0.32, BL, M.mahog, 0, 0.36, zc, { p: g, r: 0.03, uv: 0.6 }); k.box(BW, 0.2, BL - 0.1, M.linen, 0, 0.62, zc + 0.02, { p: g, r: 0.08 });
     const hs = new T.Shape(); hs.moveTo(-BW / 2 - 0.1, 0); hs.lineTo(BW / 2 + 0.1, 0); hs.lineTo(BW / 2 + 0.1, 1.3); hs.quadraticCurveTo(BW / 2, 1.62, 0.3, 1.66); hs.quadraticCurveTo(0.1, 1.95, 0, 1.98); hs.quadraticCurveTo(-0.1, 1.95, -0.3, 1.66); hs.quadraticCurveTo(-BW / 2, 1.62, -BW / 2 - 0.1, 1.3); hs.closePath();
     k.ext(hs, 0.1, M.mahog, 0, 0.2, BZ0 + 0.04, { p: g, bevel: 0.025 }); frameRing(k, g, BW - 0.3, 0.8, 0.06, 0.04, M.gold, 0, 1.05, BZ0 + 0.11); k.sph(0.1, M.gold, 0, 2.05, BZ0 + 0.1, { p: g, s: [1, 1, 0.5] });
-    const fs = new T.Shape(); fs.moveTo(-BW / 2 - 0.1, 0); fs.lineTo(BW / 2 + 0.1, 0); fs.lineTo(BW / 2 + 0.1, 0.75); fs.quadraticCurveTo(0, 1.0, -BW / 2 - 0.1, 0.75); fs.closePath(); k.ext(fs, 0.08, M.mahog, 0, 0.2, BZ0 + BL, { p: g, bevel: 0.02 });
-    for (const sd of [-1, 1]) for (const [z, hh] of [[BZ0 + 0.05, 3.3], [BZ0 + BL, 1.3]]) { k.lathe([[0, 0], [0.07, 0], [0.07, 0.3], [0.05, 0.36], [0.075, 0.5], [0.045, 0.7], [0.05, hh - 0.2], [0.07, hh - 0.12], [0.04, hh], [0, hh]], M.mahog, sd * (BW / 2 + 0.1), 0, z, { p: g, seg: 12 }); k.sph(0.07, M.gold, sd * (BW / 2 + 0.1), hh + 0.04, z, { p: g, seg: 10 }); }
+    const fs = new T.Shape(); fs.moveTo(-BW / 2 - 0.1, 0); fs.lineTo(BW / 2 + 0.1, 0); fs.lineTo(BW / 2 + 0.1, 0.75); fs.quadraticCurveTo(0, 1.0, -BW / 2 - 0.1, 0.75); fs.closePath(); foot.push(k.ext(fs, 0.08, M.mahog, 0, 0.2, BZ0 + BL, { p: g, bevel: 0.02 }));
+    for (const sd of [-1, 1]) for (const [z, hh] of [[BZ0 + 0.05, 3.3], [BZ0 + BL, 1.3]]) { (hh < 2 ? foot : []).push(k.lathe([[0, 0], [0.07, 0], [0.07, 0.3], [0.05, 0.36], [0.075, 0.5], [0.045, 0.7], [0.05, hh - 0.2], [0.07, hh - 0.12], [0.04, hh], [0, hh]], M.mahog, sd * (BW / 2 + 0.1), 0, z, { p: g, seg: 12 }), k.sph(0.07, M.gold, sd * (BW / 2 + 0.1), hh + 0.04, z, { p: g, seg: 10 })); }
     // sheets: bottom sheet over the mattress edge, folded-back top sheet, coverlet on the lower half, two big pillows
     k.box(BW + 0.06, 0.06, BL - 0.6, M.sheet, 0, 0.75, zc + 0.3, { p: g, r: 0.03 }); k.box(BW + 0.1, 0.32, 0.04, M.sheet, 0, 0.6, BZ0 + BL - 0.04, { p: g, r: 0.02 });
     for (const sd of [-1, 1]) k.box(0.04, 0.3, BL - 0.6, M.sheet, sd * (BW / 2 + 0.05), 0.61, zc + 0.3, { p: g, r: 0.02 });
@@ -512,15 +513,78 @@ export function sickroom(T, o = {}) { _T = T; const M = mats(T), root = new T.Gr
     k.mesh(new T.TorusGeometry(0.1, 0.015, 6, 14, Math.PI), M.leather, 0, 0.27, 0, { p: bag, ink: 'none' }); for (const sd of [-1, 1]) k.box(0.03, 0.03, 0.03, M.brass, sd * 0.14, 0.25, 0.11, { p: bag, r: 0.005 }); }
   { const s = k.group(-0.75, 0, 0.0, 0); k.cyl(0.2, 0.18, 0.45, M.walnut, 0, 0.225, 0, { p: s, seg: 12 }); k.lathe([[0, 0], [0.1, 0], [0.2, 0.06], [0.22, 0.1], [0, 0.08]], M.porcelain, 0, 0.45, 0, { p: s, seg: 16 });
     for (let i = 0; i < 4; i++) k.cyl(0.04, 0.04, 0.09, M.linen, Math.cos(i * 1.6) * 0.09, 0.53, Math.sin(i * 1.6) * 0.09, { p: s, seg: 12, rot: [0, i, Math.PI / 2] }); }
+  for (const m of foot) m.userData.keep = true;
   if (o.merge !== false) mergeKeepVC(T, root);
   root.traverse((q) => { if (q.isMesh && q.material && (q.material.isMeshBasicMaterial || q.material.transparent)) skip.push(q); });
   const bed = V(BX, MT + 0.08, BZ0 + 1.15), bedHead = V(BX, 0.98, BZ0 + 0.45);
   const docs = [V(BX - BW / 2 - 0.55, 0, -2.0), V(BX + BW / 2 + 0.6, 0, -1.75), V(BX + 1.25, 0, -0.45)];
   const face = (p) => Math.atan2(bed.x - p.x, bed.z - p.z);
-  root.userData = { kind: 'sickroom', size: { W, D, H }, sunDir, light, lamps, skipTone: skip, fog: light.env.fog, update: () => {},
+  root.userData = { kind: 'sickroom', size: { W, D, H }, sunDir, light, lamps, skipTone: skip, fog: light.env.fog, footParts: foot, update: () => { for (const m of foot) m.visible = true; },   // a shot may hide footParts after update()
     marks: { bed, bedHead, bedAxis: V(0, 0, -1), bedYaw: Math.PI, doctors: docs, doctorFace: docs.map(face), door: V(W / 2 - 0.8, 0, doorZ), window: V(-W / 2 + 0.9, 0, winZ[0]), table: V(TB.x, 0.76, TB.z), stool: V(-0.75, 0.5, 0) },
     cams: { wide: { p: V(1.6, 2.2, 7.6), l: V(0.3, 1.45, -2.2) }, bed: { p: V(BX - 0.45, 2.2, 0.85), l: V(BX + 0.05, 1.0, -2.5) }, door: { p: V(-2.8, 1.65, -1.4), l: V(W / 2, 1.5, doorZ + 0.4) },
       table: { p: V(TB.x + 0.15, 1.55, TB.z + 1.3), l: V(TB.x, 0.84, TB.z) } } };
+  return root; }
+
+// ---------------------------------------------------------------------------------------------------------------
+// BORDER POST (ep 027: "His mother isn't allowed into the country"). A mountain frontier on a dusty road that runs
+// along x (abroad at +x, Greece at -x): a blue-and-white striped lifting barrier pivoting at x = -2.3, a striped sentry
+// box, the flagpole with the Greek flag, a sign board, a small stone customs house, pines, olives and blue ridges
+// behind (-z). Not one of the page's SETS: the page adds it as a prop far from everything and uses the garden's sky.
+//   marks: pivot (barrier hinge), stop (where the traveller is halted), from (traveller's start, far right), guard
+//          (soldier's post at the barrier), sentry (in the sentry box door)
+//   cams:  main (front three-quarter on the barrier, both figures), low (close on the barrier arm)
+//   userData.arm: the barrier arm Group (rotation.z: 0 = down across the road, ~1.35 = raised); update(t) waves the flag
+export function borderPost(T, o = {}) { _T = T; const M = mats(T), root = new T.Group(); root.name = 'borderPost'; const k = makeKit(T, root), r = K.rng(o.seed ?? 13), skip = [], upd = [];
+  const V = (x, y, z) => new T.Vector3(x, y, z);
+  const blue = cache(T, 'grBlue', () => new T.MeshStandardMaterial({ color: '#1a64c0', roughness: 0.55 })), white = M.white;
+  // ground: dry grass, the road in packed dirt with a stone kerb on the near side, ruts of gravel
+  k.box(240, 0.2, 240, M.lawnDry, 0, -0.1, -60, { r: 0, uv: 3.2, cls: 'silhouette', cast: false });
+  k.box(80, 0.04, 4.2, M.dirtP, 0, 0.02, 0.4, { r: 0, uv: 2.2, cast: false, cls: 'silhouette' });
+  for (const z of [-1.75, 2.55]) for (let x = -30; x < 30; x += 0.9) k.box(0.8, 0.14 + r() * 0.05, 0.3, M.stone, x + r() * 0.1, 0.07, z + (r() - 0.5) * 0.06, { r: 0.04, uv: 0.4, rot: [0, (r() - 0.5) * 0.12, 0] });
+  // barrier: pivot post with a counterweight box, the striped arm (blue/white bands), a forked rest post across the road
+  const PV = V(-2.3, 1.05, -1.2), arm = new T.Group(); arm.position.copy(PV); arm.userData.keep = true; root.add(arm);
+  k.box(0.32, 1.15, 0.32, M.stone, PV.x, 0.575, PV.z, { r: 0.03, uv: 0.5 }); k.box(0.42, 0.1, 0.42, M.stone, PV.x, 1.18, PV.z, { r: 0.02 });
+  k.box(0.06, 0.34, 0.5, M.iron, PV.x, PV.y, PV.z, { r: 0.01 });
+  { const L = 5.2, n = 10; for (let i = 0; i < n; i++) k.box(L / n + 0.002, 0.16, 0.16, i % 2 ? white : blue, 0.2 + (i + 0.5) * L / n, 0, 0, { p: arm, r: 0.02 });
+    k.box(0.7, 0.36, 0.36, M.iron, -0.45, 0, 0, { p: arm, r: 0.03 }); k.sph(0.09, M.brass, 0, 0, 0.18, { p: arm, seg: 10 });
+    const sg = k.group(2.3, 0, 0, 0, arm); k.cyl(0.32, 0.32, 0.04, cache(T, 'stopRed', () => new T.MeshStandardMaterial({ color: '#d8262a', roughness: 0.5 })), 0, -0.34, 0, { p: sg, seg: 20, rot: [Math.PI / 2, 0, 0] });
+    k.cyl(0.24, 0.24, 0.05, white, 0, -0.34, 0, { p: sg, seg: 20, rot: [Math.PI / 2, 0, 0] }); k.box(0.3, 0.07, 0.06, cache(T, 'stopRed'), 0, -0.34, 0.03, { p: sg, r: 0.01 }); k.box(0.05, 0.2, 0.05, M.iron, 0, -0.15, 0, { p: sg, r: 0.01 }); }
+  arm.rotation.z = 1.35;
+  { const fx = PV.x + 5.2, g = k.group(fx, 0, PV.z, 0); k.box(0.2, 0.9, 0.2, M.stone, 0, 0.45, 0, { p: g, r: 0.03 }); for (const sd of [-1, 1]) k.box(0.05, 0.22, 0.05, M.iron, 0, 1.0, sd * 0.1, { p: g, r: 0.01 }); }
+  // sentry box: striped planks, a pitched roof, a bench inside
+  { const g = k.group(-4.4, 0, -2.6, 0.35); for (let i = 0; i < 6; i++) for (const [x, z, ry] of [[-0.55, 0, Math.PI / 2], [0.55, 0, Math.PI / 2], [0, -0.55, 0]]) k.box(0.19, 2.2, 0.06, i % 2 ? white : blue, x + (ry ? 0 : -0.47 + i * 0.19), 1.1, z + (ry ? -0.47 + i * 0.19 : 0), { p: g, r: 0.01, rot: [0, ry, 0] });
+    k.box(1.3, 0.1, 1.3, M.woodG, 0, 2.25, 0, { p: g, r: 0.02 }); const rs = new T.Shape(); rs.moveTo(-0.8, 0); rs.lineTo(0.8, 0); rs.lineTo(0, 0.55); rs.closePath(); k.ext(rs, 1.4, M.roof, 0, 2.3, -0.7, { p: g, bevel: 0.02 });
+    k.box(0.9, 0.08, 0.35, M.woodG, 0, 0.5, -0.3, { p: g, r: 0.01 }); k.box(1.2, 0.08, 1.2, M.stone, 0, 0.04, 0, { p: g, r: 0.02 }); }
+  // flagpole with the Greek flag, on a stone plinth
+  { const g = k.group(-6.2, 0, -3.8, 0); k.box(1.0, 0.4, 1.0, M.ashlar, 0, 0.2, 0, { p: g, r: 0.03 }); k.cyl(0.05, 0.07, 7.5, M.white, 0, 4.1, 0, { p: g, seg: 10 }); k.sph(0.1, M.gold, 0, 7.9, 0, { p: g });
+    const f = wavingFlag(T, M, 2.1, 1.4, 1); f.position.set(0.05, 7.0, 0); f.rotation.y = -0.5; g.add(f); upd.push(f.userData.update); }
+  // sign board on two posts: the country's name, painted
+  { const c = document.createElement('canvas'); c.width = 512; c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#f4efe2'; x.fillRect(0, 0, 512, 200); x.strokeStyle = '#1a64c0'; x.lineWidth = 18; x.strokeRect(9, 9, 494, 182);
+    x.fillStyle = '#1a3a7a'; x.font = '900 112px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('ΕΛΛΑΣ', 256, 108); const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace;
+    const g = k.group(-0.4, 0, -2.4, 0.15); for (const sd of [-1, 1]) k.box(0.1, 2.0, 0.1, M.woodG, sd * 0.75, 1.0, 0, { p: g, r: 0.01 }); k.box(1.8, 0.72, 0.06, M.woodG, 0, 1.75, -0.02, { p: g, r: 0.01 });
+    k.mesh(new T.PlaneGeometry(1.66, 0.62), new T.MeshStandardMaterial({ map: tx, roughness: 0.8 }), 0, 1.75, 0.015, { p: g, ink: 'none', cast: false }); }
+  // customs house: a small one-storey stone house with a tiled roof, a lamp, barrels and a cart by the door
+  { const h = house(T, k, M, r, 7.5, 1, '#efe0c0', { door: 1 }); h.position.set(-7.5, 0, -6.2); root.add(h); }
+  { const g = k.group(3.4, 0, -2.6, 0); for (let i = 0; i < 3; i++) k.cyl(0.26, 0.26, 0.7, M.wood, i * 0.58 - 0.3, 0.35, (i % 2) * 0.2, { p: g, seg: 14 }); k.box(0.6, 0.45, 0.5, M.woodG, 1.3, 0.22, 0.1, { p: g, r: 0.02, uv: 0.5 }); k.box(0.5, 0.4, 0.45, M.woodG, 1.25, 0.65, 0.05, { p: g, r: 0.02, uv: 0.5, rot: [0, 0.3, 0] }); }
+  // a stone milestone and a lamp post at the barrier
+  k.box(0.36, 0.7, 0.24, M.ashlar, 1.6, 0.35, -2.1, { r: 0.08 });
+  { const g = k.group(-3.1, 0, -1.9, 0); k.lathe([[0, 0], [0.12, 0], [0.12, 0.1], [0.06, 0.2], [0.04, 2.8], [0, 2.8]], M.iron, 0, 0, 0, { p: g, seg: 8 }); k.box(0.24, 0.32, 0.24, cache(T, 'lampG', () => new T.MeshStandardMaterial({ color: '#f8ecc8', roughness: 0.3, emissive: '#f0d090', emissiveIntensity: 0.5 })), 0, 2.95, 0, { p: g, r: 0.03 }); k.box(0.32, 0.06, 0.32, M.iron, 0, 3.14, 0, { p: g, r: 0.01 }); }
+  // telegraph poles along the far verge
+  for (let i = 0; i < 6; i++) { const x = -16 + i * 7.5, g = k.group(x, 0, -4.4, 0); k.cyl(0.08, 0.1, 5.5, M.woodG, 0, 2.75, 0, { p: g, seg: 7 }); k.box(1.2, 0.08, 0.08, M.woodG, 0, 5.2, 0, { p: g, r: 0.01 }); }
+  for (const dx of [-0.5, 0.5]) k.tube(Array.from({ length: 11 }, (_, j) => [-16 + j * 3.75, 5.28 - (j % 2) * 0.25, -4.4 + dx * 0.04]).map((p, j) => [p[0] + dx, p[1], p[2]]), 0.01, M.iron, { segs: 80, radial: 3 });
+  // trees: pines and olives behind the post, cypress on the slopes, scrub and grass tufts on the verges
+  for (const [x, z, h, kind] of [[-11, -9, 11, 'pine'], [4.5, -9, 9, 'pine'], [9, -7, 5, 'olive'], [-2.5, -8.5, 5, 'olive'], [13, -12, 12, 'pine'], [-15, -6, 5, 'olive'], [7.5, -4.4, 4, 'olive']]) (kind === 'pine' ? pine : olive)(k, root, x, z, h, M, (x * 7 | 0) + 300);
+  for (let i = 0; i < 20; i++) cypress(k, root, -40 + i * 4.4 + r() * 2, -24 - r() * 10, 7 + r() * 5, M, 400 + i);
+  for (let i = 0; i < 40; i++) { const x = (r() - 0.5) * 36, z = r() < 0.5 ? -2.2 - r() * 5 : 3 + r() * 4; if (Math.abs(x + 2.3) < 1.2 && z < 0) continue; clump(k, root, r, 0.18 + r() * 0.25, r() < 0.4 ? M.olive : M.scrub, x, 0.1, z, [1.4, 0.7, 1.4]); }
+  for (let i = 0; i < 50; i++) { const x = (r() - 0.5) * 30, z = r() < 0.6 ? -2.0 - r() * 4 : 2.8 + r() * 3; const t = NAT.grassTuft(T, { seed: 500 + i, height: 0.25 + r() * 0.2, base: '#7a8a3a', tip: '#d8c870' }); t.position.set(x, 0, z); root.add(t); }
+  // mountains: two ridges of blue-green hills behind
+  root.add(ridge(T, { R: 140, a0: -0.8, a1: 0.8, h: 46, depth: 80, seed: 3, color: '#6a8a5a', top: '#9ab07a', y0: -2 }));
+  root.add(ridge(T, { R: 320, a0: -0.7, a1: 0.7, h: 120, depth: 140, seed: 8, color: '#7a92b0', top: '#c8d4e4', y0: -6 }));
+  if (o.merge !== false) mergeKeepVC(T, root);
+  root.traverse((q) => { if (q.isMesh && q.material && q.material.transparent) skip.push(q); });
+  root.userData = { kind: 'borderPost', arm, skipTone: skip, fog: ['#d8e4ee', 60, 900], update: (t) => upd.forEach(f => f(t)),
+    marks: { pivot: PV.clone(), stop: V(0.6, 0, 0.5), from: V(5.5, 0, 0.6), guard: V(-0.55, 0, 0.75), sentry: V(-4.1, 0, -1.9) },
+    cams: { main: { p: V(1.0, 1.35, 6.2), l: V(-0.3, 1.25, 0.2) }, low: { p: V(-0.6, 0.9, 3.4), l: V(0.4, 1.0, -0.6) } } };
   return root; }
 
 // ==================================================================================================================

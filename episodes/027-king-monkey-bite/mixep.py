@@ -106,6 +106,8 @@ bedf('creak', 4, WT(4, 'and'), B_(5) + 0.3, 0.35, 0, 5000, 5)   # the palace roo
 bedf('birds', 6, WT(4, 'and'), B_(5) + 0.3, 0.15, 0, 6000, 10)   # birds through the window
 place(sl('pour', 3, 0.5, 1.4, 0.05, 0.4), WT(4, 'wash'), 0.45)
 place(sl('sheets', 3, 0.0, 1.6, 0.05, 0.4), WT(4, 'bandage'), 0.45)
+# v2 redo: broom swishes in the chase
+for w in ('chase', 'monkeys', 'off'): place(pk('whoosh', 3, 0.5), WT(4, w) - 0.08, 0.3)
 # ---- FEVER (22.0-27.0): a heartbeat that quickens, sheets as he tosses, low wind at the shutters, a metal tray clink
 wind(B_(5) - 0.2, B_(7), 0.5, 0, 5)
 hb = F('heart', 3); fa = WT(5, 'Surgeons')
@@ -117,6 +119,8 @@ place(pk('metal', 4, 0.5), WT(5, 'cutting'), 0.3); place(pk('creak', 2, 0.6), WT
 place(fade(rate(hb, 0.75)[: int((WT(6, 'dies') - B_(6) - 0.2) * SR)], 0.3, 0.8), B_(6), 0.5)
 place(pk('creak', 3, 0.8), WT(6, 'arrives'), 0.2); steps(WT(6, 'grandmother'), 3, 0.4, 0.2, 1, 'footsteps_hard')
 place(fade(pk('bell', 3, 2.2), 0.005, 1.2), WT(6, 'dies'), 0.35)
+# v2 redo: the border barrier slams down on 'country'; the guard's boots step out on 'allowed'
+place(pk('metal', 2, 0.6), WT(6, 'country') - 0.03, 0.4); steps(WT(6, 'allowed') - 0.3, 2, 0.2, 0.3, 2, 'footsteps_hard')
 # ---- MYSTERY (31.3-33.3): near-silence, only the low wind (bed above) and the bell's tail
 # ---- YOU SEE (33.3-39.2): germs bubbling and multiplying under a low lab hum, the heartbeat on "blood"
 bedf('bubbles', 1, WT(8, "monkey's") - 0.3, B_(9), 0.5, 0, 4000, 2)
@@ -124,6 +128,7 @@ bedf('lab', 0, WT(8, 'see'), B_(9), 0.3, 50, 1500, 10)
 place(pk('bubbles', 3, 0.8), WT(8, 'germs'), 0.4)
 place(fade(rate(hb, 1.2)[: int(2.0 * SR)], 0.05, 0.6), WT(8, 'blood') - 0.1, 0.45)
 place(pk('impact', 3, 0.4), WT(8, 'antibiotics'), 0.3)
+place(pk('creak', 1, 0.7), WT(8, 'nineteen') - 0.05, 0.3)   # v2: the medicine cabinet swings open on bare shelves
 # ---- ANALOGY (39.2-42.7): a small sizzle of heat on "red and hot", a glug of cool water that doesn't help
 place(band(sl('sizzle', 9, 2.0, 1.8, 0.2, 0.6), 0, 4000), WT(9, 'red'), 0.25)
 place(sl('pour', 3, 2.0, 1.0, 0.1, 0.4), WT(9, 'cool'), 0.3)

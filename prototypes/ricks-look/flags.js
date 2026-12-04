@@ -18,11 +18,14 @@
 //   'dutch'       Dutch tricolour, red-white-blue horizontal
 //   'british'     1707 red ensign: red field, canton of the 1707 Union flag (St George over St Andrew, no St Patrick)
 //   'white'       plain white (truce / signal)
+//   'greek'       Greece: nine blue and white stripes, white cross on a blue canton (ep 027, 1920)
+//   'union'       the 1801 Union Flag (St George, St Andrew and St Patrick), for hand flags of British diplomats
+//   'french'      French tricolore, blue-white-red vertical
 // Shapes with tails are cut out with the texture alpha (alphaTest .5): the ink pass and the shadows respect it.
 
 const CACHE = new WeakMap();
-export const FLAG_KINDS = ['dannebrog', 'dannebrogPlain', 'swedish', 'dutch', 'british', 'white'];
-const COL = { dkRed: '#c8102e', white: '#f6f2ea', seBlue: '#1f62b0', seYellow: '#f6c41e', nlRed: '#b8202c', nlBlue: '#1f3c88', ukRed: '#c8202c', ukBlue: '#1f2f7a' };
+export const FLAG_KINDS = ['dannebrog', 'dannebrogPlain', 'swedish', 'dutch', 'british', 'white', 'greek', 'union', 'french'];
+const COL = { grBlue: '#1660b8', frBlue: '#21468b', frRed: '#d8262e', dkRed: '#c8102e', white: '#f6f2ea', seBlue: '#1f62b0', seYellow: '#f6c41e', nlRed: '#b8202c', nlBlue: '#1f3c88', ukRed: '#c8202c', ukBlue: '#1f2f7a' };
 
 // draw a flag of `kind` into a 2D context w x h (alpha outside the cloth); used for textures and for painted flags elsewhere
 export function flagCanvas(kind, w = 512, h = 320, seed = 1) {
@@ -40,6 +43,15 @@ export function flagCanvas(kind, w = 512, h = 320, seed = 1) {
   else if (kind === 'british') { x.fillStyle = COL.ukRed; x.fillRect(0, 0, w, h); const cw = w * 0.45, ch = h * 0.5; x.save(); x.beginPath(); x.rect(0, 0, cw, ch); x.clip();
     x.fillStyle = COL.ukBlue; x.fillRect(0, 0, cw, ch); x.strokeStyle = COL.white; x.lineWidth = ch * 0.2; x.beginPath(); x.moveTo(0, 0); x.lineTo(cw, ch); x.moveTo(cw, 0); x.lineTo(0, ch); x.stroke();
     x.fillStyle = COL.white; x.fillRect(cw / 2 - ch * 0.17, 0, ch * 0.34, ch); x.fillRect(0, ch / 2 - ch * 0.17, cw, ch * 0.34); x.fillStyle = COL.ukRed; x.fillRect(cw / 2 - ch * 0.1, 0, ch * 0.2, ch); x.fillRect(0, ch / 2 - ch * 0.1, cw, ch * 0.2); x.restore(); }
+  else if (kind === 'greek') { const s = h / 9; for (let i = 0; i < 9; i++) { x.fillStyle = i % 2 ? COL.white : COL.grBlue; x.fillRect(0, i * s, w, s + 1); }
+    const c = s * 5; x.fillStyle = COL.grBlue; x.fillRect(0, 0, c, c); x.fillStyle = COL.white; x.fillRect(c / 2 - s / 2, 0, s, c); x.fillRect(0, c / 2 - s / 2, c, s); }
+  else if (kind === 'union') { x.fillStyle = COL.ukBlue; x.fillRect(0, 0, w, h); const d = Math.hypot(w, h);
+    x.strokeStyle = COL.white; x.lineWidth = h * 0.2; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h); x.moveTo(w, 0); x.lineTo(0, h); x.stroke();
+    x.save(); x.beginPath(); x.rect(0, 0, w, h); x.clip(); x.strokeStyle = COL.ukRed; x.lineWidth = h * 0.066; const o = h * 0.033 * d / w;
+    x.beginPath(); x.moveTo(0, -o); x.lineTo(w / 2, h / 2 - o); x.moveTo(w / 2, h / 2 + o); x.lineTo(w, h + o); x.moveTo(w, o); x.lineTo(w / 2, h / 2 + o); x.moveTo(w / 2, h / 2 - o); x.lineTo(0, h - o); x.stroke(); x.restore();
+    x.fillStyle = COL.white; x.fillRect(w / 2 - h * 0.167, 0, h * 0.333, h); x.fillRect(0, h / 2 - h * 0.167, w, h * 0.333);
+    x.fillStyle = COL.ukRed; x.fillRect(w / 2 - h * 0.1, 0, h * 0.2, h); x.fillRect(0, h / 2 - h * 0.1, w, h * 0.2); }
+  else if (kind === 'french') { const s = w / 3; x.fillStyle = COL.frBlue; x.fillRect(0, 0, s + 1, h); x.fillStyle = COL.white; x.fillRect(s, 0, s + 1, h); x.fillStyle = COL.frRed; x.fillRect(2 * s, 0, s, h); }
   else { x.fillStyle = COL.white; x.fillRect(0, 0, w, h); }
   // painted cloth: soft fold shading bands, weave blotches, a hoist tape (sleeve) on the left edge
   let s = seed * 9301; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);

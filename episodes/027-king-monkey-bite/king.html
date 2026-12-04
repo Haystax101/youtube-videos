@@ -127,7 +127,7 @@ const CONST = makeSticky(THREE, { seed: 27, costume: UNI, hat: 'kepiroyal', hatC
 const CROWD = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => makeSticky(THREE, { seed: 30 + i, costume: { base: ['#e8e2d6', '#f0ece2', '#d8c8a8'][i % 3], coat: ['#4a3a2e', '#2e3a4e', '#5a4a3a', '#3a4a3a', '#6a3a2e'][i % 5], tie: ['#2a5a9a', '#a8322c', '#c89a3a'][i % 3] },
   hat: ['flatcap', 'bowler', 'straw', 'homburg', 'flatcap'][i % 5], hatC: ['#6a6a72', '#2a2628', '#e0c070', '#3a2e28', '#8a7a62'][i % 5], tache: i % 3 === 1, boots: '#1e1719' }));
 const SOLD = [0, 1, 2, 3, 4].map(i => makeSticky(THREE, { seed: 50 + i, costume: { base: '#c8bc98', coat: '#7a7448', vest: '#c8bc98', buttons: '#5a5232', belt: '#3a2a1e' }, hat: 'kepi', hatC: '#8a7f52', tache: i % 2 === 0, boots: '#2a1a14' }));
-const CHURCH = makeSticky(THREE, { seed: 60, costume: { base: '#f4f2ee', coat: '#2a2a34', vest: '#3a3a44', tie: '#2a4a8a', buttons: '#c8c4bc' }, hat: 'homburg', hatC: '#2c2a30' });
+const CHURCH = makeSticky(THREE, { seed: 60, costume: { base: '#f4f2ee', coat: '#2a2a34', vest: '#3a3a44', tie: '#2a4a8a', buttons: '#c8c4bc' }, hat: 'none' });
 const CAST = [KING, KINGB, ASPA, STEW, ...SERV, ...DOCS, OLGA, KID, VENIZ, CONST, ...CROWD, ...SOLD, CHURCH];
 inkClass(SKY, 'hidden'); inkClass(CLOUDS, 'hidden'); CAST.forEach(ch => inkClass(ch.root, 'occluder'));
 CAST.forEach(c => { scene.add(c.root); c.root.visible = false; });
