@@ -322,8 +322,8 @@ shot(W_('raid', 'closet') - 0.65, 'houseDay', 'house', camOf(HOUSE, HG.cams.clos
   place(AG1, Ho(6.35, -0.5), RY(150), 'grab', 'focus', t); }, { xf: 1 });
 shot(W_('raid', 'popcorn') - 0.1, 'houseDay', 'house', camOf(HOUSE, HG.cams.tin, 0.12, 0.6), (u, t) => { LID = ease(0.1, 0.45, u); });
 shot(W_('raid', 'under'), 'basement', 'house', camOf(HOUSE, HG.cams.basement, 0.1, 0.3), (u, t) => {
-  SAFE = 0; place(AG3, Ho(-4.9, 0.2), RY(-60), 'point', 'surprised', t); place(AG2, Ho(-6.3, 0.6), RY(60), 'hips', 'focus', t); }, { xf: 1 });
-shot(W_('raid', 'packed') - 0.2, 'basement', 'house', camOf(HOUSE, HG.cams.safe, 0.1, 0.5), (u, t) => { SAFE = ease(0, 0.3, u); });
+  SAFE = ease(0.55, 0.95, u); place(AG3, Ho(-4.9, 0.2), RY(-60), 'point', 'surprised', t); place(AG2, Ho(-6.3, 0.6), RY(60), 'hips', 'focus', t); }, { xf: 1 });
+shot(W_('raid', 'packed') - 0.2, 'basement', 'house', camOf(HOUSE, HG.cams.safe, 0.1, 0.5), (u, t) => { SAFE = 1; });
 // ---- TOTAL: the news
 shot(B_('total'), 'house', 'house', pv(HOUSE, [1.25, 1.4, -0.55], [2.55, 1.4, -0.55], 42, [1.4, 1.4, -0.55], null, 41, 0.2), (u, t) => { }, { xf: 1 });
 shot(W_('total', 'the', 2), 'basement', 'house', camOf(HOUSE, HG.cams.safe, 0.12, 0.5), (u, t) => { SAFE = 1; }, { xf: 1 });

@@ -1,0 +1,161 @@
+{
+ "title": "He Stole Billions From The Dark Web. Then He Called The Police.",
+ "channel": "dark-stories",
+ "style": "set",
+ "look": "sticky (007 courthouse family)",
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 1.0,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {
+  "Zhong": "Jong"
+ },
+ "label": "ONE *CLICK*",
+ "experiment": {
+  "vars": {
+   "format": "dark_story",
+   "look": "sticky (007 courthouse family)",
+   "voice": "chatterbox_michael",
+   "music": "suspense",
+   "length": "2min"
+  },
+  "hypothesis": "sluth-formula: one shocking protagonist vs the dark web's biggest market, a trick a 12-year-old gets (click withdraw twice), an ironic turn (he calls the police on a burglar), a popcorn tin reveal, three numbers.",
+  "darknet_diaries": "none (recent case: DOJ SDNY 2022, CNBC 2023)",
+  "facts": [
+   {
+    "claim": "Sept 2012: Zhong created about nine Silk Road accounts, triggered over 140 transactions in rapid succession to trick Silk Road's withdrawal-processing system into releasing about 50,000 bitcoin; on 9 Nov 2021 police found 50,676 bitcoin in an underground floor safe and on a single-board computer in a popcorn tin in a bathroom closet; seizure valued at over $3.36 billion when announced (7 Nov 2022), then the largest cryptocurrency seizure in DOJ history; pleaded guilty to wire fraud",
+    "source": "https://www.justice.gov/usao-sdny/pr/us-attorney-announces-historic-336-billion-cryptocurrency-seizure-and-conviction"
+   },
+   {
+    "claim": "The trick: clicking withdraw again quickly paid out twice; worth about $620,000 at the time; spent about $16 million on real estate, hotels, nightclubs, Lamborghinis; cash and gold and silver bars seized; sentenced 14 April 2023 to a year and a day; surrendered more than 1,000 more bitcoin",
+    "source": "https://fortune.com/2023/04/14/bitcoin-thief-james-zhong-sentenced-to-prison/"
+   },
+   {
+    "claim": "March 2019: Zhong called Athens-Clarke County police to report a break-in and theft from his home; about $800 of the stolen bitcoin later went to an exchange account in his name (Sept 2019); investigators visited posing as burglary investigators and looked for hiding places; Nov 2021 raid found the popcorn tin in a closet and a safe buried in concrete under the basement floor",
+    "source": "https://www.cnbc.com/2023/10/17/crypto911.html"
+   },
+   {
+    "claim": "Sentence and context",
+    "source": "https://blockworks.co/news/silk-road-hacker-sentenced"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "label": "ONE *CLICK*",
+   "lines": [
+    {
+     "text": "This man stole billions from the dark web by clicking one button twice. He only got caught because he called the police."
+    }
+   ],
+   "hook": true,
+   "hold": 0.2
+  },
+  {
+   "id": "who",
+   "label": "SILK *ROAD*",
+   "lines": [
+    {
+     "text": "Twenty twelve. Jimmy Zhong is a young coder from Georgia, and he has an account on Silk Road, the dark web's biggest black market, where everything is paid for in bitcoin."
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "label": "THE *TRICK*",
+   "lines": [
+    {
+     "text": "Then he spots a flaw. If he asks the site for his money back, and clicks withdraw again before it finishes, it pays him twice. So he opens nine fake accounts, and fires off more than a hundred and forty withdrawals, as fast as he can click."
+    }
+   ]
+  },
+  {
+   "id": "score",
+   "label": "50,000 *BITCOIN*",
+   "lines": [
+    {
+     "text": "When he stops, he has drained about fifty thousand bitcoin out of the market. Back then, that's worth around six hundred thousand dollars. And nobody knows it was him."
+    }
+   ]
+  },
+  {
+   "id": "rich",
+   "label": "THE *WAIT*",
+   "lines": [
+    {
+     "text": "So he keeps quiet, and waits. Then the price of bitcoin explodes. Year after year, his stash grows into billions. He buys a lake house, a Lamborghini, and nights in fancy hotels."
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "label": "THE *TWIST*",
+   "lines": [
+    {
+     "text": "Then, one night in twenty nineteen, someone breaks into his house and steals a pile of his money. And Jimmy does the one thing a dark web thief should never do. He calls the police."
+    }
+   ]
+  },
+  {
+   "id": "slip",
+   "label": "THE *SLIP*",
+   "lines": [
+    {
+     "text": "Officers come round and take notes. But a few months later, about eight hundred dollars of the stolen bitcoin turns up in an exchange account with his real name on it. Federal agents start digging."
+    }
+   ]
+  },
+  {
+   "id": "visit",
+   "label": "THE *VISIT*",
+   "lines": [
+    {
+     "text": "Investigators visit his house, saying they're looking into his burglary. Really, they're looking for hiding places."
+    }
+   ]
+  },
+  {
+   "id": "raid",
+   "label": "THE *RAID*",
+   "lines": [
+    {
+     "text": "In November twenty twenty one, they come back with a warrant. In a closet, they find a popcorn tin with a tiny computer inside, full of bitcoin. Under the basement floor, a safe buried in concrete, packed with cash, gold, and silver."
+    }
+   ]
+  },
+  {
+   "id": "total",
+   "label": "$3.36 *BILLION*",
+   "lines": [
+    {
+     "text": "They seize more than fifty thousand bitcoin. By the time it's announced, it's worth three point three six billion dollars. The biggest crypto seizure the Justice Department had ever made."
+    }
+   ]
+  },
+  {
+   "id": "court",
+   "label": "1 *YEAR*",
+   "lines": [
+    {
+     "text": "Jimmy pleads guilty, and hands over even more. The judge gives him one year and one day in prison."
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "label": "THE *ENDING*",
+   "lines": [
+    {
+     "text": "He robbed the dark web's biggest black market, and got away with it for nearly ten years. Then someone robbed him, and he called the police."
+    }
+   ]
+  }
+ ]
+}
