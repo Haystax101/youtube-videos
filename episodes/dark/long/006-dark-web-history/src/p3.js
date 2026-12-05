@@ -773,7 +773,7 @@ export default function ({ add, B, nth, end }) {
       const adm = clamp((t - tTak - 0.2) / 0.3);
       controlRoom(c, t, { main: (q, x, y, w, h) => hansaPage(q, x, y, w, h, t, { admin: adm }) });
       // officers walk in and take their places
-      [[0, 360, 1], [1, 1660, -1], [2, 1060, 1]].forEach(([i, x1, f]) => { const w = walkTo(L, 0.2 + i * 0.5, 1.6, i === 1 ? 2100 : -200, x1); const look = !w.moving;
+      [[0, 360, 1], [1, 1660, -1], [2, 1060, 1]].forEach(([i, x1, f]) => { const w = walkTo(L, [1.2, 0.7, 0.2][i], 1.6, i === 1 ? 2100 : -200, x1); const look = !w.moving;
         drawChar(c, { ...DUTCH(i), x: w.x, y: FLOOR + 40, s: 1.12, walk: w.walk, face: w.moving ? (x1 > (i === 1 ? 2100 : -200) ? 1 : -1) : (i === 2 ? 0 : f), mood: t > tSec ? 'smug' : 'neutral', arms: look ? (i === 2 ? typing(t, 7, 0.5) : idle(t, i).arms) : undefined, lookY: -6 }, t); });
       // a console desk in front for the middle officer
       rr(c, 820, 760, 480, 24, 4); fillStroke(c, '#3a4256', INK, 3.5); rr(c, 840, 784, 440, FLOOR + 60 - 784, 4); fillStroke(c, '#2a3040', INK, 3.5); rr(c, 900, 690, 160, 70, 6); fillStroke(c, '#1d2230', INK, 3); c.fillStyle = '#5ad1ff'; c.fillRect(910, 700, 140, 50);
