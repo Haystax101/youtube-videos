@@ -1,0 +1,60 @@
+{
+ "video": "episodes/dark/long/006-dark-web-history/video.mp4",
+ "duration": 926.77,
+ "result": "FAIL",
+ "checks": [
+  {
+   "check": "dark",
+   "status": "WARN",
+   "detail": "dark stretch at 271.97-275.27s (85% dark), 433.47-433.77s (68% dark), 726.33-727.13s (77% dark): fine if the shot is meant to be dark, a bug if the camera is inside a wall or prop"
+  },
+  {
+   "check": "freeze",
+   "status": "PASS",
+   "detail": "picture keeps moving"
+  },
+  {
+   "check": "loudness",
+   "status": "PASS",
+   "detail": "-14.8 LUFS, true peak -4.3 dBTP (want -14 +/- 1.5, <= -1)"
+  },
+  {
+   "check": "clipping",
+   "status": "PASS",
+   "detail": "AUDIO OK"
+  },
+  {
+   "check": "hiss",
+   "status": "PASS",
+   "detail": "no broadband static"
+  },
+  {
+   "check": "silence",
+   "status": "PASS",
+   "detail": "no dead air"
+  },
+  {
+   "check": "balance",
+   "status": "PASS",
+   "detail": "narration -18.2 LUFS, music+SFX -27.2 LUFS: voice 9.0 LU on top (want >= 8)"
+  },
+  {
+   "check": "flicker",
+   "status": "PASS",
+   "detail": "no isolated one-frame pops (0 frames with sustained motion like particles)"
+  },
+  {
+   "check": "vanish",
+   "status": "FAIL",
+   "detail": "labels/cards blink out at 249.4-249.4s, 249.8-249.8s, 457.8-457.8s, 659.5-659.5s -> qa/vanish.jpg (vanished edges in green); usually two overlays fighting (z-order / depthTest on label planes) or a label toggled every other frame"
+  },
+  {
+   "check": "overlap",
+   "status": "PASS",
+   "detail": "0 overlap(s)"
+  }
+ ],
+ "contact_sheet": "episodes/dark/long/006-dark-web-history/qa/contact.jpg",
+ "review": null,
+ "review_mtime": 1796438921.6813953
+}
