@@ -1,0 +1,196 @@
+{
+ "title": "Why the sea off Brazil is drinkable",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": false,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.28,
+ "cb_speed": 1.28,
+ "tail": 0.3,
+ "music": {
+  "mood": "hype"
+ },
+ "pronounce": {},
+ "label": "DRINK THE *SEA*",
+ "experiment": {
+  "vars": {
+   "music": "hype",
+   "ending_cta": "none",
+   "speed": 1.28,
+   "narrator": "chatterbox_michael",
+   "hook_form": "statement",
+   "format": "gary_you",
+   "premise": "absurd_event",
+   "ending": "survives",
+   "look": "ricks",
+   "length": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d"
+  },
+  "ending_cta": "none",
+  "hypothesis": "A 'you' survival paradox (dying of thirst on drinkable water) with a geography payoff; tests hype music, no CTA (ends on the payoff word) and a second-person statement hook, built from a per-word shot plan so every narrated action is on screen (george 4 Dec).",
+  "scores": {
+   "fact": 5,
+   "arc": 4,
+   "hook": 5,
+   "pace": 4,
+   "craft": 5
+  },
+  "facts": [
+   {
+    "claim": "The Amazon discharges about 16-20% of all river water reaching the oceans (roughly a fifth).",
+    "source": "Wikipedia 'Amazon River' (20% of global riverine discharge); Nature 1988 (doi 10.1038/333056a0) about 16%"
+   },
+   {
+    "claim": "Amazon water stays completely fresh more than 60 km offshore; the plume is hundreds of km wide and travels thousands of km.",
+    "source": "EOS, 'The Amazon River's ecosystem: where land meets the sea' (ROCA project); J. Mar. Sci. Eng. 2024 Lagrangian plume study"
+   },
+   {
+    "claim": "Fresh water is less dense than seawater, so the river water rides on top of the ocean as a thin surface layer (a few metres) before mixing.",
+    "source": "EOS (ROCA project): seaward fresh water no deeper than about 5 m, riding on the heavier salt water"
+   },
+   {
+    "claim": "Drinking seawater dehydrates you: kidneys can only make urine less salty than seawater, so flushing the salt costs more water than you drank.",
+    "source": "NOAA Ocean Service, 'Can humans drink seawater?'; USGS Water Science School"
+   },
+   {
+    "claim": "In 1500 Vicente Yanez Pinzon noticed the sea had changed colour, sampled it, found it fresh, and reached the Amazon mouth; he named it Rio Santa Maria de la Mar Dulce (the fresh-water/sweet sea).",
+    "source": "Wikipedia 'Vicente Yanez Pinzon'; OUP blog 'This Day in World History'; Encyclopedia.com 'Pinzon, Vicente Yanez'"
+   },
+   {
+    "claim": "The lifeboat story is a hypothetical 'you' scenario built on these facts (not a specific real rescue).",
+    "source": "(framing note)"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You're dying of thirst in the middle of the ocean, and the ocean is drinkable."
+    }
+   ],
+   "hook": true,
+   "label": "DRINK THE *SEA*"
+  },
+  {
+   "id": "setting",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Your ship sinks off Brazil, and you drift away in a tiny lifeboat with your friend and no water."
+    }
+   ],
+   "label": "OFF BRAZIL"
+  },
+  {
+   "id": "sun",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "By day three your lips are cracked, and your head is pounding."
+    }
+   ],
+   "label": "DAY 3"
+  },
+  {
+   "id": "rule",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Every sailor knows the rule. Never drink the sea, because the salt dries you out even faster."
+    }
+   ]
+  },
+  {
+   "id": "dare",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But your friend has had enough. He scoops up a cup of brown water and sips it."
+    }
+   ],
+   "label": "DAY 4"
+  },
+  {
+   "id": "turn",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "He doesn't spit it out. He grins, gulps the whole cup, and shouts, \"It's sweet!\""
+    }
+   ]
+  },
+  {
+   "id": "rescue",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You drink your fill, and two days later a fishing boat pulls you out."
+    }
+   ],
+   "label": "DAY 6"
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So how can the sea be fresh, when there's no land anywhere in sight?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, you were floating on the Amazon. It pours a fifth of all the river water on Earth far out to sea."
+    }
+   ]
+  },
+  {
+   "id": "float",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Fresh water is lighter than salt water, so it rides on top of the ocean in a thin layer."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like cream poured into coffee. It sits on top for ages before it mixes in."
+    }
+   ]
+  },
+  {
+   "id": "history",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Five hundred years ago, a Spanish captain found this fresh water at sea and followed it to land."
+    }
+   ],
+   "label": "1500"
+  },
+  {
+   "id": "pay",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "He named the river the Sweet Sea. The biggest river on Earth was found by a sailor tasting the ocean."
+    }
+   ]
+  }
+ ]
+}
