@@ -4,7 +4,6 @@ Leads only: source every claim from court records, DOJ releases or serious repor
 Prefer big, plain topics (dark web, hackers, heists, casinos, scams); niche ones got no reach on long-form.
 
 ## Queue
-- (taken 6 Dec: 2020 Twitter hack, the 17-year-old phone caller; the next three queue items lack a protagonist to root for)
 - Carna botnet: an anonymous researcher hijacks 420,000 devices to map the whole internet (Darknet Diaries 13)
 - DigiNotar: one hacked Dutch certificate company lets someone spy on 300,000 Iranians' Gmail (DD 3)
 - Ukraine/FBI arrest of a fake IT support ransomware gang (Nov 2026 news; check what is public)
