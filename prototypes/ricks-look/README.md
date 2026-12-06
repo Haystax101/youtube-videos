@@ -43,8 +43,8 @@ keep the renderer, light, camera, focus, FX, caption and render plumbing exactly
    **Only use SFX folders that are in the `sfx-v1` release** (the render runners only have those): car, crickets, cuffs,
    office, radio, steps, train and typing exist only on some local machines, and a mix that uses them fails the join on
    GitHub (026 had to be joined by hand). Runner-safe extras: accordion, click, ding, glitch, hum, keyboard, plane, port,
-   stamp, tyre, truck, underwater, water, whistle, whoosh, wind. **'sea' is in the manifest but empty on the runners**
-   (028's join failed on it, 5 Dec): use surf/water instead, or join locally from the run's chunk artifacts.
+   stamp, tyre, truck, underwater, water, whistle, whoosh, wind. **Copy the template's `assets.txt` (`sfx-v1 sfx.tar`) into
+   every new episode**: without it the runners never download the effects library (028's join failed on that, 5 Dec).
 
 ## Modules
 - `look.js` renderer and post stack; `ink.js` world line art; `lensdof.js` depth of field; `tone.js` two-tone light.
