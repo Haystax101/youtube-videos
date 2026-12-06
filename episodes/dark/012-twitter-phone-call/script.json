@@ -1,0 +1,173 @@
+{
+ "title": "A Teenager Hacked Twitter With A Phone Call",
+ "channel": "dark-stories",
+ "style": "set",
+ "look": "sticky (007 courthouse family)",
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 1.0,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {},
+ "label": "ONE *CALL*",
+ "beats": [
+  {
+   "id": "hook",
+   "label": "ONE *CALL*",
+   "lines": [
+    {
+     "text": "A teenager took over the most famous accounts on Earth. All he needed was a phone call."
+    }
+   ],
+   "hook": true,
+   "hold": 0.2
+  },
+  {
+   "id": "who",
+   "label": "THE *KID*",
+   "lines": [
+    {
+     "text": "Twenty twenty. Graham Clark is seventeen, living with his family near Tampa, Florida, and he spends his nights in hacker chat rooms, looking for a way in."
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "label": "THE *TRICK*",
+   "lines": [
+    {
+     "text": "Twitter's staff are all working from home, and their work connection keeps breaking. So Graham picks up the phone. He calls them one by one, pretending to be Twitter's own tech support, and says he can fix it. All they have to do is log in on a page he sends them."
+    }
+   ]
+  },
+  {
+   "id": "fake",
+   "label": "FAKE *PAGE*",
+   "lines": [
+    {
+     "text": "The page is fake. He built it. Every password they type lands on his screen, and when their phone buzzes for a security code, they tap yes for him."
+    }
+   ]
+  },
+  {
+   "id": "keys",
+   "label": "THE *KEYS*",
+   "lines": [
+    {
+     "text": "One of them can open Twitter's secret control panel, a tool that can take over any account on the site. Now, so can Graham."
+    }
+   ]
+  },
+  {
+   "id": "tweets",
+   "label": "THE *TWEETS*",
+   "lines": [
+    {
+     "text": "On July fifteenth, the tweets start. Elon Musk. Bill Gates. Barack Obama. Joe Biden. Apple. All saying the same thing. Send me a thousand dollars in bitcoin, and I'll send you back two thousand."
+    }
+   ]
+  },
+  {
+   "id": "chaos",
+   "label": "130 *ACCOUNTS*",
+   "lines": [
+    {
+     "text": "About a hundred and thirty accounts are hit. Twitter panics and does something it has never done before. It stops every blue tick account on the planet from tweeting."
+    }
+   ]
+  },
+  {
+   "id": "money",
+   "label": "$117,000",
+   "lines": [
+    {
+     "text": "In just a few hours, people send more than a hundred and seventeen thousand dollars, straight to the gang."
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "label": "THE *TRAIL*",
+   "lines": [
+    {
+     "text": "But the money leaves a trail. Two of his helpers cashed out through crypto accounts linked to their own email addresses. And their chats lead investigators to one name. Kirk. Graham."
+    }
+   ]
+  },
+  {
+   "id": "arrest",
+   "label": "THE *ARREST*",
+   "lines": [
+    {
+     "text": "Two weeks after the hack, police knock on his family's front door. The seventeen-year-old is charged as the mastermind."
+    }
+   ]
+  },
+  {
+   "id": "bail",
+   "label": "HACKED *AGAIN*",
+   "lines": [
+    {
+     "text": "His bail hearing is held on a video call, and the link is posted in public. Pranksters flood it with rude videos and noise, and the judge has to shut it down."
+    }
+   ]
+  },
+  {
+   "id": "court",
+   "label": "3 *YEARS*",
+   "lines": [
+    {
+     "text": "In twenty twenty one, Graham pleads guilty and is sentenced to three years in a juvenile prison."
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "label": "",
+   "lines": [
+    {
+     "text": "Twitter had passwords, security codes and a whole security team. A teenager just phoned and asked them to open the door."
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "look": "sticky-007",
+   "format": "sluth"
+  },
+  "hypothesis": "Famous names everyone knows (Musk, Obama) plus a trick anyone can do (a phone call) should hold past 0:30 like the jackpot Short.",
+  "darknet_diaries": "none",
+  "facts": [
+   {
+    "claim": "Clark was 17, arrested 31 July 2020 at home in the Tampa area (Northdale), charged with 30 felonies as the mastermind",
+    "source": "https://www.npr.org/2020/07/31/897815039/florida-teen-charged-as-mastermind-of-massive-twitter-hack"
+   },
+   {
+    "claim": "Phone spear-phishing: callers posed as Twitter IT, phoned remote employees about VPN problems (common after the move to home working), sent them to a fake VPN login page; employees entered credentials and approved the multi-factor prompt; attackers reached the internal admin tool; 14-15 July 2020",
+    "source": "https://www.dfs.ny.gov/Twitter_Report"
+   },
+   {
+    "claim": "15 July 2020: about 130 accounts targeted incl. Musk, Gates, Obama, Biden, Apple; 'send bitcoin, get double back'; Twitter stopped all verified accounts tweeting",
+    "source": "https://fortune.com/2020/07/15/twitter-hacking-elon-musk-bill-gates-kanye-west-uber-apple-bitcoin-scam/"
+   },
+   {
+    "claim": "Scam netted 12.86 bitcoin, worth more than $117,000 that day; March 2021 plea, 3 years juvenile facility + 3 years probation",
+    "source": "https://www.axios.com/2021/03/16/mastermind-twitter-cryptocurrency-scam-sentence"
+   },
+   {
+    "claim": "Co-defendants Sheppard and Fazeli used Coinbase accounts registered to their personal email addresses; a leaked hacker forum database let investigators identify who was talking to Kirk#5270 (Clark's alias Kirk)",
+    "source": "https://krebsonsecurity.com/2020/07/three-charged-in-july-15-twitter-compromise/"
+   },
+   {
+    "claim": "5 Aug 2020 Zoom bail hearing flooded with porn clips and noise because the Zoom ID was public; the judge ended it early",
+    "source": "https://krebsonsecurity.com/2020/08/porn-clip-disrupts-virtual-court-hearing-for-alleged-twitter-hacker/"
+   }
+  ]
+ }
+}

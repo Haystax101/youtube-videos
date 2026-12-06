@@ -17,3 +17,4 @@
 - Long-forms: dark web bosses 325 · hitman 6 · WannaCry 3 · North Korea 1 (TalkTalk and VTech not uploaded yet)
 
 2026-12-05 08:40 UTC (17 subs, 11,282 views): Video poker 3,551 · Courthouse 1,609 · Stuxnet 1,278 · Mt Gox 1,212 · TalkTalk 1,168 (uploaded 4 Dec, 19 h) · Phone hackers 1,122 · Bayonet 901 · Citibank 142. Long-forms: bosses 325, hitman 8, WannaCry 3, NK 1. VTech and hospital hack not uploaded yet.
+2026-12-06 08:40 UTC (17 subs, 12,519 views): Video poker 3,552 · Courthouse 1,613 · Stuxnet 1,278 · TalkTalk 1,226 · Mt Gox 1,212 · VTech 1,144 (uploaded 5 Dec, ~18 h, 21 likes) · Phone hackers 1,124 · Bayonet 901 · Citibank 142. Long-forms: bosses 325, hitman 12, WannaCry 3, NK 1. Hospital hack and popcorn bitcoin not uploaded yet.
