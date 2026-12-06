@@ -4,12 +4,14 @@ Leads only: source every claim from court records, DOJ releases or serious repor
 Prefer big, plain topics (dark web, hackers, heists, casinos, scams); niche ones got no reach on long-form.
 
 ## Queue
+- (taken 6 Dec: 2020 Twitter hack, the 17-year-old phone caller; the next three queue items lack a protagonist to root for)
 - Carna botnet: an anonymous researcher hijacks 420,000 devices to map the whole internet (Darknet Diaries 13)
 - DigiNotar: one hacked Dutch certificate company lets someone spy on 300,000 Iranians' Gmail (DD 3)
 - Ukraine/FBI arrest of a fake IT support ransomware gang (Nov 2026 news; check what is public)
 - ASOS "hacked" push alert (Oct 2026): only if more is public
 
 ## Made (posted or ready)
+- 012 Twitter phone-call hack (Graham Clark 2020; NYDFS report, NPR, Axios, Krebs), 6 Dec 2026
 - 011 Silk Road double-click thief (James Zhong, popcorn tin; DOJ SDNY + CNBC), 5 Dec 2026
 - 010 Operation Justina (DD 14): hospital DDoS, Disney cruise rescue, 4 Dec 2026
 - 001 Operation Bayonet / AlphaBay (posted 26 Nov, 900 views by 2 Dec)
