@@ -1,0 +1,199 @@
+{
+ "title": "The sport that keeps kicking people in the head",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": false,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 0.3,
+ "music": {
+  "mood": "epic"
+ },
+ "pronounce": {},
+ "label": "GUESS THE *SPORT*",
+ "experiment": {
+  "vars": {
+   "music": "epic",
+   "ending_cta": "comment_next",
+   "speed": 1.12,
+   "narrator": "chatterbox_michael",
+   "hook_form": "dare",
+   "format": "gary_you",
+   "premise": "absurd_event",
+   "ending": "survives",
+   "look": "ricks",
+   "length": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d"
+  },
+  "ending_cta": "comment_next",
+  "hypothesis": "A dare hook ('guess the sport') with a graceful-but-brutal paradox; a 'you' survival story with a bright pool set and a big lift; tests epic music, the slowest pace arm (1.12) and the dare hook.",
+  "scores": {
+   "fact": 4,
+   "arc": 4,
+   "hook": 4,
+   "pace": 4,
+   "craft": 5
+  },
+  "facts": [
+   {
+    "claim": "USOC sports-medicine director Bill Moreau estimated about half the synchronized swimmers he supervised had sustained a concussion; USA Synchro CEO Myriam Glez: '100 percent of my athletes will get a concussion at some point.'",
+    "source": "NPR, 'When Swimmers Get Out Of Sync, The Result Can Be A Kick In The Head' (16 Aug 2016); SwimSwam, 'The Darker Side Of Synchronized Swimming'"
+   },
+   {
+    "claim": "Common causes are kicks or elbows to the head from teammates during close formations and lifts/throws, where swimmers are launched into the air.",
+    "source": "Team USA Artistic Swimming coaching material 'Concussions' (archive.teamusa.com); AP 'Brutal beauty: Is artistic swimming Tokyo's toughest sport?' (2021)"
+   },
+   {
+    "claim": "Elite artistic swimmers train up to about eight hours a day, much of it upside down and holding their breath; they set their hair with unflavoured gelatin and wear nose clips.",
+    "source": "AP 'Brutal beauty' (2021); NZ Herald on Tokyo 2020 artistic swimmers"
+   },
+   {
+    "claim": "The 'eggbeater' kick is powerful enough to hold swimmers high out of the water and to lift and throw a teammate.",
+    "source": "AP 'Brutal beauty' (2021)"
+   },
+   {
+    "claim": "Swimmers must keep smiling and performing for the judges; artistic impression is scored.",
+    "source": "NPR 2016; World Aquatics artistic swimming scoring (artistic impression)"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "I dare you to guess the Olympic sport that keeps kicking people in the head."
+    }
+   ],
+   "hook": true,
+   "label": "GUESS THE *SPORT*"
+  },
+  {
+   "id": "setting",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You join a synchronized swimming team. Nose clip, sparkly costume, hair glued down with gelatin."
+    }
+   ],
+   "label": "DAY 1"
+  },
+  {
+   "id": "train",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You train eight hours a day, upside down, holding your breath."
+    }
+   ],
+   "label": "WEEK 1"
+  },
+  {
+   "id": "crowd",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Underwater, eight swimmers twist and kick inches apart, and nobody can see a thing."
+    }
+   ]
+  },
+  {
+   "id": "lift",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then comes the big lift. Your teammates launch a girl into the air, and she comes down feet first."
+    }
+   ],
+   "label": "WEEK 6"
+  },
+  {
+   "id": "kick",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Her heel cracks you right on the head. Your ears ring, and the pool goes blurry."
+    }
+   ]
+  },
+  {
+   "id": "smile",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But the judges are watching, so you keep smiling until the music stops."
+    }
+   ]
+  },
+  {
+   "id": "doc",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The team doctor checks your eyes. Concussion."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So how does such a graceful sport hit this hard?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, the swimmers stay inches apart, and their kicks are strong enough to throw a person out of the water."
+    }
+   ]
+  },
+  {
+   "id": "blind",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Under the surface they can't see each other, and there are no helmets."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like a dance routine in the dark, where everyone's feet are hammers."
+    }
+   ]
+  },
+  {
+   "id": "pay",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "One national team boss said every single athlete will get a concussion. And they all keep smiling."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Comment what you want to know next."
+    }
+   ]
+  }
+ ]
+}
