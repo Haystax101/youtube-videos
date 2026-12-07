@@ -1,0 +1,186 @@
+{
+ "title": "They froze their ship into the ice on purpose",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": false,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.2,
+ "cb_speed": 1.2,
+ "tail": 0.3,
+ "music": {
+  "mood": "chiptune"
+ },
+ "pronounce": {
+  "Fridtjof": "Frit-yoff",
+  "Nansen": "Nan-sen"
+ },
+ "label": "FROZEN *ON PURPOSE*",
+ "experiment": {
+  "vars": {
+   "music": "chiptune",
+   "ending_cta": "comment_next",
+   "speed": 1.2,
+   "narrator": "chatterbox_michael",
+   "hook_form": "dare",
+   "format": "gary_you",
+   "premise": "life_change",
+   "ending": "survives",
+   "look": "ricks",
+   "length": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d"
+  },
+  "ending_cta": "comment_next",
+  "hypothesis": "A dare hook on a bold 'you' survival year (frozen in on purpose), a cold blue-white world with polar bears and cracking ice; tests chiptune, the 1.2 pace arm and the dare hook again; an adventure-history premise like 026 snow cruiser (our best Ricks-look reach).",
+  "scores": {
+   "fact": 5,
+   "arc": 4,
+   "hook": 4,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "MOSAiC (2019-2020): the German research icebreaker Polarstern was frozen into an Arctic ice floe on purpose in October 2019 and drifted with the ice; the expedition lasted 389 days and was the largest Arctic research expedition ever.",
+    "source": "MOSAiC expedition, 'The expedition in numbers' (mosaic-expedition.org); Wikipedia 'MOSAiC Expedition'"
+   },
+   {
+    "claim": "More than 60 polar bears were sighted near Polarstern; polar bear guards protected people working on the ice.",
+    "source": "MOSAiC 'The expedition in numbers'; Nixdorf et al., MOSAiC overview (PMC10290051)"
+   },
+   {
+    "claim": "Polar night with temperatures near minus 40 degrees C; ice dynamics (cracks and ridges) repeatedly damaged the ice camp and eventually broke up the central observatory floe (31 July 2020).",
+    "source": "NOAA Arctic Report Card on MOSAiC (arctic.noaa.gov); Scientific Data / The Cryosphere papers on the MOSAiC drift (tc-2021-80)"
+   },
+   {
+    "claim": "The Transpolar Drift carried Polarstern across the central Arctic, about 3,400 km on a zigzag course, reaching 88 deg 36 min N.",
+    "source": "MOSAiC 'The expedition in numbers'; The Cryosphere 15, 3897 (2021)"
+   },
+   {
+    "claim": "MOSAiC followed the drift of Fridtjof Nansen's Fram (1893-1896), which was deliberately frozen in, with a rounded hull designed so pack-ice pressure would lift it rather than crush it.",
+    "source": "NOAA Arctic Report Card on MOSAiC; Fram Museum (frammuseum.no); Wikipedia 'Fram'"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "I dare you to freeze your ship into the Arctic ice on purpose, and live there for a whole year."
+    }
+   ],
+   "hook": true,
+   "label": "FROZEN *ON PURPOSE*"
+  },
+  {
+   "id": "setting",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's twenty nineteen. You're a scientist on an icebreaker, and the captain switches off the engines in the ice."
+    }
+   ],
+   "label": "DAY 1"
+  },
+  {
+   "id": "dark",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then the sun sets and doesn't come back for months. It's forty below, and your eyelashes freeze."
+    }
+   ],
+   "label": "MONTH 1"
+  },
+  {
+   "id": "bears",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Polar bears keep wandering past, more than sixty of them, so a guard with a flare gun follows you everywhere."
+    }
+   ]
+  },
+  {
+   "id": "cracks",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then the ice cracks. A split opens right through your camp, and you drag the tents to safety."
+    }
+   ],
+   "label": "MONTH 5"
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So why would anyone trap a ship in the ice and let it go?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, Arctic ice never stands still. Wind and currents carry it across the ocean like a slow conveyor belt."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like dropping a rubber duck in a river to see where the water goes. Your ship is the duck."
+    }
+   ]
+  },
+  {
+   "id": "far",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "By the end, the ice has carried you more than three thousand kilometres."
+    }
+   ],
+   "label": "DAY 389"
+  },
+  {
+   "id": "pay",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "And the trick is old. In eighteen ninety three, Fridtjof Nansen did it first, in a wooden ship with a round hull, so the ice squeezed it up."
+    }
+   ],
+   "label": "1893"
+  },
+  {
+   "id": "irony",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The most high tech Arctic expedition ever was following a wooden ship."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Comment what you want to know next."
+    }
+   ]
+  }
+ ]
+}
