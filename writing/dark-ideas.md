@@ -10,6 +10,7 @@ Prefer big, plain topics (dark web, hackers, heists, casinos, scams); niche ones
 - ASOS "hacked" push alert (Oct 2026): only if more is public
 
 ## Made (posted or ready)
+- 013 Silk Road founder caught by a staged library argument (Ross Ulbricht; DEA/SDNY, KQED, NYT via Sophos, NPR), 7 Dec 2026
 - 012 Twitter phone-call hack (Graham Clark 2020; NYDFS report, NPR, Axios, Krebs), 6 Dec 2026
 - 011 Silk Road double-click thief (James Zhong, popcorn tin; DOJ SDNY + CNBC), 5 Dec 2026
 - 010 Operation Justina (DD 14): hospital DDoS, Disney cruise rescue, 4 Dec 2026

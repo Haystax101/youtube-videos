@@ -1,0 +1,166 @@
+{
+ "title": "The Dark Web King Was Caught By A Fake Argument",
+ "channel": "dark-stories",
+ "style": "set",
+ "look": "sticky (007 courthouse family)",
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 1.0,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {
+  "Ulbricht": "Ulbrikt"
+ },
+ "label": "FAKE *FIGHT*",
+ "beats": [
+  {
+   "id": "hook",
+   "label": "FAKE *FIGHT*",
+   "lines": [
+    {
+     "text": "The king of the dark web was caught by a fake argument. All the police needed was his laptop to stay open."
+    }
+   ],
+   "hook": true,
+   "hold": 0.2
+  },
+  {
+   "id": "who",
+   "label": "THE *KING*",
+   "lines": [
+    {
+     "text": "Twenty eleven. Ross Ulbricht is a young American with a laptop and a secret. He runs Silk Road, the dark web's biggest black market, under a fake name. Dread Pirate Roberts. On it, anyone can buy almost anything, paid in bitcoin, and nobody knows who runs it."
+    }
+   ]
+  },
+  {
+   "id": "lock",
+   "label": "THE *LOCK*",
+   "lines": [
+    {
+     "text": "Everything lives on that one laptop. The market, the money, even his diary. And the moment the lid shuts, it all locks behind a code nobody can crack. To catch him, police need it open, with him logged in."
+    }
+   ]
+  },
+  {
+   "id": "slip",
+   "label": "THE *SLIP*",
+   "lines": [
+    {
+     "text": "The first clue is tiny. Before the site even launched, someone called Altoid posted, asking if anyone had seen Silk Road. Months later, that same name asked for coding help, and left an email address. His own name, at Gmail."
+    }
+   ]
+  },
+  {
+   "id": "ids",
+   "label": "9 FAKE *IDS*",
+   "lines": [
+    {
+     "text": "Then border officers stop a package of nine fake identity cards. Every one has the same face. His. Agents knock on his door, and he won't answer their questions."
+    }
+   ]
+  },
+  {
+   "id": "plan",
+   "label": "THE *PLAN*",
+   "lines": [
+    {
+     "text": "Now they know who he is. But if they burst in, he just slams the lid. So they wait, and watch. He likes working on his laptop in public places."
+    }
+   ]
+  },
+  {
+   "id": "library",
+   "label": "THE *LIBRARY*",
+   "lines": [
+    {
+     "text": "October first, twenty thirteen. Ross sits down in a quiet public library in San Francisco, doesn't notice the people at the tables around him, opens his laptop, and logs in to Silk Road."
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "label": "THE *FIGHT*",
+   "lines": [
+    {
+     "text": "Then, right behind him, a man and a woman start arguing. Loudly. Ross turns round to look. They are both undercover agents."
+    }
+   ]
+  },
+  {
+   "id": "grab",
+   "label": "THE *GRAB*",
+   "lines": [
+    {
+     "text": "In that second, another agent slides the laptop across the table. Still open. Still logged in. Everything is right there on the screen."
+    }
+   ]
+  },
+  {
+   "id": "court",
+   "label": "*LIFE*",
+   "lines": [
+    {
+     "text": "His chats, his diary and his money are all used against him. In twenty fifteen, Ross is convicted, and a judge sentences him to life in prison, with no chance of parole."
+    }
+   ]
+  },
+  {
+   "id": "pardon",
+   "label": "THE *PARDON*",
+   "lines": [
+    {
+     "text": "Ten years later, in twenty twenty five, the new president pardons him, and he walks free."
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "label": "",
+   "lines": [
+    {
+     "text": "He built a lock nobody could break. He was beaten by two strangers pretending to argue."
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "look": "sticky-007",
+   "format": "sluth"
+  },
+  "hypothesis": "The biggest dark web name plus a heist-like sting (keep the laptop open) should hold like the jackpot Short; the hero prop is the laptop that must not close.",
+  "darknet_diaries": "none",
+  "facts": [
+   {
+    "claim": "1 Oct 2013: Ulbricht arrested at the Glen Park branch of the San Francisco Public Library; agents staged a lovers' quarrel to distract him from his open laptop and grabbed it before he could close it",
+    "source": "https://kqed.org/news/12023762/2013-sf-sting-captured-ross-ulbricht-silk-road-operator-pardoned-by-trump"
+   },
+   {
+    "claim": "Trial testimony (agent Tom Kiernan): the staged quarrel drew his attention from the screen; files extracted from the laptop",
+    "source": "https://www.businessinsider.in/the-fbi-staged-a-lovers-fight-to-catch-the-alleged-kingpin-of-the-webs-biggest-illegal-drug-marketplace/articleshow/45982727.cms"
+   },
+   {
+    "claim": "IRS agent Gary Alford found an early 2011 'altoid' post asking if anyone had seen Silk Road, before it was known; a later altoid post asking for programming help listed rossulbricht@gmail.com (NYT 27 Dec 2015)",
+    "source": "https://news.sophos.com/en-us/2015/12/29/silk-road-founder-was-tracked-down-by-a-googling-tax-agent"
+   },
+   {
+    "claim": "10 Jul 2013 border officers intercepted a package of nine counterfeit IDs with the same photo; agents visited him on 26 Jul and he declined to answer questions about them",
+    "source": "https://www.newsweek.com/how-federal-agents-closed-silk-road-206"
+   },
+   {
+    "claim": "29 May 2015: sentenced in Manhattan federal court to life in prison (no parole in the federal system)",
+    "source": "https://www.dea.gov/press-releases/2015/05/29/ross-ulbricht-aka-dread-pirate-roberts-sentenced-manhattan-federal-court"
+   },
+   {
+    "claim": "21 Jan 2025: President Trump gave Ulbricht a full and unconditional pardon",
+    "source": "https://npr.org/2025/01/21/nx-s1-5270051/trump-pardons-dark-web-marketplace-creator-ross-ulbricht"
+   }
+  ]
+ }
+}
