@@ -50,8 +50,12 @@ const ROPES = [0, 1, 2].map(() => { const r = X.addProp(new THREE.Mesh(new THREE
 const SIXTY = X.addProp((() => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'); x.font = '800 150px Poppins, Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillStyle = '#ffd23a'; x.strokeStyle = '#17121c'; x.lineWidth = 16; x.beginPath(); x.roundRect(40, 30, 432, 196, 50); x.fill(); x.stroke(); x.fillStyle = '#17121c'; x.fillText('60+', 256, 136);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, depthWrite: false, toneMapped: false, fog: false })); s.renderOrder = 9; s.userData.noDepth = s.userData.noCheck = true; s.userData.inkClass = 'hidden'; return s; })());
-const props0 = () => { for (const o of [MUG, BOARD, CORER, FLARE, CRATE]) o.visible = false; FROST.state.k = 0; };
+const props0 = () => { for (const o of [MUG, BOARD, CORER, FLARE, CRATE]) o.visible = false; FROST.state.k = 0; for (const c of [YOU, GUARD, CAPTAIN, ...COLL]) c.head.rotation.y = 0; };   // pose() does not reset head yaw
 const BEARS = [0, 1, 2, 3, 4].map(i => X.addBeast(ARC.polarBear(THREE, { seed: i + 1, scale: [1.3, 0.95, 1.05, 0.9, 0.95][i] })));
+// YOU's frost over A's range as a pure function of t (B's range keeps FROST.state.k)
+FROST.state.fn = (t) => { if (t >= TB(5)) return null; const Tf2 = WT(2, 'freeze');
+  if (t >= WT(4, 'and')) return 0.9; if (t >= TB(4)) return 0.8; if (t >= WT(3, 'a')) return 0.85; if (t >= TB(3)) return 0.7;
+  if (t >= WT(2, 'your')) return lerp(0.25, 1, ease(Tf2 - 0.25, Tf2 + 0.15, t)); if (t >= WT(0, 'and') && t < TB(1)) return 0.25; return 0; };
 X.P030 = { YOU, CAPTAIN, GUARD, COLL, FROST, ARC, W, P, BEARS, props: { MUG, BOARD, CORER, FLARE, THERMO, CRATE }, props0 };
 
 // ---------------- helpers ----------------
@@ -163,7 +167,7 @@ const T4b = (WT(1, 'off') + WT(1, 'engines')) / 2 + 0.12;
 { const t0 = TB(3), Tb = WT(3, 'bears'), BA = V(2.6, 0, 12.4), BB = V(-3.0, 0, 12.2), YP = P(-0.9, 0, 14.6);
   shot(t0, 'in', hold(t0, { tg: P(0.2, 1.15, 13.2), w: 3.6, yaw: 172, elev: 1, fov: 40 }, [{ T: Tb, f: 12, w: 3.3 }], { push: 0.0012, type: 'ws' }),
   (u, t) => { props0(); FROST.state.k = 0.7; bearAt(BEARS[0], BA, BB, t, t0 - 0.5, { speed: 0.6 });
-    place(YOU, YP, RY(195), 'idle', [[0, 'focus'], [Tb, 'shock']], t, { still: true, fr: [0.12, 0.2, 0.25], hl: [-0.35, 1.2, 0.2], hr: [0.3, 1.0, 0.1] }); YOU.head.rotation.y += lerp(0, 0.5, ease(Tb, Tb + 0.25, t)); YOU.root.updateMatrixWorld(true); },
+    place(YOU, YP, RY(195), 'idle', [[0, 'focus'], [Tb, 'shock']], t, { still: true, fr: [0.12, 0.2, 0.25], hl: [-0.35, 1.2, 0.2], hr: [0.3, 1.0, 0.1] }); YOU.head.rotation.y = lerp(0, 0.35, ease(Tb, Tb + 0.25, t)); YOU.root.updateMatrixWorld(true); },
   S_({ focusOn: YOU, ...NIGHT, dofType: 'ws', beams: 0.4 }));
 }
 // A9 ('more' - 'a'): looking out from the camp edge across the floodlit ice: bears everywhere at different distances;
@@ -184,7 +188,7 @@ const T4b = (WT(1, 'off') + WT(1, 'engines')) / 2 + 0.12;
   (u, t) => { props0(); CORER.visible = true; FLARE.visible = true; FROST.state.k = 0.85;
     X.walkTo(YOU, YA, YB, u, 0, uStop, RY(0), 'hold', [[0, 'focus'], [Tev + 0.1, 'sceptical']], t, { hr: [0.12, 1.12, 0.35], hl: [-0.1, 1.0, 0.35] });
     const gl = Math.sin(t * 3.1) * 0.6; X.walkTo(GUARD, GA, GB, u, 0.04, Math.min(1, uStop + 0.04), RY(0), 'idle', [[0, 'focus'], [Tg, 'sceptical'], [Tev + 0.15, 'surprised']], t, { hr: [0.34, 1.5, 0.3], look: 1 });
-    if (t > Tev + 0.05) { GUARD.body.rotation.x = -0.12 * Math.exp(-(t - Tev) * 6); } GUARD.head.rotation.y += t < Tev ? gl * 0.5 : 0; GUARD.root.updateMatrixWorld(true); aimProp(FLARE, V(0.25, 1, 0.1), V(0, 0, 1)); },
+    if (t > Tev + 0.05) { GUARD.body.rotation.x = -0.12 * Math.exp(-(t - Tev) * 6); } GUARD.head.rotation.y = t < Tev ? clamp(gl * 0.5, -0.3, 0.3) : 0; GUARD.root.updateMatrixWorld(true); aimProp(FLARE, V(0.25, 1, 0.1), V(0, 0, 1)); },
   S_({ focusOn: YOU, ...NIGHT }));
   fx(Tev + 0.05, 'dust', () => P(-0.25, 0.05, -2.4), 0.6); }
 
@@ -216,7 +220,7 @@ const CRK = (() => { const g = new THREE.Group(), mk = (c) => new THREE.MeshBasi
     const j = clamp((t - Tcr - 0.04) / 0.42), hop = Math.sin(j * Math.PI) * 0.3, back = ease(Tcr + 0.04, Tcr + 0.46, t) * 0.7;
     place(YOU, P(FAR.x - 0.35 - back, 0, FAR.z - 0.5).add(V(0, hop, 0)), RY(64), 'idle', [[0, 'focus'], [Tcr - 0.02, 'shock']], t,
       t < Tcr ? { hl: [-0.3, 1.05, 0.25], hr: [0.3, 1.05, 0.25] } : { still: true, hl: [-0.45, 1.62, 0.25], hr: [0.45, 1.62, 0.25], fl: [-0.12, 0.14 * Math.sin(j * Math.PI), 0.18] });
-    if (t < Tcr) { YOU.head.rotation.x += 0.25; YOU.root.updateMatrixWorld(true); } },
+    if (t < Tcr) { YOU.head.rotation.x = 0.25; YOU.root.updateMatrixWorld(true); } },
   S_({ focusOn: YOU, xf: true, ...NIGHT, crack: [0, 0], noCables: true, dofType: 'ws', beams: 0.5 }));
   kick([[Tcr + 0.02, 1.0], [Tcr + 0.24, 1.6]]);
   fx(Tcr - 0.02, 'impact', () => atU(0.05).add(V(0, 0.1, 0)), 0.6); fx(Tcr + 0.08, 'dust', () => atU(0.3).add(V(0, 0, 0.35)), 0.35); fx(Tcr + 0.17, 'dust', () => atU(0.62).add(V(0, 0, -0.4)), 0.35); fx(Tcr + 0.26, 'impact', () => atU(0.9).add(V(0, 0.08, 0.3)), 0.3); }

@@ -106,9 +106,10 @@ shot(t0, 'day', hold(t0, { tg: RD.clone().add(V(0.25, 1.05, 0.8)), w: 2.3, yaw: 
 // B5b: "in a river to see where the water goes": the duck bobs away downstream; YOU follows along the bank, pointing
 const DK0 = (t) => ease(TDROP + 0.3, WT(7, 'Your') + 0.6, t) * 0.62 + (t > WT(7, 'Your') ? (t - WT(7, 'Your')) * 0.01 : 0);
 { const t0 = WT(7, 'river'), Tw = WT(7, 'water'), t1 = WT(7, 'Your');
-shot(t0, 'day', hold(t0, { tg: wp(RIV, V(-0.4, 0.85, -1.4)), w: 2.9, yaw: 12, elev: 6, fov: 40 }, [{ T: t0 + 0.1, dur: t1 - t0 - 0.1, tg: wp(RIV, V(1.6, 0.85, -1.4)) }, { T: Tw - 0.03, f: 12, wMul: 0.92 }], { push: 0.0012, type: 'fs' }),
-  (u, t) => { RIV.userData.update(t); walkTo(YOUS, RD, RF[0], u, 0.05, 0.9, 0, 'point', [[t0, 'happy'], [Tw, 'grin']], t, { hr: [0.46, 1.3, 0.5] });
-    DUCK.visible = true; DUCK.userData.setFunnel(0); const k = DK0(t) * 0.65 + 0.08; DUCK.position.copy(duckAt(k, t)); DUCK.rotation.set(0, 0.25 * Math.sin(t * 2.2), 0.08 * Math.sin(t * 3.1)); rings(duckAt(k, t), t, t0 - 0.2, 2, 0.8); },
+  const WEND = RD.clone().lerp(RF[0], 0.45);   // a short stroll (about 1.7 m): slow strides, no leg flicker at 30 fps
+shot(t0, 'day', hold(t0, { tg: wp(RIV, V(-0.4, 0.85, -1.4)), w: 2.9, yaw: 12, elev: 6, fov: 40 }, [{ T: t0 + 0.1, dur: t1 - t0 - 0.1, tg: wp(RIV, V(0.7, 0.85, -1.2)) }, { T: Tw - 0.03, f: 12, wMul: 0.92 }], { push: 0.0012, type: 'fs' }),
+  (u, t) => { RIV.userData.update(t); const uu = clamp((t - t0) / (t1 - t0)); walkTo(YOUS, RD, WEND, uu, 0.02, 0.97, 0, 'point', [[t0, 'happy'], [Tw, 'grin']], t, { hr: [0.46, 1.3, 0.5], step: 0.7 });
+    DUCK.visible = true; DUCK.userData.setFunnel(0); const k = DK0(t0) * 0.65 + 0.08 + (DK0(t) - DK0(t0)) * 0.28; DUCK.position.copy(duckAt(k, t)); DUCK.rotation.set(0, 0.25 * Math.sin(t * 2.2), 0.08 * Math.sin(t * 3.1)); rings(duckAt(k, t), t, t0 - 0.2, 2, 0.8); },
   { place: 'b_river', dofType: 'fs', focusOn: YOUS, noFit: true });
    }
 // B6: "Your ship is the duck": close on the duck in the water; a little red ship's funnel grows on its back on 'ship',

@@ -777,8 +777,9 @@ export function thermometer(T, o = {}) { const root = new T.Group(); root.name =
 
 // ================================================================ FACES AND PARKAS =================================
 // frosted eyelashes and brows, drawn on the sticky face layer (face units: eyes at (+-0.275, 0.05), brows ~ -0.21)
-export function frostFace() { const st = { k: 0 };
-  const draw = (x, S, expr) => { const kk = st.k; if (kk <= 0.02) return; x.save(); const u = S / (0.76 * Math.PI); x.setTransform(u, 0, 0, u, S / 2, S / 2); x.lineJoin = 'round'; x.lineCap = 'round';
+export function frostFace() { const st = { k: 0, fn: null }; let cur = 0;   // st.fn(t) -> k (optional): frost as a pure function of time, so renderFrame(t) is deterministic
+  const kAt = (t) => { const v = st.fn ? st.fn(t) : null; return Math.round(Math.max(0, Math.min(1, v == null ? st.k : v)) * 20) / 20; };
+  const draw = (x, S, expr) => { const kk = cur; if (kk <= 0.02) return; x.save(); const u = S / (0.76 * Math.PI); x.setTransform(u, 0, 0, u, S / 2, S / 2); x.lineJoin = 'round'; x.lineCap = 'round';
     const wide = expr === 'shock' || expr === 'surprised', closed = expr === 'happy' || expr === 'kind' || expr === 'laugh' || expr === 'pain';
     const ink = '#1a2a48', ice = '#f4fbff', iceB = '#bfe2ff';
     for (const d of [-1, 1]) { const ex = d * 0.275, ey = 0.05, top = ey - (wide ? 0.24 : closed ? 0.02 : 0.12);
@@ -796,7 +797,7 @@ export function frostFace() { const st = { k: 0 };
     // rime specks on the cheeks
     for (let i = 0; i < 10; i++) { const sx = (h01(i * 3.1) - 0.5) * 0.9, sy = 0.25 + h01(i * 5.7) * 0.25; if (Math.abs(sx) < 0.12 && sy > 0.3) continue; x.fillStyle = `rgba(255,255,255,${0.8 * kk})`; x.beginPath(); x.arc(sx, sy, 0.01 + h01(i) * 0.008, 0, TAU); x.fill(); }
     x.restore(); };
-  return { state: st, spec: { drawExtra: draw, faceKey: () => Math.round(st.k * 10) } }; }
+  return { state: st, kAt, spec: { drawExtra: draw, faceKey: (t) => { cur = kAt(t); return 'f' + cur; } } }; }
 
 // matching body spec for a parka figure (puffy quilted torso, gloves and snow trousers on the limbs, boots)
 export function parkaSpec(seed, o = {}) { const col = o.color || '#ef4a24';
