@@ -621,7 +621,7 @@ export function makeSticky(THREE, spec = {}) {
         if (nod) { head.rotation.x += nod; body.position.y -= 0.008 * nod / 0.07; L.lift += 0.05 * nod / 0.07; } }
       const tq = L.talkM ? Math.round(lvl * 6) : Math.round(talk * 6);
       L.turn = Math.round(THREE.MathUtils.clamp(api.turn ?? autoTurn, -1, 1) * 10) / 10;
-      const key = [expr, L.from, k, tq, L.talkM, L.turn, L.blink, L.gx.toFixed(3), L.gy.toFixed(3), L.lift.toFixed(3), L.mw.toFixed(3), F_SWEAT(expr) ? Math.floor(t * 15) : 0].join('|'); if (key === lastFace) return; lastFace = key;
+      const key = [expr, L.from, k, tq, L.talkM, L.turn, L.blink, L.gx.toFixed(3), L.gy.toFixed(3), L.lift.toFixed(3), L.mw.toFixed(3), F_SWEAT(expr) ? Math.floor(t * 15) : 0, spec.faceKey ? spec.faceKey(t) : ''].join('|'); if (key === lastFace) return; lastFace = key;   // spec.faceKey (ep 030 frost): redraw when it changes
       drawStickyFace(fx, FS, faceSpec, expr, t, tq / 6, L);
       if (extraFace) {   // old drawExtra callbacks draw in the previous face frame (eye at S/2 + 70*S/512, 0.55*S): map that onto the new eyes
         const k = FS / SPAN, ox = FS / 2 + 70 * FS / 512, oy = 0.55 * FS, nx = FS / 2 + EX * k, ny = FS / 2 + EY * k, s = 0.8;
