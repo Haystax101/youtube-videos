@@ -274,7 +274,7 @@ shot(W_('ids', "won't") - 0.2, 'room', 'room', pv(ROOM, [2.6, 1.5, 1.0], [1.7, 1
 shot(B_('plan'), 'room', 'room', roomWide(), (u, t) => { typer(ROSS, t, 1, 'focus', { turn: -0.25 }); }, { xf: 1, noFit: 1 });
 shot(W_('plan', 'burst'), 'lib', 'lib', camOf(LIB, LC.lid, 0.08, 0.4), (u, t) => { LID = ease(0.4, 0.6, u); rossLib(t, 0, 'smug', { hl: [-0.12, 0.95, 0.5], hr: [0.12, 0.95, 0.5] }); }, { xf: 1, noFit: 1 });
 shot(W_('plan', 'so'), 'lib', 'lib', pv(LIB, [-1.25, 1.5, -0.95], [1.4, 1.2, 1.9], 50, [-1.1, 1.48, -0.8], null, 47, 0.4), (u, t) => { patrons(t, 8); couple(t, 0); LID = 1;
-  walkTo(ROSS, Li(2.6, 2.7), Li(0.75, 1.05), u, 0.05, 0.95, RY(-135), 'idle', 'neutral', t); }, { xf: 1, noFit: 1 });
+  walkTo(ROSS, Li(2.9, 1.55), Li(0.75, 1.05), u, 0.05, 0.95, RY(-105), 'idle', 'neutral', t); }, { xf: 1, noFit: 1 });
 // ---- THE LIBRARY: he sits, the people around him, he logs in
 shot(B_('library'), 'lib', 'lib', camOf(LIB, LC.face, 0.1, 0.5), (u, t) => { rossLib(t, 0.4, 'neutral'); couple(t, 0); patrons(t); LID = 1 - ease(0.1, 0.5, u); }, { xf: 1, noFit: 1 });
 shot(W_('library', "doesn't"), 'lib', 'lib', camOf(LIB, LC.couple, 0.1, 0.5), (u, t) => { couple(t, 0); rossLib(t, 1, 'focus'); patrons(t); place(GRAB, Li(LA.agentFloor ? LA.agentFloor[0] : 0, LA.agentFloor ? LA.agentFloor[2] : -0.6), 0, 'sit', 'neutral', t, { seat: LA.agentSeat ? LA.agentSeat[1] : 0.47 }); }, { noFit: 1 });
