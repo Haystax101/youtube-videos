@@ -9,7 +9,7 @@
 // so it also reads alone: knocked off, floating, upside down or piled up. hat.userData.bottom = lowest y when worn.
 // Kinds: tricorn, captain, bandana, knit, straw, bicorn, and the simple Ricks hats beanie, flatcap, bowler, chef, and the
 // polar furhood (parka hood with a fur ruff round the face; opts.fur) and aviator (1930s leather flying cap, goggles up),
-// and the 1920s kepi (Greek officer's peaked cap; kepiroyal or opts.braid = gold royal braid), nursecap (Red Cross veil), homburg, topper. Each is under ~4.5k triangles.
+// and the 1920s kepi (Greek officer's peaked cap; kepiroyal or opts.braid = gold royal braid), nursecap (Red Cross veil), homburg, topper, and the WW2 US M1 steel helmet m1 (ep 031). Each is under ~4.5k triangles.
 // makeHat(THREE, kind, { flat: true }) gives flat cel colours (no textures, 2-tone ramp, simple lines) for 2D cut-out figures.
 import { paint, rng, shade, blotch } from './kit.js';
 import { addInk } from '../smol-look/bighead.js';
@@ -448,6 +448,14 @@ function kepi(THREE, o) {   // 1920 Greek army officer's peaked cap: a stiff kha
   const cr = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.008, 0.012), mat(THREE, '#f4f2ee', null, { roughness: 0.5 })); cr.position.z = 0.006; bd.add(cr); const cr2 = cr.clone(); cr2.rotation.z = Math.PI / 2; bd.add(cr2);
   if (o.braid) { const cw = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.016, 0.03, 5), gold); cw.position.set(0, 0.056, 0); bd.add(cw); }
   g.userData.bottom = 0.07; return g; }
+function m1(THREE, o) {   // WW2 US M1 steel helmet (ep 031): a deep round dome with a flared, rolled rim, low over the ears, and a chin strap hanging loose
+  const g = new THREE.Group();
+  const prof = [[0.318, 0.0], [0.312, 0.01], [0.3, 0.026], [0.29, 0.064], [0.272, 0.128], [0.236, 0.196], [0.17, 0.255], [0.09, 0.287], [0.0, 0.298]];
+  const sh = new THREE.Mesh(shell(THREE, prof, 0.012, 48), mat(THREE, o.color, null, { roughness: 0.62 })); sh.scale.set(1, 1, 1.06); g.add(sh);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.318, 0.011, 8, 56).rotateX(Math.PI / 2), mat(THREE, shade(o.color, 0.82), null, { roughness: 0.6 })); rim.scale.set(1, 1, 1.06); g.add(rim);
+  const sm = mat(THREE, o.strap || '#7a6a42', null, { roughness: 0.8 });
+  for (const s of [-1, 1]) { const st = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.008, 5, 14, Math.PI * 0.9), sm); st.position.set(s * 0.295, -0.035, 0.04); st.rotation.set(0, Math.PI / 2, Math.PI * 1.05); g.add(st); }
+  g.position.y = 0.02; g.userData.bottom = 0.02; return g; }
 function nursecap(THREE, o) {   // 1920 Red Cross nurse's starched white head-veil: a stiff band across the brow with a red cross, a soft cap and veil falling behind and beside the head
   const g = new THREE.Group(), wm = mat(THREE, o.color, null, { roughness: 0.85, side: THREE.DoubleSide }), rm = mat(THREE, o.cross || '#d42a2a', null, { roughness: 0.6 });
   g.add(dome(THREE, domeProf(0.262, 0.06, 0.24, 0.55), o.color));
@@ -481,7 +489,7 @@ const DEF = {
   bicorn: { color: '#1e1a22', trim: '#e0b84a' },
   beanie: { color: '#c0392b', trim: null, pom: false }, flatcap: { color: '#8a95a6', trim: null }, bowler: { color: '#2a2628', trim: '#3a2a2a' }, chef: { color: '#f4f2ee' },
   furhood: { color: '#3f5a7a', fur: '#ece0c6' }, aviator: { color: '#6a4028', fur: '#efe4cc' },
-  kepi: { color: '#8a7f52', trim: '#e0b84a', peak: '#2a2220', braid: false }, kepiroyal: { color: '#7d7a5a', trim: '#e8c050', peak: '#1e1a1c', braid: true }, nursecap: { color: '#f6f4ee', cross: '#d42a2a' },
+  kepi: { color: '#8a7f52', trim: '#e0b84a', peak: '#2a2220', braid: false }, kepiroyal: { color: '#7d7a5a', trim: '#e8c050', peak: '#1e1a1c', braid: true }, nursecap: { color: '#f6f4ee', cross: '#d42a2a' }, m1: { color: '#5e6c34', strap: '#7a6a42' },
   homburg: { color: '#2c2a30', trim: '#141216' }, topper: { color: '#1e1c22', trim: '#141216' },
 };
 export const HAT_KINDS = Object.keys(DEF);
@@ -511,7 +519,7 @@ function flatten(THREE, g, kind) {
 export function makeHat(THREE, kind = 'tricorn', opts = {}) {
   THREE_BA = THREE.Float32BufferAttribute;
   const o = { ...(DEF[kind] || DEF.tricorn), ...Object.fromEntries(Object.entries(opts).filter(([, v]) => v !== undefined)) };
-  const SIMPLE = { beanie, flatcap, bowler, chef, furhood, aviator, kepi, kepiroyal: kepi, nursecap, homburg, topper };
+  const SIMPLE = { beanie, flatcap, bowler, chef, furhood, aviator, kepi, kepiroyal: kepi, nursecap, homburg, topper, m1 };
   const g = SIMPLE[kind] ? SIMPLE[kind](THREE, o) : kind === 'captain' ? tricorn(THREE, o, true) : kind === 'bandana' ? bandana(THREE, o) : kind === 'knit' ? knit(THREE, o) : kind === 'straw' ? straw(THREE, o) : kind === 'bicorn' ? bicorn(THREE, o) : tricorn(THREE, o, false);
   g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   if (opts.flat) flatten(THREE, g, kind);

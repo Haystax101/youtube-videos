@@ -77,6 +77,11 @@ function costumeTex(THREE, c) {
   if (c.belt) { x.fillStyle = c.belt; x.fillRect(0, 380, S, 40); ink(4, 0.5); x.strokeRect(-4, 380, S + 8, 40); x.fillStyle = c.buckle || '#d8c8a0'; x.fillRect(cx - 28, 372, 56, 56); ink(4, 0.6); x.strokeRect(cx - 28, 372, 56, 56); x.fillStyle = c.belt; x.fillRect(cx - 14, 386, 28, 28); }
   if (c.buttons) { x.fillStyle = c.buttons; const bx = cx; for (let y = 170; y < 360; y += 46) { x.beginPath(); x.arc(bx, y, 10, 0, 7); x.fill(); ink(3, 0.45); x.stroke(); }
     if (c.coat) { x.fillStyle = c.buttons; for (const s of [-1, 1]) for (let y = 60; y < 310; y += 54) { x.beginPath(); x.arc(cx + s * 86, y, 9, 0, 7); x.fill(); } } }
+  if (c.apron) { const ac = c.apron === true ? '#f4f1e8' : c.apron; x.fillStyle = ac;   // ep 031 cook: a bib apron over the uniform, neck strap, waist ties, a pocket
+    x.beginPath(); x.moveTo(cx - 80, 70); x.lineTo(cx + 80, 70); x.lineTo(cx + 92, 300); x.lineTo(cx + 150, 330); x.lineTo(cx + 150, S); x.lineTo(cx - 150, S); x.lineTo(cx - 150, 330); x.lineTo(cx - 92, 300); x.closePath(); x.fill(); ink(4, 0.5); x.stroke();
+    for (const sd of [-1, 1]) { x.beginPath(); x.moveTo(cx + sd * 80, 72); x.lineTo(cx + sd * 60, 0); x.lineWidth = 16; x.strokeStyle = ac; x.stroke(); }
+    x.fillStyle = 'rgba(0,0,0,.08)'; x.fillRect(0, 318, S, 22); x.fillStyle = ac; x.fillRect(cx - 52, 150, 104, 70); ink(3, 0.4); x.strokeRect(cx - 52, 150, 104, 70);
+    x.fillStyle = 'rgba(150,120,90,.18)'; x.beginPath(); x.ellipse(cx + 40, 420, 26, 14, 0.4, 0, 7); x.fill(); }
   if (c.patch) { x.fillStyle = c.patch; x.save(); x.translate(cx + 120, 300); x.rotate(0.2); x.fillRect(-30, -24, 60, 48); x.strokeStyle = 'rgba(0,0,0,.4)'; x.setLineDash([6, 5]); x.lineWidth = 3; x.strokeRect(-30, -24, 60, 48); x.restore(); }
   // collar points (the reference's shirts and coats all show them under the chin)
   const collar = c.collar || (c.coat || c.vest || c.braces ? (c.shirt || '#f6f2ea') : null);
@@ -398,7 +403,7 @@ let CHAR_N = 0;
 
 // Ricks figures wear a hat or cap or go bald (george 30 Nov): with no hat and no hair given, a seeded simple hat or none
 const RICKS_HATS = ['flatcap', 'beanie', 'bowler', 'none', 'flatcap', 'beanie'];
-const SIMPLE_HATS = new Set(['beanie', 'flatcap', 'bowler', 'chef']);
+const SIMPLE_HATS = new Set(['beanie', 'flatcap', 'bowler', 'chef', 'm1']);   // m1: ep 031 GI helmet (hats.js)
 export function makeSticky(THREE, spec = {}) {
   const given = spec;
   if (given.bean !== false && given.hat === undefined && !given.hair && !given.wig) spec = { ...spec, hat: RICKS_HATS[(given.seed || 0) % RICKS_HATS.length] };
@@ -763,4 +768,5 @@ const HAT_FIT = {
   bandana: { s: [1.13, 1.04, 1.13], dy: 0.005, rx: -0.01, rz: 0.04 },
   beanie: { s: [1.06, 1.0, 1.06], dy: 0.0, rx: -0.03, rz: 0.04 }, flatcap: { s: [1.06, 1.0, 1.06], dy: 0.0, rx: -0.02, rz: 0.05 },
   bowler: { s: [1.04, 1.0, 1.04], dy: 0.0, rx: -0.02, rz: 0.06 }, chef: { s: [1.02, 1.0, 1.02], dy: 0.0, rx: -0.02, rz: 0.03 },
+  m1: { s: [1.06, 1.0, 1.06], dy: 0.0, rx: -0.04, rz: 0.03 },
 };
