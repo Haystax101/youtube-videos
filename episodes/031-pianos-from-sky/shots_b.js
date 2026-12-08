@@ -161,9 +161,9 @@ shot(t0, 'in', hold(t0, { tg: PPI.clone().add(V(0, 1.38, 0.3)), w: 2.5, yaw: 6, 
 // fly away, "1/10 METAL" pops on 'normal', the normal piano's metal glows on 'normal'
 { const t0 = WT(7, 'with'), Tt = WT(7, 'tenth'), Tn = WT(7, 'normal'), Tm = WT(7, 'metal'), t1 = WT(7, 'waterproof');
 shot(t0, 'in', hold(t0, { tg: wp(DG, V(0.22, 1.2, 0)), w: 3.3, yaw: 0, elev: 3, fov: 40 }, [{ T: Tt - 0.04, f: 12, wMul: 0.94 }, { T: Tm - 0.04, f: 14, wMul: 1.0, tg: wp(DG, V(0.45, 1.15, 0)) }], { push: 0.0012, type: 'ws' }),
-  (u, t) => { DU.update(t, null, { fly: clamp((t - Tt + 0.02) / 0.75), label: pop(Tn, t, 0.2), glow: ease(Tn - 0.1, Tn + 0.15, t) * (1 - ease(Tm + 0.3, Tm + 0.6, t)) }); },
+  (u, t) => { DU.update(t, null, { fly: clamp((t - Tt + 0.06) / 1.05), label: pop(Tn, t, 0.2), glow: ease(Tn - 0.1, Tn + 0.15, t) * (1 - ease(Tm + 0.3, Tm + 0.6, t)) }); },
   { place: 'b_diag', xf: true, dofType: 'ws', noFit: true, noDutch: true });
-  kick(Tt + 0.04, 0.5); fx(Tt + 0.05, 'dust', () => wp(DG, V(0.95, 1.0, 0.2)), 0.6); }
+  fx(Tt + 0.05, 'dust', () => wp(DG, V(0.95, 1.0, 0.2)), 0.6); }
 // B6a: back at the bay: the orange-shirted worker throws a bucket of water at the piano on 'waterproof'; it splashes and
 // beads off; a WATERPROOF! tag pops on 'glue'
 const TW = WT(7, 'waterproof');

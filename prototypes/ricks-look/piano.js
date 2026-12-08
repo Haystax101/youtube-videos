@@ -87,6 +87,22 @@ const canvasTex = (T, w, h, draw) => { const c = document.createElement('canvas'
 const spriteOf = (T, tex, h, aspect = 1, o = {}) => { const s = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: o.depthTest ?? true, fog: false, toneMapped: false }));
   s.scale.set(h * aspect, h, 1); s.renderOrder = o.order ?? 6; if (o.center) s.center.set(...o.center); hidden(s); s.userData.base = s.scale.clone(); return s; };
 const rgba = (c, a) => c.replace('rgb(', 'rgba(').replace(')', `,${a})`);
+const sstep01 = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+// An ink shield for a world-space label sprite: an invisible camera-facing card with the label's alpha shape that only
+// the ink pre-pass sees (depthFunc Never: it draws nothing and writes no depth in the colour pass). As an 'occluder' it
+// hides the world ink behind the label, so line art of whatever passes behind it (strings, flying parts, a snap zoom
+// sliding edges under it) never draws over the label or blinks through it; the DOF also reads the label's own depth.
+export function inkShield(T, spr) {
+  const m = new T.MeshBasicMaterial({ map: spr.material.map, alphaTest: 0.5, colorWrite: false, depthWrite: true, depthFunc: T.NeverDepth, side: T.DoubleSide });
+  const card = new T.Mesh(new T.PlaneGeometry(1, 1), m); card.userData.inkClass = 'occluder'; card.userData.noCheck = card.userData.noFit = true; card.castShadow = card.receiveShadow = false;
+  card.frustumCulled = false; card.renderOrder = spr.renderOrder; card.userData.keep = true; spr.userData.shield = card;
+  const q = new T.Quaternion(), pq = new T.Quaternion();
+  // pose at draw time from the camera actually rendering (call sync(card) after toggling the sprite: visibility can't
+  // change here, as the render list is already built)
+  card.onBeforeRender = (_r, _s, cam) => { card.position.copy(spr.position); card.scale.set(Math.max(1e-4, spr.scale.x), Math.max(1e-4, spr.scale.y), 1);
+    card.position.x += (0.5 - spr.center.x) * spr.scale.x; card.position.y += (0.5 - spr.center.y) * spr.scale.y;
+    if (card.parent) card.parent.getWorldQuaternion(pq).invert(); else pq.identity(); cam.getWorldQuaternion(q); card.quaternion.copy(pq.multiply(q)); card.updateMatrixWorld(true); };
+  card.userData.sync = () => { card.visible = spr.visible && spr.scale.y > 1e-3; }; return card; }
 const SERIF = 'Georgia, "DejaVu Serif", "Liberation Serif", serif';
 
 // ---------------------------------------------------------------- materials ----------------------------------------
@@ -528,7 +544,8 @@ export function metalDiagram(T, o = {}) { const M = mats(T), root = new T.Group(
     k.box(Wd - 0.16, 0.06, 0.3, body, 0, KY - 0.03, D / 2 + 0.05, { p: g, r: 0.008 }); k.box(Wd - 0.18, 0.025, 0.16, new T.MeshStandardMaterial({ map: keysTex(T), roughness: 0.35 }), 0, KY + 0.012, D / 2 + 0.1, { p: g, r: 0 });
     for (let i = 0; i < 18; i++) if (i % 7 !== 2 && i % 7 !== 6) k.box(0.025, 0.02, 0.09, M.keyB, -(Wd - 0.18) / 2 + (i + 1) * (Wd - 0.18) / 19, KY + 0.034, D / 2 + 0.07, { p: g, r: 0.004 });
     // strings (thin bright lines) over the soundboard
-    for (let i = 0; i < 26; i++) { const xx = -Wd / 2 + 0.16 + i * (Wd - 0.32) / 25; k.box(0.008, H * 0.62, 0.008, M.chrome, xx, KY + 0.12 + H * 0.31, -D / 2 + 0.12, { p: g, r: 0, rot: [0, 0, 0.18], cast: false }); }
+    const SL = (H - 0.1 - (KY + 0.12)) / Math.cos(0.18) - 0.02, SY = (KY + 0.12 + H - 0.1) / 2;   // strings fit between the keybed and the lid
+    for (let i = 0; i < 26; i++) { const xx = -Wd / 2 + 0.16 + i * (Wd - 0.32) / 25; k.box(0.008, SL, 0.008, M.chrome, xx, SY, -D / 2 + 0.12, { p: g, r: 0, rot: [0, 0, 0.18], cast: false }); }
     return { g, D, KY }; };
   const NX = -0.84, GX = 0.84, NH = 1.5, GH = 1.04;
   const NP = cut(NX, NH, 1.5, true), GP = cut(GX, GH, 1.42, false);
@@ -542,16 +559,19 @@ export function metalDiagram(T, o = {}) { const M = mats(T), root = new T.Group(
   bars(NX, 1.3, 0.72, NH - 0.86, nBars); bars(GX, 1.22, 0.64, GH - 0.74, gBars);
   // labels
   const nL = labelSprite(T, 'NORMAL', { h: 0.2, fill: '#17121c', bg: '#ffffff' }), gL = labelSprite(T, 'ARMY', { h: 0.2, fill: '#17121c', bg: '#b8e07a' }), tL = labelSprite(T, '1/10 METAL', { h: 0.26, fill: '#17121c', bg: '#ffd23a' });
-  nL.position.set(NX, NH + 0.25, 0.2); gL.position.set(GX, NH + 0.25, 0.2); tL.position.set(GX, GH + 0.25, 0.5); for (const s of [nL, gL, tL]) { root.add(s); skip.push(s); }
+  nL.position.set(NX, NH + 0.25, 0.2); gL.position.set(GX, NH + 0.25, 0.2); tL.position.set(GX, GH + 0.25, 0.5);
+  [nL, gL, tL].forEach((s, i) => { s.material.depthTest = false; s.renderOrder = 30 + i; root.add(s); skip.push(s); const sh = inkShield(T, s); root.add(sh); skip.push(sh); });
   const glowS = spriteOf(T, mistTex(T), 1.8); glowS.material.color.set('#ffe080'); glowS.material.blending = T.AdditiveBlending; glowS.position.set(NX, 1.0, 0.1); root.add(glowS); skip.push(glowS);
   root.updateMatrixWorld(true); mergeStatic(T, root); mergedNoCheck(root);
   const update = (t, s, op = {}) => { const fly = op.fly ?? 0, lb = op.label ?? 0;
     gBars.forEach((b, i) => { if (i === 4) { b.m.position.copy(b.p0); b.m.rotation.copy(b.r0); b.m.visible = true; return; }
-      const j = i < 4 ? i : i - 1, u = clamp(fly * 1.6 - j * 0.07), sd = i < 4 ? -1 : 1, tt = u * 0.9;
-      b.m.visible = u < 0.98; b.m.position.set(b.p0.x + sd * (0.4 + j * 0.12) * tt * 3, b.p0.y + 3.2 * tt - 3.0 * tt * tt + 0.3 * u, b.p0.z + 0.6 * tt); b.m.rotation.set(0, 0, sd * u * (2.5 + j * 0.4)); });
-    gPlate.visible = fly < 0.98; gPlate.position.set(GX, 0.6 + 2.6 * fly * fly, -0.1 - 0.4 * fly); gPlate.rotation.set(fly * 0.6, 0, -fly * 0.9);
+      const j = i < 4 ? i : i - 1, u = clamp(fly * 1.6 - j * 0.07), sd = i < 4 ? -1 : 1, tt = u * u * 0.9;   // eased in: bars lift off, no first-frame jump
+      const sc = 1 - sstep01(0.6, 1.0, u); b.m.visible = sc > 0.001; b.m.scale.setScalar(Math.max(0.001, sc));
+      b.m.position.set(b.p0.x + sd * (0.4 + j * 0.12) * tt * 3, b.p0.y + 3.2 * tt - 3.0 * tt * tt + 0.3 * u, b.p0.z + 0.6 * tt); b.m.rotation.set(0, 0, sd * u * u * (2.5 + j * 0.4)); });
+    { const sc = 1 - sstep01(0.6, 1.0, fly); gPlate.visible = sc > 0.001; gPlate.scale.setScalar(Math.max(0.001, sc)); } gPlate.position.set(GX, 0.6 + 2.6 * fly * fly, -0.1 - 0.4 * fly); gPlate.rotation.set(fly * 0.6, 0, -fly * 0.9);
     tL.visible = lb > 0.01; tL.scale.copy(tL.userData.base).multiplyScalar(lb * (1 + 0.25 * Math.exp(-lb * 3) * (lb < 1 ? 1 : 0)));
-    glowS.visible = (op.glow ?? 0) > 0.01; glowS.material.opacity = 0.55 * (op.glow ?? 0); nL.visible = gL.visible = op.names ?? true; };
+    glowS.visible = (op.glow ?? 0) > 0.01; glowS.material.opacity = 0.55 * (op.glow ?? 0); nL.visible = gL.visible = op.names ?? true;
+    for (const s of [nL, gL, tL]) s.userData.shield.userData.sync(); };
   update(0);
   root.userData = { kind: 'metalDiagram', indoor: true, light, sunDir, lamps, skipTone: skip, fog: light.env.fog, noClouds: true, update,
     marks: { normal: V(NX, 0, 0), gi: V(GX, 0, 0), label: tL.position.clone() }, cams: { front: { p: V(0, 1.3, 6), l: V(0, 1.0, 0) } } };
