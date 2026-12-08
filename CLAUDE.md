@@ -99,13 +99,16 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
    - Time labels escalate where the story has time jumps: DAY 1, WEEK 1, MONTH 1, YEAR 1...
    - Facts must be real, with sources in `experiment.facts`; one myth-bust beat is good.
    - Every Short needs a real "wait, what?" fact and a real arc with a turn (see the skill).
-   - Last beat: the ironic payoff line over the payoff image, then the assigned CTA (none for the `none` arm).
+   - Last beat: the ironic payoff line over the payoff image, then the CTA question (see Ending CTA below).
      The old lowpoly ghost/void scene is retired.
-   - **Ending CTA** (an active test, george 2026-11-25): use the assigned arm, exactly:
-     `shenanigans` "Comment what stupid shenanigans Gary should try tomorrow." (in a `noGary` Short say "we" instead of "Gary"; the voice lint stops on it) /
-     `follow` "Follow for more interesting cartoons." /
-     `comment_next` "Comment what you want to know next." /
-     `none` no CTA: the video ends 0.3 s after the payoff word, as every Ricks Clips Short does.
+   - **Ending CTA: a question about THIS video (george, 2026-12-08: "the ctas are pretty lame. they should ask a
+     question that gets people to engage with the video rather than finding out what they wanna know next").** The
+     last line, after the payoff, is a short question about the story just told that anyone can answer in a comment:
+     specific to the video, one sentence, no "follow"/"subscribe"/"what you want to know next". Never the old stock lines
+     (shenanigans, follow, comment_next) and never no CTA. Two arms are tested (assigned by `experiments.py assign`):
+     `would_you` puts the viewer in the story's choice ("Would you have drunk the brown water?", "Would you have
+     jumped in to save your dog?") / `pick_side` asks for a verdict or a side ("Genius or reckless? Tell me in the
+     comments.", "Hero or idiot?"). The voice lint still applies; keep it under about 3 s.
    - **Music** (active test): set `"music": {"mood": ARM}`. george (2026-11-25): these are
      high-stakes videos, so music is always upbeat or dramatic; the arms are epic, hype,
      suspense and chiptune (all synthesised in `pipeline/mix.py`, nothing to license). Don't

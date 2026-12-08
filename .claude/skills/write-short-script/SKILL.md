@@ -28,7 +28,7 @@ lines like "your body starts to suffer".
 Not every Short is a Gary/"you" story (george, 2026-11-25). If the best true fact is about an
 animal, place, object or historical event rather than something "you" do, write it without Gary
 (`"noGary": true`): same sticky look, new assets as needed, narrator tells it straight. Keep
-the paradox hook and the viral arc (section 3); end on the payoff (and the CTA if the assigned arm has one).
+the paradox hook and the viral arc (section 3); end on the payoff, then the CTA question.
 
 Gary does **not** have to die. Pick the ending that the true facts support:
 - **Dies**: only if death is the real, interesting outcome and the route there has a turn.
@@ -36,8 +36,9 @@ Gary does **not** have to die. Pick the ending that the true facts support:
   weird consequence is often the better surprise.
 - **Better off**: beneficial habits (ice baths, sauna, walking 10k steps, quitting sugar).
   Show the cost AND the pay-off honestly, including a myth or a catch.
-The last line is the ironic payoff (section 3), not a stock "You died." line. The CTA, if any, is the
-one CLAUDE.md's ending test assigns; record it in `experiment.ending_cta`.
+The last line is the ironic payoff (section 3), not a stock "You died." line. The CTA is a short question about this
+video's story that viewers answer in the comments (george 2026-12-08; arm `would_you` or `pick_side` from CLAUDE.md's
+ending test); record the arm in `experiment.ending_cta`.
 
 **Hook strength (george, 26 Nov 20:20): our facts are the edge, so the hook must be strong enough to carry them.**
 
@@ -92,7 +93,7 @@ Delivery rules:
 - **Length:** Ricks length by default, ~190-215 words (~55-60 s) (george, 29 Nov: "basically just be Ricks Clips but
   based on our own unique fish facts"). An occasional explore Short uses `short`, the full spine in ~100-115 words. Either way, never cut the mystery, pivot or payoff
   to fit, cut escalation beats instead. Count words.
-- The ending CTA is a test too (CLAUDE.md); arm `none` ends on the payoff word, the others add the CTA line after it.
+- The ending CTA is a story-specific question (CLAUDE.md): `would_you` ("Would you have drunk it?") or `pick_side` ("Genius or reckless?"), never a generic follow / know-next line.
 - "You" premises use the same spine in second person ("Put a magnet in your mouth and..."); told-straight stories use
   "he/she/they" with a named everyman, present tense.
 
