@@ -291,7 +291,7 @@ export function buildPenthouse(THREE_, set) { THREE = THREE_;
 
   // ---- PHONE ON A TRIPOD inside a ring light at (0, 1.5, 3.5), screen facing the sofa (-z)
   { const PT = grp(g, 0, 0, 3.5); for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2 + 0.5; const l = cyl(0.012, 0.012, 0.8, blk, Math.cos(a) * 0.17, 0.37, Math.sin(a) * 0.17, PT, 6); l.rotation.set(Math.sin(a) * 0.45, 0, -Math.cos(a) * 0.45, 'XYZ'); }
-    cyl(0.03, 0.03, 0.1, blk, 0, 0.75, 0, PT, 10); cyl(0.014, 0.014, 0.72, std('#2a2a32', { metalness: 0.6, roughness: 0.3 }), 0, 1.12, 0, PT, 8);
+    cyl(0.03, 0.03, 0.1, blk, 0, 0.75, 0, PT, 10); cyl(0.014, 0.014, 0.62, std('#2a2a32', { metalness: 0.6, roughness: 0.3 }), 0, 1.07, 0.02, PT, 8);
     const ring = add(new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.03, 10, 48), std('#2a2a32', { roughness: 0.4 })), 0, 1.5, 0.01, PT); const rg = noInk(add(new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.02, 8, 48), glowMat('#fff8ee', 2.8)), 0, 1.5, -0.012, PT)); rg.castShadow = false;
     for (const s of [-1, 1]) { const arm = box(0.012, 0.012, 0.03, blk, s * 0.24, 1.5, 0.02, PT, 0); }
     box(0.016, 0.26, 0.012, blk, 0, 1.37, 0.015, PT, 0.004); box(0.1, 0.02, 0.02, blk, 0, 1.415, 0.01, PT, 0.004);   // phone clamp
