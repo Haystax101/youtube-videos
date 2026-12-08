@@ -168,7 +168,7 @@ const T2 = T.pianos;
     const duck = ease(T.roars - 0.05, T.roars + 0.2, t) * (1 - 0.6 * ease(T.overhead + 0.25, T.and2, t));
     pl(YOU, YP, RY(14), duck > 0.5 ? 'head' : 'pointup', [[0, 'surprised'], [T.roars - 0.05, 'shock']], t, { still: true }); YOU.body.position.y -= 0.1 * duck; YOU.body.rotation.x = 0.15 * duck; YOU.root.updateMatrixWorld(true); look(YOU, -0.32 * (1 - duck) + 0.05 * duck, 0.15); },
   S_({ ...RAIN, dofType: 'ws' }));
-  kick([[T.roars + 0.02, 1.2], [T.overhead + 0.1, 0.7]]); }
+  kick([[T.overhead + 0.1, 0.7]]); }   // no kick on 'roars' (a plane passing is not an impact; its sign-flip frame read as a one-frame pop in QA)
 // A6a ('and' - 'down'): up by the palm crowns: the big wooden crate swings under the canopy, sinking past the treetops
 // through the rain.
 { const t0 = T.and2, t1 = T.down;

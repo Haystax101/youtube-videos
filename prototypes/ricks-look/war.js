@@ -262,28 +262,44 @@ function jungleMats(T) { return cache(T, 'jmats', () => { const NS = new T.Vecto
 // ================================================================ SKY / RAIN / WATER ================================
 // GPU rain: instanced streak quads whose positions are a pure function of uT, wrapped in a box round a centre that can
 // move with the camera without the drops jumping (the lattice is anchored to the world).
+// No lens pops (QA 031: a drop passing the lens drew a huge bright bar for one frame): streaks within o.near (3.2 m)
+// of THIS frame's camera are culled, they fade in from there to near + o.nearFade (1.6 m), and each streak's screen size
+// is clamped (o.maxW / o.maxL, in NDC units of the frame height: about 3 px wide and 80 px long at 1080x1920), so no
+// single drop is more than a thin line. Everything is per instance (head and tail), so a streak never half-clips.
 export function rainField(T, o = {}) { const n = o.n ?? 2600, box = o.box || [22, 14, 22];
   const base = new T.InstancedBufferGeometry(); base.setAttribute('position', new T.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3)); base.setIndex([0, 1, 2, 0, 2, 3]);
   const seeds = new Float32Array(n * 4); const r = K.rng(o.seed ?? 7); for (let i = 0; i < n; i++) seeds.set([r(), r(), r(), r()], i * 4);
   base.setAttribute('seed', new T.InstancedBufferAttribute(seeds, 4)); base.instanceCount = n;
   const U = { uT: { value: 0 }, uC: { value: new T.Vector3() }, uB: { value: new T.Vector3(...box) }, uLen: { value: o.len ?? 0.55 }, uWid: { value: o.wid ?? 0.007 }, uSp: { value: o.speed ?? 9 }, uWind: { value: new T.Vector2(...(o.wind || [0.9, 0.4])) },
-    uCol: { value: new T.Color(o.color || '#eef6ff') }, uOp: { value: o.opacity ?? 0.55 } };
+    uCol: { value: new T.Color(o.color || '#eef6ff') }, uOp: { value: o.opacity ?? 0.55 },
+    uNear: { value: o.near ?? 3.2 }, uNearF: { value: o.nearFade ?? 1.6 }, uMaxW: { value: o.maxW ?? 0.0032 }, uMaxL: { value: o.maxL ?? 0.085 } };
   const m = new T.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, fog: false, side: T.DoubleSide,
     vertexShader: `#include <common>
 #include <logdepthbuf_pars_vertex>
-      attribute vec4 seed; uniform float uT, uLen, uWid, uSp; uniform vec3 uC, uB; uniform vec2 uWind; varying float vY; varying float vA;
+      attribute vec4 seed; uniform float uT, uLen, uWid, uSp, uNear, uNearF, uMaxW, uMaxL; uniform vec3 uC, uB; uniform vec2 uWind; varying float vY; varying float vA;
       void main(){ vec3 dir = normalize(vec3(uWind.x, -uSp, uWind.y)); float sp = uSp * (0.85 + 0.3 * seed.w);
         vec3 lo = uC - 0.5 * uB; vec3 q = seed.xyz * uB * 7.0 + dir * sp * uT; vec3 p = lo + mod(q - lo, uB);
-        vec3 side = normalize(cross(dir, normalize(cameraPosition - p))); float L = uLen * (0.7 + 0.6 * seed.w);
-        vec3 wp = p - dir * (position.y * L) + side * (position.x * uWid * (1.0 + 0.6 * seed.w));
+        float L = uLen * (0.7 + 0.6 * seed.w), W = uWid * (1.0 + 0.6 * seed.w);
+        // per-instance view depth of the head and the tail: cull near / behind the lens, fade in, clamp screen size
+        float zh = -(viewMatrix * vec4(p, 1.0)).z, zt = -(viewMatrix * vec4(p - dir * L, 1.0)).z;
+        float dmin = min(distance(cameraPosition, p), distance(cameraPosition, p - dir * L));
+        float zn = min(zh, zt);
         vY = position.y; vec3 rel = (p - uC) / (0.5 * uB); vA = 1.0 - smoothstep(0.75, 1.0, max(abs(rel.x), max(abs(rel.y), abs(rel.z))));
+        vA *= smoothstep(uNear, uNear + uNearF, dmin);
+        if (zn < uNear || vA <= 0.0) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); vA = 0.0;
+#include <logdepthbuf_vertex>
+          return; }
+        float ndcPerM = projectionMatrix[1][1] / zn;            // NDC units per metre at the nearer end (an upper bound)
+        W = min(W, uMaxW / ndcPerM); L = min(L, uMaxL / ndcPerM);
+        vec3 side = normalize(cross(dir, normalize(cameraPosition - p)));
+        vec3 wp = p - dir * (position.y * L) + side * (position.x * W);
         gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
 #include <logdepthbuf_vertex>
       }`,
     fragmentShader: `#include <logdepthbuf_pars_fragment>
       uniform vec3 uCol; uniform float uOp; varying float vY; varying float vA; void main(){
 #include <logdepthbuf_fragment>
-      float a = uOp * vA * (1.0 - vY) * smoothstep(0.0, 0.15, vY + 0.05); gl_FragColor = vec4(uCol, a); }` });
+      float a = min(uOp, 0.7) * vA * (1.0 - vY) * smoothstep(0.0, 0.15, vY + 0.05); gl_FragColor = vec4(uCol, a); }` });
   const mesh = new T.Mesh(base, m); mesh.frustumCulled = false; mesh.renderOrder = 6; noFx(mesh); mesh.userData.U = U;
   mesh.userData.update = (t, centre, level) => { mesh.visible = level > 0.01; U.uT.value = t; U.uC.value.copy(centre); U.uOp.value = (o.opacity ?? 0.55) * level; };
   return mesh; }
@@ -379,7 +395,7 @@ export function jungleCamp(T, o = {}) {
   for (let i = 0; i < 120; i++) { const a = r() * TAU, x0 = Math.cos(a), z0 = Math.sin(a), d = clearR(x0 * 15, z0 * 15) - 3 + r() * 6, x = x0 * d, z = z0 * d; const g = N.grassTuft(T, { seed: i, height: 0.45 + r() * 0.4 }); g.position.set(x, heightAt(x, z), z); g.userData.keep = true; root.add(g); }
   mergeStatic(T, root); root.updateMatrixWorld(true);
   // ---- rain, ripples, drips ----
-  const rainN = rainField(T, { n: 3000, box: [18, 12, 18], len: 0.5, wid: 0.0075, opacity: 0.6, seed: 3 }); root.add(rainN); skip.push(rainN);
+  const rainN = rainField(T, { n: 3400, box: [18, 12, 18], len: 0.5, wid: 0.0075, opacity: 0.6, seed: 3 }); root.add(rainN); skip.push(rainN);
   const rainF = rainField(T, { n: 3400, box: [70, 34, 70], len: 1.6, wid: 0.03, opacity: 0.38, seed: 9 }); root.add(rainF); skip.push(rainF);
   const rip = groundRipples(T, 60); root.add(rip); skip.push(rip);
   // ---- light state ----
@@ -400,7 +416,7 @@ export function jungleCamp(T, o = {}) {
     if (cw) { root.updateMatrixWorld(true); const cp = root.worldToLocal(cw.clone()); sky.position.copy(cp); clouds.position.set(cp.x * 0.9, 0, cp.z * 0.9);
       cl = root.worldToLocal(cw.clone().addScaledVector(fw, 7)); }
     const rl = clamp(val(s.rain, t, 1 - ph));
-    rainN.userData.update(t, root.localToWorld(cl.clone()), rl); rainF.userData.update(t, root.localToWorld(cl.clone().add(new T.Vector3(0, 6, 0))), rl);
+    rainN.userData.update(t, root.localToWorld(cl.clone()).addScaledVector(fw || new T.Vector3(), 1.5), rl);   // near box 8.5 m ahead: drops start past the 3.2 m lens cull rainF.userData.update(t, root.localToWorld(cl.clone().add(new T.Vector3(0, 6, 0))), rl);
     // the near rain box sits 7 m in front of the lens; world-anchored lattice, so camera moves never make drops jump
     puddles.forEach((q) => q.userData.update(t, rl, L.puddle)); rip.userData.update(t, new T.Vector3(cl.x, 0, cl.z), rl, 6, heightAt);
     crates.visible = !s.hideCrates; for (const f of upd) f(t, s); }
