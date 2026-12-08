@@ -1,0 +1,156 @@
+{
+ "title": "He Flexed Stolen Millions On Instagram",
+ "channel": "dark-stories",
+ "style": "set",
+ "look": "sticky (007 courthouse family)",
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 1.0,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {
+  "Hushpuppi": "Hush-puppy",
+  "Qatar": "Kuttar",
+  "Abbas": "Ah-bass",
+  "Ramon": "Rah-moan",
+  "FBI": "F B I"
+ },
+ "label": "BIRTHDAY *POSTS*",
+ "experiment": {
+  "vars": {
+   "look": "sticky-007",
+   "format": "sluth"
+  },
+  "hypothesis": "Big plain topic (Instagram scammer) with a fake-banker trick anyone follows and an ironic catch (his own posts); hero prop is his phone feed.",
+  "darknet_diaries": "none",
+  "facts": [
+   {
+    "claim": "Ramon Olorunwa Abbas, 'Ray Hushpuppi', 2m+ Instagram followers, posted private jets, luxury cars and designer clothes; called himself the 'Billionaire Gucci Master'",
+    "source": "https://www.aljazeera.com/news/2022/11/8/hushpuppi-gets-prison-term-for-money-laundering-conspiracy"
+   },
+   {
+    "claim": "Qatari businessperson seeking a ~$15m loan to build an international school; Abbas posed as a Wells Fargo banker 'Malik' in New York; co-conspirators arranged a fake bank website and phone line; victim lost more than $1.1 million",
+    "source": "https://www.cnn.com/2022/11/08/us/instagram-star-ray-hushpuppi-sentenced-cec/index.html"
+   },
+   {
+    "claim": "Business email compromise: hack or spoof company email and redirect payments; discussion of laundering about GBP 100m from an English Premier League club (attempt)",
+    "source": "https://www.theregister.com/2020/07/06/hushpuppi_extradited_bec_conspiracy/"
+   },
+   {
+    "claim": "FBI affidavit: warrants to Instagram and Snapchat returned an Apple email and the name Ramon Abbas; his birthday posts matched the date of birth on a 2012 US visa application",
+    "source": "https://qz.com/africa/1879261/fbi-use-instagram-to-get-dubai-nigerian-fraudster-hushpuppi"
+   },
+   {
+    "claim": "June 2020 Dubai Police 'Fox Hunt 2': synchronized raids by six SWAT teams, 12 arrested, Dh150m (~$40.9m) cash and 13 luxury cars seized, phones and computers holding fraud files",
+    "source": "https://gulfnews.com/uae/watch-dubai-police-arrest-hushpuppi-11-others-in-dh16-billion-money-laundering-cyber-scam-1.72246774"
+   },
+   {
+    "claim": "Expelled to the US in July 2020; pleaded guilty to conspiracy to engage in money laundering; sentenced 7 Nov 2022 to 135 months (11 years 3 months)",
+    "source": "https://www.justice.gov/usao-cdca/pr/nigerian-man-sentenced-over-11-years-federal-prison-conspiring-launder-tens-millions"
+   },
+   {
+    "claim": "Sentencing coverage and BEC explainer",
+    "source": "https://www.sophos.com/en-us/blog/gucci-master-business-email-scammer-hushpuppi-gets-11-years"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "label": "BIRTHDAY *POSTS*",
+   "lines": [
+    {
+     "text": "He showed off his stolen millions to the whole internet. And in the end, the FBI caught him with his own birthday posts."
+    }
+   ],
+   "hook": true,
+   "hold": 0.2
+  },
+  {
+   "id": "who",
+   "label": "THE *GUCCI MASTER*",
+   "lines": [
+    {
+     "text": "Meet Ray Hushpuppi. On Instagram, millions of followers watch him board private jets, park Rolls-Royces outside his Dubai apartment and wear Gucci from head to toe. He calls himself the Billionaire Gucci Master, and says he's in property. He isn't."
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "label": "THE *BANKER*",
+   "lines": [
+    {
+     "text": "A businessman in Qatar wants a big loan to build an international school. A friendly consultant knows just the man, a banker in New York called Malik. Malik has a smart bank website, a phone line and official-looking papers. None of it is real. Malik is Hushpuppi."
+    }
+   ]
+  },
+  {
+   "id": "fees",
+   "label": "*FEES*",
+   "lines": [
+    {
+     "text": "First there's a fee to set up the loan. Then a tax. Then another fee. Every time the businessman pays, the money is nearly there. In the end he sends more than one point one million dollars, for a loan that never existed. A real bank never charges you to receive a loan."
+    }
+   ]
+  },
+  {
+   "id": "crew",
+   "label": "THE *CREW*",
+   "lines": [
+    {
+     "text": "It isn't his only trick. His crew breaks into company email and sends fake invoices, so firms pay the gang instead of their real suppliers. Prosecutors say they even plotted to rob a Premier League football club."
+    }
+   ]
+  },
+  {
+   "id": "fbi",
+   "label": "THE *FBI*",
+   "lines": [
+    {
+     "text": "But every photo he posts is a gift to the FBI. Agents get warrants for his Instagram and Snapchat. Behind the glamour sit an email address and a real name, Ramon Abbas. And the birthday he celebrates online matches the birthday on an old American visa application. It's him. Now they just need someone to knock on his door."
+    }
+   ]
+  },
+  {
+   "id": "raid",
+   "label": "THE *RAID*",
+   "lines": [
+    {
+     "text": "June, twenty twenty. Dubai Police armed teams storm his apartment and his crew's homes at the same moment."
+    }
+   ]
+  },
+  {
+   "id": "haul",
+   "label": "*FORTY* MILLION",
+   "lines": [
+    {
+     "text": "Inside, they find about forty million dollars in cash, a fleet of luxury cars, and phones packed with fraud files."
+    }
+   ]
+  },
+  {
+   "id": "court",
+   "label": "*ELEVEN* YEARS",
+   "lines": [
+    {
+     "text": "Days later he is put on a plane to America. He pleads guilty to money laundering, and in twenty twenty-two a judge sends him to prison for eleven years."
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "label": "SEEN",
+   "lines": [
+    {
+     "text": "Hushpuppi spent years making sure the whole world could see him. That was the problem. The whole world could."
+    }
+   ]
+  }
+ ]
+}
