@@ -1,0 +1,174 @@
+{
+ "title": "Why pianos fell from the sky in World War Two",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": false,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.2,
+ "cb_speed": 1.2,
+ "tail": 0.3,
+ "music": {
+  "mood": "epic"
+ },
+ "pronounce": {
+  "Steinway": "Stine-way"
+ },
+ "label": "PIANOS FROM THE *SKY*",
+ "experiment": {
+  "vars": {
+   "music": "epic",
+   "ending_cta": "none",
+   "speed": 1.2,
+   "narrator": "chatterbox_michael",
+   "hook_form": "question",
+   "format": "gary_you",
+   "premise": "true_history",
+   "ending": "survives",
+   "look": "ricks",
+   "length": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d"
+  },
+  "ending_cta": "none",
+  "hypothesis": "A short, simple question hook over the strangest image (a piano on a parachute) and a warm 'you' war story with no death; tests epic music, the 1.2 pace, no CTA (ends on the ironic payoff) and the question hook.",
+  "scores": {
+   "fact": 5,
+   "arc": 4,
+   "hook": 4,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "Steinway's 'Victory Vertical' (G.I. piano) was built for US troops in WWII; Steinway says the first was dropped by parachute in 1942, complete with tuning equipment and instructions.",
+    "source": "Steinway & Sons, 'Victory Verticals' (steinway.com/news/features/steinway-sons-victory-vertical); Classic FM, 'During World War II Steinway pianos were parachuted onto battlefields' (2022)"
+   },
+   {
+    "claim": "Army pianos were finished in olive drab; the piano weighed about 455 lb (206 kg) and could be carried by four men with handles under the keybed.",
+    "source": "Wikipedia 'Victory Vertical' (citing Siek, A Dictionary for the Modern Pianist, 2016, and Classic FM)"
+   },
+   {
+    "claim": "It used about 10% of the metal of a normal piano, water-resistant glue, and was treated with insecticide.",
+    "source": "Wikipedia 'Victory Vertical'; Classic FM 2022; Museum of Flight 'Victory Verticals'"
+   },
+   {
+    "claim": "Steinway had been ordered to stop making pianos to save war materials; its New York plant switched to wings and tails for troop gliders and then coffins, before the War Production Board asked it in June 1942 for a military piano.",
+    "source": "Wikipedia 'Victory Vertical' (citing Sparks/Chronicle Books)"
+   },
+   {
+    "claim": "The pianos were meant to boost troops' morale and give them relaxation and entertainment.",
+    "source": "Classic FM 2022; Museum of Flight 'Victory Verticals'"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Why would an army in the middle of a war parachute pianos to its soldiers?"
+    }
+   ],
+   "hook": true,
+   "label": "PIANOS FROM THE *SKY*"
+  },
+  {
+   "id": "setting",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's nineteen forty three. You're a soldier in a muddy jungle camp, and it hasn't stopped raining for weeks."
+    }
+   ],
+   "label": "1943"
+  },
+  {
+   "id": "drop",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then a plane roars overhead, and a huge wooden crate floats down on a parachute."
+    }
+   ]
+  },
+  {
+   "id": "open",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Four of you drag it out of the mud and crack it open. Inside is an army green piano, with a tuning kit."
+    }
+   ]
+  },
+  {
+   "id": "sing",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Nobody can read music, but the cook can play. By sunset, the whole camp is singing."
+    }
+   ],
+   "label": "WEEK 1"
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So why would an army that's short of metal waste a plane on a piano?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, the army knew homesick soldiers needed a piece of home, and nothing lifts a crowd like a sing along."
+    }
+   ]
+  },
+  {
+   "id": "build",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So Steinway built a tough little piano, with a tenth of the normal metal, waterproof glue, and bug spray in the wood."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like a care package from your mum, except it weighs as much as three grown men."
+    }
+   ]
+  },
+  {
+   "id": "pay",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "And the twist? When the war began, the government banned Steinway from making pianos, so its factory built glider wings and coffins."
+    }
+   ],
+   "label": "1942"
+  },
+  {
+   "id": "irony",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The company banned from making pianos for the war ended up parachuting them into it."
+    }
+   ]
+  }
+ ]
+}
