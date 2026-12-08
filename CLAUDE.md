@@ -273,7 +273,9 @@ established style (george, 2026-12-02: "their style seems to work so i think we 
 3. Script `episodes/dark/NNN-slug/script.json` (next free number): 1:50-2:10, cold open on the most dramatic
    moment with a paradox hook of at most 2 sentences (no numbers, places or jargon), the trick on screen by 0:20 (no
    admin or backstory first), chronological story with a turn, at most 3 big numbers, a small security
-   takeaway only where it fits, ironic last line. Spell everything as spoken (lint). Narration is Chatterbox
+   takeaway only where it fits, ironic last line, then a CTA that is a short question about this story that
+   viewers can answer in the comments (e.g. "Would you have trusted the banker?"); never "what do you want to know
+   next" or "follow for more" (george, 2026-12-08: those CTAs are "pretty lame"). Spell everything as spoken (lint). Narration is Chatterbox
    "michael" (`"narrator_engine": "chatterbox"`, `cb_speed` 1.12) via `chatterbox-request.txt`, as in 007-courthouse.
    Check names by ear with sherpa ASR. Push the script for the voice first and build while it runs.
 4. Look: george prefers the fidelity of `episodes/dark/007-courthouse` (thinner-bodied characters, better thought-out
