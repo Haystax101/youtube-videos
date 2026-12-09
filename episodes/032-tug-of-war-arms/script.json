@@ -1,0 +1,189 @@
+{
+ "title": "Two men lost their arms in a tug of war",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 0.3,
+ "music": {
+  "mood": "chiptune"
+ },
+ "pronounce": {
+  "Taipei": "Tie-pay",
+  "Chen": "Chen",
+  "Yang": "Yahng"
+ },
+ "label": "TUG OF *WAR*",
+ "experiment": {
+  "vars": {
+   "music": "chiptune",
+   "ending_cta": "would_you",
+   "speed": 1.12,
+   "narrator": "chatterbox_michael",
+   "hook_form": "he_statement",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "better",
+   "look": "ricks",
+   "length": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d"
+  },
+  "ending_cta": "would_you",
+  "hypothesis": "A familiar childhood game turned shocking (absurd event with a happy medical ending), told straight with a 'they' statement hook; first test of the new story-question CTA (would_you), chiptune music and the slow 1.12 pace.",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 4,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "On 25 October 1997 (Retrocession Day) a mass tug of war of about 1,500-1,600 people by the Keelung River in Taipei ended when the 5 cm nylon rope snapped; two men, Yang Chiung-ming and Chen Ming-kuo, had their left arms torn off below the shoulder and 42 people were injured.",
+    "source": "Wikipedia 'Tug of war' (accidents table citing The Nation 27 Oct 1997, China Times 28 Oct 1997, Boca Raton News 27 Oct 1997 p7A); Snopes 'Disarmed'; Lin et al./Chuang et al. via PMC4228823 (42 injured, rebound force of the ruptured rope)"
+   },
+   {
+    "claim": "Surgeons at Mackay Memorial Hospital reattached both arms in about seven hours of microsurgery; doctors expected about 70 percent of function to return.",
+    "source": "AP report, Cayman Compass 27 Oct 1997 'Serious tug-of-war: arms reattached'; Boca Raton News 27 Oct 1997 'Taiwanese doctors reattach arms ripped off in tug-of-war'; Snopes 'Disarmed'"
+   },
+   {
+    "claim": "The amputations are attributed to the rebound (snap-back) of the stretched nylon rope: stored elastic energy turns into motion when it breaks.",
+    "source": "PMC4228823 (review of tug-of-war injuries, section 3.2); Wikipedia 'Tug of war' citing Paul, 'Review of Synthetic Fiber Ropes', US Coast Guard Academy 1970"
+   }
+  ],
+  "fish": "#349 (Anna Ptaszynski)"
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Two men lost their arms in a game of tug of war, then got them sewn back on."
+    }
+   ],
+   "hook": true,
+   "label": "TUG OF *WAR*"
+  },
+  {
+   "id": "setting",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's nineteen ninety seven in Taipei, and the whole city is throwing a party by the river."
+    }
+   ],
+   "label": "1997"
+  },
+  {
+   "id": "crowd",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The big event is a tug of war, and over sixteen hundred people grab one single rope."
+    }
+   ],
+   "label": "1,600 PEOPLE"
+  },
+  {
+   "id": "men",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Two men, Yang and Chen, take hold near the middle, laughing with their friends."
+    }
+   ]
+  },
+  {
+   "id": "pull",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The whistle blows. Everyone heaves, and the rope stretches tighter and tighter."
+    }
+   ],
+   "label": "SECOND 1"
+  },
+  {
+   "id": "snap",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then, with a crack, the rope snaps, and both men's left arms are ripped clean off."
+    }
+   ],
+   "label": "SECOND 5"
+  },
+  {
+   "id": "rush",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Forty two people are hurt. Rescuers rush both men, and both arms, to hospital."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So how can a rope pulled by people tear off a grown man's arm?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, a nylon rope stretches like a giant rubber band. Sixteen hundred people pour their strength into it, and when it breaks, it all flies back at once."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like a whole town pulling back one slingshot, then letting go."
+    }
+   ]
+  },
+  {
+   "id": "surgery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Surgeons spend seven hours sewing the arms back on, and expect both men to get most of their use back."
+    }
+   ],
+   "label": "HOUR 7"
+  },
+  {
+   "id": "irony",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The party was for the day Taiwan got itself back, and it ended with two men getting their arms back too."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Would you ever play tug of war again?"
+    }
+   ]
+  }
+ ]
+}

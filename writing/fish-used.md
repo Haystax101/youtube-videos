@@ -32,3 +32,4 @@ repeats. One row per lead, used or rejected.
 | 2026-12-07 | #290 | Scientists froze a research ship into the Arctic ice for a year on purpose | 030-ship-frozen-ice | used (MOSAiC 'expedition in numbers', NOAA Arctic Report Card, The Cryosphere 2021, Fram Museum) |
 | 2026-12-08 | #545 | A Polish pilot shot down over England landed in a tennis club and was lent whites and a racket | - | rejected: no source beyond the anecdote found |
 | 2026-12-08 | #496 | Steinway parachuted pianos to troops in WW2 | 031-pianos-from-sky | used (Steinway 'Victory Verticals', Wikipedia 'Victory Vertical', Classic FM 2022, Museum of Flight) |
+| 2026-12-09 | #349 | Two men had their arms torn off in a mass tug of war, then reattached | 032-tug-of-war-arms | used (Wikipedia Tug of war accidents table citing The Nation/China Times/Boca Raton News Oct 1997; Snopes Disarmed; PMC4228823; AP via Cayman Compass 27 Oct 1997) |
