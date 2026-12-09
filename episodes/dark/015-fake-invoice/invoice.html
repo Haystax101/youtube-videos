@@ -1,0 +1,431 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 800; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 700; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2") format("woff2"); }
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;inset:0}
+#cap{position:absolute;left:0;right:0;top:1180px;text-align:center}
+#cap span{display:inline-block;font:800 100px Poppins;color:#fff;-webkit-text-stroke:16px #17121c;paint-order:stroke fill;transform-origin:50% 60%;text-shadow:0 8px 0 rgba(0,0,0,.3)}
+#lab{position:absolute;left:60px;right:60px;top:250px;text-align:center;font:800 92px/1.08 Poppins;color:#fff;-webkit-text-stroke:15px #17121c;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#lab b{color:#ff3b30}
+#chip{position:absolute;left:0;right:0;top:300px;text-align:center}
+#chip span{display:inline-block;font:800 64px Poppins;color:#17121c;background:#ffd23a;padding:10px 34px;border-radius:22px;border:7px solid #17121c;box-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#chip span b{color:#d8261c}
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><div id="lab"></div><div id="chip"><span></span></div><canvas id="xf" width="1080" height="1920" style="opacity:0"></canvas><div id="cap"><span></span></div></div>
+<script type="module">
+// Dark story 015 "fake invoice": Evaldas Rimasauskas registers a Latvian company with the same name as the Taiwanese
+// hardware maker Quanta and emails fake invoices to Google and Facebook, who pay about $122m (2013-2015). Investigators
+// follow the money back to him; arrested in Lithuania (2017), guilty plea in New York, five years (2019). 007 sticky look
+// staged by writing/sluth-formula.md: home set = his Vilnius home office (hero monitor + printer); other places: the
+// tech company's accounts-payable floor, the court.
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { makeLook } from '../../../prototypes/smol-look/look.js';
+import { addInk } from '../../../prototypes/smol-look/bighead.js';
+import { makeSticky } from '../../../prototypes/sticky-look/sticky.js';
+import * as K from '../../../prototypes/sticky-look/kit.js';
+import * as SB from './sets_b.js';
+import * as SH from './sets_home.js';
+import * as ST from './sets_tech.js';
+await document.fonts.load('800 40px Poppins'); await document.fonts.load('700 40px Poppins');
+const TL = await (await fetch('./timeline.json')).json();
+const SCRIPT = await (await fetch('./script.json')).json();
+const W = 1080, H = 1920, DUR = TL.duration + 0.4;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const WORDS = TL.beats.flatMap((b, bi) => b.words.map(w => ({ ...w, bi })));
+const clean = w => w.replace(/[^A-Za-z0-9'-]/g, '');
+const WT = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi === bi && clean(w.w).toLowerCase() === word.toLowerCase() && ++c === n) return w.s; throw new Error(`no word ${word} in beat ${bi}`); };
+const WE = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi === bi && clean(w.w).toLowerCase() === word.toLowerCase() && ++c === n) return w.e; throw new Error(`no word ${word} in beat ${bi}`); };
+const BS = (bi) => TL.beats[bi].start;
+const BE = (bi) => (TL.beats[bi + 1] ? TL.beats[bi + 1].start : DUR);
+const BI = Object.fromEntries(SCRIPT.beats.map((b, i) => [b.id, i]));
+
+// ---------- renderer ----------
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 3000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass }, exposure: 1.0, sat: 1.14, warm: 0.02, bloom: 0.32 });
+const renderer = L.renderer; L.bloomPass.threshold = 0.9; L.bloomPass.strength = 0.32;
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffe3b8', 3.0); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025;
+{ const sc = sun.shadow.camera; sc.left = sc.bottom = -12; sc.right = sc.top = 12; sc.near = 1; sc.far = 900; } scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight('#9cc0ff', 0.5); fill.position.set(30, 20, 40); scene.add(fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY);
+scene.fog = new THREE.Fog('#cfe0ee', 60, 900);
+// lighting presets per set (values from the set builders' test pages)
+const ENV = {
+  day: { sky: 1, top: '#3f86dc', mid: '#a8d2f4', horizon: '#f2e8cc', glow: '#ffe2a8', fog: ['#d8e6f0', 80, 700], hemi: ['#d8e8ff', '#a08a6a', 1.5], sun: ['#ffe8c4', 2.7], fill: 0.7, exp: 1.0, sunDir: V(-0.5, 0.5, 0.7), env: 0.9, lamps: 0, sunEl: 40 },
+  house: { sky: 0, win: 'night', hemi: ['#ffe2cc', '#6a5a8a', 1.5], sun: ['#ffe6c8', 1.5], fill: 0.5, exp: 1.06, env: 0.6, lamps: 1, sunEl: 42, fog: ['#1a1830', 30, 200] },
+  houseDay: { sky: 0, win: 'day', hemi: ['#eaf4ff', '#a08a6a', 1.6], sun: ['#fff2dc', 2.4], fill: 0.6, exp: 0.96, env: 0.85, lamps: 0, sunEl: 40, fog: ['#d8e8f4', 40, 300] },
+  home: { sky: 0, hemi: ['#eaf4ff', '#a08a6a', 1.6], sun: ['#fff2dc', 2.4], fill: 0.6, exp: 0.96, env: 0.85, lamps: 1, sunEl: 40, fog: ['#d8e8f4', 40, 300] },
+  tech: { sky: 0, hemi: ['#eaf4ff', '#a08a6a', 1.35], sun: ['#fff2dc', 2.1], fill: 0.5, exp: 0.9, env: 0.75, lamps: 1, sunEl: 40, fog: ['#d8e8f4', 60, 400] },
+  pent: { sky: 0, hemi: ['#f4f4ff', '#a89a8a', 1.5], sun: ['#ffe2b8', 2.6], fill: 0.6, exp: 0.96, env: 0.85, lamps: 1, sunEl: 34, fog: ['#f0dcc0', 60, 600] },
+  fbi: { sky: 0, hemi: ['#eaf4ff', '#a08a6a', 1.6], sun: ['#fff2dc', 2.4], fill: 0.6, exp: 0.96, env: 0.85, lamps: 1, sunEl: 40, fog: ['#d8e8f4', 40, 300] },
+  hq: { sky: 1, top: '#2a78e0', mid: '#8cc6f4', horizon: '#eaf4f8', glow: '#fff0c8', fog: ['#d4e6f4', 150, 2800], hemi: ['#f4f8ff', '#b09070', 1.6], sun: ['#fff0d8', 2.6], fill: 0.6, exp: 1.0, sunDir: V(0.4, 0.45, -0.8), env: 0.9, lamps: 1, sunEl: 38 },
+  lib: { sky: 0, hemi: ['#eaf4ff', '#a08a6a', 1.6], sun: ['#fff2dc', 2.4], fill: 0.6, exp: 0.96, env: 0.85, lamps: 1, sunEl: 40, fog: ['#d8e8f4', 40, 300] },
+  room: { sky: 0, hemi: ['#c8b8ff', '#6a4a7a', 1.45], sun: ['#e8dcff', 1.5], fill: 0.45, exp: 1.12, env: 0.55, lamps: 1, sunEl: 38, fog: ['#1a1430', 30, 200] },
+  basement: { sky: 0, hemi: ['#f6f2ea', '#8a7a6a', 1.5], sun: ['#fff4e0', 1.6], fill: 0.5, exp: 0.9, env: 0.7, lamps: 1, sunEl: 48, fog: ['#2a2620', 30, 200] },
+};
+{ const E2 = SB.makeEnv(THREE); ENV.court = E2.court; }
+const ENVMAPS = {};
+function envMapFor(name) { const E = ENV[name], key = E.sky ? name : 'indoor'; if (!ENVMAPS[key]) { SKY.material.userData.set(E.sky ? E : ENV.day); ENVMAPS[key] = K.envFrom(THREE, renderer, SKY); } return ENVMAPS[key]; }
+const LZ = V(0, 0, 1), LX = V(1, 0, 0), LY = V(0, 1, 0);
+function snapFocus(f, dir, half) { LZ.copy(dir).normalize(); LX.set(0, 1, 0).cross(LZ).normalize(); LY.copy(LZ).cross(LX); const tx = 2 * half / 4096;
+  const a = Math.round(f.dot(LX) / tx) * tx, b = Math.round(f.dot(LY) / tx) * tx, c = f.dot(LZ); return V(0, 0, 0).copy(LX).multiplyScalar(a).addScaledVector(LY, b).addScaledVector(LZ, c); }
+
+// ---------- sets (each its own group, far apart; only the active one is shown) ----------
+const SETS = {}; const mkSet = (name, x, z, fn) => { const s = new THREE.Group(); s.position.set(x, 0, z); scene.add(s); s.userData.name = name; SETS[name] = s; fn(THREE, s); return s; };
+const HOME = mkSet('home', 1200, 0, SH.buildHome), TECH = mkSet('tech', 800, 0, ST.buildTech), COURT = mkSet('court', -400, 0, SB.buildCourt);
+for (const s of [HOME, TECH, COURT]) s.traverse(m => { if (!m.isMesh || !m.geometry) return; m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox, sz = b.max.clone().sub(b.min); if ([sz.x, sz.y, sz.z].filter(v => v > 2.6).length >= 2) m.castShadow = false; });
+const HG = HOME.children[0].userData, TG = TECH.children[0].userData, CG = COURT.children[0].userData, OG = {};
+const GLOWS = [...(SH.GLOWS || []), ...(SB.GLOWS || []), ...(ST.GLOWS || [])], LIGHTS = [...(SH.LIGHTS || []), ...(SB.LIGHTS || []), ...(ST.LIGHTS || [])];
+const CARS = [];
+// ---------- environment per shot ----------
+let curEnv = '';
+function setEnv(name) { if (name === curEnv) return; curEnv = name; const E = ENV[name];
+  if (E.sky) SKY.material.userData.set(E); scene.environment = envMapFor(name); SKY.visible = !!E.sky;
+  scene.fog.color.set(E.fog[0]); scene.fog.near = E.fog[1]; scene.fog.far = E.fog[2];
+  hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+  renderer.toneMappingExposure = E.exp; 
+  scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial && o.material.userData.glowK === undefined) o.material.envMapIntensity = (o.material.userData.env ?? 1) * E.env * 0.6; });
+  GLOWS.forEach(m => (m.emissiveIntensity = m.userData.glowK * (E.lamps ? 1 : 0.5)));
+  LIGHTS.forEach(({ light, base, kind }) => (light.intensity = base * (kind === 'lamp' ? (E.lamps ? 1 : 0.6) : 1))); }
+// ---------- the hero screens ----------
+const F = (x, s, w = 800) => (x.font = `${w} ${s}px Poppins`);
+const rr = (x, X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r); };
+const r01 = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const btc = (x, X, Y, r) => { x.fillStyle = '#f7931a'; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); x.strokeStyle = '#c86a00'; x.lineWidth = r * 0.12; x.stroke(); x.fillStyle = '#fff'; F(x, Math.round(r * 1.3)); x.textAlign = 'center'; x.fillText('B', X, Y + r * 0.45); };
+function chrome(x, w, h, url, dark) { x.fillStyle = dark ? '#2a2a34' : '#e8edf4'; x.fillRect(0, 0, w, 54); x.fillStyle = '#ff5f57'; x.beginPath(); x.arc(28, 27, 9, 0, 7); x.fill(); x.fillStyle = '#ffbd2e'; x.beginPath(); x.arc(56, 27, 9, 0, 7); x.fill(); x.fillStyle = '#28c840'; x.beginPath(); x.arc(84, 27, 9, 0, 7); x.fill();
+  x.fillStyle = dark ? '#3a3a48' : '#fff'; rr(x, 120, 11, w - 240, 32, 16); x.fill(); x.fillStyle = dark ? '#b8a0ff' : '#556'; F(x, 19, 700); x.textAlign = 'left'; x.fillText(url, 140, 34); }
+const cursorAt = (x, cx, cy, s = 1) => { x.fillStyle = '#fff'; x.strokeStyle = '#1a1a1a'; x.lineWidth = 4 * s; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx, cy + 52 * s); x.lineTo(cx + 14 * s, cy + 40 * s); x.lineTo(cx + 26 * s, cy + 62 * s); x.lineTo(cx + 34 * s, cy + 58 * s); x.lineTo(cx + 22 * s, cy + 36 * s); x.lineTo(cx + 40 * s, cy + 34 * s); x.closePath(); x.fill(); x.stroke(); };
+const lockIcon = (x, X, Y, s, col = '#ffd23a') => { x.fillStyle = col; rr(x, X - 60 * s, Y - 10 * s, 120 * s, 100 * s, 14 * s); x.fill(); x.strokeStyle = col; x.lineWidth = 18 * s; x.beginPath(); x.arc(X, Y - 10 * s, 40 * s, Math.PI, 0); x.stroke(); x.fillStyle = '#1a1a1e'; x.beginPath(); x.arc(X, Y + 34 * s, 12 * s, 0, 7); x.fill(); };
+
+// draw a frame designed at bw x bh into any canvas (cover-fit, centred)
+function fitIn(x, w, h, bw, bh, fn, bg = '#000', contain = 0) { x.fillStyle = bg; x.fillRect(0, 0, w, h); const k = (contain ? Math.min : Math.max)(w / bw, h / bh); x.save(); x.translate((w - bw * k) / 2, (h - bh * k) / 2); x.scale(k, k); fn(x, bw, bh); x.restore(); }
+const heart = (x, X, Y, s, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(X, Y + s * 0.3); x.bezierCurveTo(X, Y - s * 0.2, X - s, Y - s * 0.2, X - s, Y + s * 0.25); x.bezierCurveTo(X - s, Y + s * 0.7, X, Y + s, X, Y + s * 1.2); x.bezierCurveTo(X, Y + s, X + s, Y + s * 0.7, X + s, Y + s * 0.25); x.bezierCurveTo(X + s, Y - s * 0.2, X, Y - s * 0.2, X, Y + s * 0.3); x.fill(); };
+const tick = (x, X, Y, r) => { x.fillStyle = '#2a8af0'; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = r * 0.32; x.beginPath(); x.moveTo(X - r * 0.45, Y); x.lineTo(X - r * 0.1, Y + r * 0.38); x.lineTo(X + r * 0.5, Y - r * 0.35); x.stroke(); };
+const avatar = (x, X, Y, r) => { const g = x.createLinearGradient(X - r, Y - r, X + r, Y + r); g.addColorStop(0, '#feda75'); g.addColorStop(0.5, '#d62976'); g.addColorStop(1, '#4f5bd5'); x.fillStyle = g; x.beginPath(); x.arc(X, Y, r + 5, 0, 7); x.fill();
+  x.fillStyle = '#fbfbf8'; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); x.fillStyle = '#1a1416'; x.beginPath(); x.arc(X, Y - r * 0.15, r * 0.95, Math.PI * 1.05, Math.PI * 1.95); x.fill(); x.fillStyle = '#1a1a1e'; x.fillRect(X - r * 0.35, Y + r * 0.05, r * 0.16, r * 0.16); x.fillRect(X + r * 0.2, Y + r * 0.05, r * 0.16, r * 0.16); };
+// the invoice document (drawn at 600 x 800)
+function invoiceDoc(x, o = {}) { x.fillStyle = '#fffdf6'; x.fillRect(0, 0, 600, 800); x.fillStyle = '#1a4a8a'; x.fillRect(0, 0, 600, 110);
+  x.fillStyle = '#fff'; F(x, 46); x.textAlign = 'left'; x.fillText('QUANTA', 36, 66); F(x, 20, 700); x.fillText('COMPUTER', 38, 94); x.textAlign = 'right'; F(x, 40); x.fillText('INVOICE', 564, 70);
+  x.fillStyle = '#5a6070'; F(x, 20, 700); x.fillText('No. Q-' + (4170 + (o.n || 1) * 13), 564, 150); x.textAlign = 'left'; x.fillText('To: Accounts Payable', 36, 150);
+  x.fillStyle = '#1a2a3a'; F(x, 24); x.fillText('Server parts', 36, 230); x.fillStyle = '#e8ecf2'; for (let i = 0; i < 5; i++) x.fillRect(36, 260 + i * 52, 528, 34); x.fillStyle = '#7a8090'; F(x, 18, 700); for (let i = 0; i < 5; i++) { x.fillText(['Motherboards', 'Server racks', 'Power units', 'Cooling', 'Shipping'][i], 50, 284 + i * 52); x.textAlign = 'right'; x.fillText('$' + (r01(i + (o.n || 1)) * 900000 + 90000).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ','), 550, 284 + i * 52); x.textAlign = 'left'; }
+  x.fillStyle = '#1a2a3a'; F(x, 26); x.fillText('TOTAL DUE', 36, 590); x.textAlign = 'right'; x.fillStyle = '#c8282a'; F(x, 40); x.fillText(o.total || '$4,182,600', 564, 594);
+  x.textAlign = 'left'; x.fillStyle = '#5a6070'; F(x, 18, 700); x.fillText('Pay to: QUANTA COMPUTER, bank in Latvia', 36, 650); x.fillText('Please pay within 30 days. Thank you!', 36, 680);
+  if (o.stamp) { x.save(); x.translate(430, 720); x.rotate(-0.18); x.strokeStyle = 'rgba(200,40,40,.85)'; x.lineWidth = 7; rr(x, -120, -40, 240, 80, 10); x.stroke(); x.fillStyle = 'rgba(200,40,40,.85)'; F(x, 40); x.textAlign = 'center'; x.fillText(o.stamp, 0, 15); x.restore(); } }
+// 1. the company register: the real Quanta in Taiwan vs his copy in Latvia (o.k 0..1 reveals his)
+function registerFrame(x, w, h, t, o = {}) { fitIn(x, w, h, 960, 600, (x) => { x.fillStyle = '#f2f4f8'; x.fillRect(0, 0, 960, 600); chrome(x, 960, 600, 'company-register  /  search: QUANTA COMPUTER', 0);
+  const card = (X, flag, country, real, k) => { if (k <= 0) return; x.save(); x.globalAlpha = Math.min(1, k * 2); x.translate(X, 0); x.fillStyle = '#fff'; rr(x, 0, 90, 420, 470, 20); x.fill(); x.strokeStyle = real ? '#2a9a4a' : '#e8a020'; x.lineWidth = 6; x.stroke();
+    flag(x, 30, 116); x.fillStyle = '#1a2a3a'; F(x, 40); x.textAlign = 'left'; x.fillText('QUANTA', 30, 250); x.fillText('COMPUTER', 30, 300); x.fillStyle = '#6a7080'; F(x, 26, 700); x.fillText(country, 30, 350);
+    x.fillStyle = real ? '#2a9a4a' : '#e8a020'; rr(x, 30, 400, 360, 70, 35); x.fill(); x.fillStyle = '#fff'; F(x, 28); x.textAlign = 'center'; x.fillText(real ? 'REAL SUPPLIER' : 'REGISTERED', 210, 446);
+    x.fillStyle = '#9aa0ac'; F(x, 20, 700); x.fillText(real ? 'Builds servers' : 'One man, one laptop', 210, 520); x.restore(); };
+  const tw = (x, X, Y) => { x.fillStyle = '#c8282a'; x.fillRect(X, Y, 120, 80); x.fillStyle = '#1a3a8a'; x.fillRect(X, Y, 60, 40); x.fillStyle = '#fff'; x.beginPath(); x.arc(X + 30, Y + 20, 11, 0, 7); x.fill(); };
+  const lv = (x, X, Y) => { x.fillStyle = '#9a2a32'; x.fillRect(X, Y, 120, 80); x.fillStyle = '#fff'; x.fillRect(X, Y + 32, 120, 16); };
+  card(40, tw, 'Taiwan', 1, 1); card(500, lv, 'Latvia', 0, o.k ?? 1);
+  if ((o.k ?? 1) >= 1 && o.same) { x.fillStyle = '#c8282a'; rr(x, 330, 20, 300, 60, 30); x.fill(); x.fillStyle = '#fff'; F(x, 32); x.textAlign = 'center'; x.fillText('SAME NAME', 480, 61); } }, '#f2f4f8', o.contain); }
+// 2. the email in an accounts inbox (o.n invoice number, o.pay 0..1 the PAY click, o.sent shows PAYMENT SENT)
+function mailFrame(x, w, h, t, o = {}) { fitIn(x, w, h, 960, 600, (x) => { x.fillStyle = '#fff'; x.fillRect(0, 0, 960, 600); chrome(x, 960, 600, 'mail  /  accounts payable  /  inbox', 0);
+  x.fillStyle = '#eef2f8'; x.fillRect(0, 54, 250, 546); x.fillStyle = '#3a4a6a'; F(x, 21, 700); x.textAlign = 'left';
+  for (let i = 0; i < 6; i++) { const y = 100 + i * 78; x.fillStyle = i === 0 ? '#d8e6fa' : '#eef2f8'; x.fillRect(0, y - 34, 250, 76); x.fillStyle = '#1a2a3a'; F(x, 18); x.fillText('Quanta Computer', 18, y - 6); x.fillStyle = '#6a7080'; F(x, 16, 700); x.fillText('Invoice Q-' + (4170 + ((o.n || 1) - i) * 13), 18, y + 18); }
+  x.fillStyle = '#1a2a3a'; F(x, 30); x.fillText('Invoice Q-' + (4170 + (o.n || 1) * 13) + '  server parts', 280, 112); x.fillStyle = '#6a7080'; F(x, 20, 700); x.fillText('From: billing@quanta-computers.com', 280, 146);
+  x.save(); x.translate(280, 170); x.scale(0.4, 0.4); invoiceDoc(x, o); x.restore(); x.strokeStyle = '#cfd6e0'; x.lineWidth = 2; x.strokeRect(280, 170, 240, 320);
+  x.fillStyle = '#1a2a3a'; F(x, 22, 700); x.fillText('Hi team, please find this', 550, 210); x.fillText('month\'s invoice attached.', 550, 242); x.fillText('Kind regards, Quanta', 550, 290);
+  const k = o.pay || 0, bx = 560, by = 420; if (o.sent) { x.fillStyle = '#2a9a4a'; rr(x, bx, by, 360, 90, 45); x.fill(); x.fillStyle = '#fff'; F(x, 32); x.textAlign = 'center'; x.fillText('PAYMENT SENT', bx + 180, by + 58); }
+  else { x.fillStyle = k > 0.5 ? '#1a5ac8' : '#2a7af0'; rr(x, bx, by, 360, 90, 45); x.fill(); x.fillStyle = '#fff'; F(x, 40); x.textAlign = 'center'; x.fillText('PAY', bx + 180, by + 60); if (o.cursor) cursorAt(x, bx + 300 - (1 - k) * 160, by + 50 + (1 - k) * 90, 1); } }, '#fff', o.contain); }
+// 3. his bank account in Latvia (o.bal dollars; incoming list)
+function bankFrame(x, w, h, t, o = {}) { fitIn(x, w, h, 960, 600, (x) => { x.fillStyle = '#f4f6f2'; x.fillRect(0, 0, 960, 600); chrome(x, 960, 600, 'online banking  /  Latvia', 0);
+  x.fillStyle = '#1a5a3a'; x.fillRect(0, 54, 960, 86); x.fillStyle = '#fff'; F(x, 30); x.textAlign = 'left'; x.fillText('Account: QUANTA COMPUTER', 32, 108);
+  x.fillStyle = '#6a7080'; F(x, 24, 700); x.fillText('Balance', 40, 200); x.fillStyle = '#1a7a3a'; F(x, 84); x.fillText('$' + Math.round(o.bal || 0).toLocaleString('en-US'), 40, 290);
+  const n = o.rows ?? 3; for (let i = 0; i < Math.min(n, 4); i++) { const y = 350 + i * 58; x.fillStyle = i % 2 ? '#fff' : '#eef3ec'; x.fillRect(40, y, 880, 52); x.fillStyle = '#1a2a3a'; F(x, 22, 700); x.fillText('Incoming wire  from ' + (o.from && o.from[i % o.from.length] || 'a tech company in California'), 60, y + 34); x.fillStyle = '#1a7a3a'; F(x, 24); x.textAlign = 'right'; x.fillText('+ $' + (r01(i + 9) * 8 + 2).toFixed(1) + 'M', 900, y + 34); x.textAlign = 'left'; }
+  if (o.owner) { const k = clamp(o.owner); x.globalAlpha = k; x.fillStyle = '#fff8e0'; rr(x, 520, 150, 400, 170, 16); x.fill(); x.strokeStyle = '#d8282a'; x.lineWidth = 6; x.stroke(); x.fillStyle = '#1a2a3a'; F(x, 22, 700); x.fillText('ACCOUNT HOLDER', 545, 190); x.fillStyle = '#d8282a'; F(x, 34); x.fillText('E. RIMASAUSKAS', 545, 234); x.fillStyle = '#1a2a3a'; F(x, 22, 700); x.fillText('Passport  ✓     Home address  ✓', 545, 285); x.globalAlpha = 1; } }, '#f4f6f2', o.contain); }
+// 4. the money map: Latvia -> Cyprus / Hungary / Hong Kong (o.k out) or traced back to one man (o.back)
+function mapFrame(x, w, h, t, o = {}) { fitIn(x, w, h, 1000, 1000, (x) => { x.fillStyle = '#9ed2f0'; x.fillRect(0, 0, 1000, 1000);
+  const land = (pts, c = '#f4e8c8') => { x.fillStyle = c; x.strokeStyle = '#3a3a2a'; x.lineWidth = 5; x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.fill(); x.stroke(); };
+  land([[60, 120], [520, 80], [600, 240], [640, 420], [560, 560], [420, 600], [300, 520], [140, 560], [80, 400]]); land([[620, 160], [960, 140], [980, 640], [860, 760], [700, 600], [640, 420]], '#efe0b8'); land([[420, 660], [470, 640], [500, 670], [450, 690]], '#f4e8c8');
+  const N = { LV: [420, 200, 'LATVIA'], LT: [410, 250, 'LITHUANIA'], CY: [470, 665, 'CYPRUS'], HU: [360, 400, 'HUNGARY'], HK: [900, 700, 'HONG KONG'], US: [70, 300, 'CALIFORNIA'] };
+  const pin = (k, col, big) => { const [X, Y, n] = N[k]; x.fillStyle = col; x.beginPath(); x.arc(X, Y, big ? 22 : 16, 0, 7); x.fill(); x.strokeStyle = '#1a1a1a'; x.lineWidth = 4; x.stroke(); x.fillStyle = '#1a1a22'; F(x, big ? 34 : 28); x.textAlign = 'center'; x.fillText(n, X, Y - 30); };
+  const arrow = (a, b, k, col) => { if (k <= 0) return; const [X1, Y1] = N[a], [X2, Y2] = N[b], X = X1 + (X2 - X1) * k, Y = Y1 + (Y2 - Y1) * k; x.strokeStyle = col; x.lineWidth = 10; x.setLineDash([24, 14]); x.lineDashOffset = -t * 60; x.beginPath(); x.moveTo(X1, Y1); x.lineTo(X, Y); x.stroke(); x.setLineDash([]); x.fillStyle = col; x.beginPath(); x.arc(X, Y, 12, 0, 7); x.fill(); };
+  const k = o.k ?? 1; if (o.us) arrow('US', 'LV', clamp(k * 2), '#2a9a4a');
+  if (!o.back) { arrow('LV', 'CY', clamp(k * 3 - 1), '#2a9a4a'); arrow('LV', 'HU', clamp(k * 3 - 1.4), '#2a9a4a'); arrow('LV', 'HK', clamp(k * 3 - 1.8), '#2a9a4a'); }
+  else { const b = o.back; for (const s of ['CY', 'HU', 'HK']) arrow(s, 'LV', clamp(b * 2), '#d8282a'); arrow('LV', 'LT', clamp(b * 2 - 1), '#d8282a');
+    if (b >= 1) { x.strokeStyle = '#d8282a'; x.lineWidth = 10; x.beginPath(); x.arc(N.LT[0], N.LT[1], 60 + Math.sin(t * 6) * 6, 0, 7); x.stroke(); x.fillStyle = '#d8282a'; rr(x, 230, 860, 540, 90, 20); x.fill(); x.fillStyle = '#fff'; F(x, 54); x.textAlign = 'center'; x.fillText('ONE MAN', 500, 922); } }
+  for (const kk of Object.keys(N)) if (kk !== 'US' || o.us) pin(kk, kk === 'LT' ? '#d8282a' : '#ffd23a', kk === 'LV' || kk === 'LT'); }, '#9ed2f0', 1); }
+// 5. a forged letter "signed" by the company's own boss (o.k signature drawing in)
+function letterFrame(x, w, h, t, o = {}) { fitIn(x, w, h, 600, 800, (x) => { x.fillStyle = '#fffdf6'; x.fillRect(0, 0, 600, 800); x.fillStyle = '#2a7af0'; x.fillRect(0, 0, 600, 16);
+  x.fillStyle = '#1a2a3a'; F(x, 30); x.textAlign = 'left'; x.fillText('LETTER OF CONFIRMATION', 40, 90); x.fillStyle = '#9aa0ac'; for (let i = 0; i < 8; i++) x.fillRect(40, 140 + i * 40, 520 - (i % 3) * 60, 12);
+  x.fillStyle = '#1a2a3a'; F(x, 22, 700); x.fillText('We confirm all payments to Quanta Computer', 40, 500); x.fillText('in Latvia are approved.', 40, 532);
+  const k = clamp(o.k ?? 1); x.strokeStyle = '#1a2a6a'; x.lineWidth = 5; x.beginPath(); for (let i = 0; i <= 60 * k; i++) { const u = i / 60, X = 60 + u * 300, Y = 650 + Math.sin(u * 24) * 22 * (1 - u * 0.4) - u * 20; i ? x.lineTo(X, Y) : x.moveTo(X, Y); } x.stroke();
+  x.fillStyle = '#1a2a3a'; F(x, 20, 700); x.fillText('Signed: a senior executive', 60, 720); if (k >= 1) { x.fillStyle = '#c8282a'; F(x, 48); x.save(); x.translate(470, 640); x.rotate(-0.2); x.fillText('FORGED', -80, 0); x.restore(); } }, '#fffdf6', 1); }
+// 4. TV news
+function newsFrame(x, w, h, head, sub, t, o = {}) {
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1a3a7a'); g.addColorStop(1, '#0e2050'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.save(); x.translate(w * 0.5, h * 0.33); x.fillStyle = o.col || '#3e6b2a'; rr(x, -340, -120, 680, 240, 30); x.fill(); x.fillStyle = '#fff'; F(x, 84); x.textAlign = 'center'; x.fillText(o.big || 'SILK ROAD', 0, 30); x.restore();
+  x.fillStyle = '#c8282a'; x.fillRect(0, h * 0.66, 290, 62); x.fillStyle = '#fff'; F(x, 36); x.textAlign = 'center'; x.fillText(o.tag || 'BREAKING', 145, h * 0.66 + 46);
+  x.fillStyle = '#fff'; x.fillRect(0, h * 0.66 + 62, w, 124); x.fillStyle = '#0e1a3a'; F(x, 60); x.textAlign = 'left'; x.fillText(head, 34, h * 0.66 + 146);
+  x.fillStyle = '#0e1a3a'; x.fillRect(0, h - 56, w, 56); x.fillStyle = '#ffd23a'; F(x, 30, 700); const off = (t * 150) % (w + 1200); x.fillText(sub, w - off, h - 18); }
+function draw(S_, fn) { if (!S_) return; const { canvas: c, ctx: x } = S_; x.save(); x.textBaseline = 'alphabetic'; fn(x, c.width, c.height); x.restore(); S_.tex.needsUpdate = true; }
+
+// ---------- characters ----------
+const EV = makeSticky(THREE, { seed: 161, costume: { base: '#2a4a7a', trousers: '#3a3a44', belt: '#1a1a1e', buttons: '#2a4a7a' }, hair: '#4a4046', stubble: true, wide: 1.12 });
+const CL1 = makeSticky(THREE, { seed: 162, costume: { base: '#3aa86a', trousers: '#2a3a5a', belt: '#1a1a1e', buttons: '#3aa86a' }, hair: '#2a1e18', glasses: true });
+const CL2 = makeSticky(THREE, { seed: 163, costume: { base: '#f08a2a', trousers: '#2a3a5a', belt: '#1a1a1e', buttons: '#f08a2a' }, hair: '#c87a3a', longHair: true });
+const CL3 = makeSticky(THREE, { seed: 164, costume: { base: '#8a5ad8', trousers: '#3a3a44', belt: '#1a1a1e', buttons: '#8a5ad8' }, hair: '#1a1416' });
+const suit = (seed, hair, o = {}) => makeSticky(THREE, { seed, costume: { base: '#f4f2ee', coat: '#2a3446', lapels: '#222a38', tie: '#1a1a22', buttons: '#c8c8d0' }, hair, ...o });
+const INV1 = suit(95, '#2a1e18'), INV2 = suit(96, '#c89a5a', { longHair: true });
+const cop = (seed, hair) => makeSticky(THREE, { seed, costume: { base: '#1e3a6a', trousers: '#18284a', belt: '#141614', buttons: '#e8c04a' }, hair, hat: 'knit', hatC: '#16264a', trimC: '#16264a', pom: false });
+const POL = [cop(171, '#1a1416'), cop(172, '#3a2a1e'), cop(173, '#2a1e18')];
+const JUDGE = makeSticky(THREE, { seed: 70, costume: { base: '#f4f2ee', coat: '#16161c', lapels: '#16161c', buttons: '#16161c' }, hair: '#c8c8cc', glasses: true, brows: 'thick', browC: '#9a9aa0' });
+const LAWYER = makeSticky(THREE, { seed: 71, costume: { base: '#f4f2ee', coat: '#2a2e3a', lapels: '#22262e', tie: '#c4282a', buttons: '#c8c8d0' }, hair: '#3a2a1e' });
+const PROS = makeSticky(THREE, { seed: 72, costume: { base: '#f4f2ee', coat: '#4a3a6a', lapels: '#3e3058', buttons: '#c8a050' }, hair: '#1a1416', longHair: true, glasses: true });
+const REP = makeSticky(THREE, { seed: 174, costume: { base: '#f4f2ee', coat: '#c8a24a', lapels: '#b08a3a', buttons: '#6a4a1e' }, hair: '#6a3a1e', longHair: true });
+const CAST = [EV, CL1, CL2, CL3, INV1, INV2, ...POL, JUDGE, LAWYER, PROS, REP];
+CAST.forEach(c => { scene.add(c.root); c.root.visible = false; });
+
+// ---------- hand props ----------
+const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, ...o });
+const mkBox = (w, h, d, m, x = 0, y = 0, z = 0, p) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; if (p) p.add(b); return b; };
+const ctex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const CLIP = new THREE.Group(); { mkBox(0.22, 0.3, 0.012, std('#b0844a'), 0, 0, 0, CLIP); const p = new THREE.Mesh(new THREE.PlaneGeometry(0.19, 0.25), std('#ffffff', { roughness: 0.9, map: ctex(190, 250, (x, w, h) => { x.fillStyle = '#fbf8f0'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(30,30,40,.5)'; for (let i = 0; i < 11; i++) x.fillRect(14, 22 + i * 20, w - 28 - (i % 3) * 30, 6); }) })); p.position.z = 0.007; CLIP.add(p); }
+// a printed invoice sheet (hand prop) and a reporter's microphone
+const INVOICE = new THREE.Group(); { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.28), new THREE.MeshStandardMaterial({ roughness: 0.9, side: THREE.DoubleSide, map: ctex(600, 800, (x) => invoiceDoc(x, { n: 3 })) })); INVOICE.add(p); }
+const MIC = new THREE.Group(); { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.012, 0.2, 10), std('#1a1a1e')); h.position.y = -0.1; MIC.add(h); const b = new THREE.Mesh(new THREE.SphereGeometry(0.035, 14, 10), std('#3a3a40', { roughness: 0.5 })); MIC.add(b); const f = mkBox(0.06, 0.05, 0.05, std('#c8282a'), 0, -0.05, 0, MIC); }
+const BADGE = new THREE.Group(); { mkBox(0.08, 0.11, 0.012, std('#2a1e16', { roughness: 0.6 }), 0, 0, 0, BADGE); const s = new THREE.Mesh(new THREE.CircleGeometry(0.03, 6), std('#e8c04a', { metalness: 0.8, roughness: 0.3 })); s.position.set(0, 0.015, 0.007); BADGE.add(s); }
+const CUFFS = new THREE.Group(); { const m = std('#c8ccd4', { metalness: 0.9, roughness: 0.25 }); for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 6, 16), m); r.position.x = s * 0.045; CUFFS.add(r); } }
+const GAVEL = new THREE.Group(); { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.12, 14), std('#6a3a1e')); h.rotation.z = Math.PI / 2; GAVEL.add(h); const st = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.012, 0.22, 8), std('#6a3a1e')); st.position.y = -0.11; GAVEL.add(st); }
+const HANDHELD = [CLIP, INVOICE, MIC, BADGE, CUFFS, GAVEL];
+HANDHELD.forEach(p => { addInk(THREE, p, 0.003); p.traverse(m => (m.userData.noCheck = true)); });
+const holdIn = (c, prop, side = 'r', o = {}) => { const g = c.hand(side); g.add(prop); prop.position.set(...(o.p || [0, 0, 0])); prop.rotation.set(...(o.r || [0, 0, 0])); prop.visible = true; return prop; };
+// ---------- camera helpers ----------
+const D2R = Math.PI / 180;
+function frame(tg, width, yaw, elev = 8, fov = 38) { const hf = 2 * Math.atan(Math.tan(fov * D2R / 2) * W / H), d = width / 2 / Math.tan(hf / 2);
+  const dir = V(Math.sin(yaw * D2R) * Math.cos(elev * D2R), Math.sin(elev * D2R), Math.cos(yaw * D2R) * Math.cos(elev * D2R)); return { p: tg.clone().addScaledVector(dir, d), l: tg.clone(), fov }; }
+const mix = (A, B, k, dof) => ({ p: A.p.clone().lerp(B.p, k), l: A.l.clone().lerp(B.l, k), fov: lerp(A.fov, B.fov, k), dof });
+const move = (A, B, dof = 0) => (u) => mix(A, B, ease(0, 1, u), dof);
+// a held shot with a slow push: same framing, width shrinking by 12-15 %, yaw drifting a few degrees
+const push = (tg, w, yaw, el, fov, dof = 0.5, o = {}) => move(frame(tg, w, yaw, el, fov), frame(o.tg2 || tg, w * (o.k ?? 0.86), yaw + (o.dy ?? -5), el, fov), dof);
+const At = (set, x, y, z) => V(x + set.position.x, y, z + set.position.z);
+const Hm = (x, z, y = 0) => At(HOME, x, y, z), Te = (x, z, y = 0) => At(TECH, x, y, z), Co = (x, z, y = 0) => At(COURT, x, y, z), Ou = Hm, Rm = Hm;
+const LIVELY = new Set(['idle', 'hips', 'shrug', 'point', 'raise', 'head', 'hold', 'slump', 'clutch', 'grab', 'cross', 'wave']);
+function place(c, p, ry = 0, pose = 'idle', expr = 'neutral', t = 0, o = {}) { c._pose = pose; c.root.visible = true; c.root.position.copy(p);
+  if (LIVELY.has(pose) && !o.still) { const ph = CAST.indexOf(c) * 1.93 + (o.ph || 0), a = t * 0.9 + ph;
+    ry += (Math.sin(a) * 0.5 + Math.sin(a * 2.3 + 1.1) * 0.3) * 0.42 * (o.look ?? 1);
+    const sh = Math.sin(t * 1.3 + ph) * 0.05 * c.root.scale.x; c.root.position.x += sh * Math.cos(ry); c.root.position.z -= sh * Math.sin(ry); }
+  c.root.rotation.set(0, ry, 0); c.pose(pose, t, pose === 'idle' && !o.still ? { gest: 1, ph: CAST.indexOf(c) * 1.93, ...o } : o); c.face(expr, t, o.talk || 0); c.face2cam(cam, o.k2c ?? 0.8); }
+function walkTo(c, a, b, u, u0, u1, ry, pose, expr, t, o = {}) { const k = ease(u0, u1, u), moving = u > u0 && u < u1;
+  const p = a.clone().lerp(b, k), d = b.clone().sub(a);
+  if (moving) { const yaw = Math.atan2(d.x, d.z); c._pose = 'walk'; c.root.visible = true; c.root.position.copy(p); c.root.rotation.set(0, yaw, 0); c.pose(o.run ? 'run' : 'walk', t, o); c.face(expr, t, 0); c.face2cam(cam); }
+  else place(c, p, u <= u0 ? (o.ry0 ?? ry) : ry, u <= u0 ? (o.pose0 || pose) : pose, expr, t, o); }
+// the hacker at his desk: seated, hands on the keyboard, typing at a given rate (0 = still, 1 = steady, 2 = frantic)
+const DESK = [0, -0.8];
+function typer(c, t, rate = 1, expr = 'focus', o = {}) { const a = t * (8 + rate * 6), j = rate ? 0.018 * rate : 0;
+  const hl = [-0.14, 1.1 + Math.max(0, Math.sin(a)) * j, 0.74], hr = [0.14, 1.1 + Math.max(0, Math.sin(a * 1.13 + 1.7)) * j, 0.74];
+  place(c, (o.at || Rm)(...(o.pos || DESK)), Math.PI + (o.turn || 0), 'sit', expr, t, { seat: 0.5, hl: o.hl || hl, hr: o.hr || hr, k2c: o.k2c ?? 0.55 }); }
+const RY = (deg) => deg * D2R;
+const S = []; const shot = (t, env, set, camf, act, o = {}) => S.push({ t, env, set, camf, act, ...o });
+// ===================== SCREENS =====================
+const W_ = (id, word, n = 1) => WT(BI[id], word, n), B_ = (id) => BS(BI[id]);
+const SCR = { mon: HG.screen, lap: HG.laptop, sheet: HG.sheet, tA: TG.screen, tB: TG.screenB, tv: TG.tv };
+const ramp = (t, a, b) => ease(a, b, t);
+// his monitor at home
+function homeScreen(x, W, H, t) { const w = W_, b = B_;
+  if (t < b('who')) return bankFrame(x, W, H, t, { bal: 4182600 * ramp(t, w('hook', 'paid'), w('hook', 'paid') + 0.5), rows: t > w('hook', 'paid') ? 1 : 0 });
+  if (t < w('trick', 'a')) return fitIn(x, W, H, 600, 800, (x) => invoiceDoc(x, { n: 1 }), '#3a4a6a', 1);
+  if (t < w('trick', 'exact')) return registerFrame(x, W, H, t, { k: ramp(t, w('trick', 'registered'), w('trick', 'registered') + 0.6) });
+  if (t < w('trick', 'and', 2)) return registerFrame(x, W, H, t, { k: 1, same: 1 });
+  if (t < b('emails')) return bankFrame(x, W, H, t, { bal: 0, rows: 0 });
+  if (t < b('paid')) return mailFrame(x, W, H, t, { n: 1 });
+  if (t < w('paid', 'And')) return mailFrame(x, W, H, t, { n: 1 });
+  if (t < b('more')) return mapFrame(x, W, H, t, { us: 1, k: ramp(t, w('paid', 'And'), w('paid', 'Kong')) });
+  if (t < w('more', 'When')) return mailFrame(x, W, H, t, { n: t < w('more', 'another', 2) ? 2 : 3 });
+  if (t < b('total')) return letterFrame(x, W, H, t, { k: ramp(t, w('more', 'forged'), w('more', 'bosses')) });
+  if (t < b('turn')) return bankFrame(x, W, H, t, { bal: 99000000 * ramp(t, w('total', 'Facebook'), w('total', 'dollars')) + 23000000 * ramp(t, w('total', 'Google'), w('total', 'million', 2) + 0.3), rows: 4, from: ['a social media company', 'a search company'] });
+  return bankFrame(x, W, H, t, { bal: 122000000, rows: 4, from: ['a social media company', 'a search company'], owner: ramp(t, w('turn', 'A'), w('turn', 'owner')) }); }
+// the clerk's monitor on the tech floor (PAY clicks)
+function clerkScreen(x, W, H, t) { const w = W_, b = B_;
+  if (t < b('who')) { const a = w('hook', 'paid'); return mailFrame(x, W, H, t, { n: 1, cursor: 1, pay: ramp(t, 1.2, a), sent: t > a + 0.15 }); }
+  if (t < b('more')) { const a = w('paid', 'Pay'); return mailFrame(x, W, H, t, { n: 4, cursor: 1, pay: ramp(t, w('paid', 'Quanta'), a), sent: t > a + 0.2 }); }
+  if (t < b('end')) { const c = Math.floor((t - b('total')) / 1.6), u = ((t - b('total')) / 1.6) % 1; return mailFrame(x, W, H, t, { n: 6 + c, cursor: 1, pay: clamp(u * 1.6), sent: u > 0.7 }); }
+  return mailFrame(x, W, H, t, { n: 40, cursor: 1, pay: ramp(t, b('end'), w('end', 'paying')) * 0.85 }); }
+function screens(t) { const w = W_, b = B_;
+  draw(SCR.mon, (x, W, H) => homeScreen(x, W, H, t));
+  draw(SCR.lap, (x, W, H) => mailFrame(x, W, H, t, { n: 2 }));
+  draw(SCR.tA, (x, W, H) => clerkScreen(x, W, H, t));
+  draw(SCR.tB, (x, W, H) => { const u = (t / 1.9) % 1; mailFrame(x, W, H, t, { n: 3 + Math.floor(t / 1.9), cursor: 1, pay: clamp(u * 1.5), sent: u > 0.75 }); });
+  draw(SCR.tv, (x, W, H) => {
+    if (t >= b('trace') && t < b('arrest')) return mapFrame(x, W, H, t, { back: ramp(t, w('trace', 'followed'), w('trace', 'man')) });
+    if (t >= b('secret') && t < w('secret', 'Reporters')) return newsFrame(x, W, H, 'Who are the mystery victims?', 'PROSECUTORS NAME ONLY "A TECH COMPANY" AND "A SOCIAL MEDIA COMPANY"  +++  ', t, { col: '#5a2a8a', big: 'VICTIMS: ???', tag: 'SCAM' });
+    if (t >= w('secret', 'Reporters') && t < b('court')) return newsFrame(x, W, H, 'Google and Facebook were fooled', 'REPORTERS NAME THE VICTIMS OF THE FAKE INVOICE SCAM  +++  ', t, { col: '#c8282a', big: 'REVEALED', tag: 'BREAKING' });
+    if (ST.drawDash) { const c = SCR.tv; ST.drawDash(c.ctx, c.canvas.width, c.canvas.height); } });
+}
+
+// ===================== SHOTS =====================
+// HOME (home set): his Vilnius home office, hero monitor and printer. TECH: the tech company's accounts floor
+// (the clerks click PAY; later the investigators' map and the news on its TV). COURT: US federal court, New York.
+const HA = HG.anchors, HC = HG.cams, TA = TG.anchors, TC = TG.cams, CA = CG.anchors;
+const VW = (set, p, l, fov) => ({ p: At(set, p[0], p[1], p[2]), l: At(set, l[0], l[1], l[2]), fov });
+const pv = (set, p1, l1, f1, p2, l2, f2, dof = 0.5) => move(VW(set, p1, l1, f1), VW(set, p2, l2 || l1, f2 || f1), dof);
+const toward = (p, l, k) => p.map((v, i) => v + (l[i] - v) * k);
+const camOf = (set, c, k = 0.1, dof = 0.4) => pv(set, c.p, c.l, c.fov, toward(c.p, c.l, k), c.l, c.fov - 1, dof);
+let DOOR = 0, ODOOR = 0, HDOOR = 0, PRINT = 0;
+function propsFrame(t) { if (HG.doorOpen) HG.doorOpen(HDOOR); if (HG.printOut) HG.printOut(PRINT); }
+// people
+const evType = (t, rate = 1, expr = 'focus', o = {}) => typer(EV, t, rate, expr, { k2c: 0.5, ...o });
+const clerkA = (t, rate = 1, expr = 'neutral', o = {}) => typer(CL1, t, rate, expr, { at: Te, pos: [TA.seatA[0], TA.seatA[2]], ...o });
+const clerkB = (t, rate = 1, expr = 'neutral', o = {}) => typer(CL2, t, rate, expr, { at: Te, pos: [TA.seatB[0], TA.seatB[2]], ...o });
+const techDesk = (k = 0.12) => pv(TECH, [0.95, 1.78, 1.35], [-0.04, 1.0, -1.25], 46, toward([0.95, 1.78, 1.35], [-0.04, 1.0, -1.25], k), null, 45, 0.4);
+const homeScreenCam = (k = 0.05) => pv(HOME, [0, 1.17, -0.12], [0, 1.155, -1.82], 40, [0, 1.17, -0.12 - 1.7 * k], null, 40, 0.2);
+const printK = (t, a, d = 1.3) => ease(a, a + d, t);
+
+// ---- HOOK: a clerk at a giant tech company clicks PAY on a fake bill; at home, the money lands
+shot(0, 'tech', 'tech', techDesk(0.14), (u, t) => { clerkA(t, 0.6, 'neutral'); clerkB(t, 1); }, { noFit: 1 });
+shot(W_('hook', 'And'), 'home', 'home', camOf(HOME, HC.desk, 0.12, 0.4), (u, t) => { evType(t, 0, 'smug', { hr: [0.2, 1.05, 0.62] }); }, { xf: 1, noFit: 1 });
+// ---- WHO: meet him, a laptop, a printer, one simple idea
+shot(B_('who'), 'home', 'home', pv(HOME, [1.15, 1.55, -2.25], [-1.15, 1.4, -3.1], 56, [1.0, 1.53, -2.3], null, 53, 0.4), (u, t) => { place(EV, Hm(HA.window[0], HA.window[2]), RY(t < W_('who', 'laptop') ? 150 : 70), 'idle', 'smug', t, { look: 0.4, k2c: 0.7 }); }, { xf: 1, noFit: 1 });
+shot(W_('who', 'printer'), 'home', 'home', camOf(HOME, HC.printer, 0.12, 0.6), (u, t) => { PRINT = printK(t, W_('who', 'printer') + 0.2, 1.6); }, { noFit: 1 });
+shot(W_('who', 'He'), 'home', 'home', camOf(HOME, HC.face, 0.1, 0.5), (u, t) => { PRINT = 1; evType(t, 0.5, t < W_('who', 'send') ? 'smug' : 'grin', { k2c: 0.8 }); }, { noFit: 1, sunYaw: 110 });
+// ---- TRICK: the real supplier, then his copy with the same name
+shot(B_('trick'), 'tech', 'tech', camOf(TECH, TC.wide, 0.1, 0.3), (u, t) => { clerkA(t, 1); clerkB(t, 1.2); }, { xf: 1, noFit: 1 });
+shot(W_('trick', 'a'), 'home', 'home', homeScreenCam(), (u, t) => { }, { xf: 1, noFit: 1 });
+shot(W_('trick', 'So'), 'home', 'home', camOf(HOME, HC.face, 0.08, 0.5), (u, t) => { evType(t, 1.6, 'focus', { k2c: 0.8 }); }, { noFit: 1, sunYaw: 110 });
+shot(W_('trick', 'exact'), 'home', 'home', homeScreenCam(), (u, t) => { }, { noFit: 1 });
+shot(W_('trick', 'and', 2), 'home', 'home', camOf(HOME, HC.desk, 0.1, 0.4), (u, t) => { evType(t, 0.8, 'smug'); }, { noFit: 1 });
+// ---- EMAILS: the lookalike address, the invoice printing
+shot(B_('emails'), 'home', 'home', camOf(HOME, HC.desk, 0.14, 0.4), (u, t) => { evType(t, 1.4, 'focus'); }, { noFit: 1 });
+shot(W_('emails', 'Every'), 'home', 'home', camOf(HOME, HC.printer, 0.1, 0.6), (u, t) => { PRINT = printK(t, W_('emails', 'Every') + 0.2, 1.6); }, { noFit: 1 });
+shot(W_('emails', 'contract'), 'home', 'home', camOf(HOME, HC.face, 0.1, 0.5), (u, t) => { PRINT = 1; evType(t, 0.4, 'grin', { k2c: 0.8 }); }, { noFit: 1, sunYaw: 110 });
+// ---- PAID: the staff trust the name and click PAY; the money flies across the map
+shot(B_('paid'), 'tech', 'tech', camOf(TECH, TC.two, 0.12, 0.4), (u, t) => { clerkA(t, 1, 'neutral'); clerkB(t, 1, 'happy'); }, { xf: 1, noFit: 1 });
+shot(W_('paid', 'Quanta'), 'tech', 'tech', techDesk(0.12), (u, t) => { clerkA(t, 0.4, 'neutral'); clerkB(t, 1); }, { noFit: 1 });
+shot(W_('paid', 'And'), 'home', 'home', homeScreenCam(), (u, t) => { }, { xf: 1, noFit: 1 });
+// ---- MORE: another bill, and another; forged letters for the banks
+shot(B_('more'), 'home', 'home', camOf(HOME, HC.printer, 0.1, 0.6), (u, t) => { const a = W_('more', 'another'), c = W_('more', 'another', 2); PRINT = t < c ? printK(t, a - 0.3, 0.9) : printK(t, c, 0.5); }, { noFit: 1 });
+shot(W_('more', 'When'), 'home', 'home', camOf(HOME, HC.desk, 0.12, 0.4), (u, t) => { PRINT = 1; evType(t, 2, 'focus'); }, { noFit: 1 });
+shot(W_('more', 'forged'), 'home', 'home', homeScreenCam(), (u, t) => { }, { noFit: 1 });
+// ---- TOTAL: two years of paying; the balance climbs
+shot(B_('total'), 'tech', 'tech', camOf(TECH, TC.wide, 0.12, 0.3), (u, t) => { clerkA(t, 1.2); clerkB(t, 1.4, 'happy'); }, { xf: 1, noFit: 1 });
+shot(W_('total', 'kept'), 'tech', 'tech', camOf(TECH, TC.face, 0.1, 0.5), (u, t) => { clerkA(t, 1, 'happy', { k2c: 0.8 }); }, { noFit: 1 });
+shot(W_('total', 'Facebook'), 'home', 'home', homeScreenCam(), (u, t) => { }, { xf: 1, noFit: 1 });
+// ---- TURN (near-silence): an email can be anyone; a bank account has an owner
+shot(B_('turn'), 'home', 'home', camOf(HOME, HC.face, 0.16, 0.5), (u, t) => { PRINT = 1; evType(t, 0, 'neutral', { k2c: 0.9 }); }, { noFit: 1, sunYaw: 110 });
+shot(W_('turn', 'A'), 'home', 'home', homeScreenCam(), (u, t) => { }, { noFit: 1 });
+// ---- TRACE: American investigators follow the money back
+const tvCam = (k = 0.1) => pv(TECH, [-1.9, 1.7, 3.3], [-5.0, 1.35, 0.4], 50, toward([-1.9, 1.7, 3.3], [-5.0, 1.35, 0.4], k), null, 49, 0.4);
+shot(B_('trace'), 'tech', 'tech', tvCam(0.12), (u, t) => {
+  place(INV1, Te(-4.6, 1.75), RY(40), 'cross', 'focus', t, { look: 0.3, k2c: 0.6 }); place(INV2, Te(-3.6, 1.05), RY(70), 'hold', 'sceptical', t, { look: 0.3, k2c: 0.6 }); holdIn(INV2, CLIP, 'r', { p: [0, 0.05, 0.06] }); }, { xf: 1, noFit: 1 });
+shot(W_('trace', 'until'), 'tech', 'tech', camOf(TECH, TC.tv, 0.1, 0.2), (u, t) => { }, { noFit: 1, noExtras: 1 });
+// ---- ARREST: Lithuanian police come through his door
+const POLP = [[1.6, 1.0], [0.2, 1.3], [1.1, 2.1]];
+shot(B_('arrest'), 'home', 'home', camOf(HOME, HC.door, 0.08, 0.3), (u, t) => { HDOOR = ease(B_('arrest'), B_('arrest') + 0.5, t);
+  POL.forEach((c, i) => { const t0 = B_('arrest') + 0.3 + i * 0.6, t1 = t0 + 0.9; if (t < t0) return; if (t < t1) walkTo(c, Hm(2.9, 4.5), Hm(2.9, 2.0), t, t0, t1, RY(180), 'idle', 'angry', t, {}); else walkTo(c, Hm(2.9, 2.0), Hm(POLP[i][0], POLP[i][1]), t, t1, t1 + 0.9, RY(200), 'idle', 'angry', t, {}); }); }, { xf: 1, noFit: 1 });
+shot(W_('arrest', 'arrested'), 'home', 'home', pv(HOME, [0.4, 1.55, -1.3], [1.1, 1.2, 1.2], 50, [0.45, 1.52, -1.05], null, 48, 0.4), (u, t) => { HDOOR = 1; PRINT = 1;
+  place(EV, Hm(0.75, 0.0), RY(195), 'raise', 'shock', t, { look: 0.3 }); POL.forEach((c, i) => place(c, Hm(POLP[i][0], POLP[i][1]), RY([210, 170, 190][i]), i ? 'idle' : 'hold', 'angry', t, { look: 0.3 })); holdIn(POL[0], CUFFS, 'r', { p: [0, 0.02, 0.06] }); }, { noFit: 1 });
+// ---- SECRET: prosecutors hide the victims; reporters name them
+shot(B_('secret'), 'tech', 'tech', camOf(TECH, TC.tv, 0.12, 0.2), (u, t) => { }, { xf: 1, noFit: 1, noExtras: 1 });
+shot(W_('secret', 'Reporters'), 'tech', 'tech', camOf(TECH, TC.face, 0.1, 0.5), (u, t) => { clerkA(t, 0, 'shock', { k2c: 0.9 }); }, { noFit: 1 });
+// ---- COURT: guilty in New York, five years
+shot(B_('court'), 'court', 'court', pv(COURT, [-2.2, 1.75, -3.6], [1.9, 1.45, 0.3], 36, [-2.05, 1.73, -3.4], null, 33, 0.4), (u, t) => {
+  place(EV, Co(CA.defendantStand.p[0], CA.defendantStand.p[2] + 0.65), Math.PI, 'idle', 'sad', t); place(LAWYER, Co(CA.lawyerStand.p[0], CA.lawyerStand.p[2] + 0.5), Math.PI, 'idle', 'neutral', t);
+  place(PROS, Co(-1.3, -1.0), RY(110), 'hold', 'focus', t); holdIn(PROS, CLIP, 'r', { p: [0, 0.05, 0.06] }); }, { xf: 1, noFit: 1 });
+shot(W_('court', 'He', 2), 'court', 'court', camOf(COURT, CG.cams.judge, 0.1, 0.5), (u, t) => { place(JUDGE, Co(CA.judgeSeat.floor[0], CA.judgeSeat.floor[2], CA.judgeSeat.floor[1]), 0, 'sit', 'sceptical', t, { seat: CA.judgeSeat.seat }); });
+shot(W_('court', 'had'), 'court', 'court', camOf(COURT, CG.cams.defendant, 0.08, 0.6), (u, t) => {
+  place(EV, Co(CA.defendantStand.p[0], CA.defendantStand.p[2] + 0.65), Math.PI, 'slump', 'sad', t); place(LAWYER, Co(CA.lawyerStand.p[0], CA.lawyerStand.p[2] + 0.5), Math.PI, 'idle', 'neutral', t); }, { noFit: 1 });
+shot(W_('court', 'Google'), 'tech', 'tech', camOf(TECH, TC.two, 0.12, 0.4), (u, t) => { clerkA(t, 1, 'happy'); clerkB(t, 1, 'grin'); }, { xf: 1, noFit: 1 });
+// ---- END: they never checked who they were paying; would you have paid that bill?
+shot(B_('end'), 'tech', 'tech', techDesk(0.16), (u, t) => { clerkA(t, 0.3, 'neutral'); clerkB(t, 1); }, { noFit: 1 });
+shot(W_('end', 'Would'), 'home', 'home', camOf(HOME, HC.printer, 0.14, 0.6), (u, t) => { PRINT = 1; }, { xf: 1, noFit: 1 });
+
+// ---------- background life ----------
+const XC = [['#6a8a5a', '#3a3a48', '#8a6a4a'], ['#c8503a', '#2a3a5a', '#2a1a14'], ['#e8d8b0', '#4a3a2a', '#d8b070'], ['#3a5a8a', '#2a2a30', '#5a3a24'], ['#8a3a6a', '#3a3a48', '#1a1a1e'],
+  ['#d8a03a', '#3a4a5a', '#7a5a3a'], ['#4a7a7a', '#2e2e34', '#c8c0b0'], ['#7a4a3a', '#2a3448', '#3a2a1e']];
+const EXTRAS = XC.map(([base, trousers, hair], i) => makeSticky(THREE, { seed: 60 + i, costume: i < 4 ? { base: '#f2f0ea', coat: base, lapels: base, tie: i % 2 ? '#2a4a8a' : undefined } : { base, trousers, belt: '#2a1e16', stripes: i % 4 === 1 ? '#f2ead8' : undefined, stripeN: 5 },
+  hair, glasses: i % 5 === 2, longHair: i % 3 === 1, stubble: i % 7 === 4, hat: i === 6 ? 'knit' : undefined, hatC: '#3a4a6a', trimC: '#3a2a1e', pom: false }));
+EXTRAS.forEach(c => { scene.add(c.root); c.root.visible = false; CAST.push(c); });
+const wrap = (v, a, b) => a + ((((v - a) % (b - a)) + (b - a)) % (b - a));
+function pace(c, z, x0, x1, speed, off, t, expr = 'neutral', setF = Ou, y = 0) { const Lx = x1 - x0, ph = wrap(off + Math.abs(speed) * t, 0, 2 * Lx), fwd = ph < Lx, x = fwd ? x0 + ph : x1 - (ph - Lx);
+  c.root.visible = true; c.root.position.copy(setF(x, z, y)); c.root.rotation.set(0, fwd ? Math.PI / 2 : -Math.PI / 2, 0); c.pose('walk', t + off, {}); c.face(expr, t, 0); c.face2cam(cam); c._pose = 'walk'; }
+function idleAt(c, p, ry, pose, expr, t, o = {}) { place(c, p, RY(ry), pose, expr, t, { ph: o.ph ?? 0, ...o }); }
+function park(c, x, z, hd = 0) { c.visible = true; c.position.set(x, 0, z); c.rotation.set(0, -hd * D2R, 0); }
+function ambient(s, t) {
+  const E = EXTRAS; let n = 0; const take = () => E[n++];
+  if (s.set === 'tech' && !s.noExtras) {   // the floor is busy: colleagues typing at the other desks, one walking the aisle
+    (TA.extraSeats || []).forEach((g, i) => { const c = take(); if (c) typer(c, t + i * 0.7, 0.8 + (i % 3) * 0.3, i % 2 ? 'focus' : 'neutral', { at: Te, pos: [g[0], g[1]], turn: (g[2] - Math.PI), k2c: 0.3 }); });
+  }
+  if (s.set === 'court') {   // the gallery watches
+    const G = CG.anchors.gallerySeats || []; [3, 6, 11, 14, 22, 27].forEach((k, i) => { const g = G[k]; if (!g) return; const c = take(); place(c, Co(g[0], g[2]), Math.PI, 'sit', i % 2 ? 'sceptical' : 'neutral', t, { seat: g[1] || 0.45, ph: i }); });
+  }
+}
+// ---------- camera fit: pull in front of anything between the lens and the subject ----------
+const ray = new THREE.Raycaster(), fitCache = new Map();
+function fitShot(si) { if (fitCache.has(si)) return fitCache.get(si); const s = S[si]; let k = 1;
+  const OCC = []; SETS[s.set].traverse(o => { if (o.isMesh && !o.userData.ink && !o.userData.noFit && !(o.material && o.material.transparent)) OCC.push(o); });
+  const vis = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  const sides = []; const seen = new Set(); OCC.forEach(o => { if (!seen.has(o.material)) { seen.add(o.material); sides.push([o.material, o.material.side]); o.material.side = THREE.DoubleSide; } });
+  for (const u of [0, 0.5, 1]) { const c = s.camf(u), dir = c.p.clone().sub(c.l), d = dir.length(); ray.set(c.l, dir.normalize()); ray.far = d; ray.camera = cam;
+    const hits = ray.intersectObjects(OCC, false).filter(h => vis(h.object) && h.distance > 0.25); if (hits.length) k = Math.min(k, (hits[0].distance - 0.1) / d); }
+  sides.forEach(([m, sd]) => (m.side = sd)); k = Math.max(k, 0.3); fitCache.set(si, k); return k; }
+
+// ---------- captions (spoken numbers become figures), the hook label and the beat chips ----------
+const capEl = document.querySelector('#cap span'), labEl = document.getElementById('lab'), chipEl = document.querySelector('#chip span');
+const CAPS = WORDS.map(w => clean(w.w));
+{ const lw = WORDS.map(w => clean(w.w).toLowerCase()); const NUMS = [[['twenty', 'seventeen'], '2017'], [['ninety', 'nine', 'million', 'dollars'], '$99 MILLION'], [['ninety', 'nine', 'million'], '$99 MILLION'], [['twenty', 'three', 'million'], '$23 MILLION'], [['forty', 'nine', 'million', 'dollars'], '$49 MILLION'], [['five', 'years'], '5 YEARS']];
+  for (let i = 0; i < lw.length; i++) for (const [seq, txt] of NUMS) if (seq.every((s, k) => lw[i + k] === s)) { CAPS[i] = txt; for (let k = 1; k < seq.length; k++) CAPS[i + k] = ''; i += seq.length - 1; break; } }
+function caption(t) { let ci = -1; WORDS.forEach((w, i) => { if (t >= w.s - 0.08 && t < w.e + 0.12) ci = i; }); if (ci < 0) { capEl.textContent = ''; return; }
+  let j = ci; while (!CAPS[j] && j > 0) j--; capEl.textContent = CAPS[j]; capEl.style.color = '#ffffff';
+  const k = clamp((t - WORDS[j].s + 0.08) / 0.09); capEl.style.transform = `scale(${0.82 + 0.18 * k})`; capEl.style.opacity = capEl.textContent ? k : 0; }
+const HOOKL = (SCRIPT.beats[0].label || '').replace(/\*(.+?)\*/g, '<b>$1</b>');
+function labels(t) { const b1 = TL.beats[1];
+  if (t < b1.start - 0.1) { if (labEl.innerHTML !== HOOKL) labEl.innerHTML = HOOKL; const k = clamp(t / 0.18); labEl.style.opacity = 1; labEl.style.transform = `scale(${0.7 + 0.3 * k})`; } else labEl.style.opacity = 0;
+  let txt = '', k = 0; TL.beats.forEach((b, i) => { const lb = SCRIPT.beats[i] && SCRIPT.beats[i].label; if (i > 0 && lb && t >= b.start - 0.05 && t < b.start + 1.9) { txt = lb; k = clamp((t - b.start + 0.05) / 0.15) * clamp((b.start + 1.9 - t) / 0.2); } });
+  const html = txt.replace(/\*(.+?)\*/g, '<b>$1</b>'); if (chipEl.innerHTML !== html) chipEl.innerHTML = html; chipEl.style.opacity = txt ? k : 0; chipEl.style.transform = `scale(${0.6 + 0.4 * k})`; }
+
+// ---------- per frame ----------
+const Q = new URLSearchParams(location.search), TEST = Q.get('shot');
+const shotAt = (t) => { let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k].t) i = k; return i; };
+const XF = 5 / 30;   // 5-frame crossfade on a change of place or time (george: no whips)
+const xfEl = document.getElementById('xf'), xfCtx = xfEl.getContext('2d'), glEl = document.getElementById('gl');
+function renderShot(si, t, test) {
+  const s = S[si], nxt = S[si + 1], u = t - s.t, len = (nxt ? nxt.t : DUR) - s.t, un = test ? 0.5 : clamp(u / len);
+  CAST.forEach(c => { c.root.visible = false; });
+  HANDHELD.forEach(g => { if (g.parent) g.parent.remove(g); g.visible = true; });
+  for (const k in SETS) SETS[k].visible = k === s.set;
+  setEnv(s.env);
+  DOOR = 0; ODOOR = 0; HDOOR = 0; PRINT = 0; CARS.forEach(c => (c.visible = false));
+  const c = s.camf(un); const fk = test || s.noFit ? 1 : fitShot(si);
+  if (fk < 0.999) { c.p.sub(c.l).multiplyScalar(fk).add(c.l); c.fov = Math.min(80, 2 * Math.atan(Math.tan(c.fov * D2R / 2) / fk) / D2R); }
+  if (Q.get('p')) { const p = Q.get('p').split(',').map(Number), l = Q.get('l').split(',').map(Number); const o = SETS[s.set].position; c.p = V(p[0] + o.x, p[1], p[2] + o.z); c.l = V(l[0] + o.x, l[1], l[2] + o.z); c.fov = +(Q.get('fov') || 40); }
+  cam.position.copy(c.p); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.lookAt(c.l);
+  s.act(un, t); ambient(s, t); propsFrame(t);
+  for (const car of CARS) SB.flash(car, t, car.visible ? 1 : 0); if (OG.update) OG.update(t);
+  L.whip(0, 0); L.dof(c.p.distanceTo(c.l), (c.dof || 0) * 0.35, 0.8);
+  SKY.position.copy(cam.position);
+  const half = s.set === 'out' ? Math.min(40, Math.max(12, c.p.distanceTo(c.l) * 0.9)) : (c.p.distanceTo(c.l) > 20 ? 30 : 10); const sc = sun.shadow.camera; if (sc.right !== half) { sc.left = sc.bottom = -half; sc.right = sc.top = half; sc.updateProjectionMatrix(); }
+  const cv = c.p.clone().sub(c.l), az = Math.atan2(cv.x, cv.z) + (s.sunYaw ?? 50) * D2R, el = (s.sunEl ?? ENV[curEnv].sunEl ?? 34) * D2R;
+  const dir = V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); if (ENV[curEnv].sunFixed) dir.copy(ENV[curEnv].sunFixed).normalize(); if (ENV[curEnv].sky) SKY.material.uniforms.sd.value.copy(ENV[curEnv].sunDir || dir); const f = snapFocus(c.l.clone(), dir, half); sun.target.position.copy(f); sun.position.copy(f).add(dir.clone().normalize().multiplyScalar(60));
+  scene.updateMatrixWorld(true);
+}
+window.renderFrame = (t) => {
+  if (Q.get('set')) { const si = S.findIndex(s => s.set === Q.get('set')); screens(t); renderShot(si, t, true); if (!window.NODRAW) L.render(); caption(-1); labels(-1); return; }
+  const si = TEST != null ? +TEST : shotAt(t), s = S[si], u = t - s.t;
+  screens(t);
+  xfEl.style.opacity = 0;
+  if (TEST == null && s.xf && si > 0 && u < XF && !window.NODRAW) {   // crossfade: draw the outgoing shot's last frame on top, fading out
+    renderShot(si - 1, s.t - 1 / 30, false); L.render(); xfCtx.clearRect(0, 0, W, H); xfCtx.drawImage(glEl, 0, 0); xfEl.style.opacity = 1 - u / XF; }
+  renderShot(si, t, TEST != null);
+  caption(t); labels(t);
+  if (window.NODRAW) return;
+  L.render();
+};
+window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, root: c.root, head: c.head, seat: ['sit'].includes(c._pose) ? [HOME, TECH, COURT] : null })).filter(a => a.root.visible) };
+window.DURATION = DUR; window.SHOTS = S.map(s => s.t);
+renderFrame(0); window.READY = true; window.DONE = true;
+</script></body></html>

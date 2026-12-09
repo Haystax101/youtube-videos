@@ -10,6 +10,7 @@ Prefer big, plain topics (dark web, hackers, heists, casinos, scams); niche ones
 - ASOS "hacked" push alert (Oct 2026): only if more is public
 
 ## Made (posted or ready)
+- 015 Fake Quanta invoices that fooled Google and Facebook (Evaldas Rimasauskas; SDNY case via Bloomberg, The Register, CyberScoop, NPR, Fortune, Sophos), 9 Dec 2026
 - 014 Instagram "Gucci Master" fake-banker scammer caught by his own posts (Ray Hushpuppi; DOJ CDCA, CNN, Quartz on the FBI affidavit, Gulf News, Al Jazeera), 8 Dec 2026
 - 013 Silk Road founder caught by a staged library argument (Ross Ulbricht; DEA/SDNY, KQED, NYT via Sophos, NPR), 7 Dec 2026
 - 012 Twitter phone-call hack (Graham Clark 2020; NYDFS report, NPR, Axios, Krebs), 6 Dec 2026

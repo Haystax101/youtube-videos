@@ -1,0 +1,179 @@
+{
+ "title": "He Sent Google A Fake Bill. Google Paid It.",
+ "channel": "dark-stories",
+ "style": "set",
+ "look": "sticky (007 courthouse family)",
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 1.0,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {
+  "Rimasauskas": "Rimma-sow-skuss",
+  "Evaldas": "Eh-vahl-duss",
+  "Quanta": "Kwanta",
+  "Quanta's": "Kwanta's"
+ },
+ "label": "FAKE *BILL*",
+ "experiment": {
+  "vars": {
+   "look": "sticky-007",
+   "format": "sluth",
+   "cta": "story_question"
+  },
+  "hypothesis": "Giant-vs-one-man paradox (Google paid a fake bill) with a trick anyone follows (same company name); hero prop is the invoice and his bank screen. First Short with george's engagement-question CTA.",
+  "darknet_diaries": "none",
+  "facts": [
+   {
+    "claim": "2013-2015: lookalike Quanta domains and emails, fake invoices to Google and Facebook; Facebook about $99m, Google about $23m; funds moved to Latvia, Cyprus, Slovakia, Hungary, Hong Kong; forged contracts and letters purportedly signed by company executives shown to banks",
+    "source": "https://www.theregister.co.uk/2019/12/20/facebook_google_hacker_five_years/"
+   },
+   {
+    "claim": "Registered a company in Latvia with the same name as the Asian hardware maker and opened bank accounts in its name",
+    "source": "https://cyberscoop.com/facebook-google-scam-man-sentenced/"
+   },
+   {
+    "claim": "Sentenced Dec 2019 to 60 months; forfeit $49.7m; pleaded guilty to wire fraud (Mar 2019)",
+    "source": "https://www.bloomberg.com/news/articles/2019-12-19/facebook-google-scammer-gets-five-years-in-120-million-theft"
+   },
+   {
+    "claim": "Arrested in Lithuania in March 2017 at US request; extradited Aug 2017",
+    "source": "https://www.npr.org/sections/thetwo-way/2017/07/17/537713538/his-alleged-email-scam-swindled-100-million-now-hes-set-to-be-extradited"
+   },
+   {
+    "claim": "DOJ did not name the victims; Fortune revealed Google and Facebook in April 2017; Google recovered all, Facebook most",
+    "source": "https://fortune.com/2017/08/17/not-guilty-plea-fraud-facebook-google"
+   },
+   {
+    "claim": "Sentencing and recovery coverage",
+    "source": "https://www.sophos.com/en-us/blog/man-jailed-for-122-million-scam-that-fooled-google-and-facebook"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "label": "FAKE *BILL*",
+   "lines": [
+    {
+     "text": "He sent Google a bill for computer parts it never ordered. And Google just paid it."
+    }
+   ],
+   "hook": true,
+   "hold": 0.2
+  },
+  {
+   "id": "who",
+   "label": "THE *BUSINESSMAN*",
+   "lines": [
+    {
+     "text": "Meet Evaldas Rimasauskas, a businessman in Lithuania with a laptop, a printer and one very simple idea. He wouldn't hack the giants. He would just send them bills."
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "label": "SAME *NAME*",
+   "lines": [
+    {
+     "text": "Google and Facebook buy server parts from a real Taiwanese giant called Quanta. So he registered his own company in Latvia with the exact same name. Same name, real paperwork, and a bank account to match."
+    }
+   ]
+  },
+  {
+   "id": "emails",
+   "label": "THE *INVOICE*",
+   "lines": [
+    {
+     "text": "Then he emailed their accounts teams from addresses that looked just like Quanta's. Every email carried an invoice, a contract and a polite reminder to pay."
+    }
+   ]
+  },
+  {
+   "id": "paid",
+   "label": "*PAID*",
+   "lines": [
+    {
+     "text": "The staff saw a name they trusted. Quanta. Real supplier. Pay it. And the money flew to his account in Latvia, then on to Cyprus, Hungary and Hong Kong."
+    }
+   ]
+  },
+  {
+   "id": "more",
+   "label": "*AGAIN*",
+   "lines": [
+    {
+     "text": "So he sent another bill. And another. When the banks asked questions, he showed them contracts and letters he had forged, signed with the names of the companies' own bosses."
+    }
+   ]
+  },
+  {
+   "id": "total",
+   "label": "THE *TOTAL*",
+   "lines": [
+    {
+     "text": "For two years, two of the smartest companies on the planet kept paying a man they had never met. Facebook sent ninety nine million dollars. Google sent twenty three million."
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "label": "THE *CATCH*",
+   "lines": [
+    {
+     "text": "But an email address can be anyone. A bank account has an owner, with a passport and a home address."
+    }
+   ]
+  },
+  {
+   "id": "trace",
+   "label": "THE *TRAIL*",
+   "lines": [
+    {
+     "text": "American investigators followed the money through bank after bank, country after country, until every account led back to the same man, sitting in Lithuania."
+    }
+   ]
+  },
+  {
+   "id": "arrest",
+   "label": "*ARRESTED*",
+   "lines": [
+    {
+     "text": "In March twenty seventeen, Lithuanian police arrested him, and the United States asked for him to be sent over."
+    }
+   ]
+  },
+  {
+   "id": "secret",
+   "label": "THE *VICTIMS*",
+   "lines": [
+    {
+     "text": "At first, prosecutors wouldn't even say who he had fooled. Just a tech company and a social media company. Reporters worked it out within weeks."
+    }
+   ]
+  },
+  {
+   "id": "court",
+   "label": "*GUILTY*",
+   "lines": [
+    {
+     "text": "In New York, he pleaded guilty to wire fraud. He got five years in prison and had to hand back forty nine million dollars. Google says it got all of its money back. Facebook got most of its money back."
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "label": "*UNCHECKED*",
+   "lines": [
+    {
+     "text": "Two companies that know almost everything about you never checked who they were paying. Would you have paid that bill?"
+    }
+   ]
+  }
+ ]
+}
