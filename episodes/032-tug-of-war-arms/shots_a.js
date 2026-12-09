@@ -104,7 +104,7 @@ const T = { arms0: WT(0, 'arms'), lost: WT(0, 'lost'), game: WT(0, 'game'), war0
   (u, t) => { props0(); const age = t - Ts; ropeAt(t, age > 0 ? { tension: 1, age } : { tension: lerp(0.75, 1, clamp(t / Ts)) }); farAt(t, { pull: 1 });
     for (const [c, n, i] of [[YANG, 'YANG', 0], [CHEN, 'CHEN', 1]]) { const [x, z] = ROPEX[n];
       const sh0 = (() => { pull(c, x, z, -1, rip[i], { lean: 0.32, heave: 1 }); return shoulderW(c); })();
-      flyArm(ARM[i], sh0, rip[i], V(i ? 1.0 : 1.6, 4.6 + i * 0.5, 3.2), [4, 2, 7 + i * 2], t); ARM[i].scale.setScalar(1.5);
+      flyArm(ARM[i], sh0, rip[i], V(i ? -2.2 : -1.4, 4.4 + i * 0.5, -1.4), [4, 2, 7 + i * 2], t); ARM[i].scale.setScalar(1.3);
       if (t < rip[i]) pull(c, x, z, -1, t, { lean: 0.32, heave: 1, expr: [[0, 'pain']] });
       else { const k = ease(rip[i], rip[i] + 0.35, t); pull(c, x - 0.25 * k, z + 0.1 * k, -1, t, { lean: 0.32 + 0.25 * k, free: true, expr: [[0, 'pain'], [rip[i], 'shock']], extra: { hr: [-0.1 - 0.05 * k, 1.25 + 0.1 * k, 0.3], hl: [-0.32, 0.75, 0.05] } }); TUG.armless(c, true); look(c, 0.12 * k, -0.25 * k); } }
     line(t, { only: ['F3', 'O1', 'O2'], lean: t < Ts ? 0.32 : 0.32 + 0.6 * ease(Ts, Ts + 0.5, t), ex: [[0, 'pain'], [Ts + 0.2, 'shock']] }); },
