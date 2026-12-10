@@ -1,0 +1,182 @@
+{
+ "title": "He Ran Lottery Security. Then He Won The Jackpot.",
+ "channel": "dark-stories",
+ "style": "set",
+ "look": "sticky (007 courthouse family)",
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 1.0,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {
+  "Tipton": "Tiptin",
+  "Belize": "Buh-leez",
+  "Des": "Duh",
+  "Moines": "Moyn"
+ },
+ "label": "RIGGED *LOTTERY*",
+ "beats": [
+  {
+   "id": "hook",
+   "label": "RIGGED *LOTTERY*",
+   "hook": true,
+   "hold": 0.2,
+   "lines": [
+    {
+     "text": "This man's job was to stop anyone cheating the lottery. So he cheated it, and won the jackpot himself."
+    }
+   ]
+  },
+  {
+   "id": "who",
+   "label": "THE *SECURITY BOSS*",
+   "lines": [
+    {
+     "text": "Meet Eddie Tipton, the head of computer security for the group that picked the winning numbers for lotteries all over America."
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "label": "SECRET *CODE*",
+   "lines": [
+    {
+     "text": "Those numbers came from one computer, locked in a glass room. And Eddie had slipped a few secret lines into its code. On a handful of dates each year, the random numbers weren't random at all. He could work them out in advance."
+    }
+   ]
+  },
+  {
+   "id": "room",
+   "label": "THE *GLASS ROOM*",
+   "lines": [
+    {
+     "text": "In November, Eddie was let into the glass room, to change the computer's clock. Prosecutors say the cameras that day were set to record about one second a minute."
+    }
+   ]
+  },
+  {
+   "id": "store",
+   "label": "THE *TICKET*",
+   "lines": [
+    {
+     "text": "Just before Christmas, a man walked into a convenience store in Des Moines and bought a Hot Lotto ticket. The store camera filmed every second."
+    }
+   ]
+  },
+  {
+   "id": "draw",
+   "label": "DRAW *NIGHT*",
+   "lines": [
+    {
+     "text": "Then came the draw, on one of Eddie's secret dates. Every number matched that ticket. Sixteen and a half million dollars."
+    }
+   ]
+  },
+  {
+   "id": "problem",
+   "label": "ONE *PROBLEM*",
+   "lines": [
+    {
+     "text": "But there was one problem. To collect a jackpot, you walk in and show your face. And the lottery's own security boss can't exactly claim the lottery."
+    }
+   ]
+  },
+  {
+   "id": "lawyer",
+   "label": "THE *LAWYER*",
+   "lines": [
+    {
+     "text": "So the ticket sat hidden for almost a year. Then, less than two hours before the deadline, a New York lawyer turned up with it, for a secret trust in Belize. Who owned it? He wouldn't say."
+    }
+   ]
+  },
+  {
+   "id": "refused",
+   "label": "NO *NAME*, NO *MONEY*",
+   "lines": [
+    {
+     "text": "But this lottery doesn't pay winners who hide their names. The claim was refused, and the jackpot was never paid."
+    }
+   ]
+  },
+  {
+   "id": "video",
+   "label": "THE *VIDEO*",
+   "lines": [
+    {
+     "text": "Investigators had one clue left: the tape from that store. Years later, they put it online. And within days, people who worked with Eddie recognised the man buying the ticket. They knew that voice."
+    }
+   ]
+  },
+  {
+   "id": "more",
+   "label": "FIVE *STATES*",
+   "lines": [
+    {
+     "text": "Eddie was arrested. Then investigators checked old draws, and found the same trick in Colorado, Wisconsin, Kansas and Oklahoma, with prizes collected by his brother and his friends."
+    }
+   ]
+  },
+  {
+   "id": "court",
+   "label": "*GUILTY*",
+   "lines": [
+    {
+     "text": "In court, he finally admitted it. He wrote the code that let him predict the winning numbers. The judge gave him twenty five years."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "label": "*CAUGHT*",
+   "lines": [
+    {
+     "text": "He fooled the most guarded computer in the lottery. He was caught by a camera above a shop counter."
+    },
+    {
+     "text": "Would you have risked claiming that ticket?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "look": "sticky-007",
+   "format": "sluth",
+   "cta": "story_question"
+  },
+  "hypothesis": "Insider-cheats-the-system paradox (lottery security boss wins the jackpot) with a trick anyone follows (the random numbers weren't random on secret dates); hero props are the draw screen and the ticket. Jackpot-style lottery world (bells, ball machine) echoes the best Short.",
+  "darknet_diaries": "none",
+  "facts": [
+   {
+    "claim": "Eddie Tipton, information security director of the Multi-State Lottery Association; draw computer in a locked glass-walled room; let in 20 Nov 2010 to change its clock; prosecutors said cameras recorded about one second per minute that day; RNG gave knowable results on certain dates (May 27, Nov 23, Dec 29 under conditions); 29 Dec 2010 Hot Lotto $16.5m ticket bought at a Des Moines convenience store; Belize trust claim via New York lawyer Crawford Shaw under two hours before the deadline, refused (no anonymous claims), withdrawn; video released Oct 2014, coworkers matched voice; arrested Jan 2015; wins in Colorado, Wisconsin, Kansas, Oklahoma; June 2017 admission and 25-year sentence",
+    "source": "https://en.wikipedia.org/wiki/Hot_Lotto_fraud_scandal"
+   },
+   {
+    "claim": "25-year sentence for rigging jackpots in several states",
+    "source": "https://www.nbcnews.com/news/us-news/former-lottery-executive-gets-25-years-rigging-numbers-four-states-n795056"
+   },
+   {
+    "claim": "Footage released Oct 2014; out-of-state colleague identified him within days; coworkers recognised his low voice",
+    "source": "https://www.cbsnews.com/news/trial-for-ex-lottery-worker-eddie-tipton-continues-without-key-evidence/"
+   },
+   {
+    "claim": "He confessed to writing code that let him predict winning numbers; brother Tommy and others collected wins",
+    "source": "https://www.cbsnews.com/colorado/news/mastermind-of-lottery-fraud-admits-he-rigged-jackpots"
+   },
+   {
+    "claim": "Ticket bought 23 Dec 2010 by Tipton; history of the scheme",
+    "source": "https://nzherald.co.nz/business/how-computer-geek-eddie-tipton-pulled-off-one-of-the-biggest-cons-america-has-ever-seen/BLDRMFYZYQLX66DP2QGWGZEP5U"
+   },
+   {
+    "claim": "Time coverage of the sentence",
+    "source": "https://time.com/4911802/eddie-tipton-powerball-lottery-prison-sentence"
+   }
+  ]
+ }
+}

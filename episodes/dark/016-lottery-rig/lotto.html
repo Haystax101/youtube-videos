@@ -1,0 +1,382 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 800; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 700; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2") format("woff2"); }
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;inset:0}
+#cap{position:absolute;left:0;right:0;top:1180px;text-align:center}
+#cap span{display:inline-block;font:800 100px Poppins;color:#fff;-webkit-text-stroke:16px #17121c;paint-order:stroke fill;transform-origin:50% 60%;text-shadow:0 8px 0 rgba(0,0,0,.3)}
+#lab{position:absolute;left:60px;right:60px;top:250px;text-align:center;font:800 92px/1.08 Poppins;color:#fff;-webkit-text-stroke:15px #17121c;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#lab b{color:#ff3b30}
+#chip{position:absolute;left:0;right:0;top:300px;text-align:center}
+#chip span{display:inline-block;font:800 64px Poppins;color:#17121c;background:#ffd23a;padding:10px 34px;border-radius:22px;border:7px solid #17121c;box-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#chip span b{color:#d8261c}
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><div id="lab"></div><div id="chip"><span></span></div><canvas id="xf" width="1080" height="1920" style="opacity:0"></canvas><div id="cap"><span></span></div></div>
+<script type="module">
+// Dark story 016 "lottery rig": Eddie Tipton, information-security director of the Multi-State Lottery Association,
+// hid code in the draw computer so its numbers were predictable on certain dates; the 29 Dec 2010 Hot Lotto ticket
+// ($16.5m) was bought at a Des Moines convenience store on camera; a Belize-trust claim was refused; the store video,
+// released in 2014, was recognised by coworkers; arrested 2015, admitted it in 2017, 25 years. 007 sticky look staged
+// by writing/sluth-formula.md: home set = lottery HQ (glass draw room + office + claims counter); store; court.
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { makeLook } from '../../../prototypes/smol-look/look.js';
+import { addInk } from '../../../prototypes/smol-look/bighead.js';
+import { makeSticky } from '../../../prototypes/sticky-look/sticky.js';
+import * as K from '../../../prototypes/sticky-look/kit.js';
+import * as SB from './sets_b.js';
+import * as SQ from './sets_hq.js';
+import * as SS from './sets_store.js';
+await document.fonts.load('800 40px Poppins'); await document.fonts.load('700 40px Poppins');
+const TL = await (await fetch('./timeline.json')).json();
+const SCRIPT = await (await fetch('./script.json')).json();
+const W = 1080, H = 1920, DUR = TL.duration + 0.4;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const WORDS = TL.beats.flatMap((b, bi) => b.words.map(w => ({ ...w, bi })));
+const clean = w => w.replace(/[^A-Za-z0-9'-]/g, '');
+const WT = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi === bi && clean(w.w).toLowerCase() === word.toLowerCase() && ++c === n) return w.s; throw new Error(`no word ${word} in beat ${bi}`); };
+const WE = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi === bi && clean(w.w).toLowerCase() === word.toLowerCase() && ++c === n) return w.e; throw new Error(`no word ${word} in beat ${bi}`); };
+const BS = (bi) => TL.beats[bi].start;
+const BE = (bi) => (TL.beats[bi + 1] ? TL.beats[bi + 1].start : DUR);
+const BI = Object.fromEntries(SCRIPT.beats.map((b, i) => [b.id, i]));
+
+// ---------- renderer ----------
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 3000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass }, exposure: 1.0, sat: 1.14, warm: 0.02, bloom: 0.32 });
+const renderer = L.renderer; L.bloomPass.threshold = 0.9; L.bloomPass.strength = 0.32;
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffe3b8', 3.0); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025;
+{ const sc = sun.shadow.camera; sc.left = sc.bottom = -12; sc.right = sc.top = 12; sc.near = 1; sc.far = 900; } scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight('#9cc0ff', 0.5); fill.position.set(30, 20, 40); scene.add(fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY);
+scene.fog = new THREE.Fog('#cfe0ee', 60, 900);
+// lighting presets per set (values from the set builders' test pages)
+const ENV = {
+  day: { sky: 1, top: '#3f86dc', mid: '#a8d2f4', horizon: '#f2e8cc', glow: '#ffe2a8', fog: ['#d8e6f0', 80, 700], hemi: ['#d8e8ff', '#a08a6a', 1.5], sun: ['#ffe8c4', 2.7], fill: 0.7, exp: 1.0, sunDir: V(-0.5, 0.5, 0.7), env: 0.9, lamps: 0, sunEl: 40 },
+  house: { sky: 0, win: 'night', hemi: ['#ffe2cc', '#6a5a8a', 1.5], sun: ['#ffe6c8', 1.5], fill: 0.5, exp: 1.06, env: 0.6, lamps: 1, sunEl: 42, fog: ['#1a1830', 30, 200] },
+  houseDay: { sky: 0, win: 'day', hemi: ['#eaf4ff', '#a08a6a', 1.6], sun: ['#fff2dc', 2.4], fill: 0.6, exp: 0.96, env: 0.85, lamps: 0, sunEl: 40, fog: ['#d8e8f4', 40, 300] },
+  home: { sky: 0, hemi: ['#eaf4ff', '#a08a6a', 1.6], sun: ['#fff2dc', 2.4], fill: 0.6, exp: 0.96, env: 0.85, lamps: 1, sunEl: 40, fog: ['#d8e8f4', 40, 300] },
+  lotto: { sky: 0, hemi: ['#eaf4ff', '#a08a6a', 1.3], sun: ['#fff2dc', 1.8], fill: 0.45, exp: 0.76, env: 0.65, lamps: 1, sunEl: 40, fog: ['#d8e8f4', 40, 300] },
+  store: { sky: 0, hemi: ['#fff4e8', '#a08a6a', 1.6], sun: ['#fff2dc', 2.3], fill: 0.6, exp: 0.98, env: 0.85, lamps: 1, sunEl: 44, fog: ['#2a3450', 40, 300] },
+  tech: { sky: 0, hemi: ['#eaf4ff', '#a08a6a', 1.35], sun: ['#fff2dc', 2.1], fill: 0.5, exp: 0.9, env: 0.75, lamps: 1, sunEl: 40, fog: ['#d8e8f4', 60, 400] },
+  pent: { sky: 0, hemi: ['#f4f4ff', '#a89a8a', 1.5], sun: ['#ffe2b8', 2.6], fill: 0.6, exp: 0.96, env: 0.85, lamps: 1, sunEl: 34, fog: ['#f0dcc0', 60, 600] },
+  fbi: { sky: 0, hemi: ['#eaf4ff', '#a08a6a', 1.6], sun: ['#fff2dc', 2.4], fill: 0.6, exp: 0.96, env: 0.85, lamps: 1, sunEl: 40, fog: ['#d8e8f4', 40, 300] },
+  hq: { sky: 1, top: '#2a78e0', mid: '#8cc6f4', horizon: '#eaf4f8', glow: '#fff0c8', fog: ['#d4e6f4', 150, 2800], hemi: ['#f4f8ff', '#b09070', 1.6], sun: ['#fff0d8', 2.6], fill: 0.6, exp: 1.0, sunDir: V(0.4, 0.45, -0.8), env: 0.9, lamps: 1, sunEl: 38 },
+  lib: { sky: 0, hemi: ['#eaf4ff', '#a08a6a', 1.6], sun: ['#fff2dc', 2.4], fill: 0.6, exp: 0.96, env: 0.85, lamps: 1, sunEl: 40, fog: ['#d8e8f4', 40, 300] },
+  room: { sky: 0, hemi: ['#c8b8ff', '#6a4a7a', 1.45], sun: ['#e8dcff', 1.5], fill: 0.45, exp: 1.12, env: 0.55, lamps: 1, sunEl: 38, fog: ['#1a1430', 30, 200] },
+  basement: { sky: 0, hemi: ['#f6f2ea', '#8a7a6a', 1.5], sun: ['#fff4e0', 1.6], fill: 0.5, exp: 0.9, env: 0.7, lamps: 1, sunEl: 48, fog: ['#2a2620', 30, 200] },
+};
+{ const E2 = SB.makeEnv(THREE); ENV.court = E2.court; }
+const ENVMAPS = {};
+function envMapFor(name) { const E = ENV[name], key = E.sky ? name : 'indoor'; if (!ENVMAPS[key]) { SKY.material.userData.set(E.sky ? E : ENV.day); ENVMAPS[key] = K.envFrom(THREE, renderer, SKY); } return ENVMAPS[key]; }
+const LZ = V(0, 0, 1), LX = V(1, 0, 0), LY = V(0, 1, 0);
+function snapFocus(f, dir, half) { LZ.copy(dir).normalize(); LX.set(0, 1, 0).cross(LZ).normalize(); LY.copy(LZ).cross(LX); const tx = 2 * half / 4096;
+  const a = Math.round(f.dot(LX) / tx) * tx, b = Math.round(f.dot(LY) / tx) * tx, c = f.dot(LZ); return V(0, 0, 0).copy(LX).multiplyScalar(a).addScaledVector(LY, b).addScaledVector(LZ, c); }
+
+// ---------- sets (each its own group, far apart; only the active one is shown) ----------
+const SETS = {}; const mkSet = (name, x, z, fn) => { const s = new THREE.Group(); s.position.set(x, 0, z); scene.add(s); s.userData.name = name; SETS[name] = s; fn(THREE, s); return s; };
+const HOME = mkSet('home', 1200, 0, SQ.buildHQ), STORE = mkSet('store', 800, 0, SS.buildStore), COURT = mkSet('court', -400, 0, SB.buildCourt);
+for (const s of [HOME, STORE, COURT]) s.traverse(m => { if (!m.isMesh || !m.geometry) return; m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox, sz = b.max.clone().sub(b.min); if ([sz.x, sz.y, sz.z].filter(v => v > 2.6).length >= 2) m.castShadow = false; });
+const HG = HOME.children[0].userData, SG = STORE.children[0].userData, CG = COURT.children[0].userData, OG = {};
+const GLOWS = [...(SQ.GLOWS || []), ...(SB.GLOWS || []), ...(SS.GLOWS || [])], LIGHTS = [...(SQ.LIGHTS || []), ...(SB.LIGHTS || []), ...(SS.LIGHTS || [])];
+const CARS = [];
+// ---------- environment per shot ----------
+let curEnv = '';
+function setEnv(name) { if (name === curEnv) return; curEnv = name; const E = ENV[name];
+  if (E.sky) SKY.material.userData.set(E); scene.environment = envMapFor(name); SKY.visible = !!E.sky;
+  scene.fog.color.set(E.fog[0]); scene.fog.near = E.fog[1]; scene.fog.far = E.fog[2];
+  hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+  renderer.toneMappingExposure = E.exp; 
+  scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial && o.material.userData.glowK === undefined) o.material.envMapIntensity = (o.material.userData.env ?? 1) * E.env * 0.6; });
+  GLOWS.forEach(m => (m.emissiveIntensity = m.userData.glowK * (E.lamps ? 1 : 0.5)));
+  LIGHTS.forEach(({ light, base, kind }) => (light.intensity = base * (kind === 'lamp' ? (E.lamps ? 1 : 0.6) : 1))); }
+// ---------- the hero screens ----------
+const F = (x, s, w = 800) => (x.font = `${w} ${s}px Poppins`);
+const rr = (x, X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r); };
+const r01 = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const btc = (x, X, Y, r) => { x.fillStyle = '#f7931a'; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); x.strokeStyle = '#c86a00'; x.lineWidth = r * 0.12; x.stroke(); x.fillStyle = '#fff'; F(x, Math.round(r * 1.3)); x.textAlign = 'center'; x.fillText('B', X, Y + r * 0.45); };
+function chrome(x, w, h, url, dark) { x.fillStyle = dark ? '#2a2a34' : '#e8edf4'; x.fillRect(0, 0, w, 54); x.fillStyle = '#ff5f57'; x.beginPath(); x.arc(28, 27, 9, 0, 7); x.fill(); x.fillStyle = '#ffbd2e'; x.beginPath(); x.arc(56, 27, 9, 0, 7); x.fill(); x.fillStyle = '#28c840'; x.beginPath(); x.arc(84, 27, 9, 0, 7); x.fill();
+  x.fillStyle = dark ? '#3a3a48' : '#fff'; rr(x, 120, 11, w - 240, 32, 16); x.fill(); x.fillStyle = dark ? '#b8a0ff' : '#556'; F(x, 19, 700); x.textAlign = 'left'; x.fillText(url, 140, 34); }
+const cursorAt = (x, cx, cy, s = 1) => { x.fillStyle = '#fff'; x.strokeStyle = '#1a1a1a'; x.lineWidth = 4 * s; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx, cy + 52 * s); x.lineTo(cx + 14 * s, cy + 40 * s); x.lineTo(cx + 26 * s, cy + 62 * s); x.lineTo(cx + 34 * s, cy + 58 * s); x.lineTo(cx + 22 * s, cy + 36 * s); x.lineTo(cx + 40 * s, cy + 34 * s); x.closePath(); x.fill(); x.stroke(); };
+const lockIcon = (x, X, Y, s, col = '#ffd23a') => { x.fillStyle = col; rr(x, X - 60 * s, Y - 10 * s, 120 * s, 100 * s, 14 * s); x.fill(); x.strokeStyle = col; x.lineWidth = 18 * s; x.beginPath(); x.arc(X, Y - 10 * s, 40 * s, Math.PI, 0); x.stroke(); x.fillStyle = '#1a1a1e'; x.beginPath(); x.arc(X, Y + 34 * s, 12 * s, 0, 7); x.fill(); };
+
+function draw(S_, fn) { if (!S_) return; const { canvas: c, ctx: x } = S_; x.save(); x.textBaseline = 'alphabetic'; fn(x, c.width, c.height); x.restore(); S_.tex.needsUpdate = true; }
+
+// ===================== SCREENS =====================
+const W_ = (id, word, n = 1) => WT(BI[id], word, n), B_ = (id) => BS(BI[id]);
+const ramp = (t, a, b) => ease(a, b, t);
+const NUMS = [4, 15, 23, 31, 38], HOTB = 9;
+const pad = (n) => String(n).padStart(2, '0');
+// the draw computer: rolling numbers until they land; the secret code slides in during the trick
+function rngFrame(x, W, H, t) { const w = W_, b = B_;
+  if (t < b('who')) return SQ.drawRNG(x, W, H, { nums: NUMS, red: HOTB, hot: true, clock: '12/29/2010   22:00:12', status: 'DRAW COMPLETE' });
+  if (t < b('room')) { const code = t < w('trick', 'secret') ? 0 : ramp(t, w('trick', 'secret'), w('trick', 'code') + 0.4);
+    const roll = t >= w('trick', 'He') ? 1 : 0; const nums = roll ? NUMS : NUMS.map((n, i) => 1 + Math.floor(r01(i * 7 + Math.floor(t * 12)) * 39));
+    return SQ.drawRNG(x, W, H, { nums, red: roll ? HOTB : 1 + Math.floor(r01(Math.floor(t * 12) + 5) * 19), code, hot: !!roll, clock: '11/20/2010   14:31:07', status: roll ? 'PREDICTED' : 'DRAWING...' }); }
+  if (t < b('draw')) return SQ.drawRNG(x, W, H, { nums: NUMS.map((n, i) => 1 + Math.floor(r01(i * 3 + Math.floor(t * 8)) * 39)), red: 1 + Math.floor(r01(Math.floor(t * 8)) * 19), clock: '11/20/2010   ' + (t < w('room', 'clock') + 0.3 ? '14:31:07' : '15:31:07'), status: 'STANDBY' });
+  // draw night: the balls roll and stop one by one from "Every"
+  const a = w('draw', 'Every'), e = w('draw', 'ticket') + 0.2; const n = t < a ? 0 : Math.min(6, Math.floor((t - a) / ((e - a) / 6)) + 1);
+  const nums = NUMS.map((v, i) => i < n ? v : 1 + Math.floor(r01(i * 5 + Math.floor(t * 14)) * 39));
+  return SQ.drawRNG(x, W, H, { nums, red: n >= 6 ? HOTB : 1 + Math.floor(r01(Math.floor(t * 14) + 9) * 19), hot: n >= 6, clock: '12/29/2010   21:59:' + pad(Math.floor(t % 60)), status: n >= 6 ? 'DRAW COMPLETE' : 'DRAWING...' }); }
+// the HQ security monitor: the draw room at one frame a second (room beat), the store tape later
+function secFrame(x, W, H, t) { const w = W_, b = B_;
+  if (t >= b('video')) return SQ.drawCCTV(x, W, H, { mode: 'store', time: '12-23-2010  15:24:' + pad(7 + Math.floor((t - b('video')) * 1) % 50), label: 'STORE TAPE  CAM 02', seed: 9 });
+  const sec = Math.floor(t); return SQ.drawCCTV(x, W, H, { mode: 'room', time: '11-20-2010  14:' + pad(31 + sec % 28) + ':07', label: 'DRAW ROOM  1 FRAME / MIN', seed: 3 + sec, figure: sec % 2 === 0 }); }
+function tvFrame(x, W, H, t) { const w = W_, b = B_;
+  if (t >= b('more')) return SQ.drawTV(x, W, H, { head: 'SAME TRICK IN FOUR MORE STATES', ticker: 'COLORADO  +++  WISCONSIN  +++  KANSAS  +++  OKLAHOMA  +++  LOTTERY INSIDER ARRESTED  +++  ', mode: 'store', t });
+  return SQ.drawTV(x, W, H, { head: 'WHO BOUGHT THE TICKET?', ticker: 'LOTTERY RELEASES STORE VIDEO  +++  $16.5 MILLION JACKPOT NEVER CLAIMED  +++  DO YOU KNOW THIS MAN?  +++  ', mode: 'store', t }); }
+let BOARD = '';
+function screens(t) { const w = W_, b = B_;
+  draw(HG.screen, (x, W, H) => rngFrame(x, W, H, t));
+  draw(HG.cctv, (x, W, H) => secFrame(x, W, H, t));
+  draw(HG.tv, (x, W, H) => tvFrame(x, W, H, t));
+  const st = t >= w('refused', 'refused') ? 'CLAIM REFUSED' : 'UNCLAIMED'; if (st !== BOARD) { BOARD = st; draw(HG.board, (x, W, H) => SQ.drawBoard(x, W, H, { status: st })); }
+  draw(SG.terminal, (x, W, H) => SS.drawTerminal(x, W, H, { nums: NUMS, hot: HOTB, k: t < b('store') ? 0 : ramp(t, w('store', 'bought'), w('store', 'ticket') + 0.5), status: t < w('store', 'ticket') + 0.5 ? 'PRINTING TICKET' : 'GOOD LUCK!' }));
+  if (!SG._tk && SG.ticket) { SG._tk = 1; draw(SG.ticket, (x, W, H) => SS.drawTicket(x, W, H, { nums: NUMS, hot: HOTB })); }
+  draw(SG.cctvMon, (x, W, H) => SS.drawCCTV(x, W, H, { time: '12-23-2010  15:24:' + pad(7 + Math.floor(t) % 50) }));
+}
+
+// ---------- characters ----------
+// Eddie: big, bearded-stubble IT man in a polo; in the store he wears a hooded coat (a costume swap, same person)
+const ED = makeSticky(THREE, { seed: 161, costume: { base: '#2a5aa8', trousers: '#3a3a44', belt: '#1a1a1e', buttons: '#2a5aa8' }, hair: '#5a4a3e', stubble: true, glasses: true, wide: 1.22 });
+const EDC = makeSticky(THREE, { seed: 161, costume: { base: '#7a2a2a', coat: '#3a2e26', lapels: '#3a2e26', trousers: '#2a2a34', belt: '#1a1a1e', buttons: '#c8c8d0' }, hair: '#5a4a3e', stubble: true, glasses: true, wide: 1.22, hat: 'knit', hatC: '#2a2a30', trimC: '#2a2a30', pom: false });
+const COL = makeSticky(THREE, { seed: 162, costume: { base: '#3aa86a', trousers: '#2a3a5a', belt: '#1a1a1e', buttons: '#3aa86a' }, hair: '#2a1e18', glasses: true });
+const CW1 = makeSticky(THREE, { seed: 163, costume: { base: '#f08a2a', trousers: '#2a3a5a', belt: '#1a1a1e', buttons: '#f08a2a' }, hair: '#c87a3a', longHair: true });
+const CW2 = makeSticky(THREE, { seed: 164, costume: { base: '#8a5ad8', trousers: '#3a3a44', belt: '#1a1a1e', buttons: '#8a5ad8' }, hair: '#1a1416' });
+const CW3 = makeSticky(THREE, { seed: 165, costume: { base: '#e8d84a', trousers: '#2a2a34', belt: '#1a1a1e', buttons: '#e8d84a' }, hair: '#6a3a1e', longHair: true, glasses: true });
+const CASH = makeSticky(THREE, { seed: 166, costume: { base: '#d8282a', trousers: '#2a2a34', belt: '#1a1a1e', buttons: '#f4f2ee' }, hair: '#2a1e18', hat: 'knit', hatC: '#d8282a', trimC: '#f4f2ee', pom: true });
+const CLERK = makeSticky(THREE, { seed: 167, costume: { base: '#f4f2ee', coat: '#1e4a8a', lapels: '#163a6e', buttons: '#e8c04a' }, hair: '#3a2a1e', longHair: true });
+const suit = (seed, hair, o = {}) => makeSticky(THREE, { seed, costume: { base: '#f4f2ee', coat: '#2a3446', lapels: '#222a38', tie: '#1a1a22', buttons: '#c8c8d0' }, hair, ...o });
+const NYL = suit(95, '#c8c8cc', { glasses: true });   // the New York lawyer
+const INV1 = suit(96, '#2a1e18'), INV2 = suit(97, '#c89a5a', { longHair: true });
+const cop = (seed, hair) => makeSticky(THREE, { seed, costume: { base: '#1e3a6a', trousers: '#18284a', belt: '#141614', buttons: '#e8c04a' }, hair, hat: 'knit', hatC: '#16264a', trimC: '#16264a', pom: false });
+const POL = [cop(171, '#1a1416'), cop(172, '#3a2a1e')];
+const JUDGE = makeSticky(THREE, { seed: 70, costume: { base: '#f4f2ee', coat: '#16161c', lapels: '#16161c', buttons: '#16161c' }, hair: '#c8c8cc', glasses: true, brows: 'thick', browC: '#9a9aa0' });
+const LAWYER = makeSticky(THREE, { seed: 71, costume: { base: '#f4f2ee', coat: '#2a2e3a', lapels: '#22262e', tie: '#c4282a', buttons: '#c8c8d0' }, hair: '#3a2a1e' });
+const PROS = makeSticky(THREE, { seed: 72, costume: { base: '#f4f2ee', coat: '#4a3a6a', lapels: '#3e3058', buttons: '#c8a050' }, hair: '#1a1416', longHair: true, glasses: true });
+const CAST = [ED, EDC, COL, CW1, CW2, CW3, CASH, CLERK, NYL, INV1, INV2, ...POL, JUDGE, LAWYER, PROS];
+CAST.forEach(c => { scene.add(c.root); c.root.visible = false; });
+
+// ---------- hand props ----------
+const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, ...o });
+const mkBox = (w, h, d, m, x = 0, y = 0, z = 0, p) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; if (p) p.add(b); return b; };
+const ctex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const CLIP = new THREE.Group(); { mkBox(0.22, 0.3, 0.012, std('#b0844a'), 0, 0, 0, CLIP); const p = new THREE.Mesh(new THREE.PlaneGeometry(0.19, 0.25), std('#ffffff', { roughness: 0.9, map: ctex(190, 250, (x, w, h) => { x.fillStyle = '#fbf8f0'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(30,30,40,.5)'; for (let i = 0; i < 11; i++) x.fillRect(14, 22 + i * 20, w - 28 - (i % 3) * 30, 6); }) })); p.position.z = 0.007; CLIP.add(p); }
+// a printed invoice sheet (hand prop) and a reporter's microphone
+const TICKET = SS.makeTicketProp ? SS.makeTicketProp(THREE, { nums: NUMS, hot: HOTB }) : new THREE.Group();
+const MIC = new THREE.Group(); { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.012, 0.2, 10), std('#1a1a1e')); h.position.y = -0.1; MIC.add(h); const b = new THREE.Mesh(new THREE.SphereGeometry(0.035, 14, 10), std('#3a3a40', { roughness: 0.5 })); MIC.add(b); const f = mkBox(0.06, 0.05, 0.05, std('#c8282a'), 0, -0.05, 0, MIC); }
+const BADGE = new THREE.Group(); { mkBox(0.08, 0.11, 0.012, std('#2a1e16', { roughness: 0.6 }), 0, 0, 0, BADGE); const s = new THREE.Mesh(new THREE.CircleGeometry(0.03, 6), std('#e8c04a', { metalness: 0.8, roughness: 0.3 })); s.position.set(0, 0.015, 0.007); BADGE.add(s); }
+const CUFFS = new THREE.Group(); { const m = std('#c8ccd4', { metalness: 0.9, roughness: 0.25 }); for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 6, 16), m); r.position.x = s * 0.045; CUFFS.add(r); } }
+const GAVEL = new THREE.Group(); { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.12, 14), std('#6a3a1e')); h.rotation.z = Math.PI / 2; GAVEL.add(h); const st = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.012, 0.22, 8), std('#6a3a1e')); st.position.y = -0.11; GAVEL.add(st); }
+const HANDHELD = [CLIP, TICKET, MIC, BADGE, CUFFS, GAVEL];
+HANDHELD.forEach(p => { addInk(THREE, p, 0.003); p.traverse(m => (m.userData.noCheck = true)); });
+const holdIn = (c, prop, side = 'r', o = {}) => { const g = c.hand(side); g.add(prop); prop.position.set(...(o.p || [0, 0, 0])); prop.rotation.set(...(o.r || [0, 0, 0])); prop.visible = true; return prop; };
+// ---------- camera helpers ----------
+const D2R = Math.PI / 180;
+function frame(tg, width, yaw, elev = 8, fov = 38) { const hf = 2 * Math.atan(Math.tan(fov * D2R / 2) * W / H), d = width / 2 / Math.tan(hf / 2);
+  const dir = V(Math.sin(yaw * D2R) * Math.cos(elev * D2R), Math.sin(elev * D2R), Math.cos(yaw * D2R) * Math.cos(elev * D2R)); return { p: tg.clone().addScaledVector(dir, d), l: tg.clone(), fov }; }
+const mix = (A, B, k, dof) => ({ p: A.p.clone().lerp(B.p, k), l: A.l.clone().lerp(B.l, k), fov: lerp(A.fov, B.fov, k), dof });
+const move = (A, B, dof = 0) => (u) => mix(A, B, ease(0, 1, u), dof);
+// a held shot with a slow push: same framing, width shrinking by 12-15 %, yaw drifting a few degrees
+const push = (tg, w, yaw, el, fov, dof = 0.5, o = {}) => move(frame(tg, w, yaw, el, fov), frame(o.tg2 || tg, w * (o.k ?? 0.86), yaw + (o.dy ?? -5), el, fov), dof);
+const At = (set, x, y, z) => V(x + set.position.x, y, z + set.position.z);
+const Hm = (x, z, y = 0) => At(HOME, x, y, z), St = (x, z, y = 0) => At(STORE, x, y, z), Co = (x, z, y = 0) => At(COURT, x, y, z), Ou = Hm, Rm = Hm;
+const LIVELY = new Set(['idle', 'hips', 'shrug', 'point', 'raise', 'head', 'hold', 'slump', 'clutch', 'grab', 'cross', 'wave']);
+function place(c, p, ry = 0, pose = 'idle', expr = 'neutral', t = 0, o = {}) { c._pose = pose; c.root.visible = true; c.root.position.copy(p);
+  if (LIVELY.has(pose) && !o.still) { const ph = CAST.indexOf(c) * 1.93 + (o.ph || 0), a = t * 0.9 + ph;
+    ry += (Math.sin(a) * 0.5 + Math.sin(a * 2.3 + 1.1) * 0.3) * 0.42 * (o.look ?? 1);
+    const sh = Math.sin(t * 1.3 + ph) * 0.05 * c.root.scale.x; c.root.position.x += sh * Math.cos(ry); c.root.position.z -= sh * Math.sin(ry); }
+  c.root.rotation.set(0, ry, 0); c.pose(pose, t, pose === 'idle' && !o.still ? { gest: 1, ph: CAST.indexOf(c) * 1.93, ...o } : o); c.face(expr, t, o.talk || 0); c.face2cam(cam, o.k2c ?? 0.8); }
+function walkTo(c, a, b, u, u0, u1, ry, pose, expr, t, o = {}) { const k = ease(u0, u1, u), moving = u > u0 && u < u1;
+  const p = a.clone().lerp(b, k), d = b.clone().sub(a);
+  if (moving) { const yaw = Math.atan2(d.x, d.z); c._pose = 'walk'; c.root.visible = true; c.root.position.copy(p); c.root.rotation.set(0, yaw, 0); c.pose(o.run ? 'run' : 'walk', t, o); c.face(expr, t, 0); c.face2cam(cam); }
+  else place(c, p, u <= u0 ? (o.ry0 ?? ry) : ry, u <= u0 ? (o.pose0 || pose) : pose, expr, t, o); }
+// the hacker at his desk: seated, hands on the keyboard, typing at a given rate (0 = still, 1 = steady, 2 = frantic)
+const DESK = [0, -0.8];
+function typer(c, t, rate = 1, expr = 'focus', o = {}) { const a = t * (8 + rate * 6), j = rate ? 0.018 * rate : 0;
+  const hl = [-0.14, 1.1 + Math.max(0, Math.sin(a)) * j, 0.74], hr = [0.14, 1.1 + Math.max(0, Math.sin(a * 1.13 + 1.7)) * j, 0.74];
+  place(c, (o.at || Rm)(...(o.pos || DESK)), Math.PI + (o.turn || 0), 'sit', expr, t, { seat: 0.5, hl: o.hl || hl, hr: o.hr || hr, k2c: o.k2c ?? 0.55 }); }
+const RY = (deg) => deg * D2R;
+const S = []; const shot = (t, env, set, camf, act, o = {}) => S.push({ t, env, set, camf, act, ...o });
+
+// ===================== SHOTS =====================
+// HOME = lottery HQ (glass draw room, office floor, claims counter). STORE = the convenience store. COURT.
+const HA = HG.anchors, HC = HG.cams, SA = SG.anchors, SC = SG.cams, CA = CG.anchors;
+const VW = (set, p, l, fov) => ({ p: At(set, p[0], p[1], p[2]), l: At(set, l[0], l[1], l[2]), fov });
+const pv = (set, p1, l1, f1, p2, l2, f2, dof = 0.5) => move(VW(set, p1, l1, f1), VW(set, p2, l2 || l1, f2 || f1), dof);
+const toward = (p, l, k) => p.map((v, i) => v + (l[i] - v) * k);
+const camOf = (set, c, k = 0.1, dof = 0.4) => pv(set, c.p, c.l, c.fov, toward(c.p, c.l, k), c.l, c.fov - 1, dof);
+// a face close-up: head at local (x, y, z), camera from compass yaw (deg, 0 = from +z), frame width w
+const faceCam = (set, x, z, yaw, y = 1.5, w = 1.25, el = 4, dof = 0.6, fov = 36) => { const tg = At(set, x, y, z); return move(frame(tg, w, yaw, el, fov), frame(tg, w * 0.88, yaw - 4, el, fov), dof); };
+let HDOOR = 0, SDOOR = 0, TK = 0, CLK = null, LED = 1;
+function propsFrame(t) { if (HG.doorOpen) HG.doorOpen(HDOOR); if (SG.doorOpen) SG.doorOpen(SDOOR); if (SG.ticketOut) SG.ticketOut(TK);
+  if (HG.setClock) { if (CLK != null) { const m = CLK % 60, h = 2 + Math.floor(CLK / 60); HG.setClock(h, m); } else HG.setClock(2, 31, 7); }
+  if (SG.cctvLed) SG.cctvLed.emissiveIntensity = 3 * LED;
+  (HG.cams3d || []).forEach(g => { const l = g.userData.led; if (l && l.material) l.material.emissiveIntensity = (l.material.userData.glowK || 2) * LED; }); }
+const A_ = (k) => HA[k];
+const P2 = Math.PI;
+// people helpers
+const opSit = (c, t, rate = 1, expr = 'focus', o = {}) => typer(c, t, rate, expr, { at: Hm, pos: [HA.drawSeat[0], HA.drawSeat[2]], k2c: 0.5, ...o });
+const podSit = (c, i, t, rate = 1, expr = 'neutral', o = {}) => { const g = HA.podSeats[i]; typer(c, t, rate, expr, { at: Hm, pos: [g[0], g[2]], turn: g[3] - Math.PI, ...o }); };
+const at = (c, set, a, pose, expr, t, o = {}) => place(c, At(set, a[0], 0, a[2]), (a[3] || 0) + (o.dry || 0), pose, expr, t, o);
+const blink1s = (t) => ((t % 1) < 0.18 ? 1 : 0.15);   // the cameras' one-frame-a-second record light
+
+// ---- HOOK: the security boss at the draw computer; the jackpot numbers; his grin
+shot(0, 'lotto', 'home', camOf(HOME, HC.overShoulder, 0.1, 0.4), (u, t) => { opSit(ED, t, 1.2, 'smug'); at(COL, HOME, HA.secSeat, 'sit', 'neutral', t, { seat: 0.48 }); }, { noFit: 1 });
+shot(W_('hook', 'So'), 'home', 'home', faceCam(HOME, 1.0, 0.6, 200, 1.5, 1.3), (u, t) => { at(ED, HOME, [1.0, 0, 0.6, RY(200)], 'hold', 'grin', t, { look: 0.3, k2c: 0.9 }); holdIn(ED, TICKET, 'r', { p: [0, 0.05, 0.05] }); }, { noFit: 1, sunYaw: 80 });
+// ---- WHO: meet Eddie, across the lottery office
+shot(B_('who'), 'home', 'home', camOf(HOME, HC.officeWide, 0.12, 0.3), (u, t) => { walkTo(ED, Hm(-0.6, -0.9), Hm(2.9, 1.1), t, B_('who') + 0.1, B_('who') + 3.4, RY(60), 'idle', 'smug', t, {}); }, { xf: 1, noFit: 1 });
+shot(W_('who', 'winning'), 'lotto', 'home', camOf(HOME, HC.screen, 0.06, 0.2), (u, t) => { }, { noFit: 1 });
+// ---- TRICK: one computer in a glass room; his secret lines; the numbers known in advance
+shot(B_('trick'), 'lotto', 'home', camOf(HOME, HC.tower, 0.08, 0.3), (u, t) => { }, { noFit: 1 });
+shot(W_('trick', 'And'), 'lotto', 'home', camOf(HOME, HC.overShoulder, 0.12, 0.4), (u, t) => { opSit(ED, t, 1.8, 'focus'); }, { noFit: 1 });
+shot(W_('trick', 'On'), 'lotto', 'home', camOf(HOME, HC.screen, 0.06, 0.2), (u, t) => { }, { noFit: 1 });
+shot(W_('trick', 'He'), 'home', 'home', faceCam(HOME, 0.6, 0.4, 165, 1.5, 1.3), (u, t) => { at(ED, HOME, [0.6, 0, 0.4, RY(165)], 'hold', 'smug', t, { look: 0.3, k2c: 0.9 }); holdIn(ED, CLIP, 'r', { p: [0, 0.05, 0.06] }); }, { noFit: 1, sunYaw: 80, noExtras: 1 });
+// ---- ROOM: let in to change the clock; the cameras barely recording
+shot(B_('room'), 'lotto', 'home', pv(HOME, [-4.75, 1.75, -3.95], [-3.1, 1.2, -1.3], 56, [-4.7, 1.72, -3.85], null, 53, 0.4), (u, t) => { const a = B_('room'); HDOOR = ease(a, a + 0.6, t);
+  walkTo(ED, Hm(-3.45, -0.2), Hm(-3.5, -2.3), t, a + 0.7, a + 2.2, RY(216), 'idle', 'smug', t, { look: 0.3 });
+  at(COL, HOME, [-2.2, 0, -2.5, RY(-100)], 'idle', 'neutral', t, { look: 0.3 }); }, { noFit: 1 });
+shot(W_('room', 'to'), 'lotto', 'home', camOf(HOME, HC.clock, 0.1, 0.4), (u, t) => { const a = W_('room', 'change'); CLK = 31 + ease(a, a + 1.4, t) * 60; }, { noFit: 1 });
+shot(W_('room', 'cameras'), 'home', 'home', camOf(HOME, HC.cctv, 0.05, 0.2), (u, t) => { LED = blink1s(t); CLK = 91; }, { noFit: 1, noExtras: 1 });
+// ---- STORE: just before Christmas, a man buys a ticket on camera
+shot(B_('store'), 'store', 'store', pv(STORE, [1.5, 1.5, 8.6], [1.2, 1.5, 4.0], 50, [1.45, 1.5, 8.1], null, 49, 0.3), (u, t) => { const a = B_('store'); SDOOR = ease(a + 0.5, a + 1.0, t);
+  walkTo(EDC, St(0.7, 6.1), St(SA.doorStep[0], SA.doorStep[2]), t, a + 0.1, a + 1.9, P2, 'idle', 'neutral', t, {}); }, { xf: 1, noFit: 1 });
+shot(W_('store', 'convenience'), 'store', 'store', camOf(STORE, SC.two, 0.1, 0.4), (u, t) => { at(EDC, STORE, SA.customer, 'idle', 'smug', t, { look: 0.3 }); at(CASH, STORE, SA.clerk, 'idle', 'happy', t, { look: 0.3 }); TK = 0; }, { noFit: 1 });
+shot(W_('store', 'bought'), 'store', 'store', camOf(STORE, SC.ticket, 0.06, 0.3), (u, t) => { TK = ease(W_('store', 'bought'), W_('store', 'ticket') + 0.3, t); }, { noFit: 1, noExtras: 1 });
+shot(W_('store', 'store', 2), 'store', 'store', camOf(STORE, SC.cctv, 0.05, 0.1), (u, t) => { at(EDC, STORE, SA.customerTicket, 'hold', 'smug', t, { look: 0.2 }); holdIn(EDC, TICKET, 'r', { p: [0, 0.05, 0.05] }); at(CASH, STORE, SA.clerk, 'idle', 'happy', t, { look: 0.3 }); LED = blink1s(t); }, { noFit: 1 });
+// ---- DRAW: draw night; the numbers land one by one; the jackpot
+shot(B_('draw'), 'lotto', 'home', camOf(HOME, HC.overShoulder, 0.1, 0.4), (u, t) => { opSit(COL, t, 0.6, 'focus'); }, { xf: 1, noFit: 1, noExtras: 1 });
+shot(W_('draw', 'Every'), 'lotto', 'home', camOf(HOME, HC.screen, 0.07, 0.2), (u, t) => { }, { noFit: 1, noExtras: 1 });
+shot(W_('draw', 'Sixteen'), 'home', 'home', camOf(HOME, HC.board, 0.08, 0.2), (u, t) => { }, { noFit: 1 });
+// ---- PROBLEM: to collect you show your face; the security boss can't
+shot(B_('problem'), 'home', 'home', camOf(HOME, HC.claims, 0.1, 0.4), (u, t) => { at(CLERK, HOME, HA.clerk, 'idle', 'happy', t, { look: 0.3 }); at(ED, HOME, [1.5, 0, 2.3, RY(30)], 'hold', 'worried', t, { look: 0.3 }); holdIn(ED, TICKET, 'r', { p: [0, 0.05, 0.05] }); }, { xf: 1, noFit: 1 });
+shot(W_('problem', 'And', 2), 'home', 'home', faceCam(HOME, 1.0, 1.0, 215, 1.5, 1.25), (u, t) => { at(ED, HOME, [1.0, 0, 1.0, RY(215)], 'hold', 'worried', t, { look: 0.3, k2c: 0.9 }); holdIn(ED, TICKET, 'r', { p: [0, 0.05, 0.05] }); }, { noFit: 1, sunYaw: 70 });
+// ---- LAWYER: a year at his desk; the New York lawyer turns up; who owns it?
+shot(B_('lawyer'), 'home', 'home', pv(HOME, [1.75, 1.55, 0.55], [1.3, 1.15, -1.4], 46, [1.65, 1.5, 0.3], null, 44, 0.4), (u, t) => { podSit(ED, 2, t, 0.8, 'smug', { k2c: 0.6 }); }, { xf: 1, noFit: 1, freePods: [2] });
+shot(W_('lawyer', 'Then'), 'home', 'home', camOf(HOME, HC.claims, 0.1, 0.4), (u, t) => { const a = W_('lawyer', 'Then'); at(CLERK, HOME, HA.clerk, 'idle', 'neutral', t, { look: 0.3 });
+  walkTo(NYL, Hm(HA.entranceIn[0], HA.entranceIn[2]), Hm(HA.claimant[0], HA.claimant[2]), t, a, a + 2.2, 0, 'hold', 'smug', t, {}); if (t > a + 2.2) holdIn(NYL, TICKET, 'r', { p: [0, 0.05, 0.05] }); }, { noFit: 1 });
+shot(W_('lawyer', 'Who'), 'home', 'home', faceCam(HOME, HA.claimant[0], HA.claimant[2], 200, 1.5, 1.3), (u, t) => { at(NYL, HOME, [HA.claimant[0], 0, HA.claimant[2], RY(200)], t < W_('lawyer', 'He') ? 'idle' : 'shrug', 'smug', t, { look: 0.2, k2c: 0.9 }); }, { noFit: 1, sunYaw: 80 });
+// ---- REFUSED: no name, no money
+shot(B_('refused'), 'home', 'home', camOf(HOME, HC.board, 0.1, 0.2), (u, t) => { }, { xf: 1, noFit: 1 });
+shot(W_('refused', 'jackpot'), 'home', 'home', camOf(HOME, HC.claims, 0.1, 0.4), (u, t) => { const a = W_('refused', 'jackpot'); at(CLERK, HOME, HA.clerk, 'cross', 'sceptical', t, { look: 0.3 });
+  walkTo(NYL, Hm(HA.claimant[0], HA.claimant[2]), Hm(HA.entranceIn[0], HA.entranceIn[2]), t, a + 0.3, a + 2.4, RY(60), 'idle', 'sad', t, {}); }, { noFit: 1 });
+// ---- VIDEO (near-silence): the store tape; online; his coworkers know that voice
+shot(B_('video'), 'home', 'home', camOf(HOME, HC.cctv, 0.06, 0.2), (u, t) => { }, { xf: 1, noFit: 1, noExtras: 1 });
+shot(W_('video', 'Years'), 'home', 'home', camOf(HOME, HC.tv, 0.1, 0.4), (u, t) => { HA.tvSpots.forEach((g, i) => at([CW1, CW2, CW3][i], HOME, g, 'idle', 'focus', t, { look: 0.15 })); }, { xf: 1, noFit: 1 });
+shot(W_('video', 'people'), 'home', 'home', camOf(HOME, HC.tvFaces, 0.1, 0.5), (u, t) => { HA.tvSpots.forEach((g, i) => at([CW1, CW2, CW3][i], HOME, g, t < W_('video', 'recognised') ? 'idle' : 'point', t < W_('video', 'recognised') ? 'focus' : 'shock', t, { look: 0.15, k2c: 0.6 })); }, { noFit: 1 });
+shot(W_('video', 'buying'), 'home', 'home', pv(HOME, [1.5, 1.42, 0.2], [1.3, 1.2, -1.4], 40, [1.45, 1.4, 0.0], null, 38, 0.5), (u, t) => { podSit(ED, 2, t, 0, 'shock', { k2c: 0.9 }); }, { noFit: 1, freePods: [2], sunYaw: 90 });
+// ---- MORE: arrested; four more states
+shot(B_('more'), 'home', 'home', pv(HOME, [3.0, 1.75, 1.9], [0.6, 1.25, -0.9], 58, [2.8, 1.72, 1.6], null, 55, 0.4), (u, t) => { const a = B_('more');
+  at(ED, HOME, [0.6, 0, -0.9, RY(40)], 'raise', 'shock', t, { look: 0.2 });
+  walkTo(POL[0], Hm(3.8, -0.9), Hm(1.5, -1.2), t, a, a + 1.1, RY(-70), 'hold', 'angry', t, {}); walkTo(POL[1], Hm(-1.8, -0.2), Hm(-0.3, -1.2), t, a + 0.2, a + 1.4, RY(80), 'idle', 'angry', t, {}); if (t > a + 1.1) holdIn(POL[0], CUFFS, 'r', { p: [0, 0.02, 0.06] }); }, { noFit: 1, freePods: [0, 2] });
+shot(W_('more', 'checked'), 'home', 'home', camOf(HOME, HC.tv, 0.12, 0.4), (u, t) => { at(INV1, HOME, HA.tvSpots[0], 'cross', 'focus', t, { look: 0.2 }); at(INV2, HOME, [3.5, 0, -2.6, RY(80)], 'point', 'sceptical', t, { look: 0.2 }); }, { noFit: 1 });
+shot(W_('more', 'prizes'), 'home', 'home', camOf(HOME, HC.chequeCam, 0.1, 0.4), (u, t) => { }, { noFit: 1 });
+// ---- COURT: he admits it; twenty five years
+shot(B_('court'), 'court', 'court', pv(COURT, [-2.2, 1.75, -3.6], [1.9, 1.45, 0.3], 36, [-2.05, 1.73, -3.4], null, 33, 0.4), (u, t) => {
+  place(ED, Co(CA.defendantStand.p[0], CA.defendantStand.p[2] + 0.65), Math.PI, 'idle', 'sad', t); place(LAWYER, Co(CA.lawyerStand.p[0], CA.lawyerStand.p[2] + 0.5), Math.PI, 'idle', 'neutral', t);
+  place(PROS, Co(-1.3, -1.0), RY(110), 'hold', 'focus', t); holdIn(PROS, CLIP, 'r', { p: [0, 0.05, 0.06] }); }, { xf: 1, noFit: 1 });
+shot(W_('court', 'The', 3), 'court', 'court', camOf(COURT, CG.cams.judge, 0.1, 0.5), (u, t) => { place(JUDGE, Co(CA.judgeSeat.floor[0], CA.judgeSeat.floor[2], CA.judgeSeat.floor[1]), 0, 'sit', 'sceptical', t, { seat: CA.judgeSeat.seat }); });
+// ---- PAYOFF: the most guarded computer; a camera above a shop counter; the question
+shot(B_('payoff'), 'lotto', 'home', camOf(HOME, HC.overShoulder, 0.12, 0.4), (u, t) => { opSit(COL, t, 0.8, 'neutral'); LED = 1; }, { xf: 1, noFit: 1, noExtras: 1 });
+shot(W_('payoff', 'He', 2), 'store', 'store', camOf(STORE, SC.cctv, 0.06, 0.1), (u, t) => { at(EDC, STORE, SA.customerTicket, 'hold', 'smug', t, { look: 0.2 }); holdIn(EDC, TICKET, 'r', { p: [0, 0.05, 0.05] }); at(CASH, STORE, SA.clerk, 'idle', 'happy', t, { look: 0.3 }); }, { noFit: 1 });
+shot(W_('payoff', 'Would'), 'store', 'store', faceCam(STORE, SA.customerTicket[0], SA.customerTicket[2], 75, 1.5, 1.15, 4, 0.6, 50), (u, t) => { at(EDC, STORE, [SA.customerTicket[0], 0, SA.customerTicket[2], RY(75)], 'hold', 'smug', t, { look: 0.2, k2c: 0.9 }); holdIn(EDC, TICKET, 'r', { p: [0, 0.05, 0.05] }); }, { noFit: 1, sunYaw: 80 });
+
+// ---------- background life ----------
+const XC = [['#6a8a5a', '#3a3a48', '#8a6a4a'], ['#c8503a', '#2a3a5a', '#2a1a14'], ['#e8d8b0', '#4a3a2a', '#d8b070'], ['#3a5a8a', '#2a2a30', '#5a3a24'], ['#8a3a6a', '#3a3a48', '#1a1a1e'],
+  ['#d8a03a', '#3a4a5a', '#7a5a3a'], ['#4a7a7a', '#2e2e34', '#c8c0b0'], ['#7a4a3a', '#2a3448', '#3a2a1e']];
+const EXTRAS = XC.map(([base, trousers, hair], i) => makeSticky(THREE, { seed: 60 + i, costume: i < 4 ? { base: '#f2f0ea', coat: base, lapels: base, tie: i % 2 ? '#2a4a8a' : undefined } : { base, trousers, belt: '#2a1e16', stripes: i % 4 === 1 ? '#f2ead8' : undefined, stripeN: 5 },
+  hair, glasses: i % 5 === 2, longHair: i % 3 === 1, stubble: i % 7 === 4, hat: i === 6 ? 'knit' : undefined, hatC: '#3a4a6a', trimC: '#3a2a1e', pom: false }));
+EXTRAS.forEach(c => { scene.add(c.root); c.root.visible = false; CAST.push(c); });
+const wrap = (v, a, b) => a + ((((v - a) % (b - a)) + (b - a)) % (b - a));
+function pace(c, z, x0, x1, speed, off, t, expr = 'neutral', setF = Ou, y = 0) { const Lx = x1 - x0, ph = wrap(off + Math.abs(speed) * t, 0, 2 * Lx), fwd = ph < Lx, x = fwd ? x0 + ph : x1 - (ph - Lx);
+  c.root.visible = true; c.root.position.copy(setF(x, z, y)); c.root.rotation.set(0, fwd ? Math.PI / 2 : -Math.PI / 2, 0); c.pose('walk', t + off, {}); c.face(expr, t, 0); c.face2cam(cam); c._pose = 'walk'; }
+function idleAt(c, p, ry, pose, expr, t, o = {}) { place(c, p, RY(ry), pose, expr, t, { ph: o.ph ?? 0, ...o }); }
+function park(c, x, z, hd = 0) { c.visible = true; c.position.set(x, 0, z); c.rotation.set(0, -hd * D2R, 0); }
+function ambient(s, t) {
+  const E = EXTRAS; let n = 0; const take = () => E[n++];
+  if (s.set === 'home' && !s.noExtras) {   // the lottery office is busy: staff typing at the desk pods
+    (HA.podSeats || []).forEach((g, i) => { if ((s.freePods || []).includes(i)) return; const c = take(); if (c) typer(c, t + i * 0.7, 0.7 + (i % 3) * 0.3, i % 2 ? 'focus' : 'neutral', { at: Hm, pos: [g[0], g[2]], turn: g[3] - Math.PI, k2c: 0.3 }); });
+  }
+  if (s.set === 'store' && !s.noExtras) {   // a shopper at the fridges, one in the aisle
+    const A = SG.anchors; const c1 = take(); place(c1, St(A.fridge[0], A.fridge[2]), A.fridge[3], 'idle', 'neutral', t, { look: 0.5 }); const c2 = take(); place(c2, St(A.aisleMid[0], A.aisleMid[2]), A.aisleMid[3] + 0.6, 'idle', 'neutral', t, { look: 0.6 });
+  }
+  if (s.set === 'court') {   // the gallery watches
+    const G = CG.anchors.gallerySeats || []; [3, 6, 11, 14, 22, 27].forEach((k, i) => { const g = G[k]; if (!g) return; const c = take(); place(c, Co(g[0], g[2]), Math.PI, 'sit', i % 2 ? 'sceptical' : 'neutral', t, { seat: g[1] || 0.45, ph: i }); });
+  }
+}
+// ---------- camera fit: pull in front of anything between the lens and the subject ----------
+const ray = new THREE.Raycaster(), fitCache = new Map();
+function fitShot(si) { if (fitCache.has(si)) return fitCache.get(si); const s = S[si]; let k = 1;
+  const OCC = []; SETS[s.set].traverse(o => { if (o.isMesh && !o.userData.ink && !o.userData.noFit && !(o.material && o.material.transparent)) OCC.push(o); });
+  const vis = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  const sides = []; const seen = new Set(); OCC.forEach(o => { if (!seen.has(o.material)) { seen.add(o.material); sides.push([o.material, o.material.side]); o.material.side = THREE.DoubleSide; } });
+  for (const u of [0, 0.5, 1]) { const c = s.camf(u), dir = c.p.clone().sub(c.l), d = dir.length(); ray.set(c.l, dir.normalize()); ray.far = d; ray.camera = cam;
+    const hits = ray.intersectObjects(OCC, false).filter(h => vis(h.object) && h.distance > 0.25); if (hits.length) k = Math.min(k, (hits[0].distance - 0.1) / d); }
+  sides.forEach(([m, sd]) => (m.side = sd)); k = Math.max(k, 0.3); fitCache.set(si, k); return k; }
+
+// ---------- captions (spoken numbers become figures), the hook label and the beat chips ----------
+const capEl = document.querySelector('#cap span'), labEl = document.getElementById('lab'), chipEl = document.querySelector('#chip span');
+const CAPS = WORDS.map(w => clean(w.w));
+{ const lw = WORDS.map(w => clean(w.w).toLowerCase()); const NUMS = [[['sixteen', 'and', 'a', 'half', 'million', 'dollars'], '$16.5 MILLION'], [['twenty', 'five', 'years'], '25 YEARS']];
+  for (let i = 0; i < lw.length; i++) for (const [seq, txt] of NUMS) if (seq.every((s, k) => lw[i + k] === s)) { CAPS[i] = txt; for (let k = 1; k < seq.length; k++) CAPS[i + k] = ''; i += seq.length - 1; break; } }
+function caption(t) { let ci = -1; WORDS.forEach((w, i) => { if (t >= w.s - 0.08 && t < w.e + 0.12) ci = i; }); if (ci < 0) { capEl.textContent = ''; return; }
+  let j = ci; while (!CAPS[j] && j > 0) j--; capEl.textContent = CAPS[j]; capEl.style.color = '#ffffff';
+  const k = clamp((t - WORDS[j].s + 0.08) / 0.09); capEl.style.transform = `scale(${0.82 + 0.18 * k})`; capEl.style.opacity = capEl.textContent ? k : 0; }
+const HOOKL = (SCRIPT.beats[0].label || '').replace(/\*(.+?)\*/g, '<b>$1</b>');
+function labels(t) { const b1 = TL.beats[1];
+  if (t < b1.start - 0.1) { if (labEl.innerHTML !== HOOKL) labEl.innerHTML = HOOKL; const k = clamp(t / 0.18); labEl.style.opacity = 1; labEl.style.transform = `scale(${0.7 + 0.3 * k})`; } else labEl.style.opacity = 0;
+  let txt = '', k = 0; TL.beats.forEach((b, i) => { const lb = SCRIPT.beats[i] && SCRIPT.beats[i].label; if (i > 0 && lb && t >= b.start - 0.05 && t < b.start + 1.9) { txt = lb; k = clamp((t - b.start + 0.05) / 0.15) * clamp((b.start + 1.9 - t) / 0.2); } });
+  const html = txt.replace(/\*(.+?)\*/g, '<b>$1</b>'); if (chipEl.innerHTML !== html) chipEl.innerHTML = html; chipEl.style.opacity = txt ? k : 0; chipEl.style.transform = `scale(${0.6 + 0.4 * k})`; }
+
+// ---------- per frame ----------
+const Q = new URLSearchParams(location.search), TEST = Q.get('shot');
+const shotAt = (t) => { let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k].t) i = k; return i; };
+const XF = 5 / 30;   // 5-frame crossfade on a change of place or time (george: no whips)
+const xfEl = document.getElementById('xf'), xfCtx = xfEl.getContext('2d'), glEl = document.getElementById('gl');
+function renderShot(si, t, test) {
+  const s = S[si], nxt = S[si + 1], u = t - s.t, len = (nxt ? nxt.t : DUR) - s.t, un = test ? 0.5 : clamp(u / len);
+  CAST.forEach(c => { c.root.visible = false; });
+  HANDHELD.forEach(g => { if (g.parent) g.parent.remove(g); g.visible = true; });
+  for (const k in SETS) SETS[k].visible = k === s.set;
+  setEnv(s.env);
+  HDOOR = 0; SDOOR = 0; TK = 0; CLK = null; LED = 1; CARS.forEach(c => (c.visible = false));
+  const c = s.camf(un); const fk = test || s.noFit ? 1 : fitShot(si);
+  if (fk < 0.999) { c.p.sub(c.l).multiplyScalar(fk).add(c.l); c.fov = Math.min(80, 2 * Math.atan(Math.tan(c.fov * D2R / 2) / fk) / D2R); }
+  if (Q.get('p')) { const p = Q.get('p').split(',').map(Number), l = Q.get('l').split(',').map(Number); const o = SETS[s.set].position; c.p = V(p[0] + o.x, p[1], p[2] + o.z); c.l = V(l[0] + o.x, l[1], l[2] + o.z); c.fov = +(Q.get('fov') || 40); }
+  cam.position.copy(c.p); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.lookAt(c.l);
+  s.act(un, t); ambient(s, t); propsFrame(t);
+  for (const car of CARS) SB.flash(car, t, car.visible ? 1 : 0); if (OG.update) OG.update(t);
+  L.whip(0, 0); L.dof(c.p.distanceTo(c.l), (c.dof || 0) * 0.35, 0.8);
+  SKY.position.copy(cam.position);
+  const half = s.set === 'out' ? Math.min(40, Math.max(12, c.p.distanceTo(c.l) * 0.9)) : (c.p.distanceTo(c.l) > 20 ? 30 : 10); const sc = sun.shadow.camera; if (sc.right !== half) { sc.left = sc.bottom = -half; sc.right = sc.top = half; sc.updateProjectionMatrix(); }
+  const cv = c.p.clone().sub(c.l), az = Math.atan2(cv.x, cv.z) + (s.sunYaw ?? 50) * D2R, el = (s.sunEl ?? ENV[curEnv].sunEl ?? 34) * D2R;
+  const dir = V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); if (ENV[curEnv].sunFixed) dir.copy(ENV[curEnv].sunFixed).normalize(); if (ENV[curEnv].sky) SKY.material.uniforms.sd.value.copy(ENV[curEnv].sunDir || dir); const f = snapFocus(c.l.clone(), dir, half); sun.target.position.copy(f); sun.position.copy(f).add(dir.clone().normalize().multiplyScalar(60));
+  scene.updateMatrixWorld(true);
+}
+window.renderFrame = (t) => {
+  if (Q.get('set')) { const si = S.findIndex(s => s.set === Q.get('set')); screens(t); renderShot(si, t, true); if (!window.NODRAW) L.render(); caption(-1); labels(-1); return; }
+  const si = TEST != null ? +TEST : shotAt(t), s = S[si], u = t - s.t;
+  screens(t);
+  xfEl.style.opacity = 0;
+  if (TEST == null && s.xf && si > 0 && u < XF && !window.NODRAW) {   // crossfade: draw the outgoing shot's last frame on top, fading out
+    renderShot(si - 1, s.t - 1 / 30, false); L.render(); xfCtx.clearRect(0, 0, W, H); xfCtx.drawImage(glEl, 0, 0); xfEl.style.opacity = 1 - u / XF; }
+  renderShot(si, t, TEST != null);
+  caption(t); labels(t);
+  if (window.NODRAW) return;
+  L.render();
+};
+window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, root: c.root, head: c.head, seat: ['sit'].includes(c._pose) ? [HOME, STORE, COURT] : null })).filter(a => a.root.visible) };
+window.DURATION = DUR; window.SHOTS = S.map(s => s.t);
+renderFrame(0); window.READY = true; window.DONE = true;
+</script></body></html>
