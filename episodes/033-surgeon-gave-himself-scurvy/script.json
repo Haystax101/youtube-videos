@@ -1,0 +1,209 @@
+{
+ "title": "This surgeon gave himself scurvy on purpose",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": false,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.28,
+ "cb_speed": 1.28,
+ "tail": 0.3,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {},
+ "label": "SCURVY ON *PURPOSE*",
+ "experiment": {
+  "vars": {
+   "music": "suspense",
+   "ending_cta": "pick_side",
+   "speed": 1.28,
+   "narrator": "chatterbox_michael",
+   "hook_form": "statement",
+   "format": "gary_you",
+   "premise": "life_change",
+   "ending": "survives",
+   "look": "ricks",
+   "length": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d"
+  },
+  "ending_cta": "pick_side",
+  "hypothesis": "A 'you' body experiment with a day-by-day countdown (DAY 1 ... MONTH 6), like 029's body/sport story that reached 1.4k views; tests suspense music, the fastest 1.28 pace, a 'you' statement hook and the pick_side story question.",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 4,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "In October 1939 John Crandon, a surgical resident at Boston City Hospital, began a diet with no vitamin C (with all other vitamins supplemented) to study scurvy and wound healing; two paid teenage volunteers dropped out after about three weeks when caught drinking orange juice; he kept doing his surgical work.",
+    "source": "Crandon, Lund & Dill, 'Experimental human scurvy', N Engl J Med 1940;223:353-369; Quantified Self, 'Vitamin C: John H. Crandon' (summarising the paper)"
+   },
+   {
+    "claim": "Diet: meat, butter, polished rice, cake, coffee; after two months cheese, crackers, eggs and candy bars. Plasma vitamin C zero at day 41, white-cell vitamin C zero at day 82; hyperkeratotic papules at day 132; perifollicular haemorrhages at day 161; he collapsed on a treadmill test.",
+    "source": "Crandon, Lund & Dill 1940 (NEJM); Quantified Self summary"
+   },
+   {
+    "claim": "A back incision at about day 90 healed normally on biopsy 10 days later; a second incision at about six months (day 182) showed no healing after 10 days; after daily intravenous vitamin C a repeat biopsy 10 days later showed normal healing.",
+    "source": "Lund & Crandon, JAMA 1941 ('Human experimental scurvy and the relation of vitamin C deficiency to postoperative pneumonia and to wound healing'); LDS Church News / LDS Living accounts; Quantified Self summary"
+   },
+   {
+    "claim": "Vitamin C is required to make collagen, the protein that holds wounds together.",
+    "source": "NIH Office of Dietary Supplements, Vitamin C fact sheet"
+   }
+  ],
+  "fish": "#421 (Tim Harford)"
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You're a surgeon in Boston, and you're about to give yourself scurvy, on purpose."
+    }
+   ],
+   "hook": true,
+   "label": "SCURVY ON *PURPOSE*"
+  },
+  {
+   "id": "setting",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's nineteen thirty nine. Doctors know scurvy comes from missing vitamin C, but not what it does to a healing wound."
+    }
+   ],
+   "label": "1939"
+  },
+  {
+   "id": "start",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So you cut out every fruit and vegetable. Two teenagers sign up too, then get caught sneaking orange juice."
+    }
+   ],
+   "label": "DAY 1"
+  },
+  {
+   "id": "diet",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You live on crackers, cheese, eggs and chocolate bars, and you keep operating on patients."
+    }
+   ]
+  },
+  {
+   "id": "blood",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "By day forty one, there's no vitamin C left in your blood. But you feel fine."
+    }
+   ],
+   "label": "DAY 41"
+  },
+  {
+   "id": "cut1",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "On day ninety, a colleague cuts into your back. Ten days later, it has healed perfectly."
+    }
+   ],
+   "label": "DAY 90"
+  },
+  {
+   "id": "tired",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then the tiredness hits. On a treadmill test, you collapse and pass out."
+    }
+   ]
+  },
+  {
+   "id": "skin",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Your skin goes rough like sandpaper, and tiny bleeds appear around the hairs on your legs."
+    }
+   ],
+   "label": "DAY 161"
+  },
+  {
+   "id": "cut2",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "At six months, they cut your back again. Ten days later, it hasn't healed at all."
+    }
+   ],
+   "label": "MONTH 6"
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So why would one missing vitamin stop a cut from closing?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, your body glues a cut shut with a protein called collagen, and it can't make collagen without vitamin C."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like building a brick wall with no mortar. The bricks are there, but nothing holds."
+    }
+   ]
+  },
+  {
+   "id": "fix",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So they drip vitamin C into your veins, and ten days later, the cut is healing normally."
+    }
+   ],
+   "label": "DAY 192"
+  },
+  {
+   "id": "irony",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The two teenagers caught with orange juice had the right idea all along."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Genius or reckless? Tell me in the comments."
+    }
+   ]
+  }
+ ]
+}
