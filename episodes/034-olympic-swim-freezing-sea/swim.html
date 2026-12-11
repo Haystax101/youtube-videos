@@ -171,12 +171,13 @@ function renderShot(si, t) {
   if (!IG) setEnv(envName); else if (curEnv !== 'in:' + s.place) { curEnv = ''; setEnv('day'); curEnv = 'in:' + s.place; indoorOn = ''; }
   for (const [k, g] of Object.entries(SETS)) g.visible = k === s.place;
   if (!IG) { const F = SETS[s.place].userData.fog || ENV[envName].fog; scene.fog.color.set(F[0]); scene.fog.near = F[1]; scene.fog.far = F[2]; }
-  const G = SETS[s.place]; if (G.userData.update) G.userData.update(t, s);
+  const G = SETS[s.place];
   const c = s.camf(s.secCam ? Math.max(0, u / len) : un); const fk = s.noFit ? 1 : fitShot(si);
   if (fk < 0.999) { c.p.sub(c.l).multiplyScalar(fk).add(c.l); c.fov = Math.min(80, 2 * Math.atan(Math.tan(c.fov * D2R / 2) / fk) / D2R); }
   cam.position.copy(c.p); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.lookAt(c.l);
   const roll = c.roll || (s.roll || 0) * D2R; if (roll) cam.rotateZ(roll);
   CAM.applyKick(cam, CAM.kickAt(t, KICKS));
+  cam.updateMatrixWorld(true); if (G.userData.update) G.userData.update(t, s);   // after the camera is set: sets that cull by camera distance must see THIS frame's camera (frames render out of order)
   s.act(un, t);
   const { flash } = FX.update(t, si) || { flash: 0 };
   L.whip(0, 0);
