@@ -1,0 +1,204 @@
+{
+ "title": "The first Olympic swim was in a freezing sea",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": false,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 0.3,
+ "music": {
+  "mood": "hype"
+ },
+ "pronounce": {
+  "Danube": "Dan-yoob",
+  "Budapest": "Boo-da-pest"
+ },
+ "label": "OLYMPICS IN THE *SEA*",
+ "experiment": {
+  "vars": {
+   "music": "hype",
+   "ending_cta": "would_you",
+   "speed": 1.12,
+   "narrator": "chatterbox_michael",
+   "hook_form": "question",
+   "format": "gary_you",
+   "premise": "true_history",
+   "ending": "better",
+   "look": "ricks",
+   "length": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d"
+  },
+  "ending_cta": "would_you",
+  "hypothesis": "A warm 'you' sport-and-survival history like 029 (synchro) and 031 (pianos), our two best recent Shorts; includes a myth-bust beat; tests hype music, the slow 1.12 pace, a short question hook and the would_you story question.",
+  "scores": {
+   "fact": 5,
+   "arc": 4,
+   "hook": 4,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "All 1896 Olympic swimming events were held on 11 April 1896 in the open sea of the Bay of Zea (Piraeus); for the 1200 m a ship carried the swimmers out and they swam to shore; the water was about 12-14 C with waves of about 12 ft (4 m).",
+    "source": "Wikipedia 'Swimming at the 1896 Summer Olympics' and 'Men's 1200 metre freestyle' (citing Olympedia); Wikipedia 'Alfred Hajos' (13 C, 12-foot waves)"
+   },
+   {
+    "claim": "Alfred Hajos, 18, of Hungary won the 100 m (1:22.2) and 1200 m (18:22.1) freestyle, the 1200 m by nearly 100 m; he smeared himself in a thick layer of grease, which barely helped, and said his will to live completely overcame his desire to win.",
+    "source": "Olympics.com 'Hajos turns tragedy into glory in the water'; Swimming World Magazine; Jews in Sports; Britannica 'Alfred Hajos: Into the Icy Waters'; Wikipedia 'Alfred Hajos'"
+   },
+   {
+    "claim": "The story that American Gardner Williams jumped in, found it too cold and climbed out is considered almost certainly apocryphal.",
+    "source": "Olympedia athlete page, Gardner Williams"
+   },
+   {
+    "claim": "Hajos began swimming after his father drowned in the Danube (he was 13); asked by the Greek Crown Prince where he learned to swim so well, he answered 'in the water'.",
+    "source": "Olympedia (Hajos); Olympics.com; Swimming World Magazine"
+   },
+   {
+    "claim": "Hajos became an architect and designed the Alfred Hajos National Swimming Stadium on Margaret Island, Budapest (1930); he won an Olympic art-competition silver in 1924.",
+    "source": "Wikipedia 'Alfred Hajos' (citing Olympedia, Britannica, Olympics.com)"
+   }
+  ],
+  "fish": "#544 (Anna Ptaszynski): 1896 American swimmer dropped out because the water was too cold - used as the myth-bust lead"
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "What if your Olympic race started with a boat dumping you in a freezing, stormy sea?"
+    }
+   ],
+   "hook": true,
+   "label": "OLYMPICS IN THE *SEA*"
+  },
+  {
+   "id": "setting",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's eighteen ninety six, the first modern Olympics, in Athens. You're an eighteen year old swimmer from Hungary."
+    }
+   ],
+   "label": "1896"
+  },
+  {
+   "id": "boat",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "There's no pool. A boat carries you far out into the bay, and the finish line is the beach."
+    }
+   ]
+  },
+  {
+   "id": "cold",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The water is about thirteen degrees, and the waves are twice as tall as you."
+    }
+   ],
+   "label": "13\u00b0C"
+  },
+  {
+   "id": "grease",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So you smear your whole body in thick grease to keep out the cold. It barely helps."
+    }
+   ]
+  },
+  {
+   "id": "myth",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Legend says the American swimmer jumped in and climbed straight back out. Historians say that probably never happened."
+    }
+   ],
+   "label": "MYTH?"
+  },
+  {
+   "id": "race",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You dive in and fight the waves for eighteen minutes, and win by nearly a hundred metres."
+    }
+   ],
+   "label": "MINUTE 18"
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So how did a teenager beat grown men in water that cold?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, when you were thirteen, your father drowned in the Danube river, and you decided to become a strong swimmer."
+    }
+   ]
+  },
+  {
+   "id": "will",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Later you admit your will to live completely beat your desire to win."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like winning a race because a bear is chasing you."
+    }
+   ]
+  },
+  {
+   "id": "prince",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "At dinner, the Crown Prince asks where you learned to swim so well. You answer, in the water."
+    }
+   ]
+  },
+  {
+   "id": "irony",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The boy who nearly froze in the sea grew up to design a famous swimming pool in Budapest."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Would you have jumped off that boat?"
+    }
+   ]
+  }
+ ]
+}
