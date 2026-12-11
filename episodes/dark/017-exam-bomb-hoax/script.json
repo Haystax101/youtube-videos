@@ -1,0 +1,162 @@
+{
+ "title": "He Used The Dark Web To Skip An Exam",
+ "channel": "dark-stories",
+ "style": "set",
+ "look": "sticky (007 courthouse family)",
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 1.0,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {
+  "Eldo": "El-doh",
+  "FBI": "eff bee eye"
+ },
+ "label": "HIDDEN *ONLINE*",
+ "beats": [
+  {
+   "id": "hook",
+   "label": "HIDDEN *ONLINE*",
+   "hook": true,
+   "hold": 0.2,
+   "lines": [
+    {
+     "text": "This student used the internet's best hiding tool to get out of one exam. It's exactly what got him caught."
+    }
+   ]
+  },
+  {
+   "id": "who",
+   "label": "THE *STUDENT*",
+   "lines": [
+    {
+     "text": "Meet Eldo Kim, a twenty year old student at Harvard, one of the most famous universities in the world. One December morning he had a final exam at nine o'clock in a building called Emerson Hall. And he had a really bad idea."
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "label": "SECRET *EMAIL*",
+   "lines": [
+    {
+     "text": "He opened Tor, a browser that bounces your connection around the world so nobody can see who you are. He made a throwaway email address, and typed a warning. Bombs in four buildings. Two are real. Guess which."
+    }
+   ]
+  },
+  {
+   "id": "send",
+   "label": "*SENT*",
+   "lines": [
+    {
+     "text": "Around half past eight, he sent it to the campus police, to university officials and to the student newspaper. Then he packed up his laptop and walked to his exam."
+    }
+   ]
+  },
+  {
+   "id": "evac",
+   "label": "*EVACUATED*",
+   "lines": [
+    {
+     "text": "He was sitting in Emerson Hall when the fire alarm went off. Police cleared the Science Center, Sever Hall, Emerson Hall and Thayer Hall. Four buildings emptied into the cold, including the one where his exam was about to start."
+    }
+   ]
+  },
+  {
+   "id": "search",
+   "label": "NO *BOMBS*",
+   "lines": [
+    {
+     "text": "Students stood outside while bomb squads and sniffer dogs searched for hours. They found nothing. It was all fake."
+    }
+   ]
+  },
+  {
+   "id": "pivot",
+   "label": "THE *MISTAKE*",
+   "lines": [
+    {
+     "text": "But there was one problem. Tor bounced his connection around the world, but the very first stop was Harvard's own wifi. Tor hides who you are. But it can't hide that you're using Tor. It's like wearing a mask in a tiny town. Nobody sees your face, but everyone knows who's wearing the mask."
+    }
+   ]
+  },
+  {
+   "id": "logs",
+   "label": "THE *LIST*",
+   "lines": [
+    {
+     "text": "Harvard's wifi kept a record of every device on its network. So investigators asked a simple question: who here was using Tor this morning? It wasn't a genius hack. It was a list. And one name on that list had an exam in a building that had just been evacuated."
+    }
+   ]
+  },
+  {
+   "id": "caught",
+   "label": "*CAUGHT*",
+   "lines": [
+    {
+     "text": "Within a day, the FBI and campus police were talking to him. He waived his rights and confessed. The reason? He just wanted to get out of his final exam."
+    }
+   ]
+  },
+  {
+   "id": "court",
+   "label": "THE *DEAL*",
+   "lines": [
+    {
+     "text": "He faced up to five years in prison. Instead, he got a deal: four months stuck at home, seven hundred and fifty hours of community service, and a public apology."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "label": "*TRACED*",
+   "lines": [
+    {
+     "text": "He hid behind a tool built to hide people from governments. And on that campus, using it was the one thing that pointed straight at him."
+    },
+    {
+     "text": "Would you have just taken the exam?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "look": "sticky-007",
+   "format": "sluth",
+   "cta": "story_question"
+  },
+  "hypothesis": "Student-vs-Harvard-and-FBI paradox (the best hiding tool is what caught him) with a trick anyone follows (wifi logs show who used Tor); hero prop is his laptop (Tor, throwaway email) and the wifi log list. Dark web in the title, a big plain topic.",
+  "darknet_diaries": "none",
+  "facts": [
+   {
+    "claim": "Dec 16 2013: Harvard student Eldo Kim, 20, emailed bomb threats naming four buildings (Science Center, Sever, Emerson, Thayer), two with bombs, 'guess correctly'; sent to Harvard police, two officials and the president of the Harvard Crimson; used Tor and Guerrilla Mail from his laptop; scheduled for a 9 a.m. final exam in Emerson Hall; buildings evacuated; no explosives found; Harvard determined he had accessed Tor on its wireless network in the hours before; he confessed and said he wanted to avoid the exam; max 5 years",
+    "source": "https://www.justice.gov/usao-ma/pr/harvard-student-charged-making-hoax-bomb-threat"
+   },
+   {
+    "claim": "FBI Boston press release on the charge",
+    "source": "https://www.fbi.gov/boston/press-releases/2013/harvard-student-charged-with-bomb-hoax"
+   },
+   {
+    "claim": "Complaint details: Tor, Guerrilla Mail, Harvard network, confession",
+    "source": "https://www.npr.org/sections/thetwo-way/2013/12/18/255198081/student-is-charged-in-harvard-bomb-scare"
+   },
+   {
+    "claim": "How the Tor use was traced through Harvard's network logs",
+    "source": "https://www.slate.com/articles/technology/future_tense/2013/12/harvard_exam_bomb_threats_how_the_alleged_hoaxer_failed_to_cover_his_online.html"
+   },
+   {
+    "claim": "Oct 2014 diversion: four months home confinement, 750 hours community service, restitution, public apology",
+    "source": "https://www.wbur.org/news/2014/10/11/deferred-prosecution-sought-for-harvard-student-bomb-threat"
+   },
+   {
+    "claim": "Diversion agreement coverage",
+    "source": "https://thecrimson.com/article/2014/10/11/eldo-kim-charged-diversion"
+   }
+  ]
+ }
+}

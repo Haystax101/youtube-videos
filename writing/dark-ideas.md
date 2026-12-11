@@ -4,13 +4,13 @@ Leads only: source every claim from court records, DOJ releases or serious repor
 Prefer big, plain topics (dark web, hackers, heists, casinos, scams); niche ones got no reach on long-form.
 
 ## Queue
-- Eldo Kim: Harvard student used Tor to send a bomb threat to skip an exam, caught because he was the only Tor user on campus wifi (2013, FBI affidavit)
 - Carna botnet: an anonymous researcher hijacks 420,000 devices to map the whole internet (Darknet Diaries 13)
 - DigiNotar: one hacked Dutch certificate company lets someone spy on 300,000 Iranians' Gmail (DD 3)
 - Ukraine/FBI arrest of a fake IT support ransomware gang (Nov 2026 news; check what is public)
 - ASOS "hacked" push alert (Oct 2026): only if more is public
 
 ## Made (posted or ready)
+- 017 Harvard student who used Tor to send a bomb hoax to skip an exam, traced through the campus wifi logs (Eldo Kim; DOJ D. Mass., FBI Boston, NPR, Slate, WBUR, Harvard Crimson), 11 Dec 2026
 - 016 Lottery security boss who rigged the Hot Lotto random-number computer, caught by a store CCTV video (Eddie Tipton; Wikipedia Hot Lotto fraud scandal, NBC, CBS, Time, NZ Herald), 10 Dec 2026
 - 015 Fake Quanta invoices that fooled Google and Facebook (Evaldas Rimasauskas; SDNY case via Bloomberg, The Register, CyberScoop, NPR, Fortune, Sophos), 9 Dec 2026
 - 014 Instagram "Gucci Master" fake-banker scammer caught by his own posts (Ray Hushpuppi; DOJ CDCA, CNN, Quartz on the FBI affidavit, Gulf News, Al Jazeera), 8 Dec 2026
