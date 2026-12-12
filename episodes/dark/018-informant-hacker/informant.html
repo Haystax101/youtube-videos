@@ -1,0 +1,442 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 800; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 700; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2") format("woff2"); }
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;inset:0}
+#cap{position:absolute;left:0;right:0;top:1180px;text-align:center}
+#cap span{display:inline-block;font:800 100px Poppins;color:#fff;-webkit-text-stroke:16px #17121c;paint-order:stroke fill;transform-origin:50% 60%;text-shadow:0 8px 0 rgba(0,0,0,.3)}
+#lab{position:absolute;left:60px;right:60px;top:250px;text-align:center;font:800 92px/1.08 Poppins;color:#fff;-webkit-text-stroke:15px #17121c;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#lab b{color:#ff3b30}
+#chip{position:absolute;left:0;right:0;top:300px;text-align:center}
+#chip span{display:inline-block;font:800 64px Poppins;color:#17121c;background:#ffd23a;padding:10px 34px;border-radius:22px;border:7px solid #17121c;box-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#chip span b{color:#d8261c}
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><div id="lab"></div><div id="chip"><span></span></div><canvas id="xf" width="1080" height="1920" style="opacity:0"></canvas><div id="cap"><span></span></div></div>
+<script type="module">
+// Dark story 018 "informant hacker": Albert Gonzalez, a Secret Service informant from Miami, secretly ran the crew that
+// stole more than 45 million card numbers by driving along a Miami road looking for weak shop wifi. Agents found
+// him through a file kept by one of his own crew. Sources in script.json. 007 sticky look staged by
+// writing/sluth-formula.md: home set = the strip-mall car park at night (hero laptop on his lap); his condo (party,
+// cash, hotel-room arrest); the Secret Service office (case board, monitor, TV); his parents' backyard (the barrel).
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { makeLook } from '../../../prototypes/smol-look/look.js';
+import { addInk } from '../../../prototypes/smol-look/bighead.js';
+import { makeSticky } from '../../../prototypes/sticky-look/sticky.js';
+import * as K from '../../../prototypes/sticky-look/kit.js';
+import * as SL from './sets_lot.js';
+import * as SP from './sets_dubai.js';
+import * as SF from './sets_fbi.js';
+import * as SH from './sets_house.js';
+await document.fonts.load('800 40px Poppins'); await document.fonts.load('700 40px Poppins');
+const TL = await (await fetch('./timeline.json')).json();
+const SCRIPT = await (await fetch('./script.json')).json();
+const W = 1080, H = 1920, DUR = TL.duration + 0.4;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const WORDS = TL.beats.flatMap((b, bi) => b.words.map(w => ({ ...w, bi })));
+const clean = w => w.replace(/[^A-Za-z0-9'-]/g, '');
+const WT = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi === bi && clean(w.w).toLowerCase() === word.toLowerCase() && ++c === n) return w.s; throw new Error(`no word ${word} in beat ${bi}`); };
+const WE = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi === bi && clean(w.w).toLowerCase() === word.toLowerCase() && ++c === n) return w.e; throw new Error(`no word ${word} in beat ${bi}`); };
+const BS = (bi) => TL.beats[bi].start;
+const BE = (bi) => (TL.beats[bi + 1] ? TL.beats[bi + 1].start : DUR);
+const BI = Object.fromEntries(SCRIPT.beats.map((b, i) => [b.id, i]));
+
+// ---------- renderer ----------
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.03, 3000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass }, exposure: 1.0, sat: 1.14, warm: 0.02, bloom: 0.32 });
+const renderer = L.renderer; L.bloomPass.threshold = 0.9; L.bloomPass.strength = 0.32;
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffe3b8', 3.0); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025;
+{ const sc = sun.shadow.camera; sc.left = sc.bottom = -12; sc.right = sc.top = 12; sc.near = 1; sc.far = 900; } scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight('#9cc0ff', 0.5); fill.position.set(30, 20, 40); scene.add(fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY);
+scene.fog = new THREE.Fog('#cfe0ee', 60, 900);
+// lighting presets per set (values from the set builders' test pages)
+const ENV = {
+  lot: { sky: 1, top: '#141a5e', mid: '#4a3aa8', horizon: '#ff9a72', glow: '#ffb080', fog: ['#4a3a8a', 50, 380], hemi: ['#a8b4ff', '#6a4a6a', 1.8], sun: ['#c8b8ff', 1.5], fill: 0.5, exp: 1.2, sunDir: V(0.1, 0.06, -1), env: 0.6, lamps: 1, sunEl: 34, bloom: 0.36 },
+  pent: { sky: 0, hemi: ['#f4f4ff', '#a89a8a', 1.3], sun: ['#ffe2b8', 2.3], fill: 0.5, exp: 0.78, env: 0.85, lamps: 1, sunEl: 34, fog: ['#f0dcc0', 60, 600] },
+  fbi: { sky: 0, hemi: ['#eaf4ff', '#a08a6a', 1.6], sun: ['#fff2dc', 2.4], fill: 0.6, exp: 0.96, env: 0.85, lamps: 1, sunEl: 40, fog: ['#d8e8f4', 40, 300] },
+};
+{ const E2 = SH.makeEnv(THREE); ENV.day = E2.day; }
+const ENVMAPS = {};
+function envMapFor(name) { const E = ENV[name], key = E.sky ? name : 'indoor'; if (!ENVMAPS[key]) { SKY.material.userData.set(E.sky ? E : ENV.day); ENVMAPS[key] = K.envFrom(THREE, renderer, SKY); } return ENVMAPS[key]; }
+const LZ = V(0, 0, 1), LX = V(1, 0, 0), LY = V(0, 1, 0);
+function snapFocus(f, dir, half) { LZ.copy(dir).normalize(); LX.set(0, 1, 0).cross(LZ).normalize(); LY.copy(LZ).cross(LX); const tx = 2 * half / 4096;
+  const a = Math.round(f.dot(LX) / tx) * tx, b = Math.round(f.dot(LY) / tx) * tx, c = f.dot(LZ); return V(0, 0, 0).copy(LX).multiplyScalar(a).addScaledVector(LY, b).addScaledVector(LZ, c); }
+
+// ---------- sets (each its own group, far apart; only the active one is shown) ----------
+const SETS = {}; const mkSet = (name, x, z, fn) => { const s = new THREE.Group(); s.position.set(x, 0, z); scene.add(s); s.userData.name = name; SETS[name] = s; fn(THREE, s); return s; };
+const HOME = mkSet('home', 1200, 0, SL.buildLot), PENT = mkSet('pent', 600, 0, SP.buildPenthouse), FBI = mkSet('fbi', 0, 600, SF.buildFBI), HOUSE = mkSet('house', -1400, 0, SH.buildOutside);
+for (const s of [PENT, FBI]) s.traverse(m => { if (!m.isMesh || !m.geometry) return; m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox, sz = b.max.clone().sub(b.min); if ([sz.x, sz.y, sz.z].filter(v => v > 2.6).length >= 2) m.castShadow = false; });
+const HG = HOME.children[0].userData, PG = PENT.children[0].userData, FG = FBI.children[0].userData, OG = HOUSE.children[0].userData;
+const GLOWS = [...SL.GLOWS, ...SP.GLOWS, ...SF.GLOWS, ...SH.GLOWS], LIGHTS = [...SL.LIGHTS, ...SP.LIGHTS, ...SF.LIGHTS, ...SH.LIGHTS];
+if (OG.lambo) OG.lambo.visible = false;
+const CARS = [];
+// ---------- environment per shot ----------
+let curEnv = '';
+function setEnv(name) { if (name === curEnv) return; curEnv = name; const E = ENV[name];
+  if (E.sky) SKY.material.userData.set(E); scene.environment = envMapFor(name); SKY.visible = !!E.sky;
+  scene.fog.color.set(E.fog[0]); scene.fog.near = E.fog[1]; scene.fog.far = E.fog[2];
+  hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+  renderer.toneMappingExposure = E.exp; L.bloomPass.strength = E.bloom ?? 0.32; if (E.mode && OG.setMode) OG.setMode(E.mode); 
+  scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial && o.material.userData.glowK === undefined) o.material.envMapIntensity = (o.material.userData.env ?? 1) * E.env * 0.6; });
+  GLOWS.forEach(m => (m.emissiveIntensity = m.userData.glowK * (E.lamps ? 1 : 0.5)));
+  LIGHTS.forEach(({ light, base, kind }) => (light.intensity = base * (kind === 'lamp' ? (E.lamps ? 1 : 0.6) : 1))); }
+// ---------- the hero screens ----------
+function draw(S_, fn) { if (!S_) return; const { canvas: c, ctx: x } = S_; x.save(); x.textBaseline = 'alphabetic'; fn(x, c.width, c.height); x.restore(); S_.tex.needsUpdate = true; }
+const F = (x, px, wt = 800) => (x.font = `${wt} ${px}px Poppins`);
+const rr = (x, X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r); };
+const fitT = (x, t, cx, cy, maxW, px, col, wt = 800, al = 'center') => { F(x, px, wt); while (x.measureText(t).width > maxW && px > 8) { px *= 0.94; F(x, px, wt); } x.fillStyle = col; x.textAlign = al; x.textBaseline = 'middle'; x.fillText(t, cx, cy); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; };
+const fitIn = (x, W, H, w0, h0, fn, bg = '#000') => { x.fillStyle = bg; x.fillRect(0, 0, W, H); const k = Math.min(W / w0, H / h0); x.save(); x.translate((W - w0 * k) / 2, (H - h0 * k) / 2); x.scale(k, k); fn(x); x.restore(); };
+// a simple mugshot portrait (sticky style: white round head, black hair, coloured top)
+function portrait(x, X, Y, w, h, o = {}) { x.save(); x.beginPath(); x.rect(X, Y, w, h); x.clip(); x.fillStyle = o.bg || '#8ab8e8'; x.fillRect(X, Y, w, h);
+  if (o.lines) { x.fillStyle = 'rgba(0,0,0,.18)'; for (let i = 1; i < 6; i++) x.fillRect(X, Y + h * i / 6, w, 3); }
+  x.fillStyle = o.top || '#22222c'; x.beginPath(); x.ellipse(X + w / 2, Y + h * 1.02, w * 0.42, h * 0.36, 0, 0, 7); x.fill();
+  x.fillStyle = '#f6f2ea'; x.beginPath(); x.ellipse(X + w / 2, Y + h * 0.46, w * 0.27, h * 0.27, 0, 0, 7); x.fill();
+  x.fillStyle = o.hair || '#1a1210'; x.beginPath(); x.ellipse(X + w / 2, Y + h * 0.3, w * 0.26, h * 0.12, 0, Math.PI, 0); x.fill(); x.fillRect(X + w * 0.24, Y + h * 0.27, w * 0.52, h * 0.06);
+  x.fillStyle = '#1a1a22'; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(X + w / 2 + s * w * 0.09, Y + h * 0.47, w * 0.022, h * 0.03, 0, 0, 7); x.fill(); }
+  x.strokeStyle = '#1a1a22'; x.lineWidth = Math.max(2, w * 0.012); x.beginPath(); x.moveTo(X + w * 0.45, Y + h * 0.6); x.lineTo(X + w * 0.55, Y + h * 0.6); x.stroke();
+  if (o.stubble) { x.fillStyle = 'rgba(40,30,30,.25)'; x.beginPath(); x.ellipse(X + w / 2, Y + h * 0.62, w * 0.17, h * 0.1, 0, 0, Math.PI); x.fill(); }
+  x.restore(); }
+const stamp = (x, cx, cy, txt, px, col = '#e8302a', rot = -0.18) => { x.save(); x.translate(cx, cy); x.rotate(rot); F(x, px); const w = x.measureText(txt).width + px * 0.7; x.strokeStyle = col; x.lineWidth = px * 0.12; x.strokeRect(-w / 2, -px * 0.75, w, px * 1.5); x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 0, 0); x.restore(); };
+
+// ===================== SCREENS =====================
+const W_ = (id, word, n = 1) => WT(BI[id], word, n), B_ = (id) => BS(BI[id]);
+const ramp = (t, a, b) => ease(a, b, t);
+const fmt = (n) => Math.round(n).toLocaleString('en-US');
+// the hero laptop in the car: card counter (hook), wifi scan (trick), connect + network path, the copier, the haul counter
+function cardsAt(t) { const w = W_, b = B_;
+  if (t < b('who')) return 2400000 + ramp(t, 0, b('who')) * 1800000;
+  if (t < b('haul')) return 1024 + ramp(t, w('trick', 'copied'), b('haul')) * 3200;
+  if (t < b('double')) return 4224 + Math.pow(ramp(t, b('haul'), w('haul', 'cards') + 0.2), 1.6) * (45600000 - 4224);
+  return 45600000 + (t - b('double')) * 3.1; }
+function laptopFrame(x, W, H, t) { const w = W_, b = B_;
+  if (t < b('who')) return SL.drawSniff(x, W, H, { k: t * 0.9, count: fmt(cardsAt(t)) });
+  if (t < w('trick', 'Outside')) return SL.drawWifi(x, W, H, { k: ramp(t, w('trick', 'laptops'), w('trick', 'wifi') + 0.3), pick: t >= w('trick', 'weak') });
+  if (t < w('trick', 'planted')) return SL.drawConnect(x, W, H, { k: t < w('trick', 'in', 2) ? ramp(t, w('trick', 'Outside'), w('trick', 'in', 2)) * 0.28 : 0.3 + ramp(t, w('trick', 'From'), w('trick', 'network') + 0.3) * 0.7 });
+  return SL.drawSniff(x, W, H, { k: (t - w('trick', 'planted')) * (t < b('haul') ? 0.6 : 2.4), count: fmt(cardsAt(t)) }); }
+// the Secret Service case board (cork): the gang takedown, then the file reveal, then friends crossed out
+const GANG = [['#2a6ad8', '#3a2416'], ['#e8302a', '#1a1414'], ['#2aa84a', '#c89a5a'], ['#8a4ad8', '#1a1414'], ['#ffb21a', '#7a3a1e'], ['#1a8a9a', '#3a2416']];
+function boardFrame(x, W, H, t, mode) { SF.corkBg(x, W, H); const CX = W / 2;   // portrait framing sees only the middle ~900 px: keep everything there
+  // side clutter (out of the tight shots, fills the wide ones)
+  [[300, 300, '#fff59a'], [260, 820, '#bfe8ff'], [1760, 360, '#ffb8d8'], [1790, 860, '#c8f08a']].forEach(([cx, cy, bg], i) => SF.card(x, cx, cy, 260, 200, (i % 2 ? 0.06 : -0.05), SF.lines(5, '#3a3a48', ['RECORDS', 'CHATS', 'WIRE', 'LEADS'][i]), { bg }));
+  const head = (txt, col = '#1c2e6a') => { x.save(); x.translate(CX, 300); x.rotate(-0.01); x.shadowColor = 'rgba(40,20,0,.4)'; x.shadowBlur = 14; x.fillStyle = '#fbfaf6'; x.fillRect(-440, -62, 880, 124); x.restore(); fitT(x, txt, CX, 302, 820, 84, col); };
+  if (mode === 'gang' || mode === 'friends') { head(mode === 'gang' ? 'OPERATION FIREWALL' : 'HIS OLD FRIENDS');
+    const P = []; GANG.forEach(([top, hair], i) => { const cx = CX + (i % 2 ? 210 : -210), cy = 540 + Math.floor(i / 2) * 225, rot = ((i * 37) % 7 - 3) * 0.02;
+      P.push(SF.card(x, cx, cy, 250, 205, rot, (x2, w, h) => { portrait(x2, 12, 12, w * 0.62, h - 24, { top, hair, bg: ['#8ab8e8', '#c8e0a8', '#f4c8a8'][i % 3] }); x2.fillStyle = '#2a2a34'; for (let k = 0; k < 4; k++) x2.fillRect(w * 0.68, 40 + k * 30, w * 0.26 - (k % 2) * 14, 8); })); });
+    for (let i = 0; i < 5; i++) SF.string(x, P[i], P[i + 1], 16);
+    const n = mode === 'gang' ? (t < B_('who') ? 6 : 0) + Math.floor(ramp(t, W_('who', 'even'), W_('who', 'thieves') + 0.3) * 6.99) : Math.floor(ramp(t, W_('payoff', 'informing'), W_('payoff', 'friends') + 0.3) * 6.99);
+    GANG.forEach((_, i) => { if (i >= n) return; const cx = CX + (i % 2 ? 210 : -210), cy = 540 + Math.floor(i / 2) * 225; if (mode === 'gang') stamp(x, cx, cy + 10, 'ARRESTED', 50); else { x.strokeStyle = '#e8302a'; x.lineWidth = 20; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx - 95, cy - 80); x.lineTo(cx + 95, cy + 85); x.moveTo(cx + 95, cy - 80); x.lineTo(cx - 95, cy + 85); x.stroke(); } });
+    return; }
+  // 'segvec': the hacker card; 'reveal': his photo below, a red line, OUR OWN INFORMANT
+  head('WHO IS SEGVEC?', '#c4282a');
+  const A = SF.card(x, CX, 540, 760, 230, -0.02, (x2, w, h) => { x2.fillStyle = '#10141e'; x2.fillRect(12, 12, w - 24, h - 24); F(x2, 30, 700); x2.fillStyle = '#7ef06a'; ['> chat logs  2005-2008', '> supplier: segvec', '> "more cards ready"'].forEach((l, i) => x2.fillText(l, 36, 66 + i * 46)); fitT(x2, 'SEGVEC', w - 160, h / 2 + 10, 240, 70, '#ff4a5a'); }, { pinCol: '#2a6ad8' });
+  if (mode === 'reveal') { SF.card(x, CX - 150, 880, 300, 330, 0.04, (x2, w, h) => { portrait(x2, 12, 12, w - 24, h * 0.78, { top: '#22222c', hair: '#1a1210', stubble: true, bg: '#bfe0ff' }); fitT(x2, 'ALBERT GONZALEZ', w / 2, h - 34, w - 30, 30, '#1a1a22'); }, { pinCol: '#ffd23a' });
+    const km = ramp(t, W_('file', 'Seg-vek'), W_('file', 'informant') + 0.2); if (km > 0) { x.strokeStyle = '#e8302a'; x.lineWidth = 14; x.beginPath(); x.moveTo(CX + 150, 660); x.lineTo(CX + 150, 660 + 200 * km); x.lineTo(CX + 150 - 140 * Math.max(0, km - 0.6) / 0.4, 660 + 200 * km); x.stroke(); }
+    if (km >= 0.99) { stamp(x, CX + 230, 900, 'IT’S HIM', 64, '#e8302a', -0.12); x.fillStyle = '#e8302a'; rr(x, CX - 430, 1060, 860, 100, 20); x.fill(); fitT(x, '= OUR OWN INFORMANT', CX, 1112, 800, 66, '#ffffff'); } } }
+// the agent's monitor: copying the Ukraine laptop, the chat logs, the prisoner's thumb drive file
+function monFrame(x, W, H, t, mode) { fitIn(x, W, H, 1280, 746, (x) => { const w = W_;
+  x.fillStyle = '#eaf0f8'; x.fillRect(0, 0, 1280, 746); x.fillStyle = '#1c2e5a'; x.fillRect(0, 0, 1280, 64); F(x, 32); x.fillStyle = '#ffffff'; x.fillText(mode === 'copy' ? 'EVIDENCE  /  COPY DISK' : mode === 'chat' ? 'EVIDENCE  /  CHAT LOGS' : 'EVIDENCE  /  THUMB DRIVE', 30, 44);
+  if (mode === 'copy') { x.fillStyle = '#ffffff'; rr(x, 140, 150, 1000, 460, 30); x.fill(); fitT(x, 'CARD SELLER\'S LAPTOP', 640, 230, 900, 60, '#1c2e5a'); fitT(x, 'UKRAINE', 640, 300, 900, 44, '#c4282a');
+    const k = ramp(t, w('pivot', 'copied'), w('pivot', 'held') + 0.2); x.fillStyle = '#d8dee8'; rr(x, 220, 380, 840, 70, 35); x.fill(); x.fillStyle = '#2aa84a'; rr(x, 220, 380, Math.max(70, 840 * k), 70, 35); x.fill(); fitT(x, k < 1 ? 'COPYING... ' + Math.round(k * 100) + '%' : 'COPY COMPLETE', 640, 520, 900, 50, k < 1 ? '#1c2e5a' : '#2aa84a'); return; }
+  if (mode === 'chat') { const L = [['dealer', 'need more dumps. how many?'], ['segvec', 'lots. big store chain'], ['dealer', 'when?'], ['segvec', 'tonight. 100k ready'], ['dealer', 'paying usual way'], ['segvec', 'more next week'], ['dealer', 'who are you lol'], ['segvec', 'just a guy in miami']];
+    const n = Math.floor(ramp(t, w('pivot', 'held'), w('pivot', 'supplier') + 0.4) * 8.99), hi = t >= w('pivot', 'seg-vek');
+    L.slice(0, Math.max(1, n)).forEach(([who, msg], i) => { const y = 100 + i * 78, me = who === 'segvec'; x.fillStyle = me ? (hi ? '#ffe45a' : '#ffffff') : '#d8e4f4'; rr(x, me ? 520 : 60, y, 700, 64, 18); x.fill(); if (me && hi) { x.strokeStyle = '#e8302a'; x.lineWidth = 5; x.stroke(); }
+      F(x, 28); x.fillStyle = me ? '#c4282a' : '#1c2e5a'; x.fillText(who + ':', (me ? 520 : 60) + 22, y + 42); F(x, 28, 700); x.fillStyle = '#1a1a28'; x.fillText(msg, (me ? 520 : 60) + 170, y + 42); }); return; }
+  // 'file': a folder; the photo, the credit report, the sister's address appear
+  x.fillStyle = '#ffd86a'; rr(x, 40, 90, 300, 70, 12); x.fill(); F(x, 30); x.fillStyle = '#5a3a0a'; x.fillText('insurance', 70, 137);
+  const items = [[w('file', 'photo') - 0.1, 'PHOTO'], [w('file', 'credit') - 0.1, 'CREDIT REPORT'], [w('file', "sister's") - 0.1, "SISTER'S ADDRESS"]];
+  items.forEach(([a, lab], i) => { const k = mode === 'fileAll' ? 1 : ramp(t, a, a + 0.25); if (k <= 0) return; x.globalAlpha = k; const X = 60 + i * 400, Y = 200; x.fillStyle = '#ffffff'; x.shadowColor = 'rgba(0,0,40,.25)'; x.shadowBlur = 20; rr(x, X, Y, 360, 460, 20); x.fill(); x.shadowColor = 'transparent';
+    if (i === 0) portrait(x, X + 30, Y + 30, 300, 330, { top: '#22222c', stubble: true, bg: '#bfe0ff' });
+    if (i === 1) { F(x, 30); x.fillStyle = '#1c2e5a'; x.fillText('CREDIT REPORT', X + 30, Y + 70); x.fillStyle = '#9aa4b8'; for (let r = 0; r < 8; r++) x.fillRect(X + 30, Y + 110 + r * 30, 300 - (r * 37) % 120, 12); x.fillStyle = '#2aa84a'; x.beginPath(); x.arc(X + 180, Y + 380, 0, 0, 7); x.fill(); }
+    if (i === 2) { x.fillStyle = '#d8f0c8'; x.fillRect(X + 30, Y + 30, 300, 220); x.strokeStyle = '#ffffff'; x.lineWidth = 14; x.beginPath(); x.moveTo(X + 30, Y + 150); x.lineTo(X + 330, Y + 120); x.moveTo(X + 170, Y + 30); x.lineTo(X + 200, Y + 250); x.stroke(); x.fillStyle = '#e8302a'; x.beginPath(); x.arc(X + 220, Y + 120, 26, 0, 7); x.fill(); x.fillStyle = '#9aa4b8'; for (let r = 0; r < 3; r++) x.fillRect(X + 30, Y + 290 + r * 30, 280 - r * 60, 12); }
+    fitT(x, lab, X + 180, Y + 410, 320, 36, '#1a1a28'); x.globalAlpha = 1; }); }, '#eaf0f8'); }
+// the office TV: the prisoner in custody, then the sentence
+function tvFrame(x, W, H, t, mode) { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1a3a7a'); g.addColorStop(1, '#0e2050'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  if (mode === 'custody') { portrait(x, W * 0.08, H * 0.12, W * 0.36, H * 0.62, { top: '#ff7a1a', hair: '#6a3a1e', bg: '#c8ccd4', lines: true }); fitT(x, 'IN CUSTODY', W * 0.72, H * 0.3, W * 0.48, 110, '#ffffff'); fitT(x, 'ONE OF SEGVEC\'S CREW', W * 0.72, H * 0.48, W * 0.48, 54, '#ffd23a');
+    x.fillStyle = '#c8282a'; x.fillRect(0, H * 0.82, W, H * 0.18); fitT(x, 'FEDERAL PRISON', W / 2, H * 0.91, W * 0.9, 70, '#ffffff'); return; }
+  portrait(x, W * 0.06, H * 0.1, W * 0.32, H * 0.6, { top: '#22222c', stubble: true, bg: '#bfe0ff' });
+  x.fillStyle = '#c8282a'; x.fillRect(W * 0.42, H * 0.14, 360, 80); fitT(x, 'BREAKING', W * 0.42 + 180, H * 0.14 + 40, 330, 50, '#ffffff');
+  fitT(x, '20 YEARS', W * 0.68, H * 0.42, W * 0.5, 200, '#ffffff'); fitT(x, 'IN PRISON', W * 0.68, H * 0.6, W * 0.5, 90, '#ffd23a');
+  x.fillStyle = '#ffffff'; x.fillRect(0, H * 0.8, W, H * 0.2); fitT(x, 'SECRET SERVICE INFORMANT SENTENCED', W / 2, H * 0.9, W * 0.92, 70, '#0e1a3a'); }
+let TKEY = '', BKEY = '', BOARDM = 'gang', MONM = 'copy', TVM = 'custody';
+function screens(t) { const w = W_, b = B_;
+  draw(HG.laptop, (x, W, H) => laptopFrame(x, W, H, t));
+  const tok = t >= w('trick', 'copied') && t < b('haul');
+  draw(HG.terminal, (x, W, H) => SL.drawTerminal(x, W, H, tok && (t * 0.8) % 1 > 0.35 ? { msg: 'APPROVED', sub: 'TOTAL  $34.99' } : { msg: 'SWIPE CARD', sub: 'TOTAL  $34.99' }));
+  BOARDM = t >= b('payoff') ? 'friends' : t >= w('file', 'Seg-vek') ? 'reveal' : t >= b('pivot') ? 'segvec' : 'gang';
+  { const n = BOARDM === 'gang' ? (t < B_('who') ? 6 : 0) + Math.floor(ramp(t, W_('who', 'even'), W_('who', 'thieves') + 0.3) * 6.99) : BOARDM === 'friends' ? Math.floor(ramp(t, W_('payoff', 'informing'), W_('payoff', 'friends') + 0.3) * 6.99) : 0;
+    const km = BOARDM === 'reveal' ? Math.round(ramp(t, W_('file', 'Seg-vek'), W_('file', 'informant') + 0.2) * 20) / 20 : 0, key = BOARDM + n + '|' + km;
+    if (key !== BKEY) { BKEY = key; draw(FG.board, (x, W, H) => boardFrame(x, W, H, t, BOARDM)); } }
+  MONM = t >= b('file') ? (t >= b('caught') ? 'fileAll' : 'file') : t >= w('pivot', 'held') ? 'chat' : 'copy';
+  draw(FG.screen, (x, W, H) => t < b('pivot') ? SF.drawRecords(x, W, H) : monFrame(x, W, H, t, MONM));
+  TVM = t >= b('court') ? 'sentence' : 'custody';
+  if (TVM !== TKEY) { TKEY = TVM; draw(FG.tv, (x, W, H) => tvFrame(x, W, H, t, TVM)); }
+  if (HG.tick) HG.tick(t); if (OG.update) OG.update(t);
+}
+// ---------- characters ----------
+// Albert: Miami hacker, black hair, stubble, white shirt under a dark jacket (same look everywhere; a gold chain at the party)
+const ALB = makeSticky(THREE, { seed: 611, costume: { base: '#f4f2ee', coat: '#26262e', lapels: '#1a1a24', buttons: '#1a1a1e', trousers: '#2a2a34' }, hair: '#1a1210', hat: 'none', stubble: true });
+const CREW = makeSticky(THREE, { seed: 612, costume: { base: '#2a8ad8', coat: '#2a8ad8', lapels: '#1a5aa8', buttons: '#ffffff' }, hair: '#3a2416', hat: 'knit', hatC: '#e8302a', trimC: '#e8302a', pom: false });
+const suit = (seed, hair, coat, o = {}) => makeSticky(THREE, { seed, costume: { base: '#f4f2ee', coat, lapels: K.shade(coat, 0.8), tie: '#1a1a22', buttons: '#c8c8d0' }, hair, ...o });
+const AG1 = suit(181, '#6a3a1e', '#2a3446', { glasses: true });                 // lead Secret Service agent
+const AG2 = suit(182, '#1a1416', '#3a3e4a', { longHair: true });               // second agent
+const AG3 = suit(183, '#c89a5a', '#2a3446', { stubble: true });                // raid agent
+const PRIS = makeSticky(THREE, { seed: 620, costume: { base: '#ff7a1a', coat: '#ff7a1a', lapels: '#e8641a', buttons: '#ff7a1a', trousers: '#ff7a1a' }, hair: '#6a3a1e', hat: 'none' });   // segvec's crew member in prison orange
+const CASHR = makeSticky(THREE, { seed: 302, costume: { base: '#ff2a7a', coat: '#ff2a7a', lapels: '#c81a5a', buttons: '#ffffff' }, hair: '#1a1414', hat: 'none' });
+const SHOPR = makeSticky(THREE, { seed: 303, costume: { base: '#ffb21a', coat: '#ffb21a', lapels: '#c8821a', buttons: '#1a1a1e' }, hair: '#c89a5a', hat: 'none', longHair: true });
+const CAST = [ALB, CREW, AG1, AG2, AG3, PRIS, CASHR, SHOPR];
+CAST.forEach(c => { scene.add(c.root); c.root.visible = false; });
+
+// ---------- hand props ----------
+const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, ...o });
+const mkBox = (w, h, d, m, x = 0, y = 0, z = 0, p) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; if (p) p.add(b); return b; };
+const ctex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const billM = std('#6aac5a', { roughness: 0.8 }), bandM = std('#f4f0e0');
+const bundle = (p, x, y, z, ry = 0) => { const b = mkBox(0.16, 0.035, 0.07, billM, x, y, z, p); b.rotation.y = ry; mkBox(0.03, 0.037, 0.072, bandM, 0, 0, 0, b); return b; };
+// cash piled on the coffee table
+const CASHT = new THREE.Group(); for (let i = 0; i < 48; i++) bundle(CASHT, (i % 6) * 0.17 - 0.42, Math.floor(i / 12) * 0.036 + 0.018, (Math.floor(i / 6) % 2) * 0.08 - 0.04 + (Math.floor(i / 24)) * 0.0, ((i * 13) % 5 - 2) * 0.03);
+// the money counting machine (it jams)
+const MACH = new THREE.Group(); { const body = std('#e8e4dc', { roughness: 0.4 }), dark = std('#2a2c34', { roughness: 0.5 });
+  mkBox(0.34, 0.2, 0.3, body, 0, 0.1, 0, MACH); mkBox(0.3, 0.06, 0.12, dark, 0, 0.23, -0.06, MACH); mkBox(0.2, 0.03, 0.1, billM, 0, 0.27, -0.06, MACH); mkBox(0.24, 0.02, 0.12, dark, 0, 0.05, 0.16, MACH);
+  for (let i = 0; i < 4; i++) { const b = mkBox(0.16, 0.003, 0.07, billM, (i - 1.5) * 0.02, 0.07 + i * 0.012, 0.2 + i * 0.01, MACH); b.rotation.set(-0.4, (i - 1.5) * 0.3, 0); }
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.05), new THREE.MeshBasicMaterial({ map: ctex(280, 100, (x, w, h) => { x.fillStyle = '#1a0a0a'; x.fillRect(0, 0, w, h); x.fillStyle = '#ff3a2a'; x.font = '800 60px Poppins'; x.textAlign = 'center'; x.fillText('ERROR', w / 2, 72); }), toneMapped: false })); scr.position.set(0, 0.15, 0.151); MACH.add(scr); MACH.userData.scr = scr; }
+// a happy-birthday banner for the condo party
+const BANNER = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 0.55), new THREE.MeshStandardMaterial({ roughness: 0.8, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, map: ctex(1500, 275, (x, w, h) => { const cols = ['#e8302a', '#ffb21a', '#2a6ad8', '#2aa84a', '#8a4ad8', '#ff7aa8'];
+  const L = 'HAPPY BIRTHDAY'.split(''); L.forEach((ch, i) => { const cx = 60 + i * (w - 120) / (L.length - 1), cy = 40 + Math.sin(i / (L.length - 1) * Math.PI) * 60; if (ch === ' ') return; x.fillStyle = cols[i % 6]; x.beginPath(); x.moveTo(cx - 48, cy); x.lineTo(cx + 48, cy); x.lineTo(cx, cy + 180); x.closePath(); x.fill(); x.fillStyle = '#ffffff'; x.font = '800 64px Poppins'; x.textAlign = 'center'; x.fillText(ch, cx, cy + 82); });
+  x.strokeStyle = '#3a3a48'; x.lineWidth = 5; x.beginPath(); for (let i = 0; i <= 40; i++) { const u = i / 40; x.lineTo(u * w, 40 + Math.sin(u * Math.PI) * 60); } x.stroke(); }) }));
+// balloons
+const BALL = new THREE.Group(); ['#e8302a', '#ffb21a', '#2a6ad8', '#ff7aa8', '#2aa84a', '#8a4ad8', '#ffd23a'].forEach((c, i) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 16), std(c, { roughness: 0.25 })); b.scale.y = 1.18; b.position.set((i % 4) * 0.32 - 0.5, 2.2 + (i % 3) * 0.18, Math.floor(i / 4) * 0.3); b.castShadow = true; BALL.add(b); const s = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 1.2, 4), std('#f4f4f4')); s.position.set(b.position.x, b.position.y - 0.8, b.position.z); BALL.add(s); });
+// a cash envelope (the agents pay him) and a single bundle in the hand
+const ENVL = new THREE.Group(); { mkBox(0.24, 0.12, 0.012, std('#e8d4a0', { roughness: 0.9 }), 0, 0, 0, ENVL); bundle(ENVL, 0.0, 0.05, 0, 0).rotation.z = 0.1; }
+const HBUN = new THREE.Group(); bundle(HBUN, 0, 0, 0, 0); bundle(HBUN, 0, 0.036, 0, 0.1);
+const SPADE = new THREE.Group(); { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 1.1, 10), std('#c8a060')); h.position.y = -0.3; SPADE.add(h); const bl = mkBox(0.22, 0.3, 0.02, std('#8a929a', { metalness: 0.6, roughness: 0.4 }), 0, -0.98, 0.02, SPADE); }
+// the buried barrel in the parents' backyard: a dirt mound, the open hole, a blue barrel, cash bundles inside
+const DIG = new THREE.Group(); { const dirt = std('#6a4a2e', { roughness: 1 }), dirtD = std('#4a321e', { roughness: 1 });
+  const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.55, 0.06, 28), dirtD); hole.position.y = 0.0; DIG.add(hole);
+  const mound = new THREE.Mesh(new THREE.SphereGeometry(0.75, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), dirt); mound.scale.set(1, 0.42, 0.8); mound.position.set(-1.25, 0, 0.3); mound.castShadow = true; DIG.add(mound);
+  const BAR = new THREE.Group(); BAR.position.y = -0.45; DIG.add(BAR); DIG.userData.bar = BAR;
+  const blue = std('#1e5ab8', { roughness: 0.45 }); const body = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.9, 28, 1, true), blue); body.position.y = 0.45; body.material.side = THREE.DoubleSide; BAR.add(body);
+  for (const y of [0.15, 0.75]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.305, 0.022, 8, 28), blue); r.rotation.x = Math.PI / 2; r.position.y = y; BAR.add(r); }
+  const bot = new THREE.Mesh(new THREE.CircleGeometry(0.3, 28), std('#163f84')); bot.rotation.x = -Math.PI / 2; bot.position.y = 0.02; BAR.add(bot);
+  const CB = new THREE.Group(); CB.position.y = 0.7; BAR.add(CB); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.06 + (i % 4) * 0.05; bundle(CB, Math.cos(a) * r, (i % 3) * 0.03, Math.sin(a) * r, a); }
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.03, 28), blue); lid.position.set(0.75, 0.05, 0.25); lid.rotation.set(0.25, 0, 0.3); lid.castShadow = true; DIG.add(lid); DIG.userData.lid = lid; }
+const HANDHELD = [ENVL, HBUN, SPADE];
+const WORLDPROPS = [CASHT, MACH, BANNER, BALL, DIG];
+[...HANDHELD, ...WORLDPROPS].forEach(p => { addInk(THREE, p, 0.003); p.traverse(m => (m.userData.noCheck = true)); });
+WORLDPROPS.forEach(p => { scene.add(p); p.visible = false; });
+const holdIn = (c, prop, side = 'r', o = {}) => { const g = c.hand(side); g.add(prop); prop.position.set(...(o.p || [0, 0, 0])); prop.rotation.set(...(o.r || [0, 0, 0])); prop.visible = true; return prop; };
+const putAt = (prop, set, x, y, z, ry = 0) => { prop.visible = true; prop.position.set(x + set.position.x, y, z + set.position.z); prop.rotation.set(0, ry, 0); return prop; };
+// ---------- camera helpers ----------
+const D2R = Math.PI / 180;
+function frame(tg, width, yaw, elev = 8, fov = 38) { const hf = 2 * Math.atan(Math.tan(fov * D2R / 2) * W / H), d = width / 2 / Math.tan(hf / 2);
+  const dir = V(Math.sin(yaw * D2R) * Math.cos(elev * D2R), Math.sin(elev * D2R), Math.cos(yaw * D2R) * Math.cos(elev * D2R)); return { p: tg.clone().addScaledVector(dir, d), l: tg.clone(), fov }; }
+const mix = (A, B, k, dof) => ({ p: A.p.clone().lerp(B.p, k), l: A.l.clone().lerp(B.l, k), fov: lerp(A.fov, B.fov, k), dof });
+const move = (A, B, dof = 0) => (u) => mix(A, B, ease(0, 1, u), dof);
+// a held shot with a slow push: same framing, width shrinking by 12-15 %, yaw drifting a few degrees
+const push = (tg, w, yaw, el, fov, dof = 0.5, o = {}) => move(frame(tg, w, yaw, el, fov), frame(o.tg2 || tg, w * (o.k ?? 0.86), yaw + (o.dy ?? -5), el, fov), dof);
+const At = (set, x, y, z) => V(x + set.position.x, y, z + set.position.z);
+const Lt = (x, z, y = 0) => At(HOME, x, y, z), Pe = (x, z, y = 0) => At(PENT, x, y, z), Fb = (x, z, y = 0) => At(FBI, x, y, z), Ho = (x, z, y = 0) => At(HOUSE, x, y, z), Rm = Fb;
+const LIVELY = new Set(['idle', 'hips', 'shrug', 'point', 'raise', 'head', 'hold', 'slump', 'clutch', 'grab', 'cross', 'wave']);
+function place(c, p, ry = 0, pose = 'idle', expr = 'neutral', t = 0, o = {}) { c._pose = pose; c.root.visible = true; c.root.position.copy(p);
+  if (LIVELY.has(pose) && !o.still) { const ph = CAST.indexOf(c) * 1.93 + (o.ph || 0), a = t * 0.9 + ph;
+    ry += (Math.sin(a) * 0.5 + Math.sin(a * 2.3 + 1.1) * 0.3) * 0.42 * (o.look ?? 1);
+    const sh = Math.sin(t * 1.3 + ph) * 0.05 * c.root.scale.x; c.root.position.x += sh * Math.cos(ry); c.root.position.z -= sh * Math.sin(ry); }
+  c.root.rotation.set(0, ry, 0); c.pose(pose, t, pose === 'idle' && !o.still ? { gest: 1, ph: CAST.indexOf(c) * 1.93, ...o } : o); c.face(expr, t, o.talk || 0); c.face2cam(cam, o.k2c ?? 0.8); }
+function walkTo(c, a, b, u, u0, u1, ry, pose, expr, t, o = {}) { const k = ease(u0, u1, u), moving = u > u0 && u < u1;
+  const p = a.clone().lerp(b, k), d = b.clone().sub(a);
+  if (moving) { const yaw = Math.atan2(d.x, d.z); c._pose = 'walk'; c.root.visible = true; c.root.position.copy(p); c.root.rotation.set(0, yaw, 0); c.pose(o.run ? 'run' : 'walk', t, o); c.face(expr, t, 0); c.face2cam(cam); }
+  else place(c, p, u <= u0 ? (o.ry0 ?? ry) : ry, u <= u0 ? (o.pose0 || pose) : pose, expr, t, o); }
+// the hacker at his desk: seated, hands on the keyboard, typing at a given rate (0 = still, 1 = steady, 2 = frantic)
+const DESK = [0, -0.8];
+function typer(c, t, rate = 1, expr = 'focus', o = {}) { const a = t * (8 + rate * 6), j = rate ? 0.018 * rate : 0;
+  const hl = [-0.14, 1.1 + Math.max(0, Math.sin(a)) * j, 0.74], hr = [0.14, 1.1 + Math.max(0, Math.sin(a * 1.13 + 1.7)) * j, 0.74];
+  place(c, (o.at || Rm)(...(o.pos || DESK)), Math.PI + (o.turn || 0), 'sit', expr, t, { seat: 0.5, hl: o.hl || hl, hr: o.hr || hr, k2c: o.k2c ?? 0.55 }); }
+const RY = (deg) => deg * D2R;
+const S = []; const shot = (t, env, set, camf, act, o = {}) => S.push({ t, env, set, camf, act, ...o });
+// ===================== SHOTS =====================
+// HOME = the strip-mall car park at night (hero laptop). PENT = his condo / the hotel room. FBI = the Secret Service office. HOUSE = his parents' backyard.
+const HA = HG.anchors, HC = HG.cams, PA = PG.anchors, PC = PG.cams, FA = FG.anchors, FC = FG.cams, OA = OG.anchors, OC = OG.cams;
+const VW = (set, p, l, fov) => ({ p: At(set, p[0], p[1], p[2]), l: At(set, l[0], l[1], l[2]), fov });
+const pv = (set, p1, l1, f1, p2, l2, f2, dof = 0.5) => move(VW(set, p1, l1, f1), VW(set, p2, l2 || l1, f2 || f1), dof);
+const toward = (p, l, k) => p.map((v, i) => v + (l[i] - v) * k);
+const camOf = (set, c, k = 0.1, dof = 0.4) => pv(set, c.p, c.l, c.fov, toward(c.p, c.l, k), c.l, c.fov - 1, dof);
+const faceCam = (set, x, z, yaw, y = 1.5, w = 1.25, el = 4, dof = 0.6, fov = 36) => { const tg = At(set, x, y, z); return move(frame(tg, w, yaw, el, fov), frame(tg, w * 0.88, yaw - 4, el, fov), dof); };
+// per-frame prop state (reset every frame in renderShot)
+let PDOOR = 0, CARD = 0, LAPOFF = 0, PARTY = 0, CASHON = 0, MACHON = 0, DIGK = -1, LIDOFF = 0;
+function propsFrame(t) { if (PG.tripod) PG.tripod.visible = !PARTY; if (PG.doorOpen) PG.doorOpen(PDOOR); if (HG.swipe) HG.swipe(CARD); if (HG.laptopGroup) HG.laptopGroup.visible = !LAPOFF;
+  if (CASHON) putAt(CASHT, PENT, PA.tableCentre[0], PA.tableTop + 0.005, PA.tableCentre[2] - 0.05);
+  if (MACHON) { putAt(MACH, PENT, 0.05, PA.tableTop, 0.62, -0.3); MACH.userData.scr.visible = MACHON > 1 && Math.floor(t * 4) % 2 === 0; }
+  if (PARTY) { putAt(BANNER, PENT, -0.6, 2.75, -4.45); putAt(BALL, PENT, -3.6, 0, -2.0); }
+  if (DIGK >= 0) { putAt(DIG, HOUSE, DIG_AT[0], 0.03, DIG_AT[1]); DIG.userData.bar.position.y = lerp(-0.78, -0.32, DIGK); DIG.userData.lid.visible = !!LIDOFF; } }
+const P2 = Math.PI;
+const at = (c, set, a, pose, expr, t, o = {}) => place(c, At(set, a[0], o.y ?? 0, a[2]), (a[3] || 0) + (o.dry || 0), pose, expr, t, o);
+// Albert in the driver's seat, typing on the laptop on his lap; the crew member beside him
+const HANDS = (t, rate) => { const a = t * (8 + rate * 6), j = rate ? 0.016 * rate : 0; return { hl: [HA.hands.hl[0], HA.hands.hl[1] + Math.max(0, Math.sin(a)) * j, HA.hands.hl[2]], hr: [HA.hands.hr[0], HA.hands.hr[1] + Math.max(0, Math.sin(a * 1.13 + 1.7)) * j, HA.hands.hr[2]] }; };
+const driver = (t, rate = 1, expr = 'focus', o = {}) => { const S_ = HA.driverSeat; place(ALB, Lt(S_[0], S_[2], S_[1]), S_[3], 'sit', expr, t, { seat: HA.seatH, ...HANDS(t, rate), k2c: 0.5, ...o }); };
+const passenger = (t, expr = 'smug', o = {}) => { const S_ = HA.passengerSeat; place(CREW, Lt(S_[0], S_[2], S_[1]), S_[3], 'sit', expr, t, { seat: HA.seatH, k2c: 0.35, ...o }); };
+const inCar = (t, rate, expr, cexpr = 'smug', o = {}) => { driver(t, rate, expr, o); passenger(t, cexpr); };
+const store = (t) => { at(CASHR, HOME, HA.cashier, 'idle', 'happy', t, { y: HA.cashier[1], look: 0.3 }); at(SHOPR, HOME, HA.shopper, 'hold', 'neutral', t, { y: HA.shopper[1], look: 0.2 }); };
+// the Secret Service office
+const SEAT = FA.agentSeats[0];
+const agentDesk = (c, t, rate = 1, expr = 'focus', o = {}) => typer(c, t, rate, expr, { at: Fb, pos: [SEAT[0], SEAT[2]], k2c: 0.55, ...o });
+const BSC = FA.boardStandCam;
+// the condo
+const SOFA = PA.sofaSeats;
+const sofa = (c, i, expr, t, o = {}) => place(c, Pe(SOFA[i][0], SOFA[i][2]), SOFA[i][3], 'sit', expr, t, { seat: SOFA[i][1], k2c: 0.6, ...o });
+// the backyard dig spot (on the lawn, house behind)
+const DIG_AT = [-2.8, 6.3];
+const tableCam = (k = 0.1) => pv(PENT, [1.0, 0.95, 1.9], [0.45, 0.55, 0.37], 34, toward([1.0, 0.95, 1.9], [0.45, 0.55, 0.37], k), [0.45, 0.55, 0.37], 33, 0.6);
+const AFACE = () => faceCam(FBI, SEAT[0], SEAT[2], 100, 1.25, 1.3, 3, 0.6, 44);
+const BTWO = (k = 0.08) => pv(FBI, [0.0, 1.22, 1.1], [0.0, 1.08, -2.9], 46, toward([0.0, 1.22, 1.1], [0.0, 1.08, -2.9], k), [0.0, 1.08, -2.9], 45, 0.4);
+const L2 = [-0.5, 0, -2.85, 0], R2 = [0.5, 0, -2.85, 0];
+const DESK2 = (p) => pv(FBI, [p[0] * 0.3, p[1], p[2] + 0.5], [0.0, 1.3, -1.6], 50, toward(p, [0.0, 1.3, -1.6], 0.1), [0.0, 1.3, -1.6], 49, 0.4);
+
+// ---- HOOK: with the Secret Service by day; the laptop copying cards by night
+shot(0, 'fbi', 'fbi', BTWO(), (u, t) => { at(AG1, FBI, L2, 'cross', 'happy', t, { look: 0.3 }); at(ALB, FBI, R2, 'hips', 'smug', t, { look: 0.3, talk: t < W_('hook', 'At') ? 1 : 0 }); }, { noFit: 1 });
+shot(W_('hook', 'At'), 'lot', 'home', camOf(HOME, HC.overShoulder, 0.12, 0.4), (u, t) => { inCar(t, 1.6, 'smug'); }, { xf: 1, noFit: 1 });
+// ---- WHO: meet Albert; caught years earlier; helping the agents; the gang taken down; trusted
+shot(B_('who'), 'lot', 'home', camOf(HOME, HC.carSide, 0.1, 0.4), (u, t) => { inCar(t, 0.3, 'smug', 'grin', { k2c: 0.8 }); }, { noFit: 1 });
+shot(W_('who', 'Years'), 'fbi', 'fbi', BTWO(0.12), (u, t) => { at(ALB, FBI, R2, 'slump', 'worried', t, { look: 0.2 }); at(AG1, FBI, L2, 'hips', 'angry', t, { look: 0.25 }); }, { xf: 1, noFit: 1 });
+shot(W_('who', 'To'), 'fbi', 'fbi', pv(FBI, [1.5, 1.6, 0.9], [-0.1, 1.3, -2.8], 48, [1.3, 1.58, 0.5], null, 47, 0.4), (u, t) => { at(ALB, FBI, [0.5, 0, -2.75, RY(-60)], t < W_('who', 'helping') ? 'shrug' : 'point', 'smug', t, { look: 0.3, talk: 1 }); at(AG1, FBI, [-0.55, 0, -2.85, RY(30)], 'idle', 'focus', t, { look: 0.3 }); }, { noFit: 1 });
+shot(W_('who', 'even') - 0.2, 'fbi', 'fbi', camOf(FBI, FC.boardClose, 0.1, 0.2), (u, t) => { }, { noFit: 1 });
+shot(W_('who', 'agents') - 0.36, 'fbi', 'fbi', AFACE(), (u, t) => { agentDesk(AG1, t, 0.4, 'happy', { k2c: 0.85 }); }, { noFit: 1 });
+// ---- TRICK: the crew's trick; the busy road; weak shop wifi; in; the whole network; the copier; shoppers pay
+shot(B_('trick'), 'lot', 'home', camOf(HOME, HC.crewFace, 0.1, 0.5), (u, t) => { inCar(t, 0.6, 'smug', 'grin', { k2c: 0.85 }); }, { xf: 1, noFit: 1 });
+shot(W_('trick', 'They'), 'lot', 'home', camOf(HOME, HC.road, 0.06, 0.3), (u, t) => { }, { noFit: 1 });
+shot(W_('trick', 'laptops'), 'lot', 'home', camOf(HOME, HC.overShoulder, 0.1, 0.4), (u, t) => { inCar(t, 1.2, t < W_('trick', 'weak') ? 'focus' : 'smug'); }, { noFit: 1 });
+shot(W_('trick', 'Outside'), 'lot', 'home', camOf(HOME, HC.wide, 0.1, 0.3), (u, t) => { inCar(t, 1, 'focus'); store(t); }, { noFit: 1, walkers: 1 });
+shot(W_('trick', 'From'), 'lot', 'home', camOf(HOME, HC.screen, 0.06, 0.1), (u, t) => { }, { noFit: 1 });
+shot(W_('trick', 'program'), 'lot', 'home', camOf(HOME, HC.store, 0.08, 0.4), (u, t) => { store(t); CARD = (t * 0.7) % 1; }, { noFit: 1 });
+shot(W_('trick', 'every'), 'lot', 'home', camOf(HOME, HC.terminal, 0.08, 0.4), (u, t) => { store(t); CARD = (t * 0.7) % 1; }, { noFit: 1 });
+// ---- HAUL: the counter runs away; cash rolls in; the party; the counting machine breaks
+shot(B_('haul'), 'lot', 'home', camOf(HOME, HC.screen, 0.1, 0.1), (u, t) => { }, { noFit: 1 });
+shot(W_('haul', 'sold') - 0.22, 'pent', 'pent', pv(PENT, [0.15, 1.3, 2.2], [0.0, 0.9, -1.0], 46, [0.12, 1.28, 1.85], null, 45, 0.5), (u, t) => { CASHON = 1; sofa(ALB, 0, 'grin', t, { hr: [0.16, 0.7, 0.4] }); holdIn(ALB, HBUN, 'r', { p: [0, 0.02, 0.05] }); sofa(CREW, 1, 'happy', t); }, { xf: 1, noFit: 1 });
+shot(W_('haul', 'He'), 'pent', 'pent', pv(PENT, [0.25, 1.6, 4.7], [0.0, 1.3, 1.9], 56, [0.2, 1.58, 4.45], null, 55, 0.4), (u, t) => { PARTY = 1; at(ALB, PENT, [0, 0, 2.35, 0], t < W_('haul', 'party') ? 'wave' : 'raise', 'grin', t, { look: 0.3 }); }, { noFit: 1, party: 1 });
+shot(W_('haul', 'When'), 'pent', 'pent', pv(PENT, [0.0, 1.25, 2.9], [-0.38, 0.95, 0.7], 44, [-0.05, 1.24, 2.6], null, 43, 0.5), (u, t) => { CASHON = 1; MACHON = t < W_('haul', 'broke') ? 1 : 2; place(ALB, Pe(-0.3, 1.28), RY(20), t < W_('haul', 'broke') + 0.3 ? 'shrug' : 'hold', 'angry', t, { talk: t > W_('haul', 'complained') ? 1 : 0, k2c: 0.9, look: 0.2 }); holdIn(ALB, HBUN, 'r', { p: [0, 0.02, 0.05] }); }, { noFit: 1 });
+// ---- DOUBLE: still helping the agents; they pay him; by day / by night
+shot(B_('double'), 'fbi', 'fbi', pv(FBI, [-1.4, 1.6, 0.9], [0.2, 1.3, -2.8], 48, [-1.2, 1.58, 0.5], null, 47, 0.4), (u, t) => { at(ALB, FBI, [-0.5, 0, -2.75, RY(55)], 'point', 'focus', t, { look: 0.3, talk: 1 }); at(AG1, FBI, [0.55, 0, -2.85, RY(-30)], 'cross', 'happy', t, { look: 0.3 }); }, { xf: 1, noFit: 1 });
+shot(W_('double', 'agents', 2) - 0.21, 'fbi', 'fbi', DESK2([0.15, 1.5, 1.0]), (u, t) => { const a = W_('double', 'paying');
+  place(AG1, Fb(-0.42, -1.6), RY(90), 'hold', 'happy', t, { look: 0.15 }); place(ALB, Fb(0.42, -1.6), RY(-90), t < a + 0.6 ? 'idle' : 'hold', 'grin', t, { look: 0.15 });
+  holdIn(t < a + 0.8 ? AG1 : ALB, ENVL, 'r', { p: [0, 0.03, 0.08] }); }, { noFit: 1 });
+shot(W_('double', 'By', 2), 'lot', 'home', camOf(HOME, HC.crewFace, 0.12, 0.5), (u, t) => { inCar(t, 1.4, 'smug', 'smug', { k2c: 0.85 }); }, { xf: 1, noFit: 1 });
+// ---- PIVOT (near-silence before): agents copy a laptop in Ukraine; the chats; segvec; one of his crew already in prison
+shot(B_('pivot'), 'fbi', 'fbi', AFACE(), (u, t) => { agentDesk(AG1, t, 1.4, t < W_('pivot', 'Agents') ? 'surprised' : 'focus', { k2c: 0.85 }); }, { xf: 1, noFit: 1 });
+shot(W_('pivot', 'held') - 0.23, 'fbi', 'fbi', camOf(FBI, FC.screen, 0.3, 0.2), (u, t) => { }, { noFit: 1 });
+shot(W_('pivot', 'And'), 'fbi', 'fbi', camOf(FBI, FC.tv, 0.1, 0.3), (u, t) => { }, { noFit: 1 });
+// ---- FILE: the prisoner's thumb drive; photo, credit report, sister's address; "insurance"; segvec = their informant
+shot(B_('file'), 'fbi', 'fbi', AFACE(), (u, t) => { agentDesk(AG1, t, 1.0, t < W_('file', 'strange') ? 'focus' : 'surprised', { k2c: 0.85 }); }, { noFit: 1 });
+shot(W_('file', 'found'), 'fbi', 'fbi', camOf(FBI, FC.screen, 0.32, 0.2), (u, t) => { }, { noFit: 1 });
+shot(W_('file', 'prisoner') - 0.19, 'fbi', 'fbi', DESK2([-0.2, 1.5, 1.0]), (u, t) => { place(PRIS, Fb(0.42, -1.6), RY(-90), t < W_('file', 'informed') ? 'shrug' : 'hips', 'smug', t, { talk: 1, look: 0.15, k2c: 0.85 }); place(AG2, Fb(-0.42, -1.6), RY(90), 'cross', 'sceptical', t, { look: 0.15, k2c: 0.7 }); }, { noFit: 1 });
+shot(W_('file', 'Seg-vek'), 'fbi', 'fbi', camOf(FBI, FC.boardClose, 0.12, 0.2), (u, t) => { }, { noFit: 1 });
+// ---- CAUGHT: the hotel room door; the backyard; the barrel; the cash
+shot(B_('caught'), 'pent', 'pent', camOf(PENT, PC.door, 0.06, 0.3), (u, t) => { const a = B_('caught') + 1.4; PDOOR = ease(a, a + 0.5, t);
+  const Lp = [[3.1, 6.2, 2.3, 3.2], [3.9, 6.2, 4.5, 2.7], [3.5, 7.6, 3.4, 2.0]];
+  [AG1, AG3, AG2].forEach((c, i) => { const [x0, z0, x1, z1] = Lp[i], s = a + 0.4 + i * 0.35, m = s + 0.6, e = m + 0.9, ry = Math.atan2(0.95 - x1, 0.08 - z1);
+    if (t < m) walkTo(c, Pe(x0, z0), Pe(x0, 3.7), t, s, m, ry, 'point', 'angry', t, { run: 1 }); else walkTo(c, Pe(x0, 3.7), Pe(x1, z1), t, m, e, ry, 'point', 'angry', t, { run: 1 }); });
+  place(ALB, Pe(0.95, 0.08), RY(40), t < a + 0.3 ? 'idle' : 'raise', t < a + 0.3 ? 'neutral' : 'shock', t); }, { xf: 1, noFit: 1 });
+shot(W_('caught', 'hotel') - 0.44, 'pent', 'pent', pv(PENT, [-0.4, 1.5, 2.3], [0.95, 1.2, 0.08], 50, [-0.25, 1.5, 2.05], null, 47, 0.4), (u, t) => { PDOOR = 1; place(ALB, Pe(0.95, 0.08), RY(20), 'raise', 'shock', t, { k2c: 0.9 }); }, { noFit: 1 });
+const DX = DIG_AT[0], DZ = DIG_AT[1];
+shot(W_('caught', 'He'), 'day', 'house', pv(HOUSE, [DX + 1.3, 1.6, DZ + 5.6], [DX + 0.4, 1.1, DZ - 1.2], 46, [DX + 1.25, 1.58, DZ + 5.0], null, 45, 0.4), (u, t) => { DIGK = 0; const a = W_('caught', 'He');
+  walkTo(ALB, Ho(DX + 1.7, DZ - 4.0), Ho(DX + 1.0, DZ - 0.6), t, a, a + 1.8, RY(-20), 'slump', 'sad', t, {}); walkTo(AG1, Ho(DX + 2.8, DZ - 3.6), Ho(DX + 2.1, DZ - 0.2), t, a + 0.2, a + 2.0, RY(-30), 'idle', 'focus', t, {}); walkTo(AG3, Ho(DX + 0.8, DZ - 3.1), Ho(DX - 0.1, DZ - 1.0), t, a + 0.1, a + 1.9, RY(10), 'hold', 'focus', t, {}); holdIn(AG3, SPADE, 'r', { p: [0, 0.3, 0.06] }); }, { xf: 1, noFit: 1 });
+shot(W_('caught', 'barrel'), 'day', 'house', pv(HOUSE, [DX + 0.4, 1.5, DZ + 3.0], [DX + 0.4, 0.8, DZ - 0.6], 50, [DX + 0.4, 1.48, DZ + 2.6], null, 49, 0.5), (u, t) => { DIGK = ease(W_('caught', 'dug'), W_('caught', 'up') + 0.3, t) * 0.5;
+  place(AG3, Ho(DX - 0.05, DZ - 0.95), 0, 'grab', 'focus', t, { look: 0 }); holdIn(AG3, SPADE, 'r', { p: [0, 0.3, 0.06], r: [0.5 + Math.sin(t * 5) * 0.25, 0, 0] }); place(ALB, Ho(DX + 1.05, DZ - 0.65), RY(-25), 'slump', 'sad', t, { look: 0.2 }); }, { noFit: 1 });
+shot(W_('caught', 'Inside'), 'day', 'house', pv(HOUSE, [DX + 0.5, 1.75, DZ + 1.2], [DX, 0.3, DZ], 50, [DX + 0.4, 1.6, DZ + 0.95], null, 46, 0.4), (u, t) => { DIGK = 0.5 + ease(W_('caught', 'Inside'), W_('caught', 'one') + 0.4, t) * 0.5; LIDOFF = 1; }, { noFit: 1 });
+// ---- COURT: twenty years (the office TV)
+shot(B_('court'), 'fbi', 'fbi', camOf(FBI, FC.tv, 0.1, 0.3), (u, t) => { }, { xf: 1, noFit: 1 });
+// ---- PAYOFF: his old friends crossed out; the file; the question in the car
+shot(B_('payoff'), 'fbi', 'fbi', camOf(FBI, FC.boardClose, 0.1, 0.2), (u, t) => { }, { noFit: 1 });
+shot(W_('payoff', 'And'), 'fbi', 'fbi', camOf(FBI, FC.screen, 0.32, 0.2), (u, t) => { }, { noFit: 1 });
+shot(W_('payoff', 'agents') - 0.12, 'lot', 'home', camOf(HOME, HC.crewFace, 0.1, 0.5), (u, t) => { driver(t, 0, t < W_('payoff', 'Would') ? 'sad' : 'worried', { k2c: 0.9 }); }, { xf: 1, noFit: 1 });
+
+// ---------- background life ----------
+const COATS = ['#e8302a', '#2a6ad8', '#2aa84a', '#ffb21a', '#8a4ad8', '#1a8a9a', '#ff7aa8', '#3a3e4a', '#d8642a'];
+const guest = (i) => makeSticky(THREE, { seed: 300 + i, costume: { base: COATS[i % 9], coat: COATS[i % 9], lapels: K.shade(COATS[i % 9], 0.75), buttons: '#1a1a1e', neckerchief: COATS[(i + 4) % 9] }, hair: ['#3a2416', '#c89a5a', '#1a1414', '#7a3a1e'][i % 4], hat: 'none', glasses: i === 5, longHair: i % 3 === 1 });
+const EXTRAS = []; for (let i = 0; i < 8; i++) EXTRAS.push(guest(i + 10));
+const OFFICE = [makeSticky(THREE, { seed: 190, costume: { base: '#f4f2ee', coat: '#4a3a6a', lapels: '#3e3058', buttons: '#c8a050' }, hair: '#1a1416', longHair: true }), makeSticky(THREE, { seed: 191, costume: { base: '#d8642a', trousers: '#2a2a34', belt: '#1a1a1e', buttons: '#d8642a' }, hair: '#6a3a1e', glasses: true })];
+[...EXTRAS, ...OFFICE].forEach(c => { scene.add(c.root); c.root.visible = false; CAST.push(c); });
+const PARTYSPOT = [[-0.95, 2.0, 0.3], [0.95, 2.1, -0.3], [-0.5, 1.15, 0.2], [0.4, 1.38, -0.2], [-1.6, 1.4, 0.5], [1.6, 1.5, -0.5], [-2.2, 0.6, 0.8], [2.3, 0.7, -0.8]];
+const PARTYPOSE = ['raise', 'wave', 'idle', 'raise', 'wave', 'hips', 'raise', 'idle'];
+function ambient(s, t) {
+  if (s.set === 'home' && s.walkers) {   // shoppers crossing the car park into the store
+    HA.shopperPaths.forEach((p, i) => { const c = EXTRAS[i]; const u = ((t * 0.06 + i * 0.37) % 1); const a = V(...p[0]), b = V(...p[1]); const q = a.clone().lerp(b, u); c.root.visible = true; c.root.position.copy(Lt(q.x, q.z, q.y)); c.root.rotation.set(0, Math.atan2(b.x - a.x, b.z - a.z), 0); c.pose('walk', t + i, {}); c.face('neutral', t, 0); c.face2cam(cam); c._pose = 'walk'; });
+  }
+  if (s.set === 'pent' && s.party) PARTYSPOT.forEach(([x, z, ry], i) => { const c = EXTRAS[i]; place(c, Pe(x, z), ry, PARTYPOSE[i], i % 3 ? 'happy' : 'grin', t + i * 0.4, { ph: i, look: 0.5 }); });
+  if (s.set === 'fbi' && !s.noOffice) { const g = FA.agentSeats[1]; typer(OFFICE[0], t + 0.7, 0.9, 'focus', { at: Fb, pos: [g[0], g[2]], k2c: 0.3 }); at(OFFICE[1], FBI, FA.printer, 'idle', 'neutral', t, { look: 0.4 }); }
+}
+// ---------- camera fit: pull in front of anything between the lens and the subject ----------
+const ray = new THREE.Raycaster(), fitCache = new Map();
+function fitShot(si) { if (fitCache.has(si)) return fitCache.get(si); const s = S[si]; let k = 1;
+  const OCC = []; SETS[s.set].traverse(o => { if (o.isMesh && !o.userData.ink && !o.userData.noFit && !(o.material && o.material.transparent)) OCC.push(o); });
+  const vis = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  const sides = []; const seen = new Set(); OCC.forEach(o => { if (!seen.has(o.material)) { seen.add(o.material); sides.push([o.material, o.material.side]); o.material.side = THREE.DoubleSide; } });
+  for (const u of [0, 0.5, 1]) { const c = s.camf(u), dir = c.p.clone().sub(c.l), d = dir.length(); ray.set(c.l, dir.normalize()); ray.far = d; ray.camera = cam;
+    const hits = ray.intersectObjects(OCC, false).filter(h => vis(h.object) && h.distance > 0.25); if (hits.length) k = Math.min(k, (hits[0].distance - 0.1) / d); }
+  sides.forEach(([m, sd]) => (m.side = sd)); k = Math.max(k, 0.3); fitCache.set(si, k); return k; }
+
+// ---------- captions (spoken numbers become figures), the hook label and the beat chips ----------
+const capEl = document.querySelector('#cap span'), labEl = document.getElementById('lab'), chipEl = document.querySelector('#chip span');
+const CAPS = WORDS.map(w => clean(w.w));
+{ const lw = WORDS.map(w => clean(w.w).toLowerCase()); const NUMS = [[['forty', 'five', 'million'], '45 MILLION'], [['eighteen', 'months'], '18 MONTHS'], [['seventy', 'five', 'thousand', 'dollars'], '$75,000'], [['one', 'point', 'one', 'million', 'dollars'], '$1.1 MILLION'], [['twenty', 'years'], '20 YEARS'], [['two', 'thousand', 'and', 'eight'], '2008'], [['seg-vek'], 'SEGVEC']];
+  for (let i = 0; i < lw.length; i++) for (const [seq, txt] of NUMS) if (seq.every((s, k) => lw[i + k] === s)) { CAPS[i] = txt; for (let k = 1; k < seq.length; k++) CAPS[i + k] = ''; i += seq.length - 1; break; } }
+function caption(t) { let ci = -1; WORDS.forEach((w, i) => { if (t >= w.s - 0.08 && t < w.e + 0.12) ci = i; }); if (ci < 0) { capEl.textContent = ''; return; }
+  let j = ci; while (!CAPS[j] && j > 0) j--; capEl.textContent = CAPS[j]; capEl.style.color = '#ffffff';
+  const k = clamp((t - WORDS[j].s + 0.08) / 0.09); capEl.style.transform = `scale(${0.82 + 0.18 * k})`; capEl.style.opacity = capEl.textContent ? k : 0; }
+const HOOKL = (SCRIPT.beats[0].label || '').replace(/\*(.+?)\*/g, '<b>$1</b>');
+function labels(t) { const b1 = TL.beats[1];
+  if (t < b1.start - 0.1) { if (labEl.innerHTML !== HOOKL) labEl.innerHTML = HOOKL; const k = clamp(t / 0.18); labEl.style.opacity = 1; labEl.style.transform = `scale(${0.7 + 0.3 * k})`; } else labEl.style.opacity = 0;
+  let txt = '', k = 0; TL.beats.forEach((b, i) => { const lb = SCRIPT.beats[i] && SCRIPT.beats[i].label; if (i > 0 && lb && t >= b.start - 0.05 && t < b.start + 1.9) { txt = lb; k = clamp((t - b.start + 0.05) / 0.15) * clamp((b.start + 1.9 - t) / 0.2); } });
+  const html = txt.replace(/\*(.+?)\*/g, '<b>$1</b>'); if (chipEl.innerHTML !== html) chipEl.innerHTML = html; chipEl.style.opacity = txt ? k : 0; chipEl.style.transform = `scale(${0.6 + 0.4 * k})`; }
+
+// ---------- per frame ----------
+const Q = new URLSearchParams(location.search), TEST = Q.get('shot');
+const shotAt = (t) => { let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k].t) i = k; return i; };
+const XF = 5 / 30;   // 5-frame crossfade on a change of place or time (george: no whips)
+const xfEl = document.getElementById('xf'), xfCtx = xfEl.getContext('2d'), glEl = document.getElementById('gl');
+function renderShot(si, t, test) {
+  const s = S[si], nxt = S[si + 1], u = t - s.t, len = (nxt ? nxt.t : DUR) - s.t, un = test ? 0.5 : clamp(u / len);
+  CAST.forEach(c => { c.root.visible = false; });
+  HANDHELD.forEach(g => { if (g.parent) g.parent.remove(g); g.visible = true; }); WORLDPROPS.forEach(p => (p.visible = false));
+  for (const k in SETS) SETS[k].visible = k === s.set;
+  setEnv(s.env);
+  PDOOR = 0; CARD = 0; LAPOFF = 0; PARTY = 0; CASHON = 0; MACHON = 0; DIGK = -1; LIDOFF = 0;
+  const c = s.camf(un); const fk = test || s.noFit ? 1 : fitShot(si);
+  if (fk < 0.999) { c.p.sub(c.l).multiplyScalar(fk).add(c.l); c.fov = Math.min(80, 2 * Math.atan(Math.tan(c.fov * D2R / 2) / fk) / D2R); }
+  if (Q.get('p')) { const p = Q.get('p').split(',').map(Number), l = Q.get('l').split(',').map(Number); const o = SETS[s.set].position; c.p = V(p[0] + o.x, p[1], p[2] + o.z); c.l = V(l[0] + o.x, l[1], l[2] + o.z); c.fov = +(Q.get('fov') || 40); }
+  cam.position.copy(c.p); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.lookAt(c.l);
+  s.act(un, t); ambient(s, t); propsFrame(t);
+  
+  L.whip(0, 0); L.dof(c.p.distanceTo(c.l), (c.dof || 0) * 0.35, 0.8);
+  SKY.position.copy(cam.position);
+  const half = s.set === 'house' || s.set === 'home' ? Math.min(40, Math.max(12, c.p.distanceTo(c.l) * 0.9)) : (c.p.distanceTo(c.l) > 20 ? 30 : 10); const sc = sun.shadow.camera; if (sc.right !== half) { sc.left = sc.bottom = -half; sc.right = sc.top = half; sc.updateProjectionMatrix(); }
+  const cv = c.p.clone().sub(c.l), az = Math.atan2(cv.x, cv.z) + (s.sunYaw ?? 50) * D2R, el = (s.sunEl ?? ENV[curEnv].sunEl ?? 34) * D2R;
+  const dir = V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); if (ENV[curEnv].sunFixed) dir.copy(ENV[curEnv].sunFixed).normalize(); if (ENV[curEnv].sky) SKY.material.uniforms.sd.value.copy(ENV[curEnv].sunDir || dir); const f = snapFocus(c.l.clone(), dir, half); sun.target.position.copy(f); sun.position.copy(f).add(dir.clone().normalize().multiplyScalar(60));
+  scene.updateMatrixWorld(true);
+}
+window.renderFrame = (t) => {
+  if (Q.get('set')) { const si = S.findIndex(s => s.set === Q.get('set')); screens(t); renderShot(si, t, true); if (!window.NODRAW) L.render(); caption(-1); labels(-1); return; }
+  const si = TEST != null ? +TEST : shotAt(t), s = S[si], u = t - s.t;
+  screens(t);
+  xfEl.style.opacity = 0;
+  if (TEST == null && s.xf && si > 0 && u < XF && !window.NODRAW) {   // crossfade: draw the outgoing shot's last frame on top, fading out
+    renderShot(si - 1, s.t - 1 / 30, false); L.render(); xfCtx.clearRect(0, 0, W, H); xfCtx.drawImage(glEl, 0, 0); xfEl.style.opacity = 1 - u / XF; }
+  renderShot(si, t, TEST != null);
+  caption(t); labels(t);
+  if (window.NODRAW) return;
+  L.render();
+};
+window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, root: c.root, head: c.head, seat: ['sit'].includes(c._pose) ? [HOME, PENT, FBI] : null })).filter(a => a.root.visible) };
+window.DURATION = DUR; window.SHOTS = S.map(s => s.t);
+renderFrame(0); window.READY = true; window.DONE = true;
+</script></body></html>
