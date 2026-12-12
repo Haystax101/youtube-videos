@@ -1,0 +1,226 @@
+{
+ "title": "She hid in a bush to run the Boston Marathon",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": false,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.2,
+ "cb_speed": 1.2,
+ "tail": 0.3,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {},
+ "label": "BANNED FROM THE *RACE*",
+ "experiment": {
+  "vars": {
+   "music": "suspense",
+   "ending_cta": "pick_side",
+   "speed": 1.2,
+   "narrator": "chatterbox_michael",
+   "hook_form": "dare",
+   "format": "gary_you",
+   "premise": "true_history",
+   "ending": "better",
+   "look": "ricks",
+   "length": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d"
+  },
+  "ending_cta": "pick_side",
+  "hypothesis": "Another warm underdog sport history told to 'you' like 029/031/034 (our winners), with a dare hook, suspense music, the faster 1.2 pace and a pick_side verdict question.",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 4,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "In February 1966 race director Will Cloney wrote to Bobbi Gibb that women were not physiologically able to run marathon distances (AAU rules barred women beyond a mile and a half).",
+    "source": "Wikipedia 'Bobbi Gibb'; WGBH 2026-04-14 'Women were once banned from the Boston Marathon. Bobbi Gibb ran anyway'"
+   },
+   {
+    "claim": "She rode a bus for three nights and four days from San Diego, hid in bushes near the Hopkinton start in her brother's Bermuda shorts and a blue hooded sweatshirt, and joined after about half the field had started; nearby men said they would not let anyone throw her out; she took off the sweatshirt and crowds cheered.",
+    "source": "Wikipedia 'Bobbi Gibb'; WGBH 2026; Marathon Handbook 2026"
+   },
+   {
+    "claim": "New boys' running shoes left her with bleeding blisters.",
+    "source": "Marathon Handbook 2026 / WBUR 2026-03-27"
+   },
+   {
+    "claim": "She finished in 3:21:40, ahead of about two thirds of the field (Sports Illustrated: 290 of 415 starters); Governor John Volpe shook her hand.",
+    "source": "Wikipedia 'Bobbi Gibb' (citing Sports Illustrated, Record American)"
+   },
+   {
+    "claim": "Cloney told the Boston Traveler 'There is no such thing as a marathon for a woman.'",
+    "source": "Wikipedia 'Bobbi Gibb'"
+   },
+   {
+    "claim": "In March 2026, sixty years on, a life-size bronze of Gibb (sculpted by her) was installed less than 100 yards from the Hopkinton start, near where she hid; the BAA recognised her 1966-68 wins in 1996.",
+    "source": "WBUR 2026-03-27 'Bobbi Gibb statue'; AP via WCAX/Boston.com 2026-04-17; Wikipedia"
+   }
+  ],
+  "fish": "#300 (The Guilty Feminist): the first woman to run the Boston Marathon was warned by doctors - lead only; story re-sourced as Bobbi Gibb 1966"
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Try sneaking into a marathon you're banned from, by hiding in a bush at the start."
+    }
+   ],
+   "hook": true,
+   "label": "BANNED FROM THE *RACE*"
+  },
+  {
+   "id": "setting",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's nineteen sixty six, and you dream of running the Boston Marathon."
+    }
+   ],
+   "label": "1966"
+  },
+  {
+   "id": "letter",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But the race director writes back. Women aren't physically able to run that far."
+    }
+   ],
+   "label": "*REJECTED*"
+  },
+  {
+   "id": "bus",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So you ride a bus across the country for four days anyway."
+    }
+   ],
+   "label": "DAY 4"
+  },
+  {
+   "id": "bush",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "On race day you hide in a bush by the start, in your brother's shorts and a hoodie."
+    }
+   ]
+  },
+  {
+   "id": "join",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "When half the men have run past, you jump out and join them."
+    }
+   ],
+   "label": "GO"
+  },
+  {
+   "id": "men",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The men notice, but they promise nobody will throw you out."
+    }
+   ]
+  },
+  {
+   "id": "hoodie",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So you pull off the hoodie, and the crowd goes wild."
+    }
+   ]
+  },
+  {
+   "id": "blisters",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Your new boys' shoes rip your feet into bleeding blisters, but you keep going."
+    }
+   ],
+   "label": "*BLEEDING* FEET"
+  },
+  {
+   "id": "finish",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You finish in three hours twenty one, ahead of two thirds of the men."
+    }
+   ],
+   "label": "3 HOURS 21"
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So how did you beat most of the men in a race women supposedly couldn't run?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, that rule was never tested. Nobody had actually let a woman try."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like banning fish from swimming because you've never seen one in water."
+    }
+   ]
+  },
+  {
+   "id": "director",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The director still tells the papers there's no such thing as a marathon for a woman."
+    }
+   ]
+  },
+  {
+   "id": "irony",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Sixty years later, your statue stands at the starting line, a few steps from the bush you hid in."
+    }
+   ],
+   "label": "60 YEARS LATER"
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Rule breaker or hero? Tell me in the comments."
+    }
+   ]
+  }
+ ]
+}
