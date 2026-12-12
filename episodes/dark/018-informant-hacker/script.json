@@ -1,0 +1,155 @@
+{
+ "title": "The Secret Service Hired Him To Catch Hackers",
+ "channel": "dark-stories",
+ "style": "set",
+ "look": "sticky (007 courthouse family)",
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 1.0,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {
+  "Gonzalez": "Gon-zah-lez",
+  "seg-vek": "seg-vek",
+  "Seg-vek": "seg-vek"
+ },
+ "label": "DOUBLE *AGENT*",
+ "experiment": {
+  "vars": {
+   "look": "sticky-007",
+   "format": "sluth",
+   "cta": "story_question"
+  },
+  "hypothesis": "Paid/criminal paradox (Secret Service informant who was the biggest card thief), a trick anyone follows (parking outside a shop and getting on its weak wifi), and an ironic twist (his own crew's insurance file against him informing is what identified him). Hero prop: the laptop in his car.",
+  "darknet_diaries": "none",
+  "facts": [
+   {
+    "claim": "Gonzalez was a confidential informant for the Secret Service while criminally involved in the TJX case; 11 charged; wardriving retail wireless networks; sniffer programs",
+    "source": "https://www.secretservice.gov/press/releases/2008/08/additional-indictments-announced-ongoing-secret-service-network-intrusion"
+   },
+   {
+    "claim": "Guilty plea to the TJX and other retail hacks; more than $1 million in cash buried in a container in his backyard",
+    "source": "https://www.justice.gov/opa/pr/international-hacker-pleads-guilty-massive-hacks-us-retail-networks"
+   },
+   {
+    "claim": "Sentenced 25 March 2010 to 20 years (Judge Saris, Boston)",
+    "source": "https://www.justice.gov/opa/pr/leader-hacking-ring-sentenced-massive-identity-thefts-payment-processor-and-us-retail"
+   },
+   {
+    "claim": "Earlier charged in Newark with fake cards, avoided jail by giving the Secret Service evidence against his cohorts; wardriving along U.S. Route 1 in Miami with about 10 others; 45.6 million card numbers over 18 months; $75,000 birthday party; complained of counting $340,000 by hand when his money counter broke; Yastremskiy arrested in Turkey July 2007; arrested 7 May 2008 at the National Hotel, Miami Beach; $1.1 million in a drum in his parents' backyard",
+    "source": "https://en.wikipedia.org/wiki/Albert_Gonzalez"
+   },
+   {
+    "claim": "TJX access points at Marshalls stores in Miami compromised in 2005",
+    "source": "https://www.computerworld.com/article/1319657/id-theft-ring-attacked-retailers-on-multiple-levels.html"
+   },
+   {
+    "claim": "Agents copied Yastremskiy's laptop (years of catalogued chats); Jonathan Williams in a North Carolina cell; his thumb drive held Gonzalez's photo, credit report and his sister's address, 'a safety precaution, in case he tried to inform on me'; barrel of cash in his parents' backyard",
+    "source": "James Verini, The Great Cyberheist, New York Times Magazine, 10 Nov 2010 (https://www.nytimes.com/2010/11/14/magazine/14Hacker-t.html)"
+   },
+   {
+    "claim": "Sentencing coverage",
+    "source": "https://www.cbsnews.com/news/albert-gonzalez-soupnazi-credit-card-hacker-gets-20-years"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "label": "DOUBLE *AGENT*",
+   "lines": [
+    {
+     "text": "This hacker helped the Secret Service catch card thieves. At the same time, he was the biggest card thief in America."
+    }
+   ],
+   "hook": true,
+   "hold": 0.2
+  },
+  {
+   "id": "who",
+   "label": "THE *INFORMANT*",
+   "lines": [
+    {
+     "text": "Meet Albert Gonzalez, from Miami. Years earlier, he'd been caught with fake bank cards. To stay out of jail, he started helping the Secret Service catch the people he used to work with. He even helped them bring down a huge online gang of card thieves. The agents trusted him."
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "label": "THE *TRICK*",
+   "lines": [
+    {
+     "text": "But his crew had a trick. They drove along a busy road in Miami with laptops, looking for shop wifi with weak security. Outside a clothes store, they got in. From there they reached the whole company's network, and planted a program that quietly copied card numbers every time a shopper paid."
+    }
+   ]
+  },
+  {
+   "id": "haul",
+   "label": "THE *HAUL*",
+   "lines": [
+    {
+     "text": "Over eighteen months, they copied more than forty five million cards. They sold them to buyers overseas, and the cash rolled in. He threw himself a birthday party that cost seventy five thousand dollars. When his money counting machine broke, he complained about counting the cash by hand."
+    }
+   ]
+  },
+  {
+   "id": "double",
+   "label": "TWO *LIVES*",
+   "lines": [
+    {
+     "text": "And the whole time, he was still helping the agents hunt hackers. The agents were even paying him. By day, he worked with the Secret Service. By night, he robbed the stores they were trying to protect."
+    }
+   ]
+  },
+  {
+   "id": "pivot",
+   "label": "THE *CRACK*",
+   "lines": [
+    {
+     "text": "Then it started to crack. Agents secretly copied the laptop of a card seller in Ukraine. It held years of chats with his biggest supplier, a hacker called seg-vek. And one of that hacker's crew was already sitting in a prison cell."
+    }
+   ]
+  },
+  {
+   "id": "file",
+   "label": "THE *FILE*",
+   "lines": [
+    {
+     "text": "On the prisoner's thumb drive, agents found a strange file. A photo of Albert Gonzalez. His credit report. His sister's address. The prisoner said it was insurance, in case Gonzalez ever informed on him. Seg-vek was their own informant."
+    }
+   ]
+  },
+  {
+   "id": "caught",
+   "label": "*CAUGHT*",
+   "lines": [
+    {
+     "text": "In May two thousand and eight, agents found Gonzalez in a hotel room in Miami Beach. He led them to his parents' backyard, where a barrel was buried. Agents dug it up. Inside was one point one million dollars in cash."
+    }
+   ]
+  },
+  {
+   "id": "court",
+   "label": "THE *SENTENCE*",
+   "lines": [
+    {
+     "text": "He was sentenced to twenty years in prison."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "label": "*BETRAYED*",
+   "lines": [
+    {
+     "text": "He built a career on informing on his friends. And in the end, a file a friend kept in case he did, is what told the agents exactly who he was. Would you have trusted him?"
+    }
+   ]
+  }
+ ]
+}
