@@ -1,0 +1,136 @@
+{
+ "title": "He Hacked A Radio Contest To Win A Porsche",
+ "channel": "dark-stories",
+ "style": "set",
+ "look": "sticky (007 courthouse family)",
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 1.0,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {
+  "Poulsen": "Pole-sen"
+ },
+ "label": "WINNING *EVERY* TIME",
+ "experiment": {
+  "vars": {
+   "look": "sticky-007",
+   "format": "sluth",
+   "cta": "story_question"
+  },
+  "hypothesis": "Lucky/not-lucky paradox, a trick anyone follows (every phone line busy except his), escalating prizes, a cat-and-mouse turn (the TV tip lines go dead) and an ironic payoff (the phone hacker caught by a face, not a call). Hero prop: the radio station call board with the caller counter.",
+  "darknet_diaries": "none",
+  "facts": [
+   {
+    "claim": "1 June 1990 took over all of KIIS-FM's phone lines to be the 102nd caller and win a Porsche 944 S2; went underground when the FBI pursued him; Unsolved Mysteries 1-800 lines mysteriously crashed; arrested April 1991; pleaded guilty June 1994; banned from computers/internet for three years after release; later a Wired journalist",
+    "source": "https://en.wikipedia.org/wiki/Kevin_Poulsen"
+   },
+   {
+    "claim": "Rigged radio give-away contests: two Porsches from KIIS-FM, $20,000 from KPWR-FM, at least two trips to Hawaii; stole Pacific Bell access codes; featured on Unsolved Mysteries; arrested April 1991",
+    "source": "https://www.upi.com/Archives/1994/06/14/Hacker-pleads-guilty-to-fraud/7490771566400/"
+   },
+   {
+    "claim": "Ordered jailed for 51 months, the longest term for a hacker at the time",
+    "source": "Los Angeles Times, 11 April 1995, 'Man Gets Longest Term for Hacker' (cited in https://en.wikipedia.org/wiki/Kevin_Poulsen)"
+   },
+   {
+    "claim": "The contest was triggered by a song; he blocked every call but his own; storage unit opened for unpaid rent led to the police and the FBI; he went on the run and called FBI agents to taunt them; tip line went down the day the show aired (never confirmed who); arrested in a supermarket after being recognised, reportedly tackled by two employees",
+    "source": "https://cyber.tap.purdue.edu/blog/articles/porches-and-pacific-bell-dumpsters"
+   },
+   {
+    "claim": "Stakeout at a Hughes Market in Van Nuys; as he was checking out he was tackled by two employees",
+    "source": "https://unsolved.com/?p=3694"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "label": "WINNING *EVERY* TIME",
+   "lines": [
+    {
+     "text": "He won a brand new Porsche from a radio contest, and he wasn't even lucky. He made sure nobody else could get through."
+    }
+   ],
+   "hook": true,
+   "hold": 0.2
+  },
+  {
+   "id": "who",
+   "label": "THE *HACKER*",
+   "lines": [
+    {
+     "text": "Meet Kevin Poulsen, a young hacker in Los Angeles. In nineteen ninety, a big radio station ran a contest. When a certain song played, the one hundred and second caller would win a shiny new Porsche. Thousands of people grabbed their phones and started dialling."
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "label": "THE *TRICK*",
+   "lines": [
+    {
+     "text": "But Kevin had a trick. He'd secretly broken into the phone company's computers. So when the song started, he took control of every phone line going into the station. Everyone else got a busy signal. He counted the calls himself, and when it hit one hundred and two, he picked up and said hello. The Porsche was his."
+    }
+   ]
+  },
+  {
+   "id": "haul",
+   "label": "THE *PRIZES*",
+   "lines": [
+    {
+     "text": "And he didn't stop there. He rigged more contests the same way. A second Porsche. Twenty thousand dollars in cash. Trips to Hawaii. To the radio stations, he was just a very lucky caller."
+    }
+   ]
+  },
+  {
+   "id": "run",
+   "label": "ON THE *RUN*",
+   "lines": [
+    {
+     "text": "Then his luck ran out. He'd hidden his hacking gear in a storage unit, and when he stopped paying the rent, the owners opened it and called the police. The FBI started hunting him, so he went on the run. He reportedly even called the agents chasing him, just to taunt them."
+    }
+   ]
+  },
+  {
+   "id": "pivot",
+   "label": "ON *TV*",
+   "lines": [
+    {
+     "text": "Then the FBI tried something new. They put him on a television show that asked viewers to phone in tips. But the night his story aired, the show's tip lines mysteriously went dead. Nobody ever proved who did it. For a man who could control the phones, how do you catch him?"
+    }
+   ]
+  },
+  {
+   "id": "caught",
+   "label": "*CAUGHT*",
+   "lines": [
+    {
+     "text": "You stop relying on the phones. In April nineteen ninety one, agents learned where he did his shopping, a supermarket in Los Angeles. They waited. When he went to pay, two store workers tackled him and held him for the agents."
+    }
+   ]
+  },
+  {
+   "id": "court",
+   "label": "THE *SENTENCE*",
+   "lines": [
+    {
+     "text": "He was sentenced to fifty one months in prison, the longest ever for an American hacker at the time. After his release, he was banned from using the internet for three years."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "label": "*RECOGNISED*",
+   "lines": [
+    {
+     "text": "He could make sure no phone call ever got through. But in the end, he wasn't caught by a phone call at all. He was caught buying groceries. Would you have turned him in?"
+    }
+   ]
+  }
+ ]
+}

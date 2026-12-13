@@ -10,6 +10,7 @@ Prefer big, plain topics (dark web, hackers, heists, casinos, scams); niche ones
 - ASOS "hacked" push alert (Oct 2026): only if more is public
 
 ## Made (posted or ready)
+- 019 Hacker who took over a radio station's phone lines to be caller 102 and win a Porsche, caught at a supermarket checkout (Kevin Poulsen; UPI 1994, LA Times 1995, Wikipedia, Purdue cyberTAP, unsolved.com), 13 Dec 2026
 - 018 Secret Service informant who was secretly the biggest card thief in America, given away by his own crew's insurance file (Albert Gonzalez, TJX; Secret Service and DOJ releases, NYT Magazine 'The Great Cyberheist', CBS, Computerworld), 12 Dec 2026
 - 017 Harvard student who used Tor to send a bomb hoax to skip an exam, traced through the campus wifi logs (Eldo Kim; DOJ D. Mass., FBI Boston, NPR, Slate, WBUR, Harvard Crimson), 11 Dec 2026
 - 016 Lottery security boss who rigged the Hot Lotto random-number computer, caught by a store CCTV video (Eddie Tipton; Wikipedia Hot Lotto fraud scandal, NBC, CBS, Time, NZ Herald), 10 Dec 2026
