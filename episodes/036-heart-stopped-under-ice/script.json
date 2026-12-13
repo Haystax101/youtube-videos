@@ -1,0 +1,212 @@
+{
+ "title": "Her heart stopped under the ice for hours",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.28,
+ "cb_speed": 1.28,
+ "tail": 0.3,
+ "music": {
+  "mood": "chiptune"
+ },
+ "pronounce": {},
+ "label": "FROZEN, THEN *BACK*",
+ "experiment": {
+  "vars": {
+   "music": "chiptune",
+   "ending_cta": "pick_side",
+   "speed": 1.28,
+   "narrator": "chatterbox_michael",
+   "hook_form": "he_statement",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "survives",
+   "look": "ricks",
+   "length": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d"
+  },
+  "ending_cta": "pick_side",
+  "hypothesis": "A survival-against-the-odds true story (like 026/029/031, our winners) told in the third person to test the he_statement hook and no_gary format, with chiptune music, the fastest 1.28 pace and a pick_side verdict.",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 4,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "On 20 May 1999 near Narvik, Norway, Swedish doctor Anna Bagenholm, skiing with colleagues Marie Falkenberg and Torvind Naesheim (both doctors), fell headfirst onto a frozen stream; the ice broke and her head and torso went under, with only her feet and skis above the ice.",
+    "source": "Wikipedia 'Anna Bagenholm'; CNN 2009-10-12 'Cheating death'"
+   },
+   {
+    "claim": "She found an air pocket and stayed conscious about 40 minutes before circulatory arrest; rescuers pulled her out with a pointed gardening shovel after about 80 minutes in the water.",
+    "source": "Wikipedia 'Anna Bagenholm'; ScienceAlert"
+   },
+   {
+    "claim": "Her colleagues did CPR, continued during the roughly one-hour helicopter flight to Tromso; she arrived at 13.7 C, then the lowest survived accidental hypothermia in an adult.",
+    "source": "Wikipedia 'Anna Bagenholm' (citing Gilbert et al., Lancet 2000); CNN 2009; CBS News"
+   },
+   {
+    "claim": "More than a hundred doctors and nurses worked in shifts for nine hours; she had no heartbeat from 19:40 to 22:15 (2 h 35 min); her body cooled before the heart stopped, protecting the brain (Mads Gilbert).",
+    "source": "Wikipedia 'Anna Bagenholm'; ScienceAlert quoting Mads Gilbert"
+   },
+   {
+    "claim": "She woke ten days later (30 May) paralysed from the neck down; the paralysis resolved, and by 2009 she worked as a radiologist at the hospital that saved her; her partner is Torvind Naesheim, one of the colleagues who found her.",
+    "source": "Wikipedia 'Anna Bagenholm' (infobox partner); CNN 2009"
+   }
+  ],
+  "fish": "#570 (No Such Thing as Clay Valentines Cards): the adult who came closest to freezing to death and being revived got together with the person who resuscitated her"
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Her heart stopped for hours under the ice, and she still went back to work."
+    }
+   ],
+   "hook": true,
+   "label": "FROZEN, THEN *BACK*"
+  },
+  {
+   "id": "setting",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's nineteen ninety nine, in the mountains of Norway. A young Swedish doctor is skiing a steep slope with two doctor friends."
+    }
+   ],
+   "label": "1999"
+  },
+  {
+   "id": "fall",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "She loses control and slams headfirst onto a frozen stream. The ice breaks."
+    }
+   ]
+  },
+  {
+   "id": "under",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Her head and body slide under the ice into freezing water. Only her skis stick out."
+    }
+   ]
+  },
+  {
+   "id": "air",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "She finds a tiny pocket of air and fights for forty minutes."
+    }
+   ],
+   "label": "MINUTE 40"
+  },
+  {
+   "id": "stop",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then her heart stops."
+    }
+   ]
+  },
+  {
+   "id": "rescue",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Rescuers smash through the ice with a garden shovel. She's been under for eighty minutes."
+    }
+   ],
+   "label": "MINUTE 80"
+  },
+  {
+   "id": "heli",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Her friends pump her chest all the way to hospital in a helicopter. Her body is thirteen point seven degrees."
+    }
+   ],
+   "label": "13.7°C"
+  },
+  {
+   "id": "hospital",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "More than a hundred doctors and nurses take turns working on her for nine hours."
+    }
+   ],
+   "label": "HOUR 9"
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So how does a heart start again after two and a half hours?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, the icy water cooled her brain before her heart stopped, so it barely needed any oxygen."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like putting food in the fridge so it doesn't go off."
+    }
+   ]
+  },
+  {
+   "id": "wake",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Ten days later she wakes up, paralysed from the neck down. Slowly, it wears off."
+    }
+   ],
+   "label": "DAY 10"
+  },
+  {
+   "id": "irony",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "She now works at the hospital that thawed her out, and she ended up with one of the friends who pulled her out."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Luckiest woman alive, or toughest? Tell me in the comments."
+    }
+   ]
+  }
+ ]
+}
