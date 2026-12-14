@@ -608,13 +608,14 @@ export function engine(T, o = {}) {
     const scr = k.mesh(new T.CircleGeometry(0.31, 32), dfM, 0, 0.08, 0.075, { p: g, ink: 'none', cast: false, keep: true }); scr.userData.noCheck = true; skip.push(scr);
     const lb = k.mesh(new T.PlaneGeometry(0.8, 0.2), new T.MeshBasicMaterial({ map: textTex(T, 'DEPTH FINDER', { bg: '#f8f4e6', w: 768, h: 192, bw: 8 }) }), 0, -0.4, 0.04, { p: g, ink: 'none', cast: false, keep: true }); lb.userData.noCheck = true;
     for (let i = 0; i < 3; i++) k.cyl(0.04, 0.04, 0.04, M.black, -0.3 + i * 0.3, -0.24, 0.05, { p: g, rot: [Math.PI / 2, 0, 0], seg: 10 }); }
-  const drawDF = (t, dead) => { const x = dfX, w = 256; x.fillStyle = dead ? '#0c0e10' : '#0a3a20'; x.fillRect(0, 0, w, w);
-    if (!dead) { x.strokeStyle = 'rgba(80,255,140,.35)'; x.lineWidth = 2; for (let i = 1; i < 4; i++) { x.beginPath(); x.arc(128, 128, i * 38, 0, TAU); x.stroke(); }
+  // dead: 0 alive .. 1 dead; the screen fades out over ~0.25 s so the death never reads as a one-frame blink
+  const drawDF = (t, dead) => { const x = dfX, w = 256, k = +dead; x.globalAlpha = 1; x.fillStyle = '#0c0e10'; x.fillRect(0, 0, w, w);
+    if (k < 1) { x.globalAlpha = 1 - k; x.fillStyle = '#0a3a20'; x.fillRect(0, 0, w, w); x.strokeStyle = 'rgba(80,255,140,.35)'; x.lineWidth = 2; for (let i = 1; i < 4; i++) { x.beginPath(); x.arc(128, 128, i * 38, 0, TAU); x.stroke(); }
       x.strokeStyle = '#7aff9a'; x.lineWidth = 5; x.beginPath(); for (let u = 0; u <= 1; u += 0.02) { const px = 20 + u * 216, py = 170 + 20 * Math.sin(u * 9 + t * 2) * Math.sin(u * 3); u ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke();
       const a = t * 3; x.strokeStyle = 'rgba(160,255,190,.9)'; x.lineWidth = 4; x.beginPath(); x.moveTo(128, 128); x.lineTo(128 + Math.cos(a) * 110, 128 + Math.sin(a) * 110); x.stroke();
       x.fillStyle = '#c8ffd8'; x.font = '800 40px Poppins, Arial'; x.textAlign = 'center'; x.fillText(String(400 + Math.round(30 * Math.sin(t))), 128, 80); }
-    else { x.strokeStyle = 'rgba(120,120,120,.4)'; x.lineWidth = 3; x.beginPath(); x.moveTo(60, 60); x.lineTo(196, 196); x.stroke(); }
-    dfT.needsUpdate = true; dfM.emissiveIntensity = dead ? 0.05 : 1.1; };
+    x.globalAlpha = k; x.strokeStyle = 'rgba(120,120,120,.4)'; x.lineWidth = 3; x.beginPath(); x.moveTo(60, 60); x.lineTo(196, 196); x.stroke(); x.globalAlpha = 1;
+    dfT.needsUpdate = true; dfM.emissiveIntensity = 1.1 + (0.05 - 1.1) * k; };
   // the rotating red alarm beacon high on the back wall, with its red wash light
   const BC = V(1.15, 2.75, zb + 0.35); const beacon = k.group(BC.x, BC.y, BC.z, 0); beacon.userData.keep = true; { const kb = makeKit(T, beacon); kb.cyl(0.16, 0.18, 0.08, M.black, 0, -0.16, 0, { seg: 16 }); const dome = kb.cyl(0.14, 0.15, 0.24, S({ color: '#ff3a2a', emissive: '#ff1a0a', emissiveIntensity: 0.3, roughness: 0.2, transparent: true, opacity: 0.92 }), 0, 0, 0, { seg: 16 }); beacon.userData.dome = dome; }
   const beamM = new T.MeshBasicMaterial({ map: rayTex(T), color: '#ff3020', transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false }); const beam = new T.Mesh(new T.PlaneGeometry(0.5, 3.5), beamM); beam.geometry.rotateZ(Math.PI / 2); beam.geometry.translate(1.75, 0, 0); hidden(beam); beacon.add(beam); skip.push(beam);
@@ -628,7 +629,7 @@ export function engine(T, o = {}) {
   root.userData = indoorUD(T, root, LIGHT_ENGINE, lamps, skip, marks, (t, s = {}) => { const a = typeof s.alarm === 'function' ? s.alarm(t) : (s.alarm ?? 0);
     beacon.rotation.y = t * 7; beam.visible = a > 0.01; beamM.opacity = 0.75 * a; beacon.userData.dome.material.emissiveIntensity = 0.3 + 2.5 * a; alarmL.intensity = a * (5 + 2.5 * Math.sin(t * 7 * 2));
     const gk = s.glow ?? 1; glowM.emissiveIntensity = 1.6 * gk * (0.92 + 0.08 * Math.sin(t * 5)); RL.userData.k = 2.0 * gk;
-    const dd = s.depthDead ?? -1; drawDF(t, dd >= 0 && t >= dd); for (const f of upd) f(t, s); });
+    const dd = s.depthDead ?? -1; drawDF(t, dd >= 0 ? Math.max(0, Math.min(1, (t - dd) / 0.25)) : 0); for (const f of upd) f(t, s); });
   root.userData.kind = 'engine'; return root; }
 
 // ================================================================ HARBOUR ============================================
