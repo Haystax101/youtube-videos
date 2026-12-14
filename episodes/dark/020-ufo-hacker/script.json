@@ -1,0 +1,133 @@
+{
+ "title": "He Hacked The US Military Looking For Aliens",
+ "channel": "dark-stories",
+ "style": "set",
+ "look": "sticky (007 courthouse family)",
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 1.0,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {
+  "McKinnon": "Mac-Kinnon",
+  "UFO": "you eff oh",
+  "NASA": "Nassa"
+ },
+ "label": "LOOKING FOR *ALIENS*",
+ "experiment": {
+  "vars": {
+   "look": "sticky-007",
+   "format": "sluth",
+   "cta": "story_question"
+  },
+  "hypothesis": "Aliens-and-military paradox, a trick anyone follows (asking computers if the password is blank), the UFO photo cut off mid-load, an escalation (army network down), the mystery (how do you find a hacker who was never there), the turn (his own email), and an ironic payoff (he proved nobody locked the door). Hero prop: his monitor with the password scanner.",
+  "darknet_diaries": "none",
+  "facts": [
+   {
+    "claim": "Scottish systems administrator in London; accused in 2002 of the 'biggest military computer hack of all time'; says he was looking for evidence of UFOs and suppressed free energy; worked from the house of his girlfriend's aunt in London as 'Solo'; Feb 2001 to March 2002; arrested by the UK National Hi-Tech Crime Unit in March 2002; Home Secretary blocked extradition on 16 Oct 2012; never tried",
+    "source": "https://en.wikipedia.org/wiki/Gary_McKinnon"
+   },
+   {
+    "claim": "Indictment: between March 2001 and March 2002 he broke into and damaged 92 computers belonging to the Pentagon, Army, Navy, Air Force and NASA; used RemotelyAnywhere software; shut down the Army's Military District of Washington network of about 2,000 computers for 24 hours after 11 September 2001; deleted files",
+    "source": "https://webarchive.library.unt.edu/eot2008/20081204191746/http:/www.cybercrime.gov/mckinnonIndict2.htm"
+   },
+   {
+    "claim": "He used a Perl script to search for blank and default passwords on military networks; local administrator passwords were often left blank; he says he saw a silvery cigar-shaped object in a NASA image before someone took control and disconnected him; he believes the RemotelyAnywhere software was traced back to his email",
+    "source": "https://spectrum.ieee.org/the-autistic-hacker-2650255056"
+   },
+   {
+    "claim": "US officials say the intrusions caused about $700,000 in damage; extradition battle and appeals",
+    "source": "https://www.computerworld.com/article/1477637/british-ufo-hacker-loses-extradition-appeal.html"
+   },
+   {
+    "claim": "16 October 2012: Home Secretary Theresa May blocked the extradition on human rights grounds",
+    "source": "https://www.gov.uk/government/speeches/gary-mckinnon-extradition-case-home-secretarys-statement"
+   },
+   {
+    "claim": "NASA told the BBC it had a policy of open disclosure and no evidence of extraterrestrial life (his UFO photo claim is his own account)",
+    "source": "https://boingboing.net/2006/06/21/interview-with-ufo-h.html"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "label": "LOOKING FOR *ALIENS*",
+   "lines": [
+    {
+     "text": "He hacked the American military, looking for aliens. And they had left the doors wide open."
+    }
+   ],
+   "hook": true,
+   "hold": 0.2
+  },
+  {
+   "id": "who",
+   "label": "THE *HACKER*",
+   "lines": [
+    {
+     "text": "Meet Gary McKinnon, a quiet computer technician in London. He wasn't after money. In two thousand and one, he became convinced the American government was hiding proof of flying saucers, and free energy that could change the world. So night after night, at a computer in his girlfriend's aunt's house, he went looking for it."
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "label": "THE *TRICK*",
+   "lines": [
+    {
+     "text": "His trick was almost embarrassing. He wrote a little program that knocked on thousands of military computers at once and asked each one the same question. Is your password blank? Shockingly often, the answer was yes. No password at all. No lock on the door. He just walked straight in, and nobody noticed."
+    }
+   ]
+  },
+  {
+   "id": "haul",
+   "label": "THE *FILES*",
+   "lines": [
+    {
+     "text": "Over the next year, he got into nearly a hundred computers belonging to the army, the navy, the air force and NASA. He read through file after file, hunting for anything about aliens. He says he even found a photo of a silver, cigar shaped craft. But as it slowly loaded, someone on the other end grabbed the mouse and cut him off."
+    }
+   ]
+  },
+  {
+   "id": "run",
+   "label": "*LOCKED OUT*",
+   "lines": [
+    {
+     "text": "He kept going. American officials say he deleted important files and knocked out around two thousand army computers in Washington for a whole day, just weeks after September the eleventh. He even left a message on one of them, mocking their security. So how do you catch a hacker who was never really there?"
+    }
+   ]
+  },
+  {
+   "id": "caught",
+   "label": "*FOUND*",
+   "lines": [
+    {
+     "text": "You see, he never really hid. To move around inside those computers, he had installed a remote control program, and he believes they simply traced it straight back to his own email address. In March two thousand and two, British police knocked on his door. Officers from a new cyber crime unit carried his computer out of the house."
+    }
+   ]
+  },
+  {
+   "id": "court",
+   "label": "*TEN* YEARS",
+   "lines": [
+    {
+     "text": "America called it the biggest military computer hack of all time, and wanted him sent over to face trial. He fought it in British courts for ten long years. Appeal after appeal, he lost, and the flight to America kept getting closer. Then the British government stepped in and blocked it. He was never put on trial."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "label": "*WIDE* OPEN",
+   "lines": [
+    {
+     "text": "He searched the most secret computers in the world for proof of aliens. What he really proved was that nobody had locked the door. Do you think he really saw a UFO?"
+    }
+   ]
+  }
+ ]
+}

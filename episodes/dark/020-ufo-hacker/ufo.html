@@ -1,0 +1,388 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 800; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 700; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2") format("woff2"); }
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;inset:0}
+#cap{position:absolute;left:0;right:0;top:1180px;text-align:center}
+#cap span{display:inline-block;font:800 100px Poppins;color:#fff;-webkit-text-stroke:16px #17121c;paint-order:stroke fill;transform-origin:50% 60%;text-shadow:0 8px 0 rgba(0,0,0,.3)}
+#lab{position:absolute;left:60px;right:60px;top:250px;text-align:center;font:800 92px/1.08 Poppins;color:#fff;-webkit-text-stroke:15px #17121c;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#lab b{color:#ff3b30}
+#chip{position:absolute;left:0;right:0;top:300px;text-align:center}
+#chip span{display:inline-block;font:800 64px Poppins;color:#17121c;background:#ffd23a;padding:10px 34px;border-radius:22px;border:7px solid #17121c;box-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#chip span b{color:#d8261c}
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><div id="lab"></div><div id="chip"><span></span></div><canvas id="xf" width="1080" height="1920" style="opacity:0"></canvas><div id="cap"><span></span></div></div>
+<script type="module">
+// Dark story 020 "UFO hacker": Gary McKinnon, a London technician, hacked US military and NASA computers in 2001-2002
+// looking for proof of UFOs, by asking thousands of machines whether their password was blank. Sources in script.json.
+// 007 sticky look staged by writing/sluth-formula.md: home set = his London home office (hero monitor: the password
+// scanner, the files, the UFO photo); the army network operations room (video wall, the NASA operator); the US
+// investigators' office (case board, TV news).
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { makeLook } from '../../../prototypes/smol-look/look.js';
+import { addInk } from '../../../prototypes/smol-look/bighead.js';
+import { makeSticky } from '../../../prototypes/sticky-look/sticky.js';
+import * as K from '../../../prototypes/sticky-look/kit.js';
+import * as SH from './sets_home.js';
+import * as SN from './sets_net.js';
+import * as SF from './sets_fbi.js';
+await document.fonts.load('800 40px Poppins'); await document.fonts.load('700 40px Poppins');
+const TL = await (await fetch('./timeline.json')).json();
+const SCRIPT = await (await fetch('./script.json')).json();
+const W = 1080, H = 1920, DUR = TL.duration + 0.4;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const WORDS = TL.beats.flatMap((b, bi) => b.words.map(w => ({ ...w, bi })));
+const clean = w => w.replace(/[^A-Za-z0-9'-]/g, '');
+const WT = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi === bi && clean(w.w).toLowerCase() === word.toLowerCase() && ++c === n) return w.s; throw new Error(`no word ${word} in beat ${bi}`); };
+const WE = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi === bi && clean(w.w).toLowerCase() === word.toLowerCase() && ++c === n) return w.e; throw new Error(`no word ${word} in beat ${bi}`); };
+const BS = (bi) => TL.beats[bi].start;
+const BE = (bi) => (TL.beats[bi + 1] ? TL.beats[bi + 1].start : DUR);
+const BI = Object.fromEntries(SCRIPT.beats.map((b, i) => [b.id, i]));
+
+// ---------- renderer ----------
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.03, 3000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass }, exposure: 1.0, sat: 1.14, warm: 0.02, bloom: 0.32 });
+const renderer = L.renderer; L.bloomPass.threshold = 0.9; L.bloomPass.strength = 0.32;
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffe3b8', 3.0); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025;
+{ const sc = sun.shadow.camera; sc.left = sc.bottom = -12; sc.right = sc.top = 12; sc.near = 1; sc.far = 900; } scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight('#9cc0ff', 0.5); fill.position.set(30, 20, 40); scene.add(fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY);
+scene.fog = new THREE.Fog('#cfe0ee', 60, 900);
+// lighting presets per set
+const ENV = {
+  home: { sky: 0, hemi: ['#ffe8d8', '#8a6a8a', 1.55], sun: ['#ffe0c0', 2.0], fill: 0.5, exp: 1.0, env: 0.75, lamps: 1, sunEl: 40, fog: ['#e8c8d8', 60, 400] },
+  net: { sky: 0, hemi: ['#eaf4ff', '#a08a6a', 1.6], sun: ['#fff2dc', 2.4], fill: 0.6, exp: 0.96, env: 0.85, lamps: 1, sunEl: 40, fog: ['#d8e8f4', 40, 300] },
+  fbi: { sky: 0, hemi: ['#eaf4ff', '#a08a6a', 1.6], sun: ['#fff2dc', 2.4], fill: 0.6, exp: 0.96, env: 0.85, lamps: 1, sunEl: 40, fog: ['#d8e8f4', 40, 300] },
+  day: { sky: 1, top: '#3a86e8', mid: '#8cc8f4', horizon: '#ffe0b4', glow: '#ffd090', fog: ['#f4dcc4', 80, 700], hemi: ['#e0ecff', '#b08a6a', 1.6], sun: ['#ffdcaa', 3.0], fill: 0.6, exp: 1.0, env: 0.9, lamps: 0, sunEl: 30 },
+};
+const ENVMAPS = {};
+function envMapFor(name) { const E = ENV[name], key = E.sky ? name : 'indoor'; if (!ENVMAPS[key]) { SKY.material.userData.set(E.sky ? E : ENV.day); ENVMAPS[key] = K.envFrom(THREE, renderer, SKY); } return ENVMAPS[key]; }
+const LZ = V(0, 0, 1), LX = V(1, 0, 0), LY = V(0, 1, 0);
+function snapFocus(f, dir, half) { LZ.copy(dir).normalize(); LX.set(0, 1, 0).cross(LZ).normalize(); LY.copy(LZ).cross(LX); const tx = 2 * half / 4096;
+  const a = Math.round(f.dot(LX) / tx) * tx, b = Math.round(f.dot(LY) / tx) * tx, c = f.dot(LZ); return V(0, 0, 0).copy(LX).multiplyScalar(a).addScaledVector(LY, b).addScaledVector(LZ, c); }
+
+// ---------- sets (each its own group, far apart; only the active one is shown) ----------
+const SETS = {}; const mkSet = (name, x, z, fn) => { const s = new THREE.Group(); s.position.set(x, 0, z); scene.add(s); s.userData.name = name; SETS[name] = s; fn(THREE, s); return s; };
+const HOME = mkSet('home', 1200, 0, SH.buildHome), NET = mkSet('net', 600, 0, SN.buildNet), FBI = mkSet('fbi', 0, 600, SF.buildFBI);
+for (const s of [HOME, NET, FBI]) s.traverse(m => { if (!m.isMesh || m.isInstancedMesh || !m.geometry) return; m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox, sz = b.max.clone().sub(b.min); if ([sz.x, sz.y, sz.z].filter(v => v > 2.6).length >= 2) m.castShadow = false; });
+const HG = HOME.children[0].userData, NG = NET.children[0].userData, FG = FBI.children[0].userData;
+const GLOWS = [...SH.GLOWS, ...SN.GLOWS, ...SF.GLOWS], LIGHTS = [...SH.LIGHTS, ...SN.LIGHTS, ...SF.LIGHTS];
+// ---------- environment per shot ----------
+let curEnv = '';
+function setEnv(name) { if (name === curEnv) return; curEnv = name; const E = ENV[name];
+  if (E.sky) SKY.material.userData.set(E); scene.environment = envMapFor(name); SKY.visible = !!E.sky;
+  scene.fog.color.set(E.fog[0]); scene.fog.near = E.fog[1]; scene.fog.far = E.fog[2];
+  hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+  renderer.toneMappingExposure = E.exp; L.bloomPass.strength = E.bloom ?? 0.32;
+  scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial && o.material.userData.glowK === undefined) o.material.envMapIntensity = (o.material.userData.env ?? 1) * E.env * 0.6; });
+  GLOWS.forEach(m => (m.emissiveIntensity = m.userData.glowK * (E.lamps ? 1 : 0.5)));
+  LIGHTS.forEach(({ light, base, kind }) => (light.intensity = base * (kind === 'lamp' ? (E.lamps ? 1 : 0.6) : 1))); }
+// ---------- the hero screens ----------
+function draw(S_, fn) { if (!S_) return; const { canvas: c, ctx: x } = S_; x.save(); x.textBaseline = 'alphabetic'; fn(x, c.width, c.height); x.restore(); S_.tex.needsUpdate = true; }
+const F = (x, px, wt = 800) => (x.font = `${wt} ${px}px Poppins`);
+const rr = (x, X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r); };
+const fitT = (x, t, cx, cy, maxW, px, col, wt = 800, al = 'center') => { F(x, px, wt); while (x.measureText(t).width > maxW && px > 8) { px *= 0.94; F(x, px, wt); } x.fillStyle = col; x.textAlign = al; x.textBaseline = 'middle'; x.fillText(t, cx, cy); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; };
+const fitIn = (x, W, H, w0, h0, fn, bg = '#000') => { x.fillStyle = bg; x.fillRect(0, 0, W, H); const k = Math.min(W / w0, H / h0); x.save(); x.translate((W - w0 * k) / 2, (H - h0 * k) / 2); x.scale(k, k); fn(x); x.restore(); };
+// a simple mugshot portrait (sticky style: white round head, black hair, coloured top)
+function portrait(x, X, Y, w, h, o = {}) { x.save(); x.beginPath(); x.rect(X, Y, w, h); x.clip(); x.fillStyle = o.bg || '#8ab8e8'; x.fillRect(X, Y, w, h);
+  if (o.lines) { x.fillStyle = 'rgba(0,0,0,.18)'; for (let i = 1; i < 6; i++) x.fillRect(X, Y + h * i / 6, w, 3); }
+  x.fillStyle = o.top || '#22222c'; x.beginPath(); x.ellipse(X + w / 2, Y + h * 1.02, w * 0.42, h * 0.36, 0, 0, 7); x.fill();
+  x.fillStyle = '#f6f2ea'; x.beginPath(); x.ellipse(X + w / 2, Y + h * 0.46, w * 0.27, h * 0.27, 0, 0, 7); x.fill();
+  x.fillStyle = o.hair || '#1a1210'; x.beginPath(); x.ellipse(X + w / 2, Y + h * 0.3, w * 0.26, h * 0.12, 0, Math.PI, 0); x.fill(); x.fillRect(X + w * 0.24, Y + h * 0.27, w * 0.52, h * 0.06);
+  x.fillStyle = '#1a1a22'; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(X + w / 2 + s * w * 0.09, Y + h * 0.47, w * 0.022, h * 0.03, 0, 0, 7); x.fill(); }
+  x.strokeStyle = '#1a1a22'; x.lineWidth = Math.max(2, w * 0.012); x.beginPath(); x.moveTo(X + w * 0.45, Y + h * 0.6); x.lineTo(X + w * 0.55, Y + h * 0.6); x.stroke();
+  if (o.stubble) { x.fillStyle = 'rgba(40,30,30,.25)'; x.beginPath(); x.ellipse(X + w / 2, Y + h * 0.62, w * 0.17, h * 0.1, 0, 0, Math.PI); x.fill(); }
+  x.restore(); }
+const stamp = (x, cx, cy, txt, px, col = '#e8302a', rot = -0.18) => { x.save(); x.translate(cx, cy); x.rotate(rot); F(x, px); const w = x.measureText(txt).width + px * 0.7; x.strokeStyle = col; x.lineWidth = px * 0.12; x.strokeRect(-w / 2, -px * 0.75, w, px * 1.5); x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 0, 0); x.restore(); };
+
+// ===================== SCREENS =====================
+const W_ = (id, word, n = 1) => WT(BI[id], word, n), B_ = (id) => BS(BI[id]);
+const ramp = (t, a, b) => ease(a, b, t);
+const GPORT = { top: '#2a3a7a', hair: '#2a1a12', bg: '#bfe0ff' };
+const win = (x, X, Y, w, h, title, col = '#1a4ab8') => { x.fillStyle = '#d4d0c8'; x.fillRect(X, Y, w, h); x.fillStyle = col; x.fillRect(X + 6, Y + 6, w - 12, 52); F(x, 30); x.fillStyle = '#ffffff'; x.fillText(title, X + 22, Y + 44); x.fillStyle = '#ffffff'; x.fillRect(X + 10, Y + 66, w - 20, h - 76); };
+const saucer = (x, cx, cy, s, a = 1) => { x.save(); x.globalAlpha = a; x.translate(cx, cy); x.scale(s, s); x.fillStyle = '#c8d0dc'; x.beginPath(); x.ellipse(0, 0, 120, 30, 0, 0, 7); x.fill(); x.fillStyle = '#9ab8e0'; x.beginPath(); x.ellipse(0, -18, 52, 34, 0, Math.PI, 0); x.fill();
+  ['#ffd23a', '#2aff6a', '#ff4a5a', '#ffd23a', '#2aff6a'].forEach((c, i) => { x.fillStyle = c; x.beginPath(); x.arc(-80 + i * 40, 6, 7, 0, 7); x.fill(); }); x.restore(); };
+// Gary's CRT (1280 x 784): the UFO forum; the knocking program; the blank password; the files; the photo loading; disconnected; then the police
+function homeFrame(x, W, H, t) { const w = W_, b = B_; x.fillStyle = '#2a7a8a'; x.fillRect(0, 0, W, H); x.fillStyle = '#c8c4bc'; x.fillRect(0, H - 50, W, 50); x.fillStyle = '#2aa84a'; x.fillRect(6, H - 44, 120, 38); F(x, 26); x.fillStyle = '#fff'; x.fillText('start', 30, H - 15);
+  const scan = (n, rows) => { win(x, 40, 30, W - 80, H - 110, 'knock.exe  -  scanning military computers'); F(x, 26, 700);
+    for (let i = 0; i < rows; i++) { const y = 140 + i * 50, id = 'army-srv-' + String(100 + ((i * 37 + Math.floor(n)) % 900)); x.fillStyle = '#1a1a28'; x.fillText(id + '.mil', 80, y); x.fillText('password?', 520, y);
+      const open = (i * 7 + Math.floor(n)) % 3 !== 0; x.fillStyle = open ? '#1a9a3a' : '#c4282a'; x.fillText(open ? 'BLANK  >  OPEN' : 'locked', 800, y); } };
+  if (t >= w('payoff', 'What')) { win(x, 240, 160, 800, 420, 'Log on'); F(x, 40); x.fillStyle = '#1a1a28'; x.fillText('Password:', 300, 360); x.strokeStyle = '#1a1a28'; x.lineWidth = 3; x.strokeRect(520, 320, 420, 60); if (Math.floor(t * 2) % 2) x.fillRect(530, 330, 4, 40); fitT(x, '(BLANK)', 730, 460, 400, 50, '#c4282a'); return; }
+  if (t >= w('caught', 'British')) { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); return; }
+  if (t >= b('run') && t < b('caught')) { scan(t * 6, 12); return; }
+  if (t >= w('haul', 'But') || (t >= b('caught') && t < w('caught', 'British'))) { x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+    const k = ramp(t, w('haul', 'But'), w('haul', 'cut')); fitT(x, k < 1 ? 'REMOTE USER TOOK CONTROL...' : 'DISCONNECTED', W / 2, H / 2, W - 120, 90, k < 1 ? '#ffd23a' : '#ff4a4a');
+    if (k < 1) { const cx = W / 2 + Math.sin(t * 3) * 300, cy = H * 0.72 + Math.cos(t * 2.3) * 60; x.fillStyle = '#fff'; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx, cy + 46); x.lineTo(cx + 12, cy + 34); x.lineTo(cx + 30, cy + 34); x.closePath(); x.fill(); } return; }
+  if (t >= w('haul', 'silver')) { win(x, 40, 30, W - 80, H - 110, 'IMG_0007.jpg  -  loading...', '#6a2a8a'); const k = ramp(t, w('haul', 'silver'), w('haul', 'But')) * 0.8 + 0.1;
+    x.save(); x.beginPath(); x.rect(50, 96, W - 100, (H - 190) * k); x.clip(); const g = x.createLinearGradient(0, 96, 0, H - 90); g.addColorStop(0, '#1a1a4a'); g.addColorStop(1, '#3a2a6a'); x.fillStyle = g; x.fillRect(50, 96, W - 100, H - 190);
+    x.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 60; i++) x.fillRect(60 + (i * 137) % (W - 120), 100 + (i * 89) % (H - 200), 3, 3);
+    x.fillStyle = '#d8dce8'; x.beginPath(); x.ellipse(W / 2, 330, 330, 46, -0.05, 0, 7); x.fill(); for (const s of [-1, 1]) { x.fillStyle = '#eef2fa'; x.beginPath(); x.arc(W / 2 + s * 360, 330, 46, 0, 7); x.fill(); }
+    x.restore(); x.fillStyle = '#2a2a3a'; x.fillRect(50, 96 + (H - 190) * k, W - 100, 4); return; }
+  if (t >= w('haul', 'read')) { win(x, 40, 30, W - 80, H - 110, 'C:\\  remote drive  -  NASA / ARMY / NAVY'); const n = Math.floor((t - w('haul', 'read')) * 5);
+    for (let i = 0; i < 12; i++) { const X = 90 + (i % 4) * 280, Y = 120 + Math.floor(i / 4) * 190; x.fillStyle = '#ffd86a'; rr(x, X, Y, 170, 120, 10); x.fill(); F(x, 22, 700); x.fillStyle = '#1a1a28'; x.fillText(['budget', 'mission', 'images', 'staff', 'orbit', 'logs', 'secret?', 'maps', 'ufo?', 'tests', 'photos', 'mail'][(i + n) % 12], X + 12, Y + 150); } return; }
+  if (t >= w('trick', 'answer')) { win(x, 160, 120, 960, 520, 'Remote Desktop  -  army-srv-207.mil'); fitT(x, 'NO PASSWORD', 640, 300, 800, 90, '#c4282a'); x.fillStyle = '#2aa84a'; rr(x, 330, 410, 620, 120, 18); x.fill(); fitT(x, 'ACCESS GRANTED', 640, 472, 580, 70, '#ffffff'); return; }
+  if (t >= w('trick', 'Is')) { x.fillStyle = '#06140a'; x.fillRect(0, 0, W, H); fitT(x, 'IS YOUR PASSWORD', W / 2, 250, W - 120, 100, '#5aff7a'); fitT(x, 'BLANK?', W / 2, 410, W - 120, 170, '#ffd23a');
+    const n = Math.floor(ramp(t, w('trick', 'Shockingly'), w('trick', 'yes') + 0.3) * 5.99); for (let i = 0; i < n; i++) { x.fillStyle = '#2aa84a'; rr(x, 140 + i * 205, 560, 180, 80, 14); x.fill(); fitT(x, 'YES', 230 + i * 205, 601, 160, 50, '#fff'); } return; }
+  if (t >= w('trick', 'wrote')) { scan(ramp(t, w('trick', 'knocked'), w('trick', 'question')) * 40, Math.max(1, Math.floor(ramp(t, w('trick', 'wrote'), w('trick', 'once') + 0.3) * 12))); return; }
+  if (t >= b('who') && t < b('trick')) { win(x, 40, 30, W - 80, H - 110, 'DISCLOSURE FORUM  -  they are hiding it', '#6a2a8a'); saucer(x, W / 2, 300, 1.6); fitT(x, 'FLYING SAUCERS', W / 2, 470, W - 200, 70, '#6a2a8a'); fitT(x, 'FREE ENERGY', W / 2, 560, W - 200, 70, '#2a8a3a'); fitT(x, 'WHAT IS THE MILITARY HIDING?', W / 2, 640, W - 200, 40, '#c4282a'); return; }
+  scan(t * 6, 12); }
+// the army network operations video wall (1920 x 1080): the four networks being entered; going offline; his message; the remote tool
+const NETS = [['ARMY', '#5a6a3a'], ['NAVY', '#1a3a7a'], ['AIR FORCE', '#2a6ad8'], ['NASA', '#c4282a']];
+function wallFrame(x, W, H, t) { const w = W_, b = B_; const k1920 = W / 1920; x.save(); x.scale(k1920, H / 1080); W = 1920; H = 1080;
+  x.fillStyle = '#0e1a2a'; x.fillRect(0, 0, W, H);
+  const head = (txt, col) => { x.fillStyle = col; x.fillRect(0, 0, W, 130); fitT(x, txt, W / 2, 66, W - 200, 76, '#ffffff'); };
+  if (t >= w('caught', 'To') && t < b('court')) { head('REMOTE CONTROL PROGRAM FOUND', '#c4282a');
+    x.fillStyle = '#ffffff'; rr(x, 520, 230, 880, 300, 24); x.fill(); fitT(x, 'REMOTE TOOL', W / 2, 320, 800, 80, '#1a1a28'); fitT(x, 'INSTALLED ON 92 SERVERS', W / 2, 430, 800, 54, '#c4282a');
+    if (t >= w('caught', 'traced')) { x.fillStyle = '#ffd23a'; rr(x, 520, 640, 880, 260, 24); x.fill(); fitT(x, 'REGISTERED TO:', W / 2, 720, 800, 56, '#1a1a28'); fitT(x, 'AN EMAIL IN LONDON', W / 2, 820, 800, 70, '#1a1a28'); }
+    x.restore(); return; }
+  if (t >= w('run', 'message') && t < b('caught')) { head('NEW MESSAGE ON SERVER', '#c4282a'); x.fillStyle = '#fffbe8'; rr(x, 610, 200, 700, 760, 20); x.fill(); fitT(x, 'FROM: SOLO', W / 2, 260, 620, 64, '#c4282a');
+    x.fillStyle = '#9aa4b8'; for (let i = 0; i < 5; i++) x.fillRect(660, 660 + i * 50, 600 - (i * 97) % 200, 20); fitT(x, 'YOUR SECURITY', W / 2, 365, 620, 64, '#1a1a28'); fitT(x, 'IS A JOKE', W / 2, 455, 620, 64, '#1a1a28'); x.restore(); return; }
+  if (t >= w('run', 'deleted') && t < b('caught') || t >= b('payoff')) { head('ARMY NETWORK  -  WASHINGTON', '#5a6a3a'); const k = t >= b('payoff') ? 1 : ramp(t, w('run', 'knocked'), w('run', 'day') + 0.3);
+    for (let i = 0; i < 48; i++) { const X = 520 + (i % 8) * 112, Y = 190 + Math.floor(i / 8) * 112, off = i / 48 < k; x.fillStyle = off ? '#5a1a1a' : '#1a6a3a'; rr(x, X, Y, 96, 96, 10); x.fill(); fitT(x, off ? 'OFF' : 'ON', X + 48, Y + 48, 84, 30, off ? '#ff6a6a' : '#b8ffb8'); }
+    x.fillStyle = k >= 0.99 ? '#c4282a' : '#ffd23a'; rr(x, 520, 880, 880, 120, 18); x.fill(); fitT(x, k >= 0.99 ? 'NETWORK DOWN' : 'ONLINE: ' + Math.round(2000 * (1 - k)).toLocaleString('en-US'), W / 2, 940, 820, 70, k >= 0.99 ? '#ffffff' : '#1a1a28'); x.restore(); return; }
+  head('MILITARY NETWORKS  -  UNKNOWN VISITOR', '#1c2e6a'); const n = t < b('haul') ? 3 : Math.floor(ramp(t, w('haul', 'nearly'), w('haul', 'NASA') + 0.3) * 92);
+  NETS.forEach(([nm, col], j) => { const X = 520 + (j % 2) * 450, Y = 190 + Math.floor(j / 2) * 410; x.fillStyle = col; rr(x, X, Y, 430, 390, 18); x.fill(); fitT(x, nm, X + 215, Y + 48, 400, 50, '#ffffff');
+    for (let i = 0; i < 23; i++) { const cx = X + 40 + (i % 6) * 70, cy = Y + 110 + Math.floor(i / 6) * 70, hit = j * 23 + i < n; x.fillStyle = hit ? '#ffd23a' : 'rgba(255,255,255,.25)'; rr(x, cx - 26, cy - 22, 52, 44, 6); x.fill(); if (hit) { F(x, 16); x.fillStyle = '#1a1a28'; x.textAlign = 'center'; x.fillText('SOLO', cx, cy + 6); x.textAlign = 'left'; } } });
+  x.restore(); }
+// the investigators' case board (cork): WHO IS SOLO?, then the trace to London
+function boardFrame(x, W, H, t) { SF.corkBg(x, W, H); const CX = W / 2;
+  [[300, 300, '#fff59a'], [260, 820, '#bfe8ff'], [1760, 360, '#ffb8d8'], [1790, 860, '#c8f08a']].forEach(([cx, cy, bg], i) => SF.card(x, cx, cy, 260, 200, (i % 2 ? 0.06 : -0.05), SF.lines(5, '#3a3a48', ['ARMY', 'NAVY', 'NASA', 'AIR FORCE'][i]), { bg }));
+  x.save(); x.translate(CX, 230); x.fillStyle = '#fbfaf6'; x.fillRect(-440, -62, 880, 124); x.restore(); fitT(x, 'WHO IS SOLO?', CX, 232, 820, 84, '#c4282a');
+  SF.card(x, CX, 560, 480, 360, -0.02, (x2, w, h) => { x2.fillStyle = '#1a1a28'; x2.fillRect(14, 14, w - 28, h - 28); fitT(x2, '?', w / 2, h / 2, w, 220, '#ffd23a'); }, { pinCol: '#2a6ad8' });
+  if (t >= w_('caught', 'email')) { SF.card(x, CX, 930, 640, 200, 0.03, (x2, w, h) => { fitT(x2, 'EMAIL TRACED', w / 2, h * 0.36, w - 40, 54, '#1c2e6a'); fitT(x2, 'LONDON', w / 2, h * 0.72, w - 40, 70, '#c4282a'); }, { pinCol: '#ffd23a' });
+    x.strokeStyle = '#e8302a'; x.lineWidth = 10; x.beginPath(); x.moveTo(CX, 740); x.lineTo(CX, 830); x.stroke(); } }
+const w_ = W_;
+// the investigators' office TV: biggest hack; appeals; blocked
+function tvFrame(x, W, H, t) { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1a3a7a'); g.addColorStop(1, '#0e2050'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  portrait(x, W * 0.06, H * 0.1, W * 0.32, H * 0.6, GPORT);
+  let head = 'BIGGEST MILITARY HACK', sub = 'OF ALL TIME, SAYS AMERICA', bar = 'BRITISH MAN ACCUSED', bcol = '#c8282a';
+  if (t >= W_('court', 'Then')) { head = 'EXTRADITION'; sub = 'BLOCKED'; bar = 'BRITISH GOVERNMENT STEPS IN'; bcol = '#2aa84a'; }
+  else if (t >= W_('court', 'Appeal')) { head = 'APPEAL LOST'; sub = 'AGAIN'; bar = 'HE COULD BE SENT TO AMERICA'; }
+  x.fillStyle = '#c8282a'; x.fillRect(W * 0.42, H * 0.12, 380, 80); fitT(x, 'BREAKING', W * 0.42 + 190, H * 0.12 + 40, 350, 50, '#ffffff');
+  fitT(x, head, W * 0.69, H * 0.4, W * 0.54, 120, '#ffffff'); fitT(x, sub, W * 0.69, H * 0.58, W * 0.52, 90, '#ffd23a');
+  x.fillStyle = bcol; x.fillRect(0, H * 0.8, W, H * 0.2); fitT(x, bar, W / 2, H * 0.9, W * 0.92, 74, '#ffffff'); }
+let BKEY = '', TKEY = '';
+function screens(t) { const w = W_, b = B_;
+  draw(HG.screen, (x, W, H) => homeFrame(x, W, H, t));
+  draw(NG.wall, (x, W, H) => wallFrame(x, W, H, t));
+  draw(NG.alert, (x, W, H) => SN.drawAlert(x, W, H, t >= w('run', 'knocked') && t < b('caught') ? { head: 'NETWORK DOWN', sub: 'ARMY COMPUTERS OFFLINE', t } : { head: 'NETWORK ALERT', sub: 'UNAUTHORISED ADMIN LOGIN', t }));
+  const bk = 'b' + (t >= w('caught', 'email')); if (bk !== BKEY) { BKEY = bk; draw(FG.board, (x, W, H) => boardFrame(x, W, H, t)); }
+  const tk = t >= w('court', 'Then') ? 3 : t >= w('court', 'Appeal') ? 2 : 1; if (tk !== TKEY) { TKEY = tk; draw(FG.tv, (x, W, H) => tvFrame(x, W, H, t)); }
+  if (NG.tick) NG.tick(t); }
+// ---------- characters ----------
+// Gary: London technician, 2001; dark hair, navy jumper over a white shirt, grey trousers (same look everywhere)
+const GARY = makeSticky(THREE, { seed: 811, costume: { base: '#f4f2ee', coat: '#2a3a7a', lapels: '#1e2c62', buttons: '#2a3a7a', trousers: '#5a5e6a' }, hair: '#2a1a12', hat: 'none' });
+// the NASA operator who grabs the mouse; army network staff (olive uniforms); US investigators (suits)
+const OPER = makeSticky(THREE, { seed: 812, costume: { base: '#ffffff', coat: '#2a8ad8', lapels: '#1a6ab8', buttons: '#ffffff', tie: '#e8302a' }, hair: '#c89a5a', hat: 'none', glasses: true });
+const army = (seed, hair, o = {}) => makeSticky(THREE, { seed, costume: { base: '#c8b88a', coat: '#5a6a3a', lapels: '#4a5a2e', buttons: '#d8b84a', trousers: '#4a5a2e', belt: '#2a2a1e' }, hair, ...o });
+const SOL1 = army(821, '#3a2416'), SOL2 = army(822, '#1a1414', { longHair: true }), SOL3 = army(823, '#c89a5a', { glasses: true });
+const suit = (seed, hair, coat, o = {}) => makeSticky(THREE, { seed, costume: { base: '#f4f2ee', coat, lapels: K.shade(coat, 0.8), tie: '#1a1a22', buttons: '#c8c8d0' }, hair, ...o });
+const AG1 = suit(181, '#6a3a1e', '#2a3446', { glasses: true }), AG2 = suit(182, '#1a1416', '#3a3e4a', { longHair: true });
+// British police officers: navy uniforms with hi-vis yellow vests
+const cop = (seed, hair, o = {}) => makeSticky(THREE, { seed, costume: { base: '#f4f2ee', coat: '#1a2440', lapels: '#121a30', vest: '#d8f02a', buttons: '#c8c8d0', trousers: '#1a2440' }, hair, ...o });
+const COP1 = cop(831, '#1a1414'), COP2 = cop(832, '#c89a5a', { stubble: true });
+const CAST = [GARY, OPER, SOL1, SOL2, SOL3, AG1, AG2, COP1, COP2];
+CAST.forEach(c => { scene.add(c.root); c.root.visible = false; });
+
+// ---------- hand props ----------
+const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, ...o });
+const mkBox = (w, h, d, m, x = 0, y = 0, z = 0, p) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; if (p) p.add(b); return b; };
+const ctex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+// the beige computer tower the police carry out (held in both hands)
+const TOWER = new THREE.Group(); { const beige = std('#e4dcc4', { roughness: 0.55 }), dk = std('#2a2c34');
+  mkBox(0.2, 0.42, 0.44, beige, 0, 0, 0, TOWER); mkBox(0.16, 0.04, 0.012, dk, 0, 0.14, 0.222, TOWER); mkBox(0.16, 0.04, 0.012, dk, 0, 0.08, 0.222, TOWER);
+  const led = mkBox(0.02, 0.02, 0.012, std('#2aff6a', { emissive: '#2aff6a', emissiveIntensity: 1 }), 0.06, -0.12, 0.222, TOWER); }
+// an evidence bag label on the tower
+const TAG = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.1), new THREE.MeshStandardMaterial({ map: ctex(320, 200, (x, w, h) => { x.fillStyle = '#fff6c8'; x.fillRect(0, 0, w, h); x.fillStyle = '#c4282a'; x.font = '800 54px Poppins'; x.textAlign = 'center'; x.fillText('EVIDENCE', w / 2, 80); x.fillStyle = '#1a1a22'; x.font = '700 34px Poppins'; x.fillText('CASE: SOLO', w / 2, 150); }) }));
+TAG.position.set(0.101, 0.05, 0); TAG.rotation.y = Math.PI / 2; TOWER.add(TAG);
+const HANDHELD = [TOWER];
+const WORLDPROPS = [];
+[...HANDHELD].forEach(p => { addInk(THREE, p, 0.003); p.traverse(m => (m.userData.noCheck = true)); });
+const holdIn = (c, prop, side = 'r', o = {}) => { const g = c.hand(side); g.add(prop); prop.position.set(...(o.p || [0, 0, 0])); prop.rotation.set(...(o.r || [0, 0, 0])); prop.visible = true; return prop; };
+const putAt = (prop, set, x, y, z, ry = 0) => { prop.visible = true; prop.position.set(x + set.position.x, y, z + set.position.z); prop.rotation.set(0, ry, 0); return prop; };
+// ---------- camera helpers ----------
+const D2R = Math.PI / 180;
+function frame(tg, width, yaw, elev = 8, fov = 38) { const hf = 2 * Math.atan(Math.tan(fov * D2R / 2) * W / H), d = width / 2 / Math.tan(hf / 2);
+  const dir = V(Math.sin(yaw * D2R) * Math.cos(elev * D2R), Math.sin(elev * D2R), Math.cos(yaw * D2R) * Math.cos(elev * D2R)); return { p: tg.clone().addScaledVector(dir, d), l: tg.clone(), fov }; }
+const mix = (A, B, k, dof) => ({ p: A.p.clone().lerp(B.p, k), l: A.l.clone().lerp(B.l, k), fov: lerp(A.fov, B.fov, k), dof });
+const move = (A, B, dof = 0) => (u) => mix(A, B, ease(0, 1, u), dof);
+// a held shot with a slow push: same framing, width shrinking by 12-15 %, yaw drifting a few degrees
+const push = (tg, w, yaw, el, fov, dof = 0.5, o = {}) => move(frame(tg, w, yaw, el, fov), frame(o.tg2 || tg, w * (o.k ?? 0.86), yaw + (o.dy ?? -5), el, fov), dof);
+const At = (set, x, y, z) => V(x + set.position.x, y, z + set.position.z);
+const Hm = (x, z, y = 0) => At(HOME, x, y, z), Rm = Hm, Nt = (x, z, y = 0) => At(NET, x, y, z), Fb = (x, z, y = 0) => At(FBI, x, y, z);
+const LIVELY = new Set(['idle', 'hips', 'shrug', 'point', 'raise', 'head', 'hold', 'slump', 'clutch', 'grab', 'cross', 'wave', 'cheer', 'raise']);
+function place(c, p, ry = 0, pose = 'idle', expr = 'neutral', t = 0, o = {}) { c._pose = pose; c.root.visible = true; c.root.position.copy(p);
+  if (LIVELY.has(pose) && !o.still) { const ph = CAST.indexOf(c) * 1.93 + (o.ph || 0), a = t * 0.9 + ph;
+    ry += (Math.sin(a) * 0.5 + Math.sin(a * 2.3 + 1.1) * 0.3) * 0.42 * (o.look ?? 1);
+    const sh = Math.sin(t * 1.3 + ph) * 0.05 * c.root.scale.x; c.root.position.x += sh * Math.cos(ry); c.root.position.z -= sh * Math.sin(ry); }
+  c.root.rotation.set(0, ry, 0); c.pose(pose, t, pose === 'idle' && !o.still ? { gest: 1, ph: CAST.indexOf(c) * 1.93, ...o } : o); c.face(expr, t, o.talk || 0); c.face2cam(cam, o.k2c ?? 0.8); }
+function walkTo(c, a, b, u, u0, u1, ry, pose, expr, t, o = {}) { const k = ease(u0, u1, u), moving = u > u0 && u < u1;
+  const p = a.clone().lerp(b, k), d = b.clone().sub(a);
+  if (moving) { const yaw = Math.atan2(d.x, d.z); c._pose = 'walk'; c.root.visible = true; c.root.position.copy(p); c.root.rotation.set(0, yaw, 0); c.pose(o.run ? 'run' : 'walk', t, o); c.face(expr, t, 0); c.face2cam(cam); }
+  else place(c, p, u <= u0 ? (o.ry0 ?? ry) : ry, u <= u0 ? (o.pose0 || pose) : pose, expr, t, o); }
+// the hacker at his desk: seated, hands on the keyboard, typing at a given rate (0 = still, 1 = steady, 2 = frantic)
+const DESK = [0, -0.8];
+function typer(c, t, rate = 1, expr = 'focus', o = {}) { const a = t * (8 + rate * 6), j = rate ? 0.018 * rate : 0;
+  const hl = [-0.14, 1.07 + Math.max(0, Math.sin(a)) * j, 0.68], hr = [0.14, 1.07 + Math.max(0, Math.sin(a * 1.13 + 1.7)) * j, 0.68];
+  place(c, (o.at || Rm)(...(o.pos || DESK)), Math.PI + (o.turn || 0), 'sit', expr, t, { seat: 0.5, hl: o.hl || hl, hr: o.hr || hr, k2c: o.k2c ?? 0.55 }); }
+const RY = (deg) => deg * D2R;
+const S = []; const shot = (t, env, set, camf, act, o = {}) => S.push({ t, env, set, camf, act, ...(set === 'home' ? { noFit: 1 } : {}), ...o });
+// ===================== SHOTS =====================
+// HOME = Gary's London home office (hero CRT). NET = the army network operations room (video wall). FBI = the US investigators' office.
+const HA = HG.anchors, HC = HG.cams, NA = NG.anchors, NC = NG.cams, FA = FG.anchors, FC = FG.cams;
+const VW = (set, p, l, fov) => ({ p: At(set, p[0], p[1], p[2]), l: At(set, l[0], l[1], l[2]), fov });
+const pv = (set, p1, l1, f1, p2, l2, f2, dof = 0.5) => move(VW(set, p1, l1, f1), VW(set, p2, l2 || l1, f2 || f1), dof);
+const toward = (p, l, k) => p.map((v, i) => v + (l[i] - v) * k);
+const camOf = (set, c, k = 0.1, dof = 0.4) => pv(set, c.p, c.l, c.fov, toward(c.p, c.l, k), c.l, c.fov - 1, dof);
+const faceCam = (set, x, z, yaw, y = 1.5, w = 1.25, el = 4, dof = 0.6, fov = 36) => { const tg = At(set, x, y, z); return move(frame(tg, w, yaw, el, fov), frame(tg, w * 0.88, yaw - 4, el, fov), dof); };
+// per-frame prop state (reset every frame in renderShot)
+let HDOOR = 0, NDOOR = 0, CHAIROFF = 0;
+function propsFrame(t) { if (HG.doorOpen) HG.doorOpen(HDOOR); if (NG.doorOpen) NG.doorOpen(NDOOR); if (HG.chair) HG.chair.visible = !CHAIROFF; }
+const P2 = Math.PI;
+const at = (c, set, a, pose, expr, t, o = {}) => place(c, At(set, a[0], o.y ?? 0, a[2]), (a[3] || 0) + (o.dry || 0), pose, expr, t, o);
+// Gary at his desk
+const gary = (t, rate = 1, expr = 'focus', o = {}) => typer(GARY, t, rate, expr, { k2c: 0.6, ...o });
+// the army room: staff at the desks (seated, facing the wall), the NASA operator at the tech seat
+const deskSit = (c, i, t, rate = 0.8, expr = 'focus', o = {}) => { const s = NA.deskSeats[i]; typer(c, t, rate, expr, { at: Nt, pos: [s[0], s[2]], k2c: 0.35, ...o }); };
+const standers = (t, expr = 'focus', pose = 'idle', o = {}) => { const S_ = NA.stand; at(SOL1, NET, S_[0], pose, expr, t, o); at(SOL2, NET, S_[1], o.p2 || pose, expr, t, o); at(SOL3, NET, S_[2], pose, expr, t, o); };
+// investigators' office
+const SEAT = FA.agentSeats[0];
+const agentDesk = (c, t, rate = 1, expr = 'focus', o = {}) => typer(c, t, rate, expr, { at: Fb, pos: [SEAT[0], SEAT[2]], k2c: 0.55, ...o });
+const TVTWO = (k = 0.08) => pv(FBI, [3.2, 1.6, 1.4], [3.2, 1.45, -3.9], 52, [3.2, 1.58, 1.0], null, 51, 0.3);
+const garyFront = (w = 1) => pv(HOME, [0.62, 1.34, -1.92], [0.0, 1.22, -0.8], 52 * w, [0.55, 1.33, -1.86], null, 49 * w, 0.5);
+const CORK = () => pv(HOME, [1.5, 1.55, -1.2], [3.4, 1.5, -1.2], 50, [1.75, 1.55, -1.2], null, 48, 0.3);
+
+// ---- HOOK: the army network room in alarm; his screen: the doors wide open
+shot(0, 'net', 'net', camOf(NET, NC.wide, 0.12), (u, t) => { standers(t, 'shock', 'point', { p2: 'head' }); deskSit(OPER, 1, t, 2, 'shock'); }, {});
+shot(W_('hook', 'And'), 'home', 'home', camOf(HOME, HC.screen, 0.1, 0.2), (u, t) => { CHAIROFF = 1; }, { xf: 1 });
+// ---- WHO: meet Gary; the forum; flying saucers, free energy; night after night
+shot(B_('who'), 'home', 'home', garyFront(), (u, t) => { gary(t, 0.4, 'neutral'); }, { xf: 1 });
+shot(W_('who', 'In'), 'home', 'home', camOf(HOME, HC.screen, 0.1, 0.2), (u, t) => { CHAIROFF = 1; });
+shot(W_('who', 'flying'), 'home', 'home', CORK(), (u, t) => { });
+shot(W_('who', 'So'), 'home', 'home', camOf(HOME, HC.wide, 0.08), (u, t) => { gary(t, 1, 'focus'); });
+// ---- TRICK: almost embarrassing; the knocking program; IS YOUR PASSWORD BLANK?; yes; access granted; nobody noticed
+shot(B_('trick'), 'home', 'home', garyFront(), (u, t) => { gary(t, 0, 'smug'); });
+shot(W_('trick', 'wrote'), 'home', 'home', pv(HOME, [0.95, 1.45, -1.95], [-0.05, 1.12, -0.95], 58, [0.85, 1.43, -1.9], null, 55, 0.4), (u, t) => { gary(t, 1.6, 'focus'); });
+shot(W_('trick', 'military'), 'home', 'home', camOf(HOME, HC.screen, 0.1, 0.2), (u, t) => { CHAIROFF = 1; });
+shot(W_('trick', 'Shockingly'), 'home', 'home', garyFront(), (u, t) => { gary(t, 0, 'surprised'); });
+shot(W_('trick', 'No'), 'home', 'home', camOf(HOME, HC.screen, 0.1, 0.2), (u, t) => { CHAIROFF = 1; });
+shot(W_('trick', 'He', 2), 'net', 'net', camOf(NET, NC.wide, 0.1), (u, t) => { at(SOL1, NET, NA.stand[0], 'cross', 'bored', t); at(SOL3, NET, NA.stand[2], 'hold', 'happy', t); deskSit(OPER, 1, t, 0.6, 'bored'); deskSit(SOL2, 0, t, 0.5, 'neutral'); }, { xf: 1 });
+// ---- HAUL: nearly a hundred computers; file after file; the photo loading; the operator grabs the mouse; disconnected
+shot(B_('haul'), 'net', 'net', camOf(NET, NC.wall, 0.1, 0.2), (u, t) => { });
+shot(W_('haul', 'read'), 'home', 'home', camOf(HOME, HC.screen, 0.1, 0.2), (u, t) => { CHAIROFF = 1; }, { xf: 1 });
+shot(W_('haul', 'He', 3), 'home', 'home', garyFront(), (u, t) => { gary(t, 0, 'surprised'); });
+shot(W_('haul', 'silver'), 'home', 'home', camOf(HOME, HC.screen, 0.14, 0.2), (u, t) => { CHAIROFF = 1; });
+shot(W_('haul', 'loaded'), 'net', 'net', camOf(NET, NC.tech, 0.08), (u, t) => { deskSit(OPER, 1, t, 2, 'shock'); }, { xf: 1 });
+shot(W_('haul', 'grabbed'), 'home', 'home', camOf(HOME, HC.screen, 0.1, 0.2), (u, t) => { CHAIROFF = 1; }, { xf: 1 });
+// ---- RUN: he kept going; the army network going down; the alarm room; his message; who is SOLO?
+shot(B_('run'), 'home', 'home', garyFront(), (u, t) => { gary(t, 1.4, 'angry'); });
+shot(W_('run', 'say'), 'net', 'net', camOf(NET, NC.wall, 0.1, 0.2), (u, t) => { }, { xf: 1 });
+shot(W_('run', 'day'), 'net', 'net', camOf(NET, NC.wide, 0.12), (u, t) => { standers(t, 'shock', 'head', { p2: 'point' }); deskSit(OPER, 1, t, 2, 'worried'); });
+shot(W_('run', 'He', 3), 'net', 'net', camOf(NET, NC.wallClose, 0.1, 0.2), (u, t) => { });
+shot(W_('run', 'So'), 'fbi', 'fbi', camOf(FBI, FC.boardClose, 0.16, 0.3), (u, t) => { }, { xf: 1, noFit: 1 });
+// ---- CAUGHT: he never hid; the remote tool; traced to his email; police at the door; the computer carried out
+shot(B_('caught'), 'home', 'home', camOf(HOME, HC.wide, 0.08), (u, t) => { gary(t, 0.8, 'focus'); }, { xf: 1 });
+shot(W_('caught', 'To'), 'net', 'net', camOf(NET, NC.wall, 0.1, 0.2), (u, t) => { }, { xf: 1 });
+shot(W_('caught', 'believes'), 'fbi', 'fbi', pv(FBI, toward(FC.board.p, FC.board.l, -0.3), FC.board.l, FC.board.fov, toward(FC.board.p, FC.board.l, -0.22), null, FC.board.fov, 0.3), (u, t) => { at(AG1, FBI, FA.boardStandCam[0], 'point', 'focus', t, { look: 0.2 }); at(AG2, FBI, FA.boardStandCam[1], 'cross', 'neutral', t, { look: 0.2 }); }, { xf: 1, noFit: 1 });
+shot(W_('caught', 'In'), 'home', 'home', camOf(HOME, HC.door, 0.06), (u, t) => { HDOOR = ease(0, 0.3, u);
+  walkTo(COP1, Hm(2.9, 4.4), Hm(2.75, 2.2), u, 0.2, 0.75, P2, 'idle', 'focus', t); walkTo(COP2, Hm(2.95, 5.05), Hm(2.95, 4.55), u, 0.3, 0.95, P2, 'idle', 'focus', t); }, { xf: 1 });
+shot(W_('caught', 'Officers'), 'home', 'home', pv(HOME, [0.1, 1.5, 3.1], [-0.15, 1.15, -0.4], 56, [0.08, 1.48, 2.85], null, 54, 0.4), (u, t) => { HDOOR = 1; at(GARY, HOME, [-0.7, 0, 0.35, 0.35], 'head', 'shock', t);
+  walkTo(COP1, Hm(0.45, -0.35), Hm(0.3, 0.3), u, 0.05, 0.9, 0, 'hold', 'focus', t); holdIn(COP1, TOWER, 'r', { p: [-0.11, 0.0, 0.1] }); at(COP2, HOME, [-1.3, 0, -0.55, 0.5], 'point', 'angry', t); });
+// ---- COURT: biggest hack ever; ten years; appeal after appeal; blocked; never tried
+shot(B_('court'), 'fbi', 'fbi', camOf(FBI, FC.tv, 0.1, 0.2), (u, t) => { }, { xf: 1, noFit: 1 });
+shot(W_('court', 'He'), 'home', 'home', garyFront(), (u, t) => { gary(t, 0, 'worried'); }, { xf: 1 });
+shot(W_('court', 'Appeal'), 'fbi', 'fbi', camOf(FBI, FC.tv, 0.12, 0.2), (u, t) => { }, { xf: 1, noFit: 1 });
+shot(W_('court', 'Then'), 'fbi', 'fbi', TVTWO(), (u, t) => { at(AG1, FBI, [2.7, 0, -2.6, 0.15], 'shrug', 'angry', t); at(AG2, FBI, [3.7, 0, -2.6, -0.15], 'head', 'shock', t); }, { noFit: 1 });
+// ---- PAYOFF: the most secret computers; nobody had locked the door; do you think he saw a UFO?
+shot(B_('payoff'), 'net', 'net', camOf(NET, NC.wall, 0.1, 0.2), (u, t) => { }, { xf: 1 });
+shot(W_('payoff', 'What'), 'home', 'home', camOf(HOME, HC.screen, 0.12, 0.2), (u, t) => { CHAIROFF = 1; }, { xf: 1 });
+shot(W_('payoff', 'Do'), 'home', 'home', camOf(HOME, HC.window, 0.1), (u, t) => { at(GARY, HOME, HA.windowFacingIn, 'idle', 'sceptical', t, { look: 0.3 }); });
+
+// ---------- background life ----------
+const COATS = ['#e8302a', '#2a6ad8', '#2aa84a', '#ffb21a', '#8a4ad8', '#1a8a9a', '#ff7aa8', '#3a3e4a', '#d8642a'];
+const guest = (i) => makeSticky(THREE, { seed: 300 + i, costume: { base: COATS[i % 9], coat: COATS[i % 9], lapels: K.shade(COATS[i % 9], 0.75), buttons: '#1a1a1e', neckerchief: COATS[(i + 4) % 9] }, hair: ['#3a2416', '#c89a5a', '#1a1414', '#7a3a1e'][i % 4], hat: 'none', glasses: i === 5, longHair: i % 3 === 1 });
+const EXTRAS = []; for (let i = 0; i < 8; i++) EXTRAS.push(guest(i + 10));
+const OFFICE = [makeSticky(THREE, { seed: 190, costume: { base: '#f4f2ee', coat: '#4a3a6a', lapels: '#3e3058', buttons: '#c8a050' }, hair: '#1a1416', longHair: true }), makeSticky(THREE, { seed: 191, costume: { base: '#d8642a', trousers: '#2a2a34', belt: '#1a1a1e', buttons: '#d8642a' }, hair: '#6a3a1e', glasses: true })];
+[...EXTRAS, ...OFFICE].forEach(c => { scene.add(c.root); c.root.visible = false; CAST.push(c); });
+function ambient(s, t) {
+  if (s.set === 'fbi' && !s.noOffice) { const g = FA.agentSeats[1]; typer(OFFICE[0], t + 0.7, 0.9, 'focus', { at: Fb, pos: [g[0], g[2]], k2c: 0.3 }); at(OFFICE[1], FBI, FA.printer, 'idle', 'neutral', t, { look: 0.4 }); }
+  if (s.set === 'net' && !s.noShop) { const S_ = NA.stand; at(EXTRAS[2], NET, [S_[2][0] + 1.6, 0, S_[2][2] + 0.4, S_[2][3] || 0], 'idle', 'neutral', t, { look: 0.4 }); }
+}
+// ---------- camera fit: pull in front of anything between the lens and the subject ----------
+const ray = new THREE.Raycaster(), fitCache = new Map();
+function fitShot(si) { if (fitCache.has(si)) return fitCache.get(si); const s = S[si]; let k = 1;
+  const OCC = []; SETS[s.set].traverse(o => { if (o.isMesh && !o.userData.ink && !o.userData.noFit && !(o.material && o.material.transparent)) OCC.push(o); });
+  const vis = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  const sides = []; const seen = new Set(); OCC.forEach(o => { if (!seen.has(o.material)) { seen.add(o.material); sides.push([o.material, o.material.side]); o.material.side = THREE.DoubleSide; } });
+  for (const u of [0, 0.5, 1]) { const c = s.camf(u), dir = c.p.clone().sub(c.l), d = dir.length(); ray.set(c.l, dir.normalize()); ray.far = d; ray.camera = cam;
+    const hits = ray.intersectObjects(OCC, false).filter(h => vis(h.object) && h.distance > 0.25); if (hits.length) k = Math.min(k, (hits[0].distance - 0.1) / d); }
+  sides.forEach(([m, sd]) => (m.side = sd)); k = Math.max(k, 0.3); fitCache.set(si, k); return k; }
+
+// ---------- captions (spoken numbers become figures), the hook label and the beat chips ----------
+const capEl = document.querySelector('#cap span'), labEl = document.getElementById('lab'), chipEl = document.querySelector('#chip span');
+const CAPS = WORDS.map(w => clean(w.w));
+{ const lw = WORDS.map(w => clean(w.w).toLowerCase()); const NUMS = [[['two', 'thousand', 'and', 'one'], '2001'], [['two', 'thousand', 'and', 'two'], '2002'], [['two', 'thousand'], '2,000'], [['ten', 'years'], '10 YEARS'], [['mckinnon'], 'MCKINNON']];
+  for (let i = 0; i < lw.length; i++) for (const [seq, txt] of NUMS) if (seq.every((s, k) => lw[i + k] === s)) { CAPS[i] = txt; for (let k = 1; k < seq.length; k++) CAPS[i + k] = ''; i += seq.length - 1; break; } }
+function caption(t) { let ci = -1; WORDS.forEach((w, i) => { if (t >= w.s - 0.08 && t < w.e + 0.12) ci = i; }); if (ci < 0) { capEl.textContent = ''; return; }
+  let j = ci; while (!CAPS[j] && j > 0) j--; capEl.textContent = CAPS[j]; capEl.style.color = '#ffffff';
+  const k = clamp((t - WORDS[j].s + 0.08) / 0.09); capEl.style.transform = `scale(${0.82 + 0.18 * k})`; capEl.style.opacity = capEl.textContent ? k : 0; }
+const HOOKL = (SCRIPT.beats[0].label || '').replace(/\*(.+?)\*/g, '<b>$1</b>');
+function labels(t) { const b1 = TL.beats[1];
+  if (t < b1.start - 0.1) { if (labEl.innerHTML !== HOOKL) labEl.innerHTML = HOOKL; const k = clamp(t / 0.18); labEl.style.opacity = 1; labEl.style.transform = `scale(${0.7 + 0.3 * k})`; } else labEl.style.opacity = 0;
+  let txt = '', k = 0; TL.beats.forEach((b, i) => { const lb = SCRIPT.beats[i] && SCRIPT.beats[i].label; if (i > 0 && lb && t >= b.start - 0.05 && t < b.start + 1.9) { txt = lb; k = clamp((t - b.start + 0.05) / 0.15) * clamp((b.start + 1.9 - t) / 0.2); } });
+  const html = txt.replace(/\*(.+?)\*/g, '<b>$1</b>'); if (chipEl.innerHTML !== html) chipEl.innerHTML = html; chipEl.style.opacity = txt ? k : 0; chipEl.style.transform = `scale(${0.6 + 0.4 * k})`; }
+
+// ---------- per frame ----------
+const Q = new URLSearchParams(location.search), TEST = Q.get('shot');
+const shotAt = (t) => { let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k].t) i = k; return i; };
+const XF = 5 / 30;   // 5-frame crossfade on a change of place or time (george: no whips)
+const xfEl = document.getElementById('xf'), xfCtx = xfEl.getContext('2d'), glEl = document.getElementById('gl');
+function renderShot(si, t, test) {
+  const s = S[si], nxt = S[si + 1], u = t - s.t, len = (nxt ? nxt.t : DUR) - s.t, un = test ? 0.5 : clamp(u / len);
+  CAST.forEach(c => { c.root.visible = false; });
+  HANDHELD.forEach(g => { if (g.parent) g.parent.remove(g); g.visible = true; }); WORLDPROPS.forEach(p => (p.visible = false));
+  for (const k in SETS) SETS[k].visible = k === s.set;
+  setEnv(s.env);
+  HDOOR = 0; NDOOR = 0; CHAIROFF = 0;
+  const c = s.camf(un); const fk = test || s.noFit ? 1 : fitShot(si);
+  if (fk < 0.999) { c.p.sub(c.l).multiplyScalar(fk).add(c.l); c.fov = Math.min(80, 2 * Math.atan(Math.tan(c.fov * D2R / 2) / fk) / D2R); }
+  if (Q.get('p')) { const p = Q.get('p').split(',').map(Number), l = Q.get('l').split(',').map(Number); const o = SETS[s.set].position; c.p = V(p[0] + o.x, p[1], p[2] + o.z); c.l = V(l[0] + o.x, l[1], l[2] + o.z); c.fov = +(Q.get('fov') || 40); }
+  cam.position.copy(c.p); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.lookAt(c.l);
+  s.act(un, t); ambient(s, t); propsFrame(t);
+  
+  L.whip(0, 0); L.dof(c.p.distanceTo(c.l), (c.dof || 0) * 0.35, 0.8);
+  SKY.position.copy(cam.position);
+  const half = false ? Math.min(40, Math.max(12, c.p.distanceTo(c.l) * 0.9)) : (c.p.distanceTo(c.l) > 20 ? 30 : 10); const sc = sun.shadow.camera; if (sc.right !== half) { sc.left = sc.bottom = -half; sc.right = sc.top = half; sc.updateProjectionMatrix(); }
+  const cv = c.p.clone().sub(c.l), az = Math.atan2(cv.x, cv.z) + (s.sunYaw ?? 50) * D2R, el = (s.sunEl ?? ENV[curEnv].sunEl ?? 34) * D2R;
+  const dir = V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); if (ENV[curEnv].sunFixed) dir.copy(ENV[curEnv].sunFixed).normalize(); if (ENV[curEnv].sky) SKY.material.uniforms.sd.value.copy(ENV[curEnv].sunDir || dir); const f = snapFocus(c.l.clone(), dir, half); sun.target.position.copy(f); sun.position.copy(f).add(dir.clone().normalize().multiplyScalar(60));
+  scene.updateMatrixWorld(true);
+}
+window.renderFrame = (t) => {
+  if (Q.get('set')) { const si = S.findIndex(s => s.set === Q.get('set')); screens(t); renderShot(si, t, true); if (!window.NODRAW) L.render(); caption(-1); labels(-1); return; }
+  const si = TEST != null ? +TEST : shotAt(t), s = S[si], u = t - s.t;
+  screens(t);
+  xfEl.style.opacity = 0;
+  if (TEST == null && s.xf && si > 0 && u < XF && !window.NODRAW) {   // crossfade: draw the outgoing shot's last frame on top, fading out
+    renderShot(si - 1, s.t - 1 / 30, false); L.render(); xfCtx.clearRect(0, 0, W, H); xfCtx.drawImage(glEl, 0, 0); xfEl.style.opacity = 1 - u / XF; }
+  renderShot(si, t, TEST != null);
+  caption(t); labels(t);
+  if (window.NODRAW) return;
+  L.render();
+};
+window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, root: c.root, head: c.head, seat: ['sit'].includes(c._pose) ? [HOME, NET, FBI] : null })).filter(a => a.root.visible) };
+window.DURATION = DUR; window.SHOTS = S.map(s => s.t);
+renderFrame(0); window.READY = true; window.DONE = true;
+</script></body></html>
