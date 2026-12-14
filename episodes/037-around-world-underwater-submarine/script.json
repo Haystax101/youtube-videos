@@ -1,0 +1,217 @@
+{
+ "title": "They sailed around the world underwater in a submarine",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": false,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 0.3,
+ "music": {
+  "mood": "epic"
+ },
+ "pronounce": {
+  "Magellan": "Ma-jell-an"
+ },
+ "label": "AROUND THE WORLD *UNDERWATER*",
+ "experiment": {
+  "vars": {
+   "music": "epic",
+   "ending_cta": "would_you",
+   "speed": 1.12,
+   "narrator": "chatterbox_michael",
+   "hook_form": "statement",
+   "format": "gary_you",
+   "premise": "true_history",
+   "ending": "better",
+   "look": "ricks",
+   "length": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d"
+  },
+  "ending_cta": "would_you",
+  "hypothesis": "A warm 'you' adventure history like 026 snow cruiser and 031 pianos (our winners), with a statement hook, epic music, the slow 1.12 pace and a would_you question.",
+  "scores": {
+   "fact": 5,
+   "arc": 4,
+   "hook": 4,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "USS Triton made the first submerged circumnavigation (Operation Sandblast), 24 February to 25 April 1960: 26,723 nautical miles in 60 days 21 hours, roughly following Magellan's route.",
+    "source": "Wikipedia 'Operation Sandblast'; Wikipedia 'USS Triton (SSRN-586)'"
+   },
+   {
+    "claim": "Only the chief quartermaster knew the real mission at the start; the crew were told of a Caribbean test trip; Captain Edward Beach told them at sea: 'We're going around the world, nonstop. And we're going to do it entirely submerged.'",
+    "source": "Wikipedia 'Operation Sandblast'"
+   },
+   {
+    "claim": "On 1 March a radarman had kidney stones while a reactor malfunctioned and the fathometer failed; on 5 March off Montevideo Triton broached only her sail and he was taken by whaleboat to USS Macon.",
+    "source": "Wikipedia 'Operation Sandblast'"
+   },
+   {
+    "claim": "Triton could not make oxygen from seawater, so nightly snorkelling ventilated the ship; the reactor needs no air.",
+    "source": "Wikipedia 'Operation Sandblast'"
+   },
+   {
+    "claim": "On 1 April 1960, near the Magellan monument on Mactan, 19-year-old fisherman Rufino Baring in a dugout canoe spotted the periscope, the only unauthorised person to see Triton; he was photographed through the periscope and reportedly thought he had met a sea monster.",
+    "source": "Wikipedia 'Operation Sandblast' (citing National Geographic, November 1960)"
+   },
+   {
+    "claim": "President Eisenhower announced the voyage at the White House on 10 May 1960.",
+    "source": "Wikipedia 'Operation Sandblast'"
+   }
+  ],
+  "fish": "#580 (No Such Thing as Bin Day on a Nuclear Submarine): the first submarine to go around the world was seen by only one civilian, a Filipino kayaker who thought it was a sea monster"
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Sail around the world without ever coming up, and only one person sees you."
+    }
+   ],
+   "hook": true,
+   "label": "AROUND THE WORLD *UNDERWATER*"
+  },
+  {
+   "id": "setting",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's nineteen sixty. You're a sailor on a giant new American nuclear submarine."
+    }
+   ],
+   "label": "1960"
+  },
+  {
+   "id": "secret",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The crew thinks it's a normal test trip. Almost nobody knows the real plan."
+    }
+   ]
+  },
+  {
+   "id": "reveal",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then the captain announces it. You're going around the world, nonstop, entirely underwater."
+    }
+   ],
+   "label": "*NONSTOP*"
+  },
+  {
+   "id": "route",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You follow the route of the explorer Magellan."
+    }
+   ]
+  },
+  {
+   "id": "trouble",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then, on one awful day, a sailor gets kidney stones, a reactor breaks, and the depth finder dies."
+    }
+   ],
+   "label": "DAY 6"
+  },
+  {
+   "id": "transfer",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Off South America, only the tower pokes out of the waves, and he's rowed across to a warship."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So how do you breathe for two months without surfacing?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, the nuclear reactor needs no air, and at night you raise a tube to suck in fresh air."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like a whole ship full of people breathing through one snorkel."
+    }
+   ]
+  },
+  {
+   "id": "witness",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Halfway round, near the spot where Magellan was killed, a teenage fisherman in a wooden canoe spots your periscope."
+    }
+   ],
+   "label": "DAY 37"
+  },
+  {
+   "id": "photo",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You photograph him through the periscope. He thinks he's just met a sea monster."
+    }
+   ]
+  },
+  {
+   "id": "finish",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Two months later you're home, and the president tells the world."
+    }
+   ],
+   "label": "DAY 60"
+  },
+  {
+   "id": "irony",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The most secret voyage on Earth had one witness, and he thought it was a sea monster."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Would you have stayed underwater for two months?"
+    }
+   ]
+  }
+ ]
+}
