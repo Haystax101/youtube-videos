@@ -227,7 +227,7 @@ const spinFor = (kk) => { const p = GLOBE.userData.routeAt(kk); return -Math.ata
   (u, t) => { props0(); const j = ease(T.reactor, T.reactor + 0.12, t);
     pl(YOU, P(EN, 0.45, 0, zb + 3.2), RY(-20), 'idle', [[0, 'focus'], [T.reactor + 0.05, 'shock']], t, { still: true, hl: j > 0 ? [-0.45, lerp(0.8, 1.55, j), 0.2] : undefined, hr: j > 0 ? [0.45, lerp(0.8, 1.55, j), 0.2] : undefined });
     YOU.body.position.y += 0.12 * Math.sin(Math.PI * clamp((t - T.reactor) / 0.35)); YOU.root.updateMatrixWorld(true); },
-  S_('a_engine', { dofType: 'ms', dofSeq: [[T.depth, 'insert']], alarm: (t) => ease(T.reactor - 0.08, T.reactor + 0.05, t), depthDead: T.dies + 0.05, glow: 1, kicks: [[T.dies + 0.05, 0.5]] }));
+  S_('a_engine', { dofType: 'ms', dofSeq: [[T.depth, 'insert']], alarm: (t) => ease(T.reactor - 0.08, T.reactor + 0.05, t), depthDead: T.dies + 0.05, glow: 1 }));
   fx(T.dies + 0.05, 'impact', () => DFp.clone().add(V(0.12, 0.1, 0.12)), 0.35); fx(T.dies + 0.1, 'smoke', () => DFp.clone().add(V(0.05, 0.25, 0.1)), 0.35); }
 
 // ================= BEAT 6: "Off South America, only the tower pokes out of the waves, and he's rowed across to a warship."
