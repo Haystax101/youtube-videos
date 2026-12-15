@@ -1,0 +1,10 @@
+// ---------- environment per shot ----------
+let curEnv = '';
+function setEnv(name) { if (name === curEnv) return; curEnv = name; const E = ENV[name];
+  if (E.sky) SKY.material.userData.set(E); scene.environment = envMapFor(name); SKY.visible = !!E.sky;
+  scene.fog.color.set(E.fog[0]); scene.fog.near = E.fog[1]; scene.fog.far = E.fog[2];
+  hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+  renderer.toneMappingExposure = E.exp; L.bloomPass.strength = E.bloom ?? 0.32;
+  scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial && o.material.userData.glowK === undefined) o.material.envMapIntensity = (o.material.userData.env ?? 1) * E.env * 0.6; });
+  GLOWS.forEach(m => (m.emissiveIntensity = m.userData.glowK * (E.lamps ? 1 : 0.5)));
+  LIGHTS.forEach(({ light, base, kind }) => (light.intensity = base * (kind === 'lamp' ? (E.lamps ? 1 : 0.6) : 1))); }

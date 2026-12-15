@@ -1,0 +1,46 @@
+<script type="module">
+// Dark story 021 "CIA schoolboy": Kane Gamble, 15, from his bedroom in Coalville, England, phoned US phone and email
+// companies pretending to be their staff and the CIA director, got into John Brennan's email (2015), took over the
+// Homeland Security secretary's home internet, and talked FBI help desks into a police portal. Sources: the judge's
+// sentencing remarks (R v Gamble, 2018) and press, in script.json. 007 sticky look staged by writing/sluth-formula.md:
+// home set = his bedroom (hero laptop + headset); the customer-care call centre (hero agent screen); an American living
+// room (the TV); the FBI office (case board, portal, TV news).
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { makeLook } from '../../../prototypes/smol-look/look.js';
+import { addInk } from '../../../prototypes/smol-look/bighead.js';
+import { makeSticky } from '../../../prototypes/sticky-look/sticky.js';
+import * as K from '../../../prototypes/sticky-look/kit.js';
+import * as SR from './sets_room.js';
+import * as ST from './sets_tech.js';
+import * as SF from './sets_fbi.js';
+await document.fonts.load('800 40px Poppins'); await document.fonts.load('700 40px Poppins');
+const TL = await (await fetch('./timeline.json')).json();
+const SCRIPT = await (await fetch('./script.json')).json();
+const W = 1080, H = 1920, DUR = TL.duration + 0.4;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const WORDS = TL.beats.flatMap((b, bi) => b.words.map(w => ({ ...w, bi })));
+const clean = w => w.replace(/[^A-Za-z0-9'-]/g, '');
+const WT = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi === bi && clean(w.w).toLowerCase() === word.toLowerCase() && ++c === n) return w.s; throw new Error(`no word ${word} in beat ${bi}`); };
+const WE = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi === bi && clean(w.w).toLowerCase() === word.toLowerCase() && ++c === n) return w.e; throw new Error(`no word ${word} in beat ${bi}`); };
+const BS = (bi) => TL.beats[bi].start;
+const BE = (bi) => (TL.beats[bi + 1] ? TL.beats[bi + 1].start : DUR);
+const BI = Object.fromEntries(SCRIPT.beats.map((b, i) => [b.id, i]));
+
+// ---------- renderer ----------
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.03, 3000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass }, exposure: 1.0, sat: 1.14, warm: 0.02, bloom: 0.32 });
+const renderer = L.renderer; L.bloomPass.threshold = 0.9; L.bloomPass.strength = 0.32;
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffe3b8', 3.0); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025;
+{ const sc = sun.shadow.camera; sc.left = sc.bottom = -12; sc.right = sc.top = 12; sc.near = 1; sc.far = 900; } scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight('#9cc0ff', 0.5); fill.position.set(30, 20, 40); scene.add(fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY);
+scene.fog = new THREE.Fog('#cfe0ee', 60, 900);

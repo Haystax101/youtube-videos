@@ -1,0 +1,20 @@
+// lighting presets per set
+const ENV = {
+  room: { sky: 0, hemi: ['#ffe8f0', '#7a5a8a', 1.6], sun: ['#ffe4cc', 1.9], fill: 0.55, exp: 1.04, env: 0.7, lamps: 1, sunEl: 40, fog: ['#3a2a4a', 40, 300] },
+  lounge: { sky: 0, hemi: ['#fff0dc', '#8a6a4a', 1.55], sun: ['#ffe0b8', 2.0], fill: 0.5, exp: 0.98, env: 0.8, lamps: 1, sunEl: 40, fog: ['#f0dcc4', 40, 300] },
+  call: { sky: 0, hemi: ['#eef6ff', '#a08a6a', 1.5], sun: ['#fff2dc', 2.2], fill: 0.55, exp: 0.86, env: 0.85, lamps: 1, sunEl: 40, fog: ['#d8e8f4', 40, 300] },
+  fbi: { sky: 0, hemi: ['#eaf4ff', '#a08a6a', 1.6], sun: ['#fff2dc', 2.4], fill: 0.6, exp: 0.96, env: 0.85, lamps: 1, sunEl: 40, fog: ['#d8e8f4', 40, 300] },
+  day: { sky: 1, top: '#3a86e8', mid: '#8cc8f4', horizon: '#ffe0b4', glow: '#ffd090', fog: ['#f4dcc4', 80, 700], hemi: ['#e0ecff', '#b08a6a', 1.6], sun: ['#ffdcaa', 3.0], fill: 0.6, exp: 1.0, env: 0.9, lamps: 0, sunEl: 30 },
+};
+const ENVMAPS = {};
+function envMapFor(name) { const E = ENV[name], key = E.sky ? name : 'indoor'; if (!ENVMAPS[key]) { SKY.material.userData.set(E.sky ? E : ENV.day); ENVMAPS[key] = K.envFrom(THREE, renderer, SKY); } return ENVMAPS[key]; }
+const LZ = V(0, 0, 1), LX = V(1, 0, 0), LY = V(0, 1, 0);
+function snapFocus(f, dir, half) { LZ.copy(dir).normalize(); LX.set(0, 1, 0).cross(LZ).normalize(); LY.copy(LZ).cross(LX); const tx = 2 * half / 4096;
+  const a = Math.round(f.dot(LX) / tx) * tx, b = Math.round(f.dot(LY) / tx) * tx, c = f.dot(LZ); return V(0, 0, 0).copy(LX).multiplyScalar(a).addScaledVector(LY, b).addScaledVector(LZ, c); }
+
+// ---------- sets (each its own group, far apart; only the active one is shown) ----------
+const SETS = {}; const mkSet = (name, x, z, fn) => { const s = new THREE.Group(); s.position.set(x, 0, z); scene.add(s); s.userData.name = name; SETS[name] = s; fn(THREE, s); return s; };
+const ROOM = mkSet('room', 1200, 0, SR.buildRoom), LOUNGE = mkSet('lounge', 1800, 0, SR.buildHome), CALL = mkSet('call', 600, 0, ST.buildTech || Object.values(ST).find(f => typeof f === 'function' && /^build/.test(f.name))), FBI = mkSet('fbi', 0, 600, SF.buildFBI);
+for (const s of [ROOM, LOUNGE, CALL, FBI]) s.traverse(m => { if (!m.isMesh || m.isInstancedMesh || !m.geometry) return; m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox, sz = b.max.clone().sub(b.min); if ([sz.x, sz.y, sz.z].filter(v => v > 2.6).length >= 2) m.castShadow = false; });
+const RG = ROOM.children[0].userData, LG = LOUNGE.children[0].userData, CG = CALL.children[0].userData, FG = FBI.children[0].userData;
+const GLOWS = [...SR.GLOWS, ...(ST.GLOWS || []), ...SF.GLOWS], LIGHTS = [...SR.LIGHTS, ...(ST.LIGHTS || []), ...SF.LIGHTS];

@@ -1,0 +1,33 @@
+// ---------- characters ----------
+// Kane: English schoolboy, 2015; messy light-brown hair, red hoodie over a grey tee, dark joggers (same look everywhere)
+const KANE = makeSticky(THREE, { seed: 911, costume: { base: '#d8d8dc', coat: '#d8302a', lapels: '#b8241e', buttons: '#d8302a', trousers: '#2a2c3a' }, hair: '#7a4a24', hat: 'none' });
+// call-centre agents (friendly, headsets): AGT1 at the hero desk, AGT2 at desk B
+const AGT1 = makeSticky(THREE, { seed: 912, costume: { base: '#ffffff', coat: '#2aa8a0', lapels: '#1e8a84', buttons: '#ffffff' }, hair: '#3a2416', longHair: true, hat: 'none' });
+const AGT2 = makeSticky(THREE, { seed: 913, costume: { base: '#ffffff', coat: '#ffb21a', lapels: '#d8901a', buttons: '#ffffff' }, hair: '#1a1414', hat: 'none', glasses: true });
+// the American official at home and his wife (generic, unnamed on screen)
+const suit = (seed, hair, coat, o = {}) => makeSticky(THREE, { seed, costume: { base: '#f4f2ee', coat, lapels: K.shade(coat, 0.8), tie: '#c4282a', buttons: '#c8c8d0' }, hair, ...o });
+const DAD = suit(921, '#d8d8dc', '#2a3446'), MUM = makeSticky(THREE, { seed: 922, costume: { base: '#f4f2ee', coat: '#8a4ad8', lapels: '#6a3ab0', buttons: '#ffd23a' }, hair: '#c89a5a', longHair: true, hat: 'none' });
+// FBI staff
+const AG1 = suit(181, '#6a3a1e', '#2a3446', { glasses: true }), AG2 = suit(182, '#1a1416', '#3a3e4a', { longHair: true });
+// British police: navy uniforms with hi-vis yellow vests
+const cop = (seed, hair, o = {}) => makeSticky(THREE, { seed, costume: { base: '#f4f2ee', coat: '#1a2440', lapels: '#121a30', vest: '#d8f02a', buttons: '#c8c8d0', trousers: '#1a2440' }, hair, ...o });
+const COP1 = cop(831, '#1a1414'), COP2 = cop(832, '#c89a5a', { stubble: true });
+const CAST = [KANE, AGT1, AGT2, DAD, MUM, AG1, AG2, COP1, COP2];
+CAST.forEach(c => { scene.add(c.root); c.root.visible = false; });
+
+// ---------- hand props ----------
+const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, ...o });
+const mkBox = (w, h, d, m, x = 0, y = 0, z = 0, p) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; if (p) p.add(b); return b; };
+const ctex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+// the boy's PC tower the police carry out (held in both hands)
+const TOWER = new THREE.Group(); { const beige = std('#22222c', { roughness: 0.4 }), dk = std('#2a2c34');
+  mkBox(0.2, 0.42, 0.44, beige, 0, 0, 0, TOWER); mkBox(0.16, 0.04, 0.012, dk, 0, 0.14, 0.222, TOWER); mkBox(0.16, 0.04, 0.012, dk, 0, 0.08, 0.222, TOWER);
+  const led = mkBox(0.02, 0.02, 0.012, std('#ff3ac8', { emissive: '#ff3ac8', emissiveIntensity: 1 }), 0.06, -0.12, 0.222, TOWER); }
+// an evidence bag label on the tower
+const TAG = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.1), new THREE.MeshStandardMaterial({ map: ctex(320, 200, (x, w, h) => { x.fillStyle = '#fff6c8'; x.fillRect(0, 0, w, h); x.fillStyle = '#c4282a'; x.font = '800 54px Poppins'; x.textAlign = 'center'; x.fillText('EVIDENCE', w / 2, 80); x.fillStyle = '#1a1a22'; x.font = '700 34px Poppins'; x.fillText('CASE: CRACKA', w / 2, 150); }) }));
+TAG.position.set(0.101, 0.05, 0); TAG.rotation.y = Math.PI / 2; TOWER.add(TAG);
+const HANDHELD = [TOWER];
+const WORLDPROPS = [];
+[...HANDHELD].forEach(p => { addInk(THREE, p, 0.003); p.traverse(m => (m.userData.noCheck = true)); });
+const holdIn = (c, prop, side = 'r', o = {}) => { const g = c.hand(side); g.add(prop); prop.position.set(...(o.p || [0, 0, 0])); prop.rotation.set(...(o.r || [0, 0, 0])); prop.visible = true; return prop; };
+const putAt = (prop, set, x, y, z, ry = 0) => { prop.visible = true; prop.position.set(x + set.position.x, y, z + set.position.z); prop.rotation.set(0, ry, 0); return prop; };
