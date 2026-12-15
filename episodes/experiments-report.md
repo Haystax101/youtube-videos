@@ -1,4 +1,4 @@
-# Experiment report (2026-12-14 05:50 UTC, 20 videos with analytics)
+# Experiment report (2026-12-15 05:50 UTC, 20 videos with analytics)
 
 Rules: judge an arm after 6 videos at least 72 h old; winner needs 15% better median on the primary metric without losing on views.
 
@@ -7,7 +7,7 @@ Rules: judge an arm after 6 videos at least 72 h old; winner needs 15% better me
 | arm | n | median views | median avg % viewed | median avg s viewed | median subs/1k | median comments/1k | median kept at 10% |
 |---|---|---|---|---|---|---|---|
 | pluck | 6 | 1192.0 | 58.2 | 23.0 | 1.7 | 0.0 | 1.1 |
-| epic | 5 | 1246.0 | 53.5 | 33.0 | 0.7 | 0.0 | 1.0 |
+| epic | 5 | 1246.0 | 53.4 | 33.0 | 0.7 | 0.0 | 1.0 |
 | suspense | 5 | 302.0 | 60.2 | 26.0 | 0.0 | 0.0 | 1.1 |
 | hype | 3 | 150.0 | 63.7 | 34.0 | 0.0 | 0.0 | 1.0 |
 | chiptune | 1 | 18.0 | 23.3 | 13.0 | 0.0 | 0.0 | - |

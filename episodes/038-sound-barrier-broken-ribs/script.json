@@ -1,0 +1,226 @@
+{
+ "title": "He broke the sound barrier with broken ribs",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": false,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.2,
+ "cb_speed": 1.2,
+ "tail": 0.3,
+ "music": {
+  "mood": "hype"
+ },
+ "pronounce": {
+  "Mach": "Mahk"
+ },
+ "label": "FASTER THAN *SOUND*",
+ "experiment": {
+  "vars": {
+   "music": "hype",
+   "ending_cta": "pick_side",
+   "speed": 1.2,
+   "narrator": "chatterbox_michael",
+   "hook_form": "question",
+   "format": "gary_you",
+   "premise": "true_history",
+   "ending": "better",
+   "look": "ricks",
+   "length": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d"
+  },
+  "ending_cta": "pick_side",
+  "hypothesis": "A warm 'you' daredevil history like 026/029/031 (our winners), with a short question hook, hype music, the 1.2 pace and a pick_side verdict.",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 5,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "On 14 October 1947 Chuck Yeager broke the sound barrier in the Bell X-1 'Glamorous Glennis' (named for his wife), drop-launched from a B-29 over the Mojave; Mach 1.05-1.06.",
+    "source": "Wikipedia 'Bell X-1'; Wikipedia 'Chuck Yeager'"
+   },
+   {
+    "claim": "Two nights before, he fell while horse riding with his wife and broke two ribs; fearing he'd be taken off the mission, he had a civilian doctor in Rosamond tape them.",
+    "source": "Wikipedia 'Chuck Yeager' (citing Yeager's autobiography)"
+   },
+   {
+    "claim": "He could not slam the X-1 hatch lever with his right arm, so Jack Ridley sawed off a broom handle for him to use as a lever.",
+    "source": "Wikipedia 'Chuck Yeager'"
+   },
+   {
+    "claim": "The X-1's rocket burned ethyl alcohol diluted with water with a liquid oxygen oxidizer; its fuselage was shaped like a .50 calibre bullet.",
+    "source": "Wikipedia 'Bell X-1'"
+   },
+   {
+    "claim": "The flight was classified; the Air Force announced on 10 June 1948, nearly eight months later, that the sound barrier had been broken.",
+    "source": "Wikipedia 'Chuck Yeager'; Wikipedia 'Bell X-1'"
+   },
+   {
+    "claim": "Planes approaching Mach 1 suffered severe buffeting (compressibility) and some doubted it could be passed; Yeager described the flight past Mach 1 as smooth.",
+    "source": "Wikipedia 'Sound barrier'; Yeager, 'Yeager: An Autobiography' (1985)"
+   }
+  ],
+  "fish": "#543 (No Such Thing as Ice Skating on Stilts): when Chuck Yeager broke the sound barrier he brought 220 gallons of alcohol with him (rocket fuel)"
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "What if you had to fly faster than sound with two broken ribs?"
+    }
+   ],
+   "hook": true,
+   "label": "FASTER THAN *SOUND*"
+  },
+  {
+   "id": "setting",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's nineteen forty seven. Planes near the speed of sound shake so hard, some think it can't be done."
+    }
+   ],
+   "label": "1947"
+  },
+  {
+   "id": "you",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You're the test pilot picked to try, in a tiny orange rocket plane."
+    }
+   ]
+  },
+  {
+   "id": "horse",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Two nights before, you go riding with your wife, fall off your horse, and break two ribs."
+    }
+   ],
+   "label": "2 NIGHTS TO GO"
+  },
+  {
+   "id": "hide",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "If the Air Force finds out, you're grounded. So a doctor in town secretly tapes you up."
+    }
+   ],
+   "label": "*SECRET*"
+  },
+  {
+   "id": "hatch",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But locking the door means slamming a heavy lever with your right arm. You can't."
+    }
+   ]
+  },
+  {
+   "id": "broom",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So a friend saws off a broom handle for you to shove it shut."
+    }
+   ]
+  },
+  {
+   "id": "drop",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "A bomber carries you up and drops you like a bomb."
+    }
+   ]
+  },
+  {
+   "id": "rockets",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You light the rockets, burning alcohol, and the plane starts to shake."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So how does a plane outrun its own sound?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, near the speed of sound, air piles up in front of a plane like a wall. Your bullet shaped plane slices straight through."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like a speedboat jumping over its own wave."
+    }
+   ]
+  },
+  {
+   "id": "smooth",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The needle passes Mach one, and the ride suddenly goes smooth."
+    }
+   ],
+   "label": "MACH 1"
+  },
+  {
+   "id": "secret",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But it's top secret. Nobody's told for eight months."
+    }
+   ],
+   "label": "MONTH 8"
+  },
+  {
+   "id": "irony",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The fastest man alive got there with broken ribs, a broom handle, and a plane named after the wife he went riding with."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Brave or reckless? Tell me in the comments."
+    }
+   ]
+  }
+ ]
+}
