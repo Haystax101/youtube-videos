@@ -567,5 +567,5 @@ export function panelSet(T, o = {}) { const M = mats(T), R = room(T, 'panelB', L
   const dial = machmeter(T, { r: 0.22 }); dial.position.set(0, 0.25, 0); body.add(dial);
   kb.box(2.8, 1.9, 0.2, M.cockpitG, 0, -0.42, -0.16, { r: 0.03 }); for (const [x0, y0] of [[-0.8, -0.35], [0.8, -0.35], [-0.55, -0.62], [0.55, -0.62]]) { kb.box(0.18, 0.1, 0.06, M.black, x0, y0, -0.03, { r: 0.02 }); kb.cyl(0.018, 0.018, 0.08, M.chrome, x0, y0 + 0.06, 0.0, { seg: 8 }); }
   for (const [x0, c] of [[-0.3, M.lampR], [0.3, M.lampG], [0, M.lampY]]) kb.sph(0.03, c, x0, -0.3, -0.04, { seg: 10 });
-  const update = (t, s, q = {}) => { const sk = q.shake ?? 0; body.position.set(0.006 * sk * Math.sin(t * 53), 0.005 * sk * Math.sin(t * 61 + 1), 0); body.rotation.set(0, 0, 0.004 * sk * Math.sin(t * 43 + 2)); dial.userData.set(q.mach ?? 0.8, t); };
+  const update = (t, s, q = {}) => { const sk = q.shake ?? 0; body.position.set(0.0042 * sk * Math.sin(t * 21.2), 0.0035 * sk * Math.sin(t * 24.4 + 1), 0); body.rotation.set(0, 0, 0.0028 * sk * Math.sin(t * 17.2 + 2)); dial.userData.set(q.mach ?? 0.8, t); };
   return finish(T, R, 'panelB', update, { dial: V(0, 0.25, 0.05) }, { dial }); }

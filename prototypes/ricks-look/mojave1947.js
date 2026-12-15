@@ -633,7 +633,7 @@ export function cockpit(T, o = {}) {
   mergeStatic(T, rig); root.updateMatrixWorld(true);
   // merged walls/shell/frames enclose the pilot: the boxes of merged meshes round his seat say nothing about overlaps (the seat is his seat)
   rig.traverse((m) => { if (!m.isMesh || m.userData.keep) return; m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox.clone().applyMatrix4(m.matrix); if (bb.containsPoint(new T.Vector3(0, 1.0, -0.3)) || bb.containsPoint(new T.Vector3(0, 1.4, -0.3))) m.userData.noCheck = true; });
-  const shakeOf = (t, a = 1) => ({ dx: a * 0.012 * Math.sin(t * 47.1), dy: a * 0.02 * Math.sin(t * 53.7 + 1) + a * 0.008 * Math.sin(t * 19.3), dz: a * 0.008 * Math.sin(t * 41.3 + 2), rz: a * 0.012 * Math.sin(t * 44.9 + 1.3), rx: a * 0.006 * Math.sin(t * 39.7) });
+  const shakeOf = (t, a = 1) => ({ dx: a * 0.0084 * Math.sin(t * 18.8), dy: a * 0.0140 * Math.sin(t * 21.5 + 1) + a * 0.0056 * Math.sin(t * 7.7), dz: a * 0.0056 * Math.sin(t * 16.5 + 2), rz: a * 0.0084 * Math.sin(t * 18.0 + 1.3), rx: a * 0.0042 * Math.sin(t * 15.9) });
   const leverAng = (k) => lerp(-0.35, 1.95, clamp(k));
   const tipAt = (k) => { const a = leverAng(k); return HG.position.clone().add(LP).add(V(0.06, 0.5 * Math.cos(a), 0.5 * Math.sin(a))); };
   const marks = { seat: V(0, 0, -0.32), head: V(0, 1.33, -0.3), lever: HG.position.clone().add(LP), leverTip: tipAt(0), leverTip1: tipAt(1), mach: V(0, 0.64, 0.9), switches: V(W - 0.16, 0.8, 0.2), stick: V(0, 0.72, 0.5), hatch: V(-W + 0.05, 0.95, -0.02), zb: ZB, zf: ZF };
