@@ -1,0 +1,141 @@
+{
+ "title": "A Schoolboy Hacked The Boss Of The CIA",
+ "channel": "dark-stories",
+ "style": "set",
+ "look": "sticky (007 courthouse family)",
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 1.0,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {
+  "Coalville": "Coal-vill",
+  "Jeh": "Jay",
+  "Verizon": "Ver-eye-zon",
+  "Crackas": "Crackers",
+  "WikiLeaks": "Wiki-leaks",
+  "FBI": "eff bee eye",
+  "CIA": "see eye ay"
+ },
+ "label": "A SCHOOLBOY VS *THE CIA*",
+ "experiment": {
+  "vars": {
+   "look": "sticky-007",
+   "format": "sluth",
+   "cta": "story_question"
+  },
+  "hypothesis": "Schoolboy-vs-CIA paradox, a trick anyone follows (ring customer service and pretend to be the customer), the TV 'I own you' moment, an escalation (FBI portal, biggest hack ever), the mystery (how is a boy on the phone fooling spies), the turn (he was never a hacker, only an impersonator), and an ironic payoff (he just asked nicely). Hero prop: his bedroom phone/headset and laptop with the call script.",
+  "darknet_diaries": "none",
+  "facts": [
+   {
+    "claim": "Born Oct 1999; aged 15/16; founded Crackas With Attitude; from his bedroom in Coalville between 1 June 2015 and his arrest on 9 Feb 2016; politically motivated; judge: more accurately impersonators than hackers, using social engineering of call centres and help desks",
+    "source": "https://www.judiciary.uk/wp-content/uploads/2018/04/r-v-gamble-sentencing.pdf"
+   },
+   {
+    "claim": "Impersonated Verizon employees and Brennan to get Brennan's personal details, router serial number, phone numbers and home address; on 12 Oct 2015 impersonated Brennan to reset his AOL password; obtained documents on Afghanistan and Iran and his contact list; contact list posted online; material posted on WikiLeaks",
+    "source": "https://www.judiciary.uk/wp-content/uploads/2018/04/r-v-gamble-sentencing.pdf"
+   },
+   {
+    "claim": "Jeh Johnson: accessed his Comcast account; a message 'I own you' was sent to a television in the Johnson home",
+    "source": "https://www.judiciary.uk/wp-content/uploads/2018/04/r-v-gamble-sentencing.pdf"
+   },
+   {
+    "claim": "Impersonating FBI deputy director Mark Giuliano, got access via help desks to the FBI Law Enforcement Enterprise Portal; obtained at least 1,000 names; chat: 'this has to be the biggest hack ever'; after being locked out he called the help desks again",
+    "source": "https://www.judiciary.uk/wp-content/uploads/2018/04/r-v-gamble-sentencing.pdf"
+   },
+   {
+    "claim": "Arrested 9 Feb 2016 at home in Coalville by the South East Regional Cybercrime unit, brought forward at FBI request; pleaded guilty to ten offences; sentenced 20 April 2018 to a 24-month Detention and Training Order in a Young Offenders Institution",
+    "source": "https://www.judiciary.uk/wp-content/uploads/2018/04/r-v-gamble-sentencing.pdf"
+   },
+   {
+    "claim": "Judge Haddon-Cave: 'extremely nasty campaign of politically motivated cyber terrorism'; two years youth detention",
+    "source": "https://www.securityweek.com/uk-teen-who-hacked-cia-chief-gets-two-year-prison-term"
+   },
+   {
+    "claim": "Group social-engineered support staff to reset passwords; Brennan's AOL email broken into",
+    "source": "https://www.vice.com/en/article/kane-gamble-crackas-with-attitude-cwa-sentence-prison"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "label": "A SCHOOLBOY VS *THE CIA*",
+   "lines": [
+    {
+     "text": "A schoolboy broke into the email of the boss of the CIA. And all he needed was a telephone."
+    }
+   ],
+   "hook": true,
+   "hold": 0.2
+  },
+  {
+   "id": "who",
+   "label": "THE *KID*",
+   "lines": [
+    {
+     "text": "Meet Kane Gamble, a fifteen year old in his bedroom in Coalville, a small town in England. In two thousand and fifteen, angry about American wars, he started an online gang called Crackas With Attitude. And he picked the biggest target he could think of: John Brennan, the director of the CIA."
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "label": "THE *TRICK*",
+   "lines": [
+    {
+     "text": "His trick wasn't code. He rang Brennan's internet company, Verizon, and pretended to be one of their own staff. Then he called again, pretending to be Brennan himself. Friendly customer service read out everything: his address, his phone numbers, even his router. With that, he called his email company, said he had forgotten his password, and walked straight into the CIA director's inbox."
+    }
+   ]
+  },
+  {
+   "id": "haul",
+   "label": "*INSIDE*",
+   "lines": [
+    {
+     "text": "Inside were Brennan's contacts and files about Afghanistan and Iran. He posted the contact list online and passed files to WikiLeaks. Then he went after the head of Homeland Security, Jeh Johnson. He took over the family's home internet, and a message appeared on their television. I own you."
+    }
+   ]
+  },
+  {
+   "id": "run",
+   "label": "*BIGGER*",
+   "lines": [
+    {
+     "text": "It got bigger. Pretending to be the deputy director of the FBI, he talked a help desk into opening a portal the police use. He grabbed the names of more than a thousand FBI staff, posted some of them online, and messaged a friend that this had to be the biggest hack ever. When they locked him out, he just phoned the help desk again. So how was a boy on the phone fooling the most powerful spies on earth?"
+    }
+   ]
+  },
+  {
+   "id": "caught",
+   "label": "*NOT* A HACKER",
+   "lines": [
+    {
+     "text": "You see, he never really hacked anything. The judge later said his gang weren't hackers at all, they were impersonators. Every account had a strong lock, and a friendly person on the phone who just wanted to help. In February two thousand and sixteen, at the FBI's request, police came to his home in Coalville and took his computers."
+    }
+   ]
+  },
+  {
+   "id": "court",
+   "label": "*TWO* YEARS",
+   "lines": [
+    {
+     "text": "By the time it reached court he was eighteen. He pleaded guilty to ten charges. The judge called it a nasty campaign of cyber terrorism, and sent him to a youth jail for two years."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "label": "JUST *ASK*",
+   "lines": [
+    {
+     "text": "The most guarded people in America kept their secrets behind passwords. All it took to open them was a polite boy who asked nicely. Would you have believed him on the phone?"
+    }
+   ]
+  }
+ ]
+}
