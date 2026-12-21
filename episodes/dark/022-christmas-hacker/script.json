@@ -1,0 +1,126 @@
+{
+ "title": "He Hacked The Wrong Man On Christmas Day",
+ "channel": "dark-stories",
+ "style": "set",
+ "look": "sticky (007 courthouse family)",
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 1.0,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {
+  "Shimomura": "Shimomoora",
+  "Raleigh": "Raw-lee",
+  "FBI": "eff bee eye",
+  "Motorola": "Motor-ola"
+ },
+ "label": "HE HACKED *THE WRONG MAN*",
+ "experiment": {
+  "vars": {
+   "look": "sticky-007",
+   "format": "sluth",
+   "cta": "story_question"
+  },
+  "hypothesis": "Christmas-week release: the most wanted hacker robs the one man who can find him (paradox), the hiding trick (rerouting calls inside the phone network) on screen by 0:20, Christmas break-in and taunting voicemails, the hunt, the turn (a mobile phone must shout into the air: radio scanner hot-and-cold to one apartment), the nuclear-whistle overreaction, and the ironic payoff (he ended up hired to stop people like him). Hero props: his laptop and mobile phone, the trace map, the scanner signal meter.",
+  "darknet_diaries": "none",
+  "facts": [
+   {
+    "claim": "Arrested 1:30 a.m. 15 Feb 1995 at his Raleigh apartment after a two-week electronic manhunt; federal fugitive on a probation violation; Shimomura and SDSC gave significant assistance",
+    "source": "https://irp.fas.org/news/1995/89_txt.html (DOJ press release 95-089)"
+   },
+   {
+    "claim": "On the run since November 1992; broke into Apple, Motorola, the Well, Netcom; at least 20,000 credit card numbers; manipulated a Raleigh phone switch to disguise his whereabouts; Christmas Day break-in of Shimomura's home computer; taunting voicemails 'Ah Tsutomu, my learned disciple... I'm very disappointed, my son' believed to be Mitnick; modem connected to a cellular phone near Raleigh; Shimomura flew to Raleigh and used cellular-frequency scanners with phone company technicians and investigators; arrested at 2 a.m. after scanners showed he was online",
+    "source": "https://www.spokesman.com/stories/1995/feb/17/fbi-captures-notorious-computer-hacker/ (NYT, John Markoff)"
+   },
+   {
+    "claim": "Christmas Day 1994 break-in of Shimomura's computers in San Diego; tracked down in Raleigh in under two months",
+    "source": "https://www.sdsc.edu/news/1996/PR0115962.html"
+   },
+   {
+    "claim": "Sentenced in 1999 to 46 months under a plea; about five years in prison including four and a half years pre-trial and eight months in solitary; officials convinced a judge he could 'start a nuclear war by whistling into a pay phone' (Mitnick's account); later a security consultant, died 2023",
+    "source": "https://www.computerworld.com/article/1561289/mitnick-gets-46-month-term.html ; https://www.nbcnews.com/tech/tech-news/pioneering-hacker-kevin-mitnick-felon-turned-security-guru-dead-59-rcna95401 ; https://en.wikipedia.org/wiki/Kevin_Mitnick"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "label": "THE MOST *WANTED*",
+   "lines": [
+    {
+     "text": "The most wanted hacker in America spent years invisible to the FBI. Then, on Christmas Day, he robbed the one man who could find him."
+    }
+   ],
+   "hook": true,
+   "hold": 0.2
+  },
+  {
+   "id": "who",
+   "label": "THE *GHOST*",
+   "lines": [
+    {
+     "text": "Meet Kevin Mitnick. In nineteen ninety two, facing a warrant for breaking the terms of his release, he vanished. He moved from city to city under fake names, and he kept hacking, from a laptop plugged into a mobile phone."
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "label": "THE *TRICK*",
+   "lines": [
+    {
+     "text": "His trick was hiding inside the phone network itself. He knew the phone company's systems so well that he could reroute his own calls, so every time someone traced him, the trail led somewhere else. Investigators say that from his hideouts he broke into companies like Apple and Motorola, and took secret code and about twenty thousand credit card numbers."
+    }
+   ]
+  },
+  {
+   "id": "xmas",
+   "label": "CHRISTMAS *DAY*",
+   "lines": [
+    {
+     "text": "Then, on Christmas Day, investigators say he broke into the home computer of Tsutomu Shimomura, a security expert in San Diego, and copied his files. Shimomura was heading off on a ski trip. He turned around. And the hacker couldn't resist rubbing it in. A voice left him mocking voicemails: Ah Tsutomu, my learned disciple. I'm very disappointed, my son."
+    }
+   ]
+  },
+  {
+   "id": "hunt",
+   "label": "THE *HUNT*",
+   "lines": [
+    {
+     "text": "Shimomura spent weeks following the intruder through the internet, and every clue pointed to a different city. So how do you find a man who can disappear inside the phone network?"
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "label": "THE *SIGNAL*",
+   "lines": [
+    {
+     "text": "You see, there was one thing even he couldn't hide. A mobile phone has to shout into the air to work. Shimomura traced the connection to a mobile phone near Raleigh, North Carolina. He flew there and searched the streets at night with phone company engineers and a radio scanner, listening for that one phone. Like a game of hot and cold, the signal grew stronger, until it led to a single apartment. At two in the morning, while he was online, FBI agents knocked on his door."
+    }
+   ]
+  },
+  {
+   "id": "court",
+   "label": "ON *TRIAL*",
+   "lines": [
+    {
+     "text": "He later said prosecutors told a judge he could start a nuclear war just by whistling into a pay phone. He spent nearly five years locked up before he was sentenced, including months in solitary, kept away from any phone."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "label": "*HIRED*",
+   "lines": [
+    {
+     "text": "When he got out, he started a security company, and big businesses paid him to break into them. The man they feared could start a war with a whistle ended up teaching the world how to stop people like him. Was his punishment fair, or way over the top?"
+    }
+   ]
+  }
+ ]
+}

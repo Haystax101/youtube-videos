@@ -1,0 +1,402 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 800; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 700; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2") format("woff2"); }
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;inset:0}
+#cap{position:absolute;left:0;right:0;top:1180px;text-align:center}
+#cap span{display:inline-block;font:800 100px Poppins;color:#fff;-webkit-text-stroke:16px #17121c;paint-order:stroke fill;transform-origin:50% 60%;text-shadow:0 8px 0 rgba(0,0,0,.3)}
+#lab{position:absolute;left:60px;right:60px;top:250px;text-align:center;font:800 92px/1.08 Poppins;color:#fff;-webkit-text-stroke:15px #17121c;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#lab b{color:#ff3b30}
+#chip{position:absolute;left:0;right:0;top:300px;text-align:center}
+#chip span{display:inline-block;font:800 64px Poppins;color:#17121c;background:#ffd23a;padding:10px 34px;border-radius:22px;border:7px solid #17121c;box-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#chip span b{color:#d8261c}
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><div id="lab"></div><div id="chip"><span></span></div><canvas id="xf" width="1080" height="1920" style="opacity:0"></canvas><div id="cap"><span></span></div></div>
+<script type="module">
+// Dark story 022 "Christmas hacker": Kevin Mitnick, America's most wanted hacker (on the run 1992-95), hid inside the
+// phone network; on Christmas Day 1994 investigators say he broke into security expert Tsutomu Shimomura's home computer
+// in San Diego; Shimomura traced his mobile-phone modem to Raleigh and found his apartment with a radio scanner (arrest
+// 15 Feb 1995). Sources in script.json. 007 sticky look staged by writing/sluth-formula.md: home set = his Raleigh
+// hideout (hero monitor + brick phone); Shimomura's beach cottage (hero workstation, answering machine); the Raleigh
+// apartment complex at night (engineers' car with the signal meter, door 202); the FBI office (hunt board, TV news).
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { makeLook } from '../../../prototypes/smol-look/look.js';
+import { addInk } from '../../../prototypes/smol-look/bighead.js';
+import { makeSticky } from '../../../prototypes/sticky-look/sticky.js';
+import * as K from '../../../prototypes/sticky-look/kit.js';
+import * as SR from './sets_room.js';
+import * as SH from './sets_home.js';
+import * as SL from './sets_lot.js';
+import * as SF from './sets_fbi.js';
+await document.fonts.load('800 40px Poppins'); await document.fonts.load('700 40px Poppins');
+const TL = await (await fetch('./timeline.json')).json();
+const SCRIPT = await (await fetch('./script.json')).json();
+const W = 1080, H = 1920, DUR = TL.duration + 0.4;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const WORDS = TL.beats.flatMap((b, bi) => b.words.map(w => ({ ...w, bi })));
+const clean = w => w.replace(/[^A-Za-z0-9'-]/g, '');
+const WT = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi === bi && clean(w.w).toLowerCase() === word.toLowerCase() && ++c === n) return w.s; throw new Error(`no word ${word} in beat ${bi}`); };
+const WE = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi === bi && clean(w.w).toLowerCase() === word.toLowerCase() && ++c === n) return w.e; throw new Error(`no word ${word} in beat ${bi}`); };
+const BS = (bi) => TL.beats[bi].start;
+const BE = (bi) => (TL.beats[bi + 1] ? TL.beats[bi + 1].start : DUR);
+const BI = Object.fromEntries(SCRIPT.beats.map((b, i) => [b.id, i]));
+
+// ---------- renderer ----------
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.03, 3000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass }, exposure: 1.0, sat: 1.14, warm: 0.02, bloom: 0.32 });
+const renderer = L.renderer; L.bloomPass.threshold = 0.9; L.bloomPass.strength = 0.32;
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffe3b8', 3.0); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025;
+{ const sc = sun.shadow.camera; sc.left = sc.bottom = -12; sc.right = sc.top = 12; sc.near = 1; sc.far = 900; } scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight('#9cc0ff', 0.5); fill.position.set(30, 20, 40); scene.add(fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY);
+scene.fog = new THREE.Fog('#cfe0ee', 60, 900);
+// lighting presets per set
+const ENV = {
+  room: { sky: 0, hemi: ['#ffeedd', '#7a6a8a', 1.45], sun: ['#dce4ff', 1.4], fill: 0.4, exp: 1.0, env: 0.75, lamps: 1, sunEl: 40, fog: ['#e8c8d8', 60, 400] },
+  cot: { sky: 0, hemi: ['#ffe8d8', '#8a6a8a', 1.55], sun: ['#ffe0c0', 2.0], fill: 0.5, exp: 1.0, env: 0.75, lamps: 1, sunEl: 40, fog: ['#e8c8d8', 60, 400] },
+  lot: { sky: 1, top: '#16246e', mid: '#2e4aa8', horizon: '#6a8ad8', glow: '#8aa0e8', fog: ['#2a3a7a', 40, 300], hemi: ['#a8bcff', '#5a4a6a', 1.9], sun: ['#c8d4ff', 1.6], fill: 0.5, exp: 1.2, sunDir: V(-0.35, 0.8, 0.5), env: 0.6, lamps: 1, sunEl: 34, bloom: 0.36 },
+  fbi: { sky: 0, hemi: ['#eaf4ff', '#a08a6a', 1.6], sun: ['#fff2dc', 2.4], fill: 0.6, exp: 0.96, env: 0.85, lamps: 1, sunEl: 40, fog: ['#d8e8f4', 40, 300] },
+  day: { sky: 1, top: '#3a86e8', mid: '#8cc8f4', horizon: '#ffe0b4', glow: '#ffd090', fog: ['#f4dcc4', 80, 700], hemi: ['#e0ecff', '#b08a6a', 1.6], sun: ['#ffdcaa', 3.0], fill: 0.6, exp: 1.0, env: 0.9, lamps: 0, sunEl: 30 },
+};
+const ENVMAPS = {};
+function envMapFor(name) { const E = ENV[name], key = E.sky ? name : 'indoor'; if (!ENVMAPS[key]) { SKY.material.userData.set(E.sky ? E : ENV.day); ENVMAPS[key] = K.envFrom(THREE, renderer, SKY); } return ENVMAPS[key]; }
+const LZ = V(0, 0, 1), LX = V(1, 0, 0), LY = V(0, 1, 0);
+function snapFocus(f, dir, half) { LZ.copy(dir).normalize(); LX.set(0, 1, 0).cross(LZ).normalize(); LY.copy(LZ).cross(LX); const tx = 2 * half / 4096;
+  const a = Math.round(f.dot(LX) / tx) * tx, b = Math.round(f.dot(LY) / tx) * tx, c = f.dot(LZ); return V(0, 0, 0).copy(LX).multiplyScalar(a).addScaledVector(LY, b).addScaledVector(LZ, c); }
+
+// ---------- sets (each its own group, far apart; only the active one is shown) ----------
+const SETS = {}; const mkSet = (name, x, z, fn) => { const s = new THREE.Group(); s.position.set(x, 0, z); scene.add(s); s.userData.name = name; SETS[name] = s; fn(THREE, s); return s; };
+const ROOM = mkSet('room', 1200, 0, SR.buildRoom), COT = mkSet('cot', 600, 0, SH.buildHome), LOT = mkSet('lot', -1400, 0, SL.buildLot), FBI = mkSet('fbi', 0, 600, SF.buildFBI);
+for (const s of [ROOM, COT, LOT, FBI]) s.traverse(m => { if (!m.isMesh || m.isInstancedMesh || !m.geometry) return; m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox, sz = b.max.clone().sub(b.min); if ([sz.x, sz.y, sz.z].filter(v => v > 2.6).length >= 2) m.castShadow = false; });
+const RG = ROOM.children[0].userData, HG = COT.children[0].userData, LG = LOT.children[0].userData, FG = FBI.children[0].userData;
+const GLOWS = [...SR.GLOWS, ...SH.GLOWS, ...SL.GLOWS, ...SF.GLOWS], LIGHTS = [...SR.LIGHTS, ...SH.LIGHTS, ...SL.LIGHTS, ...SF.LIGHTS];
+// ---------- environment per shot ----------
+let curEnv = '';
+function setEnv(name) { if (name === curEnv) return; curEnv = name; const E = ENV[name];
+  if (E.sky) SKY.material.userData.set(E); scene.environment = envMapFor(name); SKY.visible = !!E.sky;
+  scene.fog.color.set(E.fog[0]); scene.fog.near = E.fog[1]; scene.fog.far = E.fog[2];
+  hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+  renderer.toneMappingExposure = E.exp; L.bloomPass.strength = E.bloom ?? 0.32;
+  scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial && o.material.userData.glowK === undefined) o.material.envMapIntensity = (o.material.userData.env ?? 1) * E.env * 0.6; });
+  GLOWS.forEach(m => (m.emissiveIntensity = m.userData.glowK * (E.lamps ? 1 : 0.5)));
+  LIGHTS.forEach(({ light, base, kind }) => (light.intensity = base * (kind === 'lamp' ? (E.lamps ? 1 : 0.6) : 1))); }
+// ---------- the hero screens ----------
+function draw(S_, fn) { if (!S_) return; const { canvas: c, ctx: x } = S_; x.save(); x.textBaseline = 'alphabetic'; fn(x, c.width, c.height); x.restore(); S_.tex.needsUpdate = true; }
+const F = (x, px, wt = 800) => (x.font = `${wt} ${px}px Poppins`);
+const rr = (x, X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r); };
+const fitT = (x, t, cx, cy, maxW, px, col, wt = 800, al = 'center') => { F(x, px, wt); while (x.measureText(t).width > maxW && px > 8) { px *= 0.94; F(x, px, wt); } x.fillStyle = col; x.textAlign = al; x.textBaseline = 'middle'; x.fillText(t, cx, cy); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; };
+const fitIn = (x, W, H, w0, h0, fn, bg = '#000') => { x.fillStyle = bg; x.fillRect(0, 0, W, H); const k = Math.min(W / w0, H / h0); x.save(); x.translate((W - w0 * k) / 2, (H - h0 * k) / 2); x.scale(k, k); fn(x); x.restore(); };
+// a simple mugshot portrait (sticky style: white round head, black hair, coloured top)
+function portrait(x, X, Y, w, h, o = {}) { x.save(); x.beginPath(); x.rect(X, Y, w, h); x.clip(); x.fillStyle = o.bg || '#8ab8e8'; x.fillRect(X, Y, w, h);
+  if (o.lines) { x.fillStyle = 'rgba(0,0,0,.18)'; for (let i = 1; i < 6; i++) x.fillRect(X, Y + h * i / 6, w, 3); }
+  x.fillStyle = o.top || '#22222c'; x.beginPath(); x.ellipse(X + w / 2, Y + h * 1.02, w * 0.42, h * 0.36, 0, 0, 7); x.fill();
+  x.fillStyle = '#f6f2ea'; x.beginPath(); x.ellipse(X + w / 2, Y + h * 0.46, w * 0.27, h * 0.27, 0, 0, 7); x.fill();
+  x.fillStyle = o.hair || '#1a1210'; x.beginPath(); x.ellipse(X + w / 2, Y + h * 0.3, w * 0.26, h * 0.12, 0, Math.PI, 0); x.fill(); x.fillRect(X + w * 0.24, Y + h * 0.27, w * 0.52, h * 0.06);
+  x.fillStyle = '#1a1a22'; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(X + w / 2 + s * w * 0.09, Y + h * 0.47, w * 0.022, h * 0.03, 0, 0, 7); x.fill(); }
+  x.strokeStyle = '#1a1a22'; x.lineWidth = Math.max(2, w * 0.012); x.beginPath(); x.moveTo(X + w * 0.45, Y + h * 0.6); x.lineTo(X + w * 0.55, Y + h * 0.6); x.stroke();
+  if (o.stubble) { x.fillStyle = 'rgba(40,30,30,.25)'; x.beginPath(); x.ellipse(X + w / 2, Y + h * 0.62, w * 0.17, h * 0.1, 0, 0, Math.PI); x.fill(); }
+  x.restore(); }
+const stamp = (x, cx, cy, txt, px, col = '#e8302a', rot = -0.18) => { x.save(); x.translate(cx, cy); x.rotate(rot); F(x, px); const w = x.measureText(txt).width + px * 0.7; x.strokeStyle = col; x.lineWidth = px * 0.12; x.strokeRect(-w / 2, -px * 0.75, w, px * 1.5); x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 0, 0); x.restore(); };
+
+// ===================== SCREENS =====================
+const W_ = (id, word, n = 1) => WT(BI[id], word, n), B_ = (id) => BS(BI[id]);
+const ramp = (t, a, b) => ease(a, b, t);
+const win = (x, X, Y, w, h, title, col = '#2a6ad8') => { x.fillStyle = '#e8ecf4'; rr(x, X, Y, w, h, 18); x.fill(); x.fillStyle = col; rr(x, X, Y, w, 64, 18); x.fill(); x.fillRect(X, Y + 40, w, 24); F(x, 30); x.fillStyle = '#ffffff'; x.fillText(title, X + 26, Y + 44); x.fillStyle = '#ffffff'; x.fillRect(X + 12, Y + 76, w - 24, h - 88); };
+const tick = (x, cx, cy, s, col = '#1aa84a') => { x.strokeStyle = col; x.lineWidth = s * 0.22; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx - s * 0.4, cy); x.lineTo(cx - s * 0.1, cy + s * 0.3); x.lineTo(cx + s * 0.45, cy - s * 0.35); x.stroke(); };
+const bars = (x, X, Y, n, w, col = '#9aa4b8', gap = 44, h = 20) => { x.fillStyle = col; for (let i = 0; i < n; i++) x.fillRect(X, Y + i * gap, w - (i * 97) % (w * 0.4), h); };
+const phoneIcon = (x, cx, cy, s, col = '#ffffff') => { x.save(); x.translate(cx, cy); x.rotate(-0.6); x.fillStyle = col; rr(x, -s * 0.18, -s * 0.5, s * 0.36, s, s * 0.14); x.fill(); x.restore(); };
+// green-on-black terminal lines (1990s)
+const term = (x, W, H, title, lines, o = {}) => { x.fillStyle = '#0a120c'; x.fillRect(0, 0, W, H); x.fillStyle = '#1e3a24'; x.fillRect(0, 0, W, 64); F(x, 30); x.fillStyle = '#8af0a0'; x.fillText(title, 30, 44);
+  F(x, o.px || 42, 700); lines.forEach((l, i) => { const [txt, col] = Array.isArray(l) ? l : [l, '#5af07a']; x.fillStyle = col; x.fillText(txt, 40, 140 + i * (o.gap || 66)); }); };
+const progress = (x, X, Y, w, h, k, col = '#ffd23a', label = '') => { x.fillStyle = '#1a1a22'; rr(x, X, Y, w, h, h / 2); x.fill(); x.fillStyle = col; rr(x, X + 6, Y + 6, Math.max(h - 12, (w - 12) * clamp(k)), h - 12, (h - 12) / 2); x.fill(); if (label) fitT(x, label, X + w / 2, Y + h / 2, w - 40, h * 0.6, '#ffffff'); };
+const CITYS = ['DENVER', 'SEATTLE', 'LOS ANGELES', 'SAN FRANCISCO', 'DALLAS', '???'];
+// the phone network: his call hopping through switches; every trace lands somewhere else
+function networkFrame(x, W, H, t) { x.fillStyle = '#0e1a3a'; x.fillRect(0, 0, W, H); F(x, 40); fitT(x, 'PHONE NETWORK', W / 2, 60, W - 100, 46, '#8ac8ff');
+  const N = [[200, 560], [420, 330], [640, 560], [860, 330], [1080, 560], [640, 200]]; x.lineWidth = 6; x.strokeStyle = '#2a4a8a';
+  for (let a = 0; a < N.length; a++) for (let b = a + 1; b < N.length; b++) if ((a + b) % 2) { x.beginPath(); x.moveTo(...N[a]); x.lineTo(...N[b]); x.stroke(); }
+  const hop = Math.floor(t * 1.6) % 5, path = [0, 1, 2, 3, 4].map(k => N[(k * 2 + hop) % 6]); x.strokeStyle = '#ffd23a'; x.lineWidth = 12; x.beginPath(); x.moveTo(...N[0]); path.forEach(p => x.lineTo(...p)); x.stroke();
+  N.forEach(([X, Y], k) => { x.fillStyle = '#ffffff'; x.beginPath(); x.arc(X, Y, 30, 0, 7); x.fill(); x.fillStyle = '#2a6ad8'; x.beginPath(); x.arc(X, Y, 18, 0, 7); x.fill(); });
+  x.fillStyle = '#ff3b30'; rr(x, 300, 610, 680, 90, 20); x.fill(); fitT(x, 'TRACE:  ' + CITYS[hop], 640, 655, 640, 56, '#ffffff'); }
+// the stolen files and the card counter
+function filesFrame(x, W, H, t) { term(x, W, H, 'DOWNLOADING', [['APPLE COMPUTER', '#ffffff'], ['  secret code ......... COPIED', '#5af07a'], ['MOTOROLA', '#ffffff'], ['  phone code .......... COPIED', '#5af07a']], { px: 50, gap: 90 });
+  progress(x, 60, H - 150, W - 120, 80, (t * 0.4) % 1, '#5af07a'); }
+function cardsFrame(x, W, H, t) { const n = Math.round(20000 * ease(W_('trick', 'credit') - 0.3, W_('trick', 'numbers') + 0.6, t)); x.fillStyle = '#0a120c'; x.fillRect(0, 0, W, H);
+  fitT(x, 'CREDIT CARD NUMBERS', W / 2, 150, W - 120, 70, '#8af0a0'); fitT(x, n.toLocaleString('en-US'), W / 2, 380, W - 160, 230, '#ffd23a');
+  for (let i = 0; i < 3; i++) { x.fillStyle = ['#2a6ad8', '#d8302a', '#1aa84a'][i]; rr(x, 180 + i * 330, 540, 260, 150, 16); x.fill(); x.fillStyle = '#ffd23a'; x.fillRect(210 + i * 330, 580, 50, 40); x.fillStyle = '#fff'; F(x, 26); x.fillText('**** ' + (4321 + i * 1111), 210 + i * 330, 665); } }
+// the remote session into the San Diego computer (copying his files)
+function copyFrame(x, W, H, t, k) { term(x, W, H, 'REMOTE SESSION', [['connected: home computer, SAN DIEGO', '#ffffff'], 'ls /home/tsutomu', 'mail   notes   tools   src', ['copying everything...', '#ffd23a']], { px: 44 });
+  progress(x, 60, H - 170, W - 120, 90, k, '#ffd23a', Math.round(k * 100) + '%'); }
+// Kevin's monitor (1280 x 736)
+function roomFrame(x, W, H, t) { const w = W_, b = B_;
+  if (t < b('who')) return copyFrame(x, W, H, t, ramp(t, 0, b('who')) * 0.6 + 0.3);
+  if (t < b('trick')) return term(x, W, H, 'DIAL-UP', [['modem: MOBILE PHONE', '#ffffff'], 'dialing ..........', ['CONNECTED', '#ffd23a'], 'location: ???'], { px: 52, gap: 100 });
+  if (t < w('trick', 'Investigators')) return networkFrame(x, W, H, t);
+  if (t < w('trick', 'credit')) return filesFrame(x, W, H, t);
+  if (t < b('xmas')) return cardsFrame(x, W, H, t);
+  if (t < b('hunt')) return copyFrame(x, W, H, t, ramp(t, b('xmas') + 1, w('xmas', 'files') + 1));
+  return term(x, W, H, 'ONLINE', [['connected via MOBILE PHONE', '#ffffff'], '$ _', '', ['2:00 AM', '#ffd23a']], { px: 52, gap: 100 }); }
+// Shimomura's workstation (1280 x 784): his files going; INTRUDER; the trace map; Raleigh
+function usMapPanel(x, X, Y, w, h, hot) { const proj = SF.usMap ? SF.usMap(x, X, Y, w, h, {}) : null; if (!proj) return; const C = SF.CITIES || {};
+  Object.entries(C).forEach(([n, ll]) => { const [px, py] = proj(...ll); const on = n.toUpperCase().includes(hot); x.fillStyle = on ? '#ff3b30' : '#2a2a34'; x.beginPath(); x.arc(px, py, on ? 22 : 12, 0, 7); x.fill(); if (on) { x.strokeStyle = '#ff3b30'; x.lineWidth = 6; x.beginPath(); x.arc(px, py, 46, 0, 7); x.stroke(); } }); return proj; }
+function cotFrame(x, W, H, t) { const w = W_, b = B_;
+  const alarm = (title, sub) => { x.fillStyle = '#c4282a'; rr(x, 140, 250, W - 280, 260, 30); x.fill(); fitT(x, title, W / 2, 350, W - 360, 110, '#ffffff'); fitT(x, sub, W / 2, 450, W - 360, 44, '#ffd8d8', 700); };
+  x.fillStyle = '#1a8a8a'; x.fillRect(0, 0, W, H);
+  if (t < b('who') || (t >= b('xmas') && t < w('xmas', 'turned'))) { win(x, 80, 60, W - 160, H - 140, 'FILES  -  tsutomu', '#2a4a8a');
+    ['MAIL', 'NOTES', 'TOOLS', 'SOURCE'].forEach((n, i) => { x.fillStyle = '#ffd23a'; rr(x, 140 + i * 260, 200, 150, 110, 10); x.fill(); fitT(x, n, 215 + i * 260, 350, 220, 34, '#1a1a28'); });
+    x.fillStyle = '#c4282a'; rr(x, 140, 420, W - 280, 90, 16); x.fill(); fitT(x, 'SOMEONE IS COPYING YOUR FILES', W / 2, 465, W - 320, 46, '#ffffff');
+    const k = t < b('who') ? 0.3 + 0.6 * ramp(t, 0, b('who')) : ramp(t, b('xmas'), w('xmas', 'turned')); progress(x, 140, 560, W - 280, 80, k, '#ffd23a', Math.round(k * 100) + '%'); return; }
+  if (t < b('hunt')) return alarm('INTRUDER!', 'files copied on Christmas Day');
+  if (t < b('turn')) { x.fillStyle = '#eef4fa'; x.fillRect(0, 0, W, H); fitT(x, 'WHERE IS THE INTRUDER?', W / 2, 60, W - 100, 50, '#c4282a'); const hot = CITYS[Math.floor(t * 1.6) % 5].split(' ')[0]; usMapPanel(x, 80, 110, W - 160, H - 180, hot); fitT(x, 'TRACE: ' + CITYS[Math.floor(t * 1.6) % 5] + '?', W / 2, H - 45, W - 100, 48, '#1a2a4a'); return; }
+  x.fillStyle = '#eef4fa'; x.fillRect(0, 0, W, H); fitT(x, 'MOBILE PHONE FOUND', W / 2, 60, W - 100, 54, '#1aa84a'); usMapPanel(x, 80, 110, W - 160, H - 180, 'RALEIGH'); fitT(x, 'NEAR RALEIGH, NORTH CAROLINA', W / 2, H - 45, W - 100, 48, '#c4282a'); }
+// the engineers' signal meter (1280 x 800)
+function sigFrame(x, W, H, t) { const w = W_; let k = 0.22 + 0.06 * Math.sin(t * 2), label = 'SIGNAL';
+  if (t >= w('turn', 'Like')) { k = lerp(0.45, 0.85, ramp(t, w('turn', 'Like'), w('turn', 'until'))); label = 'HOTTER'; }
+  if (t >= w('turn', 'until')) { k = 1; label = 'FOUND'; }
+  SL.drawSignal(x, W, H, { k, label }); }
+// FBI records monitor: the trace lands in a new city every time
+function recordsFrame(x, W, H, t) { x.fillStyle = '#eef2f8'; x.fillRect(0, 0, W, H); x.fillStyle = '#1a2a4a'; x.fillRect(0, 0, W, 90); fitT(x, 'PHONE COMPANY TRACE', W / 2, 45, W - 80, 50, '#ffffff');
+  const c = CITYS[Math.floor(t * 1.6) % 5]; fitT(x, 'CALL CAME FROM:', W / 2, 250, W - 200, 60, '#5a6478', 700); fitT(x, c, W / 2, 420, W - 160, 150, '#c4282a'); fitT(x, 'or did it?', W / 2, 600, W - 200, 60, '#1a2a4a', 700); }
+// FBI TV: the arrest news; the nuclear-whistle claim; years locked up
+function newsFrame(x, W, H, t) { x.fillStyle = '#0e1a3a'; x.fillRect(0, 0, W, H); const w = W_;
+  let head = 'HACKER CAUGHT', sub = 'FOUND BY HIS OWN PHONE', bar = 'MOST WANTED HACKER ARRESTED';
+  if (t >= w('court', 'spent')) { head = 'NEARLY 5 YEARS'; sub = 'NO PHONE ALLOWED'; bar = 'LOCKED UP BEFORE SENTENCING'; }
+  else if (t >= w('court', 'nuclear')) { head = 'NUCLEAR WAR?'; sub = 'BY WHISTLING INTO A PHONE'; bar = 'WHAT THE JUDGE WAS TOLD, HE SAID'; }
+  portrait(x, W * 0.05, H * 0.1, W * 0.3, H * 0.6, { top: '#24306a', hair: '#4a2c1a', bg: '#ffe08a' });
+  x.fillStyle = '#c8282a'; x.fillRect(W * 0.4, H * 0.12, 380, 80); fitT(x, 'BREAKING', W * 0.4 + 190, H * 0.12 + 40, 350, 50, '#ffffff');
+  fitT(x, head, W * 0.68, H * 0.4, W * 0.56, 120, '#ffffff'); fitT(x, sub, W * 0.68, H * 0.58, W * 0.56, 70, '#ffd23a');
+  x.fillStyle = '#c8282a'; x.fillRect(0, H * 0.8, W, H * 0.2); fitT(x, bar, W / 2, H * 0.9, W * 0.92, 66, '#ffffff'); }
+// payoff board: his security talk (content in the middle ~900 px of the 2048 canvas)
+function talkFrame(x, W, H, t) { x.fillStyle = '#f4f2ea'; x.fillRect(0, 0, W, H); x.fillStyle = '#1a2a4a'; x.fillRect(0, 0, W, 210);
+  fitT(x, 'HOW HACKERS GET IN', W / 2 + 130, 105, 820, 120, '#ffffff');
+  ['1. PHONE THE HELP DESK', '2. PRETEND TO BE STAFF', '3. ASK NICELY'].forEach((l, i) => { fitT(x, l, W / 2 + 130, 380 + i * 200, 820, 100, i === 2 ? '#c4282a' : '#1a2a4a'); });
+  stamp(x, W / 2 + 470, 1000, 'SECURITY', 70, '#1aa84a', -0.12); }
+let BKEY = '', TKEY = '', HKEY = '';
+function screens(t) { const w = W_, b = B_;
+  if (RG.phone && RG.phone.userData.blink) RG.phone.userData.blink(t); if (RG.tree && RG.tree.userData.twinkle) RG.tree.userData.twinkle(t);
+  if (HG.machine && HG.machine.userData.blink) HG.machine.userData.blink(t); if (HG.tree && HG.tree.userData.twinkle) HG.tree.userData.twinkle(t); if (LG.tick) LG.tick(t);
+  draw(RG.screen, (x, W, H) => roomFrame(x, W, H, t));
+  draw(HG.screen, (x, W, H) => cotFrame(x, W, H, t));
+  draw(LG.laptop, (x, W, H) => sigFrame(x, W, H, t));
+  draw(FG.screen, (x, W, H) => recordsFrame(x, W, H, t));
+  const bk = 'b' + (t >= b('payoff')); if (bk !== BKEY) { BKEY = bk; if (t >= b('payoff')) draw(FG.board, (x, W, H) => talkFrame(x, W, H, t)); else if (SF.drawBoard) draw(FG.board, (x, W, H) => SF.drawBoard(x, W, H)); }
+  const tk = t >= w('court', 'spent') ? 3 : t >= w('court', 'nuclear') ? 2 : 1; if (tk !== TKEY) { TKEY = tk; draw(FG.tv, (x, W, H) => newsFrame(x, W, H, t)); } }
+// ---------- characters ----------
+// Kevin: 1994-95 fugitive; dark-brown hair, glasses, navy jumper over a white tee, grey trousers (same look everywhere)
+const KEV = makeSticky(THREE, { seed: 1221, costume: { base: '#f4f2ee', coat: '#24306a', lapels: '#1c2656', buttons: '#24306a', trousers: '#4a4e5a' }, hair: '#4a2c1a', hat: 'none', glasses: true });
+// Kevin later, the security consultant: dark suit, red tie
+const KEVS = makeSticky(THREE, { seed: 1221, costume: { base: '#f4f2ee', coat: '#22222c', lapels: '#18181e', tie: '#c4282a', buttons: '#c8c8d0' }, hair: '#6a5a50', hat: 'none', glasses: true });
+// Tsutomu Shimomura: long black hair, glasses, bright teal shirt (California)
+const TSU = makeSticky(THREE, { seed: 1222, costume: { base: '#2ab8a8', coat: '#2ab8a8', lapels: '#1e968a', buttons: '#ffffff', trousers: '#2a2c3a' }, hair: '#141014', longHair: true, hat: 'none', glasses: true });
+// the phone company engineer who drives the car: orange work jacket, knit hat
+const ENG = makeSticky(THREE, { seed: 1223, costume: { base: '#f4f2ee', coat: '#e8742a', lapels: '#c85a1a', buttons: '#1a1a1e', trousers: '#2a3446' }, hair: '#6a3a1e', hat: 'knit', stubble: true });
+// FBI agents: navy windbreakers
+const fed = (seed, hair, o = {}) => makeSticky(THREE, { seed, costume: { base: '#f4f2ee', coat: '#1a2440', lapels: '#121a30', buttons: '#ffd23a', trousers: '#2a2c34' }, hair, ...o });
+const AG1 = fed(181, '#6a3a1e', { glasses: true }), AG2 = fed(182, '#1a1416', { longHair: true }), AG3 = fed(183, '#c89a5a', { stubble: true });
+const CAST = [KEV, KEVS, TSU, ENG, AG1, AG2, AG3];
+CAST.forEach(c => { scene.add(c.root); c.root.visible = false; });
+
+// ---------- hand props ----------
+const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, ...o });
+const mkBox = (w, h, d, m, x = 0, y = 0, z = 0, p) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; if (p) p.add(b); return b; };
+const ctex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+// a chunky 1990s mobile phone held to the ear (brick with an antenna and a green screen)
+const HPHONE = new THREE.Group(); { const blk = std('#1c1c24', { roughness: 0.45 }); mkBox(0.06, 0.16, 0.035, blk, 0, 0, 0, HPHONE); mkBox(0.012, 0.07, 0.012, blk, 0.018, 0.11, 0, HPHONE);
+  mkBox(0.044, 0.03, 0.004, std('#8ad84a', { emissive: '#8ad84a', emissiveIntensity: 0.8 }), 0, 0.045, 0.019, HPHONE); }
+const HANDHELD = [HPHONE];
+const WORLDPROPS = [];
+[...HANDHELD].forEach(p => { addInk(THREE, p, 0.003); p.traverse(m => (m.userData.noCheck = true)); });
+const holdIn = (c, prop, side = 'r', o = {}) => { const g = c.hand(side); g.add(prop); prop.position.set(...(o.p || [0, 0, 0])); prop.rotation.set(...(o.r || [0, 0, 0])); prop.visible = true; return prop; };
+const putAt = (prop, set, x, y, z, ry = 0) => { prop.visible = true; prop.position.set(x + set.position.x, y, z + set.position.z); prop.rotation.set(0, ry, 0); return prop; };
+// ---------- camera helpers ----------
+const D2R = Math.PI / 180;
+function frame(tg, width, yaw, elev = 8, fov = 38) { const hf = 2 * Math.atan(Math.tan(fov * D2R / 2) * W / H), d = width / 2 / Math.tan(hf / 2);
+  const dir = V(Math.sin(yaw * D2R) * Math.cos(elev * D2R), Math.sin(elev * D2R), Math.cos(yaw * D2R) * Math.cos(elev * D2R)); return { p: tg.clone().addScaledVector(dir, d), l: tg.clone(), fov }; }
+const mix = (A, B, k, dof) => ({ p: A.p.clone().lerp(B.p, k), l: A.l.clone().lerp(B.l, k), fov: lerp(A.fov, B.fov, k), dof });
+const move = (A, B, dof = 0) => (u) => mix(A, B, ease(0, 1, u), dof);
+// a held shot with a slow push: same framing, width shrinking by 12-15 %, yaw drifting a few degrees
+const push = (tg, w, yaw, el, fov, dof = 0.5, o = {}) => move(frame(tg, w, yaw, el, fov), frame(o.tg2 || tg, w * (o.k ?? 0.86), yaw + (o.dy ?? -5), el, fov), dof);
+const At = (set, x, y, z) => V(x + set.position.x, y, z + set.position.z);
+const Rm = (x, z, y = 0) => At(ROOM, x, y, z), Hm = (x, z, y = 0) => At(COT, x, y, z), Lt = (x, z, y = 0) => At(LOT, x, y, z), Fb = (x, z, y = 0) => At(FBI, x, y, z);
+const LIVELY = new Set(['idle', 'hips', 'shrug', 'point', 'raise', 'head', 'hold', 'slump', 'clutch', 'grab', 'cross', 'wave', 'cheer', 'raise']);
+function place(c, p, ry = 0, pose = 'idle', expr = 'neutral', t = 0, o = {}) { c._pose = pose; c.root.visible = true; c.root.position.copy(p);
+  if (LIVELY.has(pose) && !o.still) { const ph = CAST.indexOf(c) * 1.93 + (o.ph || 0), a = t * 0.9 + ph;
+    ry += (Math.sin(a) * 0.5 + Math.sin(a * 2.3 + 1.1) * 0.3) * 0.42 * (o.look ?? 1);
+    const sh = Math.sin(t * 1.3 + ph) * 0.05 * c.root.scale.x; c.root.position.x += sh * Math.cos(ry); c.root.position.z -= sh * Math.sin(ry); }
+  c.root.rotation.set(0, ry, 0); c.pose(pose, t, pose === 'idle' && !o.still ? { gest: 1, ph: CAST.indexOf(c) * 1.93, ...o } : o); c.face(expr, t, o.talk || 0); c.face2cam(cam, o.k2c ?? 0.8); }
+function walkTo(c, a, b, u, u0, u1, ry, pose, expr, t, o = {}) { const k = ease(u0, u1, u), moving = u > u0 && u < u1;
+  const p = a.clone().lerp(b, k), d = b.clone().sub(a);
+  if (moving) { const yaw = Math.atan2(d.x, d.z); c._pose = 'walk'; c.root.visible = true; c.root.position.copy(p); c.root.rotation.set(0, yaw, 0); c.pose(o.run ? 'run' : 'walk', t, o); c.face(expr, t, 0); c.face2cam(cam); }
+  else place(c, p, u <= u0 ? (o.ry0 ?? ry) : ry, u <= u0 ? (o.pose0 || pose) : pose, expr, t, o); }
+// the hacker at his desk: seated, hands on the keyboard, typing at a given rate (0 = still, 1 = steady, 2 = frantic)
+const DESK = [0, -0.95];
+function typer(c, t, rate = 1, expr = 'focus', o = {}) { const a = t * (8 + rate * 6), j = rate ? 0.018 * rate : 0;
+  const hl = [-0.14, 1.07 + Math.max(0, Math.sin(a)) * j, 0.68], hr = [0.14, 1.07 + Math.max(0, Math.sin(a * 1.13 + 1.7)) * j, 0.68];
+  place(c, (o.at || Rm)(...(o.pos || DESK)), Math.PI + (o.turn || 0), 'sit', expr, t, { seat: 0.5, hl: o.hl || hl, hr: o.hr || hr, k2c: o.k2c ?? 0.55 }); }
+const RY = (deg) => deg * D2R;
+const S = []; const shot = (t, env, set, camf, act, o = {}) => S.push({ t, env, set, camf, act, ...(set === 'room' || set === 'cot' ? { noFit: 1 } : {}), ...o });
+// ===================== SHOTS =====================
+// ROOM = Kevin's Raleigh hideout (hero monitor, brick phone, sad tree). COT = Shimomura's San Diego cottage (hero
+// workstation, answering machine, skis). LOT = the Raleigh apartment complex at night (engineers' car + signal meter,
+// door 202). FBI = the investigators' office (hunt board, trace monitor, TV news; the payoff talk).
+const RA = RG.anchors, RC = RG.cams || {}, HA = HG.anchors, HC = HG.cams || {}, LA = LG.anchors, LC = LG.cams || {}, FA = FG.anchors, FC = FG.cams;
+const VW = (set, p, l, fov) => ({ p: At(set, p[0], p[1], p[2]), l: At(set, l[0], l[1], l[2]), fov });
+const pv = (set, p1, l1, f1, p2, l2, f2, dof = 0.5) => move(VW(set, p1, l1, f1), VW(set, p2, l2 || l1, f2 || f1), dof);
+const toward = (p, l, k) => p.map((v, i) => v + (l[i] - v) * k);
+const camOf = (set, c, k = 0.1, dof = 0.4) => pv(set, c.p, c.l, c.fov, toward(c.p, c.l, k), c.l, c.fov - 1, dof);
+const faceCam = (set, x, z, yaw, y = 1.5, w = 1.25, el = 4, dof = 0.6, fov = 36) => { const tg = At(set, x, y, z); return move(frame(tg, w, yaw, el, fov), frame(tg, w * 0.88, yaw - 4, el, fov), dof); };
+// per-frame prop state (reset every frame in renderShot)
+let RDOOR = 0, CHAIROFF = 0, HCHAIROFF = 0, LDOOR = 0;
+function propsFrame(t) { if (RG.door) RG.door.rotation.y = RDOOR * 1.5; if (RG.chair) RG.chair.visible = !CHAIROFF; if (HG.chair) HG.chair.visible = !HCHAIROFF;
+  if (LG.aptDoor && LG.aptDoor.userData.open) LG.aptDoor.userData.open(LDOOR); }
+const P2 = Math.PI;
+const at = (c, set, a, pose, expr, t, o = {}) => place(c, At(set, a[0], o.y ?? a[1] ?? 0, a[2]), (a[3] || 0) + (o.dry || 0), pose, expr, t, o);
+const EAR = [0.29, 1.62, 0.1], EARS = [0.3, 1.38, 0.1];
+// Kevin at his desk (typing), or on the brick phone
+const kev = (t, rate = 1, expr = 'focus', o = {}) => typer(KEV, t, rate, expr, { k2c: 0.6, ...o });
+const kevPhone = (t, expr = 'smug') => { typer(KEV, t, 0.3, expr, { k2c: 0.6, hr: EARS }); KEV.face(expr, t, 0.7); holdIn(KEV, HPHONE, 'r', { p: [0, 0.02, 0.02], r: [0, -0.3, 0.2] }); };
+// Shimomura at his workstation
+const tsu = (t, rate = 1, expr = 'focus', o = {}) => typer(TSU, t, rate, expr, { at: Hm, pos: [HA.seat[0], HA.seat[2]], k2c: 0.6, ...o });
+// the engineer driving, Shimomura in the passenger seat watching the meter
+const crew = (t, e1 = 'focus', e2 = 'focus') => { const D = LA.driverSeat, Pp = LA.passengerSeat;
+  place(ENG, Lt(D[0], D[2], D[1]), D[3], 'sit', e1, t, { seat: LA.seatH, hl: LA.hands.hl, hr: LA.hands.hr, k2c: 0.5 });
+  place(TSU, Lt(Pp[0], Pp[2], Pp[1]), Pp[3], 'sit', e2, t, { seat: LA.seatH, k2c: 0.4 }); };
+const deskCam = (k = 0.08) => camOf(ROOM, RC.desk, k);
+const roomFace = () => camOf(ROOM, RC.face, 0.1, 0.6);
+const roomScreen = (k = 0.1) => camOf(ROOM, RC.screen, k, 0.2);
+const cotScreen = (k = 0.1) => camOf(COT, HC.screen, k, 0.2);
+const sigScreen = (k = 0.06) => camOf(LOT, LC.screen, k, 0.2);
+const FW = 2.7;   // FBI walkway: none; agents stand at the board
+const boardPair = (t, e1 = 'focus', e2 = 'neutral', p1 = 'point', p2 = 'cross') => { at(AG1, FBI, FA.boardStandCam[0], p1, e1, t, { look: 0.2 }); at(AG2, FBI, FA.boardStandCam[1], p2, e2, t, { look: 0.2 }); };
+
+// ---- HOOK: the most wanted hacker, invisible; then on Christmas Day he robs the one man who can find him
+shot(0, 'fbi', 'fbi', camOf(FBI, FC.board, 0.12, 0.3), (u, t) => { boardPair(t, 'angry', 'shock', 'point', 'head'); }, { noFit: 1 });
+shot(W_('hook', 'Then'), 'cot', 'cot', cotScreen(0.12), (u, t) => { HCHAIROFF = 1; }, { xf: 1 });
+shot(W_('hook', 'robbed'), 'room', 'room', deskCam(0.1), (u, t) => { kev(t, 2, 'smug'); }, { xf: 1 });
+// ---- WHO: the ghost on the run
+shot(B_('who'), 'room', 'room', roomFace(), (u, t) => { kev(t, 0.5, 'smug'); }, {});
+shot(W_('who', 'warrant'), 'fbi', 'fbi', camOf(FBI, FC.board, 0.1, 0.3), (u, t) => { boardPair(t); }, { xf: 1, noFit: 1 });
+shot(W_('who', 'moved'), 'room', 'room', pv(ROOM, [0.15, 1.2, -1.15], (RA.ids || [-0.15, 0.76, -1.7]).slice(0, 3), 42, [0.1, 1.15, -1.3], null, 40, 0.4), (u, t) => { CHAIROFF = 1; }, { xf: 1 });
+shot(W_('who', 'kept'), 'room', 'room', camOf(ROOM, RC.phone, 0.12, 0.3), (u, t) => { CHAIROFF = 1; });
+// ---- TRICK: hiding inside the phone network; every trace lands somewhere else
+shot(B_('trick'), 'room', 'room', roomScreen(), (u, t) => { CHAIROFF = 1; });
+shot(W_('trick', 'every'), 'fbi', 'fbi', camOf(FBI, FC.screen, 0.1, 0.3), (u, t) => { }, { xf: 1, noFit: 1 });
+shot(W_('trick', 'Investigators'), 'room', 'room', deskCam(0.1), (u, t) => { kev(t, 2, 'focus'); }, { xf: 1 });
+shot(W_('trick', 'Apple'), 'room', 'room', roomScreen(0.14), (u, t) => { CHAIROFF = 1; });
+// ---- CHRISTMAS: the break-in, the ski trip, the voicemails
+shot(B_('xmas'), 'cot', 'cot', camOf(COT, HC.wide, 0.08, 0.3), (u, t) => { HCHAIROFF = 0; }, { xf: 1 });
+shot(W_('xmas', 'broke'), 'cot', 'cot', camOf(COT, HC.tree, 0.1, 0.4), (u, t) => { });
+shot(W_('xmas', 'copied'), 'cot', 'cot', cotScreen(0.1), (u, t) => { HCHAIROFF = 1; });
+shot(W_('xmas', 'heading'), 'cot', 'cot', camOf(COT, HC.skis, 0.1, 0.4), (u, t) => { at(TSU, COT, [1.45, 0, 2.45, -2.7], u < 0.55 ? 'idle' : 'head', u < 0.55 ? 'happy' : 'shock', t, { look: 0.3 }); });
+shot(W_('xmas', 'hacker'), 'room', 'room', roomFace(), (u, t) => { kevPhone(t, 'smug'); }, { xf: 1 });
+shot(W_('xmas', 'voice'), 'cot', 'cot', camOf(COT, HC.machine, 0.12, 0.4), (u, t) => { }, { xf: 1 });
+shot(W_('xmas', "I'm"), 'cot', 'cot', pv(COT, [-1.0, 1.5, -2.25], [-1.25, 1.45, -0.6], 50, [-1.05, 1.5, -2.1], null, 48, 0.5), (u, t) => { at(TSU, COT, [-1.25, 0, -0.6, P2], 'hips', 'angry', t, { look: 0.15 }); });
+// ---- HUNT: weeks on the trail; every clue a different city; the mystery
+shot(B_('hunt'), 'cot', 'cot', camOf(COT, HC.desk, 0.1, 0.4), (u, t) => { tsu(t, 1.6, 'angry'); });
+shot(W_('hunt', 'every'), 'fbi', 'fbi', camOf(FBI, FC.boardClose, 0.14, 0.3), (u, t) => { }, { xf: 1, noFit: 1 });
+shot(W_('hunt', 'So'), 'lot', 'lot', camOf(LOT, LC.block, 0.08, 0.3), (u, t) => { }, { xf: 1, noFit: 1, sunYaw: 20 });
+// ---- TURN: a mobile phone has to shout into the air; the scanner; hot and cold; 2 a.m.
+shot(B_('turn'), 'room', 'room', camOf(ROOM, RC.phone, 0.14, 0.3), (u, t) => { CHAIROFF = 1; }, { xf: 1 });
+shot(W_('turn', 'traced'), 'cot', 'cot', cotScreen(0.12), (u, t) => { HCHAIROFF = 1; }, { xf: 1 });
+shot(W_('turn', 'flew'), 'lot', 'lot', camOf(LOT, LC.carSide, 0.08, 0.4), (u, t) => { crew(t, 'focus', 'focus'); }, { xf: 1, noFit: 1 });
+shot(W_('turn', 'radio'), 'lot', 'lot', camOf(LOT, LC.crewFace, 0.1, 0.5), (u, t) => { crew(t, 'focus', 'focus'); }, { noFit: 1 });
+shot(W_('turn', 'Like'), 'lot', 'lot', sigScreen(0.06), (u, t) => { }, { noFit: 1 });
+shot(W_('turn', 'apartment'), 'lot', 'lot', camOf(LOT, LC.doorway, 0.12, 0.3), (u, t) => { }, { noFit: 1 });
+shot(W_('turn', 'FBI'), 'lot', 'lot', camOf(LOT, LC.doorway, 0.06, 0.3), (u, t) => { const y = LA.walkway.y;
+  at(AG1, LOT, [1.65, y, -7.05, -0.7], 'raise', 'angry', t, { y, still: 1 }); at(AG2, LOT, [0.35, y, -6.95, 0.6], 'idle', 'focus', t, { y, look: 0.2 }); at(AG3, LOT, [-0.75, y, -6.4, 0.5], 'idle', 'focus', t, { y, look: 0.2 }); }, { xf: 1, noFit: 1 });
+// ---- COURT: the nuclear whistle; nearly five years
+shot(B_('court'), 'fbi', 'fbi', camOf(FBI, FC.tv, 0.12, 0.2), (u, t) => { }, { xf: 1, noFit: 1 });
+shot(W_('court', 'just'), 'lot', 'lot', faceCam(LOT, LA.payphone[0], LA.payphone[2] + 0.1, 160, LA.payphone[1] + 1.5, 1.6, 4, 0.5, 40), (u, t) => { const Pp = LA.payphone;
+  at(KEV, LOT, [Pp[0] + 0.1, Pp[1], Pp[2] + 0.55, P2 + 0.3], 'idle', 'smug', t, { y: Pp[1], hr: EAR, still: 1 }); holdIn(KEV, HPHONE, 'r', { p: [0, 0.02, 0.02], r: [0, -0.3, 0.2] }); }, { xf: 1, noFit: 1 });
+shot(W_('court', 'spent'), 'fbi', 'fbi', camOf(FBI, FC.tv, 0.1, 0.2), (u, t) => { }, { xf: 1, noFit: 1 });
+// ---- PAYOFF: hired to teach the world how to stop people like him
+shot(B_('payoff'), 'fbi', 'fbi', pv(FBI, [-0.2, 1.5, 0.4], [-0.2, 1.4, -4.0], 56, [-0.2, 1.5, 0.05], null, 55, 0.3), (u, t) => { at(KEVS, FBI, [-0.85, 0, -2.9, 0.35], 'point', 'happy', t, { look: 0.3 }); at(AG1, FBI, [-1.2, 0, -1.2, P2 - 0.4], 'cross', 'focus', t); at(AG2, FBI, [1.2, 0, -1.2, P2 + 0.4], 'idle', 'happy', t); }, { xf: 1, noFit: 1 });
+shot(W_('payoff', 'man'), 'fbi', 'fbi', faceCam(FBI, -0.6, -2.9, 10, 1.6, 1.6), (u, t) => { at(KEVS, FBI, [-0.85, 0, -2.9, 0.35], 'idle', 'smug', t, { look: 0.3 }); }, { noFit: 1 });
+shot(W_('payoff', 'Was'), 'room', 'room', roomFace(), (u, t) => { kev(t, 0, 'smug', { talk: 0 }); }, { xf: 1 });
+
+// ---------- background life ----------
+const COATS = ['#e8302a', '#2a6ad8', '#2aa84a', '#ffb21a', '#8a4ad8', '#1a8a9a', '#ff7aa8', '#3a3e4a', '#d8642a'];
+const guest = (i) => makeSticky(THREE, { seed: 300 + i, costume: { base: COATS[i % 9], coat: COATS[i % 9], lapels: K.shade(COATS[i % 9], 0.75), buttons: '#1a1a1e', neckerchief: COATS[(i + 4) % 9] }, hair: ['#3a2416', '#c89a5a', '#1a1414', '#7a3a1e'][i % 4], hat: 'none', glasses: i === 5, longHair: i % 3 === 1 });
+const EXTRAS = []; for (let i = 0; i < 8; i++) EXTRAS.push(guest(i + 10));
+const OFFICE = [makeSticky(THREE, { seed: 190, costume: { base: '#f4f2ee', coat: '#4a3a6a', lapels: '#3e3058', buttons: '#c8a050' }, hair: '#1a1416', longHair: true }), makeSticky(THREE, { seed: 191, costume: { base: '#d8642a', trousers: '#2a2a34', belt: '#1a1a1e', buttons: '#d8642a' }, hair: '#6a3a1e', glasses: true })];
+[...EXTRAS, ...OFFICE].forEach(c => { scene.add(c.root); c.root.visible = false; CAST.push(c); });
+function ambient(s, t) {
+  if (s.set === 'fbi' && !s.noOffice) { const g = FA.agentSeats[1]; typer(OFFICE[0], t + 0.7, 0.9, 'focus', { at: Fb, pos: [g[0], g[2]], k2c: 0.3 }); at(OFFICE[1], FBI, FA.printer, 'idle', 'neutral', t, { look: 0.4 }); }
+}
+// ---------- camera fit: pull in front of anything between the lens and the subject ----------
+const ray = new THREE.Raycaster(), fitCache = new Map();
+function fitShot(si) { if (fitCache.has(si)) return fitCache.get(si); const s = S[si]; let k = 1;
+  const OCC = []; SETS[s.set].traverse(o => { if (o.isMesh && !o.userData.ink && !o.userData.noFit && !(o.material && o.material.transparent)) OCC.push(o); });
+  const vis = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  const sides = []; const seen = new Set(); OCC.forEach(o => { if (!seen.has(o.material)) { seen.add(o.material); sides.push([o.material, o.material.side]); o.material.side = THREE.DoubleSide; } });
+  for (const u of [0, 0.5, 1]) { const c = s.camf(u), dir = c.p.clone().sub(c.l), d = dir.length(); ray.set(c.l, dir.normalize()); ray.far = d; ray.camera = cam;
+    const hits = ray.intersectObjects(OCC, false).filter(h => vis(h.object) && h.distance > 0.25); if (hits.length) k = Math.min(k, (hits[0].distance - 0.1) / d); }
+  sides.forEach(([m, sd]) => (m.side = sd)); k = Math.max(k, 0.3); fitCache.set(si, k); return k; }
+
+// ---------- captions (spoken numbers become figures), the hook label and the beat chips ----------
+const capEl = document.querySelector('#cap span'), labEl = document.getElementById('lab'), chipEl = document.querySelector('#chip span');
+const CAPS = WORDS.map(w => clean(w.w));
+{ const lw = WORDS.map(w => clean(w.w).toLowerCase()); const NUMS = [[['nineteen', 'ninety', 'two'], '1992'], [['twenty', 'thousand'], '20,000'], [['five', 'years'], '5 YEARS'], [['two', 'in', 'the', 'morning'], '2 AM'], [['fbi'], 'FBI']];
+  for (let i = 0; i < lw.length; i++) for (const [seq, txt] of NUMS) if (seq.every((s, k) => lw[i + k] === s)) { CAPS[i] = txt; for (let k = 1; k < seq.length; k++) CAPS[i + k] = ''; i += seq.length - 1; break; } }
+function caption(t) { let ci = -1; WORDS.forEach((w, i) => { if (t >= w.s - 0.08 && t < w.e + 0.12) ci = i; }); if (ci < 0) { capEl.textContent = ''; return; }
+  let j = ci; while (!CAPS[j] && j > 0) j--; capEl.textContent = CAPS[j]; capEl.style.color = '#ffffff';
+  const k = clamp((t - WORDS[j].s + 0.08) / 0.09); capEl.style.transform = `scale(${0.82 + 0.18 * k})`; capEl.style.opacity = capEl.textContent ? k : 0; }
+const HOOKL = (SCRIPT.beats[0].label || '').replace(/\*(.+?)\*/g, '<b>$1</b>');
+function labels(t) { const b1 = TL.beats[1];
+  if (t < b1.start - 0.1) { if (labEl.innerHTML !== HOOKL) labEl.innerHTML = HOOKL; const k = clamp(t / 0.18); labEl.style.opacity = 1; labEl.style.transform = `scale(${0.7 + 0.3 * k})`; } else labEl.style.opacity = 0;
+  let txt = '', k = 0; TL.beats.forEach((b, i) => { const lb = SCRIPT.beats[i] && SCRIPT.beats[i].label; if (i > 0 && lb && t >= b.start - 0.05 && t < b.start + 1.9) { txt = lb; k = clamp((t - b.start + 0.05) / 0.15) * clamp((b.start + 1.9 - t) / 0.2); } });
+  const html = txt.replace(/\*(.+?)\*/g, '<b>$1</b>'); if (chipEl.innerHTML !== html) chipEl.innerHTML = html; chipEl.style.opacity = txt ? k : 0; chipEl.style.transform = `scale(${0.6 + 0.4 * k})`; }
+
+// ---------- per frame ----------
+const Q = new URLSearchParams(location.search), TEST = Q.get('shot');
+const shotAt = (t) => { let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k].t) i = k; return i; };
+const XF = 5 / 30;   // 5-frame crossfade on a change of place or time (george: no whips)
+const xfEl = document.getElementById('xf'), xfCtx = xfEl.getContext('2d'), glEl = document.getElementById('gl');
+function renderShot(si, t, test) {
+  const s = S[si], nxt = S[si + 1], u = t - s.t, len = (nxt ? nxt.t : DUR) - s.t, un = test ? 0.5 : clamp(u / len);
+  CAST.forEach(c => { c.root.visible = false; });
+  HANDHELD.forEach(g => { if (g.parent) g.parent.remove(g); g.visible = true; }); WORLDPROPS.forEach(p => (p.visible = false));
+  for (const k in SETS) SETS[k].visible = k === s.set;
+  setEnv(s.env);
+  RDOOR = 0; CHAIROFF = 0; HCHAIROFF = 0; LDOOR = 0;
+  const c = s.camf(un); const fk = test || s.noFit ? 1 : fitShot(si);
+  if (fk < 0.999) { c.p.sub(c.l).multiplyScalar(fk).add(c.l); c.fov = Math.min(80, 2 * Math.atan(Math.tan(c.fov * D2R / 2) / fk) / D2R); }
+  if (Q.get('p')) { const p = Q.get('p').split(',').map(Number), l = Q.get('l').split(',').map(Number); const o = SETS[s.set].position; c.p = V(p[0] + o.x, p[1], p[2] + o.z); c.l = V(l[0] + o.x, l[1], l[2] + o.z); c.fov = +(Q.get('fov') || 40); }
+  cam.position.copy(c.p); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.lookAt(c.l);
+  s.act(un, t); ambient(s, t); propsFrame(t);
+  
+  L.whip(0, 0); L.dof(c.p.distanceTo(c.l), (c.dof || 0) * 0.35, 0.8);
+  SKY.position.copy(cam.position);
+  const half = s.set === 'lot' ? Math.min(40, Math.max(12, c.p.distanceTo(c.l) * 0.9)) : (c.p.distanceTo(c.l) > 20 ? 30 : 10); const sc = sun.shadow.camera; if (sc.right !== half) { sc.left = sc.bottom = -half; sc.right = sc.top = half; sc.updateProjectionMatrix(); }
+  const cv = c.p.clone().sub(c.l), az = Math.atan2(cv.x, cv.z) + (s.sunYaw ?? 50) * D2R, el = (s.sunEl ?? ENV[curEnv].sunEl ?? 34) * D2R;
+  const dir = V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); if (ENV[curEnv].sunFixed) dir.copy(ENV[curEnv].sunFixed).normalize(); if (ENV[curEnv].sky) SKY.material.uniforms.sd.value.copy(ENV[curEnv].sunDir || dir); const f = snapFocus(c.l.clone(), dir, half); sun.target.position.copy(f); sun.position.copy(f).add(dir.clone().normalize().multiplyScalar(60));
+  scene.updateMatrixWorld(true);
+}
+window.renderFrame = (t) => {
+  if (Q.get('set')) { const si = S.findIndex(s => s.set === Q.get('set')); screens(t); renderShot(si, t, true); if (!window.NODRAW) L.render(); caption(-1); labels(-1); return; }
+  const si = TEST != null ? +TEST : shotAt(t), s = S[si], u = t - s.t;
+  screens(t);
+  xfEl.style.opacity = 0;
+  if (TEST == null && s.xf && si > 0 && u < XF && !window.NODRAW) {   // crossfade: draw the outgoing shot's last frame on top, fading out
+    renderShot(si - 1, s.t - 1 / 30, false); L.render(); xfCtx.clearRect(0, 0, W, H); xfCtx.drawImage(glEl, 0, 0); xfEl.style.opacity = 1 - u / XF; }
+  renderShot(si, t, TEST != null);
+  caption(t); labels(t);
+  if (window.NODRAW) return;
+  L.render();
+};
+window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, root: c.root, head: c.head, seat: ['sit'].includes(c._pose) ? [ROOM, COT, LOT, FBI] : null })).filter(a => a.root.visible) };
+window.DURATION = DUR; window.SHOTS = S.map(s => s.t);
+renderFrame(0); window.READY = true; window.DONE = true;
+</script></body></html>
