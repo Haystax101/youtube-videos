@@ -10,6 +10,7 @@ Prefer big, plain topics (dark web, hackers, heists, casinos, scams); niche ones
 - ASOS "hacked" push alert (Oct 2026): only if more is public
 
 ## Made (posted or ready)
+- 023 One night, cash machines robbed worldwide after a hacker deleted the limits on prepaid cards; the New York crew caught by their own photos (Ercan Findikoglu, 2013; Secret Service release 2017, CBS News, CyberScoop, SecurityWeek, NYT 2013), 22 Dec 2026
 - 022 America's most wanted hacker, hunted down after a Christmas Day break-in via a radio scanner in Raleigh (Kevin Mitnick, Tsutomu Shimomura; DOJ release 95-089, NYT/Markoff via Spokesman-Review, SDSC 1996, Computerworld, NBC News), 21 Dec 2026
 - 021 Fifteen-year-old who phoned his way into the CIA director's email by pretending to be him (Kane Gamble, Crackas With Attitude; sentencing remarks R v Gamble 2018, SecurityWeek, Vice), 15 Dec 2026
 - 020 London technician who hacked the US military and NASA looking for UFOs through blank passwords (Gary McKinnon; US indictment via cybercrime.gov, IEEE Spectrum, Computerworld, gov.uk statement 2012, Wikipedia), 14 Dec 2026

@@ -1,0 +1,2402 @@
+{
+ "duration": 117.723,
+ "beats": [
+  {
+   "i": 0,
+   "start": 0.15,
+   "end": 5.616,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "One",
+     "s": 0.15,
+     "e": 0.344,
+     "speaker": "narrator"
+    },
+    {
+     "w": "night,",
+     "s": 0.344,
+     "e": 0.656,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 0.656,
+     "e": 0.837,
+     "speaker": "narrator"
+    },
+    {
+     "w": "gang",
+     "s": 0.837,
+     "e": 1.038,
+     "speaker": "narrator"
+    },
+    {
+     "w": "robbed",
+     "s": 1.038,
+     "e": 1.427,
+     "speaker": "narrator"
+    },
+    {
+     "w": "cash",
+     "s": 1.427,
+     "e": 1.627,
+     "speaker": "narrator"
+    },
+    {
+     "w": "machines",
+     "s": 1.627,
+     "e": 2.204,
+     "speaker": "narrator"
+    },
+    {
+     "w": "all",
+     "s": 2.204,
+     "e": 2.398,
+     "speaker": "narrator"
+    },
+    {
+     "w": "over",
+     "s": 2.398,
+     "e": 2.773,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 2.773,
+     "e": 2.967,
+     "speaker": "narrator"
+    },
+    {
+     "w": "world.",
+     "s": 2.967,
+     "e": 3.175,
+     "speaker": "narrator"
+    },
+    {
+     "w": "And",
+     "s": 3.275,
+     "e": 3.478,
+     "speaker": "narrator"
+    },
+    {
+     "w": "they",
+     "s": 3.478,
+     "e": 3.689,
+     "speaker": "narrator"
+    },
+    {
+     "w": "never",
+     "s": 3.689,
+     "e": 4.089,
+     "speaker": "narrator"
+    },
+    {
+     "w": "broke",
+     "s": 4.089,
+     "e": 4.306,
+     "speaker": "narrator"
+    },
+    {
+     "w": "into",
+     "s": 4.306,
+     "e": 4.699,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 4.699,
+     "e": 4.889,
+     "speaker": "narrator"
+    },
+    {
+     "w": "single",
+     "s": 4.889,
+     "e": 5.113,
+     "speaker": "narrator"
+    },
+    {
+     "w": "one.",
+     "s": 5.113,
+     "e": 5.316,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "start": 5.616,
+   "end": 16.944,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "Meet",
+     "s": 5.616,
+     "e": 5.828,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Ercan",
+     "s": 5.828,
+     "e": 6.23,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Findikoglu,",
+     "s": 6.23,
+     "e": 7.146,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 7.146,
+     "e": 7.336,
+     "speaker": "narrator"
+    },
+    {
+     "w": "hacker",
+     "s": 7.336,
+     "e": 7.746,
+     "speaker": "narrator"
+    },
+    {
+     "w": "in",
+     "s": 7.746,
+     "e": 7.943,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Turkey",
+     "s": 7.943,
+     "e": 8.353,
+     "speaker": "narrator"
+    },
+    {
+     "w": "who",
+     "s": 8.353,
+     "e": 8.557,
+     "speaker": "narrator"
+    },
+    {
+     "w": "went",
+     "s": 8.557,
+     "e": 8.769,
+     "speaker": "narrator"
+    },
+    {
+     "w": "by",
+     "s": 8.769,
+     "e": 8.967,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 8.967,
+     "e": 9.171,
+     "speaker": "narrator"
+    },
+    {
+     "w": "name",
+     "s": 9.171,
+     "e": 9.383,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Predator.",
+     "s": 9.383,
+     "e": 9.99,
+     "speaker": "narrator"
+    },
+    {
+     "w": "From",
+     "s": 10.09,
+     "e": 10.287,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 10.287,
+     "e": 10.465,
+     "speaker": "narrator"
+    },
+    {
+     "w": "computer",
+     "s": 10.465,
+     "e": 11.03,
+     "speaker": "narrator"
+    },
+    {
+     "w": "at",
+     "s": 11.03,
+     "e": 11.214,
+     "speaker": "narrator"
+    },
+    {
+     "w": "home,",
+     "s": 11.214,
+     "e": 11.514,
+     "speaker": "narrator"
+    },
+    {
+     "w": "he",
+     "s": 11.514,
+     "e": 11.698,
+     "speaker": "narrator"
+    },
+    {
+     "w": "planned",
+     "s": 11.698,
+     "e": 12.086,
+     "speaker": "narrator"
+    },
+    {
+     "w": "one",
+     "s": 12.086,
+     "e": 12.276,
+     "speaker": "narrator"
+    },
+    {
+     "w": "of",
+     "s": 12.276,
+     "e": 12.461,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 12.461,
+     "e": 12.651,
+     "speaker": "narrator"
+    },
+    {
+     "w": "biggest",
+     "s": 12.651,
+     "e": 13.039,
+     "speaker": "narrator"
+    },
+    {
+     "w": "bank",
+     "s": 13.039,
+     "e": 13.236,
+     "speaker": "narrator"
+    },
+    {
+     "w": "robberies",
+     "s": 13.236,
+     "e": 13.808,
+     "speaker": "narrator"
+    },
+    {
+     "w": "in",
+     "s": 13.808,
+     "e": 13.992,
+     "speaker": "narrator"
+    },
+    {
+     "w": "history,",
+     "s": 13.992,
+     "e": 14.654,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 14.654,
+     "e": 14.844,
+     "speaker": "narrator"
+    },
+    {
+     "w": "he",
+     "s": 14.844,
+     "e": 15.028,
+     "speaker": "narrator"
+    },
+    {
+     "w": "never",
+     "s": 15.028,
+     "e": 15.403,
+     "speaker": "narrator"
+    },
+    {
+     "w": "once",
+     "s": 15.403,
+     "e": 15.6,
+     "speaker": "narrator"
+    },
+    {
+     "w": "set",
+     "s": 15.6,
+     "e": 15.791,
+     "speaker": "narrator"
+    },
+    {
+     "w": "foot",
+     "s": 15.791,
+     "e": 15.988,
+     "speaker": "narrator"
+    },
+    {
+     "w": "inside",
+     "s": 15.988,
+     "e": 16.369,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 16.369,
+     "e": 16.547,
+     "speaker": "narrator"
+    },
+    {
+     "w": "bank.",
+     "s": 16.547,
+     "e": 16.744,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "start": 16.944,
+   "end": 42.519,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "His",
+     "s": 16.944,
+     "e": 17.174,
+     "speaker": "narrator"
+    },
+    {
+     "w": "trick",
+     "s": 17.174,
+     "e": 17.42,
+     "speaker": "narrator"
+    },
+    {
+     "w": "was",
+     "s": 17.42,
+     "e": 17.65,
+     "speaker": "narrator"
+    },
+    {
+     "w": "simple.",
+     "s": 17.65,
+     "e": 17.904,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Prepaid",
+     "s": 18.004,
+     "e": 18.372,
+     "speaker": "narrator"
+    },
+    {
+     "w": "debit",
+     "s": 18.372,
+     "e": 18.728,
+     "speaker": "narrator"
+    },
+    {
+     "w": "cards",
+     "s": 18.728,
+     "e": 18.921,
+     "speaker": "narrator"
+    },
+    {
+     "w": "come",
+     "s": 18.921,
+     "e": 19.109,
+     "speaker": "narrator"
+    },
+    {
+     "w": "with",
+     "s": 19.109,
+     "e": 19.296,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 19.296,
+     "e": 19.465,
+     "speaker": "narrator"
+    },
+    {
+     "w": "limit,",
+     "s": 19.465,
+     "e": 19.918,
+     "speaker": "narrator"
+    },
+    {
+     "w": "so",
+     "s": 19.918,
+     "e": 20.093,
+     "speaker": "narrator"
+    },
+    {
+     "w": "you",
+     "s": 20.093,
+     "e": 20.274,
+     "speaker": "narrator"
+    },
+    {
+     "w": "can",
+     "s": 20.274,
+     "e": 20.455,
+     "speaker": "narrator"
+    },
+    {
+     "w": "only",
+     "s": 20.455,
+     "e": 20.805,
+     "speaker": "narrator"
+    },
+    {
+     "w": "take",
+     "s": 20.805,
+     "e": 20.992,
+     "speaker": "narrator"
+    },
+    {
+     "w": "out",
+     "s": 20.992,
+     "e": 21.173,
+     "speaker": "narrator"
+    },
+    {
+     "w": "so",
+     "s": 21.173,
+     "e": 21.348,
+     "speaker": "narrator"
+    },
+    {
+     "w": "much",
+     "s": 21.348,
+     "e": 21.535,
+     "speaker": "narrator"
+    },
+    {
+     "w": "money.",
+     "s": 21.535,
+     "e": 21.891,
+     "speaker": "narrator"
+    },
+    {
+     "w": "He",
+     "s": 21.991,
+     "e": 22.179,
+     "speaker": "narrator"
+    },
+    {
+     "w": "hacked",
+     "s": 22.179,
+     "e": 22.568,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 22.568,
+     "e": 22.763,
+     "speaker": "narrator"
+    },
+    {
+     "w": "companies",
+     "s": 22.763,
+     "e": 23.347,
+     "speaker": "narrator"
+    },
+    {
+     "w": "that",
+     "s": 23.347,
+     "e": 23.548,
+     "speaker": "narrator"
+    },
+    {
+     "w": "ran",
+     "s": 23.548,
+     "e": 23.742,
+     "speaker": "narrator"
+    },
+    {
+     "w": "those",
+     "s": 23.742,
+     "e": 23.95,
+     "speaker": "narrator"
+    },
+    {
+     "w": "cards,",
+     "s": 23.95,
+     "e": 24.263,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 24.263,
+     "e": 24.457,
+     "speaker": "narrator"
+    },
+    {
+     "w": "quietly",
+     "s": 24.457,
+     "e": 24.853,
+     "speaker": "narrator"
+    },
+    {
+     "w": "deleted",
+     "s": 24.853,
+     "e": 25.423,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 25.423,
+     "e": 25.618,
+     "speaker": "narrator"
+    },
+    {
+     "w": "limits.",
+     "s": 25.618,
+     "e": 26.007,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Now",
+     "s": 26.107,
+     "e": 26.342,
+     "speaker": "narrator"
+    },
+    {
+     "w": "one",
+     "s": 26.342,
+     "e": 26.576,
+     "speaker": "narrator"
+    },
+    {
+     "w": "card",
+     "s": 26.576,
+     "e": 26.819,
+     "speaker": "narrator"
+    },
+    {
+     "w": "could",
+     "s": 26.819,
+     "e": 27.07,
+     "speaker": "narrator"
+    },
+    {
+     "w": "pay",
+     "s": 27.07,
+     "e": 27.304,
+     "speaker": "narrator"
+    },
+    {
+     "w": "out",
+     "s": 27.304,
+     "e": 27.539,
+     "speaker": "narrator"
+    },
+    {
+     "w": "again",
+     "s": 27.539,
+     "e": 28.0,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 28.0,
+     "e": 28.235,
+     "speaker": "narrator"
+    },
+    {
+     "w": "again,",
+     "s": 28.235,
+     "e": 28.823,
+     "speaker": "narrator"
+    },
+    {
+     "w": "forever.",
+     "s": 28.823,
+     "e": 29.511,
+     "speaker": "narrator"
+    },
+    {
+     "w": "He",
+     "s": 29.611,
+     "e": 29.796,
+     "speaker": "narrator"
+    },
+    {
+     "w": "sent",
+     "s": 29.796,
+     "e": 29.994,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 29.994,
+     "e": 30.186,
+     "speaker": "narrator"
+    },
+    {
+     "w": "card",
+     "s": 30.186,
+     "e": 30.384,
+     "speaker": "narrator"
+    },
+    {
+     "w": "numbers",
+     "s": 30.384,
+     "e": 30.773,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 30.773,
+     "e": 30.965,
+     "speaker": "narrator"
+    },
+    {
+     "w": "pins",
+     "s": 30.965,
+     "e": 31.163,
+     "speaker": "narrator"
+    },
+    {
+     "w": "to",
+     "s": 31.163,
+     "e": 31.348,
+     "speaker": "narrator"
+    },
+    {
+     "w": "gangs",
+     "s": 31.348,
+     "e": 31.552,
+     "speaker": "narrator"
+    },
+    {
+     "w": "he",
+     "s": 31.552,
+     "e": 31.737,
+     "speaker": "narrator"
+    },
+    {
+     "w": "had",
+     "s": 31.737,
+     "e": 31.929,
+     "speaker": "narrator"
+    },
+    {
+     "w": "recruited",
+     "s": 31.929,
+     "e": 32.503,
+     "speaker": "narrator"
+    },
+    {
+     "w": "online,",
+     "s": 32.503,
+     "e": 32.99,
+     "speaker": "narrator"
+    },
+    {
+     "w": "in",
+     "s": 32.99,
+     "e": 33.175,
+     "speaker": "narrator"
+    },
+    {
+     "w": "cities",
+     "s": 33.175,
+     "e": 33.558,
+     "speaker": "narrator"
+    },
+    {
+     "w": "all",
+     "s": 33.558,
+     "e": 33.749,
+     "speaker": "narrator"
+    },
+    {
+     "w": "around",
+     "s": 33.749,
+     "e": 34.132,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 34.132,
+     "e": 34.324,
+     "speaker": "narrator"
+    },
+    {
+     "w": "world.",
+     "s": 34.324,
+     "e": 34.528,
+     "speaker": "narrator"
+    },
+    {
+     "w": "They",
+     "s": 34.628,
+     "e": 34.818,
+     "speaker": "narrator"
+    },
+    {
+     "w": "copied",
+     "s": 34.818,
+     "e": 35.184,
+     "speaker": "narrator"
+    },
+    {
+     "w": "them",
+     "s": 35.184,
+     "e": 35.373,
+     "speaker": "narrator"
+    },
+    {
+     "w": "onto",
+     "s": 35.373,
+     "e": 35.727,
+     "speaker": "narrator"
+    },
+    {
+     "w": "blank",
+     "s": 35.727,
+     "e": 35.922,
+     "speaker": "narrator"
+    },
+    {
+     "w": "plastic",
+     "s": 35.922,
+     "e": 36.295,
+     "speaker": "narrator"
+    },
+    {
+     "w": "cards,",
+     "s": 36.295,
+     "e": 36.589,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 36.589,
+     "e": 36.772,
+     "speaker": "narrator"
+    },
+    {
+     "w": "waited",
+     "s": 36.772,
+     "e": 37.138,
+     "speaker": "narrator"
+    },
+    {
+     "w": "for",
+     "s": 37.138,
+     "e": 37.322,
+     "speaker": "narrator"
+    },
+    {
+     "w": "his",
+     "s": 37.322,
+     "e": 37.505,
+     "speaker": "narrator"
+    },
+    {
+     "w": "signal.",
+     "s": 37.505,
+     "e": 37.871,
+     "speaker": "narrator"
+    },
+    {
+     "w": "He",
+     "s": 37.971,
+     "e": 38.16,
+     "speaker": "narrator"
+    },
+    {
+     "w": "had",
+     "s": 38.16,
+     "e": 38.356,
+     "speaker": "narrator"
+    },
+    {
+     "w": "already",
+     "s": 38.356,
+     "e": 38.931,
+     "speaker": "narrator"
+    },
+    {
+     "w": "tried",
+     "s": 38.931,
+     "e": 39.141,
+     "speaker": "narrator"
+    },
+    {
+     "w": "it",
+     "s": 39.141,
+     "e": 39.33,
+     "speaker": "narrator"
+    },
+    {
+     "w": "twice",
+     "s": 39.33,
+     "e": 39.539,
+     "speaker": "narrator"
+    },
+    {
+     "w": "before,",
+     "s": 39.539,
+     "e": 40.037,
+     "speaker": "narrator"
+    },
+    {
+     "w": "on",
+     "s": 40.037,
+     "e": 40.227,
+     "speaker": "narrator"
+    },
+    {
+     "w": "smaller",
+     "s": 40.227,
+     "e": 40.625,
+     "speaker": "narrator"
+    },
+    {
+     "w": "nights,",
+     "s": 40.625,
+     "e": 40.947,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 40.947,
+     "e": 41.143,
+     "speaker": "narrator"
+    },
+    {
+     "w": "nobody",
+     "s": 41.143,
+     "e": 41.711,
+     "speaker": "narrator"
+    },
+    {
+     "w": "had",
+     "s": 41.711,
+     "e": 41.907,
+     "speaker": "narrator"
+    },
+    {
+     "w": "caught",
+     "s": 41.907,
+     "e": 42.123,
+     "speaker": "narrator"
+    },
+    {
+     "w": "him.",
+     "s": 42.123,
+     "e": 42.319,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "start": 42.519,
+   "end": 70.355,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "Then",
+     "s": 42.519,
+     "e": 42.777,
+     "speaker": "narrator"
+    },
+    {
+     "w": "came",
+     "s": 42.777,
+     "e": 43.034,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 43.034,
+     "e": 43.283,
+     "speaker": "narrator"
+    },
+    {
+     "w": "big",
+     "s": 43.283,
+     "e": 43.532,
+     "speaker": "narrator"
+    },
+    {
+     "w": "night.",
+     "s": 43.532,
+     "e": 43.798,
+     "speaker": "narrator"
+    },
+    {
+     "w": "In",
+     "s": 43.898,
+     "e": 44.109,
+     "speaker": "narrator"
+    },
+    {
+     "w": "about",
+     "s": 44.109,
+     "e": 44.539,
+     "speaker": "narrator"
+    },
+    {
+     "w": "ten",
+     "s": 44.539,
+     "e": 44.758,
+     "speaker": "narrator"
+    },
+    {
+     "w": "hours,",
+     "s": 44.758,
+     "e": 45.11,
+     "speaker": "narrator"
+    },
+    {
+     "w": "his",
+     "s": 45.11,
+     "e": 45.329,
+     "speaker": "narrator"
+    },
+    {
+     "w": "crews",
+     "s": 45.329,
+     "e": 45.562,
+     "speaker": "narrator"
+    },
+    {
+     "w": "made",
+     "s": 45.562,
+     "e": 45.788,
+     "speaker": "narrator"
+    },
+    {
+     "w": "thirty",
+     "s": 45.788,
+     "e": 46.226,
+     "speaker": "narrator"
+    },
+    {
+     "w": "six",
+     "s": 46.226,
+     "e": 46.445,
+     "speaker": "narrator"
+    },
+    {
+     "w": "thousand",
+     "s": 46.445,
+     "e": 46.897,
+     "speaker": "narrator"
+    },
+    {
+     "w": "withdrawals.",
+     "s": 46.897,
+     "e": 47.568,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Card",
+     "s": 47.668,
+     "e": 47.887,
+     "speaker": "narrator"
+    },
+    {
+     "w": "in,",
+     "s": 47.887,
+     "e": 48.205,
+     "speaker": "narrator"
+    },
+    {
+     "w": "pin",
+     "s": 48.205,
+     "e": 48.417,
+     "speaker": "narrator"
+    },
+    {
+     "w": "in,",
+     "s": 48.417,
+     "e": 48.735,
+     "speaker": "narrator"
+    },
+    {
+     "w": "take",
+     "s": 48.735,
+     "e": 48.954,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 48.954,
+     "e": 49.165,
+     "speaker": "narrator"
+    },
+    {
+     "w": "cash,",
+     "s": 49.165,
+     "e": 49.498,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 49.498,
+     "e": 49.71,
+     "speaker": "narrator"
+    },
+    {
+     "w": "do",
+     "s": 49.71,
+     "e": 49.914,
+     "speaker": "narrator"
+    },
+    {
+     "w": "it",
+     "s": 49.914,
+     "e": 50.118,
+     "speaker": "narrator"
+    },
+    {
+     "w": "again.",
+     "s": 50.118,
+     "e": 50.534,
+     "speaker": "narrator"
+    },
+    {
+     "w": "In",
+     "s": 50.634,
+     "e": 50.846,
+     "speaker": "narrator"
+    },
+    {
+     "w": "New",
+     "s": 50.846,
+     "e": 51.064,
+     "speaker": "narrator"
+    },
+    {
+     "w": "York,",
+     "s": 51.064,
+     "e": 51.408,
+     "speaker": "narrator"
+    },
+    {
+     "w": "they",
+     "s": 51.408,
+     "e": 51.634,
+     "speaker": "narrator"
+    },
+    {
+     "w": "walked",
+     "s": 51.634,
+     "e": 52.072,
+     "speaker": "narrator"
+    },
+    {
+     "w": "up",
+     "s": 52.072,
+     "e": 52.283,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Broadway",
+     "s": 52.283,
+     "e": 52.735,
+     "speaker": "narrator"
+    },
+    {
+     "w": "at",
+     "s": 52.735,
+     "e": 52.947,
+     "speaker": "narrator"
+    },
+    {
+     "w": "night,",
+     "s": 52.947,
+     "e": 53.298,
+     "speaker": "narrator"
+    },
+    {
+     "w": "hitting",
+     "s": 53.298,
+     "e": 53.743,
+     "speaker": "narrator"
+    },
+    {
+     "w": "machine",
+     "s": 53.743,
+     "e": 54.187,
+     "speaker": "narrator"
+    },
+    {
+     "w": "after",
+     "s": 54.187,
+     "e": 54.617,
+     "speaker": "narrator"
+    },
+    {
+     "w": "machine,",
+     "s": 54.617,
+     "e": 55.18,
+     "speaker": "narrator"
+    },
+    {
+     "w": "filling",
+     "s": 55.18,
+     "e": 55.625,
+     "speaker": "narrator"
+    },
+    {
+     "w": "backpacks.",
+     "s": 55.625,
+     "e": 56.084,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Back",
+     "s": 56.184,
+     "e": 56.408,
+     "speaker": "narrator"
+    },
+    {
+     "w": "in",
+     "s": 56.408,
+     "e": 56.617,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Turkey,",
+     "s": 56.617,
+     "e": 57.165,
+     "speaker": "narrator"
+    },
+    {
+     "w": "he",
+     "s": 57.165,
+     "e": 57.374,
+     "speaker": "narrator"
+    },
+    {
+     "w": "watched",
+     "s": 57.374,
+     "e": 57.814,
+     "speaker": "narrator"
+    },
+    {
+     "w": "it",
+     "s": 57.814,
+     "e": 58.023,
+     "speaker": "narrator"
+    },
+    {
+     "w": "all",
+     "s": 58.023,
+     "e": 58.239,
+     "speaker": "narrator"
+    },
+    {
+     "w": "live",
+     "s": 58.239,
+     "e": 58.462,
+     "speaker": "narrator"
+    },
+    {
+     "w": "on",
+     "s": 58.462,
+     "e": 58.671,
+     "speaker": "narrator"
+    },
+    {
+     "w": "his",
+     "s": 58.671,
+     "e": 58.887,
+     "speaker": "narrator"
+    },
+    {
+     "w": "screen,",
+     "s": 58.887,
+     "e": 59.242,
+     "speaker": "narrator"
+    },
+    {
+     "w": "keeping",
+     "s": 59.242,
+     "e": 59.681,
+     "speaker": "narrator"
+    },
+    {
+     "w": "count",
+     "s": 59.681,
+     "e": 59.912,
+     "speaker": "narrator"
+    },
+    {
+     "w": "of",
+     "s": 59.912,
+     "e": 60.121,
+     "speaker": "narrator"
+    },
+    {
+     "w": "exactly",
+     "s": 60.121,
+     "e": 60.754,
+     "speaker": "narrator"
+    },
+    {
+     "w": "who",
+     "s": 60.754,
+     "e": 60.971,
+     "speaker": "narrator"
+    },
+    {
+     "w": "took",
+     "s": 60.971,
+     "e": 61.194,
+     "speaker": "narrator"
+    },
+    {
+     "w": "what.",
+     "s": 61.194,
+     "e": 61.417,
+     "speaker": "narrator"
+    },
+    {
+     "w": "By",
+     "s": 61.517,
+     "e": 61.719,
+     "speaker": "narrator"
+    },
+    {
+     "w": "morning,",
+     "s": 61.719,
+     "e": 62.255,
+     "speaker": "narrator"
+    },
+    {
+     "w": "they",
+     "s": 62.255,
+     "e": 62.47,
+     "speaker": "narrator"
+    },
+    {
+     "w": "had",
+     "s": 62.47,
+     "e": 62.679,
+     "speaker": "narrator"
+    },
+    {
+     "w": "taken",
+     "s": 62.679,
+     "e": 63.088,
+     "speaker": "narrator"
+    },
+    {
+     "w": "forty",
+     "s": 63.088,
+     "e": 63.498,
+     "speaker": "narrator"
+    },
+    {
+     "w": "million",
+     "s": 63.498,
+     "e": 63.922,
+     "speaker": "narrator"
+    },
+    {
+     "w": "dollars.",
+     "s": 63.922,
+     "e": 64.345,
+     "speaker": "narrator"
+    },
+    {
+     "w": "And",
+     "s": 64.445,
+     "e": 64.698,
+     "speaker": "narrator"
+    },
+    {
+     "w": "cash",
+     "s": 64.698,
+     "e": 64.96,
+     "speaker": "narrator"
+    },
+    {
+     "w": "leaves",
+     "s": 64.96,
+     "e": 65.465,
+     "speaker": "narrator"
+    },
+    {
+     "w": "no",
+     "s": 65.465,
+     "e": 65.709,
+     "speaker": "narrator"
+    },
+    {
+     "w": "trail.",
+     "s": 65.709,
+     "e": 65.979,
+     "speaker": "narrator"
+    },
+    {
+     "w": "So",
+     "s": 66.079,
+     "e": 66.266,
+     "speaker": "narrator"
+    },
+    {
+     "w": "how",
+     "s": 66.266,
+     "e": 66.459,
+     "speaker": "narrator"
+    },
+    {
+     "w": "do",
+     "s": 66.459,
+     "e": 66.645,
+     "speaker": "narrator"
+    },
+    {
+     "w": "you",
+     "s": 66.645,
+     "e": 66.838,
+     "speaker": "narrator"
+    },
+    {
+     "w": "catch",
+     "s": 66.838,
+     "e": 67.044,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 67.044,
+     "e": 67.224,
+     "speaker": "narrator"
+    },
+    {
+     "w": "gang",
+     "s": 67.224,
+     "e": 67.424,
+     "speaker": "narrator"
+    },
+    {
+     "w": "that",
+     "s": 67.424,
+     "e": 67.623,
+     "speaker": "narrator"
+    },
+    {
+     "w": "has",
+     "s": 67.623,
+     "e": 67.816,
+     "speaker": "narrator"
+    },
+    {
+     "w": "already",
+     "s": 67.816,
+     "e": 68.382,
+     "speaker": "narrator"
+    },
+    {
+     "w": "vanished?",
+     "s": 68.382,
+     "e": 68.955,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "start": 70.355,
+   "end": 93.068,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "You",
+     "s": 70.355,
+     "e": 70.591,
+     "speaker": "narrator"
+    },
+    {
+     "w": "see,",
+     "s": 70.591,
+     "e": 70.954,
+     "speaker": "narrator"
+    },
+    {
+     "w": "cash",
+     "s": 70.954,
+     "e": 71.198,
+     "speaker": "narrator"
+    },
+    {
+     "w": "can't",
+     "s": 71.198,
+     "e": 71.443,
+     "speaker": "narrator"
+    },
+    {
+     "w": "be",
+     "s": 71.443,
+     "e": 71.671,
+     "speaker": "narrator"
+    },
+    {
+     "w": "traced,",
+     "s": 71.671,
+     "e": 72.27,
+     "speaker": "narrator"
+    },
+    {
+     "w": "but",
+     "s": 72.27,
+     "e": 72.506,
+     "speaker": "narrator"
+    },
+    {
+     "w": "people",
+     "s": 72.506,
+     "e": 72.766,
+     "speaker": "narrator"
+    },
+    {
+     "w": "can't",
+     "s": 72.766,
+     "e": 73.01,
+     "speaker": "narrator"
+    },
+    {
+     "w": "stop",
+     "s": 73.01,
+     "e": 73.254,
+     "speaker": "narrator"
+    },
+    {
+     "w": "showing",
+     "s": 73.254,
+     "e": 73.734,
+     "speaker": "narrator"
+    },
+    {
+     "w": "off.",
+     "s": 73.734,
+     "e": 73.97,
+     "speaker": "narrator"
+    },
+    {
+     "w": "The",
+     "s": 74.07,
+     "e": 74.271,
+     "speaker": "narrator"
+    },
+    {
+     "w": "New",
+     "s": 74.271,
+     "e": 74.472,
+     "speaker": "narrator"
+    },
+    {
+     "w": "York",
+     "s": 74.472,
+     "e": 74.679,
+     "speaker": "narrator"
+    },
+    {
+     "w": "crew",
+     "s": 74.679,
+     "e": 74.888,
+     "speaker": "narrator"
+    },
+    {
+     "w": "posed",
+     "s": 74.888,
+     "e": 75.283,
+     "speaker": "narrator"
+    },
+    {
+     "w": "for",
+     "s": 75.283,
+     "e": 75.484,
+     "speaker": "narrator"
+    },
+    {
+     "w": "photos",
+     "s": 75.484,
+     "e": 75.886,
+     "speaker": "narrator"
+    },
+    {
+     "w": "with",
+     "s": 75.886,
+     "e": 76.093,
+     "speaker": "narrator"
+    },
+    {
+     "w": "piles",
+     "s": 76.093,
+     "e": 76.488,
+     "speaker": "narrator"
+    },
+    {
+     "w": "of",
+     "s": 76.488,
+     "e": 76.682,
+     "speaker": "narrator"
+    },
+    {
+     "w": "money,",
+     "s": 76.682,
+     "e": 77.186,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 77.186,
+     "e": 77.387,
+     "speaker": "narrator"
+    },
+    {
+     "w": "spent",
+     "s": 77.387,
+     "e": 77.601,
+     "speaker": "narrator"
+    },
+    {
+     "w": "it",
+     "s": 77.601,
+     "e": 77.795,
+     "speaker": "narrator"
+    },
+    {
+     "w": "on",
+     "s": 77.795,
+     "e": 77.989,
+     "speaker": "narrator"
+    },
+    {
+     "w": "fancy",
+     "s": 77.989,
+     "e": 78.385,
+     "speaker": "narrator"
+    },
+    {
+     "w": "watches",
+     "s": 78.385,
+     "e": 78.793,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 78.793,
+     "e": 78.994,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 78.994,
+     "e": 79.182,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Mercedes.",
+     "s": 79.182,
+     "e": 79.778,
+     "speaker": "narrator"
+    },
+    {
+     "w": "The",
+     "s": 79.878,
+     "e": 80.06,
+     "speaker": "narrator"
+    },
+    {
+     "w": "cash",
+     "s": 80.06,
+     "e": 80.247,
+     "speaker": "narrator"
+    },
+    {
+     "w": "machine",
+     "s": 80.247,
+     "e": 80.617,
+     "speaker": "narrator"
+    },
+    {
+     "w": "cameras",
+     "s": 80.617,
+     "e": 81.15,
+     "speaker": "narrator"
+    },
+    {
+     "w": "had",
+     "s": 81.15,
+     "e": 81.332,
+     "speaker": "narrator"
+    },
+    {
+     "w": "filmed",
+     "s": 81.332,
+     "e": 81.696,
+     "speaker": "narrator"
+    },
+    {
+     "w": "them",
+     "s": 81.696,
+     "e": 81.884,
+     "speaker": "narrator"
+    },
+    {
+     "w": "at",
+     "s": 81.884,
+     "e": 82.059,
+     "speaker": "narrator"
+    },
+    {
+     "w": "work.",
+     "s": 82.059,
+     "e": 82.247,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Police",
+     "s": 82.347,
+     "e": 82.709,
+     "speaker": "narrator"
+    },
+    {
+     "w": "arrested",
+     "s": 82.709,
+     "e": 83.245,
+     "speaker": "narrator"
+    },
+    {
+     "w": "one",
+     "s": 83.245,
+     "e": 83.425,
+     "speaker": "narrator"
+    },
+    {
+     "w": "of",
+     "s": 83.425,
+     "e": 83.6,
+     "speaker": "narrator"
+    },
+    {
+     "w": "them",
+     "s": 83.6,
+     "e": 83.787,
+     "speaker": "narrator"
+    },
+    {
+     "w": "at",
+     "s": 83.787,
+     "e": 83.961,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 83.961,
+     "e": 84.13,
+     "speaker": "narrator"
+    },
+    {
+     "w": "diner,",
+     "s": 84.13,
+     "e": 84.583,
+     "speaker": "narrator"
+    },
+    {
+     "w": "carrying",
+     "s": 84.583,
+     "e": 84.956,
+     "speaker": "narrator"
+    },
+    {
+     "w": "almost",
+     "s": 84.956,
+     "e": 85.318,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 85.318,
+     "e": 85.486,
+     "speaker": "narrator"
+    },
+    {
+     "w": "million",
+     "s": 85.486,
+     "e": 85.854,
+     "speaker": "narrator"
+    },
+    {
+     "w": "dollars.",
+     "s": 85.854,
+     "e": 86.221,
+     "speaker": "narrator"
+    },
+    {
+     "w": "And",
+     "s": 86.321,
+     "e": 86.507,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 86.507,
+     "e": 86.692,
+     "speaker": "narrator"
+    },
+    {
+     "w": "man",
+     "s": 86.692,
+     "e": 86.878,
+     "speaker": "narrator"
+    },
+    {
+     "w": "behind",
+     "s": 86.878,
+     "e": 87.249,
+     "speaker": "narrator"
+    },
+    {
+     "w": "it",
+     "s": 87.249,
+     "e": 87.429,
+     "speaker": "narrator"
+    },
+    {
+     "w": "all",
+     "s": 87.429,
+     "e": 87.614,
+     "speaker": "narrator"
+    },
+    {
+     "w": "had",
+     "s": 87.614,
+     "e": 87.8,
+     "speaker": "narrator"
+    },
+    {
+     "w": "taken",
+     "s": 87.8,
+     "e": 88.165,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 88.165,
+     "e": 88.338,
+     "speaker": "narrator"
+    },
+    {
+     "w": "photo",
+     "s": 88.338,
+     "e": 88.703,
+     "speaker": "narrator"
+    },
+    {
+     "w": "with",
+     "s": 88.703,
+     "e": 88.895,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 88.895,
+     "e": 89.069,
+     "speaker": "narrator"
+    },
+    {
+     "w": "pile",
+     "s": 89.069,
+     "e": 89.26,
+     "speaker": "narrator"
+    },
+    {
+     "w": "of",
+     "s": 89.26,
+     "e": 89.44,
+     "speaker": "narrator"
+    },
+    {
+     "w": "cash",
+     "s": 89.44,
+     "e": 89.632,
+     "speaker": "narrator"
+    },
+    {
+     "w": "on",
+     "s": 89.632,
+     "e": 89.811,
+     "speaker": "narrator"
+    },
+    {
+     "w": "his",
+     "s": 89.811,
+     "e": 89.997,
+     "speaker": "narrator"
+    },
+    {
+     "w": "chest.",
+     "s": 89.997,
+     "e": 90.195,
+     "speaker": "narrator"
+    },
+    {
+     "w": "He",
+     "s": 90.295,
+     "e": 90.449,
+     "speaker": "narrator"
+    },
+    {
+     "w": "was",
+     "s": 90.449,
+     "e": 90.607,
+     "speaker": "narrator"
+    },
+    {
+     "w": "arrested",
+     "s": 90.607,
+     "e": 91.079,
+     "speaker": "narrator"
+    },
+    {
+     "w": "in",
+     "s": 91.079,
+     "e": 91.232,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Germany,",
+     "s": 91.232,
+     "e": 91.783,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 91.783,
+     "e": 91.942,
+     "speaker": "narrator"
+    },
+    {
+     "w": "sent",
+     "s": 91.942,
+     "e": 92.106,
+     "speaker": "narrator"
+    },
+    {
+     "w": "to",
+     "s": 92.106,
+     "e": 92.26,
+     "speaker": "narrator"
+    },
+    {
+     "w": "America.",
+     "s": 92.26,
+     "e": 92.868,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "start": 93.068,
+   "end": 107.685,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "Back",
+     "s": 93.068,
+     "e": 93.306,
+     "speaker": "narrator"
+    },
+    {
+     "w": "in",
+     "s": 93.306,
+     "e": 93.528,
+     "speaker": "narrator"
+    },
+    {
+     "w": "New",
+     "s": 93.528,
+     "e": 93.758,
+     "speaker": "narrator"
+    },
+    {
+     "w": "York,",
+     "s": 93.758,
+     "e": 94.119,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 94.119,
+     "e": 94.349,
+     "speaker": "narrator"
+    },
+    {
+     "w": "crew",
+     "s": 94.349,
+     "e": 94.587,
+     "speaker": "narrator"
+    },
+    {
+     "w": "pleaded",
+     "s": 94.587,
+     "e": 95.054,
+     "speaker": "narrator"
+    },
+    {
+     "w": "guilty",
+     "s": 95.054,
+     "e": 95.514,
+     "speaker": "narrator"
+    },
+    {
+     "w": "one",
+     "s": 95.514,
+     "e": 95.743,
+     "speaker": "narrator"
+    },
+    {
+     "w": "by",
+     "s": 95.743,
+     "e": 95.965,
+     "speaker": "narrator"
+    },
+    {
+     "w": "one.",
+     "s": 95.965,
+     "e": 96.195,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Their",
+     "s": 96.295,
+     "e": 96.528,
+     "speaker": "narrator"
+    },
+    {
+     "w": "alleged",
+     "s": 96.528,
+     "e": 97.168,
+     "speaker": "narrator"
+    },
+    {
+     "w": "leader",
+     "s": 97.168,
+     "e": 97.604,
+     "speaker": "narrator"
+    },
+    {
+     "w": "never",
+     "s": 97.604,
+     "e": 98.034,
+     "speaker": "narrator"
+    },
+    {
+     "w": "made",
+     "s": 98.034,
+     "e": 98.259,
+     "speaker": "narrator"
+    },
+    {
+     "w": "it",
+     "s": 98.259,
+     "e": 98.47,
+     "speaker": "narrator"
+    },
+    {
+     "w": "to",
+     "s": 98.47,
+     "e": 98.681,
+     "speaker": "narrator"
+    },
+    {
+     "w": "court.",
+     "s": 98.681,
+     "e": 98.914,
+     "speaker": "narrator"
+    },
+    {
+     "w": "He",
+     "s": 99.014,
+     "e": 99.179,
+     "speaker": "narrator"
+    },
+    {
+     "w": "was",
+     "s": 99.179,
+     "e": 99.35,
+     "speaker": "narrator"
+    },
+    {
+     "w": "found",
+     "s": 99.35,
+     "e": 99.532,
+     "speaker": "narrator"
+    },
+    {
+     "w": "dead",
+     "s": 99.532,
+     "e": 99.709,
+     "speaker": "narrator"
+    },
+    {
+     "w": "in",
+     "s": 99.709,
+     "e": 99.874,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 99.874,
+     "e": 100.045,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Dominican",
+     "s": 100.045,
+     "e": 100.711,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Republic.",
+     "s": 100.711,
+     "e": 101.218,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Predator",
+     "s": 101.318,
+     "e": 101.966,
+     "speaker": "narrator"
+    },
+    {
+     "w": "pleaded",
+     "s": 101.966,
+     "e": 102.41,
+     "speaker": "narrator"
+    },
+    {
+     "w": "guilty",
+     "s": 102.41,
+     "e": 102.846,
+     "speaker": "narrator"
+    },
+    {
+     "w": "too,",
+     "s": 102.846,
+     "e": 103.182,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 103.182,
+     "e": 103.401,
+     "speaker": "narrator"
+    },
+    {
+     "w": "in",
+     "s": 103.401,
+     "e": 103.612,
+     "speaker": "narrator"
+    },
+    {
+     "w": "two",
+     "s": 103.612,
+     "e": 103.83,
+     "speaker": "narrator"
+    },
+    {
+     "w": "thousand",
+     "s": 103.83,
+     "e": 104.281,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 104.281,
+     "e": 104.5,
+     "speaker": "narrator"
+    },
+    {
+     "w": "seventeen,",
+     "s": 104.5,
+     "e": 105.273,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 105.273,
+     "e": 105.476,
+     "speaker": "narrator"
+    },
+    {
+     "w": "judge",
+     "s": 105.476,
+     "e": 105.709,
+     "speaker": "narrator"
+    },
+    {
+     "w": "sent",
+     "s": 105.709,
+     "e": 105.935,
+     "speaker": "narrator"
+    },
+    {
+     "w": "him",
+     "s": 105.935,
+     "e": 106.153,
+     "speaker": "narrator"
+    },
+    {
+     "w": "to",
+     "s": 106.153,
+     "e": 106.364,
+     "speaker": "narrator"
+    },
+    {
+     "w": "prison",
+     "s": 106.364,
+     "e": 106.801,
+     "speaker": "narrator"
+    },
+    {
+     "w": "for",
+     "s": 106.801,
+     "e": 107.019,
+     "speaker": "narrator"
+    },
+    {
+     "w": "eight",
+     "s": 107.019,
+     "e": 107.252,
+     "speaker": "narrator"
+    },
+    {
+     "w": "years.",
+     "s": 107.252,
+     "e": 107.485,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "start": 107.685,
+   "end": 116.723,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "Most",
+     "s": 107.685,
+     "e": 107.896,
+     "speaker": "narrator"
+    },
+    {
+     "w": "of",
+     "s": 107.896,
+     "e": 108.093,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 108.093,
+     "e": 108.297,
+     "speaker": "narrator"
+    },
+    {
+     "w": "money",
+     "s": 108.297,
+     "e": 108.697,
+     "speaker": "narrator"
+    },
+    {
+     "w": "was",
+     "s": 108.697,
+     "e": 108.901,
+     "speaker": "narrator"
+    },
+    {
+     "w": "never",
+     "s": 108.901,
+     "e": 109.302,
+     "speaker": "narrator"
+    },
+    {
+     "w": "found.",
+     "s": 109.302,
+     "e": 109.519,
+     "speaker": "narrator"
+    },
+    {
+     "w": "The",
+     "s": 109.619,
+     "e": 109.829,
+     "speaker": "narrator"
+    },
+    {
+     "w": "gang",
+     "s": 109.829,
+     "e": 110.046,
+     "speaker": "narrator"
+    },
+    {
+     "w": "beat",
+     "s": 110.046,
+     "e": 110.262,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 110.262,
+     "e": 110.472,
+     "speaker": "narrator"
+    },
+    {
+     "w": "banks'",
+     "s": 110.472,
+     "e": 110.696,
+     "speaker": "narrator"
+    },
+    {
+     "w": "computers",
+     "s": 110.696,
+     "e": 111.325,
+     "speaker": "narrator"
+    },
+    {
+     "w": "in",
+     "s": 111.325,
+     "e": 111.528,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 111.528,
+     "e": 111.723,
+     "speaker": "narrator"
+    },
+    {
+     "w": "single",
+     "s": 111.723,
+     "e": 111.954,
+     "speaker": "narrator"
+    },
+    {
+     "w": "night,",
+     "s": 111.954,
+     "e": 112.291,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 112.291,
+     "e": 112.501,
+     "speaker": "narrator"
+    },
+    {
+     "w": "then",
+     "s": 112.501,
+     "e": 112.717,
+     "speaker": "narrator"
+    },
+    {
+     "w": "got",
+     "s": 112.717,
+     "e": 112.927,
+     "speaker": "narrator"
+    },
+    {
+     "w": "caught",
+     "s": 112.927,
+     "e": 113.158,
+     "speaker": "narrator"
+    },
+    {
+     "w": "by",
+     "s": 113.158,
+     "e": 113.361,
+     "speaker": "narrator"
+    },
+    {
+     "w": "their",
+     "s": 113.361,
+     "e": 113.584,
+     "speaker": "narrator"
+    },
+    {
+     "w": "own",
+     "s": 113.584,
+     "e": 113.794,
+     "speaker": "narrator"
+    },
+    {
+     "w": "photos.",
+     "s": 113.794,
+     "e": 114.214,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Would",
+     "s": 114.314,
+     "e": 114.535,
+     "speaker": "narrator"
+    },
+    {
+     "w": "you",
+     "s": 114.535,
+     "e": 114.742,
+     "speaker": "narrator"
+    },
+    {
+     "w": "have",
+     "s": 114.742,
+     "e": 114.956,
+     "speaker": "narrator"
+    },
+    {
+     "w": "hidden",
+     "s": 114.956,
+     "e": 115.37,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 115.37,
+     "e": 115.577,
+     "speaker": "narrator"
+    },
+    {
+     "w": "cash,",
+     "s": 115.577,
+     "e": 115.902,
+     "speaker": "narrator"
+    },
+    {
+     "w": "or",
+     "s": 115.902,
+     "e": 116.102,
+     "speaker": "narrator"
+    },
+    {
+     "w": "spent",
+     "s": 116.102,
+     "e": 116.323,
+     "speaker": "narrator"
+    },
+    {
+     "w": "it?",
+     "s": 116.323,
+     "e": 116.523,
+     "speaker": "narrator"
+    }
+   ]
+  }
+ ],
+ "source": "chatterbox"
+}
