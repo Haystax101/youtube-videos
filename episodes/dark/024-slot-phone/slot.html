@@ -1,0 +1,425 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 800; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 700; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2") format("woff2"); }
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;inset:0}
+#cap{position:absolute;left:0;right:0;top:1180px;text-align:center}
+#cap span{display:inline-block;font:800 100px Poppins;color:#fff;-webkit-text-stroke:16px #17121c;paint-order:stroke fill;transform-origin:50% 60%;text-shadow:0 8px 0 rgba(0,0,0,.3)}
+#lab{position:absolute;left:60px;right:60px;top:250px;text-align:center;font:800 92px/1.08 Poppins;color:#fff;-webkit-text-stroke:15px #17121c;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#lab b{color:#ff3b30}
+#chip{position:absolute;left:0;right:0;top:300px;text-align:center}
+#chip span{display:inline-block;font:800 64px Poppins;color:#17121c;background:#ffd23a;padding:10px 34px;border-radius:22px;border:7px solid #17121c;box-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#chip span b{color:#d8261c}
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><div id="lab"></div><div id="chip"><span></span></div><canvas id="xf" width="1080" height="1920" style="opacity:0"></canvas><div id="cap"><span></span></div></div>
+<script type="module">
+// Dark story 024 "Slot machine phone cheat": Murat Bliev (Russian) filmed old Aristocrat slot machines in US casinos with a
+// smartphone (St. Louis, June 2014); a team in St. Petersburg worked out the machine's pseudo-random pattern and sent back a
+// timing; his phone buzzed about a quarter of a second before the moment to press SPIN. The casino saw machines paying out more
+// than they took in; the tell on tape was his finger frozen above the button. Arrested Dec 2014; three pleaded guilty, two years
+// then deportation. Sources in script.json. Sets: casino floor (home), St. Petersburg lab, casino CCTV room, case office.
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { makeLook } from '../../../prototypes/smol-look/look.js';
+import { addInk } from '../../../prototypes/smol-look/bighead.js';
+import { makeSticky } from '../../../prototypes/sticky-look/sticky.js';
+import * as K from '../../../prototypes/sticky-look/kit.js';
+import * as SC from './sets_casino.js';
+import * as SB from './sets_lab.js';
+import * as SV from './sets_cctv.js';
+import * as SF from './sets_fbi.js';
+await document.fonts.load('800 40px Poppins'); await document.fonts.load('700 40px Poppins');
+const TL = await (await fetch('./timeline.json')).json();
+const SCRIPT = await (await fetch('./script.json')).json();
+const W = 1080, H = 1920, DUR = TL.duration + 0.4;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const WORDS = TL.beats.flatMap((b, bi) => b.words.map(w => ({ ...w, bi })));
+const clean = w => w.replace(/[^A-Za-z0-9'-]/g, '');
+const WT = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi === bi && clean(w.w).toLowerCase() === word.toLowerCase() && ++c === n) return w.s; throw new Error(`no word ${word} in beat ${bi}`); };
+const WE = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi === bi && clean(w.w).toLowerCase() === word.toLowerCase() && ++c === n) return w.e; throw new Error(`no word ${word} in beat ${bi}`); };
+const BS = (bi) => TL.beats[bi].start;
+const BE = (bi) => (TL.beats[bi + 1] ? TL.beats[bi + 1].start : DUR);
+const BI = Object.fromEntries(SCRIPT.beats.map((b, i) => [b.id, i]));
+
+// ---------- renderer ----------
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.03, 3000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass }, exposure: 1.0, sat: 1.14, warm: 0.02, bloom: 0.32 });
+const renderer = L.renderer; L.bloomPass.threshold = 0.9; L.bloomPass.strength = 0.32;
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffe3b8', 3.0); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025;
+{ const sc = sun.shadow.camera; sc.left = sc.bottom = -12; sc.right = sc.top = 12; sc.near = 1; sc.far = 900; } scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight('#9cc0ff', 0.5); fill.position.set(30, 20, 40); scene.add(fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY);
+scene.fog = new THREE.Fog('#cfe0ee', 60, 900);
+// lighting presets per set
+const ENV = {
+  casino: { sky: 0, hemi: ['#ffe8dc', '#8a3a4a', 1.5], sun: ['#fff0dc', 1.8], fill: 0.5, exp: 1.0, env: 0.8, lamps: 1, sunEl: 42, fog: ['#3a1a2a', 30, 120], bloom: 0.4 },
+  lab: { sky: 0, sunFixed: V(0.4, 1, 0.5), hemi: ['#fff0dc', '#6a5a7a', 1.35], sun: ['#dce4ff', 1.2], fill: 0.35, exp: 0.85, env: 0.7, lamps: 1, sunEl: 40, fog: ['#e8c8d8', 60, 400] },
+  labb: { sky: 0, sunFixed: V(0.4, 1, 0.5), hemi: ['#fff0dc', '#6a5a7a', 1.2], sun: ['#dce4ff', 0.9], fill: 0.3, exp: 0.62, env: 0.7, lamps: 1, sunEl: 40, fog: ['#e8c8d8', 60, 400] },
+  cctv: { sky: 0, sunFixed: V(0.4, 1, 0.5), hemi: ['#c8dcff', '#4a5a8a', 1.8], sun: ['#bcd0ff', 1.1], fill: 0.45, exp: 1.2, env: 0.7, lamps: 1, sunEl: 40, bloom: 0.36, fog: ['#1a2a5a', 60, 400] },
+  fbi: { sky: 0, hemi: ['#eaf4ff', '#a08a6a', 1.6], sun: ['#fff2dc', 2.4], fill: 0.6, exp: 0.96, env: 0.85, lamps: 1, sunEl: 40, fog: ['#d8e8f4', 40, 300] },
+  day: { sky: 1, top: '#3a86e8', mid: '#8cc8f4', horizon: '#ffe0b4', glow: '#ffd090', fog: ['#f4dcc4', 80, 700], hemi: ['#e0ecff', '#b08a6a', 1.6], sun: ['#ffdcaa', 3.0], fill: 0.6, exp: 1.0, env: 0.9, lamps: 0, sunEl: 30 },
+};
+const ENVMAPS = {};
+function envMapFor(name) { const E = ENV[name], key = E.sky ? name : 'indoor'; if (!ENVMAPS[key]) { SKY.material.userData.set(E.sky ? E : ENV.day); ENVMAPS[key] = K.envFrom(THREE, renderer, SKY); } return ENVMAPS[key]; }
+const LZ = V(0, 0, 1), LX = V(1, 0, 0), LY = V(0, 1, 0);
+function snapFocus(f, dir, half) { LZ.copy(dir).normalize(); LX.set(0, 1, 0).cross(LZ).normalize(); LY.copy(LZ).cross(LX); const tx = 2 * half / 4096;
+  const a = Math.round(f.dot(LX) / tx) * tx, b = Math.round(f.dot(LY) / tx) * tx, c = f.dot(LZ); return V(0, 0, 0).copy(LX).multiplyScalar(a).addScaledVector(LY, b).addScaledVector(LZ, c); }
+
+// ---------- sets (each its own group, far apart; only the active one is shown) ----------
+const SETS = {}; const mkSet = (name, x, z, fn) => { const s = new THREE.Group(); s.position.set(x, 0, z); scene.add(s); s.userData.name = name; SETS[name] = s; fn(THREE, s); return s; };
+const CAS = mkSet('casino', 1200, 0, SC.buildCasino), LAB = mkSet('lab', 600, 0, SB.buildRoom), CCV = mkSet('cctv', -1400, 0, SV.buildCCTV), FBI = mkSet('fbi', 0, 600, SF.buildFBI);
+for (const s of [CAS, FBI]) s.traverse(m => { if (!m.isMesh || m.isInstancedMesh || !m.geometry) return; m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox, sz = b.max.clone().sub(b.min); if ([sz.x, sz.y, sz.z].filter(v => v > 2.6).length >= 2) m.castShadow = false; });
+const CG = CAS.children[0].userData, BG = LAB.children[0].userData, VG = CCV.children[0].userData, FG = FBI.children[0].userData;
+const GLOWS = [...SC.GLOWS, ...SB.GLOWS, ...SV.GLOWS, ...SF.GLOWS], LIGHTS = [...SC.LIGHTS, ...SB.LIGHTS, ...SV.LIGHTS, ...SF.LIGHTS];
+// ---------- environment per shot ----------
+let curEnv = '';
+function setEnv(name) { if (name === curEnv) return; curEnv = name; const E = ENV[name];
+  if (E.sky) SKY.material.userData.set(E); scene.environment = envMapFor(name); SKY.visible = !!E.sky;
+  scene.fog.color.set(E.fog[0]); scene.fog.near = E.fog[1]; scene.fog.far = E.fog[2];
+  hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+  renderer.toneMappingExposure = E.exp; L.bloomPass.strength = E.bloom ?? 0.32;
+  scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial && o.material.userData.glowK === undefined) o.material.envMapIntensity = (o.material.userData.env ?? 1) * E.env * 0.6; });
+  GLOWS.forEach(m => (m.emissiveIntensity = m.userData.glowK * (E.lamps ? 1 : 0.5)));
+  LIGHTS.forEach(({ light, base, kind }) => (light.intensity = base * (kind === 'lamp' ? (E.lamps ? 1 : 0.6) : 1))); }
+// ---------- the hero screens ----------
+function draw(S_, fn) { if (!S_) return; const { canvas: c, ctx: x } = S_; x.save(); x.textBaseline = 'alphabetic'; fn(x, c.width, c.height); x.restore(); S_.tex.needsUpdate = true; }
+const F = (x, px, wt = 800) => (x.font = `${wt} ${px}px Poppins`);
+const rr = (x, X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r); };
+const fitT = (x, t, cx, cy, maxW, px, col, wt = 800, al = 'center') => { F(x, px, wt); while (x.measureText(t).width > maxW && px > 8) { px *= 0.94; F(x, px, wt); } x.fillStyle = col; x.textAlign = al; x.textBaseline = 'middle'; x.fillText(t, cx, cy); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; };
+const fitIn = (x, W, H, w0, h0, fn, bg = '#000') => { x.fillStyle = bg; x.fillRect(0, 0, W, H); const k = Math.min(W / w0, H / h0); x.save(); x.translate((W - w0 * k) / 2, (H - h0 * k) / 2); x.scale(k, k); fn(x); x.restore(); };
+// a simple mugshot portrait (sticky style: white round head, black hair, coloured top)
+function portrait(x, X, Y, w, h, o = {}) { x.save(); x.beginPath(); x.rect(X, Y, w, h); x.clip(); x.fillStyle = o.bg || '#8ab8e8'; x.fillRect(X, Y, w, h);
+  if (o.lines) { x.fillStyle = 'rgba(0,0,0,.18)'; for (let i = 1; i < 6; i++) x.fillRect(X, Y + h * i / 6, w, 3); }
+  x.fillStyle = o.top || '#22222c'; x.beginPath(); x.ellipse(X + w / 2, Y + h * 1.02, w * 0.42, h * 0.36, 0, 0, 7); x.fill();
+  x.fillStyle = '#f6f2ea'; x.beginPath(); x.ellipse(X + w / 2, Y + h * 0.46, w * 0.27, h * 0.27, 0, 0, 7); x.fill();
+  x.fillStyle = o.hair || '#1a1210'; x.beginPath(); x.ellipse(X + w / 2, Y + h * 0.3, w * 0.26, h * 0.12, 0, Math.PI, 0); x.fill(); x.fillRect(X + w * 0.24, Y + h * 0.27, w * 0.52, h * 0.06);
+  x.fillStyle = '#1a1a22'; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(X + w / 2 + s * w * 0.09, Y + h * 0.47, w * 0.022, h * 0.03, 0, 0, 7); x.fill(); }
+  x.strokeStyle = '#1a1a22'; x.lineWidth = Math.max(2, w * 0.012); x.beginPath(); x.moveTo(X + w * 0.45, Y + h * 0.6); x.lineTo(X + w * 0.55, Y + h * 0.6); x.stroke();
+  if (o.stubble) { x.fillStyle = 'rgba(40,30,30,.25)'; x.beginPath(); x.ellipse(X + w / 2, Y + h * 0.62, w * 0.17, h * 0.1, 0, 0, Math.PI); x.fill(); }
+  x.restore(); }
+const stamp = (x, cx, cy, txt, px, col = '#e8302a', rot = -0.18) => { x.save(); x.translate(cx, cy); x.rotate(rot); F(x, px); const w = x.measureText(txt).width + px * 0.7; x.strokeStyle = col; x.lineWidth = px * 0.12; x.strokeRect(-w / 2, -px * 0.75, w, px * 1.5); x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 0, 0); x.restore(); };
+
+// ===================== SCREENS =====================
+const W_ = (id, word, n = 1) => WT(BI[id], word, n), B_ = (id) => BS(BI[id]);
+const ramp = (t, a, b) => ease(a, b, t);
+const win = (x, X, Y, w, h, title, col = '#2a6ad8') => { x.fillStyle = '#e8ecf4'; rr(x, X, Y, w, h, 18); x.fill(); x.fillStyle = col; rr(x, X, Y, w, 64, 18); x.fill(); x.fillRect(X, Y + 40, w, 24); F(x, 30); x.fillStyle = '#ffffff'; x.fillText(title, X + 26, Y + 44); x.fillStyle = '#ffffff'; x.fillRect(X + 12, Y + 76, w - 24, h - 88); };
+const tick = (x, cx, cy, s, col = '#1aa84a') => { x.strokeStyle = col; x.lineWidth = s * 0.22; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx - s * 0.4, cy); x.lineTo(cx - s * 0.1, cy + s * 0.3); x.lineTo(cx + s * 0.45, cy - s * 0.35); x.stroke(); };
+const bars = (x, X, Y, n, w, col = '#9aa4b8', gap = 44, h = 20) => { x.fillStyle = col; for (let i = 0; i < n; i++) x.fillRect(X, Y + i * gap, w - (i * 97) % (w * 0.4), h); };
+const phoneIcon = (x, cx, cy, s, col = '#ffffff') => { x.save(); x.translate(cx, cy); x.rotate(-0.6); x.fillStyle = col; rr(x, -s * 0.18, -s * 0.5, s * 0.36, s, s * 0.14); x.fill(); x.restore(); };
+// green-on-black terminal lines (1990s)
+const term = (x, W, H, title, lines, o = {}) => { x.fillStyle = '#0a120c'; x.fillRect(0, 0, W, H); x.fillStyle = '#1e3a24'; x.fillRect(0, 0, W, 64); F(x, 30); x.fillStyle = '#8af0a0'; x.fillText(title, 30, 44);
+  F(x, o.px || 42, 700); lines.forEach((l, i) => { const [txt, col] = Array.isArray(l) ? l : [l, '#5af07a']; x.fillStyle = col; x.fillText(txt, 40, 140 + i * (o.gap || 66)); }); };
+const progress = (x, X, Y, w, h, k, col = '#ffd23a', label = '') => { x.fillStyle = '#1a1a22'; rr(x, X, Y, w, h, h / 2); x.fill(); x.fillStyle = col; rr(x, X + 6, Y + 6, Math.max(h - 12, (w - 12) * clamp(k)), h - 12, (h - 12) / 2); x.fill(); if (label) fitT(x, label, X + w / 2, Y + h / 2, w - 40, h * 0.6, '#ffffff'); };
+// ---- story timing: buzzes, presses, spins (seconds)
+const BUZZ = [4.5, 39.2, 41.95, 84.95, 115.61], PRESS = [5.05, 42.2, 85.2];
+const SPINS = [[5.1, 1000], [20.35, 0], [22.05, 0], [29.55, 0], [31.15, 0], [42.25, 1000], [53.05, 19000], [77.0, 0], [85.25, 1000], [109.5, 0], [111.0, 500]];
+const SPINLEN = 1.1;
+function reelState(t) { let cr = 2480, st = { spin: false, k: 0, win: false, amount: 0 };
+  for (const [s0, amt] of SPINS) { if (t < s0) break; const u = t - s0;
+    if (u < SPINLEN) { st = { spin: true, k: u / SPINLEN, win: false, amount: 0 }; break; }
+    st = { spin: false, k: 0, win: amt > 0 && u < 9, amount: amt, stops: amt > 0 ? [0, 10, 0] : [[3, 7, 1], [5, 2, 9], [8, 4, 6], [1, 9, 3]][Math.floor(s0) % 4] };
+    cr += amt > 0 ? Math.round(amt * clamp((u - 0.0) / (amt > 5000 ? 1.6 : 0.5))) : -5; }
+  st.credits = cr; return st; }
+const pressK = (t) => { let k = 0; for (const p of PRESS) k = Math.max(k, ease(p - 0.12, p, t) * (1 - ease(p + 0.15, p + 0.35, t))); return k; };
+const buzzK = (t) => { let k = 0; for (const b of BUZZ) if (t >= b && t < b + 0.45) k = 1; return k; };
+// ---- the phone (portrait 180 x 360): filming the reels; sending the clip; waiting; BUZZ
+const PHS = (() => { const c = document.createElement('canvas'); c.width = 270; c.height = 540; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return { canvas: c, ctx: c.getContext('2d'), tex }; })();
+let PHONEUP = 0;
+function phoneFrame(x, W, H, t) { const w = W_;
+  if (t >= 31.5 && t < 33.15) { const k = clamp((t - 31.6) / 1.3); x.fillStyle = '#0e1a3e'; x.fillRect(0, 0, W, H); fitT(x, 'SENDING', W / 2, 90, W - 30, 40, '#ffffff'); fitT(x, 'VIDEO', W / 2, 140, W - 30, 40, '#ffd23a');
+    x.fillStyle = '#c4102a'; rr(x, 40, 190, W - 80, 150, 14); x.fill(); fitT(x, 'LUCKY 7s', W / 2, 265, W - 100, 34, '#ffe25a'); progress(x, 30, 380, W - 60, 46, k, '#5af07a', Math.round(k * 100) + '%'); fitT(x, k >= 1 ? 'SENT' : 'TO: ST. PETERSBURG', W / 2, 470, W - 30, 26, k >= 1 ? '#5af07a' : '#9ab0e0', 700); return; }
+  if (buzzK(t)) { const b = BUZZ.find(b => t >= b && t < b + 0.45), u = t - b; x.fillStyle = '#ffd23a'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#17121c'; x.lineWidth = 10; for (let i = 0; i < 3; i++) { const r = 60 + i * 34 + u * 60; x.globalAlpha = clamp(1 - i * 0.28 - u); x.beginPath(); x.arc(W / 2, H * 0.42, r, -0.9, 0.9); x.stroke(); x.beginPath(); x.arc(W / 2, H * 0.42, r, Math.PI - 0.9, Math.PI + 0.9); x.stroke(); } x.globalAlpha = 1;
+    phoneIcon(x, W / 2, H * 0.42, 90, '#17121c'); fitT(x, 'NOW', W / 2, H * 0.78, W - 40, 80, '#d8261c'); return; }
+  if (PHONEUP > 0.5) { const st = reelState(t); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.save(); x.translate(10, 70); SC.drawReels(x, W - 20, (W - 20) * 0.77, { ...st, title: 'LUCKY 7s', c1: '#c4102a', c2: '#ffb81a' }); x.restore();
+    x.fillStyle = '#ff2a2a'; x.beginPath(); x.arc(30, 34, 11, 0, 7); x.fill(); fitT(x, 'REC', 50, 35, 80, 26, '#ffffff', 800, 'left'); fitT(x, '00:0' + Math.floor((t % 10)) , W - 20, 35, 120, 24, '#ffffff', 700, 'right');
+    x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 4; [[16, 64, 1, 1], [W - 16, 64, -1, 1], [16, H - 90, 1, -1], [W - 16, H - 90, -1, -1]].forEach(([X, Y, a, b]) => { x.beginPath(); x.moveTo(X, Y + b * 30); x.lineTo(X, Y); x.lineTo(X + a * 30, Y); x.stroke(); });
+    x.fillStyle = '#ffffff'; x.beginPath(); x.arc(W / 2, H - 45, 24, 0, 7); x.fill(); x.fillStyle = '#ff2a2a'; x.beginPath(); x.arc(W / 2, H - 45, 17, 0, 7); x.fill(); return; }
+  x.fillStyle = '#101828'; x.fillRect(0, 0, W, H); fitT(x, 'WAITING', W / 2, H * 0.4, W - 40, 34, '#9ab0e0'); const n = Math.floor(t * 2) % 4; fitT(x, '.'.repeat(n + 1), W / 2, H * 0.5, W, 60, '#ffd23a'); }
+// ---- casino back office: payout chart (800 x 500)
+function payoutFrame(x, W, H, t) { const k = ramp(t, 60.6, 63.6); x.fillStyle = '#0a1024'; x.fillRect(0, 0, W, H); const s = W / 800; x.save(); x.scale(s, s);
+  fitT(x, 'SLOT FLOOR  ·  THIS WEEK', 400, 40, 760, 30, '#9ab0e0', 700);
+  const bar = (i, a, b) => { const X = 90 + i * 130; x.fillStyle = '#2aa84a'; x.fillRect(X, 410 - a, 46, a); x.fillStyle = '#e8302a'; x.fillRect(X + 50, 410 - b, 46, b); };
+  [[180, 140], [170, 150], [190, 160], [175, 230], [180, 300]].forEach(([a, b], i) => { const kk = clamp(k * 5 - i); bar(i, a * kk, b * kk); });
+  x.fillStyle = '#2aa84a'; x.fillRect(80, 445, 26, 26); fitT(x, 'TAKEN IN', 116, 458, 200, 26, '#ffffff', 800, 'left'); x.fillStyle = '#e8302a'; x.fillRect(420, 445, 26, 26); fitT(x, 'PAID OUT', 456, 458, 200, 26, '#ffffff', 800, 'left');
+  if (k > 0.85) { x.fillStyle = '#c4282a'; rr(x, 230, 80, 340, 90, 18); x.fill(); fitT(x, 'LOSING MONEY', 400, 125, 310, 44, '#ffffff'); }
+  x.restore(); }
+// ---- case office: board and TV news
+function caseBoard(x, W, H, stage) { SF.corkBg(x, W, H); const cx = W / 2;
+  fitT(x, 'THE SLOT MACHINE CREW', cx, 150, 900, 90, '#ffffff');
+  const P4 = [['#3a4a6a', '#1a1414', true], ['#2a2a34', '#2a1a14'], ['#6a2a2a', '#3a2416'], ['#2a6a4a', '#141010']];
+  P4.forEach(([top, hair, stub], i) => { const X = cx - 470 + (i % 2) * 520, Y = 250 + Math.floor(i / 2) * 400; x.fillStyle = '#fbfaf6'; x.fillRect(X - 10, Y - 10, 420, 340); portrait(x, X, Y, 400, 260, { top, hair, stubble: stub, bg: i ? '#8ab8e8' : '#ffd23a' });
+    fitT(x, i ? 'CREW' : 'THE PLAYER', X + 200, Y + 295, 380, 40, '#1a1a22'); SF.pin(x, X + 200, Y - 2); if (stage >= 1 && i < 3) stamp(x, X + 200, Y + 140, 'GUILTY', 66); });
+  if (stage >= 2) { x.fillStyle = '#c4282a'; rr(x, cx - 330, 1040, 660, 120, 24); x.fill(); fitT(x, '2 YEARS IN PRISON', cx, 1100, 620, 70, '#ffffff'); } }
+function newsFrame(x, W, H, t) { x.fillStyle = '#0e1a3a'; x.fillRect(0, 0, W, H);
+  portrait(x, W * 0.05, H * 0.1, W * 0.3, H * 0.6, { top: '#3a4a6a', hair: '#1a1414', bg: '#ffe08a', stubble: true });
+  x.fillStyle = '#c8282a'; x.fillRect(W * 0.4, H * 0.12, 380, 80); fitT(x, 'BREAKING', W * 0.4 + 190, H * 0.12 + 40, 350, 50, '#ffffff');
+  const late = t >= W_('court', 'then'); fitT(x, late ? 'SENT HOME' : '2 YEARS', W * 0.68, H * 0.4, W * 0.56, 120, '#ffffff'); fitT(x, late ? 'TO RUSSIA' : 'IN PRISON', W * 0.68, H * 0.58, W * 0.56, 70, '#ffd23a');
+  x.fillStyle = '#c8282a'; x.fillRect(0, H * 0.8, W, H * 0.2); fitT(x, 'SLOT MACHINE CHEATS SENTENCED', W / 2, H * 0.9, W * 0.92, 60, '#ffffff'); }
+let BKEY = '', TKEY = '';
+function screens(t) { const w = W_, b = B_;
+  if (CG.tick) CG.tick(t); if (VG.tick) VG.tick(t);
+  const SU = CG.slot.userData, th = SU.theme || {}, st = reelState(t);
+  draw(SU.screen, (x, W, H) => SC.drawReels(x, W, H, { ...st, title: th.name, c1: th.c1, c2: th.c2 }));
+  draw(SU.meter, (x, W, H) => SC.drawMeter(x, W, H, { credits: st.credits, bet: 5, win: st.win ? st.amount : 0 }));
+  SU.press(pressK(t)); SU.glow(st.win ? 0.6 + 0.4 * Math.sin(t * 6) * 0.5 + 0.2 : 0);
+  draw(PHS, (x, W, H) => phoneFrame(x, W, H, t));
+  // the lab
+  let mode = 'video', k = clamp(((t * 0.13) % 1)); if (t >= 34.4 && t < 36.8) { mode = 'calc'; k = ramp(t, 34.6, 36.6); } else if (t >= 36.8 && t < 38.8) { mode = 'send'; k = ramp(t, 36.9, 38.4) * 0.875; } else if (t >= 91 && t < 96) { mode = 'send'; k = ramp(t, 91.4, 95) * 0.875; }
+  draw(BG.monitor, (x, W, H) => SB.drawLab(x, W, H, { mode, k, t, spin: 1 }));
+  draw(BG.monitor2, (x, W, H) => SB.drawLab(x, W, H, { mode: 'calc', k: clamp((t * 0.07) % 1), t }));
+  draw(BG.laptop, (x, W, H) => SB.drawLaptop(x, W, H, { k: t >= 91 ? ramp(t, 91.5, 95.5) : t >= 44 ? 0.35 : 0.2 }));
+  const bk = 'w' + Math.round(ramp(t, 26.6, 27.6) * 20); if (bk !== BKEY) { BKEY = bk; draw(BG.board, (x, W, H) => SB.drawLabBoard(x, W, H, { k: ramp(t, 26.6, 27.6) })); }
+  // the CCTV room
+  const hero = (t >= 66.1 && t < 69.6) || (t >= 85.2 && t < 87.5), hk = t >= 85.2 ? ramp(t, 85.4, 87.2) : 0, focus = t >= 87.4 ? [14, 7, 20, 3][Math.floor((t - 87.4) / 0.95) % 4] : 14;
+  draw(VG.wall, (x, W, H) => SV.drawFeeds(x, W, H, { t: t + 8000, hero, k: hk, focus }));
+  (VG.desk || []).forEach((pr, i) => pr.forEach((s_, j) => draw(s_, (x, W, H) => (i === 0 && j === 0) ? payoutFrame(x, W, H, t) : SV.drawDesk(x, W, H, { i: i * 2 + j, t: t + 8000 }))));
+  // the case office
+  draw(FG.screen, (x, W, H) => SV.drawFeeds(x, W, H, { t: t + 8000, hero: false, focus: 14 }));
+  const stg = t >= w('court', 'two') ? 2 : t >= b('court') + 0.8 ? 1 : 0; if ('b' + stg !== TKEY) { TKEY = 'b' + stg; draw(FG.board, (x, W, H) => caseBoard(x, W, H, stg)); }
+  const tk = 'n' + (t >= w('court', 'then') ? 1 : 0); if (tk !== screens.tk) { screens.tk = tk; draw(FG.tv, (x, W, H) => newsFrame(x, W, H, t)); } }
+// ---------- characters ----------
+const mkC = (seed, coat, hair, o = {}) => makeSticky(THREE, { seed, costume: { base: o.base || '#f4f2ee', coat, lapels: K.shade(coat, 0.78), buttons: o.btn || '#1a1a1e', trousers: o.tr || '#2a2c34', ...(o.tie ? { tie: o.tie } : {}) }, hair, hat: 'none', ...o });
+// Murat Bliev: navy jacket over a white tee, black hair, stubble (same look all through)
+const BLIEV = mkC(2401, '#3a4a6a', '#1a1414', { stubble: true });
+// his three friends (the December trip)
+const FR1 = mkC(2411, '#2a2a34', '#2a1a14'), FR2 = mkC(2412, '#6a2a2a', '#3a2416', { stubble: true }), FR3 = mkC(2413, '#2a6a4a', '#141010');
+// casino security: black suits
+const GU1 = mkC(2421, '#1a1a22', '#2a1a14', { tr: '#1a1a22', tie: '#c4102a' }), GU2 = mkC(2422, '#1a1a22', '#141010', { tr: '#1a1a22', tie: '#c4102a', stubble: true });
+// the St. Petersburg team
+const AN1 = mkC(2431, '#22222c', '#5a3a1e'), AN2 = mkC(2432, '#d8302a', '#e8b04a', { glasses: true });
+// surveillance operators
+const OP1 = mkC(2441, '#2a3a5a', '#4a2c1a', { tie: '#2a6ad8' }), OP2 = mkC(2442, '#d8302a', '#e8a03a', { glasses: true, longHair: true });
+// case office
+const AG1 = mkC(2451, '#22222c', '#6a3a1e', { glasses: true, tie: '#2a4a8a' }), AG2 = mkC(2452, '#22222c', '#1a1416', { longHair: true, tie: '#2a4a8a' });
+const CASH = mkC(2461, '#f2f2f2', '#3a2416', { longHair: true, tie: '#c4102a' });
+const CAST = [BLIEV, FR1, FR2, FR3, GU1, GU2, AN1, AN2, OP1, OP2, AG1, AG2, CASH];
+CAST.forEach(c => { scene.add(c.root); c.root.visible = false; });
+
+// ---------- hand props ----------
+const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, ...o });
+const mkBox = (w, h, d, m, x = 0, y = 0, z = 0, p) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; if (p) p.add(b); return b; };
+// the smartphone: live screen (PHS), screen on +z then turned to face the holder
+const PHONE = new THREE.Group(), PHONEI = new THREE.Group(); PHONE.add(PHONEI);
+{ mkBox(0.075, 0.15, 0.01, std('#16161c', { roughness: 0.35 }), 0, 0, 0, PHONEI); const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.067, 0.134), new THREE.MeshBasicMaterial({ map: PHS.tex, toneMapped: false })); scr.position.z = 0.0056; PHONEI.add(scr); const scr2 = scr.clone(); scr2.position.z = -0.0056; scr2.rotation.y = Math.PI; PHONEI.add(scr2);
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.004, 14), std('#0a0a0e', { roughness: 0.2 })); lens.rotation.x = Math.PI / 2;  }
+// a thick stack of cash (cashier counter)
+const CASHSTACK = new THREE.Group(); { const m = new THREE.MeshStandardMaterial({ color: '#7ab86a', roughness: 0.8 }); for (let i = 0; i < 4; i++) { const b = mkBox(0.16, 0.035, 0.07, m, (i % 2) * 0.17 - 0.085, 0.018 + Math.floor(i / 2) * 0.036, 0, CASHSTACK); const band = mkBox(0.03, 0.037, 0.072, std('#f4e8c8'), 0, 0, 0, b); } }
+const HANDHELD = [PHONE];
+const WORLDPROPS = [CASHSTACK];
+[...HANDHELD, ...WORLDPROPS].forEach(p => { addInk(THREE, p, 0.003); p.traverse(m => (m.userData.noCheck = true)); });
+WORLDPROPS.forEach(p => { scene.add(p); p.visible = false; });
+const holdIn = (c, prop, side = 'r', o = {}) => { const g = c.hand(side); g.add(prop); prop.position.set(...(o.p || [0, 0, 0])); prop.rotation.set(...(o.r || [0, 0, 0])); prop.visible = true; return prop; };
+const putAt = (prop, set, x, y, z, ry = 0) => { prop.visible = true; prop.position.set(x + set.position.x, y, z + set.position.z); prop.rotation.set(0, ry, 0); return prop; };
+const RY = (deg) => deg * D2R;
+// ---------- camera helpers ----------
+const D2R = Math.PI / 180;
+function frame(tg, width, yaw, elev = 8, fov = 38) { const hf = 2 * Math.atan(Math.tan(fov * D2R / 2) * W / H), d = width / 2 / Math.tan(hf / 2);
+  const dir = V(Math.sin(yaw * D2R) * Math.cos(elev * D2R), Math.sin(elev * D2R), Math.cos(yaw * D2R) * Math.cos(elev * D2R)); return { p: tg.clone().addScaledVector(dir, d), l: tg.clone(), fov }; }
+const mix = (A, B, k, dof) => ({ p: A.p.clone().lerp(B.p, k), l: A.l.clone().lerp(B.l, k), fov: lerp(A.fov, B.fov, k), dof });
+const move = (A, B, dof = 0) => (u) => mix(A, B, ease(0, 1, u), dof);
+// a held shot with a slow push: same framing, width shrinking by 12-15 %, yaw drifting a few degrees
+const push = (tg, w, yaw, el, fov, dof = 0.5, o = {}) => move(frame(tg, w, yaw, el, fov), frame(o.tg2 || tg, w * (o.k ?? 0.86), yaw + (o.dy ?? -5), el, fov), dof);
+const At = (set, x, y, z) => V(x + set.position.x, y, z + set.position.z);
+const Cs = (x, z, y = 0) => At(CAS, x, y, z), Lb = (x, z, y = 0) => At(LAB, x, y, z), Cv = (x, z, y = 0) => At(CCV, x, y, z), Fb = (x, z, y = 0) => At(FBI, x, y, z);
+const LIVELY = new Set(['idle', 'hips', 'shrug', 'point', 'raise', 'head', 'hold', 'slump', 'clutch', 'grab', 'cross', 'wave', 'cheer', 'raise']);
+function place(c, p, ry = 0, pose = 'idle', expr = 'neutral', t = 0, o = {}) { c._pose = pose; c.root.visible = true; c.root.position.copy(p);
+  if (LIVELY.has(pose) && !o.still) { const ph = CAST.indexOf(c) * 1.93 + (o.ph || 0), a = t * 0.9 + ph;
+    ry += (Math.sin(a) * 0.5 + Math.sin(a * 2.3 + 1.1) * 0.3) * 0.42 * (o.look ?? 1);
+    const sh = Math.sin(t * 1.3 + ph) * 0.05 * c.root.scale.x; c.root.position.x += sh * Math.cos(ry); c.root.position.z -= sh * Math.sin(ry); }
+  c.root.rotation.set(0, ry, 0); c.pose(pose, t, pose === 'idle' && !o.still ? { gest: 1, ph: CAST.indexOf(c) * 1.93, ...o } : o); c.face(expr, t, o.talk || 0); c.face2cam(cam, o.k2c ?? 0.8); }
+function walkTo(c, a, b, u, u0, u1, ry, pose, expr, t, o = {}) { const k = ease(u0, u1, u), moving = u > u0 && u < u1;
+  const p = a.clone().lerp(b, k), d = b.clone().sub(a);
+  if (moving) { const yaw = Math.atan2(d.x, d.z); c._pose = 'walk'; c.root.visible = true; c.root.position.copy(p); c.root.rotation.set(0, yaw, 0); c.pose(o.run ? 'run' : 'walk', t, o); c.face(expr, t, 0); c.face2cam(cam); }
+  else place(c, p, u <= u0 ? (o.ry0 ?? ry) : ry, u <= u0 ? (o.pose0 || pose) : pose, expr, t, o); }
+// a person seated at a desk, typing at a rate (0 still, 1 steady, 2 frantic); a = [x, 0, z, ry] set-local
+function typer(c, set, a, t, rate = 1, expr = 'focus', o = {}) { const k = t * (8 + rate * 6), j = rate ? 0.018 * rate : 0;
+  const hl = [-0.14, 1.07 + Math.max(0, Math.sin(k)) * j, 0.68], hr = [0.14, 1.07 + Math.max(0, Math.sin(k * 1.13 + 1.7)) * j, 0.68];
+  place(c, At(set, a[0], 0, a[2]), a[3] + (o.turn || 0), 'sit', expr, t, { seat: o.seat ?? 0.5, hl: o.hl || hl, hr: o.hr || hr, k2c: o.k2c ?? 0.55 }); }
+const S = []; const shot = (t, env, set, camf, act, o = {}) => S.push({ t, env, set, camf, act, noFit: 1, ...o });
+// ===================== SHOTS =====================
+const CA = CG.anchors, CC = CG.cams, BA = BG.anchors, BC = BG.cams, VA = VG.anchors, VC = VG.cams, FA = FG.anchors, FC = FG.cams;
+const VW = (set, p, l, fov) => ({ p: At(set, p[0], p[1], p[2]), l: At(set, l[0], l[1], l[2]), fov });
+const pv = (set, p1, l1, f1, p2, l2, f2, dof = 0.5) => move(VW(set, p1, l1, f1), VW(set, p2, l2 || l1, f2 || f1), dof);
+const toward = (p, l, k) => p.map((v, i) => v + (l[i] - v) * k);
+const camOf = (set, c, k = 0.1, dof = 0.4) => pv(set, c.p, c.l, c.fov, toward(c.p, c.l, k), c.l, c.fov - 1, dof);
+const faceCam = (set, x, z, yaw, y = 1.5, w = 1.25, el = 4, dof = 0.6, fov = 36) => { const tg = At(set, x, y, z); return move(frame(tg, w, yaw, el, fov), frame(tg, w * 0.88, yaw - 4, el, fov), dof); };
+const P2 = Math.PI;
+const at = (c, set, a, pose, expr, t, o = {}) => place(c, At(set, a[0], o.y ?? 0, a[2]), (a[3] || 0) + (o.dry || 0), pose, expr, t, o);
+let DOORK = 0;
+function propsFrame(t) { if (CG.doorOpen) CG.doorOpen(DOORK); }
+// ---- Bliev at the hero slot: seated on its stool; left index finger over SPIN (hover h metres above the cap), phone in the right hand
+const CASHA = [CA.cashier[0] - 0.17, 0, CA.cashier[2] - 0.6, CA.cashier[3]];
+const ST = CA.stool, SB_ = CA.spinButton;
+const toLocal = (w) => { const by = ST[1] - 0.81 + 0.04, dx = w[0] - ST[0], dz = w[2] - ST[2], ry = ST[3]; const yo = w[1] - by, yi = yo < 0.92 ? yo : yo < 1.27 ? (yo - 0.29) / 0.7 : yo + 0.13; return [(dx * Math.cos(ry) - dz * Math.sin(ry)) / 0.8, yi, (dx * Math.sin(ry) + dz * Math.cos(ry)) / 0.55]; };
+const PH_UP = CA.phoneAtScreen, PH_LOW = [0.24, 1.08, 0.56];
+const hoverAt = (t, base = 0.07) => { let h = base; for (const p of PRESS) h = Math.min(h, lerp(base, -0.005, ease(p - 0.14, p, t) * (1 - ease(p + 0.15, p + 0.4, t)))); return h; };
+function seated(t, o = {}) { const up = o.up ?? 0; PHONEUP = up; const h = o.h ?? hoverAt(t, o.base ?? 0.07);
+  const fin = [SB_[0] + 0.005, SB_[1] + 0.025 + h, SB_[2] + 0.01], ph = [0, 1, 2].map(i => lerp(PH_LOW[i], PH_UP[i], up));
+  place(BLIEV, At(CAS, ST[0], 0, ST[2]), ST[3] + (o.turn || 0), 'sit', o.expr || 'focus', t, { seat: ST[1], hl: toLocal(fin), hr: toLocal(ph), k2c: o.k2c ?? 0.35 });
+  { const pp = (Q.get('pp') || '-0.06,0.11,0.03').split(',').map(Number), pr = (Q.get('pr') || '-0.9,0,1.57').split(',').map(Number); holdIn(BLIEV, PHONE, 'r', { p: pp, r: pr }); }
+  const bz = buzzK(t); PHONEI.position.set(bz ? Math.sin(t * 19) * 0.0035 : 0, 0, 0); PHONEI.rotation.z = bz ? Math.sin(t * 17) * 0.05 : 0; }
+const upRamp = (t, a, b) => ease(a, b, t);
+const cas = (n, k = 0.08, dof = 0.4) => camOf(CAS, CC[n], k, dof);
+const lab = (n, k = 0.08, dof = 0.4) => camOf(LAB, BC[n], k, dof);
+const cct = (n, k = 0.08, dof = 0.4) => camOf(CCV, VC[n], k, dof);
+const fbi = (n, k = 0.08, dof = 0.4) => camOf(FBI, FC[n], k, dof);
+// lab people: analyst A at the hero monitor, analyst B at the laptop
+const labPeople = (t, o = {}) => { if (!o.noA) typer(AN1, LAB, BA.seatA, t, o.ra ?? 1.2, o.ea || 'focus', { k2c: 0.4 }); if (!o.noB) typer(AN2, LAB, BA.seatB, t + 0.6, o.rb ?? 0.8, o.eb || 'focus', { k2c: 0.5 }); };
+const ops = (t, o = {}) => { VA.seats.forEach((a, i) => { if (o.only != null && o.only !== i) return; typer([OP1, OP2][i], CCV, a, t + i, o.rate ?? 0.6, (o.expr || ['focus', 'focus'])[i], { seat: 0.48, k2c: 0.45 }); }); };
+// phone inserts (camera just over his right shoulder)
+const phoneUpCam = () => pv(CAS, [0.46, 1.5, 0.86], [0.23, 1.33, 0.43], 38, [0.43, 1.48, 0.8], [0.23, 1.33, 0.43], 36, 0.6);
+const phoneLowCam = () => pv(CAS, [0.64, 1.3, 1.1], [0.31, 0.99, 0.7], 38, [0.6, 1.28, 1.04], [0.31, 0.99, 0.7], 36, 0.6);
+const scr = (k = 0.1) => pv(CAS, CC.screen.p, [0.02, 1.32, 0.24], 55, toward(CC.screen.p, [0.02, 1.32, 0.24], k), [0.02, 1.32, 0.24], 54, 0.2);
+
+// ---- HOOK: staring at his phone at the slot; buzz, press, win
+shot(0, 'casino', 'casino', cas('player', 0.12, 0.4), (u, t) => { seated(t, { up: 1, expr: 'focus' }); });
+shot(3.4, 'casino', 'casino', cas('button', 0.1, 0.5), (u, t) => { seated(t, { k2c: 0 }); });
+shot(5.25, 'casino', 'casino', scr(0.1), (u, t) => { });
+// ---- WHO: Murat Bliev walks in; sits at an old machine; holds the phone up to the screen
+shot(W_('who', 'Murat'), 'casino', 'casino', pv(CAS, [4.3, 1.6, 2.6], [4.3, 1.45, 8.0], 50, [4.3, 1.6, 2.2], null, 49, 0.4), (u, t) => { DOORK = ease(0, 0.25, u);
+  const a = CA.entranceStart[1], b = CA.entranceEnd[1]; walkTo(BLIEV, At(CAS, a[0], 0, a[2] + 0.4), At(CAS, b[0], 0, b[2] - 0.6), u, 0.08, 1, P2, 'idle', 'smug', t);
+  at(GU1, CAS, CA.guardInside[0], 'idle', 'neutral', t, { look: 0.4 }); at(GU2, CAS, CA.guardInside[1], 'idle', 'neutral', t, { look: 0.4 }); }, { xf: 1, floor: 1 });
+shot(W_('who', 'In'), 'casino', 'casino', cas('wide', 0.06, 0.3), (u, t) => { const ts = W_('who', 'sat');
+  if (t < ts) walkTo(BLIEV, Cs(2.6, 3.4), Cs(0.35, 1.3), t, W_('who', 'In'), ts - 0.1, -2.3, 'idle', 'focus', t); else seated(t, { k2c: 0.4 }); }, { floor: 1 });
+shot(W_('who', 'casino'), 'casino', 'casino', cas('aisle', 0.06, 0.3), (u, t) => { seated(t); }, { floor: 1 });
+shot(W_('who', 'held'), 'casino', 'casino', cas('player', 0.1, 0.4), (u, t) => { seated(t, { up: upRamp(t, W_('who', 'held'), W_('who', 'close') + 0.2) }); });
+// ---- TRICK: random? no, a pattern; film, send, the timing comes back; buzz, press
+shot(B_('trick'), 'casino', 'casino', scr(0.08), (u, t) => { });
+shot(W_('trick', 'Inside'), 'lab', 'lab', lab('machineClose', 0.12, 0.3), (u, t) => { }, { xf: 1 });
+shot(W_('trick', 'and'), 'labb', 'lab', lab('board', 0.1, 0.3), (u, t) => { });
+shot(W_('trick', 'So'), 'casino', 'casino', pv(CAS, [1.55, 1.75, 2.05], [0.05, 1.3, 0.5], 46, [1.35, 1.7, 1.85], [0.05, 1.3, 0.5], 45, 0.4), (u, t) => { seated(t, { up: 1 }); }, { xf: 1, floor: 1 });
+shot(W_('trick', 'and', 2), 'casino', 'casino', phoneUpCam(), (u, t) => { seated(t, { up: 1 }); });
+shot(W_('trick', 'team'), 'labb', 'lab', lab('window', 0.06, 0.3), (u, t) => { }, { xf: 1 });
+shot(W_('trick', 'They'), 'lab', 'lab', lab('overShoulder', 0.08, 0.3), (u, t) => { labPeople(t, { ra: 1.6 }); });
+shot(W_('trick', 'pattern', 3), 'lab', 'lab', lab('screen', 0.06, 0.2), (u, t) => { });
+shot(W_('trick', 'His'), 'casino', 'casino', phoneLowCam(), (u, t) => { seated(t); }, { xf: 1 });
+shot(W_('trick', 'before'), 'casino', 'casino', cas('button', 0.1, 0.5), (u, t) => { seated(t, { k2c: 0 }); });
+// ---- LAB: the question; Russia's ban; old machines bought, opened, cracked
+shot(B_('lab'), 'casino', 'casino', scr(0.08), (u, t) => { });
+shot(W_('lab', 'Back'), 'labb', 'lab', pv(LAB, [1.0, 1.55, -0.55], [3.0, 1.62, -0.75], 60, [1.3, 1.55, -0.6], [3.0, 1.62, -0.75], 58, 0.3), (u, t) => { }, { xf: 1 });
+shot(W_('lab', 'and'), 'lab', 'lab', lab('machines', 0.1, 0.3), (u, t) => { at(AN2, LAB, BA.benchStand2, 'idle', 'focus', t, { look: 0.3 }); });
+shot(W_('lab', 'A'), 'lab', 'lab', lab('wide', 0.06, 0.3), (u, t) => { labPeople(t); });
+shot(W_('lab', 'took'), 'lab', 'lab', lab('machineClose', 0.1, 0.3), (u, t) => { });
+// ---- RUN: the haul; the accountants; the tapes; nothing to see; how do you catch him?
+shot(B_('run'), 'casino', 'casino', scr(0.1), (u, t) => { }, { xf: 1 });
+shot(W_('run', 'more'), 'casino', 'casino', pv(CAS, [-8.5, 1.7, 1.5], [-10.3, 1.3, -2.0], 50, [-8.6, 1.68, 1.2], null, 49, 0.4), (u, t) => {
+  at(BLIEV, CAS, CA.cashierCustomer, 'idle', 'smug', t, { dry: 0.8, hr: [0.32, 1.0, 0.3], k2c: 0.6 }); at(CASH, CAS, CASHA, 'idle', 'neutral', t, { look: 0.3 }); putAt(CASHSTACK, CAS, -10.35, 1.06, -2.0, P2 / 2); }, { floor: 1 });
+shot(W_('run', 'The'), 'cctv', 'cctv', cct('wall', 0.08, 0.3), (u, t) => { ops(t); }, { xf: 1 });
+shot(W_('run', 'Their'), 'cctv', 'cctv', (() => { const d = VA.deskScreens[0][0]; return pv(CCV, [d[0], d[1] + 0.04, d[2] + 0.8], d, 46, [d[0], d[1] + 0.03, d[2] + 0.72], d, 45, 0.3); })(), (u, t) => { });
+shot(W_('run', 'So'), 'cctv', 'cctv', cct('wide', 0.08, 0.3), (u, t) => { ops(t, { rate: 1.4 }); at(GU1, CCV, VA.guardStand, 'cross', 'angry', t, { look: 0.3 }); });
+shot(W_('run', 'But'), 'cctv', 'cctv', cct('wallClose', 0.06, 0.2), (u, t) => { });
+shot(W_('run', 'Just'), 'casino', 'casino', pv(CAS, CC.cctv.p, CC.cctv.l, 52, CC.cctv.p, [0.02, 1.15, 0.68], 46, 0), (u, t) => { seated(t, { up: 1, k2c: 0 }); }, { xf: 1, floor: 1 });
+shot(W_('run', 'cheater'), 'cctv', 'cctv', pv(CCV, VC.operatorFace.p, VC.operatorFace.l, 60, toward(VC.operatorFace.p, VC.operatorFace.l, 0.2), VC.operatorFace.l, 58, 0.5), (u, t) => { ops(t, { rate: 0, expr: ['worried', 'focus'] }); }, { xf: 1 });
+// ---- TURN: the tell; the finger frozen above the button; seen on other casinos' tapes; back in December; spotted
+shot(B_('turn'), 'casino', 'casino', cas('wide', 0.08, 0.3), (u, t) => { seated(t, { k2c: 0.4 }); }, { xf: 1, floor: 1 });
+shot(W_('turn', 'Normal', 3), 'casino', 'casino', cas('aisle', 0.08, 0.3), (u, t) => { seated(t); }, { floor: 1, players: 1 });
+shot(W_('turn', "He'd"), 'casino', 'casino', cas('button', 0.12, 0.5), (u, t) => { const t0 = W_('turn', "He'd"), tf = W_('turn', 'freeze');
+  seated(t, { k2c: 0, h: t < 85.0 ? lerp(0.2, 0.06, ease(t0 + 0.2, tf + 0.1, t)) : undefined }); });
+shot(W_('turn', 'Once'), 'cctv', 'cctv', cct('wallClose', 0.08, 0.2), (u, t) => { }, { xf: 1 });
+shot(W_('turn', 'The', 3), 'cctv', 'cctv', cct('wall', 0.08, 0.3), (u, t) => { ops(t, { rate: 1.2, expr: ['shock', 'focus'] }); });
+shot(W_('turn', 'In'), 'lab', 'lab', lab('wide', 0.08, 0.3), (u, t) => { labPeople(t, { eb: 'smug' }); }, { xf: 1 });
+shot(W_('turn', 'He', 3), 'casino', 'casino', pv(CAS, [4.8, 1.7, -1.4], [4.8, 1.4, 7.0], 52, [4.8, 1.7, -1.0], null, 51, 0.4), (u, t) => { const ts = W_('turn', 'security'); DOORK = ease(0, 0.2, u);
+  [BLIEV, FR1, FR2, FR3].forEach((c, j) => { const a = CA.entranceStart[j], b = CA.entranceEnd[j]; walkTo(c, At(CAS, a[0], 0, a[2] - 0.45), At(CAS, b[0], 0, b[2] + 0.5), u, 0.02 + j * 0.03, 0.7 + j * 0.02, P2, 'idle', ['smug', 'neutral', 'focus', 'neutral'][j], t + j); });
+  const g = (i) => { const a = CA.guardInside[i], b = [CA.lanes[i ? 3 : 0] + (i ? 0.5 : -0.5), 0, 3.4, P2 * 0 + (i ? -0.4 : 0.4)]; walkTo([GU1, GU2][i], At(CAS, a[0], 0, a[2]), At(CAS, b[0], 0, b[2]), t, ts, ts + 0.9, b[3], i ? 'point' : 'idle', 'angry', t); }; g(0); g(1); }, { xf: 1 });
+// ---- COURT: guilty; two years; sent home
+shot(B_('court'), 'fbi', 'fbi', fbi('board', 0.12, 0.3), (u, t) => { at(AG1, FBI, FA.boardStandCam[0], 'point', 'focus', t, { look: 0.2 }); at(AG2, FBI, FA.boardStandCam[1], 'cross', 'neutral', t, { look: 0.2 }); }, { xf: 1 });
+shot(W_('court', 'two'), 'fbi', 'fbi', fbi('tv', 0.1, 0.2), (u, t) => { });
+// ---- PAYOFF: copycats still out there; machines can't be fixed; patient; the question
+shot(B_('payoff'), 'casino', 'casino', cas('wide', 0.06, 0.3), (u, t) => { }, { xf: 1, floor: 1, players: 1 });
+shot(W_('payoff', 'because'), 'casino', 'casino', scr(0.1), (u, t) => { });
+shot(W_('payoff', 'He'), 'casino', 'casino', cas('player', 0.12, 0.4), (u, t) => { seated(t, { up: 1, expr: 'smug' }); }, { xf: 1 });
+shot(W_('payoff', 'Would'), 'casino', 'casino', cas('button', 0.12, 0.5), (u, t) => { seated(t, { k2c: 0, base: 0.06 }); });
+
+// ---------- background life ----------
+const COATS = ['#e8302a', '#2a6ad8', '#2aa84a', '#ffb21a', '#8a4ad8', '#1a8a9a', '#ff7aa8', '#3a3e4a', '#d8642a'];
+const guest = (i) => makeSticky(THREE, { seed: 300 + i, costume: { base: COATS[i % 9], coat: COATS[i % 9], lapels: K.shade(COATS[i % 9], 0.75), buttons: '#1a1a1e', neckerchief: COATS[(i + 4) % 9] }, hair: ['#3a2416', '#c89a5a', '#1a1414', '#7a3a1e', '#d8d0c8'][i % 5], hat: 'none', glasses: i === 5, longHair: i % 3 === 1 });
+const EXTRAS = []; for (let i = 0; i < 9; i++) EXTRAS.push(guest(i + 10));
+const OFFICE = [makeSticky(THREE, { seed: 190, costume: { base: '#f4f2ee', coat: '#4a3a6a', lapels: '#3e3058', buttons: '#c8a050' }, hair: '#1a1416', longHair: true }), makeSticky(THREE, { seed: 191, costume: { base: '#d8642a', trousers: '#2a2a34', belt: '#1a1a1e', buttons: '#d8642a' }, hair: '#6a3a1e', glasses: true })];
+[...EXTRAS, ...OFFICE].forEach(c => { scene.add(c.root); c.root.visible = false; CAST.push(c); });
+const PSEATS = [0, 2, 3, 5, 7, 9];   // casino seats with a player
+function ambient(s, t) {
+  if (s.set === 'fbi') { typer(OFFICE[0], FBI, FA.agentFloors[1], t + 0.7, 0.9, 'focus', { k2c: 0.3, seat: 0.48 }); at(OFFICE[1], FBI, FA.printer, 'idle', 'neutral', t, { look: 0.4 }); }
+  if (s.set === 'casino') { const st = CA.seats || [];
+    PSEATS.forEach((k, i) => { const a = st[k]; if (!a || EXTRAS[i].root.visible || At(CAS, a[0], 1.2, a[2]).distanceTo(cam.position) < 3.0) return; const ph = t * 0.7 + i * 1.7, hit = s.players && (Math.sin(ph) > 0.92);
+      place(EXTRAS[i], At(CAS, a[0], 0, a[2]), a[3], 'sit', ['happy', 'neutral', 'focus', 'happy', 'smug', 'neutral'][i], t, { seat: a[1], hl: [-0.12, hit ? 1.0 : 1.08, 0.62], hr: [0.14, 1.08, 0.62], k2c: 0.25 }); });
+    if (!CASH.root.visible) at(CASH, CAS, CASHA, 'idle', 'neutral', t, { look: 0.4 });
+    if (s.floor) { [7, 8].forEach((k, i) => { const a = CA.extras[i ? 2 : 0]; at(EXTRAS[k], CAS, a, 'idle', i ? 'happy' : 'neutral', t + i, { look: 0.6 }); }); } }
+}
+// ---------- camera fit: pull in front of anything between the lens and the subject ----------
+const ray = new THREE.Raycaster(), fitCache = new Map();
+function fitShot(si) { if (fitCache.has(si)) return fitCache.get(si); const s = S[si]; let k = 1;
+  const OCC = []; SETS[s.set].traverse(o => { if (o.isMesh && !o.userData.ink && !o.userData.noFit && !(o.material && o.material.transparent)) OCC.push(o); });
+  const vis = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  const sides = []; const seen = new Set(); OCC.forEach(o => { if (!seen.has(o.material)) { seen.add(o.material); sides.push([o.material, o.material.side]); o.material.side = THREE.DoubleSide; } });
+  for (const u of [0, 0.5, 1]) { const c = s.camf(u), dir = c.p.clone().sub(c.l), d = dir.length(); ray.set(c.l, dir.normalize()); ray.far = d; ray.camera = cam;
+    const hits = ray.intersectObjects(OCC, false).filter(h => vis(h.object) && h.distance > 0.25); if (hits.length) k = Math.min(k, (hits[0].distance - 0.1) / d); }
+  sides.forEach(([m, sd]) => (m.side = sd)); k = Math.max(k, 0.3); fitCache.set(si, k); return k; }
+
+// ---------- captions (spoken numbers become figures), the hook label and the beat chips ----------
+const capEl = document.querySelector('#cap span'), labEl = document.getElementById('lab'), chipEl = document.querySelector('#chip span');
+const CAPS = WORDS.map(w => clean(w.w));
+{ const lw = WORDS.map(w => clean(w.w).toLowerCase()); const NUMS = [[['two', 'thousand', 'and', 'fourteen'], '2014'], [['quarter', 'of', 'a', 'second'], '0.25 SECONDS'], [['two', 'days'], '2 DAYS'], [['twenty', 'one', 'thousand', 'dollars'], '$21,000'], [['two', 'years'], '2 YEARS']];
+  for (let i = 0; i < lw.length; i++) for (const [seq, txt] of NUMS) if (seq.every((s, k) => lw[i + k] === s)) { CAPS[i] = txt; for (let k = 1; k < seq.length; k++) CAPS[i + k] = ''; i += seq.length - 1; break; } }
+function caption(t) { let ci = -1; WORDS.forEach((w, i) => { if (t >= w.s - 0.08 && t < w.e + 0.12) ci = i; }); if (ci < 0) { capEl.textContent = ''; return; }
+  let j = ci; while (!CAPS[j] && j > 0) j--; capEl.textContent = CAPS[j]; capEl.style.color = '#ffffff';
+  const k = clamp((t - WORDS[j].s + 0.08) / 0.09); capEl.style.transform = `scale(${0.82 + 0.18 * k})`; capEl.style.opacity = capEl.textContent ? k : 0; }
+const HOOKL = (SCRIPT.beats[0].label || '').replace(/\*(.+?)\*/g, '<b>$1</b>');
+function labels(t) { const b1 = TL.beats[1];
+  if (t < b1.start - 0.1) { if (labEl.innerHTML !== HOOKL) labEl.innerHTML = HOOKL; const k = clamp(t / 0.18); labEl.style.opacity = 1; labEl.style.transform = `scale(${0.7 + 0.3 * k})`; } else labEl.style.opacity = 0;
+  let txt = '', k = 0; TL.beats.forEach((b, i) => { const lb = SCRIPT.beats[i] && SCRIPT.beats[i].label; if (i > 0 && lb && t >= b.start - 0.05 && t < b.start + 1.9) { txt = lb; k = clamp((t - b.start + 0.05) / 0.15) * clamp((b.start + 1.9 - t) / 0.2); } });
+  const html = txt.replace(/\*(.+?)\*/g, '<b>$1</b>'); if (chipEl.innerHTML !== html) chipEl.innerHTML = html; chipEl.style.opacity = txt ? k : 0; chipEl.style.transform = `scale(${0.6 + 0.4 * k})`; }
+
+// ---------- per frame ----------
+const Q = new URLSearchParams(location.search), TEST = Q.get('shot');
+const shotAt = (t) => { let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k].t) i = k; return i; };
+const XF = 5 / 30;   // 5-frame crossfade on a change of place or time (george: no whips)
+const xfEl = document.getElementById('xf'), xfCtx = xfEl.getContext('2d'), glEl = document.getElementById('gl');
+function renderShot(si, t, test) {
+  const s = S[si], nxt = S[si + 1], u = t - s.t, len = (nxt ? nxt.t : DUR) - s.t, un = test ? 0.5 : clamp(u / len);
+  CAST.forEach(c => { c.root.visible = false; });
+  HANDHELD.forEach(g => { if (g.parent) g.parent.remove(g); g.visible = true; }); WORLDPROPS.forEach(p => (p.visible = false));
+  for (const k in SETS) SETS[k].visible = k === s.set;
+  setEnv(s.env);
+  DOORK = 0; PHONEUP = 0;
+  const c = s.camf(un); const fk = test || s.noFit ? 1 : fitShot(si);
+  if (fk < 0.999) { c.p.sub(c.l).multiplyScalar(fk).add(c.l); c.fov = Math.min(80, 2 * Math.atan(Math.tan(c.fov * D2R / 2) / fk) / D2R); }
+  if (Q.get('p')) { const p = Q.get('p').split(',').map(Number), l = Q.get('l').split(',').map(Number); const o = SETS[s.set].position; c.p = V(p[0] + o.x, p[1], p[2] + o.z); c.l = V(l[0] + o.x, l[1], l[2] + o.z); c.fov = +(Q.get('fov') || 40); }
+  cam.position.copy(c.p); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.lookAt(c.l);
+  s.act(un, t); ambient(s, t); propsFrame(t);
+  
+  L.whip(0, 0); L.dof(c.p.distanceTo(c.l), (c.dof || 0) * 0.35, 0.8);
+  SKY.position.copy(cam.position);
+  const half = s.set === 'casino' ? Math.min(16, Math.max(12, c.p.distanceTo(c.l) * 0.9)) : (c.p.distanceTo(c.l) > 20 ? 30 : 10); const sc = sun.shadow.camera; if (sc.right !== half) { sc.left = sc.bottom = -half; sc.right = sc.top = half; sc.updateProjectionMatrix(); }
+  const cv = c.p.clone().sub(c.l), az = Math.atan2(cv.x, cv.z) + (s.sunYaw ?? 50) * D2R, el = (s.sunEl ?? ENV[curEnv].sunEl ?? 34) * D2R;
+  const dir = V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); if (ENV[curEnv].sunFixed) dir.copy(ENV[curEnv].sunFixed).normalize(); if (ENV[curEnv].sky) SKY.material.uniforms.sd.value.copy(ENV[curEnv].sunDir || dir); const f = snapFocus(c.l.clone(), dir, half); sun.target.position.copy(f); sun.position.copy(f).add(dir.clone().normalize().multiplyScalar(60));
+  scene.updateMatrixWorld(true);
+}
+window.renderFrame = (t) => {
+  if (Q.get('set')) { const si = S.findIndex(s => s.set === Q.get('set')); screens(t); renderShot(si, t, true); if (!window.NODRAW) L.render(); caption(-1); labels(-1); return; }
+  const si = TEST != null ? +TEST : shotAt(t), s = S[si], u = t - s.t;
+  screens(t);
+  xfEl.style.opacity = 0;
+  if (TEST == null && s.xf && si > 0 && u < XF && !window.NODRAW) {   // crossfade: draw the outgoing shot's last frame on top, fading out
+    renderShot(si - 1, s.t - 1 / 30, false); L.render(); xfCtx.clearRect(0, 0, W, H); xfCtx.drawImage(glEl, 0, 0); xfEl.style.opacity = 1 - u / XF; }
+  renderShot(si, t, TEST != null);
+  caption(t); labels(t);
+  if (window.NODRAW) return;
+  L.render();
+};
+window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, root: c.root, head: c.head, seat: ['sit'].includes(c._pose) ? [CAS, LAB, CCV, FBI] : null })).filter(a => a.root.visible) };
+window.DBG = { PHONE, BLIEV, cam, CAS }; window.DURATION = DUR; window.SHOTS = S.map(s => s.t);
+renderFrame(0); window.READY = true; window.DONE = true;
+</script></body></html>

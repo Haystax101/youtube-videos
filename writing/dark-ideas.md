@@ -10,6 +10,7 @@ Prefer big, plain topics (dark web, hackers, heists, casinos, scams); niche ones
 - ASOS "hacked" push alert (Oct 2026): only if more is public
 
 ## Made (posted or ready)
+- 024 Russian who beat old slot machines by filming them; a St. Petersburg team cracked the pattern and his phone buzzed when to press spin; caught by his frozen finger on tape (Murat Bliev, 2014; US Attorney EDMO release, Wired/Koerner 2017, Newser), 24 Dec 2026
 - 023 One night, cash machines robbed worldwide after a hacker deleted the limits on prepaid cards; the New York crew caught by their own photos (Ercan Findikoglu, 2013; Secret Service release 2017, CBS News, CyberScoop, SecurityWeek, NYT 2013), 22 Dec 2026
 - 022 America's most wanted hacker, hunted down after a Christmas Day break-in via a radio scanner in Raleigh (Kevin Mitnick, Tsutomu Shimomura; DOJ release 95-089, NYT/Markoff via Spokesman-Review, SDSC 1996, Computerworld, NBC News), 21 Dec 2026
 - 021 Fifteen-year-old who phoned his way into the CIA director's email by pretending to be him (Kane Gamble, Crackas With Attitude; sentencing remarks R v Gamble 2018, SecurityWeek, Vice), 15 Dec 2026
