@@ -35,13 +35,16 @@
   {
    "var": "title_form",
    "arms": [
-    "statement",
-    "question"
+    "story",
+    "superlative"
    ],
-   "detail": "statement = 'He Beat The Slot Machines With His Phone'. question = 'How Did He Beat Slot Machines With A Phone?'. Suggest the assigned form as the main title, the other as the alternative."
+   "detail": "story = 'He Beat The Slot Machines With His Phone'. superlative = a searchable record claim, 'The Biggest Slot Machine Cheat Ever'. Matches World of How's title_form test (baseball 7.5k analysis, 27 Dec: /mnt/project-files/gary-tries-it/research/baseball-7k-analysis.md). Suggest the assigned form as the main title, the other as the alternative."
   }
  ],
  "backlog": [
+  "topic reach: US-mainstream subject (a record in something huge Americans know) vs niche hacker story; baseball broke past the ~1.2k day-1 ceiling with a 76% US audience",
+  "post_time: 15:30 vs 18:00 London suggested upload (World of How testing the same)",
+  "check first: Studio country split of the jackpot Short (3.5k) vs the stalled ~1.2k Shorts",
   "simple relatable everyday premise vs big-crime premise (george thinks WoH 040 won on a simple relatable concept plus good visuals)",
   "thumbnail layout: big face vs hero prop/screen",
   "music: casino/jazz themed cue vs dark synth pulse",
