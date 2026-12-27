@@ -1,4 +1,4 @@
-# Experiment report (2026-12-15 05:50 UTC, 20 videos with analytics)
+# Experiment report (2026-12-27 15:21 UTC, 22 videos with analytics)
 
 Rules: judge an arm after 6 videos at least 72 h old; winner needs 15% better median on the primary metric without losing on views.
 
@@ -7,27 +7,29 @@ Rules: judge an arm after 6 videos at least 72 h old; winner needs 15% better me
 | arm | n | median views | median avg % viewed | median avg s viewed | median subs/1k | median comments/1k | median kept at 10% |
 |---|---|---|---|---|---|---|---|
 | pluck | 6 | 1192.0 | 58.2 | 23.0 | 1.7 | 0.0 | 1.1 |
-| epic | 5 | 1246.0 | 53.4 | 33.0 | 0.7 | 0.0 | 1.0 |
-| suspense | 5 | 302.0 | 60.2 | 26.0 | 0.0 | 0.0 | 1.1 |
-| hype | 3 | 150.0 | 63.7 | 34.0 | 0.0 | 0.0 | 1.0 |
-| chiptune | 1 | 18.0 | 23.3 | 13.0 | 0.0 | 0.0 | - |
+| suspense | 6 | 752.0 | 58.8 | 30.0 | 0.0 | 0.0 | 1.0 |
+| epic | 5 | 1246.0 | 53.1 | 33.0 | 0.7 | 0.0 | 1.0 |
+| hype | 3 | 150.0 | 63.7 | 35.0 | 0.0 | 0.0 | 1.0 |
+| chiptune | 2 | 721.5 | 34.0 | 20.5 | 1.1 | 0.0 | 0.9 |
 
 ## ending_cta (active test)
 
 | arm | n | median views | median avg % viewed | median avg s viewed | median subs/1k | median comments/1k | median kept at 10% |
 |---|---|---|---|---|---|---|---|
 | shenanigans | 7 | 1057.5 | 57.7 | 22.0 | 1.7 | 0.0 | 1.1 |
-| none | 6 | 296.0 | 60.8 | 34.0 | 0.0 | 0.0 | 1.0 |
+| none | 6 | 296.0 | 60.9 | 34.5 | 0.0 | 0.0 | 1.0 |
 | comment_next | 4 | 1313.5 | 55.8 | 19.0 | 0.7 | 0.0 | 1.1 |
-| follow | 3 | 150.0 | 58.1 | 23.0 | 0.0 | 0.0 | 1 |
+| follow | 3 | 150.0 | 58.2 | 23.0 | 0.0 | 0.0 | 1 |
+| would_you | 1 | 1425.0 | 44.8 | 28.0 | 2.1 | 0.0 | 0.9 |
+| pick_side | 1 | 1244.0 | 57.4 | 36.0 | 0.0 | 0.0 | 0.9 |
 
 ## speed (active test)
 
 | arm | n | median views | median avg % viewed | median avg s viewed | median subs/1k | median comments/1k | median kept at 10% |
 |---|---|---|---|---|---|---|---|
-| 1.12 | 5 | 1211.0 | 56.9 | 26.0 | 0.8 | 0.0 | 0.9 |
-| 1.2 | 5 | 290.0 | 61.5 | 33.0 | 0.0 | 0.0 | 1.1 |
-| 1.28 | 5 | 150.0 | 63.7 | 20.0 | 0.0 | 0.0 | 1.0 |
+| 1.12 | 6 | 1313.0 | 55.0 | 27.0 | 0.9 | 0.0 | 0.9 |
+| 1.28 | 6 | 676.0 | 60.5 | 27.5 | 0.0 | 0.0 | 1.0 |
+| 1.2 | 5 | 290.0 | 61.6 | 33.0 | 0.0 | 0.0 | 1.1 |
 | 1.16 | 2 | 1192.0 | 48.0 | 23.0 | 1.7 | 0.8 | 1.0 |
 | 1.06 | 1 | 605.0 | 58.2 | 26.0 | 3.3 | 0.0 | 1.1 |
 | 1.18 | 1 | 1209.0 | 69.4 | 20.0 | 1.7 | 0.0 | 1.2 |
@@ -38,34 +40,46 @@ Rules: judge an arm after 6 videos at least 72 h old; winner needs 15% better me
 | arm | n | median views | median avg % viewed | median avg s viewed | median subs/1k | median comments/1k | median kept at 10% |
 |---|---|---|---|---|---|---|---|
 | ? | 6 | 1192.0 | 58.2 | 23.0 | 1.7 | 0.0 | 1.1 |
-| question | 4 | 1177.0 | 55.8 | 29.5 | 0.8 | 0.0 | 1.0 |
+| he_statement | 4 | 676.0 | 49.7 | 23.0 | 0.0 | 0.0 | 1.0 |
+| question | 4 | 1178.5 | 55.7 | 29.5 | 0.8 | 0.0 | 1.0 |
+| statement | 4 | 673.5 | 61.4 | 27.5 | 0.0 | 0.0 | 1.0 |
 | number_first | 3 | 201.0 | 60.2 | 34.0 | 0.0 | 0.0 | 1.0 |
-| he_statement | 3 | 150.0 | 54.7 | 18.0 | 0.0 | 0.0 | 1.0 |
-| statement | 3 | 103.0 | 64.1 | 20.0 | 0.0 | 0.0 | 1 |
 | dare | 1 | 1425.0 | 56.9 | 33.0 | 1.4 | 0.0 | 0.9 |
+
+## post_time (active test)
+
+| arm | n | median views | median avg % viewed | median avg s viewed | median subs/1k | median comments/1k | median kept at 10% |
+|---|---|---|---|---|---|---|---|
+| ? | 22 | 1111.0 | 57.4 | 26.0 | 0.7 | 0.0 | 1.0 |
+
+## title_form (active test)
+
+| arm | n | median views | median avg % viewed | median avg s viewed | median subs/1k | median comments/1k | median kept at 10% |
+|---|---|---|---|---|---|---|---|
+| ? | 22 | 1111.0 | 57.4 | 26.0 | 0.7 | 0.0 | 1.0 |
 
 ## ending
 
 | arm | n | median views | median avg % viewed | median avg s viewed | median subs/1k | median comments/1k | median kept at 10% |
 |---|---|---|---|---|---|---|---|
 | dies | 9 | 764.0 | 57.7 | 21.5 | 1.2 | 0.0 | 1.0 |
-| survives | 7 | 1246.0 | 61.5 | 33.0 | 0.7 | 0.0 | 1.0 |
-| better | 4 | 251.5 | 49.5 | 24.5 | 0.0 | 0.0 | 1.1 |
+| survives | 8 | 1245.0 | 59.5 | 34.0 | 0.4 | 0.0 | 1.0 |
+| better | 5 | 302.0 | 44.8 | 26.0 | 0.0 | 0.0 | 1.0 |
 
 ## premise
 
 | arm | n | median views | median avg % viewed | median avg s viewed | median subs/1k | median comments/1k | median kept at 10% |
 |---|---|---|---|---|---|---|---|
-| true_history | 10 | 296.0 | 57.4 | 29.5 | 0.0 | 0.0 | 1.0 |
+| true_history | 11 | 302.0 | 54.7 | 28.0 | 0.0 | 0.0 | 1.0 |
 | ? | 6 | 1192.0 | 58.2 | 23.0 | 1.7 | 0.0 | 1.1 |
-| absurd_event | 3 | 1108.0 | 58.1 | 33.0 | 0.9 | 0.0 | 1.0 |
-| life_change | 1 | 2.0 | 32.2 | 21.0 | 0.0 | 0.0 | - |
+| absurd_event | 3 | 1111.0 | 58.2 | 33.0 | 0.9 | 0.0 | 1.0 |
+| life_change | 2 | 623.0 | 44.8 | 28.5 | 0.0 | 0.0 | 0.9 |
 
 ## style
 
 | arm | n | median views | median avg % viewed | median avg s viewed | median subs/1k | median comments/1k | median kept at 10% |
 |---|---|---|---|---|---|---|---|
-| set3d | 13 | 302.0 | 58.1 | 33.0 | 0.0 | 0.0 | 1.0 |
+| set3d | 15 | 1111.0 | 57.4 | 33.0 | 0.0 | 0.0 | 1.0 |
 | lowpoly | 4 | 1057.5 | 55.7 | 20.5 | 1.7 | 0.4 | 1.1 |
 | cartoon | 1 | 1211.0 | 57.3 | 24.0 | 0.8 | 0.0 | 1.0 |
 | noir | 1 | 605.0 | 58.2 | 26.0 | 3.3 | 0.0 | 1.1 |
@@ -75,16 +89,22 @@ Rules: judge an arm after 6 videos at least 72 h old; winner needs 15% better me
 
 | arm | n | median views | median avg % viewed | median avg s viewed | median subs/1k | median comments/1k | median kept at 10% |
 |---|---|---|---|---|---|---|---|
+| ricks | 8 | 1245.0 | 57.2 | 34.0 | 0.4 | 0.0 | 0.9 |
 | flat | 6 | 1192.0 | 58.2 | 23.0 | 1.7 | 0.0 | 1.1 |
-| ricks | 6 | 723.5 | 59.2 | 33.5 | 0.4 | 0.0 | 1.0 |
 | sticky | 4 | 220.0 | 50.5 | 30.0 | 0.0 | 0.0 | 1.0 |
-| smol | 3 | 1202.0 | 58.1 | 20.0 | 0.9 | 0.0 | 1.1 |
+| smol | 3 | 1202.0 | 58.2 | 20.0 | 0.9 | 0.0 | 1.1 |
 | cel | 1 | 2.0 | 32.2 | 21.0 | 0.0 | 0.0 | - |
 
 ## format
 
 | arm | n | median views | median avg % viewed | median avg s viewed | median subs/1k | median comments/1k | median kept at 10% |
 |---|---|---|---|---|---|---|---|
-| no_gary | 9 | 290.0 | 54.7 | 26.0 | 0.0 | 0.0 | 1.0 |
+| no_gary | 10 | 296.0 | 53.9 | 27.0 | 0.0 | 0.0 | 1 |
 | ? | 6 | 1192.0 | 58.2 | 23.0 | 1.7 | 0.0 | 1.1 |
-| gary_you | 5 | 1108.0 | 58.1 | 33.0 | 0.9 | 0.0 | 1.0 |
+| gary_you | 6 | 1177.5 | 57.8 | 33.0 | 0.5 | 0.0 | 1.0 |
+
+## audience
+
+| arm | n | median views | median avg % viewed | median avg s viewed | median subs/1k | median comments/1k | median kept at 10% |
+|---|---|---|---|---|---|---|---|
+| ? | 22 | 1111.0 | 57.4 | 26.0 | 0.7 | 0.0 | 1.0 |
