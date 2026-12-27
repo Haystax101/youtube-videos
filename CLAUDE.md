@@ -258,6 +258,14 @@ by hand. Quality over quantity: if the day's Short fails the bar, fix it or deli
 World of How rules above apply here (Ricks look, Fish facts, experiments.json, Gary, CTA arms): Sluth keeps its own
 established style (george, 2026-12-02: "their style seems to work so i think we keep their existing style").
 
+**A/B tests (george, 2026-12-27: "i expect you to a/b test going forward. sluth vids might need to switch to our
+enhanced graphical style from woh"):** every Sluth Short takes one arm of each active test in
+`writing/sluth-experiments.json` (least-tested arm first, ties alternate), including `look`: `sticky_007` (step 4
+below) or `woh_ricks` (the World of How Ricks look, `prototypes/ricks-look/` + template `episodes/023-borrowed-ammo`,
+keeping Sluth's calm camera, bright staging and hero trick screen). Record the arms in script.json `experiment.vars`
+and the LOG row, name them in each stats line, and judge tests by that file's rules (move a decided test to
+`decided`, start one from `backlog`). Where an arm conflicts with steps 3-4 (length, hook, look), the arm wins.
+
 1. Stats: our YT_* token is World of How's, so read Sluth's PUBLIC numbers (views, likes, comments, age) with the Data
    API (`pipeline/youtube.py` `token()` + `get(API+'/channels'|'/playlistItems'|'/videos', ...)`, channel id above) and
    append one dated line per video to `episodes/dark/stats.md`. Say in the post which Short is ahead and why you think so
