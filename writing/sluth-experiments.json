@@ -1,30 +1,55 @@
 {
-  "_about": "Sluth A/B tests (george, 27 Dec 2026: 'we should be experimental with minor things, i expect you to a/b test going forward. sluth vids might need to switch to our enhanced graphical style from woh'). Each build takes one arm per active test: the least-tested arm first, ties alternate from the last Short. Record every arm in script.json experiment.vars and in the LOG row; the stats line names the arms of each new upload.",
-  "rules": {
-    "judge_on": "views at day 7 (public API), plus avg view duration and % viewed from Studio when Claude in Chrome is available",
-    "min_per_arm": 3,
-    "decide_when": "one arm leads the other by 25%+ on day-7 views across at least 3 Shorts each, and no single outlier (e.g. video poker 3.5k) carries the result; otherwise keep testing",
-    "explore_share": "after a winner, about 1 Short in 5 still runs the other arm",
-    "baseline_note": "all Shorts up to 024 count as control arms (look sticky_007, hook paradox, length standard, title statement); they are about 1.2k at day 7, so a new arm needs about 1.5k+ to count as a win"
+ "_about": "Sluth A/B tests (george, 27 Dec 2026: 'we should be experimental with minor things, i expect you to a/b test going forward. sluth vids might need to switch to our enhanced graphical style from woh'). Each build takes one arm per active test: the least-tested arm first, ties alternate from the last Short. Record every arm in script.json experiment.vars and in the LOG row; the stats line names the arms of each new upload.",
+ "rules": {
+  "judge_on": "views at day 7 (public API), plus avg view duration and % viewed from Studio when Claude in Chrome is available",
+  "min_per_arm": 3,
+  "decide_when": "one arm leads the other by 25%+ on day-7 views across at least 3 Shorts each, and no single outlier (e.g. video poker 3.5k) carries the result; otherwise keep testing",
+  "explore_share": "after a winner, about 1 Short in 5 still runs the other arm",
+  "baseline_note": "all Shorts up to 024 count as control arms (look sticky_007, hook paradox, length standard, title statement); they are about 1.2k at day 7, so a new arm needs about 1.5k+ to count as a win"
+ },
+ "active": [
+  {
+   "var": "look",
+   "arms": [
+    "sticky_007",
+    "woh_ricks"
+   ],
+   "detail": "sticky_007 = episodes/dark/007-courthouse family staged bright (sluth-formula.md). woh_ricks = World of How RICKS LOOK (prototypes/ricks-look/, template episodes/023-borrowed-ammo: srgb chain, world line art, depth of field, two-tone light, Ricks characters, held shots + snap zooms, glides, fx sprites), with Sluth's calm camera (no whips), bright staging and hero trick screen kept. Visual reference: World of How 040 longest baseball game (7.5k views, /mnt/project-files/gary-tries-it/040-longest-baseball-game-missing-rule.mp4; its source was lost 25 Dec, so match it by eye)."
   },
-  "active": [
-    {"var": "look", "arms": ["sticky_007", "woh_ricks"],
-     "detail": "sticky_007 = episodes/dark/007-courthouse family staged bright (sluth-formula.md). woh_ricks = World of How RICKS LOOK (prototypes/ricks-look/, template episodes/023-borrowed-ammo: srgb chain, world line art, depth of field, two-tone light, Ricks characters, held shots + snap zooms, glides, fx sprites), with Sluth's calm camera (no whips), bright staging and hero trick screen kept."},
-    {"var": "hook_form", "arms": ["paradox", "you_challenge"],
-     "detail": "paradox = third-person paradox statement ('He beat the slot machines with his phone.'). you_challenge = puts the viewer in it ('You could beat a slot machine with nothing but your phone.'). Both at most 2 sentences, no numbers, places or jargon."},
-    {"var": "length", "arms": ["standard", "tight"],
-     "detail": "standard = 1:50-2:10 (~390 words). tight = 1:25-1:35 (~300 words): cut backstory and escalation beats, never the trick, turn or payoff."},
-    {"var": "title_form", "arms": ["statement", "question"],
-     "detail": "statement = 'He Beat The Slot Machines With His Phone'. question = 'How Did He Beat Slot Machines With A Phone?'. Suggest the assigned form as the main title, the other as the alternative."}
-  ],
-  "backlog": [
-    "thumbnail layout: big face vs hero prop/screen",
-    "music: casino/jazz themed cue vs dark synth pulse",
-    "captions: chunky word-by-word vs two-line phrases",
-    "protagonist age/relatability: ordinary person vs master criminal",
-    "cold open: the trick in action vs the arrest moment",
-    "ending: ironic line then CTA vs CTA over the payoff image"
-  ],
-  "decided": [],
-  "history": []
+  {
+   "var": "hook_form",
+   "arms": [
+    "paradox",
+    "you_challenge"
+   ],
+   "detail": "paradox = third-person paradox statement ('He beat the slot machines with his phone.'). you_challenge = puts the viewer in it ('You could beat a slot machine with nothing but your phone.'). Both at most 2 sentences, no numbers, places or jargon."
+  },
+  {
+   "var": "length",
+   "arms": [
+    "standard",
+    "tight"
+   ],
+   "detail": "standard = 1:50-2:10 (~390 words). tight = 1:25-1:35 (~300 words): cut backstory and escalation beats, never the trick, turn or payoff."
+  },
+  {
+   "var": "title_form",
+   "arms": [
+    "statement",
+    "question"
+   ],
+   "detail": "statement = 'He Beat The Slot Machines With His Phone'. question = 'How Did He Beat Slot Machines With A Phone?'. Suggest the assigned form as the main title, the other as the alternative."
+  }
+ ],
+ "backlog": [
+  "simple relatable everyday premise vs big-crime premise (george thinks WoH 040 won on a simple relatable concept plus good visuals)",
+  "thumbnail layout: big face vs hero prop/screen",
+  "music: casino/jazz themed cue vs dark synth pulse",
+  "captions: chunky word-by-word vs two-line phrases",
+  "protagonist age/relatability: ordinary person vs master criminal",
+  "cold open: the trick in action vs the arrest moment",
+  "ending: ironic line then CTA vs CTA over the payoff image"
+ ],
+ "decided": [],
+ "history": []
 }
