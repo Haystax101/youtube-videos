@@ -65,6 +65,25 @@ keep the renderer, light, camera, focus, FX, caption and render plumbing exactly
   built for the older chain.
 - Test pages: `assets-test/`, `sets-test/` (contact sheets).
 
+## Things people wear: masks, helmets, glasses, hats (george, 28 Dec 2026: "the masks just don't fit the face")
+Our heads are wide flat ovals, and on a turn the face slides while the outline stays. A model made for a human head never fits by scaling it, so
+**never put a worn model on a head by hand (position + scale). Use `fit.js`:**
+```js
+import { fitWorn, wear } from '../../prototypes/ricks-look/fit.js';
+const mask = X.addProp(fitWorn(THREE, await A.loadModel('goalie_mask_vintage'), { kind: 'mask', eye: [0.26, 0.47], mouth: 0.21, crown: 0.88 }));
+// every frame, after c.place(...):
+wear(c, mask);
+// in a hand or on a table: X.scene.add(mask); mask.userData.rest(); then position, rotate and scale it like any prop
+```
+- It re-shapes the model to the head's outline, puts its eye holes on the drawn eyes, flattens it in front of the face and slides it with every turn.
+- `kind`: `mask`, `helmet`, `glasses`, `hat`. Read the landmarks off a front view as fractions of the model's box (`eye: [x from the middle, y from the
+  bottom]`, `mouth`, `crown` = top of the shell below a strap, `rim` for hats). The model must face +z: some catalog models don't
+  (`goalie_mask_modern` needs `rotation.y = Math.PI / 2` inside a Group first). All options are at the top of `fit.js`.
+- **Check every new item before building shots with it:** add a row to `ITEMS` in `fit-test.js` and render it (how-to at the top of that file). It shows the
+  item at six head turns in close-up. Pass = no bare face at the edges, both eyes in their holes at every turn, nothing cut or ragged.
+- Painted things (a mask, goggles, face paint) look best drawn straight in head coordinates with `maskEdge()` and `warpX()`: see `makeMask` in
+  `hockey1959.js`, the 045 goalie mask. The hats in `hats.js` already fit.
+
 ## Build and render (fast path, 30 Nov)
 - Push the script for the Chatterbox voice first (about 20 minutes on GitHub) and build while it runs.
 - Split the build across parallel Opus agents (never Fable), one owner per file: new reusable sets or props in this

@@ -158,6 +158,8 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
      `prototypes/ricks-look/models/catalog.js` (166 models, `A.loadModel(name)`, "Model pack" in the README there) and use it where it
      fits the story. Paste `A.creditLines()` into the video description (CC-BY credits are a licence condition). Missing something?
      Add it with `tools/model-pack/README.md`.
+     **Anything worn on the head (mask, helmet, glasses, hat; george, 2026-12-28: "the masks just don't fit the face"):** fit it with
+     `prototypes/ricks-look/fit.js`, never by hand, and check it at every head turn with `fit-test.js` ("Things people wear" in the README there).
      Rules george set while iterating it:
      - Characters MOVE ABOUT all the time: never stand like statues. Use `c.place()` (weight shift and look-around
        turn on standing poses) and `c.walkTo()` for walks and runs in most shots.
