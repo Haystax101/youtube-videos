@@ -1,0 +1,20 @@
+# Blender-built sets (started 28 Dec 2026)
+
+Dense, cut-open sets scripted in Blender and baked for the Ricks-look renderer (george, 28 Dec: "the world models are super detailed.
+how could we mimic that?"). First set: `dressing1959.py`, a 1959 hockey dressing room under the grandstand (for a Jacques Plante mask story).
+
+1. **Model:** a set is one Python file on top of `bset.py` (bevelled boxes, lathes, pipes with rounded corners, cut-section prisms, cloth sheets,
+   raised lettering, models from `../ricks-look/models/pack`). Materials are procedural paint, wood, leather, cloth and concrete with worn edges and grime.
+2. **Look at it (about 6 s a view):**
+   `blender -b --factory-startup -P dressing1959.py -- preview /tmp/p.png wide,mid,left,right 45 12`
+3. **Bake:** `blender -b --factory-startup -P dressing1959.py -- bake /tmp/bk 4096 2048 40`, then
+   `.venv/bin/python pack.py /tmp/bk sets/dressing1959`. Draft: `2048 1024 32` (about 3 minutes on the M1 Pro). Faces no eye point
+   (`EYES`) can see are dropped first, so add eye points when a shot goes somewhere new.
+4. **Use it:** `loadBakedSet(THREE, './sets/dressing1959/')` in `bakedset.js`. Paint, soft shadows and bounced light are in the textures; the page's sun only adds
+   live character shadows (`userData.baked` in the page turns those on). Room box: x -2.1..2.1, z 0 (open front) to -3.2, floor y 0;
+   door to the rink x 0.3..1.34 in the back wall.
+5. **Test clip:** `clip/` (page copied from episode 043). `METAL=1 node rend.cjs stills 0.2,4.2` renders on the Mac's GPU; `clip.html#compare` is the
+   side-by-side with the umpires' room of episode 043.
+
+Mac setup: Blender 5.3.1 from Homebrew in `~/Applications` (the login is not an admin account). One heavy job at a time.
+Models used from the pack need their CC BY credits in the video description: the bake prints the list, `clip/CREDITS.txt` has the lines.
