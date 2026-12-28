@@ -16,26 +16,16 @@
   "mood": "none"
  },
  "tail": 0.3,
- "label": "CRICKET'S *DIRTIEST* TRICK",
+ "label": "*LEGAL* CHEATING",
  "beats": [
   {
    "id": "hook",
    "hold": 0.05,
    "hook": true,
-   "label": "CRICKET'S *DIRTIEST* TRICK",
+   "label": "*LEGAL* CHEATING",
    "lines": [
     {
-     "text": "He rolled the ball so nobody could hit it."
-    }
-   ]
-  },
-  {
-   "id": "setting",
-   "hold": 0.05,
-   "label": "MELBOURNE 1981",
-   "lines": [
-    {
-     "text": "It's nineteen eighty one, and Australia are playing New Zealand in a cricket final. Fifty thousand people are watching."
+     "text": "His brother made him cheat. It was completely legal."
     }
    ]
   },
@@ -45,7 +35,7 @@
    "label": "*1 BALL* LEFT",
    "lines": [
     {
-     "text": "There's one ball left, and New Zealand need six runs to draw level."
+     "text": "One ball is left in the final, fifty thousand people are watching, and New Zealand can still catch Australia."
     }
    ]
   },
@@ -54,13 +44,14 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "There's only one way to get six from one ball. Smash it right out of the field, without a bounce."
+     "text": "They need six runs. And there's only one way to get six from one ball. Smash it right out of the field, without a bounce."
     }
    ]
   },
   {
    "id": "hero",
    "hold": 0.05,
+   "label": "MELBOURNE 1981",
    "lines": [
     {
      "text": "The man with the bat is Brian McKechnie. He also plays rugby for New Zealand, and he once beat Wales with a kick in the dying minutes."
@@ -72,7 +63,7 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "Australia's captain doesn't fancy the risk. So he walks over to the bowler, who happens to be his little brother, and tells him to roll it."
+     "text": "Australia's captain doesn't fancy the risk. The bowler is his little brother, Trevor. So he walks over, and tells him to roll it."
     }
    ]
   },
@@ -100,7 +91,7 @@
    "label": "THE *LAST* BALL",
    "lines": [
     {
-     "text": "But little brother does as he's told. The ball trundles along the grass, Brian blocks it, and throws his bat away in disgust."
+     "text": "But Trevor does as he's told. The ball trundles along the grass, Brian blocks it, and throws his bat away in disgust."
     }
    ]
   },

@@ -17,64 +17,74 @@
   "mood": "none"
  },
  "tail": 0.3,
- "label": "HE WON FROM THE *PIT LANE*",
+ "label": "WRONG WAY TO *WIN*",
  "beats": [
   {
    "id": "hook",
    "hold": 0.05,
    "hook": true,
-   "label": "HE WON FROM THE *PIT LANE*",
+   "label": "WRONG WAY TO *WIN*",
    "lines": [
     {
-     "text": "He won this race by leaving the track."
-    }
-   ]
-  },
-  {
-   "id": "setting",
-   "hold": 0.05,
-   "label": "SILVERSTONE 1998",
-   "lines": [
-    {
-     "text": "It's nineteen ninety eight, at the British Grand Prix. It's pouring with rain, and cars are spinning off everywhere."
-    }
-   ]
-  },
-  {
-   "id": "lead",
-   "hold": 0.05,
-   "label": "*2 LAPS* LEFT",
-   "lines": [
-    {
-     "text": "With two laps to go, Michael Schumacher is winning by twenty seconds. Then his team gets a note from the officials."
-    }
-   ]
-  },
-  {
-   "id": "crime",
-   "hold": 0.05,
-   "lines": [
-    {
-     "text": "Earlier, he overtook another car while the yellow flags were out. That's not allowed."
-    }
-   ]
-  },
-  {
-   "id": "penalty",
-   "hold": 0.05,
-   "label": "*10 SECOND* PENALTY",
-   "lines": [
-    {
-     "text": "The punishment is ten seconds. But the note doesn't say how. Do they just add it to his time, or does he have to pull in and sit there?"
+     "text": "He's about to win this race by leaving it."
     }
    ]
   },
   {
    "id": "stakes",
    "hold": 0.05,
+   "label": "*LAST* LAP",
    "lines": [
     {
-     "text": "If he pulls in now, he'll lose about half a minute, and the race."
+     "text": "It's the last lap. His team has called him in to sit still for ten seconds, while his rival is still flying round."
+    }
+   ]
+  },
+  {
+   "id": "crime",
+   "hold": 0.05,
+   "label": "*17 LAPS* EARLIER",
+   "lines": [
+    {
+     "text": "The trouble started seventeen laps ago. Michael Schumacher overtook another car while the yellow flags were out, and that's not allowed."
+    }
+   ]
+  },
+  {
+   "id": "rain",
+   "hold": 0.05,
+   "label": "SILVERSTONE 1998",
+   "lines": [
+    {
+     "text": "But it's pouring with rain, cars are spinning off everywhere, and nobody tells him. For half an hour, he just keeps racing."
+    }
+   ]
+  },
+  {
+   "id": "note",
+   "hold": 0.05,
+   "label": "*2 LAPS* LEFT",
+   "lines": [
+    {
+     "text": "Then, with two laps to go, his team gets a note. Ten second penalty."
+    }
+   ]
+  },
+  {
+   "id": "penalty",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But it doesn't say how. Do they just add it to his time, or does he have to pull in and sit there?"
+    }
+   ]
+  },
+  {
+   "id": "risk",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "He's twenty two seconds ahead. Pulling in costs nearly thirty."
     }
    ]
   },
@@ -84,7 +94,7 @@
    "label": "*LAST* LAP",
    "lines": [
     {
-     "text": "So his team waits. One lap goes by. Then, on the very last lap, they call him in."
+     "text": "So his team waits. One lap goes by. Then, on the very last one, they call him in."
     }
    ]
   },
