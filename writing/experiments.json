@@ -88,7 +88,7 @@
   }
  },
  "content_vars": {
-  "_about": "Chosen by the writer to fit the idea, not assigned, but always recorded in experiment.vars so the report can compare them. audience (2026-12-27): who the subject is most familiar to; 040's US-mainstream topic got a 76% US audience. open_action (2026-12-28): does the story's main physical action land in the first 0.5 s (action_0_5s, from the 12.4M-view reference Short analysis) or open on setup (040 opened on ~3 s of players standing round a barrel). Recorded per Short, not assigned, because 7 tests are already active; from 043 on, daily builds aim for action_0_5s.",
+  "_about": "Chosen by the writer to fit the idea, not assigned, but always recorded in experiment.vars so the report can compare them. audience (2026-12-27): who the subject is most familiar to; 040's US-mainstream topic got a 76% US audience. open_action (2026-12-28): does the story's main physical action land in the first 0.5 s (action_0_5s, from the 12.4M-view reference Short analysis) or open on setup (040 opened on ~3 s of players standing round a barrel). Recorded per Short, not assigned, because 7 tests are already active; from 043 on, daily builds aim for action_0_5s. transitions / ending_form (george yes 2026-12-28, one Short each, from /mnt/project-files/gary-tries-it/research/mayor-road-12m-analysis.md): blur_flights = most cuts replaced by ~0.6 s motion-blurred camera flights then a hold on the action; loop_to_open = the last shot returns to the opening shot so the video loops, instead of the closing question. One-off trials, recorded per Short; defaults stay glides_xf and cta_question.",
   "ending": [
    "dies",
    "survives",
@@ -120,6 +120,14 @@
   "open_action": [
    "action_0_5s",
    "setup"
+  ],
+  "transitions": [
+   "glides_xf",
+   "blur_flights"
+  ],
+  "ending_form": [
+   "cta_question",
+   "loop_to_open"
   ]
  },
  "decided": {
