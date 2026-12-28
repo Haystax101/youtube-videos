@@ -6,7 +6,8 @@ Kokoro am_michael clip at calm settings (exaggeration 0.3, cfg 0.45), one senten
 
 Writes EP/voice.wav and EP/timeline.json in the same format as pipeline/tts.py, so the rest of the
 pipeline is unchanged. Character lines ("speaker": "doctor") clone a Kokoro clip of that speaker's voice
-from script.json "voices" (e.g. bm_lewis), so they sound different from the narrator.
+from script.json "voices" (e.g. bm_lewis), so they sound different from the narrator. A line may set its own
+"cb_exaggeration" (0.6-0.8 for a shout) and "cb_cfg".
 Pacing: pauses inside a sentence longer than 0.35 s are shortened, and each sentence is sped up by
 script.json "cb_speed" (default 1.12) with a pitch-preserving tempo change (george wants it a little faster).
 Pronunciation: script.json "pronounce" swaps the spoken word but keeps the caption word, as in tts.py.
@@ -89,7 +90,7 @@ def main(ep_dir):
                 spoken = " ".join(say.get(w.lower().strip(".,?!;:"), w.lower().strip(".,?!;:")) + w[len(w.rstrip(".,?!;:")):]
                                   if w.lower().strip(".,?!;:") in say else w for w in sent.split())
                 torch.manual_seed(1234 + i * 31 + len(words_out))
-                wav = model.generate(spoken, audio_prompt_path=ref(spk), exaggeration=ex, cfg_weight=cfg)
+                wav = model.generate(spoken, audio_prompt_path=ref(spk), exaggeration=line.get("cb_exaggeration", ex), cfg_weight=line.get("cb_cfg", cfg))
                 x = torchaudio.functional.resample(wav, model.sr, SR)[0].numpy().astype(np.float32)
                 x = tempo(trim(x), speed * line.get("speed", 1.0))
                 dur = len(x) / SR

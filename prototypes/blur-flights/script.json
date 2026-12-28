@@ -1,0 +1,51 @@
+{
+ "title": "Blurred camera flights test (from 043 baseball mud)",
+ "style": "set3d",
+ "look": "ricks",
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 0.3,
+ "music": {
+  "mood": "epic"
+ },
+ "beats": [
+  {
+   "id": "moan",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "An umpire moans to you about the slippery balls."
+    }
+   ]
+  },
+  {
+   "id": "creek",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You remember a creek near your childhood home in New Jersey, with mud like chocolate pudding."
+    }
+   ]
+  },
+  {
+   "id": "test",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You scoop up a jar and rub it on a ball. The shine is gone, but the leather stays perfect."
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "transitions": "blur_flights",
+   "look": "ricks"
+  },
+  "hypothesis": "One connected world, about 0.6 s motion-blurred flights instead of cuts, an action in every hold."
+ }
+}

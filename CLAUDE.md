@@ -191,11 +191,18 @@ in the 3 slots (12:00, 15:30, 19:00 London; the `post_time` arm picks which).
      Add it with `tools/model-pack/README.md`.
      **Anything worn on the head (mask, helmet, glasses, hat; george, 2026-12-28: "the masks just don't fit the face"):** fit it with
      `prototypes/ricks-look/fit.js`, never by hand, and check it at every head turn with `fit-test.js` ("Things people wear" in the README there).
+     **Characters speak their own lines (george, 2026-12-28: "if someone is saying something, we can have them actually say it"):** on screen, own voice,
+     moving mouth; the narrator only sets it up. How-to: "Characters who speak their own lines" in `prototypes/ricks-look/README.md`.
+     **Blender-baked sets (george liked the first ones, 2026-12-28):** ready sets and how to use or build one are in `prototypes/blender-sets/README.md`; copy
+     `episodes/045-goalie-mask`. Models baked into a set need their credit lines added to the description by hand.
      Rules george set while iterating it:
      - Characters MOVE ABOUT all the time: never stand like statues. Use `c.place()` (weight shift and look-around
        turn on standing poses) and `c.walkTo()` for walks and runs in most shots.
      - Camera: held shots with a slow push and snap-zoom bursts on key words, smooth glides between subjects and
        5-frame crossfades on place or time changes. NO whip cuts (george 2026-11-30: dizzying; `CAM.limitWhips(S, 0)`).
+       **Motion-blurred camera flights** between places in one connected set are approved (george 2026-12-28: "looks really good, not
+       dizzying. if careful, it can add dynamism to the vids"): use `prototypes/ricks-look/flights.js` within the limits under "Camera
+       flights" in the README there. An option where the story moves through connected places, not a quota.
      - Sound is rich, not bare: ambient life under everything (crowd, birds, creaks, bells, diegetic
        singing or tunes where they fit) with effects only a little under the narration. Template levels:
        effects `0.24*tanh(fx*0.15/0.24)`, beds x0.55, no music; voice about 8.5 LU on top.
