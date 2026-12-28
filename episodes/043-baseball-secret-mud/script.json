@@ -1,0 +1,44 @@
+{
+ "title": "The biggest secret in baseball is mud",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": false,
+ "narrator_engine": "chatterbox",
+ "voices": {"narrator": "am_michael"},
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 0.3,
+ "music": {"mood": "epic"},
+ "pronounce": {"Blackburne": "Black-burn", "Lena": "Lee-na"},
+ "label": "SECRET *MUD*",
+ "beats": [
+  {"id": "hook", "hold": 0.05, "hook": true, "label": "SECRET *MUD*", "lines": [{"text": "Every ball in the major leagues gets rubbed in mud. And only you know where it comes from."}]},
+  {"id": "death", "hold": 0.05, "label": "1920", "lines": [{"text": "It's nineteen twenty. A batter is hit in the head by a dark, scuffed ball he could barely see, and dies."}]},
+  {"id": "newballs", "hold": 0.05, "lines": [{"text": "So umpires start throwing in brand new balls. But new balls are so shiny and slippery, pitchers can't grip them."}]},
+  {"id": "mess", "hold": 0.05, "label": "*SHOE POLISH?*", "lines": [{"text": "Umpires try everything. Tobacco spit, shoe polish, dirt from the field. The balls come out stained and scratched."}]},
+  {"id": "you", "hold": 0.05, "label": "1938", "lines": [{"text": "It's nineteen thirty eight, and you're a coach called Lena Blackburne. An umpire moans to you about the slippery balls."}]},
+  {"id": "creek", "hold": 0.05, "lines": [{"text": "You remember a creek near your childhood home in New Jersey, with mud like chocolate pudding."}]},
+  {"id": "test", "hold": 0.05, "lines": [{"text": "You scoop up a jar and rub it on a ball. The shine is gone, but the leather stays perfect."}]},
+  {"id": "spread", "hold": 0.05, "label": "*EVERY TEAM*", "lines": [{"text": "Soon the whole American League wants it. By the nineteen fifties, every team in the majors does."}]},
+  {"id": "mystery", "hold": 0.05, "lines": [{"text": "So what makes this one creek's mud so special?"}]},
+  {"id": "see", "hold": 0.05, "lines": [{"text": "You see, it's super fine clay with tiny grains of sand in it. The clay goes sticky, and the sand adds grip."}]},
+  {"id": "analogy", "hold": 0.05, "lines": [{"text": "It's like the world's finest sandpaper, with a little bit of glue on it."}]},
+  {"id": "secret", "hold": 0.05, "label": "*SECRET SPOT*", "lines": [{"text": "Today, the family you handed it to still digs it by hand from a secret spot, and every team gets a tub."}]},
+  {"id": "irony", "hold": 0.05, "lines": [{"text": "Baseball tracks every pitch with high speed cameras, but it still can't replace your bucket of mud."}]},
+  {"id": "cta", "hold": 0.05, "lines": [{"text": "Would you have kept the spot a secret too?"}]}
+ ],
+ "experiment": {
+  "vars": {"music": "epic", "ending_cta": "would_you", "speed": 1.12, "hook_form": "statement", "post_time": "15:30", "title_form": "superlative", "narrator": "chatterbox_michael", "format": "gary_you", "premise": "true_history", "ending": "better", "audience": "us_mainstream", "look": "ricks", "length": "ricks", "structure": "ricks_spine", "camera": "ricks_glides", "style": "set3d"},
+  "ending_cta": "would_you",
+  "hypothesis": "27 Dec analysis: 040 baseball broke out (7.5k, 76% US) while equal-retention Shorts stalled at ~1.2k. Test a second US-mainstream baseball topic with a superlative title, suggested for 15:30 London (US morning), at 040's 1.12 pace.",
+  "scores": {"fact": 5, "arc": 5, "hook": 5, "pace": 4, "craft": 4},
+  "facts": [
+   {"claim": "Ray Chapman was hit in the head by a Carl Mays pitch on 16 August 1920 and died the next day; dirtied, scuffed balls that were hard to see are believed to have contributed, and umpires began replacing dirty balls.", "source": "Cleveland 19 News 2020 '100 years ago, Ray Chapman became the only MLB player to die playing the game'; Baseball Wiki 'Ray Chapman'"},
+   {"claim": "New balls are slick; umpires tried water and infield soil, tobacco juice, shoe polish and bleacher soil, which could discolour or scratch the leather.", "source": "Wikipedia 'Lena Blackburne Baseball Rubbing Mud' citing Florida Times-Union 2006 and NYT 2022"},
+   {"claim": "In 1938 Lena Blackburne, Philadelphia Athletics third-base coach, heard an umpire complain and looked for better mud, from a creek he knew as a child (Pennsauken Creek, a Delaware River tributary) in southern New Jersey; the American League adopted it and by the 1950s every MLB team used it.", "source": "Wikipedia 'Lena Blackburne Baseball Rubbing Mud'; NBC News 'Baseball has a dirty little secret'; Baseball Hall of Fame 'a secret of the game'"},
+   {"claim": "The mud is often likened to chocolate pudding; a 2024 PNAS study found its clay leaves an adhesive residue and its sand grains add friction.", "source": "NPR 2009 'Secret dirt's pivotal role in baseball'; Pradeep et al., PNAS 2024 (via Wikipedia and Ars Technica)"},
+   {"claim": "The business passed to John Haas, then the Bintliff family; Jim Bintliff harvests about 1,000 lb a year by hand from a secret spot; each MLB team gets about 10 lb a season.", "source": "Wikipedia citing CNN 2009 and NPR 2009; 6abc 'Art of Aging' (Bintliff: 'The people who need to know, know')"},
+   {"claim": "MLB has researched alternatives (including a pre-tacked ball) but has not found a satisfactory replacement for hand-rubbing with mud.", "source": "Wikipedia 'Lena Blackburne Baseball Rubbing Mud' citing NYT 2022 and Ars Technica 2024"}
+  ]
+ }
+}
