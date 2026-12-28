@@ -1,23 +1,26 @@
-"""Original EPIC score for "The biggest secret in baseball is mud" (043, music arm: epic). A big, warm Americana-ballpark
-epic in D major (an 88 BPM half-time pulse: timpani, low-string ostinato, snare rolls, brass chorales, choir) carrying the
-MUD THEME (D F# A . B A F# E D, a wide open pentatonic tune), GeneralUser GS soundfont as 029-038, over tone-built parts
-(additive sines only, never noise). Every cue is keyed to the narration's word times (WT), so it follows the Chatterbox
-voice when timeline.json is replaced: just re-run. A word the voice spells differently falls back to a prefix match,
-then its beat's start, with a warning, never a crash.
-HOOK: a string swell and timpani roll, the theme on brass from "major", a hit on "mud"; then sly pizz + celesta from "only".
-1920: a respectful hush: a soft D-minor string pad, a lone horn, one soft timpani on "hit", a low choir on "dies".
-NEW BALLS: a light pizzicato walk, a glock sparkle on "brand", a comic falling xylophone on "slippery", a stab on "can't".
-MESS: a comic oom-pah (tuba, bassoon) plod, a stab on each remedy (tobacco, polish, dirt), a sour brass cluster on "stained".
-1938: the Americana march: a hit on "nineteen", snare march, the theme on brass from "coach", a sad trombone slide on "moans".
-CREEK: pastoral: strings, harp arpeggios, the theme on flute, a warm celesta on "chocolate".
-TEST: a building string ostinato from "scoop", a hit on "rub", a rising run into a bright brass chord on "perfect".
-EVERY TEAM: the full epic: drums, timpani, the theme on trumpets and horns, choir; a crash on "every" and "majors".
-MYSTERY: everything cuts to a suspended pad, a sly celesta question on "special", near-silence before "You see".
-SEE: a curious marimba pulse that builds, stabs on "sticky" and "grip".
-ANALOGY: bright xylophone and pizz, a glock on "glue".
-SECRET: the sly mysterious cue (sneaky pizz bass, muted trumpet, tiptoe celesta), a hush-hit on "secret", a warm swell on "tub".
-IRONY: the epic theme rebuilt (drums, brass, choir) from "tracks", a drop on "but", a warm brass button on "mud".
-CTA: the theme soft on horn and strings, the light sting (vibes, harp, glock) on "secret" ringing over the 0.3 s tail.
+"""Original SUSPENSE score for "He ran across America without leaving one block" (044, music arm: suspense, upbeat and
+dramatic). A driving running pulse in E minor at 162 BPM: one quarter note is one footfall (2.7 steps a second), on ONE
+global grid that starts at t = 0 of the video, the same grid mixep.py puts the footsteps on, so feet and drums lock. Over it
+the RUN THEME (E G B . A G F# D E, a climbing tune that always comes back to where it started, like the lap). GeneralUser GS
+soundfont as 029-043, over tone-built parts (additive sines only, never noise). Every cue is keyed to the narration's word
+times (WT): when the Chatterbox timeline.json lands, just re-run. A word the voice spells differently falls back to a prefix
+match, then its beat's start, with a warning, never a crash.
+HOOK: the pulse from frame one, the theme on brass from "across", a tense drop on "without", a hit on "block".
+START: dawn: a held string pad and a lone horn, a low pulse waking up; a hit and the full drive on "join".
+LAPS: the drive, a hit on "three"; it shrinks to pizz and celesta from "but" (only half a mile).
+SAME: the theme's cell going round and round, the same stab on every "same", climbing under "five thousand times".
+DAY: full drive; it winds down to "midnight", a tiny music box on "sleep", a hit on "go".
+KIDS: tiptoe tension, a snare roll from "two", a scrambling xylophone and stabs as they "pour" out.
+FOOD: a cheeky bounce (pizz, bassoon, wood block), a glock blip on each snack.
+SHOES: half-time and heavy, a sour string cluster, stabs on "cut", "toes", "off", falling toms from "twenty".
+TURN: the theme forwards to "turn", then the same notes backwards from "run"; it stops dead on "way".
+MYSTERY: near-silence: one held low note and a celesta question on "survive". Nothing until "see".
+SEE: a curious marimba in the pulse, one warm chord each for "kitchen", "bed" and "doctor", building.
+ANALOGY: racing: synth bass and fast hats, a hit on "race", stabs on "pit" and "stop".
+FINISH: the turn to E MAJOR: a roll into "farther", the theme in full brass, choir and bells, a peak on "trophy"; it drops out
+on "but" with a small "wah-waah" on "money".
+IRONY: the deflation: a tiptoeing pizz, a tuba, the theme's last bar on a music box, landing on the note it began on.
+CTA: the pulse picks up again, warm horns, a bright ring on "trophy" over the 0.3 s tail.
 Usage: python3 score.py EP_DIR -> EP_DIR/music.wav"""
 import sys, json, os, numpy as np, soundfile as sf
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')); sys.path.insert(0, f'{REPO}/pipeline')
@@ -71,7 +74,7 @@ def sroll(a, b, g=1.0, v0=50, v1=120):   # snare roll crescendo
     t = a
     while t < b - 0.02:
         f = (t - a) / max(0.01, b - a); d(t, SNARE, v0 + (v1 - v0) * f, (0.25 + 0.7 * f) * g, 0.1); t += 0.06
-def gliss(a, b, lo, hi, prog=HARP, g=0.5, scale=(0, 2, 4, 5, 7, 9, 11), down=False, root=2):   # D major glissando
+def gliss(a, b, lo, hi, prog=HARP, g=0.5, scale=(0, 2, 4, 5, 7, 9, 11), down=False, root=2):   # a glissando up (or down) a scale
     ks = [root + 12 * o + s for o in range(10) for s in scale if lo <= root + 12 * o + s <= hi]
     if down: ks = ks[::-1]
     st = (b - a) / max(1, len(ks))
@@ -88,168 +91,141 @@ def drone(a, b, key, g=1.0):   # a low sub drone of sine partials with a slow sw
     t = np.arange(int((b - a) * SR)) / SR; f = mtof(key)
     y = np.sin(2 * np.pi * f * t) + 0.5 * np.sin(2 * np.pi * 2.003 * f * t) + 0.25 * np.sin(2 * np.pi * 3.0 * f * t + 1)
     e = np.clip(t / 0.6, 0, 1) * np.clip((b - a - t) / 0.4, 0, 1); put(a, y / 1.8 * e * 0.5 * g)
-BPM = 88; beat = 60 / BPM
-# chords: D major for the warm ballpark epic, D minor for 1920
-D = [38, 50, 54, 57]; G = [43, 50, 55, 59]; A = [45, 52, 57, 61]; Bm = [47, 50, 54, 59]; Em = [40, 52, 55, 59]
-Dm = [38, 50, 53, 57]; A7 = [45, 52, 55, 61]
-THEME = [62, 66, 69, 0, 71, 69, 66, 64, 62, 0, 0, 0]       # D F# A . B A F# E D   (the mud theme)
-THEME2 = [69, 71, 74, 0, 78, 76, 74, 71, 74, 0, 0, 0]      # its answering, higher phrase (A B D' . F#' E' D' B D')
-def epic(a, b, prog, g=1.0, drums=True, strings=True, brass_=True, snare=True):
-    """the epic pulse: timpani and kick on 1, snare on 3 (half time), a low tom on the 'and' of 4, a low-string ostinato
-    in eighths (root root fifth root), horn / trombone / string chords held per bar"""
-    t = a; i = 0; st = beat / 2
-    while t < b - 0.04:
-        e = env(t, a, b, 0.12); ch = prog[(i // 8) % len(prog)]; p = i % 8
+BPM = 162; beat = 60 / BPM   # 162 BPM = 2.7 footfalls a second, on a grid from t = 0 (mixep.py's STEP)
+Em = [40, 52, 55, 59]; C = [36, 52, 55, 60]; G = [43, 50, 55, 59]; D = [38, 50, 54, 57]; Am = [45, 52, 57, 60]; B7 = [47, 51, 54, 57]
+E_ = [40, 52, 56, 59]; A_ = [45, 52, 57, 61]; B_ = [47, 51, 54, 59]; Csm = [37, 52, 56, 61]   # E major, for the finish
+THEME = [64, 67, 71, 0, 69, 67, 66, 62, 64, 0, 0, 0]       # E G B . A G F# D E: up, round, and back to the start
+THEMEJ = [64, 68, 71, 0, 73, 71, 76, 0, 75, 73, 71, 0, 76, 0, 0, 0]   # the finish: E G# B . C# B E' (major, and it gets away)
+def grid(a): return int(np.ceil(a / (beat / 2) - 0.05))
+def drive(a, b, prog, g=1.0, drums=2, strings=True, pads=True, lead=0.0):
+    """the running pulse on the global grid: a string ostinato in eighths, a kick on every other footfall, a snare on the
+    ones between (drums=2), hats on the off-steps; drums=1 is kick only, 0 none; `lead` grows it from quiet to full"""
+    i = grid(a); st = beat / 2
+    while i * st < b - 0.04:
+        t = i * st; e = env(t, a, b, 0.12) * (1 if not lead else 1 - lead * (b - t) / max(0.1, b - a)); p = i % 8; ch = prog[(i // 8) % len(prog)]
         if drums:
-            if p == 0: d(t, BDRUM, 120, 0.8 * g * e, 0.4); n(t, TIMP, ch[0] + 12 if ch[0] < 41 else ch[0], 115, 0.5, 0.55 * g * e)
-            if p == 4 and snare: d(t, SNARE, 105, 0.45 * g * e, 0.2)
-            if p == 7: d(t, LTOM, 95, 0.35 * g * e, 0.2)
-            if p in (2, 6): d(t, RIDE, 70, 0.18 * g * e, 0.3)
-        if strings: n(t, CELLO, [ch[0], ch[0], ch[0] + 7, ch[0]][p % 4] + 12, 105 if p % 4 == 0 else 85, st * 0.8, 0.45 * g * e)
-        if p == 0:
-            dur = min(st * 8, b - t)
-            if brass_: chord(t, HORN, [k + 12 for k in ch[1:]], 92, dur, 0.18 * g * e); chord(t, TBN, ch[:2], 90, dur, 0.15 * g * e)
-            if strings: chord(t, STR, [k + 12 for k in ch[1:]], 85, dur, 0.14 * g * e)
-        t += st; i += 1
-def stab(t, keys, g=1.0, dur=0.35): chord(t, BRASS, keys, 120, dur, 0.3 * g); chord(t, SBRASS, keys, 110, dur, 0.15 * g)
+            if p in (0, 4): d(t, BDRUM, 118, 0.7 * g * e, 0.3)
+            if p == 0: n(t, TIMP, ch[0] if ch[0] >= 40 else ch[0] + 12, 105, 0.4, 0.35 * g * e)
+        if drums > 1:
+            if p in (2, 6): d(t, SNARE, 95, 0.35 * g * e, 0.15)
+            if i % 2: d(t, HAT, 72, 0.3 * g * e, 0.05)
+            if p == 7: d(t, LTOM, 90, 0.3 * g * e, 0.15)
+        if strings:
+            k = ch[0] + 12 + (0, 0, 12, 0, 7, 0, 12, 7)[p]; n(t, CELLO, k, 108 if p % 4 == 0 else 86, st * 0.75, 0.45 * g * e)
+            if p % 2 == 0: n(t, PIZZ, k, 90, 0.12, 0.18 * g * e)
+        if pads and (p == 0 or t - st < a):
+            dur = min((8 - p) * st, b - t); chord(t, STR, [k + 12 for k in ch[1:]], 82, dur, 0.12 * g * e); chord(t, HORN, ch[1:], 84, dur, 0.12 * g * e)
+        i += 1
+def stab(t, keys, g=1.0, dur=0.3): chord(t, BRASS, keys, 120, dur, 0.3 * g); chord(t, SBRASS, keys, 110, dur, 0.15 * g)
 def brass(t, keys, step, g=1.0, b=1e9, hold=1.3, low=True):   # the theme on trumpets + horns (+ trombones an octave down)
     run(t, keys, step, TPT, 0.5 * g, 110, b, hold); run(t, keys, step, HORN, 0.45 * g, 105, b, hold)
     if low: run(t, [k - 12 if k else 0 for k in keys], step, TBN, 0.4 * g, 100, b, hold)
 def pad(a, b, keys, g=1.0, prog=STR, vel=78): chord(a, prog, keys, vel, max(0.1, b - a), g)
 def choir(a, b, keys, g=1.0): chord(a, CHOIR, keys, 85, max(0.1, b - a), g)
-def sneak(a, b, g=1.0, keys=(38, 0, 41, 0, 44, 45, 0, 41)):   # the sly secret bass: staccato pizz, a soft hat
-    t = a; i = 0
-    while t < b - 0.04:
-        k = keys[i % len(keys)]; e = env(t, a, b, 0.15)
-        if k: n(t, PIZZ, k + 12, 100, 0.14, 0.5 * g * e)
-        if i % 2 == 1: d(t, HAT, 60, 0.3 * g * e, 0.05)
-        t += beat / 2; i += 1
+def tiptoe(a, b, keys, g=1.0, prog=PIZZ, every=1):   # one plucked note per footfall
+    i = int(np.ceil(a / beat - 0.05))
+    while i * beat < b - 0.04:
+        k = keys[(i // every) % len(keys)]
+        if k and i % every == 0: n(i * beat, prog, k, 98, 0.14, 0.45 * g * env(i * beat, a, b, 0.12))
+        i += 1
+def snap(t): return round(t / (beat / 2)) * beat / 2   # the nearest eighth of the grid: melodies start in time with the feet
 S_ = lambda i: B[i]['start'] - 0.05
 E__ = lambda i: B[i]['words'][-1]['e']
+MINOR = [Em, C, G, D]; TENSE = [Em, Em, C, B7]
 
-# ---- HOOK: a string swell and timpani roll, the theme on brass from "major", a hit on "mud"; sly pizz + celesta from "only"
-ma0, md0, on0, kn0, cm0 = WT(0, 'major'), WT(0, 'mud'), WT(0, 'only'), WT(0, 'know'), WT(0, 'comes')
-riser(0.02, ma0, 50, 62, 0.1); troll(0.05, ma0, 38, 0.5, 50, 115); drone(0.03, md0 + 0.4, 26, 0.8)
-hit(ma0, 0.9); epic(ma0, md0 - 0.03, [D, G], 0.9); brass(ma0 + 0.05, THEME[:8], (md0 - ma0) / 8, 0.75, md0 - 0.02)
-hit(md0, 1.1); stab(md0, [50, 57, 62, 66]); choir(md0, on0, [62, 66, 69], 0.3)
-sneak(on0 - 0.05, S_(1) + 0.1, 0.9); chord(on0, TREM, [62, 63, 69], 80, S_(1) - on0, 0.1)
-run(kn0, [81, 0, 84, 0, 81, 86], beat / 4, CELESTA, 0.35, 95, S_(1)); n(cm0, MTPT, 69, 90, 0.5, 0.35)
-# ---- 1920: a respectful hush: a soft D-minor string pad, a lone horn, one soft timpani on "hit", a low choir on "dies"
-ni1, ba1, ht1, dk1, se1, di1 = WT(1, 'nineteen'), WT(1, 'batter'), WT(1, 'hit'), WT(1, 'dark'), WT(1, 'see'), WT(1, 'dies')
-n(ni1, TIMP, 38, 90, 0.8, 0.4); pad(ni1, ht1, [50, 53, 57], 0.12); n(ni1, CBASS, 26, 85, ht1 - ni1, 0.3)
-run(ba1, [62, 65, 69, 0, 67], beat / 2, HORN, 0.3, 85, ht1)
-n(ht1, TIMP, 38, 85, 1.0, 0.35); pad(ht1 + 0.1, di1, [46, 50, 53, 58], 0.09)   # no hit: a soft drum, the strings go quiet
-n(dk1, CELLO, 50, 70, se1 - dk1, 0.25); n(se1, CELLO, 49, 65, di1 - se1, 0.22)
-choir(di1, S_(2) + 0.25, [50, 53, 57], 0.22); pad(di1, S_(2) + 0.25, [38, 50, 53], 0.1); n(di1, HORN, 57, 70, 1.0, 0.25)
-# ---- NEW BALLS: a light pizzicato walk, a glock sparkle on "brand", a falling xylophone on "slippery", a stab on "can't"
-um2, bn2, sh2, sl2, pt2, ca2, gr2 = (WT(2, 'umpires'), WT(2, 'brand'), WT(2, 'shiny'), WT(2, 'slippery'),
-                                     WT(2, 'pitchers'), WT(2, "can't"), WT(2, 'grip'))
-t = um2; i = 0
-while t < ca2 - 0.04:   # the walk: a pizz bass and a soft kick, D G A D
-    ch = [D, G, A, D][(i // 4) % 4]; e = env(t, um2, ca2, 0.2)
-    n(t, PIZZ, ch[[0, 2, 1, 3][i % 4]] + 12, 100, 0.15, 0.45 * e)
-    if i % 2 == 0: d(t, BDRUM, 90, 0.35 * e, 0.2)
-    t += beat / 2; i += 1
-pad(um2, ca2, [62, 66, 69], 0.08); chord(bn2, GLOCK, [86, 90, 93], 105, 0.9, 0.35); n(sh2, CELESTA, 93, 100, 0.6, 0.35)
-run(sl2, [84, 81, 78, 74, 71, 66], 0.07, XYL, 0.4, 105, pt2 + 0.3)
-stab(ca2, [50, 56, 62], 0.8); n(gr2, TBN, 45, 100, 0.5, 0.4); n(gr2 + 0.25, TBN, 44, 95, 0.6, 0.35)
-# ---- MESS: a comic oom-pah (tuba, bassoon) plod, a stab on each remedy, a sour brass cluster on "stained"
-tb3, po3, di3, st3, sc3 = WT(3, 'tobacco'), WT(3, 'polish'), WT(3, 'dirt'), WT(3, 'stained'), WT(3, 'scratched')
-t = S_(3) + 0.05; i = 0
-while t < st3 - 0.04:   # oom (tuba) - pah (bassoon chord)
-    ch = [D, A, D, A7][(i // 2) % 4]; e = env(t, S_(3), st3, 0.2)
-    if i % 2 == 0: n(t, TUBA, ch[0], 105, beat * 0.45, 0.5 * e)
-    else: chord(t, BSN, [ch[1], ch[2]], 90, beat * 0.3, 0.3 * e); d(t, WOOD, 70, 0.2 * e, 0.1)
-    t += beat / 2; i += 1
-for t_, k in ((tb3, 62), (po3, 64), (di3, 66)): n(t_, XYL, k + 12, 105, 0.2, 0.4); n(t_, HORN, k, 95, 0.3, 0.3)
-stab(st3, [50, 51, 56, 57], 0.9, 0.5); stab(sc3, [49, 50, 55, 56], 0.8, 0.5); chord(sc3, TREM, [62, 63], 90, E__(3) - sc3 + 0.3, 0.12)
-# ---- 1938: the Americana march: a hit on "nineteen", snare march, the theme on brass from "coach", a sad trombone slide
-ni4, co4, bl4, um4, mo4, sp4 = WT(4, 'nineteen'), WT(4, 'coach'), WT(4, 'blackburne'), WT(4, 'umpire'), WT(4, 'moans'), WT(4, 'slippery')
-hit(ni4, 1.0); stab(ni4, [50, 57, 62, 66]); epic(ni4 + 0.02, um4, [D, G, D, A], 1.0)
-t = ni4 + beat * 2; i = 0
-while t < um4 - 0.04: d(t, SNARE, 80 if i % 4 else 100, 0.3 * env(t, ni4, um4, 0.2), 0.1); t += beat / 4 if i % 4 == 3 else beat / 2; i += 1
-brass(co4, THEME[:9], beat / 2, 0.8, um4 - 0.05); chord(bl4, GLOCK, [78, 81, 86], 100, 0.6, 0.25)
-pad(um4, E__(4) + 0.3, [50, 54, 57], 0.1); n(um4, CBASS, 26, 85, E__(4) - um4, 0.3)
-n(mo4, TBN, 50, 100, 0.35, 0.45); n(mo4 + 0.3, TBN, 49, 95, 0.35, 0.42); n(mo4 + 0.6, TBN, 48, 90, 0.8, 0.4)   # wah-wah-waah
-run(sp4, [81, 78, 74], 0.08, XYL, 0.3, 100)
-# ---- CREEK: pastoral: strings, harp arpeggios, the theme on flute, a warm celesta on "chocolate"
-cr5, ch5, ne5, ch5b, pu5 = WT(5, 'creek'), WT(5, 'childhood'), WT(5, 'jersey'), WT(5, 'chocolate'), WT(5, 'pudding')
-pad(S_(5), E__(5) + 0.4, [50, 57, 62, 66], 0.16); n(S_(5), CBASS, 26, 85, E__(5) - S_(5) + 0.3, 0.3); gliss(S_(5), cr5, 62, 86, g=0.3)
-t = cr5; i = 0
-while t < E__(5) + 0.3:   # harp arpeggio, D G Bm A
-    ch = [D, G, Bm, A][(i // 8) % 4]; n(t, HARP, ch[[0, 1, 2, 3, 2, 1, 2, 3][i % 8]] + 12, 90, 0.6, 0.5 * env(t, cr5, E__(5) + 0.3, 0.3)); t += beat / 2; i += 1
-run(ch5, [74, 78, 81, 0, 83, 81, 78, 76, 74], beat / 2, FLUTE, 0.5, 95, ne5 + 0.6, 1.6)
-chord(ch5b, CELESTA, [78, 81, 86], 95, 0.8, 0.3); n(pu5, VIB, 74, 90, 0.8, 0.3)
-# ---- TEST: a building string ostinato from "scoop", a hit on "rub", a rising run into a bright brass chord on "perfect"
-sc6, ja6, rb6, sh6, go6, le6, pf6 = (WT(6, 'scoop'), WT(6, 'jar'), WT(6, 'rub'), WT(6, 'shine'), WT(6, 'gone'),
-                                     WT(6, 'leather'), WT(6, 'perfect'))
-t = sc6; i = 0
-while t < pf6 - 0.04:   # D-E-F#-E sixteenths in the strings, growing
-    f = (t - sc6) / max(0.1, pf6 - sc6); ch = [D, G, A, A][(i // 16) % 4]
-    n(t, STR, [ch[0], ch[0] + 2, ch[0] + 4, ch[0] + 2][i % 4] + 24, 90, beat * 0.25, (0.12 + 0.18 * f))
-    if i % 4 == 0: d(t, BDRUM, 95, 0.3 + 0.3 * f, 0.3)
-    t += beat / 4; i += 1
-n(ja6, GLOCK, 86, 100, 0.5, 0.3); hit(rb6, 0.7, crash=False); stab(rb6, [50, 57, 62], 0.6)
-n(sh6, CELESTA, 90, 100, 0.5, 0.3); n(go6, PIZZ, 50, 100, 0.2, 0.4); troll(le6, pf6, 38, 0.4, 50, 115)
-run(le6, [62, 66, 69, 74, 78], (pf6 - le6) / 5, STR, 0.28, 110)
-hit(pf6, 1.0); stab(pf6, [50, 57, 62, 66, 69]); chord(pf6, STR, [66, 69, 74, 78], 105, E__(6) - pf6 + 0.6, 0.18)
-chord(pf6, GLOCK, [86, 90, 93], 105, 0.9, 0.3)
-# ---- EVERY TEAM: the full epic: drums, timpani, the theme on trumpets and horns, choir; crashes on "every" and "majors"
-so7, ag7, wa7, ni7, ev7, mj7, do7 = WT(7, 'soon'), WT(7, 'american'), WT(7, 'wants'), WT(7, 'nineteen'), WT(7, 'every'), WT(7, 'majors'), WT(7, 'does')
-hit(so7, 1.0); epic(so7 + 0.02, E__(7) + 0.3, [D, G, Bm, A], 1.2)
-brass(ag7, THEME, beat / 2, 0.9, ni7); brass(ni7, THEME2, beat / 2, 0.9, E__(7) + 0.3)
-choir(wa7, E__(7) + 0.3, [62, 66, 69, 74], 0.35); sroll(wa7 + 0.3, ni7, 0.4, 50, 110)
-hit(ev7, 1.0); stab(ev7, [50, 57, 62, 66]); hit(mj7, 1.2); stab(mj7, [50, 57, 62, 66, 69]); gliss(mj7, mj7 + 0.6, 62, 93, g=0.3)
-chord(do7, GLOCK, [86, 90, 93], 105, 0.8, 0.3)
-# ---- MYSTERY: everything cuts to a suspended pad, a sly celesta question on "special", near-silence before "You see"
-so8, ma8, cr8, sp8, ys = WT(8, 'so'), WT(8, 'makes'), WT(8, "creek's"), WT(8, 'special'), WT(9, 'see')
-pad(so8 - 0.02, E__(8) - 0.05, [50, 55, 57, 62], 0.12); n(so8, CBASS, 26, 85, E__(8) - so8, 0.28)
-run(ma8, [74, 0, 77, 0], beat / 2, PIZZ, 0.35, 95, sp8); n(cr8, MTPT, 69, 80, 0.4, 0.3)
-n(sp8, CELESTA, 86, 100, 0.4, 0.5); n(sp8 + 0.3, CELESTA, 92, 100, 0.8, 0.5); n(sp8, HARP, 69, 85, 0.8, 0.3)
-# near-silence: nothing is written from the end of the question to "see"
-# ---- SEE: a curious marimba pulse that builds, stabs on "sticky" and "grip"
-fi9, cl9, sa9, st9, ad9, gr9 = WT(9, 'fine'), WT(9, 'clay'), WT(9, 'sand'), WT(9, 'sticky'), WT(9, 'adds'), WT(9, 'grip')
-n(ys, CBASS, 26, 100, 1.2, 0.45); n(ys, PIANO, 38, 95, 1.2, 0.5)
-t = fi9; i = 0
-while t < gr9 - 0.03:
-    f = (t - fi9) / max(0.1, gr9 - fi9); ch = [D, Em, G, A][(i // 8) % 4]
-    n(t, MARIMBA, ch[[1, 2, 3, 2][i % 4]] + 12, 95, 0.18, (0.25 + 0.3 * f)); n(t, PIZZ, ch[1] + 12, 85, 0.12, 0.25 * f)
-    if i % 2 == 0: d(t, BDRUM, 90, 0.25 + 0.3 * f, 0.2)
-    t += beat / 2; i += 1
-n(cl9, VIB, 74, 90, 0.5, 0.3); run(sa9, [86, 88, 90], 0.06, GLOCK, 0.25, 95)
-stab(st9, [50, 52, 57], 0.6, 0.4); n(st9, TIMP, 38, 105, 0.5, 0.4)
-troll(ad9, gr9, 38, 0.35, 50, 110); hit(gr9, 0.9); stab(gr9, [50, 57, 62, 66], 0.9); chord(gr9, STR, [62, 69, 74], 100, E__(9) - gr9 + 0.4, 0.15)
-# ---- ANALOGY: bright xylophone and pizz, a glock on "glue"
-fi10, sp10, gl10 = WT(10, 'finest'), WT(10, 'sandpaper'), WT(10, 'glue')
-t = S_(10) + 0.05; i = 0
-while t < E__(10) + 0.2:
-    e = env(t, S_(10), E__(10) + 0.2, 0.2); n(t, XYL, [74, 78, 81, 78][i % 4], 100, 0.12, 0.3 * e)
-    if i % 2 == 0: n(t, PIZZ, [50, 57, 55, 57][(i // 2) % 4], 100, 0.15, 0.4 * e)
-    if i % 4 == 2: d(t, WOOD, 75, 0.2 * e, 0.1)
-    t += beat / 4 if i % 8 < 4 else beat / 2; i += 1
-n(fi10, HORN, 62, 95, 0.6, 0.3); run(sp10, [74, 76, 78, 81], 0.06, MARIMBA, 0.5, 100); chord(gl10, GLOCK, [81, 86, 90], 105, 0.8, 0.35)
-# ---- SECRET: the sly mysterious cue (sneaky pizz bass, muted trumpet, tiptoe celesta), a hush-hit on "secret", a warm swell
-to11, fa11, dg11, se11, ev11, tb11 = WT(11, 'today'), WT(11, 'family'), WT(11, 'digs'), WT(11, 'secret'), WT(11, 'every'), WT(11, 'tub')
-sneak(to11, ev11 - 0.05, 1.0); drone(to11, ev11, 26, 0.6); chord(to11, TREM, [62, 63, 69], 75, se11 - to11, 0.08)
-run(fa11, [69, 0, 70, 69, 0, 0, 66, 0], beat / 2, MTPT, 0.35, 90, dg11 + 0.6)
-run(dg11, [86, 0, 89, 0, 86, 91], beat / 4, CELESTA, 0.35, 95, se11)
-n(se11, TIMP, 38, 105, 0.7, 0.45); stab(se11, [50, 56, 62], 0.55, 0.45); chord(se11, TREM, [74, 75], 90, ev11 - se11, 0.12)
-pad(ev11, E__(11) + 0.4, [50, 57, 62, 66], 0.16); chord(ev11, HORN, [62, 66, 69], 95, E__(11) - ev11 + 0.4, 0.3)
-n(tb11, GLOCK, 86, 100, 0.6, 0.3); n(tb11, HARP, 74, 90, 0.8, 0.3)
-# ---- IRONY: the epic theme rebuilt from "tracks", a drop on "but", a warm brass button on "mud"
-tr12, pi12, hi12, cm12, bu12, rp12, bk12, md12 = (WT(12, 'tracks'), WT(12, 'pitch'), WT(12, 'high'), WT(12, 'cameras'), WT(12, 'but'),
-                                                  WT(12, 'replace'), WT(12, 'bucket'), WT(12, 'mud'))
-hit(tr12, 0.9); epic(tr12 + 0.02, bu12 - 0.05, [D, G, A], 1.0); brass(pi12, THEME[:9], beat / 2, 0.8, bu12 - 0.05)
-run(hi12, [86, 90, 93, 98], 0.05, GLOCK, 0.25, 100); stab(cm12, [50, 57, 62, 66], 0.8)
-pad(bu12, md12, [50, 55, 59, 62], 0.12); n(bu12, CBASS, 31, 90, md12 - bu12, 0.3); n(rp12, HORN, 62, 90, 0.5, 0.3)
-n(bk12, PIZZ, 50, 100, 0.2, 0.4); hit(md12, 0.7, crash=False); chord(md12, HORN, [62, 66, 69], 105, 1.0, 0.4)
-chord(md12, TBN, [38, 50], 100, 1.0, 0.35); chord(md12, STR, [62, 66, 69, 74], 95, S_(13) - md12 + 0.3, 0.15)
-# ---- CTA: the theme soft on horn and strings, the light sting (vibes, harp, glock) on "secret" ringing over the tail
-wo13, se13 = WT(13, 'would'), WT(13, 'secret')
-pad(S_(13), D_ + 0.3, [50, 57, 62, 66], 0.14); n(S_(13), CBASS, 26, 90, D_ - S_(13) + 0.3, 0.3)
-run(wo13, [62, 66, 69, 0, 71, 69], (se13 - wo13) / 6, HORN, 0.35, 90, se13)
-chord(se13, VIB, [66, 69, 74, 78], 100, 1.2, 0.35); gliss(se13, se13 + 0.45, 62, 93, g=0.3); n(se13, GLOCK, 90, 105, 0.8, 0.3)
-n(se13, TIMP, 38, 95, 0.6, 0.3); chord(se13, STR, [62, 69, 74], 95, D_ - se13 + 0.3, 0.16)
+# ---- HOOK: the pulse from frame one, the theme from "across", a tense drop on "without", a hit on "block"
+ac0, wo0, bl0 = WT(0, 'across'), WT(0, 'without'), WT(0, 'block')
+hit(0.02, 0.8); drive(0.0, wo0, MINOR, 1.0); riser(0.1, ac0, 52, 64, 0.08)
+stab(ac0, [52, 59, 64, 67], 0.9); brass(snap(ac0), THEME[:9], beat, 0.7, wo0 + 0.1)
+drive(wo0, bl0, [Em, B7], 0.75, 1, pads=False); chord(wo0, TREM, [63, 64, 71], 85, bl0 - wo0, 0.1); hit(bl0, 1.0); stab(bl0, [52, 59, 64, 71])
+# ---- START: dawn: a pad and a lone horn, a low pulse waking up; a hit and the full drive on "join"
+si1, qu1, jn1, lo1 = WT(1, 'six'), WT(1, 'queens'), WT(1, 'join'), WT(1, 'longest')
+pad(S_(1), jn1, [52, 59, 64, 67], 0.13); drone(S_(1), jn1, 28, 0.7); run(si1, [64, 0, 67, 71, 0, 69], beat, HORN, 0.32, 88, jn1, 1.8)
+drive(qu1, jn1, [Em], 0.55, 1, pads=False, lead=0.7); troll(max(qu1, jn1 - 1.0), jn1, 40, 0.4)
+hit(jn1, 1.0); drive(jn1, S_(2), MINOR, 1.05); brass(snap(lo1), THEME, beat, 0.65, S_(2) + 0.1)
+# ---- LAPS: the drive, a hit on "three"; it shrinks to pizz and celesta from "but"
+th2, bu2, hf2 = WT(2, 'three'), WT(2, 'but'), WT(2, 'half')
+hit(th2, 0.9); stab(th2, [52, 55, 60, 64]); drive(S_(2), bu2, [C, G, Am, B7], 1.0)
+tiptoe(bu2, S_(3), [52, 59, 55, 59], 1.1); drive(bu2, S_(3), [Em, C], 0.45, 1, strings=False, pads=False)
+run(snap(bu2), [76, 0, 79, 83, 0, 81, 79, 78], beat, CELESTA, 0.32, 92, hf2); chord(hf2, GLOCK, [83, 88], 100, 0.6, 0.28)
+# ---- SAME: the cell going round and round, the same stab on every "same", climbing under "five thousand times"
+fv3, tm3 = WT(3, 'five'), WT(3, 'times')
+drive(S_(3), fv3, [Em], 1.0); run(snap(S_(3) + 0.1), [76, 79, 83, 79] * 12, beat / 2, XYL, 0.2, 90, fv3)
+for j in (1, 2, 3): t = WT(3, 'same', j); stab(t, [52, 59, 64, 67], 0.75, 0.2); n(t, TIMP, 40, 110, 0.4, 0.45)
+drive(fv3, S_(4), [C, D], 1.1); run(snap(fv3), [76, 79, 83, 84, 86, 88, 91, 95], beat / 2, XYL, 0.3, 105, tm3 + 0.3); sroll(fv3, tm3, 0.4)
+# ---- DAY: full drive; it winds down to "midnight", a tiny music box on "sleep", a hit on "go"
+mr4, ru4, mi4, sl4, go4 = WT(4, 'marathons'), WT(4, 'run'), WT(4, 'midnight'), WT(4, 'sleep'), WT(4, 'go')
+hit(mr4, 0.9); drive(S_(4), ru4, MINOR, 1.1); brass(snap(mr4), THEME, beat, 0.6, ru4)
+drive(ru4, mi4, [Am, Em], 0.75, 1); run(snap(ru4), [71, 69, 67, 66, 64], beat, CELLO, 0.3, 90, mi4)
+n(mi4, TIMP, 40, 80, 1.0, 0.35); pad(mi4, go4, [52, 55, 59, 66], 0.07); run(sl4, [83, 0, 79, 76, 0, 78, 76], beat, CELESTA, 0.35, 85, go4, 2)
+troll(max(mi4, go4 - 0.6), go4, 40, 0.4); hit(go4, 0.9); drive(go4, S_(5), [Em], 1.0)
+# ---- KIDS: tiptoe tension, a snare roll from "two", a scrambling xylophone and stabs as they "pour" out
+tw5, to5, sk5, po5, rt5 = WT(5, 'twice'), WT(5, 'two'), WT(5, 'school'), WT(5, 'pour'), WT(5, 'racetrack')
+tiptoe(S_(5), to5, [40, 0, 43, 46], 1.2); chord(S_(5), TREM, [64, 67, 70], 78, to5 - S_(5), 0.09); drive(S_(5), to5, [Em, B7], 0.6, 1, pads=False)
+n(tw5, MTPT, 70, 92, 0.4, 0.35); sroll(to5, po5, 0.55); drive(to5, po5, [C, B7], 0.9, 1, lead=0.5); riser(sk5, po5, 59, 71, 0.08)
+hit(po5, 1.1); stab(po5, [52, 58, 64, 67]); drive(po5, S_(6), [Em, C, D], 1.15)
+run(snap(po5), [88, 87, 86, 83, 84, 81, 79, 76, 78, 81, 83, 86], beat / 2, XYL, 0.35, 105, S_(6)); stab(rt5, [52, 59, 64, 67], 0.8)
+# ---- FOOD: a cheeky bounce, a glock blip on each snack
+tn6, so6, dn6, ic6, tk6, wh6 = WT(6, 'ten'), WT(6, 'so'), WT(6, 'donuts'), WT(6, 'ice'), WT(6, 'takeout'), WT(6, 'while')
+drive(S_(6), so6, [G, D], 0.95); hit(tn6, 0.8); i = int(np.ceil(so6 / beat - 0.05))
+while i * beat < S_(7):   # oom (bass pizz) - pah (bassoon), one per footfall
+    t = i * beat; ch = [G, C, G, D][(i // 4) % 4]; e = env(t, so6, S_(7), 0.12)
+    if i % 2 == 0: n(t, PIZZ, ch[0] + 12, 105, 0.15, 0.6 * e); d(t, BDRUM, 100, 0.5 * e, 0.2)
+    else: chord(t, BSN, ch[2:], 92, 0.12, 0.3 * e); d(t, WOOD, 80, 0.22 * e, 0.1)
+    d(t + beat / 2, HAT, 65, 0.22 * e, 0.05); i += 1
+run(snap(so6), [79, 0, 78, 79, 83, 0, 81, 79], beat / 2, MARIMBA, 0.5, 98, dn6)
+for t_, k in ((dn6, 86), (ic6, 88), (tk6, 91)): n(t_, GLOCK, k, 105, 0.5, 0.35); n(t_, XYL, k - 12, 105, 0.2, 0.35)
+run(snap(wh6), [79, 81, 83, 86], beat / 2, TPT, 0.35, 100, S_(7))
+# ---- SHOES: half-time and heavy, a sour cluster, stabs on "cut", "toes", "off", falling toms from "twenty"
+bs7, cu7, te7, of7, we7, tw7 = WT(7, 'blistered'), WT(7, 'cut'), WT(7, 'toes'), WT(7, 'off'), WT(7, 'wear'), WT(7, 'twenty')
+drive(S_(7), cu7, [Em, B7], 0.85, 1); chord(bs7, TREM, [64, 65, 71], 90, cu7 - bs7, 0.12); n(bs7, TBN, 40, 100, 0.8, 0.4)
+for t_, ks in ((cu7, [52, 58, 64]), (te7, [53, 59, 65]), (of7, [54, 60, 66])): stab(t_, ks, 0.75, 0.2); n(t_, TIMP, 40, 110, 0.3, 0.4)
+drive(we7, S_(8), [C, D], 1.0); run(tw7, [50, 48, 47, 45, 43, 41], 0.12, TIMP, 0.4, 110, S_(8)); brass(snap(we7), [64, 67, 71, 0, 74], beat, 0.5, S_(8))
+# ---- TURN: the theme forwards to "turn", then the same notes backwards from "run"; it stops dead on "way"
+ch8, tu8, ru8, wy8 = WT(8, 'change'), WT(8, 'turn'), WT(8, 'run'), WT(8, 'way') + 0.08
+drive(S_(8), wy8 - 0.05, [Am, C, D, B7], 1.0); run(snap(ch8), THEME[:9], beat, HORN, 0.5, 100, tu8); run(snap(ch8), THEME[:9], beat, FLUTE, 0.4, 95, tu8)
+gliss(tu8, tu8 + 0.35, 64, 95, g=0.35, scale=(0, 2, 3, 5, 7, 8, 10), root=4); hit(tu8, 0.7)
+brass(snap(ru8), [k for k in THEME[:9] if k][::-1], beat / 2, 0.75, wy8); n(max(ru8, wy8 - 0.12), TIMP, 40, 118, 0.25, 0.6)
+# ---- MYSTERY: near-silence: one held low note and a celesta question on "survive"; nothing until "see"
+so9, sv9, ys = WT(9, 'so'), WT(9, 'survive'), WT(10, 'see')
+n(so9, CBASS, 28, 75, E__(9) - so9, 0.22); run(sv9, [83, 0, 82], beat / 2, CELESTA, 0.4, 90, E__(9) + 0.3, 2); n(E__(9) - 0.1, CELESTA, 88, 85, 0.5, 0.3)
+# ---- SEE: a curious marimba in the pulse, one warm chord each for "kitchen", "bed" and "doctor", building
+tr10, kt10, bd10, dc10, nv10, la10 = WT(10, 'trick'), WT(10, 'kitchen'), WT(10, 'bed'), WT(10, 'doctor'), WT(10, 'never'), WT(10, 'lap')
+n(ys, CBASS, 28, 100, 1.0, 0.45); n(ys, PIANO, 40, 95, 1.2, 0.5); i = grid(ys + 0.1)
+while i * beat / 2 < nv10:
+    t = i * beat / 2; f = (t - ys) / max(0.1, nv10 - ys); ch = [Em, C, G, D][(i // 8) % 4]
+    n(t, MARIMBA, ch[[1, 2, 3, 2][i % 4]] + 12, 95, 0.16, 0.3 + 0.2 * f)
+    if i % 2 == 0: n(t, PIZZ, ch[0] + 12, 88, 0.12, 0.2 + 0.25 * f)
+    if i % 4 == 0: d(t, BDRUM, 95, 0.3 + 0.3 * f, 0.2)
+    i += 1
+chord(tr10, GLOCK, [83, 88], 100, 0.8, 0.3); n(tr10, TIMP, 40, 100, 0.5, 0.35)
+for t_, u, ks in ((kt10, bd10, [55, 60, 64]), (bd10, dc10, [55, 59, 62]), (dc10, nv10, [54, 57, 62])): pad(t_, u, [k + 12 for k in ks], 0.16); chord(t_, HORN, ks, 92, u - t_, 0.25); n(t_, HARP, ks[2] + 12, 95, 0.6, 0.4)
+drive(nv10, S_(11), [C, D], 1.0); brass(snap(nv10), [67, 71, 74, 0, 76, 74], beat, 0.5, S_(11) + 0.05); chord(la10, GLOCK, [83, 86, 91], 100, 0.6, 0.25)
+# ---- ANALOGY: racing: synth bass and fast hats, a hit on "race", stabs on "pit" and "stop"
+rc11, pt11, st11, ev11, la11 = WT(11, 'race'), WT(11, 'pit'), WT(11, 'stop'), WT(11, 'every'), WT(11, 'lap')
+drive(S_(11), pt11, [Em, G], 1.15); drive(ev11, S_(12), [C, D], 1.15); i = grid(S_(11)) * 2
+while i * beat / 4 < S_(12):   # sixteenths of synth bass
+    t = i * beat / 4
+    if t < pt11 or t > ev11: n(t, 38, 28 + (0, 0, 12, 0)[i % 4], 100, beat * 0.2, 0.22 * env(t, S_(11), S_(12), 0.1)); d(t, HAT, 60, 0.18, 0.04)
+    i += 1
+hit(rc11, 1.0); run(snap(rc11), [76, 79, 81, 82, 83], beat / 2, TPT, 0.45, 110, pt11)
+stab(pt11, [52, 57, 62], 0.9, 0.2); stab(st11, [52, 58, 64], 1.0, 0.25); stab(la11, [50, 57, 62, 66], 0.9)
+# ---- FINISH: E MAJOR: a roll into "farther", the theme in full brass, choir and bells, a peak on "trophy"; it drops on "but"
+af12, sv12, fa12, wi12, tp12, bu12, nn12, my12 = (WT(12, 'after'), WT(12, 'seven'), WT(12, 'farther'), WT(12, 'win'), WT(12, 'trophy'), WT(12, 'but'), WT(12, 'no'), WT(12, 'money'))
+drive(S_(12), fa12, [A_, B_], 1.05, 2, lead=0.4); troll(sv12, fa12, 47, 0.5); sroll(sv12, fa12, 0.5); riser(af12, fa12, 59, 71, 0.1)
+hit(fa12, 1.3); stab(fa12, [52, 59, 64, 68, 71]); drive(fa12, bu12, [E_, A_, Csm, B_], 1.2)
+brass(snap(fa12), THEMEJ, beat, 1.0, tp12 - 0.02); choir(fa12, bu12, [64, 68, 71, 76], 0.45); gliss(fa12, fa12 + 0.6, 64, 95, g=0.35, root=4)
+hit(tp12, 1.2); stab(tp12, [52, 59, 64, 68, 76], 1.0, 0.5); chord(tp12, GLOCK, [88, 92, 95], 110, 1.0, 0.35); n(tp12, TPT, 76, 112, max(0.2, bu12 - tp12), 0.5)
+n(bu12, PIZZ, 52, 95, 0.15, 0.4); n(nn12, MTPT, 64, 98, 0.28, 0.5); n(my12, MTPT, 63, 95, 0.7, 0.5); n(my12, TBN, 47, 90, 0.6, 0.35)   # wah-waah
+# ---- IRONY: the deflation: a tiptoeing pizz, a tuba, the theme's last bar on a music box, landing on the note it began on
+an13, ex13, sr13 = WT(13, 'and'), WT(13, 'exactly'), WT(13, 'started')
+tiptoe(an13, sr13, [52, 56, 59, 56], 1.0, every=1); n(an13, TUBA, 40, 95, 0.4, 0.4); n(ex13, TUBA, 35, 95, 0.4, 0.4)
+run(snap(ex13), [71, 69, 68, 66], beat, CELESTA, 0.4, 92, sr13); n(sr13, CELESTA, 64, 100, 0.8, 0.5); n(sr13, TUBA, 28, 105, 0.35, 0.55); n(sr13, PIZZ, 52, 105, 0.2, 0.5); d(sr13, WOOD, 90, 0.35, 0.1)
+# ---- CTA: the pulse picks up again, warm horns, a bright ring on "trophy" over the tail
+wo14, ru14, tp14 = WT(14, 'would'), WT(14, 'run'), WT(14, 'trophy')
+drive(S_(14), tp14, [E_, A_], 0.7, 1); pad(S_(14), D_ + 0.3, [52, 59, 64, 68], 0.13); run(snap(ru14), [64, 68, 71, 0, 73], beat, HORN, 0.4, 95, tp14)
+chord(tp14, VIB, [68, 71, 76, 80], 100, 1.2, 0.35); gliss(tp14, tp14 + 0.4, 64, 95, g=0.3, root=4); n(tp14, GLOCK, 92, 105, 0.8, 0.3)
+n(tp14, TIMP, 40, 105, 0.6, 0.4); chord(tp14, HORN, [64, 68, 71], 100, D_ - tp14 + 0.3, 0.3); chord(tp14, STR, [64, 71, 76], 95, D_ - tp14 + 0.3, 0.16)
 
 mix = reverb(out, SR, 1.5, 0.16)[: int(T_END * SR)]
 k = int(0.25 * SR); e0 = int(D_ * SR); mix[max(0, e0 - k):e0] *= np.linspace(1, 0.4, min(k, e0))   # ring out over the tail

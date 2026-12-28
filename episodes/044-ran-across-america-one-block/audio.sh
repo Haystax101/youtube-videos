@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# Soundtrack for "Two men lost their arms in a tug of war" Short (chiptune arm): Chatterbox voice -> score ->
+# Soundtrack for "He ran across America without leaving one block" (044, suspense arm): Chatterbox voice -> score ->
 # recorded sfx mix (runner library, release sfx-v1 via EP/assets.txt; SFX_ROOT overrides assets/sfx) -> two-pass loudnorm.
 set -euo pipefail
 EP="$1"; HERE="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$HERE/../.." && pwd)"
 # Chatterbox narration (george 28 Nov): voice.wav + timeline.json come from the cbvoice-* release named in voice-release.txt.
-# Until that file exists (or if the download fails while a voice.wav is already here), the local voice.wav is used:
-# the Kokoro draft that matches the draft timeline.json.
+# A voice.wav already in EP is used as it is (it must match EP/timeline.json); with neither, a Kokoro draft is made.
 if [ -f "$EP/voice-release.txt" ] && [ ! -f "$EP/voice.wav" ]; then TAG=$(head -n1 "$EP/voice-release.txt" | tr -d '[:space:]')
   curl -sSLf -o "$EP/voice.wav.part" "https://github.com/Haystax101/youtube-videos/releases/download/$TAG/voice.wav" \
     && mv "$EP/voice.wav.part" "$EP/voice.wav" || { rm -f "$EP/voice.wav.part"; echo "voice download from $TAG failed" >&2; }; fi
