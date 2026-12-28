@@ -260,8 +260,8 @@ items = [A(jersey, wj, 'jersey', uvJ), A(kn, wk, 'knickers', uvK), A(collar, fol
          A(und, W(und, 4), 'knit', uvU), A(sock, W(sock, 4), 'knit', uvS), A(boot, wb, 'leather', planar(boot)), A(soles, follow(soles, boot, wb), 'sole'), A(laces, follow(laces, boot, wb), 'lace'), A(crown, W(crown, only='Bip01_Head'), 'cap', uvC), A(knob, W(knob, only='Bip01_Head'), 'navy'), A(visor, W(visor, only='Bip01_Head'), 'navy')]
 meta = G.save(B, OUT, items); hexs = lambda c: [float((x / 255) ** 2.2) for x in c]
 meta['materials'] = {**{k: dict(color=f'{k}_color.jpg', normal=f'{k}_normal.jpg', rough=r) for k, r in dict(jersey=.95, knickers=.95, knit=.95, cap=.9, leather=.5, belt=.55).items()}, **{k: dict(flat=hexs(c), rough=r) for k, c, r in (('navy', NAVY * .95, .9), ('cream', CREAM * .92, .9), ('pearl', rgb('F2EDE0'), .4), ('brass', rgb('C79A45'), .4), ('sole', rgb('4A3524'), .8), ('lace', rgb('CDC2A8'), .9))}}
-# what is left of the body: hands, neck, and the head below the cap
-def keep_body(C): t, _, _ = armpar(C); return (is_arm(C) & (t > LA + LB - 3.2)) | ((C[:, 2] > 143) & (np.abs(C[:, 0]) < 11))
+# what is left of the body: hands, neck, and the head below the cap (narrower than the collar, or the shoulder skin shows through when an arm goes up)
+def keep_body(C): t, _, _ = armpar(C); return (is_arm(C) & (t > LA + LB - 3.2)) | ((C[:, 2] > 143) & (np.abs(C[:, 0]) < 7.8))
 def keep_head(C): r = (C - hc) @ up; return ~((r > .9) & (np.linalg.norm(np.cross(C - hc, up), axis=1) > 0))
 meta['keep'] = {}
 for o in B.parts:
