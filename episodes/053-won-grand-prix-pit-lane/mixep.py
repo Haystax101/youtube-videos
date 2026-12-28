@@ -56,7 +56,7 @@ def deess(x, lo=4800.0, share=0.25, depth=0.65):   # dips the 5 kHz+ band only w
     gn = 1 - (1 - depth) * np.clip((np.sqrt(sm(hb ** 2)) / (np.sqrt(sm(x ** 2)) + 1e-9) - share) / share, 0, 1); return (x - hb) + hb * sm(gn)
 voice = voice * 10 ** ((-22 - lufs(voice)) / 20); clean = voice; voice = deess(voice)
 # ---- buses, slices
-bed = np.zeros(N + 8 * SR); hit = np.zeros(N + 8 * SR); CUES = []; MISSING = set(); SUBST = set()
+bed = np.zeros(N + 8 * SR); hit = np.zeros(N + 8 * SR); top = np.zeros(N + 8 * SR); CUES = []; MISSING = set(); SUBST = set()
 def cue(name, t): CUES.append((t, name))
 def put(bus, x, at, g):
     if x is None or not len(x): return
@@ -151,7 +151,6 @@ def stamp(at, g): rec('stamp:470710', at, 0.9 * g, 0.4, 50, 4500); place(thump(7
 def paper(at, g, dur=0.4, k=0): rec('paper:414555', at, g, dur, 150, 4200, k)
 def tear(at, g):   # paper ripped: the recorded rustle's crackling end, twice, over a cloth rip
     rec('paper:414555', at, g, 0.45, 300, 4500, start=2.33, fi=0.02); rec('paper:414555', at + 0.17, 0.8 * g, 0.4, 300, 4500, start=2.45, r=1.25, fi=0.02); rec('sheets:435293', at, 0.4 * g, 0.4, 500, 4200, 1, 1.6, fi=0.03)
-def murmur(at, g, dur=0.8, start=6.0, r=0.95): rec('tavern:455732', at, g, dur, 160, 2200, r=r, start=start, fi=0.08, fo=min(0.3, dur * 0.4))   # low talk, no words clear
 def laugh(at, g, dur=0.9, start=34.0, ref='tavern:326313', r=1.0): rec(ref, at, g, dur, 180, 3400, start=start, r=r, fi=0.05, fo=min(0.3, dur * 0.4))
 _pk, _pc = peakat, {}
 def peakat(x, nth=0):   # remembered per recording: the search over a long file is the slow part
@@ -208,23 +207,27 @@ def squeal(at, g, dur=0.8, r=1.0, st=25.85): rec('tyre:101347', at, g, dur, 350,
 def splash(at, g, k=0): rec('splash:390391', at, g, 0.6, 120, 3400, k, 0.85, fi=0.015); place(thump(95, 0.2, 0.05), at, 0.3 * g)
 def spin(at, g, seed=0):   # a car losing it: revs flare, tyres squeal as it goes round, water
     engine(at - 0.1, at + 0.75, 0.5 * g, [(at - 0.1, 230), (at + 0.1, 330), (at + 0.35, 200), (at + 0.75, 90)], 0.4, seed); squeal(at, 0.7 * g, 0.75, 0.95 + 0.12 * (seed % 3)); splash(at + 0.42, 0.7 * g, seed % 3)
-def radio(at, g, dur=0.7, start=6.0):   # team radio: click, a clipped voice in the headset, click
-    rec('click:687108', at, 0.7 * g, 0.07, 400, 4500); place(fade(modal([1250], [0.2], [1], 0.07), 0.004, 0.02), at + 0.03, 0.22 * g); rec('tavern:455732', at + 0.1, 0.75 * g, dur, 500, 2600, r=1.05, start=start, fi=0.02, fo=0.05); rec('click:687108', at + 0.12 + dur, 0.5 * g, 0.07, 400, 4500, 1)
+def radioclick(at, g, k=0, bus=None):   # the press (k=0, with its short beep) or release (k=1) of a team radio
+    x = F('click:687108'); b_ = hit if bus is None else bus
+    if x is not None: s = peakat(x, k); put(b_, fade(pkn(band(x[s:s + int(0.07 * SR)], 400, 4500)), 0.003, 0.03), at, 0.8 * g)
+    put(b_, fade(modal([(1250, 950)[k]], [0.2], [1], 0.07), 0.004, 0.02), at + 0.02, 0.28 * g)
 def clock(at, g, k=0): place(tick((1900, 1650)[k % 2]), at, 0.55 * g); place(wood((760, 640)[k % 2]), at, 0.4 * g); rec('stamp:339012', at, 0.3 * g, 0.05, 400, 4500, k % 3)   # ONE tick
 def flagwave(at, g, n=3):
     for j in range(n): rec('sheets:435293', at + 0.17 * j, g * (1 - 0.15 * (j % 2)), 0.2, 150, 2800, j, 0.9)
 def garage(a, b, g=1.0, start=0.0, wet=0.45, fi=0.3, fo=0.3): beds('hum:432712', a, b, 0.03 * g, 90, 1400, start, fi, fo); beds('tavern:178525', a, b, 0.028 * g, 150, 2000, start + 10, fi, fo); rain(a, b, wet * g, start, fi, fo)
 def office(a, b, g=1.0, start=0.0, fi=0.3, fo=0.3): beds('hum:432712', a, b, 0.035 * g, 90, 1400, start, fi, fo); beds('tavern:178525', a, b, 0.04 * g, 150, 2200, start + 30, fi, fo); rain(a, b, 0.35 * g, start, fi, fo)
 
-# ==== 0 HOOK: the red car dives off the track; a rival screams past on the other side of the wall
-dr0, of0, tr0, an0, wi0, ra0 = WT(0, 'drives'), WT(0, 'off'), WT(0, 'track'), WT(0, 'and'), WT(0, 'wins'), WT(0, 'race')
-rain(0, S(1) + 0.1, 1.1, 1, 0.02); crowd(0, S(1) + 0.1, 1.0, 5, 0.02); pass_by(dr0 - 0.12, 0.95, 1.5, 58, 7, 240, 310, 1, 0.6, 0.55, 0.36); cue('red car screams in (drives)', dr0 - 0.12)
-squeal(of0 - 0.02, 0.5, 0.6); splash(tr0, 0.6); cue('swerve, splash (off the track)', of0); engine(tr0 + 0.05, an0 + 0.75, 0.42, [(tr0 + 0.05, 260), (tr0 + 0.3, 170), (tr0 + 0.32, 210), (an0 + 0.35, 115), (an0 + 0.75, 95)], 0.3, 2); cue('down through the gears', tr0 + 0.05)
-pass_by(WT(0, 'still') + 0.1, 0.55, 1.2, 70, 14, 250, 320, 5, 0.6, 0.3); cue('rival passes beyond the wall', WT(0, 'still') + 0.1); roar(wi0 - 0.2, wi0 + 0.35, S(1) + 0.4, 1.0); flagwave(wi0 + 0.02, 0.4); cue('crowd roar, flag (wins)', wi0)
-# ==== 1 LAST LAP: called in, sits still, the rival still flying
-la1, lp1, ca1, si1, st1, te1, se1, ri1, fl1 = WT(1, 'last'), WT(1, 'lap'), WT(1, 'called'), WT(1, 'sit'), WT(1, 'still'), WT(1, 'ten'), WT(1, 'seconds'), WT(1, 'rival'), WT(1, 'flying')
-rain(S(1) - 0.1, S(2) + 0.1, 1.0, 5); crowd(S(1) - 0.1, S(2) + 0.1, 0.8, 30); place(clink(1500, 0.8), la1, 0.35); place(clink(1500, 0.8), lp1 + 0.02, 0.3); rec('bell:353233', la1, 0.25, 0.7, 300, 4200, start=0.12); cue('last-lap bell', la1)
-radio(ca1 - 0.12, 0.75, 0.55); cue('team radio (called him in)', ca1); idle(si1 - 0.35, ri1 - 0.1, 0.42, (st1 - 0.05,), 1); cue('engine idles, sits still', si1)
+# ==== 0 HOOK: the red car dives off the track on the last lap; a rival screams past on the other side of the wall
+pu0, of0, tr0, la0, lp0, st0, wo0 = WT(0, 'pulled'), WT(0, 'off'), WT(0, 'track'), WT(0, 'last'), WT(0, 'lap'), WT(0, 'still'), WT(0, 'won')
+rain(0, S(1) + 0.1, 1.1, 1, 0.02); crowd(0, S(1) + 0.1, 1.0, 5, 0.02); pass_by(pu0 - 0.05, 0.95, 1.5, 58, 7, 240, 310, 1, 0.6, 0.55, 0.36); cue('red car screams in (pulled)', pu0 - 0.05)
+squeal(of0 - 0.02, 0.5, 0.6); splash(tr0, 0.6); cue('swerve, splash (off the track)', of0); engine(tr0 + 0.05, st0 + 0.1, 0.42, [(tr0 + 0.05, 260), (tr0 + 0.3, 170), (tr0 + 0.32, 210), (lp0, 115), (st0 + 0.1, 95)], 0.3, 2); cue('down through the gears', tr0 + 0.05)
+for t in (la0, lp0 + 0.02): place(clink(1500, 0.8), t, 0.33)
+rec('bell:353233', la0, 0.25, 0.7, 300, 4200, start=0.12); cue('last-lap bell (last lap)', la0)
+pass_by(st0 + 0.1, 0.55, 1.2, 70, 14, 250, 320, 5, 0.6, 0.3); cue('rival passes beyond the wall (still)', st0 + 0.1); roar(wo0 - 0.2, wo0 + 0.35, S(1) + 0.4, 1.0); flagwave(wo0 + 0.02, 0.4); cue('crowd roar, flag (won)', wo0)
+# ==== 1 TEN SECONDS STILL: ordered in, sits still, the rival still flying
+or1, si1, st1, te1, ri1, fl1 = WT(1, 'ordered'), WT(1, 'sit'), WT(1, 'still'), WT(1, 'ten'), WT(1, 'rival'), WT(1, 'flying')
+rain(S(1) - 0.1, S(2) + 0.1, 1.0, 5); crowd(S(1) - 0.1, S(2) + 0.1, 0.8, 30); radioclick(or1 - 0.06, 0.6); radioclick(WT(1, 'in', end=True), 0.5, 1); cue('radio clicks (ordered him in)', or1 - 0.06)
+engine(S(1), si1 - 0.1, 0.35, [(S(1), 200), (or1, 150), (or1 + 0.02, 185), (si1 - 0.1, 92)], 0.3, 18); cue('car rolls in', S(1)); idle(si1 - 0.35, ri1 - 0.1, 0.42, (st1 - 0.05,), 1); cue('engine idles, sits still', si1)
 for j in range(4): clock(te1 + 0.24 * j, 0.7, j)
 cue('clock clicks (ten seconds)', te1); pass_by(fl1 + 0.1, 0.95, 2.0, 72, 9, 250, 320, 3, 0.65); cue('RIVAL SCREAMS PAST (flying)', fl1 + 0.1)
 # ==== 2 SEVENTEEN LAPS AGO: the overtake under yellow flags
@@ -250,7 +253,7 @@ garage(S(4) - 0.1, S(5) + 0.1, 1.2, 2, 0.6); pass_by(tw4 + 0.1, 0.45, 1.4, 65, 1
 paper(ge4, 0.75, 0.4); paper(nt4, 0.9, 0.45, 1); rec('impact:799644', nt4 + 0.05, 0.4, 0.2, 70, 2500, 1); cue('NOTE handed over (note)', nt4); place(thump(70, 0.45, 0.13), te4, 0.55); clock(te4, 0.7); clock(WT(4, 'second'), 0.7, 1); stamp(pe4, 0.8); cue('thud (penalty)', pe4)
 # ==== 5 ADD IT, OR SIT THERE?
 sa5, ad5, tm5, pu5, si5, th5 = WT(5, 'say'), WT(5, 'add'), WT(5, 'time'), WT(5, 'pull'), WT(5, 'sit'), WT(5, 'there')
-garage(S(5) - 0.1, S(6) + 0.1, 1.2, 15, 0.6); murmur(S(5) + 0.1, 0.45, 0.9, 12); murmur(ad5 - 0.2, 0.35, 0.8, 18, 1.05); cue('team mutters', S(5) + 0.1); paper(sa5, 0.6, 0.4); cue('note turned over (say)', sa5)
+garage(S(5) - 0.1, S(6) + 0.1, 1.2, 15, 0.6); paper(sa5, 0.6, 0.4); cue('note turned over (say)', sa5); paper(WT(5, 'mean', end=True) + 0.04, 0.55, 0.3, 1); cue('note slapped (after the boss)', WT(5, 'mean', end=True) + 0.04)
 for j in range(5): place(tick(1500 + 110 * j), ad5 + 0.1 * j, 0.35); place(wood(700 + 40 * j), ad5 + 0.1 * j, 0.25)
 cue('counter ticks up (add it to his time)', ad5); engine(pu5 - 0.1, si5 + 0.1, 0.5, [(pu5 - 0.1, 240), (pu5 + 0.15, 160), (pu5 + 0.17, 195), (si5 + 0.1, 90)], 0.3, 11); squeal(pu5 + 0.1, 0.25, 0.35); cue('car pulls in (pull in)', pu5)
 idle(si5, S(6) + 0.1, 0.42, (), 2); clock(th5, 0.7); cue('sits (there)', si5)
@@ -261,11 +264,12 @@ n6 = 7
 for j in range(n6): clock(pu6 + (th6 - pu6) * j / n6, 0.45 + 0.05 * j, j)
 cue('clock clicks climb (pulling in costs)', pu6); place(thump(66, 0.5, 0.14), th6, 0.7); place(wood(300), th6, 0.4); cue('thud (thirty)', th6)
 # ==== 7 THE TEAM WAITS
-wa7, on7, by7, la7, on72, ca7, in7 = WT(7, 'waits'), WT(7, 'lap'), WT(7, 'by'), WT(7, 'last'), WT(7, 'one', 2), WT(7, 'call'), WT(7, 'in')
+wa7, on7, by7, la7, on72 = WT(7, 'waits'), WT(7, 'lap'), WT(7, 'by'), WT(7, 'last'), WT(7, 'one', 2)
 garage(S(7) - 0.1, S(8) + 0.1, 1.15, 25, 0.8); crowd(S(7) - 0.1, S(8) + 0.1, 0.6, 20)
 for j, t in enumerate((S(7) + 0.15, wa7 - 0.15, wa7 + 0.2)): rec('footsteps_hard:813622', t, 0.4, 0.25, 80, 2600, j); clock(t + 0.17, 0.5, j)
 cue('foot taps, clock (waits)', wa7); pass_by(by7 - 0.05, 0.85, 1.7, 68, 9, 245, 315, 14, 0.6); cue('one lap goes by (by)', by7 - 0.05)
-place(clink(1500, 0.8), la7, 0.35); rec('bell:353233', la7, 0.25, 0.7, 300, 4200, start=0.12); cue('last-lap bell (last)', la7); radio(ca7 - 0.12, 0.95, 0.45, 20.0); cue('RADIO CALL (call him in)', ca7)
+place(clink(1500, 0.8), la7, 0.35); rec('bell:353233', la7, 0.25, 0.7, 300, 4200, start=0.12); cue('last-lap bell (last)', la7); co7, nw7 = WT(7, 'come'), WT(7, 'now', end=True)
+radioclick(co7 - 0.13, 1.0, 0, top); radioclick(nw7 + 0.03, 0.9, 1, top); cue('RADIO CLICK, the boss calls (come in)', co7 - 0.13); cue('RADIO CLICK off (now)', nw7 + 0.03)
 # ==== 8 HE TURNS OFF, CRAWLS, STOPS, SITS
 tu8, of8, fi8, cr8, la8, st8, ga8, si8, te8 = WT(8, 'turns'), WT(8, 'off'), WT(8, 'finish'), WT(8, 'crawls'), WT(8, 'lane'), WT(8, 'stops'), WT(8, 'garage'), WT(8, 'sits'), WT(8, 'ten')
 rain(S(8) - 0.1, S(9) + 0.1, 0.95, 7); crowd(S(8) - 0.1, S(9) + 0.1, 0.75, 40)
@@ -297,11 +301,12 @@ for j in range(n12): t = be12 + (sr12 + 0.1 - be12) * j / (n12 - 1); rec('fall:8
 cue('feet stomp up wooden stairs', be12); rec('creak:506665', rm12 - 0.3, 0.3, 0.35, 250, 3400); rec('impact:568816', rm12 + 0.05, 0.8, 0.45, 60, 3000); cue('bedroom door creaks, shuts (room)', rm12)
 flagwave(fi12, 0.4, 3); rec('cheer:675103', sr12, 0.35, 0.7, 200, 3200, start=0.5, fi=0.05); cue('little flag, family cheer (stairs)', sr12)
 # ==== 13 THE OTHER TEAM IS FURIOUS; the officials took too long
-fu13, ap13, of13, tf13, mi13, ha13, to13, on13 = WT(13, 'furious'), WT(13, 'appeal'), WT(13, 'officials'), WT(13, 'twenty'), WT(13, 'minutes'), WT(13, 'hand'), WT(13, 'took'), WT(13, 'one')
-office(S(13) - 0.1, S(14) + 0.1, 1.2, 3); rec('impact:799644', fu13, 0.9, 0.3, 70, 2800); place(thump(88, 0.3, 0.08), fu13, 0.6); cue('fist on the desk (furious)', fu13); murmur(fu13 - 0.4, 0.6, 1.0, 21.5, 1.05); laugh(fu13 + 0.15, 0.35, 0.8, 0.8, 'tavern:467963', 0.8); cue('angry voices', fu13 - 0.4)
-paper(ap13 - 0.05, 0.8, 0.45, 1); cue('appeal slapped down (appeal)', ap13); murmur(of13, 0.35, 0.8, 3, 0.85); k = 0; t = tf13 - 0.05
+fu13, pe13, of13, tf13, ha13, to13, on13 = WT(13, 'furious'), WT(13, 'penalty', end=True) + 0.05, WT(13, 'officials'), WT(13, 'twenty'), WT(13, 'hand'), WT(13, 'took'), WT(13, 'one')   # pe13: just after the rival boss's line
+office(S(13) - 0.1, S(14) + 0.1, 1.2, 3)
+for t, q in ((fu13, 0.9), (pe13, 0.8)): rec('impact:799644', t, q, 0.3, 70, 2800); place(thump(88, 0.3, 0.08), t, 0.65 * q); cue('fist on the desk (furious, after his line)', t)
+steps(of13, 2, 0.3, 0.35); cue('officials step up', of13); k = 0; t = tf13 - 0.05
 while t < ha13: clock(t, 0.6, k); t += 0.2; k += 1
-cue(f'{k} clock clicks (twenty five minutes)', tf13); paper(WT(13, 'penalty'), 0.5, 0.35); k = 0; t = to13
+cue(f'{k} clock clicks (twenty five minutes)', tf13); paper(ha13, 0.5, 0.35); k = 0; t = to13
 while t < on13 - 0.05: clock(t, 0.7 + 0.04 * k, k); t += 0.14; k += 1
 cue(f'{k} faster clicks (took thirty)', to13); place(clang(430, 1.0), on13, 0.45); place(clink(1300, 0.9), on13, 0.3); cue('time is up (one)', on13)
 # ==== 14 TORN UP; licences on the desk
@@ -313,8 +318,22 @@ rain(he14 - 0.15, S(15) + 0.1, 0.95, 6); crowd(he14 - 0.15, S(15) + 0.1, 0.9, 30
 le15, wi15 = WT(15, 'let'), WT(15, 'win'); rain(S(15) - 0.1, D_ + 0.2, 0.95, 8); crowd(S(15) - 0.1, D_ + 0.2, 1.1, 8); flagwave(le15, 0.45, 4); cue('flag (let him)', le15)
 engine(S(15), wi15 + 0.25, 0.42, [(S(15), 88), (S(15) + 0.3, 90), (S(15) + 0.45, 215), (S(15) + 0.7, 110), (le15, 105), (wi15 - 0.1, 280), (wi15 + 0.25, 300)], 0.35, 17); cue('engine blips, pulls away', S(15)); roar(wi15 - 0.35, wi15 + 0.05, D_ + 0.3, 1.0, 1); cue('roar (win)', wi15)
 
+# ---- characters speaking for themselves: every bus drops well under each spoken line (TOP, the radio clicks round a line, does not)
+LINES = []
+for i, b in enumerate(B):
+    for w in b['words']:
+        sp = w.get('speaker') or 'narrator'
+        if sp == 'narrator': continue
+        if LINES and LINES[-1][0] == sp and LINES[-1][3] == i: LINES[-1][2] = w['e']
+        else: LINES.append([sp, w['s'], w['e'], i])
+def under(bus, g, up):   # quiet from just before each line to its end, back over `up` s
+    t = np.arange(len(bus)) / SR; q = np.ones(len(bus))
+    for _, a, b, _i in LINES: q = np.minimum(q, np.interp(t, [a - 0.14, a - 0.03, b, b + up], [1, g, g, 1]))
+    bus *= q
+under(bed, 0.6, 0.3); under(hit, 0.32, 0.05)
+
 # ---- balance and mix
-raw = (bed + hit)[:N]; end = int(D_ * SR); k = int(0.12 * SR); out = np.ones(N); out[end - k:end] = np.linspace(1, 0, k); out[end:] = 0   # ends 0.3 s after the last word
+raw = (bed + hit + top)[:N]; end = int(D_ * SR); k = int(0.12 * SR); out = np.ones(N); out[end - k:end] = np.linspace(1, 0, k); out[end:] = 0   # ends 0.3 s after the last word
 def tpk(x, k=4):   # per-sample true-peak magnitude (4x band-limited upsampling)
     Y = np.zeros(len(x) * k // 2 + 1, complex); X = np.fft.rfft(x); Y[:len(X)] = X; return np.abs(np.fft.irfft(Y, len(x) * k) * k).reshape(-1, k).max(1)
 def limit(vo, sfx):   # zero-latency limiter: holds what would pass about -1.8 dBTP once the mix is at audio.sh's -14.5 LUFS (so loudnorm is one linear gain)
@@ -343,5 +362,6 @@ for i in range(len(B)):
     for t, n in sorted(CUES):
         if S(i) - 0.15 <= t < s.stop / SR - (0.15 if i + 1 < len(B) else 0) or (i == 0 and t < 0):
             q = slice(max(0, int(t * SR) - 2400), int((t + 0.25) * SR)); print(f'      {t:6.2f}  {n:44s} peak {pdb(sfx[q]):6.1f}  rms {db(sfx[q]):6.1f} dB')
+for sp, a, b, _i in LINES: q = slice(int(a * SR), int(b * SR)); print(f'line {sp:9s} {a:6.2f}-{b:6.2f}  voice {db(vo[q]):6.1f}, effects {db(sfx[q]):6.1f}, gap {db(vo[q]) - db(sfx[q]):5.1f} dB')
 if SUBST: print('stand-ins (id not found, longest in folder used):', ', '.join(sorted(SUBST)))
 if MISSING: print('WARNING: no recordings for', ', '.join(sorted(MISSING)), f'under {lib.root}: cues skipped (does EP/assets.txt fetch sfx-v1?)')

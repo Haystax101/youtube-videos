@@ -54,7 +54,7 @@ def deess(x, lo=4800.0, share=0.25, depth=0.65):   # dips the 5 kHz+ band only w
     gn = 1 - (1 - depth) * np.clip((np.sqrt(sm(hb ** 2)) / (np.sqrt(sm(x ** 2)) + 1e-9) - share) / share, 0, 1); return (x - hb) + hb * sm(gn)
 voice = voice * 10 ** ((-22 - lufs(voice)) / 20); clean = voice; voice = deess(voice)
 # ---- buses, slices
-bed = np.zeros(N + 8 * SR); hit = np.zeros(N + 8 * SR); CUES = []; MISSING = set(); SUBST = set()
+bed = np.zeros(N + 8 * SR); hit = np.zeros(N + 8 * SR); top = np.zeros(N + 8 * SR); CUES = []; MISSING = set(); SUBST = set()
 def cue(name, t): CUES.append((t, name))
 def put(bus, x, at, g):
     if x is None or not len(x): return
@@ -149,7 +149,6 @@ def stamp(at, g): rec('stamp:470710', at, 0.9 * g, 0.4, 50, 4500); place(thump(7
 def paper(at, g, dur=0.4, k=0): rec('paper:414555', at, g, dur, 150, 4200, k)
 def tear(at, g):   # paper ripped: the recorded rustle's crackling end, twice, over a cloth rip
     rec('paper:414555', at, g, 0.45, 300, 4500, start=2.33, fi=0.02); rec('paper:414555', at + 0.17, 0.8 * g, 0.4, 300, 4500, start=2.45, r=1.25, fi=0.02); rec('sheets:435293', at, 0.4 * g, 0.4, 500, 4200, 1, 1.6, fi=0.03)
-def murmur(at, g, dur=0.8, start=6.0, r=0.95): rec('tavern:455732', at, g, dur, 160, 2200, r=r, start=start, fi=0.08, fo=min(0.3, dur * 0.4))   # low talk, no words clear
 def laugh(at, g, dur=0.9, start=34.0, ref='tavern:326313', r=1.0): rec(ref, at, g, dur, 180, 3400, start=start, r=r, fi=0.05, fo=min(0.3, dur * 0.4))
 _pk, _pc = peakat, {}
 def peakat(x, nth=0):   # remembered per recording: the search over a long file is the slow part
@@ -171,10 +170,10 @@ def boo(a, peak, b, g, seed=0):   # thousands going "boooo": recorded massed sho
 def bat(at, g, f=430.0): place(wood(f), at, 0.55 * g); place(thump(165, 0.16, 0.04), at, 0.45 * g); rec('impact:708769', at, 0.75 * g, 0.2, 120, 4800, 0); rec('impact:799644', at, 0.35 * g, 0.2, 80, 2500)
 def softblock(at, g): place(wood(300), at, 0.5 * g); rec('impact:708769', at, 0.55 * g, 0.16, 100, 2600, 2, 0.8); place(thump(120, 0.16, 0.04), at, 0.4 * g)
 def bounce(at, g): rec('fall:667391', at, 0.8 * g, 0.22, 60, 2600, r=1.5); place(thump(105, 0.18, 0.045), at, 0.55 * g)
-def trundle(a, b, g, r0=9.0, r1=5.0, seed=0):   # THE signature: a small hard ball rolling over turf. Soft recorded thuds at the ball's turning rate (slowing), grass brushing past in time with them
+def trundle(a, b, g, r0=9.0, r1=5.0, seed=0, on=0.35):   # THE signature: a small hard ball rolling over turf. Soft recorded thuds at the ball's turning rate (slowing), grass brushing past in time with them
     t = a; j = seed; n = b - a
     while t < b - 0.03:
-        u = (t - a) / n; q = g * min(1, 6 * u + 0.35) * (1 - 0.35 * u); rec('fall:667391', t, 0.55 * q * (1, 0.6, 0.8)[j % 3], 0.13, 90, 900, r=1.9 + 0.12 * (j % 4), fi=0.012); place(thump(150 + 9 * (j % 3), 0.09, 0.025), t, 0.22 * q)
+        u = (t - a) / n; q = g * min(1, 6 * u + on) * (1 - 0.35 * u); rec('fall:667391', t, 0.55 * q * (1, 0.6, 0.8)[j % 3], 0.13, 90, 900, r=1.9 + 0.12 * (j % 4), fi=0.012); place(thump(150 + 9 * (j % 3), 0.09, 0.025), t, 0.22 * q)
         rec('footsteps_forest:452064', t + 0.02, 0.2 * q, 0.12, 250, 2300, r=1.2, nth=j % 7, fi=0.03); t += 1 / (r0 + (r1 - r0) * u); j += 1
 def grasssteps(at, n, per, g, k0=0): steps(at, n, per, g, 'footsteps_forest:452064', 2400, 1.1, k0)
 def clatter(at, g):   # a bat thrown down: it lands on turf, turns over and knocks its handle
@@ -192,11 +191,11 @@ def pins(at, g):
     rng = np.random.default_rng(3); rec('crash:213066', at, 0.8 * g, 0.7, 200, 4800, r=1.1, nth=0); place(thump(95, 0.25, 0.06), at, 0.5 * g)
     for j in range(11): t = at + 0.42 * (j / 11) ** 1.4 + rng.uniform(0, 0.02); place(wood(rng.uniform(620, 1050)), t, g * rng.uniform(0.25, 0.5) * (1 - 0.05 * j)); rec('impact:708769', t, 0.4 * g * (1 - 0.06 * j), 0.1, 250, 4800, j % 6, 1.35)
 
-# ==== 0 HOOK: the big brother points, the little brother rolls it at the batsman
-bb0, to0, ch0, an0, ru0, al0 = WT(0, 'brother'), WT(0, 'told'), WT(0, 'cheat'), WT(0, 'and'), WT(0, 'rules'), WT(0, 'allowed')
-stadium(0, S(1) + 0.1, 1.15, 4, 0.02); whizz(max(0, WT(0, 'big') - 0.1), 0.4, 0.3, 1.1, 'whoosh:794818'); cue('captain points', WT(0, 'big'))
-murmur(to0 - 0.05, 0.35, 0.5); cue('brother mutters', to0); trundle(ch0 - 0.12, an0 + 0.75, 1.0); cue('ball rolls (cheat)', ch0)
-gasp(an0 + 0.05, 0.5); cue('crowd gasp', an0 + 0.05); softblock(ru0 + 0.32, 0.7); cue('ball meets bat', ru0 + 0.32); paper(ru0 - 0.02, 0.35, 0.3); groan(al0, 0.45, 0, 0.9); cue('crowd ohh (allowed)', al0)
+# ==== 0 HOOK: the ball is already rolling on the first frame, before the crowd and the voice
+sm0, le0, an0 = WT(0, 'smash'), WT(0, 'legal'), WT(0, 'and')
+trundle(0.0, sm0 - 0.02, 1.35, 10.5, 6.0, on=1.0); cue('BALL ROLLS (first sound)', 0.0); stadium(0, S(1) + 0.1, 1.1, 4, 1.3)
+rec('sheets:435293', WT(0, 'ground'), 0.2, 0.3, 200, 2600); gasp(WT(0, 'nobody'), 0.4); cue('crowd gasp (nobody)', WT(0, 'nobody'))
+softblock(sm0 + 0.02, 0.9); cue('dead block, no smash (smash)', sm0 + 0.02); paper(an0, 0.4, 0.35); cue('rulebook page (and)', an0); groan(le0, 0.5, 0, 0.9); cue('crowd ohh (legal)', le0)
 # ==== 1 ONE BALL LEFT: huge crowd, scoreboard plates clack over
 ba1, le1, ff1, wa1, ca1 = WT(1, 'one'), WT(1, 'left'), WT(1, 'fifty'), WT(1, 'watching'), WT(1, 'catch')
 stadium(S(1) - 0.1, S(2) + 0.1, 1.15, 20); roar(ff1 - 0.35, wa1 - 0.1, S(2) + 0.2, 0.85, 1); cue('crowd swells (fifty thousand)', ff1)
@@ -219,24 +218,24 @@ beds('crowd:811103', ru3 - 0.15, S(4) + 0.05, 0.05, 150, 2600, 6); beds('crowd:6
 for j in range(4): rec('footsteps_forest:452064', ki3 - 0.86 + 0.2 * j, 0.35 + 0.07 * j, 0.2, 80, 2200, j, 1.0)
 cue('rugby run-up', ki3 - 0.86); place(thump(82, 0.35, 0.09), ki3, 0.95); rec('impact:477413', ki3, 0.65, 0.2, 60, 3200); rec('fall:667391', ki3, 0.7, 0.3, 50, 2500); cue('RUGBY KICK THUMP (kick)', ki3)
 whizz(ki3 + 0.08, 0.4, 0.6, 0.75); roar(ki3 + 0.25, mi3 - 0.05, S(4) + 0.3, 1.25, 2); cue('roar, it goes over (minutes)', mi3)
-# ==== 4 THE CAPTAIN walks to his brother and whispers
-cp4, rk4, tr4, wk4, te4, ro4 = WT(4, 'captain'), WT(4, 'risk'), WT(4, 'trevor'), WT(4, 'walks'), WT(4, 'tells'), WT(4, 'roll')
+# ==== 4 THE CAPTAIN walks to his brother and says it himself
+cp4, rk4, tr4, wk4, al4 = WT(4, 'captain'), WT(4, 'risk'), WT(4, 'trevor'), WT(4, 'walks'), WT(4, 'along')
 stadium(S(4) - 0.1, S(5) + 0.1, 0.95, 70); grasssteps(cp4, 3, 0.36, 0.45); cue('captain paces', cp4)
-murmur(WT(4, 'fancy'), 0.3, 0.6, 12.0, 0.85); place(thump(110, 0.2, 0.05), rk4, 0.3); bounce(WT(4, 'bowler') + 0.05, 0.5); cue('bowler bounces the ball in his hand', WT(4, 'bowler'))
-rec('impact:477413', tr4 + 0.05, 0.3, 0.15, 100, 2600, 2); cue('ball into palm (Trevor)', tr4); grasssteps(wk4 - 0.05, 4, 0.27, 0.6, 2); cue('walks over (walks)', wk4)
-murmur(te4 - 0.1, 0.55, 0.75, 7.0, 1.12); murmur(te4 + 0.35, 0.3, 0.7, 20.0, 0.92); cue('brothers whisper (tells)', te4); trundle(ro4, ro4 + 0.5, 0.55); cue('hint of the roll (roll)', ro4)
-# ==== 5 THE UMPIRE warns him; he laughs
-um5, wr5, jo5, th5 = WT(5, 'umpire'), WT(5, 'warns'), WT(5, 'joking'), WT(5, 'thinks')
-stadium(S(5) - 0.1, S(6) + 0.1, 0.9, 30); grasssteps(um5, 2, 0.3, 0.5); cue('umpire steps in', um5); murmur(wr5, 0.55, 0.9, 3.0, 0.8); cue('umpire speaks', wr5)
-softblock(WT(5, 'coming') + 0.1, 0.5); laugh(th5, 0.95, S(6) - th5 + 0.25, 33.5); laugh(jo5, 0.3, 0.7, 0.9, 'tavern:467963', 0.95); cue('laughter (joking)', th5)
-# ==== 6 THE KEEPER shakes his head
-kp6, sh6, hd6 = WT(6, 'wicketkeeper'), WT(6, 'shaking'), WT(6, 'head'); stadium(S(6) - 0.1, S(7) + 0.1, 0.95, 12)
+place(thump(110, 0.2, 0.05), rk4, 0.3); bounce(WT(4, 'bowler') + 0.05, 0.5); cue('bowler bounces the ball in his hand', WT(4, 'bowler'))
+rec('impact:477413', tr4 + 0.05, 0.3, 0.15, 100, 2600, 2); cue('ball into palm (Trevor)', tr4); grasssteps(wk4 - 0.05, 3, 0.25, 0.6, 2); cue('walks over (walks)', wk4)
+trundle(al4, WT(4, 'ground', end=True), 0.6); cue('hint of the roll, under the captain (along)', al4)
+# ==== 5 THE UMPIRE warns him, Brian answers: both really speak, so nothing talks under them
+um5, br5, jo5 = WT(5, 'umpire'), WT(5, 'brian'), WT(5, 'joking', end=True)
+stadium(S(5) - 0.1, S(6) + 0.1, 0.9, 30); grasssteps(um5, 3, 0.3, 0.5); cue('umpire steps in', um5); softblock(br5 + 0.05, 0.5); cue('bat taps (Brian)', br5)
+laugh(jo5 + 0.03, 0.5, 0.75, 33.5); cue('fielders chuckle (after joking)', jo5 + 0.03)
+# ==== 6 THE KEEPER shakes his head, then shouts
+kp6, sh6 = WT(6, 'wicketkeeper'), WT(6, 'shaking'); stadium(S(6) - 0.1, S(7) + 0.1, 0.95, 12)
 rec('impact:477413', kp6, 0.4, 0.18, 100, 2600, 1); cue('gloves clap together', kp6)
 for j in range(3): whizz(sh6 + 0.2 * j, 0.32, 0.26, 1.0 + 0.1 * (j % 2), 'whoosh:794818', j)
-cue('head shakes', sh6); gasp(kp6 + 0.25, 0.4, 0.95); groan(hd6 - 0.05, 0.42, 1, 0.9); cue('uneasy crowd (head)', hd6)
+cue('head shakes', sh6); groan(kp6 + 0.3, 0.4, 1, 0.9); cue('uneasy crowd (wicketkeeper)', kp6 + 0.3); gasp(WT(6, 'it', end=True) + 0.04, 0.35, 0.95); cue('crowd gasp (after his shout)', WT(6, 'it', end=True) + 0.04)
 # ==== 7 THE LAST BALL: hush, trundle, block, bat thrown
 tv7, tl7, ba7, tr7, gr7, bl7, tw7, bt7 = WT(7, 'trevor'), WT(7, 'told'), WT(7, 'ball'), WT(7, 'trundles'), WT(7, 'grass'), WT(7, 'blocks'), WT(7, 'throws'), WT(7, 'bat')
-stadium(S(7) - 0.1, S(8) + 0.1, 1.05, 48); grasssteps(tv7, 4, 0.3, 0.5); cue('Trevor walks up', tv7); murmur(tl7 - 0.1, 0.2, 0.4)
+stadium(S(7) - 0.1, S(8) + 0.1, 1.05, 48); grasssteps(tv7, 4, 0.3, 0.5); cue('Trevor walks up', tv7)
 duck(tl7 + 0.15, bl7 - 0.05, 0.12, 0.3); beds('wind:844604', tl7 + 0.1, bl7, 0.012, 150, 1200, 8); cue('HUSH', tl7 + 0.15)
 rec('sheets:435293', ba7 - 0.02, 0.25, 0.25, 200, 2600); trundle(ba7 + 0.14, bl7 - 0.02, 1.25, 10.5, 5.5); cue('TRUNDLE (trundles along the grass)', tr7)
 softblock(bl7, 1.0); cue('dead block (blocks)', bl7); groan(bl7 + 0.2, 0.55, 0, 1.0); cue('crowd ohh', bl7 + 0.2)
@@ -256,7 +255,7 @@ softblock(un10 + 0.25, 0.7); clap(un10 + 0.3, ov10 + 0.35, 0.8); cue('bat, gentl
 whizz(ov10, 0.55, 0.36, 0.95, 'whoosh:794818'); bounce(ov10 + 0.35, 0.7); bat(WT(10, 'over') + 0.02, 0.75); cue('overarm: whoosh, bounce, bat (over)', ov10); clap(WT(10, 'over') + 0.1, no10 + 0.4, 0.7, 5)
 paper(no10 + 0.1, 0.5, 0.45, 0); cue('book page turns (nobody)', no10 + 0.1)
 for j in range(2): rec('sheets:435293', cx10 + 0.18 * j, 0.32, 0.16, 500, 4000, j, 1.7); place(tick(1500), cx10 + 0.18 * j, 0.15)
-cue('quill, a line not struck (crossed)', cx10); paper(ru10 + 0.05, 0.5, 0.4, 1); cue('page (rules)', ru10); murmur(wa10 - 0.15, 0.4, 0.8, 3.0, 0.82); cue('umpire tells him (warn)', wa10); softblock(fi10 + 0.05, 0.5)
+cue('quill, a line not struck (crossed)', cx10); paper(ru10 + 0.05, 0.5, 0.4, 1); cue('page (rules)', ru10); grasssteps(wa10 - 0.05, 2, 0.28, 0.5); cue('umpire steps up (warn)', wa10); softblock(fi10 + 0.05, 0.5)
 # ==== 11 PHYSICS: the ball that bounces, the ball that doesn't
 bn11, ub11, rl11, nv11, fl11 = WT(11, 'bounces'), WT(11, 'underneath'), WT(11, 'rolling'), WT(11, 'never'), WT(11, 'floor')
 stadium(S(11) - 0.1, S(12) + 0.1, 0.8, 26); whizz(WT(11, 'normal'), 0.35, 0.5, 0.9); bounce(bn11, 1.0); cue('BOUNCE (bounces)', bn11); place(pop(430, 0.13), bn11 + 0.12, 0.2)
@@ -267,19 +266,34 @@ tr12, hr12, bw12, bl12 = WT(12, 'trying'), WT(12, 'home'), WT(12, 'bowling'), WT
 beds('tavern:178525', S(12) - 0.1, S(13) + 0.1, 0.045, 150, 2400, 40); beds('hum:432712', S(12) - 0.1, S(13) + 0.1, 0.025, 90, 1200, 5); lane(S(12) - 0.05, bl12 - 0.02, 0.95); cue('BOWLING BALL ROLLS', S(12))
 whizz(hr12, 0.5, 0.4, 0.8, 'whoosh:794818', 1); cue('baseball swing misses (home run)', hr12); pins(bl12, 1.0); cue('PINS (ball)', bl12)
 # ==== 13 BANNED; the prime minister; yellow
-bn13, pm13, ca13, cw13, ri13, yl13 = WT(13, 'banned'), WT(13, 'prime'), WT(13, 'called'), WT(13, 'cowardice'), WT(13, 'right'), WT(13, 'yellow')
+bn13, pm13, fu13, cw13, ri13, yl13 = WT(13, 'banned'), WT(13, 'prime'), WT(13, 'furious'), WT(13, 'cowardice', end=True) + 0.05, WT(13, 'right'), WT(13, 'yellow')   # cw13: just after his line
 beds('tavern:455732', S(13) - 0.1, pm13 + 0.2, 0.03, 150, 1800, 2); beds('hum:432712', S(13) - 0.1, S(14) + 0.1, 0.02, 90, 1200, 20); paper(S(13) + 0.1, 0.5, 0.4, 1); cue('rulebook opened', S(13) + 0.1)
 whizz(bn13 - 0.24, 0.35, 0.26); stamp(bn13, 1.15); cue('RUBBER STAMP (banned)', bn13); shape('crowd:811103', bn13 + 0.1, pm13 + 0.4, [(bn13 + 0.1, 0), (bn13 + 0.35, 0.07), (pm13 + 0.4, 0)], 150, 3000, 6)
 beds('tavern:178525', pm13 - 0.1, S(14) + 0.1, 0.05, 150, 2300, 12); cue('press room (prime minister)', pm13)
-for j, t in enumerate((pm13 + 0.1, ca13 + 0.1, cw13 + 0.35, WT(13, 'australia') + 0.1)): rec('camera:579884', t, 0.4, 0.16, 400, 4500, j % 4); cue(f'camera shutter {j + 1}', t)
-rec('impact:799644', cw13, 0.7, 0.25, 70, 2600); place(thump(100, 0.2, 0.05), cw13, 0.4); cue('fist on the desk (cowardice)', cw13); gasp(cw13 + 0.12, 0.4, 1.05)
+for j, t in enumerate((pm13 + 0.1, fu13 - 0.12, cw13 + 0.12, WT(13, 'australia') + 0.1)): rec('camera:579884', t, 0.4, 0.16, 400, 4500, j % 4); cue(f'camera shutter {j + 1}', t)
+for t, q in ((fu13 + 0.08, 0.6), (cw13, 0.85)): rec('impact:799644', t, 0.7 * q, 0.25, 70, 2600); place(thump(100, 0.2, 0.05), t, 0.4 * q); cue('fist on the desk (furious, after cowardice)', t)
+gasp(cw13 + 0.1, 0.35, 1.05)
 whizz(ri13, 0.3, 0.3, 1.1); laugh(yl13 - 0.1, 0.95, S(14) - yl13 + 0.4, 33.5); cue('room laughs (yellow)', yl13 - 0.1)
 # ==== 14 CTA: two brothers, two verdicts
 cl14, co14 = WT(14, 'clever'), WT(14, 'cowardly'); stadium(S(14) - 0.1, D_ + 0.2, 1.05, 10); clap(cl14 - 0.1, co14, 1.0, 4); bat(cl14, 0.5); cue('applause for one (clever)', cl14)
 boo(co14 - 0.15, co14 + 0.3, D_ + 0.2, 0.8, 2); softblock(co14 + 0.02, 0.6); cue('boo for the other (cowardly)', co14)
 
+# ---- characters speaking for themselves: every bus drops well under each spoken line (TOP, the radio clicks round a line, does not)
+LINES = []
+for i, b in enumerate(B):
+    for w in b['words']:
+        sp = w.get('speaker') or 'narrator'
+        if sp == 'narrator': continue
+        if LINES and LINES[-1][0] == sp and LINES[-1][3] == i: LINES[-1][2] = w['e']
+        else: LINES.append([sp, w['s'], w['e'], i])
+def under(bus, g, up):   # quiet from just before each line to its end, back over `up` s
+    t = np.arange(len(bus)) / SR; q = np.ones(len(bus))
+    for _, a, b, _i in LINES: q = np.minimum(q, np.interp(t, [a - 0.14, a - 0.03, b, b + up], [1, g, g, 1]))
+    bus *= q
+under(bed, 0.6, 0.3); under(hit, 0.32, 0.05)
+
 # ---- balance and mix
-raw = (bed + hit)[:N]; end = int(D_ * SR); k = int(0.12 * SR); out = np.ones(N); out[end - k:end] = np.linspace(1, 0, k); out[end:] = 0   # ends 0.3 s after the last word
+raw = (bed + hit + top)[:N]; end = int(D_ * SR); k = int(0.12 * SR); out = np.ones(N); out[end - k:end] = np.linspace(1, 0, k); out[end:] = 0   # ends 0.3 s after the last word
 def tpk(x, k=4):   # per-sample true-peak magnitude (4x band-limited upsampling)
     Y = np.zeros(len(x) * k // 2 + 1, complex); X = np.fft.rfft(x); Y[:len(X)] = X; return np.abs(np.fft.irfft(Y, len(x) * k) * k).reshape(-1, k).max(1)
 def limit(vo, sfx):   # zero-latency limiter: holds what would pass about -1.8 dBTP once the mix is at audio.sh's -14.5 LUFS (so loudnorm is one linear gain)
@@ -308,5 +322,6 @@ for i in range(len(B)):
     for t, n in sorted(CUES):
         if S(i) - 0.15 <= t < s.stop / SR - (0.15 if i + 1 < len(B) else 0) or (i == 0 and t < 0):
             q = slice(max(0, int(t * SR) - 2400), int((t + 0.25) * SR)); print(f'      {t:6.2f}  {n:44s} peak {pdb(sfx[q]):6.1f}  rms {db(sfx[q]):6.1f} dB')
+for sp, a, b, _i in LINES: q = slice(int(a * SR), int(b * SR)); print(f'line {sp:9s} {a:6.2f}-{b:6.2f}  voice {db(vo[q]):6.1f}, effects {db(sfx[q]):6.1f}, gap {db(vo[q]) - db(sfx[q]):5.1f} dB')
 if SUBST: print('stand-ins (id not found, longest in folder used):', ', '.join(sorted(SUBST)))
 if MISSING: print('WARNING: no recordings for', ', '.join(sorted(MISSING)), f'under {lib.root}: cues skipped (does EP/assets.txt fetch sfx-v1?)')
