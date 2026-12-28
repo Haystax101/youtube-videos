@@ -398,7 +398,7 @@ export function creek(T, o = {}) {
     const bed = k.mesh(new T.PlaneGeometry(120, 12).rotateX(-Math.PI / 2), M.mudL, 0, -0.6, -5.8, { ink: 'none', cast: false, keep: true }); bed.userData.noCheck = true; }
   // the water: a gently moving sheet with ripples and glints
   const wt = waterTex(T), wm = S({ map: cloneTex(wt.map, 18, 2), normalMap: cloneTex(wt.normalMap, 18, 2), normalScale: new T.Vector2(0.7, 0.7), roughness: 0.08, metalness: 0.15, transparent: true, opacity: 0.88, color: '#ffffff', emissive: '#0c4a60', emissiveIntensity: 0.15 });
-  { const w = new T.Mesh(new T.PlaneGeometry(120, 11, 1, 1).rotateX(-Math.PI / 2), wm); w.position.set(0, WATER_Y, -5.8); w.receiveShadow = true; w.userData.keep = true; w.userData.noCheck = true; w.userData.noFit = true; w.userData.inkClass = 'hidden'; root.add(w);
+  { const w = new T.Mesh(new T.PlaneGeometry(120, 11, 1, 1).rotateX(-Math.PI / 2), wm); w.position.set(0, WATER_Y, -5.8); w.userData.wade = true; w.receiveShadow = true; w.userData.keep = true; w.userData.noCheck = true; w.userData.noFit = true; w.userData.inkClass = 'hidden'; root.add(w);
     upd.push((t) => { wm.map.offset.set(t * 0.012, Math.sin(t * 0.4) * 0.01); wm.normalMap.offset.set(-t * 0.02, t * 0.008); }); }
   // glints: little star sprites that twinkle on the water (pure in t)
   { const gt = cache(T, 'glint', () => canvasTex(T, 64, 64, (x, w, h) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 30); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,240,.6)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#ffffff'; x.fillRect(30, 4, 4, 56); x.fillRect(4, 30, 56, 4); }));

@@ -70,7 +70,9 @@ keep the renderer, light, camera, focus, FX, caption and render plumbing exactly
 - Split the build across parallel Opus agents (never Fable), one owner per file: new reusable sets or props in this
   folder, shots in the page, `score.py` + `mixep.py` + `audio.sh`. Review their stills as they land.
 - Stage characters as a function of time per set; cameras only in shots; compute positions analytically.
-- Stills: `node EP/rend.cjs stills t1,t2`; `node tools/check_overlap.cjs $PWD/EP/page.html 0.1` = 0 overlaps.
+- Stills: `node EP/rend.cjs stills t1,t2`; `node tools/check_overlap.cjs $PWD/EP/page.html 0.1` = 0 overlaps, and
+  `node tools/check_contact.cjs EP/page.html` = 0 contact faults (legs through seats, sheets, walls, floors; contents poking out of
+  containers: list those pairs in `window.QA.inside`). Sitting takes `{ seat, edge }`, legs under a sheet take `{ tuck: true }`.
 - Full render: `render-set-request.txt` (8 GitHub runners; `local: 2` hands two parts to george's Mac when it is
   connected). Then `python3 tools/qa.py EP --fix` and the contact-sheet review.
 

@@ -191,6 +191,9 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
    `rend.cjs stills t1,t2,...` and a contact sheet with `sheet.py` (one still every 1-2 s), and run
    `node tools/check_overlap.cjs EP/page.html` (the template already sets `window.QA` and
    `window.NODRAW`): 0 overlaps before the full render. Big heads need about 1 m between people.
+   Also run `node tools/check_contact.cjs EP/page.html`: 0 contact faults (george, 2026-12-28: legs through bedsheets, chairs or
+   walls, and objects that stick out of the container they were put into). List everything the story puts into something in
+   `window.QA.inside` (`[{ item, container }]`), or the check can only guess.
 6. Narration must spell out exactly what is spoken (george, 2026-11-26: "Mt. Gox" was read as a
    sentence end): no abbreviations with periods, digits, symbols or bare acronyms, and phonetic
    `pronounce` entries for names. `tts.py` runs `tools/lint_voice.py` first and stops on errors.
@@ -205,7 +208,8 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
    full render on 8 GitHub runners via `render-set-request.txt` (see "Set videos" below and the
    `make-set-video` skill); render locally only if Actions fails.
    Then the **quality gate** (`qa-video` skill): `python3 tools/qa.py EP --fix` must have no FAIL, and
-   you review its contact sheet (`EP/qa/contact.jpg`) against this bar before delivery.
+   you review its contact sheet (`EP/qa/contact.jpg`) and the leg and fault close-ups (`EP/qa/legs.jpg`, `EP/qa/faults.jpg`)
+   against this bar before delivery.
 7. Append a row to `episodes/LOG.md`, commit the script and any code changes to `main`
    (never commit .mp4/.wav), push.
 8. Deliver (only after the quality gate passed): copy the video to `/mnt/project-files/gary-tries-it/NNN-slug.mp4` and post it
@@ -299,7 +303,8 @@ established style (george, 2026-12-02: "their style seems to work so i think we 
    story's world used as escalating motifs, a place bed under every scene, a themed cue per scene, near-silence
    before the turn (george agreed the SFX were "not intriguing"). Tone-built or recorded SFX, never filtered noise.
 5. Render on 8 GitHub runners via `render-set-request.txt` (make-set-video skill). Quality gate: `qa-video` skill,
-   `python3 tools/qa.py EP --page EP/page.html --fix` with no FAIL, plus your review of `EP/qa/contact.jpg` against the
+   `python3 tools/qa.py EP --page EP/page.html --fix` with no FAIL (it includes the contact check: legs through seats, sheets or walls, and contents sticking out of
+   containers; list those pairs in `window.QA.inside`), plus your review of `EP/qa/contact.jpg`, `legs.jpg` and `faults.jpg` against the
    bar (high fidelity, vibrant, nothing that looks unrealistic or cheap, readable maps and screens).
 6. Append a row to `episodes/dark/LOG.md`, commit script, timeline and code to `main` (never .mp4/.wav), push.
 7. Deliver: re-encode (`-crf 20 -maxrate 16M -bufsize 32M`) to `/mnt/project-files/dark-stories/NNN-slug.mp4` plus

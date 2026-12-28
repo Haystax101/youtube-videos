@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><title>contact check fixture</title>
+<!-- Known good and bad staging for tools/check_contact.cjs. One case per second, the expected answer is in CASES. Run:
+     node tools/tests/contact_test.cjs -->
+<style>body{margin:0;background:#cfe2f6}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { makeSticky } from '../../prototypes/ricks-look/sticky.js';
+const V = (x, y, z) => new THREE.Vector3(x, y, z), W = 1080, H = 1920;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); document.body.append(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#cfe2f6'); scene.add(new THREE.HemisphereLight('#fff', '#889', 2.4)); const sun = new THREE.DirectionalLight('#fff', 2); sun.position.set(2, 4, 3); scene.add(sun);
+const cam = new THREE.PerspectiveCamera(38, W / H, 0.05, 100), mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, ...o });
+const c = makeSticky(THREE, { seed: 4, costume: { base: '#c8442e' } }); scene.add(c.root);
+const box = (g, w, h, d, col, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof col === 'string' ? mat(col) : col); m.position.set(x, y, z); g.add(m); return m; };
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12).rotateX(-Math.PI / 2), mat('#8a6a4a')); scene.add(floor);
+const group = (n, f) => { const g = new THREE.Group(); g.name = n; f(g); scene.add(g); return g; };
+const chair = group('chair', (g) => { box(g, 0.46, 0.05, 0.46, '#2f6a9a', 0, 0.425, 0.02); box(g, 0.46, 0.6, 0.05, '#2f6a9a', 0, 0.75, -0.24); for (const x of [-0.2, 0.2]) for (const z of [-0.18, 0.22]) box(g, 0.04, 0.4, 0.04, '#5a4030', x, 0.2, z); });
+const bed = group('bed', (g) => { box(g, 1.0, 0.45, 2.1, '#f2ecdc', 0, 0.225, 0.4); const s = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 16).scale(0.9, 0.42, 1.5), mat('#6a9ad8', { side: 2 })); s.name = 'sheet'; s.position.set(0, 0.45, 0.72); g.add(s); });
+const wall = group('wall', (g) => box(g, 3, 3, 0.1, '#d8a860', 0, 1.5, 0));
+const pail = (g) => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.36, 28, 1, true), mat('#c8ccd4', { side: 2 })); p.name = 'pail'; p.position.y = 0.18; g.add(p); const b = new THREE.Mesh(new THREE.CircleGeometry(0.15, 28).rotateX(-Math.PI / 2), p.material); b.name = 'pail'; b.position.y = 0.01; g.add(b); };
+const pailG = group('pail', pail), ball = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 14), mat('#e84a3a')); ball.name = 'ball'; scene.add(ball);
+const loaf = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.12), mat('#e0a050')); loaf.name = 'loaf'; scene.add(loaf);
+const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.8, 10), mat('#3a8a4a')); stem.name = 'stem'; scene.add(stem);
+const crate = group('crate', (g) => { const m = mat('#b98a50'); box(g, 0.6, 0.03, 0.4, m, 0, 0.015, 0); for (const s of [-1, 1]) { box(g, 0.6, 0.3, 0.03, m, 0, 0.15, s * 0.19); box(g, 0.03, 0.3, 0.4, m, s * 0.29, 0.15, 0); } });
+const lid = box(scene, 0.62, 0.03, 0.42, '#8a5a2a', 0, 0.31, 0); lid.name = 'lid';
+const all = [c.root, chair, bed, wall, pailG, ball, loaf, stem, crate, lid];
+const show = (...o) => { all.forEach((x) => (x.visible = o.includes(x))); }, look = (p, l) => { cam.position.copy(p); cam.lookAt(l); cam.updateMatrixWorld(true); };
+const P = V(0, 0, 0); let inside = [];
+const person = (pose, o = {}, p = P, ry = 0.3) => c.place(null, p, ry, pose, 'neutral', 1, { still: true, ...o }), wide = () => look(V(1.6, 1.5, 4.2), V(0, 0.8, 0)), near = () => look(V(0.5, 0.75, 1.7), V(0, 0.2, 0));
+// [name, expected: '' | 'legs' | 'contents', act]
+const CASES = [
+  ['stands on the floor', '', () => { show(c.root); person('idle'); wide(); }],
+  ['sits on a chair', '', () => { show(c.root, chair); person('sit', { seat: 0.45 }, P, 0); wide(); }],
+  ['legs go down through the seat', 'legs', () => { show(c.root, chair); person('sit', { seat: 0.45, fl: [-0.11, 0.33, 0.1], fr: [0.11, 0.33, 0.1] }, P, 0); wide(); }],
+  ['legs in bed poke out of the sheet', 'legs', () => { show(c.root, bed); person('lie', { seat: 0.55 }, V(0, 0, -0.1), 0); wide(); }],
+  ['tucked in, legs under the sheet', '', () => { show(c.root, bed); person('lie', { seat: 0.55, tuck: true }, V(0, 0, -0.1), 0); wide(); }],
+  ['a kick through a wall', 'legs', () => { show(c.root, wall); wall.position.z = 0.25; person('idle', { fr: [0.12, 0.5, 1.0] }, P, 0); look(V(3.6, 1.4, 1.2), V(0, 0.8, 0.2)); }],
+  ['feet sunk in the floor', 'legs', () => { show(c.root); person('idle', {}, V(0, -0.2, 0)); wide(); }],
+  ['ball inside a pail', '', () => { show(pailG, ball); ball.position.set(0, 0.13, 0); ball.scale.setScalar(1); near(); }],
+  ['ball too big for the pail', 'contents', () => { show(pailG, ball); ball.position.set(0, 0.18, 0); ball.scale.setScalar(2.1); near(); }],
+  ['a stem standing out of the open top', '', () => { show(pailG, stem); stem.position.set(0, 0.42, 0); stem.rotation.set(0, 0, 0.12); near(); }],
+  ['loaf through the pail wall', 'contents', () => { show(pailG, loaf); loaf.position.set(0, 0.2, 0); near(); }],
+  ['loaf in a crate', '', () => { show(crate, loaf); loaf.position.set(0, 0.09, 0); near(); }],
+  ['stem through the crate lid', 'contents', () => { show(crate, stem, lid); stem.position.set(0, 0.2, 0); stem.rotation.set(0, 0, 0.9); near(); }],
+  ['declared pair: ball through the lid', 'contents', () => { show(crate, ball, lid); ball.scale.setScalar(1); ball.position.set(0, 0.3, 0); inside = [{ item: ball, container: lid }]; near(); }],
+];
+window.CASES = CASES.map(([n, e]) => [n, e]); window.DURATION = CASES.length; window.SHOTS = CASES.map((_, i) => i);
+window.QA = { scene, camera: cam, THREE, actors: () => (c.root.visible ? [{ name: 'gary', root: c.root, head: c.head, seat: chair }] : []), inside: () => inside };
+window.renderFrame = (t) => { inside = []; CASES[Math.min(CASES.length - 1, Math.floor(t))][2](); scene.updateMatrixWorld(true); if (window.NODRAW) return; r.render(scene, cam); };
+renderFrame(0); window.READY = true;
+</script>

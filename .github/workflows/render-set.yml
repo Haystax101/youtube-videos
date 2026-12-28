@@ -159,14 +159,14 @@ jobs:
         run: |
           python3 tools/qa.py "$EP" --fix || echo "::warning::QA found problems, see qa.json in the release"
           if [ -f "$EP/video.fixed.mp4" ]; then mv "$EP/video.fixed.mp4" "$EP/video.mp4"; fi
-          cp "$EP/qa/qa.json" "$EP/qa/contact.jpg" "$EP/" 2>/dev/null || true
+          for f in qa.json contact.jpg faults.jpg legs.jpg touching.json; do cp "$EP/qa/$f" "$EP/" 2>/dev/null || true; done
       # Claude sessions can't reach the artifact storage host, so publish to a pre-release.
       - name: Publish to release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           NAME="$(basename "$EP")"; TAG="render-$NAME-${{ github.run_id }}"
-          EXTRA=""; for f in qa.json contact.jpg frame_guard.json; do [ -f "$EP/$f" ] && EXTRA="$EXTRA $EP/$f"; done
+          EXTRA=""; for f in qa.json contact.jpg faults.jpg legs.jpg touching.json frame_guard.json; do [ -f "$EP/$f" ] && EXTRA="$EXTRA $EP/$f"; done
           gh release create "$TAG" "$EP/video.mp4" $EXTRA --prerelease \
             --title "Render: $NAME" --notes "Rendered by run ${{ github.run_id }} on $PARTS machines" --target "${{ github.event.repository.default_branch }}"
           gh release list --limit 100 --json tagName,isPrerelease,createdAt \
