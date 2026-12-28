@@ -1,0 +1,243 @@
+{
+ "title": "England asked the referee how to play rugby",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael",
+  "referee": "bm_george",
+  "player": "bm_lewis"
+ },
+ "speed": 1.2,
+ "cb_speed": 1.2,
+ "tail": 0.3,
+ "music": {
+  "mood": "none"
+ },
+ "pronounce": {},
+ "label": "*HOW* DO WE PLAY?",
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "hook": true,
+   "label": "*HOW* DO WE PLAY?",
+   "lines": [
+    {
+     "text": "England asked the referee how to play rugby. Mid match."
+    }
+   ]
+  },
+  {
+   "id": "setting",
+   "hold": 0.05,
+   "label": "TWICKENHAM, *2017*",
+   "lines": [
+    {
+     "text": "England have won sixteen games in a row. Today they're playing Italy, who finished last the year before."
+    }
+   ]
+  },
+  {
+   "id": "secret",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Nobody gives Italy a chance. But their coaches have found a hole in the rules."
+    }
+   ]
+  },
+  {
+   "id": "normal",
+   "hold": 0.05,
+   "label": "*KICK OFF*",
+   "lines": [
+    {
+     "text": "The game starts. An England player gets tackled, and puts the ball down for his teammates. Totally normal."
+    }
+   ]
+  },
+  {
+   "id": "wrongside",
+   "hold": 0.05,
+   "label": "WRONG *SIDE*",
+   "lines": [
+    {
+     "text": "But when they go to pass it, there's an Italian standing in the way. On England's side of the ball."
+    }
+   ]
+  },
+  {
+   "id": "again",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Next tackle, it happens again. Blue shirts are strolling around behind England like they're lost."
+    }
+   ]
+  },
+  {
+   "id": "offside",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The whole crowd is screaming offside. The referee says, play on."
+    }
+   ]
+  },
+  {
+   "id": "ask",
+   "hold": 0.05,
+   "label": "*REAL* QUOTE",
+   "lines": [
+    {
+     "text": "So England's players go and ask him what they're supposed to do."
+    },
+    {
+     "speaker": "referee",
+     "text": "I'm a referee, not a coach."
+    }
+   ]
+  },
+  {
+   "id": "half",
+   "hold": 0.05,
+   "label": "HALF TIME",
+   "lines": [
+    {
+     "text": "By half time, England are losing."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So how is this not cheating?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "label": "THE *RUCK*",
+   "lines": [
+    {
+     "text": "You see, after a tackle, both teams normally pile in and push over the ball. It's called a ruck. And it draws an invisible line that nobody's allowed to cross."
+    }
+   ]
+  },
+  {
+   "id": "loophole",
+   "hold": 0.05,
+   "label": "NO PILE, *NO LINE*",
+   "lines": [
+    {
+     "text": "But a ruck needs players from both teams. So Italy just didn't join in. No pile, no line. They could walk right round the back."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like a tug of war, where the other team never picks up the rope."
+    }
+   ]
+  },
+  {
+   "id": "fix",
+   "hold": 0.05,
+   "label": "SECOND HALF",
+   "lines": [
+    {
+     "text": "In the second half, England finally work it out. If nobody's in the pile, just run straight through the middle. They win easily."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "label": "MONTHS *LATER*",
+   "lines": [
+    {
+     "text": "Italy lost the game. But they'd broken rugby. Months later, the rule was rewritten, so nobody could ever do it again."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So, genius, or cheating?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "none",
+   "character": "flat",
+   "narrator": "chatterbox_michael",
+   "format": "no_gary",
+   "premise": "true_history",
+   "look": "ricks",
+   "sets": "blender_baked",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "open_action": "action_0_5s",
+   "theme": "everyone_knows_x_undone_by_rule",
+   "audience": "uk",
+   "ending_cta": "pick_side",
+   "speed": 1.2,
+   "hook_form": "statement",
+   "post_time": "18:00",
+   "title_form": "story",
+   "ending": "twist",
+   "words": 255
+  },
+  "hypothesis": "Batch of 10 on 'something everyone knows, undone by one strange rule, trick or loophole' (george 28 Dec). A UK rugby subject told so a non-fan follows it. Assigned speed 1.28 and hook question were overridden: the rule needs a listenable pace, and george wants the impossible moment stated in under 10 words.",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 5,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "26 Feb 2017, Twickenham, Six Nations: Italy did not contest rucks after tackles, so no ruck formed and there was no offside line; their players stood among England's.",
+    "source": "ESPN 'Italy make Six Nations doubters stop, think with ruckless riddle'; Irish Times 'Q&A: What is the controversy surrounding Italy's tactics?'"
+   },
+   {
+    "claim": "James Haskell asked referee Romain Poite what they needed to do to make it a ruck; he replied 'I can't say, I'm a referee, I'm not a coach' (PA) / 'I am a referee, not a coach' (AP). Hartley, Farrell and Care also asked him. The hook compresses this.",
+    "source": "Sporting Life/PA match report; AP via Yahoo 'England solves Italian puzzle'"
+   },
+   {
+    "claim": "Italy led 10-5 at half time, the first time they had led England at the break at Twickenham; England won 36-15, playing more directly after the break.",
+    "source": "PA match report; AP; sixnationsrugby.com"
+   },
+   {
+    "claim": "The crowd kept screaming offside at the referee.",
+    "source": "Rugby World 'What's hot and what's not'"
+   },
+   {
+    "claim": "World Rugby said the referee applied the law correctly: a ruck needed one or more players from each team, on their feet, over the ball.",
+    "source": "Irish Times 'World Rugby give backing to referee Romain Poite'"
+   },
+   {
+    "claim": "From 1 Aug 2017 (trial; law in 2018) the offside line forms once one player on their feet is over the ball, so the tactic no longer works.",
+    "source": "ESPN 'World Rugby rubber-stamps six law amendments'; Scottish Rugby"
+   },
+   {
+    "claim": "England were on 16 wins in a row before the game (17 after it, 18 after Scotland on 11 March 2017); Italy finished last in the 2016 Six Nations.",
+    "source": "Wikipedia 'History of the England national rugby union team', '2016 Six Nations Championship'"
+   }
+  ]
+ }
+}
