@@ -129,12 +129,18 @@ function act(t) {
       else { const P1 = CR(runX(F1[1]) + 1.6, BP.WATER_Y, WZ - 0.9), q = airBall(t, s2, F1[1] + 0.02, hot(), P1); if (t < F1[1] + 0.02) putBall(BALL, q.p, { ...DRY, spin: t * 14 }, 1.15 * q.k); } } }
   // --- the creek: young YOU ---
   if (creekOn && t < F3[1]) { const ex = [[0, 'laugh'], [JUMP[0], 'laugh'], [JUMP[1], 'happy'], [T.choc, 'laugh']];
-    if (t < JUMP[0]) { const a = CR(RUN0[0], -0.62, RUN0[1]), b = CR(RUN1[0], -0.62, RUN1[1]), k = clamp((t - RUNT[0]) / (RUNT[1] - RUNT[0])), sw = Math.sin(t * 13) * 0.12;
-      if (k > 0) { const p = a.clone().lerp(b, k), yaw = Math.atan2(b.x - a.x, b.z - a.z) - 0.35; YOUNG.root.visible = true; YOUNG.root.position.copy(p); YOUNG.root.rotation.set(0, yaw, 0); YOUNG.face2cam(cam, 0.45);
-        YOUNG.pose('run', t, { dir: 0.9, dist: k * a.distanceTo(b), step: 0.62, hl: [-0.48, 1.35 + sw, 0.2], hr: [0.48, 1.35 - sw, 0.2] }); YOUNG.face(E(ex), t, 0, {}); }
-      else pl(YOUNG, a, RY(30), 'idle', ex, t, {}); }
+    const runTo = (t) => { const a = CR(RUN0[0], -0.62, RUN0[1]), b = CR(RUN1[0], -0.62, RUN1[1]), k = clamp((t - RUNT[0]) / (RUNT[1] - RUNT[0])), sw = Math.sin(t * 13) * 0.12;
+      const p = a.clone().lerp(b, k), yaw = Math.atan2(b.x - a.x, b.z - a.z) - 0.35; YOUNG.root.visible = true; YOUNG.root.position.copy(p); YOUNG.root.rotation.set(0, yaw, 0); YOUNG.face2cam(cam, 0.45);
+      YOUNG.pose('run', t, { dir: 0.9, dist: k * a.distanceTo(b), step: 0.62, hl: [-0.48, 1.35 + sw, 0.2], hr: [0.48, 1.35 - sw, 0.2] }); YOUNG.face(E(ex), t, 0, {}); };
+    if (t < JUMP[0]) { if (t > RUNT[0]) runTo(t);
+      else pl(YOUNG, CR(RUN0[0], -0.62, RUN0[1]), RY(30), 'idle', ex, t, {}); }
     else if (t < JUMP[1]) { const k = (t - JUMP[0]) / (JUMP[1] - JUMP[0]), p = CR(RUN1[0], -0.62, RUN1[1]).lerp(CG(...LAND), k); p.y += 0.95 * 4 * k * (1 - k); const tk = Math.sin(Math.PI * k);
-      pl(YOUNG, p, RY(20), 'idle', ex, t, { still: true, k2cam: 0.8, hl: [-0.5, 1.35 + 0.4 * tk, 0.15], hr: [0.5, 1.35 + 0.4 * tk, 0.15], fl: [-0.16, 0.05 + 0.3 * tk, 0.15], fr: [0.16, 0.05 + 0.2 * tk, -0.1] }); }
+      // take off from exactly where the last running step left him (head, turn), and ease into the leap, so no frame jumps
+      const at = (p, tk) => pl(YOUNG, p, RY(20), 'idle', ex, t, { still: true, k2cam: 0.8, hl: [-0.5, 1.35 + 0.4 * tk, 0.15], hr: [0.5, 1.35 + 0.4 * tk, 0.15], fl: [-0.16, 0.05 + 0.3 * tk, 0.15], fr: [0.16, 0.05 + 0.2 * tk, -0.1] });
+      const headAt = () => { YOUNG.root.updateMatrixWorld(true); return YOUNG.head.getWorldPosition(V(0, 0, 0)); }, u = 1 - ease(0, 0.2, t - JUMP[0]);
+      if (u > 0) { runTo(JUMP[0]); const h0 = headAt(), y0 = YOUNG.root.rotation.y; at(CR(RUN1[0], -0.62, RUN1[1]), 0); const d = h0.sub(headAt()), dy = Math.atan2(Math.sin(y0 - YOUNG.root.rotation.y), Math.cos(y0 - YOUNG.root.rotation.y));
+        at(p.add(d.multiplyScalar(u)), tk); YOUNG.root.rotation.y += dy * u; YOUNG.root.updateMatrixWorld(true); }
+      else at(p, tk); }
     else { const q = ease(JUMP[1], JUMP[1] + 0.09, t), lift = ease(T.choc - 0.12, T.choc + 0.2, t), sq = Math.sin(t * 16) * 0.05 * lift * (1 - ease(T.pud, T.pud + 0.35, t)), p = CG(LAND[0], LAND[1], 0);
       const o = { still: true, k2cam: 0.8, q: q * KQ, fr: crouch(q * KQ) }; pl(YOUNG, p, RY(50), 'kneel', ex, t, o);
       const g0 = CG(LAND[0] + 0.02, LAND[1] + 0.42, 0.03), dig = bell(JUMP[1] + 0.02, JUMP[1] + 0.14, 98, 99, t), rest = [RL(YOUNG, -0.42, 1.1, 0.2), RL(YOUNG, 0.42, 1.1, 0.2)];
@@ -153,7 +159,11 @@ function act(t) {
     let L_ = jp.clone().add(V(0, 0.08, 0.07)), R_ = RL(YOUC, 0.3, 0.75, 0.35).lerp(mudP, plunge).lerp(jp.clone().add(V(0, 0.27, 0.02)), tip).lerp(rest2.clone().add(V(0, 0.07, 0)), reach);
     L_ = L_.lerp(bp.clone().add(V(-0.02, -0.045, -0.06)), rub); R_ = R_.lerp(bp.clone().add(V(-0.05, 0.05 * Math.sin(a), 0.055 + 0.045 * Math.cos(a))), rub);
     const hrT = mix3(mix3(handTo(YOUC, 'r', R_), [0.32, 1.78, -0.2], wind), [0.24, 1.72, 0.55], fling), hlT = mix3(handTo(YOUC, 'l', L_), [-0.42, 1.3, 0.3], wind);
-    pl(YOUC, KP, RY(-48), 'kneel', ex, t, { ...o, hl: hlT, hr: hrT }); YOUC.body.rotation.x = -0.12 * wind + 0.3 * fling + 0.12 * plunge + 0.22 * reach * (1 - rub); YOUC.body.rotation.z = -0.24 * reach * (1 - rub); YOUC.root.updateMatrixWorld(true); look(YOUC, 0.04, 0.16 * (1 - ease(T.jar - 0.2, T.jar, t)));
+    // the lean turns the whole body, legs too, so the feet are turned back by the same amount: they stay planted on the bank
+    const lx = -0.12 * wind + 0.3 * fling + 0.12 * plunge + 0.06 * reach * (1 - rub), lz = -0.24 * reach * (1 - rub), FZ = 0.55, feet = [[-0.11, 0.05 + 0.36 * q, 0.34 * q], crouch(q)], B_ = YOUC.body;   // FZ: the rig flattens foot depth by this
+    B_.updateWorldMatrix(true, false); const flat = B_.matrixWorld.clone(); B_.rotation.x = lx; B_.rotation.z = lz; B_.updateWorldMatrix(true, false);
+    const [fl, fr] = feet.map((f) => { const v = V(f[0], f[1], f[2] * FZ).applyMatrix4(flat).applyMatrix4(B_.matrixWorld.clone().invert()); return [v.x, v.y, v.z / FZ]; });
+    pl(YOUC, KP, RY(-48), 'kneel', ex, t, { ...o, fl, fr, hl: hlT, hr: hrT }); YOUC.body.rotation.x = lx; YOUC.body.rotation.z = lz; YOUC.root.updateMatrixWorld(true); look(YOUC, 0.04, 0.16 * (1 - ease(T.jar - 0.2, T.jar, t)));
     JAR.visible = true; JAR.position.copy(jp); JAR.rotation.set(0, YOUC.root.rotation.y, 0); JAR.scale.setScalar(1.25); JAR.userData.set({ lid: 0, fill: lerp(0.12, 0.9, ease(T.scoop + 0.2, T.jar, t)) }); JAR.updateMatrixWorld(true);
     if (t < T.jar + 0.05 && t > T.scoop) { GLOB.visible = true; GLOB.position.copy(hw(YOUC, 'r')).add(V(0, 0.03, 0)); GLOB.scale.setScalar(1.2); GLOB.updateMatrixWorld(true); }
     const mud = ease(T.on, T.gone, t), wet = 0.9 * Math.sin(Math.PI * clamp((t - T.on + 0.1) / (T.gone + 0.15 - T.on))), st = { mud, wet, spin: Math.sin(a) * 0.5 + t * 1.5, spinY: 0.5 };

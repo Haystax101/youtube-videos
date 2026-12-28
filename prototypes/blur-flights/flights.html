@@ -158,6 +158,7 @@ function travel(t0, t1) { setP(t0); const pts = []; for (const [x, y] of [[0, 0]
   setP(t1); let m = 0; for (const [x, y, q] of pts) { const s = q.clone().project(probe); if (s.z > 1) { m = Math.max(m, 400); continue; } m = Math.max(m, Math.min(600, Math.hypot((s.x - x) * W / 2, (s.y - y) * H / 2))); } return m; }
 const NMAX = window.NMAX || 26;
 window.renderFrame = (t) => {
+  if (!window.LAST || Math.abs(t - window.LAST.t) > 0.05) renderAt(t);   // after a jump in time (first frame of a render chunk) pose once with the new camera: bodies turn to the camera of the frame before
   const sh = window.NODRAW || window.NOBLUR ? 0 : FL.blur(t) / 30, px = sh ? travel(t - sh / 2, t + sh / 2) : 0, n = px < 4 ? 1 : Math.min(NMAX, Math.max(10, Math.ceil(px / 7)));
   if (n === 1) { renderAt(t); mb.style.display = 'none'; }
   else { const acc = new Float32Array(W * H * 3);

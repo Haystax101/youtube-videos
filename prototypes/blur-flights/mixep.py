@@ -26,4 +26,5 @@ air(F3, 0.38, 2, 1.05); squelch(sc + 0.08, 0.9, 1.4, 0); place(clink(1900), ja +
 rub(on - 0.08, go + 0.02, 0.95, 0.2, 0); place(ding(1760, 0.3, 0.6), go + 0.02, 0.1)
 # the throw, back over the stand, the catch: a clean GLOVE POP and the crowd's roar
 air(F5, 0.6, 0, 0.9); glove(catch, 0.95, 2); cheer(catch + 0.12, 0.5, 0, 1.6); place(ding(2640, 0.3, 0.6), pe + 0.05, 0.12)
+fx *= 0.6   # no music any more, so effects alone set the balance: voice 8+ LU on top (tools/qa.py)
 exec(compile(_src[_b:], '043-master', 'exec'))
