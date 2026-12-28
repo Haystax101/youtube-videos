@@ -13,17 +13,6 @@
   "explore_share": 0.2
  },
  "active": {
-  "music": {
-   "arms": [
-    "epic",
-    "hype",
-    "suspense",
-    "chiptune"
-   ],
-   "set_by": "script.music.mood",
-   "since": "2026-11-26",
-   "why": "george 2026-11-25: every Short so far used the same procedural pluck loop for its style | 2026-11-25 evening: george wants upbeat or dramatic music to match high-stakes content, so the test is narrowed to epic, hype (new), suspense and chiptune; pluck, lofi, musicbox and none dropped."
-  },
   "ending_cta": {
    "arms": [
     "would_you",
@@ -143,6 +132,19 @@
    "winner": "long",
    "date": "2026-11-29",
    "why_decided": "george 2026-11-29 23:18: 'just follow the data. our vids should basically just be ricks clips but based on our own unique fish facts'. Ricks Shorts run 55-65 s, so long (~190-215 words) is the default; short stays available as an explore arm (explore_share)."
+  },
+  "music": {
+   "arms": [
+    "epic",
+    "hype",
+    "suspense",
+    "chiptune"
+   ],
+   "set_by": "script.music.mood",
+   "since": "2026-11-26",
+   "why": "george 2026-11-25: every Short so far used the same procedural pluck loop for its style | 2026-11-25 evening: george wants upbeat or dramatic music to match high-stakes content, so the test is narrowed to epic, hype (new), suspense and chiptune; pluck, lofi, musicbox and none dropped.",
+   "decided": "2026-12-28: ended. george (28 Dec 17:42): \"i thought none of the videos had music to be honest. the baseball one didn't seem to...hence yes let's drop it\". Shorts are sound effects and ambience only from 045 on; set script music.mood \"none\".",
+   "winner": "none (sound effects only)"
   }
  },
  "backlog": [
