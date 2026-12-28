@@ -62,8 +62,13 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
 3. `python3 pipeline/experiments.py assign 3` gives each of today's Shorts its arms for every
    active test (balanced so the least-tested arms run first). Use them exactly; they vary
    several knobs at once on purpose, and the report compares each variable across many videos.
-   Then pick the next idea. **Sole idea source (george, 2026-11-25): the No Such Thing As A Fish
-   fan fact list**, `/mnt/project-files/gary-tries-it/research/fish-master-fact-list.csv`
+   Then pick the next idea. **Theme (george, 2026-12-28): the strangest things that ever happened in sports Americans
+   already love** (baseball, football, basketball, hockey, golf, boxing), building on 040 baseball, our one Short that
+   escaped ~1k views. Test every idea: a stranger gets it from the title alone. Hold one question the viewer needs
+   answered until the end; show the impossible moment in the first 3 s and say it in under 10 words. **Sources
+   (george, 2026-12-28): any source, not only the Fish list**, but every claim is still checked against original
+   sources and credited. Shortlist: `writing/sports-shortlist.md`. The No Such Thing As A Fish fan fact list
+   is still a good lead source: `/mnt/project-files/gary-tries-it/research/fish-master-fact-list.csv`
    (~1,890 one-line facts by episode; if the file is missing, read Google Sheet
    `1f8ITcZz8DfrTDVwY5f1gOphq4wjEu3VJvVqZ1SSjSWU` with the Google Drive connector). Start with the
    unused rows of the shortlist in `writing/fact-catalogue.md`, then scan the list for facts
@@ -130,10 +135,9 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
    - Record `experiment.vars`: every assigned arm plus `ending` (dies / survives / better),
      `premise` (life_change / beneficial / absurd_event / true_history) and `style`, and fill
      the LOG's Ending / CTA column.
-   - **Length: Ricks length by default (george, 2026-11-29 23:18: "our vids should basically just be ricks clips but
-     based on our own unique fish facts"):** ~190-215 words (~55-60 s). About 1 Short in 5 may still try `short`
-     (~100-115 words, ~30 s) as an explore arm. Our viewers watch 18-26 s whatever the length, so judge this test on average view duration x views,
-     not % viewed. Cut escalation beats to fit, never the mystery, pivot or payoff.
+   - **Length: no target (george, 2026-12-28): "it should just be however long it needs to be in order to convey the
+     story".** Don't pad to a minute and don't squeeze the story; cut any beat that doesn't move it. Record the length
+     (seconds and words) in `experiment.vars.length_s` and the LOG.
    - Cold open: beat 1 shows the strangest moment while the paradox is said; then the story runs forwards.
    - Mix in single absurd-event premises ("What happens if you're bitten by 10,000 snakes",
      "you swallow a magnet") alongside life-change ones; at least one of each per day. For
@@ -180,7 +184,7 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
    - Gary is optional in this look: "you" is the viewer, played by a big-head character when the
      story is about something you do; history and animal facts are told straight. Keep the strong
      "you" cold-open hook (bold claim over the most striking image), escalating labels, sourced
-     facts and the assigned CTA. Length follows the Ricks default above; don't pad.
+     facts and the assigned CTA. Length is whatever the story needs; don't pad.
    - **Faces and sets (george, 2026-11-26):** keep the pearly-white faces we already use, and make
      scenes super detailed with angular environments (strong shapes and hard edges, layered detail
      at every distance). See the `make-set-video` skill.
@@ -217,8 +221,8 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
 8. Deliver (only after the quality gate passed): copy the video to `/mnt/project-files/gary-tries-it/NNN-slug.mp4` and post it
    to george with a suggested YouTube title, description and 3-5 hashtags (and the
    YouTube link plus publish time if it was uploaded). The description ends with the credit
-   line "Fact rabbit-hole inspired by No Such Thing As A Fish (episode #N). Sources: ..." with
-   the sources from `experiment.facts`. Never put the podcast's name in the title.
+   line "Sources: ..." with the sources from `experiment.facts`; when the idea came from the Fish list, put
+   "Fact rabbit-hole inspired by No Such Thing As A Fish (episode #N)." before it. Never put the podcast's name in the title.
 
 ## Set videos (one-camera 3D sets)
 
