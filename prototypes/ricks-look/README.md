@@ -66,3 +66,14 @@ keep the renderer, light, camera, focus, FX, caption and render plumbing exactly
 - Stills: `node EP/rend.cjs stills t1,t2`; `node tools/check_overlap.cjs $PWD/EP/page.html 0.1` = 0 overlaps.
 - Full render: `render-set-request.txt` (8 GitHub runners; `local: 2` hands two parts to george's Mac when it is
   connected). Then `python3 tools/qa.py EP --fix` and the contact-sheet review.
+
+## 3D people (test arm, 28 Dec 2026: not the default look)
+george, 28 Dec: "presumably our characters could be models too? this is worth a/b testing if feasible." `people3d.js` puts
+rigged people (Microsoft Rocketbox, MIT, `models/people/`) into a Ricks page. They take the same calls as `makeSticky`, so a
+Short's shots run with either cast. Working example: `prototypes/people3d-test/people.html` (episode 043's shots; `?flat` keeps
+the flat cast).
+- `await P3.load(THREE, names)`, then `P3.person(THREE, makeSticky(THREE, spec), 'Wood_Male_01')`; `inkClass(c.root, 'silhouette')`
+  and leave 3D people out of `TN.wrapScene`'s skip list, so they get the world's light, shadows and outline.
+- Real heads are about a third as wide as the flat ones: frame medium shots about 0.7x as wide (`hold3` in the example).
+- Props sized for flat hands (a drawn finger, for instance) need a real gesture instead (`o.gesture: 'shh'`).
+- Not built: lying down, period clothes, hats. Pack more people or motion clips with `tools/people-pack/pack.mjs`.
