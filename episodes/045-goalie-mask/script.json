@@ -14,26 +14,44 @@
   "Jacques": "Zhahk",
   "Plante": "Plahnt"
  },
- "label": "ONLY *COWARDS* WORE MASKS",
+ "label": "THEIR ONLY GOALIE *REFUSES* TO PLAY",
  "beats": [
   {
    "id": "hook",
    "hold": 0.05,
    "hook": true,
-   "label": "ONLY *COWARDS* WORE MASKS",
+   "label": "THEIR ONLY GOALIE *REFUSES* TO PLAY",
    "lines": [
     {
-     "text": "Hockey goalies used to stop frozen pucks with their bare faces. And only cowards wore masks."
+     "text": "One goalie. No spare. And he won't play."
     }
    ]
   },
   {
-   "id": "setting",
+   "id": "cut",
    "hold": 0.05,
-   "label": "1959",
    "lines": [
     {
-     "text": "It's nineteen fifty nine, and Jacques Plante plays in goal for Montreal, the champions of hockey."
+     "text": "A frozen puck just split his face open. And a whole arena is waiting."
+    }
+   ]
+  },
+  {
+   "id": "condition",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Jacques Plante has one condition. He wants to wear a mask."
+    }
+   ]
+  },
+  {
+   "id": "cowards",
+   "hold": 0.05,
+   "label": "*COWARD!*",
+   "lines": [
+    {
+     "text": "But in nineteen fifty nine, masks are for cowards."
     }
    ]
   },
@@ -43,7 +61,7 @@
    "label": "*150* STITCHES",
    "lines": [
     {
-     "text": "He's already broken his nose twice, cracked both cheekbones, and had about a hundred and fifty stitches."
+     "text": "Never mind that Plante has already broken his nose twice, cracked both cheekbones, and had about a hundred and fifty stitches."
     }
    ]
   },
@@ -52,54 +70,17 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "He does own a mask. He started wearing one after a sinus operation. But his coach only allows it in practice."
+     "text": "He does own a mask. But Coach Blake only allows it in practice. He says it'll block his view."
     }
    ]
   },
   {
-   "id": "view",
-   "hold": 0.05,
-   "lines": [
-    {
-     "text": "Coach Blake says it'll block his view."
-    }
-   ]
-  },
-  {
-   "id": "shot",
-   "hold": 0.05,
-   "label": "NEW YORK",
-   "lines": [
-    {
-     "text": "Then, three minutes into a game in New York, a shot hits him square in the face."
-    }
-   ]
-  },
-  {
-   "id": "stitch",
-   "hold": 0.05,
-   "lines": [
-    {
-     "text": "He gets stitched up in the dressing room. And Montreal doesn't have a spare goalie."
-    }
-   ]
-  },
-  {
-   "id": "deal",
+   "id": "givesin",
    "hold": 0.05,
    "label": "*NO MASK, NO GOALIE*",
    "lines": [
     {
-     "text": "So Plante tells his coach, no mask, no goalie."
-    }
-   ]
-  },
-  {
-   "id": "streak",
-   "hold": 0.05,
-   "lines": [
-    {
-     "text": "Blake gives in. Plante skates out in the mask, Montreal wins, and they don't lose for eleven games."
+     "text": "Tonight, though, Blake has nobody else. So he gives in, and Plante skates out in the mask."
     }
    ]
   },
@@ -108,7 +89,7 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "So how does such a thin mask stop a frozen puck?"
+     "text": "But how can something that thin stop a frozen puck?"
     }
    ]
   },
@@ -127,6 +108,15 @@
    "lines": [
     {
      "text": "It's like wearing snowshoes. Same weight, but you don't sink in."
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Montreal wins. And they don't lose for eleven games."
     }
    ]
   },
@@ -164,7 +154,7 @@
    "music": "none",
    "ending_cta": "would_you",
    "speed": 1.2,
-   "hook_form": "statement",
+   "hook_form": "standoff",
    "post_time": "18:00",
    "title_form": "story",
    "character": "flat",
@@ -181,7 +171,7 @@
    "style": "set3d",
    "open_action": "action_0_5s"
   },
-  "hypothesis": "First Short on Blender-baked sets (george approved the dressing room, 28 Dec). Sound effects only, no music, and flat cast, both at george's request, so music and character arms from assign were overridden.",
+  "hypothesis": "First Short on Blender-baked sets (george approved the dressing room, 28 Dec). Sound effects only, no music, and flat cast, both at george's request, so music and character arms from assign were overridden. Recut 28 Dec after george said the old opening (goalies used to stop pucks with bare faces) did not hook: now opens on the standoff, one person in an impossible situation.",
   "scores": {
    "fact": 5,
    "arc": 5,
