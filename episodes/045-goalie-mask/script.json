@@ -212,7 +212,8 @@
    "structure": "ricks_spine",
    "camera": "ricks_glides",
    "style": "set3d",
-   "open_action": "action_0_5s"
+   "open_action": "action_0_5s",
+   "speakers": "narrator_plus_characters"
   },
   "hypothesis": "First Short on Blender-baked sets (george approved the dressing room, 28 Dec). Sound effects only, no music, and flat cast, both at george's request, so music and character arms from assign were overridden. Recut 28 Dec: george said the old opening (goalies used to stop pucks with bare faces) did not hook, and that a standoff opening was still too abstract. Now two plain lines a 10-year-old gets first time, over a puck hitting his bare face.",
   "scores": {
@@ -246,6 +247,10 @@
    {
     "claim": "The mask was form-fitting fibreglass, credited to salesman Bill Burchmore; a stiff shell spreads an impact over a larger area.",
     "source": "WBUR 2009; Canada's History 'Made in Canada: Games We Play'"
+   },
+   {
+    "claim": "Spoken lines by Plante, Blake and the player are short paraphrases of their reported positions (no mask, no return; it impairs his vision; only cowards wear masks; one game without it), not quotations. The ban applied to games: Blake allowed the mask in practice.",
+    "source": "as above"
    }
   ]
  }

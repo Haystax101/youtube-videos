@@ -11,7 +11,7 @@ Signature sounds: the SLAPSHOT (wood crack + puck), the MASK KNOCK (stiff hollow
 import sys, os, json, numpy as np, soundfile as sf
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')); sys.path.insert(0, f'{REPO}/pipeline')
 from sfxlib import Sfx
-SR = 48000; TARGET = 8.4
+SR = 48000; TARGET = 9.3
 here = sys.argv[1]; lib = Sfx(SR, seed=44, root=os.environ.get('SFX_ROOT') or os.path.join(REPO, 'assets', 'sfx'))
 B = json.load(open(f'{here}/timeline.json'))['beats']
 def _w(s): return s.replace('’', "'").replace('-', '').strip('.,!?:;"“”').lower()
@@ -48,7 +48,16 @@ def deess(x, lo=4800.0, share=0.25, depth=0.65):   # dips the 5 kHz+ band only w
     X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR); hb = np.fft.irfft(X * np.clip((f - lo * 0.8) / (lo * 0.2), 0, 1), len(x))
     k = int(0.02 * SR); sm = lambda q: box(q, k)
     gn = 1 - (1 - depth) * np.clip((np.sqrt(sm(hb ** 2)) / (np.sqrt(sm(x ** 2)) + 1e-9) - share) / share, 0, 1); return (x - hb) + hb * sm(gn)
-voice = voice * 10 ** ((-22 - lufs(voice)) / 20); clean = voice; voice = deess(voice)
+def level(v):   # every speaker's line to the narrator's loudness (character lines come out louder or quieter), short ramps in the gaps
+    runs = []; W_ = [w for b in B for w in b['words']]
+    for w in W_:
+        sp = w.get('speaker', 'narrator')
+        if runs and runs[-1][0] == sp and w['s'] - runs[-1][2] < 0.09: runs[-1][2] = w['e']
+        else: runs.append([sp, w['s'], w['e']])
+    q = lambda r: lufs(np.pad(v[int(r[1] * SR):int(r[2] * SR)], SR // 4)); ref = np.median([q(r) for r in runs if r[0] == 'narrator']); g = np.ones(len(v))
+    for r in runs: g[max(0, int((r[1] - 0.04) * SR)):int((r[2] + 0.04) * SR)] = 10 ** (np.clip(ref + (0.5 if r[0] != 'narrator' else 0) - q(r), -8, 8) / 20)
+    return v * box(g, int(0.03 * SR))
+voice = level(voice); voice = voice * 10 ** ((-22 - lufs(voice)) / 20); clean = voice; voice = deess(voice)
 # ---- buses, slices
 bed = np.zeros(N + 8 * SR); hit = np.zeros(N + 8 * SR); CUES = []; MISSING = set(); SUBST = set()
 def cue(name, t): CUES.append((t, name))
@@ -216,7 +225,7 @@ rec('impact:799644', f6 - 0.04, 0.6, 0.3, 80, 2500); place(thump(95, 0.25), f6 -
 rec('crash:520720', p6, 0.5, 0.3, 80, 4000); place(thump(80, 0.35), p6, 0.65); rec('metal:508281', p6 + 0.04, 0.22, 0.3, 200, 3800); cue('rink gate bursts open', p6)
 arena(p6, S(7) + 0.05, 1.05, 10, 2, play=False, fi=0.08, fo=0.2); skates(sk6 - 0.1, wm6 + 0.2, 0.32, 0.3, 2); gasp(wm6 - 0.1, 0.5, 1.05); cue('crowd surprise (mask)', wm6)
 # ==== 7 MYSTERY: low hum, the mask turning edge-on, a fingernail on it, the puck
-th9, ma9, fr9, pu9 = WT(7, 'thin'), WT(7, 'mask'), WT(7, 'frozen') - 0.1, WT(7, 'puck'); room(S(7) - 0.05, S(8) + 0.1, 0.6, 8, 0); beds('hum:131143', S(7) - 0.15, S(8) + 0.1, 0.075, 90, 1200, 2)
+th9, ma9, fr9, pu9 = WT(7, 'thin'), WT(7, 'stop'), WT(7, 'frozen') - 0.1, WT(7, 'puck'); room(S(7) - 0.05, S(8) + 0.1, 0.6, 8, 0); beds('hum:131143', S(7) - 0.15, S(8) + 0.1, 0.075, 90, 1200, 2)
 for j in range(3): whizz(S(7) + 0.15 + j * 0.42, 0.22, 0.45, 0.8)
 cue('mask turns edge-on', S(7) + 0.15); maskknock(th9 + 0.02, 0.6); maskknock(ma9, 0.75); cue('mask tapped twice (thin mask)', th9)
 place(thump(120, 0.15, 0.04), fr9, 0.4); place(wood(260), fr9, 0.4); cue('puck in his palm (frozen)', fr9)
@@ -284,7 +293,7 @@ def qa(m):   # tools/qa.py's balance: fit voice.wav into the mix; whatever is le
 G = 0.2
 print(f'no effects at all: qa.py balance would be {qa(sum(limit(voice * out, 0 * voice))):.2f} LU (ceiling)')
 for _ in range(5):   # solve the effects gain so the FINISHED mix has the voice TARGET LU on top
-    vo, sfx = limit(voice * out, 0.26 * np.tanh(raw * G / 0.26) * out); d = qa(vo + sfx)
+    vo, sfx = limit(voice * out, 0.26 * np.tanh(raw * G / 0.26) * out); d = lufs(vo) - lufs(sfx)
     print(f'  gain {G:.3f}: qa.py balance {d:.2f} LU, true {lufs(vo) - lufs(sfx):.2f} LU')
     if abs(d - TARGET) < 0.05: break
     G *= 10 ** ((d - TARGET) / 20)
