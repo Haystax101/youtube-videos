@@ -5,7 +5,10 @@
  "noGary": true,
  "narrator_engine": "chatterbox",
  "voices": {
-  "narrator": "am_michael"
+  "narrator": "am_michael",
+  "goalie": "am_puck",
+  "coach": "am_onyx",
+  "player": "am_eric"
  },
  "speed": 1.28,
  "cb_speed": 1.2,
@@ -52,7 +55,13 @@
    "label": "*NO MASK, NO GAME*",
    "lines": [
     {
-     "text": "So he told his boss, no mask, no game."
+     "text": "So he told his boss,"
+    },
+    {
+     "speaker": "goalie",
+     "text": "No mask, no game!",
+     "cb_exaggeration": 0.7,
+     "speed": 0.92
     }
    ]
   },
@@ -72,7 +81,22 @@
    "label": "*1959*",
    "lines": [
     {
-     "text": "But in nineteen fifty nine, people said only cowards wore masks. And his boss, Coach Blake, thought it would block his view."
+     "text": "But in nineteen fifty nine, people thought masks were for one kind of player."
+    },
+    {
+     "speaker": "player",
+     "text": "Cowards!",
+     "cb_exaggeration": 0.7,
+     "speed": 0.92
+    },
+    {
+     "text": "And his boss, Coach Blake, had another reason."
+    },
+    {
+     "speaker": "coach",
+     "text": "It'll block your view!",
+     "cb_exaggeration": 0.7,
+     "speed": 0.92
     }
    ]
   },
@@ -81,7 +105,16 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "But the whole crowd is waiting. So Blake gives in, and Plante skates out in the mask."
+     "text": "But the whole crowd was waiting. So Blake gave in."
+    },
+    {
+     "speaker": "coach",
+     "text": "Fine! Wear it!",
+     "cb_exaggeration": 0.7,
+     "speed": 0.92
+    },
+    {
+     "text": "And Plante skated out in the mask."
     }
    ]
   },
@@ -117,7 +150,7 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "Montreal wins. And they don't lose for eleven games."
+     "text": "Montreal won. And they didn't lose for eleven games."
     }
    ]
   },
@@ -127,7 +160,16 @@
    "label": "1960",
    "lines": [
     {
-     "text": "Months later, Blake talks him into one game without it. They lose, three nothing."
+     "text": "Months later, Blake tried again."
+    },
+    {
+     "speaker": "coach",
+     "text": "Just one game without it?",
+     "cb_exaggeration": 0.55,
+     "speed": 0.92
+    },
+    {
+     "text": "They lost, three nothing."
     }
    ]
   },
@@ -136,7 +178,7 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "The mask goes back on for good. And today, the crazy one is the goalie without it."
+     "text": "The mask went back on for good. And today, the crazy one is the goalie without it."
     }
    ]
   },
