@@ -128,7 +128,7 @@ const catcher = (t) => pl(CAT, wp(PARK, PM.catcher), Math.PI, 'kneel', 'focus', 
   (u, t) => { props0(); const hit = t >= th, sink = ease(td, td + 0.45, t), wob = hit ? Math.sin((t - th) * 14) * 0.08 * (1 - sink) : 0;
     if (!hit) batStance(t, [[0, 'focus'], [T.hit, 'surprised']]);
     else { pl(BAT, BATTER, RY(140), sink > 0 ? 'sit' : 'idle', [[0, 'shock'], [th + 0.35, 'sad']], t, { still: true, k2cam: 0.75, seat: lerp(0.9, 0.14, sink), hl: [-0.35, lerp(1.2, 0.6, sink), 0.3], hr: [0.35, lerp(1.25, 0.6, sink), 0.3] });
-      BAT.body.rotation.z = wob; BAT.body.rotation.x = -0.25 * ease(td + 0.3, td + 0.8, t); BAT.root.updateMatrixWorld(true);
+      BAT.body.rotation.z = wob; BAT.body.rotation.x = -0.1 * ease(td + 0.3, td + 0.8, t); BAT.root.updateMatrixWorld(true);
       const kh = clamp((t - th) / 0.6); if (BAT.hat) { const h0 = HAT0.get(BAT); BAT.hat.position.set(h0.p.x + 0.25 * kh, h0.p.y + 0.5 * Math.sin(Math.PI * kh) + 0.2 * kh, h0.p.z - 0.15 * kh); BAT.hat.rotation.set(-1.2 * kh, 0, 1.6 * kh); BAT.hat.visible = kh < 1; }
       const kb = clamp((t - th) / 0.6); BATP.visible = true; BATP.position.copy(BATTER).add(V(0.45 + 0.3 * kb, 0.03, 0.5)); BATP.rotation.set(Math.PI / 2 * kb, 0.4, Math.PI / 2 * (1 - kb) * 0.3 + 0.1); BATP.updateMatrixWorld(true); }
     look(BAT, -0.2, 0); catcher(t);
@@ -139,7 +139,7 @@ const catcher = (t) => pl(CAT, wp(PARK, PM.catcher), Math.PI, 'kneel', 'focus', 
 // waves for help, the catcher kneels, a doctor with a black bag kneels beside him and two players run in with a stretcher.
 { const t0 = T.ball1 - 0.1, t1 = T.b2, H = HOME;
   shot(t0, 'day', hold(t0, { tg: H.clone().add(V(-0.4, 0.65, 0.6)), w: 4.4, yaw: 196, elev: 13, fov: 40 }, [{ T: T.dies - 0.03, f: 14, w: 3.9 }], { push: 0.0012, type: 'ws' }),
-  (u, t) => { props0(); const L = H.clone().add(V(-0.9, 0, 0.5));
+  (u, t) => { props0(); const L = H.clone().add(V(-0.9, 0.03, 0.5));
     pl(BAT, L, RY(90), 'lie', 'sleepy', t, { still: true, seat: 0.12, lie: 1.45, chin: 0.2 }); if (BAT.hat) BAT.hat.visible = false;
     pl(DOC, L.clone().add(V(0.05, 0, -0.75)), Math.PI, 'kneel', 'worried', t, { still: true, k2cam: 0.6, hl: [-0.2, 0.62, 0.35], hr: [0.12, 0.6, 0.42] });
     DBAG.visible = true; DBAG.position.copy(L.clone().add(V(0.6, 0, -0.7))); DBAG.rotation.set(0, 0.3, 0); DBAG.updateMatrixWorld(true);
@@ -275,33 +275,33 @@ const warmups = (t) => { const a = DUG(-3, 9), b = DUG(4.5, 11.5), d = b.clone()
   S_('a_creek', { xf: true, focusOn: YOUNG, dofType: 'ws' })); }
 // A17 ('New' - beat 6): close: the boy kneels on the glossy chocolate-brown mud bank, sinks both hands in and lifts a
 // gleaming glob like pudding on "chocolate pudding", grinning (a glint on "mud").
-{ const t0 = T.new5 - 0.05, D = wp(CREEK, CM.dig).add(V(0, 0, 0.1)), lift = (t) => ease(T.chocolate - 0.2, T.chocolate + 0.25, t);
+{ const t0 = T.new5 - 0.05, D = wp(CREEK, CM.dig).add(V(0, 0, 0.1)).setY(gY(CM.dig.x, CM.dig.z + 0.1) + 0.03), lift = (t) => ease(T.chocolate - 0.2, T.chocolate + 0.25, t);
   shot(t0, 'day', hold(t0, { tg: D.clone().add(V(0.05, 0.42, 0.35)), w: 1.5, yaw: 14, elev: 14, fov: 40 }, [{ T: T.mud5 - 0.03, f: 8, w: 1.3 }], { push: 0.0016, type: 'ms' }),
   (u, t) => { props0(); const lk = lift(t), sq = Math.sin(t * 6) * 0.015 * (1 - lk), ex = [[0, 'focus'], [T.mud5, 'happy'], [T.chocolate, 'laugh']];
-    pl(YOUNG, D, RY(52), 'kneel', ex, t, { still: true, k2cam: 0.8 });
+    pl(YOUNG, D, RY(52), 'kneel', ex, t, { lean: 0.25 * (1 - lk), rise: 0.06 + 0.07 * (1 - lk), still: true, k2cam: 0.8 });
     const g0 = YOUNG.root.localToWorld(V(0, 0, 0.42)); g0.y = gY(CM.dig.x, CM.dig.z + 0.5) + 0.03;
     const handR = g0.clone().add(V(0.08, sq, 0)).lerp(YOUNG.root.localToWorld(V(0.12, 0.72, 0.36)), lk), handL = g0.clone().add(V(-0.08, -sq, 0)).lerp(YOUNG.root.localToWorld(V(0.0, 0.66, 0.36)), lk);
-    pl(YOUNG, D, RY(52), 'kneel', ex, t, { still: true, k2cam: 0.8, hr: handTo(YOUNG, 'r', handR), hl: handTo(YOUNG, 'l', handL) });
-    YOUNG.body.rotation.x = 0.25 * (1 - lk); YOUNG.root.updateMatrixWorld(true); look(YOUNG, 0, 0.2 * (1 - lk));
+    pl(YOUNG, D, RY(52), 'kneel', ex, t, { lean: 0.25 * (1 - lk), rise: 0.06 + 0.07 * (1 - lk), still: true, k2cam: 0.8, hr: handTo(YOUNG, 'r', handR), hl: handTo(YOUNG, 'l', handL) });
+    YOUNG.root.updateMatrixWorld(true); look(YOUNG, 0, 0.2 * (1 - lk));
     GLOB.visible = true; GLOB.position.copy(hw(YOUNG, 'r').lerp(hw(YOUNG, 'l'), 0.5)).add(V(0, 0.03 + 0.02 * lk, 0.04)); GLOB.scale.setScalar(lerp(0.6, 1.5, lk)); GLOB.updateMatrixWorld(true); },
   S_('a_creek', { focusOn: YOUNG, dofType: 'ms' }));
   fx(T.mud5 + 0.05, 'sparkle', () => wp(CREEK, CM.dig).add(V(0.18, 0.06, 0.45)), 0.35); }
 
 // ================= BEAT 6: "You scoop up a jar and rub it on a ball. The shine is gone, but the leather stays perfect."
-const KN = wp(CREEK, CM.dig).add(V(-0.05, 0, 0.12));
+const KN = wp(CREEK, CM.dig).add(V(-0.05, 0, 0.12)).setY(gY(CM.dig.x - 0.05, CM.dig.z + 0.12) + 0.03);
 // A18 (beat 6 - 'rub'): back to 1938, the same bank: grown-up YOU in shirtsleeves and braces kneels and scoops a
 // handful of mud into a glass jar on "scoop", holds the jar up on "jar", and picks up a new ball on "rub".
 { const t0 = T.b6, sc = (t) => Math.sin(Math.PI * clamp((t - (T.scoop - 0.1)) / 0.55)), raise = (t) => ease(T.jar - 0.15, T.jar + 0.15, t) * (1 - ease(T.rub - 0.1, T.rub + 0.15, t));
   shot(t0, 'day', hold(t0, { tg: KN.clone().add(V(0.05, 0.72, 0.3)), w: 1.7, yaw: -14, elev: 6, fov: 40 }, [{ T: T.jar - 0.03, f: 8, w: 1.5, tg: KN.clone().add(V(0.05, 0.82, 0.3)) }], { push: 0.0016, type: 'ms' }),
   (u, t) => { props0(); YOU.userData.look('shirt'); const s = sc(t), r = raise(t), pick = ease(T.rub - 0.1, T.rub + 0.25, t), ex = [[0, 'focus'], [T.jar, 'grin'], [T.rub, 'happy']];
-    pl(YOU, KN, RY(-58), 'kneel', ex, t, { still: true, k2cam: 0.8 });
+    pl(YOU, KN, RY(-58), 'kneel', ex, t, { lean: 0.18 * (1 - r), rise: 0.06 * (1 - r), still: true, k2cam: 0.8 });
     const gy = gY(CM.dig.x, CM.dig.z + 0.6), mudP = YOU.root.localToWorld(V(0.2, 0, 0.5)); mudP.y = gy + 0.03;
-    const jarRest = YOU.root.localToWorld(V(-0.22, 0, 0.42)); jarRest.y = gy; const jarUp = YOU.root.localToWorld(V(-0.18, 0.95, 0.4)), jarP = jarRest.clone().lerp(jarUp, r);
+    const jarRest = YOU.root.localToWorld(V(-0.44, 0, 0.4)); jarRest.y = gY(jarRest.x - CREEK.position.x, jarRest.z - CREEK.position.z); const jarUp = YOU.root.localToWorld(V(-0.18, 0.95, 0.4)), jarP = jarRest.clone().lerp(jarUp, r);
     const mouthJ = jarP.clone().add(V(0, 0.2, 0)), hr0 = YOU.root.localToWorld(V(0.24, 0.55, 0.35)), ballRest = YOU.root.localToWorld(V(0.32, 0, 0.3)); ballRest.y = gy + 0.05;
     let hr = s > 0 && t < T.jar ? (t < T.scoop + 0.15 ? hr0.clone().lerp(mudP, s) : mudP.clone().lerp(mouthJ, clamp((t - T.scoop - 0.15) / 0.25))) : hr0;
     if (pick > 0) hr = hr0.clone().lerp(ballRest, Math.sin(Math.PI * pick * 0.5)).lerp(YOU.root.localToWorld(V(0.12, 0.7, 0.42)), pick > 0.5 ? (pick - 0.5) * 2 : 0);
-    pl(YOU, KN, RY(-58), 'kneel', ex, t, { still: true, k2cam: 0.8, hr: handTo(YOU, 'r', hr), hl: handTo(YOU, 'l', jarP.clone().add(V(0.06, 0.08, 0.03))) });
-    YOU.body.rotation.x = 0.18 * (1 - r); YOU.root.updateMatrixWorld(true); look(YOU, 0.05, 0.15 * (1 - r));
+    pl(YOU, KN, RY(-58), 'kneel', ex, t, { lean: 0.18 * (1 - r), rise: 0.06 * (1 - r), still: true, k2cam: 0.8, hr: handTo(YOU, 'r', hr), hl: handTo(YOU, 'l', jarP.clone().add(V(0.06, 0.08, 0.03))) });
+    YOU.root.updateMatrixWorld(true); look(YOU, 0.05, 0.15 * (1 - r));
     JAR.visible = true; JAR.position.copy(jarP); JAR.rotation.set(0, YOU.root.rotation.y, 0); JAR.userData.set({ lid: 0, fill: lerp(0.15, 0.85, ease(T.scoop, T.jar, t)) }); JAR.updateMatrixWorld(true);
     if (s > 0.2 && t < T.jar) { GLOB.visible = true; GLOB.position.copy(hw(YOU, 'r')).add(V(0, 0.03, 0.03)); GLOB.scale.setScalar(0.8); GLOB.updateMatrixWorld(true); }
     putBall(BALL, pick > 0.5 ? inHand(YOU, 'r', V(0, 0.04, 0.03)) : ballRest, { mud: 0, spin: 0.4 }); },

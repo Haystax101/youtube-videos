@@ -64,6 +64,7 @@ const ff = (a) => spawnSync('ffmpeg', ['-y', '-loglevel', 'error', ...a], { stdi
       const enc = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', ...ENC, tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
       const closed = new Promise(r => enc.on('close', r));
       const guard = makeGuard(w.p, () => w.p.screenshot({ type: 'jpeg', quality: 92, timeout: 600000 }));   // retries black-tile glitches
+      if (f0 > 0) await w.p.evaluate((t) => window.renderFrame(t), (f0 - 1) / FPS);   // warm-up: poses that carry state (body turn, face slide) popped on the first frame of a chunk
       for (let f = f0; f < f1; f++) { const buf = await guard.frame(f / FPS);
         if (!enc.stdin.write(buf)) await new Promise(r => enc.stdin.once('drain', r)); }
       enc.stdin.end(); await closed; fs.writeFileSync(gfile(i), JSON.stringify(guard.log)); fs.renameSync(tmp, cfile(i)); done++;

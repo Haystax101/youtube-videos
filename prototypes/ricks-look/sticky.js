@@ -517,8 +517,8 @@ export function makeSticky(THREE, spec = {}) {
   // ---------- rig ----------
   const tmp = new THREE.Vector3(), mid = new THREE.Vector3(), tmpW = new THREE.Vector3(), T3 = new THREE.Vector3(), P3 = new THREE.Vector3(), E3 = new THREE.Vector3(), M2 = new THREE.Vector3();
   const THI = (HIP + 0.04 - 0.022) * 0.5 / 0.985, SHIN = THI, UP = 0.32, LO = 0.32, FOOT = 0.028;   // FOOT: the ankle sits this much lower than the pose's foot y (shoe height)
-  function leg(i, foot, lift = 0) {   // foot: [x, y, z] of the ankle in body space
-    const l = legs[i]; T3.set(foot[0], foot[1] - FOOT, foot[2] * FZ); const end = ik2(THREE, l.hip, T3, THI, SHIN, P3.set(0, 0, 1), mid);
+  function leg(i, foot, lift = 0, pole = [0, 0, 1]) {   // foot: [x, y, z] of the ankle in body space; pole: where the knee points
+    const l = legs[i]; T3.set(foot[0], foot[1] - FOOT, foot[2] * FZ); const end = ik2(THREE, l.hip, T3, THI, SHIN, P3.set(...pole).normalize(), mid);
     l.tube.userData.tube.update(l.hip, mid, end);
     l.shoe.position.set(end.x + l.s * 0.006, end.y - 0.02, end.z + 0.016); l.shoe.rotation.set(-lift, l.s * 0.3, 0);
     const gy = end.y + body.position.y - 0.02; l.shadow.position.set(end.x + body.position.x + l.s * 0.006, 0.006, end.z + 0.016); l.shadow.material.opacity = 0.42 * Math.max(0, 1 - gy * 5); l.shadow.rotation.z = l.s * 0.3;
@@ -531,6 +531,10 @@ export function makeSticky(THREE, spec = {}) {
     const end = ik2(THREE, A.sh, T3, UP, LO, P3, mid); E3.copy(end); M2.copy(mid);
     A.tube.userData.tube.update(A.sh, M2, E3); if (A.sleeve) A.sleeve.userData.tube.update(A.sh, M2, E3, 0, 0.45); A.hand.position.copy(E3);
     tmp.subVectors(E3, M2); A.hand.rotation.z = Math.atan2(tmp.x, -tmp.y) * 0.8; }
+  // one knee down (body 0.36 lower): the back knee rests on the ground under the hip with the shin lying behind it and the toes tucked; the
+  // front foot is flat with its knee out to the side. lean: the body's forward lean (o.lean), undone for the feet so they stay on the ground; o.rise: the front foot this much higher (ground sloping up).
+  const KNEE_OUT = [-0.5, 0, 0.85];
+  const kneelFoot = (x, y, z, lean) => { const h = y + 0.36, c = Math.cos(lean), s = Math.sin(lean); return [x, h * c - z * s + FOOT, (h * s + z * c) / FZ]; };
   let lastFace = '', fCur = null, fFrom = null, fT0 = 0, fLastT = null, autoTurn = 0, turnDone = NaN;
   let talkSrc = null, oneLevel = null, lvlSet = false, lastTintKey = '';
   const cid = CHAR_N++;
@@ -681,7 +685,7 @@ export function makeSticky(THREE, spec = {}) {
       // o.edge = metres from the hips to the front edge of the seat (default 0.26; sit people near the edge of deep benches and beds)
       const sitZ = ((o.edge ?? 0.26) + 0.08) / FZ, sitY = (d) => Math.max(0.05, (o.seat ?? d) - 0.48);   // on a tall stool or couch the feet hang instead of stretching to the floor
       let fl = [-0.1, 0.05, 0.0], fr = [0.1, 0.05, 0.0], hl = [-0.28, 0.66 + br * 0.01, 0.05], hr = [0.28, 0.66 + br * 0.01, 0.05];
-      body.position.y = br * 0.004; let lift = [0, 0], elbowsOut = false;
+      body.position.y = br * 0.004; let lift = [0, 0], kneeL, elbowsOut = false;
       if (name === 'walk' || name === 'run') {   // chars 3.4: scissoring legs along the travel direction, planted feet, bob lowest at contact
         const run = name === 'run', SL = o.step || (run ? 0.75 : 0.5), A = SL / 2, dir = o.dir || 0, dx = Math.sin(dir), dz = Math.cos(dir);
         const a = o.dist !== undefined ? Math.PI * o.dist / SL + ph : t * (run ? 10.4 : 8.2) * (o.speed || 1) + ph;   // 11.5 f per step in place
@@ -730,7 +734,7 @@ export function makeSticky(THREE, spec = {}) {
         hr = [0.3, 1.18 + 0.62 * up - 0.82 * dn, 0.36]; hl = [-0.3, 1.02, 0.3]; body.rotation.x = 0.04 + 0.16 * dn; head.rotation.x = 0.08 * dn; }
       if (name === 'wag') { hr = [0.32 + Math.sin(t * 11 + ph) * 0.06, 1.56, 0.32]; hl = [-0.25, 0.98, 0.0]; head.rotation.z = Math.sin(t * 5.5 + ph) * 0.06; }   // a finger wagged: no
       if (name === 'gavel') { const k = o.k ?? 0, dn = Math.abs(Math.sin(k * Math.PI * 2)); hr = [0.28, 1.08 + 0.36 * (1 - dn), 0.36]; hl = [-0.22, 1.0, 0.3]; }   // two raps of a gavel (prop in hand('r'))
-      if (name === 'kneel') { body.position.y = -0.36; fl = [-0.11, 0.05 + 0.36, 0.34]; fr = [0.11, 0.05, -0.38]; hl = [-0.12, 0.98 - 0.36, 0.3]; hr = [0.24, 0.9 - 0.36, 0.06]; head.rotation.x = -0.06; }   // one knee down
+      if (name === 'kneel') { const ln = o.lean || 0; body.position.y = -0.36; body.rotation.x = ln; fl = kneelFoot(-0.16, 0.03 + (o.rise || 0), 0.2, ln); fr = kneelFoot(0.11, 0.1, -0.36, ln); lift[1] = -1.15; kneeL = KNEE_OUT; hl = [-0.12, 0.98 - 0.36, 0.3]; hr = [0.24, 0.9 - 0.36, 0.06]; head.rotation.x = -0.06; }   // one knee down
       if (name === 'row') { const a = t * (o.rate || 3.4) + ph, c = Math.sin(a); body.position.y = (o.seat ?? 0.42) - HIP + 0.04; body.rotation.x = 0.1 + c * 0.2;   // seated, pulling the oars
         fl = [-0.13, 0.05 - body.position.y, 0.46]; fr = [0.13, 0.05 - body.position.y, 0.46]; hl = [-0.36, 0.98 + c * 0.06, 0.36 + c * 0.26]; hr = [0.36, 0.98 + c * 0.06, 0.36 + c * 0.26]; }
       if (name === 'sitHold') { body.position.y = (o.seat ?? 0.42) - HIP + 0.04; fl = [-0.11, sitY(0.42) - body.position.y, sitZ]; fr = [0.11, sitY(0.42) - body.position.y, sitZ]; hl = [-0.11, 1.0 + body.position.y * 0.3, 0.32]; hr = [0.11, 1.0 + body.position.y * 0.3, 0.32]; }   // seated, a letter held in both hands
@@ -738,7 +742,7 @@ export function makeSticky(THREE, spec = {}) {
       if (name === 'broom' || o.swing) { const a = Math.sin(t * (o.rate || 8) + ph);   // both hands on a broom handle, swung overhead and down (o.swing overlays it on walk / run)
         hr = [0.3 + a * 0.06, 1.55 + a * 0.34, 0.26]; hl = [0.06 + a * 0.04, 1.28 + a * 0.2, 0.32]; if (name === 'broom') { body.rotation.x = 0.06 - a * 0.06; head.rotation.z = a * 0.04; } }
       if (name === 'wash' || name === 'wrap') { const sd = o.side ?? -1, y = o.handY ?? 0.98, z = o.reach ?? 0.42;   // kneeling, both hands at the side (sd: -1 = his left, the viewer's left when he faces you)
-        body.position.y = -0.36; fl = [-0.11, 0.05 + 0.36, 0.34]; fr = [0.11, 0.05, -0.38]; body.rotation.z = -sd * 0.08; body.rotation.x = 0.1; head.rotation.z = -sd * 0.06;
+        body.position.y = -0.36; fl = kneelFoot(-0.16, 0.03, 0.2, 0.1); fr = kneelFoot(0.11, 0.1, -0.36, 0.1); lift[1] = -1.15; kneeL = KNEE_OUT; body.rotation.z = -sd * 0.08; body.rotation.x = 0.1; head.rotation.z = -sd * 0.06;
         if (name === 'wash') { const s = Math.sin(t * 10 + ph) * 0.07; hl = [sd * 0.3 + s, y, z]; hr = [sd * 0.46 + s, y - 0.02, z]; }   // scrubbing with a cloth
         else { const a = t * 8 + ph; hl = [sd * 0.36 + Math.cos(a) * 0.07, y + Math.sin(a) * 0.09, z + Math.sin(a) * 0.08]; hr = [sd * 0.36 - Math.cos(a) * 0.07, y - Math.sin(a) * 0.09, z - Math.sin(a) * 0.08]; } }   // winding a bandage round
       if (name === 'cover') { hl = [-0.07, 1.5, 0.34]; hr = [0.07, 1.47, 0.36]; body.rotation.x = 0.05; head.rotation.x = 0.04; }   // both hands over the mouth
@@ -752,7 +756,7 @@ export function makeSticky(THREE, spec = {}) {
       if (o.fl) fl = o.fl; if (o.fr) fr = o.fr;
       if (o.hl) hl = o.hl; if (o.hr) hr = o.hr;
       for (const l of legs) { l.tube.visible = l.shoe.visible = l.shadow.visible = !o.tuck; if (l.boot) l.boot.visible = !o.tuck; }   // o.tuck: legs are under a sheet or inside something, so they are not drawn at all
-      leg(0, fl, lift[0]); leg(1, fr, lift[1]); arm('l', hl, elbowsOut ? [-1.4, 0.1, -0.2] : undefined); arm('r', hr, elbowsOut ? [1.4, 0.1, -0.2] : undefined);   // hands on hips: elbows out
+      leg(0, fl, lift[0], kneeL); leg(1, fr, lift[1]); arm('l', hl, elbowsOut ? [-1.4, 0.1, -0.2] : undefined); arm('r', hr, elbowsOut ? [1.4, 0.1, -0.2] : undefined);   // hands on hips: elbows out
     },
   };
   api.face('neutral'); api.pose('idle');
