@@ -396,7 +396,8 @@ json.dump(mouth, open(f'{here}/mouth.json', 'w'))
 def lp(x, k): return np.convolve(x, np.ones(k) / k, 'same')
 venv = lp(np.abs(pad(voice)), 2400); duck = 1 - 0.55 * np.clip(venv / (venv.max() * 0.25), 0, 1)
 sfx = 0.24 * np.tanh(fx[:N] * 0.15 / 0.24)   # george 29 Nov: effects a little under the narration
-mix = pad(voice) + pad(m) * 0.042 * duck + sfx
+MUSIC = 0 if json.load(open(f'{here}/script.json')).get('music', {}).get('mood') == 'none' else 0.042   # 'none': sound effects only (george, 28 Dec 2026)
+mix = pad(voice) + pad(m) * MUSIC * duck + sfx
 end = int(D_ * SR); k = int(0.12 * SR); mix[end - k:end] *= np.linspace(1, 0, k); mix[end:] = 0   # the video ends 0.3 s after the last word
 # a zero-latency peak limiter (on the few transient peaks, mostly voice plosives and hits) so loudnorm reaches -14 LUFS under -1.5 dBTP
 def tpk(x, k=4):   # per-sample true-peak magnitude (4x band-limited upsampling), so inter-sample overs get limited too

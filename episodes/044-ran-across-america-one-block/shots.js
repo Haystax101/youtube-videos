@@ -85,7 +85,7 @@ const cheerers = (t, list) => list.forEach(([c, x, z, yaw, clip], i) => stand(c,
   const T1 = WT(3, 'same', 2) - 0.14, x1 = run(44, T1);
   shot(T1, 'day', track(T1, on(x1), { tg: V(0.25, 1.4, -0.3), w: 1.9, yaw: 28, elev: -3, fov: 44 }, [], { type: 'ms' }), (u, t) => { runAt(YOU, x1(t), 38, t, 'grit'); runAt(R2, x1(t) - 1.6, 38.9, t, 'focus', { ph: 0.8 }); }, Q_({ focusOn: YOU }));
   const T2 = WT(3, 'same', 3) - 0.14, x2 = run(20, T2, -1);
-  shot(T2, 'day', track(T2, on(x2, -38), { tg: V(0.1, 1.6, 0), w: 2.5, yaw: -50, elev: 4, fov: 60 }, [], { type: 'fs' }), (u, t) => { runAt(YOU, x2(t), -38, t, 'worried', { dir: -1 }); runAt(R3, x2(t) + 1.6, -37.1, t, 'focus', { dir: -1, ph: 1.1 }); }, Q_({ dofType: 'ws' }));
+  shot(T2, 'day', track(T2, on(x2, -38), { tg: V(0.1, 1.6, 0), w: 2.2, yaw: -58, elev: 4, fov: 60 }, [], { type: 'fs' }), (u, t) => { runAt(YOU, x2(t), -38, t, 'worried', { dir: -1 }); runAt(R3, x2(t) + 1.6, -37.1, t, 'focus', { dir: -1, ph: 1.1 }); }, Q_({ dofType: 'ws' }));
   const T3 = WT(3, 'more') + 0.1, TE = WT(3, 'times') + 0.05, k = (t) => { const u = clamp((t - T3) / (TB(4) - T3)); return u * u * 7; };
   shot(T3, 'day', hold(T3, { tg: V(0, 0, 4), w: 118, yaw: 80, elev: 50, fov: 45 }, [{ T: T3, dur: 1.5, yaw: 104, w: 104 }], { push: 0.0005, type: 'ws' }), (u, t) => { const n = Math.round(lerp(1, 5649, ease(T3, TE, t))); LN.set(n.toLocaleString('en-US')); LN.show(V(0, 26, 0), 27, pop(T3 + 0.08, t)); }, Q_({ xf: true, fog: SKYFOG, shadowHalf: 90, q: { noRoadCars: true, route: () => 1, pin: (t) => ({ p: U.routeAt(k(t)), s: 1.15 }) } })); }
 // ================= 4 two marathons a day, midnight, sleep, go =================
@@ -149,9 +149,9 @@ const cheerers = (t, list) => list.forEach(([c, x, z, yaw, clip], i) => stand(c,
 { const T0 = TB(8) - 0.05, x = run(26, T0);
   shot(T0, 'day', track(T0, on(x), { tg: V(0, 1.45, 0), w: 1.7, yaw: 48, elev: 1, fov: 46 }, [], { type: 'ms' }), (u, t) => { runAt(YOU, x(t), 38, t, 'bored', { look3d: 0.6 }); runAt(R3, x(t) - 1.9, 37.1, t, 'focus', { ph: 1.1 }); }, Q_({ xf: true, focusOn: YOU, q: { noRoadCars: true } }));
   dust(T0, T0 + 1.8, x, 38);
-  const T1 = WT(8, 'you') - 0.5, TT = WT(8, 'turn') - 0.02, a = TT + 0.05, b = TT + 0.6, xa = (t) => -33 + (t < a ? VEL * (t - a) : t < b ? 0.35 * Math.sin((t - a) / (b - a) * PI) : -VEL * (t - b)), yw = (t) => lerp(E, -E, ease(TT - 0.05, b, t)), dd = (t) => VEL * (t < a ? t : t < b ? a : t);
-  shot(T1, 'day', track(T1, (t) => V(xa(t) * 0.72 - 33 * 0.28, SW, 38), { tg: V(0, 1.15, 0), w: 3.1, yaw: 6, elev: 4, fov: 46 }, [{ T: WT(8, 'other') - 0.15, f: 22, w: 2.5 }], { type: 'fs' }), (u, t) => { const w = 1 - ease(a - 0.12, a + 0.1, t) + ease(b - 0.12, b + 0.12, t); YOU.run(cam, POS(xa(t)), yw(t), dd(t) + PH, [[0, 'bored'], [TT, 'grin']], t, { w: clamp(w), look3d: 0.4, k2cam: 0 }); }, Q_({ q: { noRoadCars: true } }));
-  fx(TT + 0.08, 'dust', () => V(-32.8, SW + 0.05, 38.1), 0.5); dust(b + 0.2, TB(9), xa, 38); }
+  const T1 = WT(8, 'you') - 0.5, TT = WT(8, 'turn') - 0.02, a = TT + 0.05, b = TT + 0.6, xa = (t) => -42 + (t < a ? VEL * (t - a) : t < b ? 0.35 * Math.sin((t - a) / (b - a) * PI) : -VEL * (t - b)), yw = (t) => lerp(E, -E, ease(TT - 0.05, b, t)), dd = (t) => VEL * (t < a ? t : t < b ? a : t);
+  shot(T1, 'day', track(T1, (t) => V(xa(t) * 0.72 - 42 * 0.28, SW, 38), { tg: V(0, 1.15, 0), w: 3.1, yaw: 6, elev: 4, fov: 46 }, [{ T: WT(8, 'other') - 0.15, f: 22, w: 2.5 }], { type: 'fs' }), (u, t) => { const w = 1 - ease(a - 0.12, a + 0.1, t) + ease(b - 0.12, b + 0.12, t); YOU.run(cam, POS(xa(t)), yw(t), dd(t) + PH, [[0, 'bored'], [TT, 'grin']], t, { w: clamp(w), look3d: 0.4, k2cam: 0 }); }, Q_({ q: { noRoadCars: true } }));
+  fx(TT + 0.08, 'dust', () => V(-41.8, SW + 0.05, 38.1), 0.5); dust(b + 0.2, TB(9), xa, 38); }
 // ================= 9 the question =================
 { const T0 = TB(9) - 0.05, x = run(52, T0, -1), TS = WT(9, 'survive');
   shot(T0, 'golden', track(T0, on(x), { tg: V(0, 1.55, 0), w: 1.5, yaw: -72, elev: 0, fov: 40 }, [{ T: WT(9, 'anybody') - 0.05, f: 26, w: 0.95 }], { type: 'ms' }), (u, t) => { runAt(YOU, x(t), 38, t, [[0, 'pain'], [TS, 'worried']], { dir: -1, look3d: 0.9 }); runAt(R2, x(t) + 1.8, 37.1, t, 'focus', { dir: -1, ph: 0.8 }); runAt(R3, x(t) + 2.5, 38.8, t, 'pain', { dir: -1, ph: 1.6 });

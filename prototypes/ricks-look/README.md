@@ -90,4 +90,8 @@ the flat cast).
   about 0.3 m on a pole so the person can stand up to it. Pose hand targets are met exactly at the spot given in `hl`/`hr`.
 - Real heads are about a third as wide as the flat ones: frame medium shots about 0.7x as wide (`hold3` in the example).
 - Props sized for flat hands (a drawn finger, for instance) need a real gesture instead (`o.gesture: 'shh'`).
+- `c.run(cam, p, yaw, dist, expr, t, o)` runs or walks along any path the shot works out itself (full Short: `episodes/044-ran-across-america-one-block`, set `queens.js`).
+  The run clip steps 2.7 times a second at 2.85 m/s. A chain-link fence seen side-on by a tracking camera strobes: film it at an angle.
+- george, 28 Dec: keep the people generic and put this in the description: "The characters in this video are 3D illustrations and aren't
+  accurate likenesses of the real people involved."
 - Not built: lying down, period clothes, hats. Pack more people or motion clips with `tools/people-pack/pack.mjs`.

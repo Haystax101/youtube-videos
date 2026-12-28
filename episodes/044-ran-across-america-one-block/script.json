@@ -11,7 +11,7 @@
  "cb_speed": 1.28,
  "tail": 0.3,
  "music": {
-  "mood": "suspense"
+  "mood": "none"
  },
  "pronounce": {},
  "label": "ACROSS AMERICA. *ONE BLOCK.*",
@@ -164,7 +164,7 @@
  ],
  "experiment": {
   "vars": {
-   "music": "suspense",
+   "music": "none",
    "ending_cta": "would_you",
    "speed": 1.28,
    "hook_form": "dare",
@@ -181,7 +181,10 @@
    "structure": "ricks_spine",
    "camera": "ricks_glides",
    "style": "set3d",
-   "open_action": "action_0_5s"
+   "open_action": "action_0_5s",
+   "still_pct": 38,
+   "transitions": "crossfade_glide",
+   "ending_form": "question"
   },
   "ending_cta": "would_you",
   "hypothesis": "First full Short with rigged 3D people (george asked for it, 28 Dec 2026), a US sport record, and constant motion: the runner never stops and the camera tracks with him.",
