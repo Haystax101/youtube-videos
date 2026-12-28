@@ -82,7 +82,7 @@ const KN = [8.2, -1.35];
 const DC = { ms: 24, ws: 5, in: 26 };
 const hold = (tg, w0, yaw, elev, t0, o = {}) => (t) => { const w = w0 * Math.exp(-(o.push ?? 0.055) * (t - t0)), g = (typeof tg === 'function' ? tg(t) : tg).clone(); g.y += (o.oy ?? HEADUP) * w; return { ...frame(g, w, yaw + (o.dyaw || 0) * (t - t0), elev, 40), focus: o.focus, dof: o.dof ?? DC.ms }; };
 const H = [
-  hold(YS.clone().lerp(UB, 0.5).add(V(0, 1.42, 0)), 2.75, -76, 3, 0, { focus: UMP, dyaw: 1.5, push: 0.09 }),
+  hold(YS.clone().lerp(UB, 0.5).add(V(0, 1.4, 0)), 2.6, -80, 3, 0, { focus: UMP, dyaw: 5, push: 0.12 }),
   hold((t) => CR(runX(Math.min(t, JUMP[0])) + 0.25, 0.62, WZ), 2.7, -84, 6, F1[1], { oy: -0.08, focus: YOUNG, dof: DC.ws, dyaw: 2 }),
   hold(CG(LAND[0] + 0.05, LAND[1], 0.78), 1.75, -78, 9, F2[1], { focus: YOUNG, push: 0.1, dyaw: 3 }),
   hold(CG(KN[0] + 0.05, KN[1], 0.95), 1.75, -103, 6, F3[1], { focus: YOUC, push: 0.1, dyaw: -3 }),
@@ -113,10 +113,10 @@ function act(t) {
   // --- the ballpark ---
   { const s1 = T.slip + 0.06, s2 = F1[0] + 0.02;
     if (early) { const k = clamp(t / 0.62), jg = t > s1 && t < s2, up = ease(0.45, 0.85, t), gone = t >= s2;
-      pl(YOU, YS, RY(-80), gone ? 'idle' : 'chin', [[0, 'neutral'], [T.moans, 'sceptical'], [s1, 'surprised'], [s2, 'shock']], t, { k2cam: 0.75, ...(gone ? { hl: [-0.4, 1.35, 0.35], hr: [0.4, 1.35, 0.35] } : {}) }); look(YOU, -0.3, gone ? -0.25 : 0);
+      pl(YOU, YS, RY(-80), gone ? 'idle' : 'chin', [[0, 'neutral'], [T.moans, 'sceptical'], [s1, 'surprised'], [s2, 'shock']], t, { k2cam: 0.75, ...(gone ? { hl: [-0.4, 1.35, 0.35], hr: [0.4, 1.35, 0.35] } : {}) }); YOU.body.rotation.x = gone ? -0.08 : -0.07 * Math.abs(Math.sin(t * 4.5 - 0.4)) * ease(0.5, 0.8, t); YOU.root.updateMatrixWorld(true); look(YOU, -0.3, gone ? -0.25 : 0);
       if (k < 1) X.walkTo(UMP, UA, UB, k, 0, 1, RY(-40), 'idle', E('angry'), t, { step: 0.5, hr: [0.36, 1.6, 0.35] });
-      else { const j = (t - s1) * 15, hl = jg ? [-0.2 + 0.1 * Math.sin(j), 1.5 + 0.16 * Math.sin(j), 0.42] : gone ? [-0.45, 1.7, 0.25] : [-0.1, 1.2, 0.36], hr = jg ? [0.22 + 0.1 * Math.cos(j), 1.55 - 0.16 * Math.sin(j), 0.42] : gone ? [0.45, 1.8, 0.25] : [0.3, 1.52 + 0.1 * Math.sin(t * 13) * up, 0.4];
-        pl(UMP, UB, RY(-40), 'idle', [[0, 'angry'], [s1, 'shock'], [s2 + 0.1, 'shock']], t, { still: true, k2cam: 0.8, talk: t < s1 ? 0.7 * Math.abs(Math.sin(t * 13)) : 0, hl, hr }); UMP.body.rotation.z = jg ? 0.07 * Math.sin(j * 0.8) : 0; look(UMP, 0.1, gone ? -0.3 : 0); } }
+      else { const j = (t - s1) * 15, hl = jg ? [-0.2 + 0.1 * Math.sin(j), 1.5 + 0.16 * Math.sin(j), 0.42] : gone ? [-0.45, 1.7, 0.25] : [-0.42, 1.25 + 0.22 * Math.sin(t * 9 + 2.4) * up, 0.32], hr = jg ? [0.22 + 0.1 * Math.cos(j), 1.55 - 0.16 * Math.sin(j), 0.42] : gone ? [0.45, 1.8, 0.25] : [0.34 + 0.12 * Math.sin(t * 9) * up, 1.5 + 0.2 * Math.sin(t * 9 + 1) * up, 0.42];
+        pl(UMP, UB, RY(-40), 'idle', [[0, 'angry'], [s1, 'shock'], [s2 + 0.1, 'shock']], t, { still: true, k2cam: 0.8, talk: t < s1 ? 0.7 * Math.abs(Math.sin(t * 13)) : 0, hl, hr }); UMP.body.rotation.z = jg ? 0.07 * Math.sin(j * 0.8) : gone ? 0 : 0.06 * Math.sin(t * 9); UMP.body.rotation.x = gone || jg ? 0 : 0.09 * Math.abs(Math.sin(t * 4.5)); UMP.root.updateMatrixWorld(true); look(UMP, 0.1, gone ? -0.3 : 0); } }
     if (late) { const g = t >= CATCH, dn = ease(CATCH + 0.16, CATCH + 0.42, t), hand = mix3([0.36, 1.86, 0.3], [0.2, 1.4, 0.5], dn);
       pl(UMP, UB, RY(-52), 'idle', [[0, 'worried'], [CATCH, 'surprised'], [CATCH + 0.3, 'grin']], t, { still: true, k2cam: 0.85, hr: hand, hl: g ? mix3([-0.35, 1.3, 0.25], [-0.42, 1.62, 0.3], dn) : [-0.35, 1.3, 0.25] });
       UMP.body.position.y -= 0.05 * bell(CATCH, CATCH + 0.06, CATCH + 0.08, CATCH + 0.25, t); look(UMP, 0.12 * dn, g ? -0.05 : -0.25);
