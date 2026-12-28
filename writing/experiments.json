@@ -47,13 +47,14 @@
   },
   "post_time": {
    "arms": [
+    "12:00",
     "15:30",
-    "18:00"
+    "19:00"
    ],
    "set_by": "suggested upload time (London) in the delivery post; record the actual time george posted in experiment.vars.post_time once linked",
    "since": "2026-12-27",
    "metric": "views",
-   "why": "2026-12-27 baseball analysis: 040 (posted 15:37 London = 10:37 New York) was tested on a 76% US audience and reached 7.4k; every other recent Short got a GB/PH-led first audience and stopped at ~1.2k on day 1. Posting time is one possible cause (guess); test US-morning 15:30 vs UK-evening 18:00."
+   "why": "2026-12-27 baseball analysis: 040 (posted 15:37 London = 10:37 New York) was tested on a 76% US audience and reached 7.4k; every other recent Short got a GB/PH-led first audience and stopped at ~1.2k on day 1. Posting time is one possible cause (guess); test US-morning 15:30 vs UK-evening 18:00. | 2026-12-28: george posts about 3 World of How Shorts a day, so the arms are the three slots 12:00, 15:30 and 19:00 London (coordinator). Log the real posting time from youtube stats, not the suggestion."
   },
   "title_form": {
    "arms": [
@@ -117,7 +118,28 @@
   "ending_form": [
    "cta_question",
    "loop_to_open"
-  ]
+  ],
+  "idea_format": {
+   "arms": [
+    "rule_twist",
+    "plain_fact"
+   ],
+   "since": "2026-12-28",
+   "why": "george approved 28 Dec 21:21: each Short is about something everyone knows, undone by one strange rule, trick or loophole (rule_twist). Batch of 10 (046-055) built in parallel. Judge the batch against ~3,600 views (3x our ~1.2k normal; 39 of 45 channels that broke out of 1k had a 3x hit first). If none of the 10 passes 3,600 views by day 7, change the idea again. Earlier Shorts count as plain_fact (040 baseball curfew loophole counts as rule_twist).",
+   "batch": [
+    "046",
+    "047",
+    "048",
+    "049",
+    "050",
+    "051",
+    "052",
+    "053",
+    "054",
+    "055"
+   ],
+   "bar_views": 3600
+  }
  },
  "decided": {
   "length": {
@@ -127,7 +149,7 @@
    ],
    "set_by": "word count: short ~100-115 words (~30 s), long ~190-215 (~55-60 s)",
    "since": "2026-11-29",
-   "why": "george 2026-11-29 adopted the Ricks Clips viral script structure (paradox hook, You see pivot, payoff); Ricks Shorts run 55-65 s, ours 25-31 s. Our viewers watch 18-26 s regardless of length, so % viewed is biased against long: judge on averageViewDuration x views.",
+   "why": "george 2026-11-29 adopted the Ricks Clips viral script structure (paradox hook, You see pivot, payoff); Ricks Shorts run 55-65 s, ours 25-31 s. Our viewers watch 18-26 s regardless of length, so % viewed is biased against long: judge on averageViewDuration x views. | 2026-12-28 george: no target length at all; each Short runs as long as its story needs (record length_s).",
    "metric": "averageViewDuration",
    "winner": "long",
    "date": "2026-11-29",

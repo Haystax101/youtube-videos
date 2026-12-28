@@ -6,9 +6,8 @@ description: Write or rewrite a Gary Tries It Short script (script.json) with a 
 # Writing a Gary Tries It Short
 
 The script is the main lever (george). Style and render only carry what the script gives them.
-Read `writing/competitors.md` once per run and pick the idea from the No Such Thing As A Fish
-fan fact list (see CLAUDE.md step 3; george 2026-11-25: sole source for now). A row there is a
-lead, never a source: research the original study yourself and write it in your own words. CLAUDE.md's format rules (hook beat, labels, `experiment` object, no counter, plain titles)
+Read `writing/competitors.md` once per run and pick the idea per CLAUDE.md step 3 (george 2026-12-28: strange
+sports stories Americans already love; any source, not only the Fish list). A lead is never a source: research the original study yourself and write it in your own words. CLAUDE.md's format rules (hook beat, labels, `experiment` object, no counter, plain titles)
 still apply; this skill is how to make the words good.
 
 ## 1. Research before writing (5 minutes, not optional)
@@ -39,6 +38,15 @@ Gary does **not** have to die. Pick the ending that the true facts support:
 The last line is the ironic payoff (section 3), not a stock "You died." line. The CTA is a short question about this
 video's story that viewers answer in the comments (george 2026-12-08; arm `would_you` or `pick_side` from CLAUDE.md's
 ending test); record the arm in `experiment.ending_cta`.
+
+**Openings (george + reference study, 28 Dec; also in CLAUDE.md "Opening rules"):** 28 big vs 30 weak Shorts on four
+reference channels: the first frame shows one person, close enough to read, already doing the strange thing to one
+clear object; the first line is ONE sentence of about 8-17 words, act plus contradiction, usually no names, dates or
+places; by 3 s the picture has shown the act or its result. A 10-year-old who knows nothing about the subject must get
+it first time ("This man's job was getting hit in the face. And his boss wouldn't let him wear a mask." works; "One
+goalie. No spare. And he won't play." was too abstract). Line 2 raises the stakes, never restarts with a date or place.
+Write 3+ openings and pick the one a person with no interest in the subject would stop for. The "You see," structure
+appears in hits and flops alike: keep it as the baseline, but it doesn't make a winner on its own.
 
 **Hook strength (george, 26 Nov 20:20): our facts are the edge, so the hook must be strong enough to carry them.**
 
@@ -90,9 +98,8 @@ Delivery rules:
   (a cold open that rewinds is fine for "you" premises, but the beats after it are chronological).
 - Escalation is about people and stakes; the explanation is held back until the mystery question. Our old scripts
   explained as they went, which kills the reason to keep watching.
-- **Length:** Ricks length by default, ~190-215 words (~55-60 s) (george, 29 Nov: "basically just be Ricks Clips but
-  based on our own unique fish facts"). An occasional explore Short uses `short`, the full spine in ~100-115 words. Either way, never cut the mystery, pivot or payoff
-  to fit, cut escalation beats instead. Count words.
+- **Length:** no target (george, 28 Dec): as long as the story needs. Don't drag it out, don't squeeze it; never cut
+  the mystery, pivot or payoff, cut beats that don't move the story. Count words and record them.
 - The ending CTA is a story-specific question (CLAUDE.md): `would_you` ("Would you have drunk it?") or `pick_side` ("Genius or reckless?"), never a generic follow / know-next line.
 - "You" premises use the same spine in second person ("Put a magnet in your mouth and..."); told-straight stories use
   "he/she/they" with a named everyman, present tense.
@@ -114,8 +121,7 @@ Delivery rules:
 2. Is there a turn after the midpoint, or is it a straight line to the obvious end? (arc)
 3. Is the first frame the strangest image in the video? (hook)
 4. Does every beat change something on screen and in the story? (pace)
-5. Paradox hook, mystery question, "You see," pivot, analogy and ironic payoff all present; word count fits the
-   assigned length arm; every fact sourced in `experiment.facts`? (craft)
+5. Paradox hook, mystery question, "You see," pivot, analogy and ironic payoff all present; no padding and nothing squeezed; every fact sourced in `experiment.facts`? (craft)
 Record the five scores in `experiment.scores`. Log them so we can later check whether high
 scores predict retention.
 
