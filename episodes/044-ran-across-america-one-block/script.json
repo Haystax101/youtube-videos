@@ -1,0 +1,222 @@
+{
+ "title": "He ran across America without leaving one block",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": false,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.28,
+ "cb_speed": 1.28,
+ "tail": 0.3,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {},
+ "label": "ACROSS AMERICA. *ONE BLOCK.*",
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "hook": true,
+   "label": "ACROSS AMERICA. *ONE BLOCK.*",
+   "lines": [
+    {
+     "text": "Could you run all the way across America, without ever leaving one city block?"
+    }
+   ]
+  },
+  {
+   "id": "start",
+   "hold": 0.05,
+   "label": "DAY 1, 6 AM",
+   "lines": [
+    {
+     "text": "It's six in the morning in Queens, New York, and you join the world's longest certified footrace."
+    }
+   ]
+  },
+  {
+   "id": "laps",
+   "hold": 0.05,
+   "label": "3,100 *MILES*",
+   "lines": [
+    {
+     "text": "It's three thousand one hundred miles, but each lap is only half a mile of sidewalk."
+    }
+   ]
+  },
+  {
+   "id": "same",
+   "hold": 0.05,
+   "label": "5,649 *LAPS*",
+   "lines": [
+    {
+     "text": "So you pass the same school, the same fence and the same highway, more than five thousand times."
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "hold": 0.05,
+   "label": "2 MARATHONS *A DAY*",
+   "lines": [
+    {
+     "text": "You need more than two marathons a day. You run until midnight, sleep under five hours, and go again."
+    }
+   ]
+  },
+  {
+   "id": "kids",
+   "hold": 0.05,
+   "label": "DAY 9",
+   "lines": [
+    {
+     "text": "Nobody closes the sidewalk, so twice a day, two thousand school kids pour out onto your racetrack."
+    }
+   ]
+  },
+  {
+   "id": "food",
+   "hold": 0.05,
+   "label": "10,000 *CALORIES*",
+   "lines": [
+    {
+     "text": "You burn ten thousand calories a day, so helpers hand you donuts, ice cream and takeout while you run."
+    }
+   ]
+  },
+  {
+   "id": "shoes",
+   "hold": 0.05,
+   "label": "DAY 30",
+   "lines": [
+    {
+     "text": "Your feet are so blistered that you cut the toes off your shoes. You can wear out twenty pairs."
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "And for a change of scenery, every morning you turn around, and run the other way."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So how does anybody survive this?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, the tiny block is the trick. Your kitchen, your bed and your doctor are never more than a lap away."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like being a race car, with a pit stop on every single lap."
+    }
+   ]
+  },
+  {
+   "id": "finish",
+   "hold": 0.05,
+   "label": "DAY 52",
+   "lines": [
+    {
+     "text": "After seven weeks, you've run farther than New York to Los Angeles. You win a trophy, but no money."
+    }
+   ]
+  },
+  {
+   "id": "irony",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "And you're standing exactly where you started."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Would you run it, just for the trophy?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "suspense",
+   "ending_cta": "would_you",
+   "speed": 1.28,
+   "hook_form": "dare",
+   "post_time": "18:00",
+   "title_form": "story",
+   "character": "model3d",
+   "narrator": "chatterbox_michael",
+   "format": "gary_you",
+   "premise": "absurd_event",
+   "ending": "better",
+   "audience": "us_mainstream",
+   "look": "ricks",
+   "length": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "open_action": "action_0_5s"
+  },
+  "ending_cta": "would_you",
+  "hypothesis": "First full Short with rigged 3D people (george asked for it, 28 Dec 2026), a US sport record, and constant motion: the runner never stops and the camera tracks with him.",
+  "scores": {
+   "fact": 5,
+   "arc": 4,
+   "hook": 5,
+   "pace": 5,
+   "craft": 5
+  },
+  "facts": [
+   {
+    "claim": "World's longest certified footrace: 3,100 miles, 5,649 laps of a 0.5488 mile block in Jamaica, Queens; 52 days allowed, 59.6 miles a day on average; 6 a.m. to midnight.",
+    "source": "Wikipedia 'Self-Transcendence 3100 Mile Race'; AFP via France 24, 19 Oct 2021, 'World's longest race? 3,100 miles around a New York block'"
+   },
+   {
+    "claim": "The sidewalk loop runs round a high school, past a busy highway and sports courts; it is not closed off, and twice a day about 2,000 schoolchildren fill it.",
+    "source": "AFP via France 24, 19 Oct 2021, 'World's longest race? 3,100 miles around a New York block'"
+   },
+   {
+    "claim": "Under five hours' sleep; about 10,000 calories a day; volunteers hand over food including donut holes, ice cream and Chinese takeout; an RV with a bed for naps; a doctor at the aid station for blisters and shin splints; up to 20 pairs of shoes; clockwise one day, anticlockwise the next; a trophy but no prize money.",
+    "source": "AFP via France 24, 19 Oct 2021, 'World's longest race? 3,100 miles around a New York block'"
+   },
+   {
+    "claim": "Some runners cut the toes off their sneakers.",
+    "source": "NBC New York, 'How to Run a 3,100-Mile Race in 12 Easy Steps'"
+   },
+   {
+    "claim": "Farther than New York to Los Angeles (about 2,450 miles by air, 2,800 by road).",
+    "source": "Common road distance; Wikipedia 'Self-Transcendence 3100 Mile Race' compares it with coast to coast plus 11 marathons"
+   },
+   {
+    "claim": "Lead: a race in New York so long that runners can go through up to 20 pairs of shoes.",
+    "source": "No Such Thing As A Fish #438 (lead only)"
+   }
+  ]
+ }
+}
