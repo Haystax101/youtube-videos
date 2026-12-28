@@ -1,0 +1,40 @@
+{
+  "title": "Caught By A Photo Of Cheese",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "chatterbox",
+  "voices": {"narrator": "am_michael", "dealer": "bm_george", "detective": "bf_emma"},
+  "speed": 1.2,
+  "cb_speed": 1.15,
+  "tail": 0.3,
+  "pronounce": {"Encro": "Enkro"},
+  "label": "CAUGHT BY<br>*CHEESE*",
+  "beats": [
+    {"id": "hook", "hook": true, "label": "CAUGHT BY<br>*CHEESE*", "lines": [{"text": "This drug dealer got caught because he showed off a block of cheese."}]},
+    {"id": "stakes", "label": "*SECRET* PHONE", "lines": [{"text": "And he was using a phone the police were never supposed to be able to read."}]},
+    {"id": "phones", "label": "2020", "lines": [{"text": "In twenty twenty, gangs all over Britain paid thousands for secret phones called Encro Chat."}, {"text": "Messages vanished, and nobody used their real name."}]},
+    {"id": "him", "label": "LIVERPOOL", "lines": [{"text": "In Liverpool, one dealer called himself Toffee Force, and sold cocaine and heroin."}, {"speaker": "dealer", "text": "Nobody can touch us!", "cb_exaggeration": 0.7, "speed": 0.92}]},
+    {"id": "hacked", "label": "*HACKED*", "lines": [{"text": "But French and Dutch police had secretly hacked Encro Chat, and they were reading every message."}, {"speaker": "detective", "text": "We're in.", "cb_exaggeration": 0.55, "speed": 0.92}]},
+    {"id": "noname", "lines": [{"text": "Still, Toffee Force was just a nickname. Nobody knew who he really was."}]},
+    {"id": "photo", "lines": [{"text": "Then he sent a photo to a chat."}, {"speaker": "dealer", "text": "Look at this beauty!", "cb_exaggeration": 0.7, "speed": 0.92}, {"text": "A block of Stilton cheese from Marks and Spencer, sitting in the palm of his hand."}]},
+    {"id": "mystery", "lines": [{"text": "So how can a photo of cheese tell you who someone is?"}]},
+    {"id": "see", "label": "*FINGERPRINTS*", "lines": [{"text": "You see, the picture was so sharp that experts could read the lines on his fingers and palm."}, {"speaker": "detective", "text": "That's our man.", "cb_exaggeration": 0.55, "speed": 0.92}, {"text": "They matched them to a man called Carl Stewart."}]},
+    {"id": "analogy", "lines": [{"text": "It's like signing your name on the cheese, and posting it to the police."}]},
+    {"id": "payoff", "label": "*13 YEARS*", "lines": [{"text": "He got thirteen and a half years. He hid behind the most secret phone money could buy, then handed over his fingerprints with a block of cheese."}]},
+    {"id": "cta", "lines": [{"text": "Would you have spotted the fingerprints in that photo?"}]}
+  ],
+  "experiment": {
+    "vars": {"look": "woh_goalie", "sets": "blender_baked", "speakers": "narrator_plus_characters", "hook_form": "plain_act", "length": "free", "title_form": "story", "format": "sluth", "cta": "would_you", "music": "sluth_existing"},
+    "openings_considered": [
+      "This drug dealer got caught because he showed off a block of cheese. (picked: one act, one object, a 10-year-old gets it)",
+      "He had the most secret phone in the world. A block of cheese gave him away.",
+      "This man went to prison because of a photo of cheese."
+    ],
+    "hypothesis": "First Sluth Short in the approved World of How goalie style (Blender-baked sets, characters speak their own lines, plain one-act opening). Lines spoken by characters are dramatised, not quotes.",
+    "facts": [
+      {"claim": "Carl Stewart, 39, of Liverpool, used the EncroChat handle Toffeeforce; police identified him from his fingerprints and palm in a photo he shared of a block of Stilton from Marks and Spencer; sentenced to 13 years 6 months at Liverpool Crown Court in May 2021 after pleading guilty to conspiracy to supply cocaine, heroin, MDMA and ketamine and transferring criminal property.", "source": "CBS News, NBC News, The Register (25 May 2021), quoting Merseyside Police"},
+      {"claim": "EncroChat was an encrypted phone network used by criminals, cracked by French and Dutch law enforcement in 2020; the UK response was the National Crime Agency's Operation Venetic. Handsets cost about 1,500 pounds for a six-month contract.", "source": "National Crime Agency, Operation Venetic release, 2 July 2020; Europol release 2 July 2020"}
+    ]
+  }
+}
