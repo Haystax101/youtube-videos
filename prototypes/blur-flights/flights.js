@@ -8,11 +8,12 @@
 // ball, H5 the rub, F5 back out over the stand with the thrown ball, H6 the umpire catches it: it doesn't slip.
 // Every value is a pure function of t (sub-frames and split renders).
 import * as BP from '../../prototypes/ricks-look/ballpark1938.js';
+import { flightPath, rideAlong } from '../../prototypes/ricks-look/flights.js';
 
 export async function build(X) {
 const { THREE, V, clamp, lerp, ease, WT, RY, makeSticky, frame, HEADUP, scene, cam, A, fx, K, std, CAM, inkClass } = X;
 try { await document.fonts.load('800 100px Poppins'); } catch (e) { /* canvas falls back */ }
-const smoother = CAM.smoother, bell = (a, b, c, d, t) => ease(a, b, t) * (1 - ease(c, d, t));
+const bell = (a, b, c, d, t) => ease(a, b, t) * (1 - ease(c, d, t));
 
 // ---------------- one world ----------------
 const CX = 54, CY = -0.47, CZ = -6, HOLE = { x0: 38, x1: 114, z0: -30, z1: 54 };
@@ -65,7 +66,7 @@ function drops(t) { let im = 0, iw = 0;
 const T = { moans: WT(0, 'moans'), slip: WT(0, 'slippery'), balls: WT(0, 'balls'), you: WT(1, 'You'), creek: WT(1, 'creek'), jersey: WT(1, 'Jersey'), wit: WT(1, 'with'), mud: WT(1, 'mud'), choc: WT(1, 'chocolate'), pud: WT(1, 'pudding'),
   you2: WT(2, 'You'), scoop: WT(2, 'scoop'), jar: WT(2, 'jar'), rub: WT(2, 'rub'), on: WT(2, 'on'), ball: WT(2, 'ball'), shine: WT(2, 'shine'), gone: WT(2, 'gone'), but: WT(2, 'but'), leather: WT(2, 'leather'), stays: WT(2, 'stays'), perfect: WT(2, 'perfect') };
 const F1 = [T.balls - 0.05, T.balls + 0.85], F2 = [T.mud - 0.62, T.mud + 0.02], F3 = [T.you2 - 0.25, T.you2 + 0.37], F4 = [T.rub - 0.02, T.rub + 0.5], F5 = [T.but - 0.06, T.but + 0.84];
-const FL = [F1, F2, F3, F4, F5], CATCH = F5[1] - 0.02;
+const CATCH = F5[1] - 0.02;
 
 // ---------------- places ----------------
 const YS = DUG(0.3, 3.1), UA = DUG(-2.6, 3.9), UB = DUG(-1.0, 3.3);
@@ -88,20 +89,15 @@ const H = [
   hold(CG(KN[0] + 0.05, KN[1], 0.95), 1.75, -103, 6, F3[1], { focus: YOUC, push: 0.1, dyaw: -3 }),
   hold(CG(KN[0] + 0.06, KN[1] + 0.35, 1.28), 0.92, -97, 7, F4[1], { oy: -0.04, dof: DC.in, push: 0.12, dyaw: 4, focus: null }),
   hold(UB.clone().lerp(YS, 0.12).add(V(0, 1.68, 0)), 1.7, -74, 3, F5[1], { focus: UMP, push: 0.12, dyaw: 2 }) ];
-const arc = (ed) => Math.pow(Math.sin(Math.PI * Math.pow(ed, 0.68)), lerp(0.9, 1.5, ed));   // ed = share of the way from the dugout: steep over the stand, gentle over the creek
-const LIFT = [15.5, 0.9, 1.1, 0.0, 15.5];   // how high each flight arcs (m)
-function camAt(t) { let i = 0; while (i < FL.length && t >= FL[i][1]) i++;
-  const f = FL[i]; if (i >= FL.length || t <= f[0]) return { ...H[i](t), far: false, e: 0 };
-  const e = smoother((t - f[0]) / (f[1] - f[0])), a = H[i](t), b = H[i + 1](t), p = a.p.clone().lerp(b.p, e), big = LIFT[i] > 5, s = big ? arc(i === 0 ? e : 1 - e) : Math.sin(Math.PI * e); p.y += LIFT[i] * s;
-  const da = a.l.clone().sub(a.p), db = b.l.clone().sub(b.p), La = da.length(), Lb = db.length(), d = da.divideScalar(La).lerp(db.divideScalar(Lb), e); d.y += (big ? -0.42 : -0.05) * s * s; d.normalize();
-  return { p, l: p.clone().addScaledVector(d, lerp(La, Lb, e)), fov: 40 + (big ? 14 : 4) * s, focus: e < 0.5 ? a.focus : b.focus, dof: lerp(a.dof, b.dof, e) * (1 - Math.min(1, 4 * s)), far: big && s > 0.25, e }; }
+// over the grandstand and back again, with three small hops along the creek between
+const PATH = flightPath({ holds: H, flights: [
+  { t0: F1[0], t1: F1[1], lift: 15.5, shape: 'over' }, { t0: F2[0], t1: F2[1], lift: 0.9 }, { t0: F3[0], t1: F3[1], lift: 1.1 },
+  { t0: F4[0], t1: F4[1], lift: 0 }, { t0: F5[0], t1: F5[1], lift: 15.5, shape: 'back' }] }), camAt = PATH.camAt;
+PATH.report();
 
 // ---------------- the ball in the air ----------------
-// from P0 (hand) to P1 (hand or mud): leaves and lands on its own arc, and rides about 5 m ahead of the lens in between, so the eye
-// always has one sharp thing to follow while the world streaks past
-function airBall(t, a, b, P0, P1) { const k = clamp((t - a) / (b - a)), arc = P0.clone().lerp(P1, k * k * (3 - 2 * k)); arc.y += 16 * Math.sin(Math.PI * k);
-  const c = camAt(t), d = c.l.clone().sub(c.p).normalize(), ride = c.p.clone().addScaledVector(d, 4.6).add(V(0, 0.28 * Math.cos(k * 5), 0.35 * Math.sin(k * 6 + 0.5))), w = ease(a, a + 0.24, t) * (1 - ease(b - 0.26, b, t));
-  return { p: arc.lerp(ride, w), k: 1 + 0.9 * w }; }
+// one sharp thing to follow while the world streaks past
+const airBall = (t, a, b, P0, P1) => rideAlong(camAt, t, a, b, P0, P1);
 
 // ---------------- the action ----------------
 const DRY = { mud: 0, wet: 0, stain: 0 };
@@ -180,6 +176,5 @@ fx(T.slip + 0.08, 'sparkle', () => BALL.position.clone().add(V(-0.1, 0.05, 0.04)
 fx(T.jar + 0.05, 'sparkle', () => JAR.position.clone().add(V(-0.12, 0.2, 0.06)), 0.32);
 fx(CATCH, 'impact', () => BALL.position.clone().add(V(0.1, 0.0, 0)), 0.5);
 fx(T.perfect + 0.05, 'sparkle', () => BALL.position.clone().add(V(-0.12, 0.06, 0.05)), 0.42);
-const blur = (t) => { const c = camAt(t); return c.e <= 0 ? 0 : (t > F1[0] && t < F1[1]) || t > F5[0] ? 0.6 : 0.45; };   // shutter in frames
-return { camAt, act, sets, blur, shots: [0, ...FL.flatMap(f => f)], skip: [], T, FLIGHTS: FL };
+return { camAt, act, sets, shutter: PATH.shutter, shots: PATH.shots, skip: [], T };
 }

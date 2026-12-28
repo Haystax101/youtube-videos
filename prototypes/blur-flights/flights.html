@@ -6,7 +6,6 @@ html,body{margin:0;background:#000;overflow:hidden}
 #stage{position:relative;width:1080px;height:1920px;overflow:hidden}
 canvas{position:absolute;inset:0}
 #cap{position:absolute;left:0;right:0;top:1286px;text-align:center}
-#mb{display:none}
 #lab,#chip,#cap{z-index:5}
 #cap span{display:inline-block;font:800 100px Poppins;color:#fff;-webkit-text-stroke:16px #17121c;paint-order:stroke fill;transform-origin:50% 60%;text-shadow:0 8px 0 rgba(0,0,0,.3)}
 #lab{position:absolute;left:60px;right:60px;top:250px;text-align:center;font:800 92px/1.08 Poppins;color:#fff;-webkit-text-stroke:15px #17121c;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
@@ -16,7 +15,7 @@ canvas{position:absolute;inset:0}
 #chip span b{color:#d8261c}
 </style>
 <script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
-</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><canvas id="mb" width="1080" height="1920"></canvas><canvas id="ovl" width="1080" height="1920"></canvas><div id="lab"></div><div id="chip" style="display:none"><span></span></div><div id="cap"><span></span></div></div>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><canvas id="ovl" width="1080" height="1920"></canvas><div id="lab"></div><div id="chip" style="display:none"><span></span></div><div id="cap"><span></span></div></div>
 <script type="module">
 // TEST CLIP (28 Dec 2026): blurred camera flights. Beats 4b-6 of 043 (baseball mud) retold in ONE connected world: the 1938
 // ballpark and the creek stand in the same scene and the camera flies between the holds (about 0.6 s, true motion blur from
@@ -27,6 +26,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { motionBlur } from '../../prototypes/ricks-look/flights.js';
 import { makeLook, inkClass } from '../../prototypes/ricks-look/look.js';
 import { makeSticky, mouthTrack, wordsTrack, at } from '../../prototypes/ricks-look/sticky.js';
 import * as K from '../../prototypes/ricks-look/kit.js';
@@ -116,7 +116,7 @@ const X = { THREE, scene, cam, W, H, DUR, TL, SCRIPT, WORDS, V, clamp, lerp, eas
   addSet(name, g) { SETS[name] = g; scene.add(g); g.updateMatrixWorld(true); return g; },   // sets keep their own position: one world
   addCast(c) { inkClass(c.root, 'occluder'); scene.add(c.root); c.root.visible = false; CAST.push(c); return c; },
   addProp(o) { scene.add(o); o.visible = false; PROPS.push(o); return o; } };
-// flights.js returns { camAt(t) -> {p, l, fov, focus, dof}, act(t), sets(t), blur(t) -> shutter in frames (0 = crisp), shots [t] }
+// flights.js returns { camAt(t) -> {p, l, fov, focus, dof}, act(t), sets(t), shutter(t) -> blur in frames (0 = crisp), shots [t] }
 const FL = await (await import('./flights.js?v=' + Date.now())).build(X);
 
 // ---------- captions ----------
@@ -150,22 +150,8 @@ function renderAt(t) {
   renderer.toneMappingExposure = ENV.day.exp;
   CAST.forEach(ch => { if (ch.root.visible) ch.setLight('day', { sun: SUN }); });
   scene.updateMatrixWorld(true); if (window.NODRAW) return; L.render(); }
-// motion blur: average n renders spread over the shutter, in linear light. n follows how far the picture moves (px).
-const mb = document.getElementById('mb'), mx = mb.getContext('2d', { willReadFrequently: true }), gx = document.createElement('canvas'); gx.width = W; gx.height = H; const g2 = gx.getContext('2d', { willReadFrequently: true });
-const LIN = new Float32Array(256).map((_, i) => Math.pow(i / 255, 2.2)), ENC = new Uint8ClampedArray(4097).map((_, i) => Math.round(255 * Math.pow(i / 4096, 1 / 2.2)));
-const probe = new THREE.PerspectiveCamera(40, W / H, 0.05, 6000), setP = (t) => { const c = FL.camAt(t); probe.position.copy(c.p); probe.fov = c.fov; probe.updateProjectionMatrix(); probe.lookAt(c.l); probe.updateMatrixWorld(true); };
-function travel(t0, t1) { setP(t0); const pts = []; for (const [x, y] of [[0, 0], [-0.7, -0.7], [0.7, -0.7], [-0.7, 0.5], [0.7, 0.5]]) for (const d of [6, 18]) { const q = V(x, y, 0.5).unproject(probe).sub(probe.position).normalize().multiplyScalar(d).add(probe.position); pts.push([x, y, q]); }
-  setP(t1); let m = 0; for (const [x, y, q] of pts) { const s = q.clone().project(probe); if (s.z > 1) { m = Math.max(m, 400); continue; } m = Math.max(m, Math.min(600, Math.hypot((s.x - x) * W / 2, (s.y - y) * H / 2))); } return m; }
-const NMAX = window.NMAX || 26;
-window.renderFrame = (t) => {
-  if (!window.LAST || Math.abs(t - window.LAST.t) > 0.05) renderAt(t);   // after a jump in time (first frame of a render chunk) pose once with the new camera: bodies turn to the camera of the frame before
-  const sh = window.NODRAW || window.NOBLUR ? 0 : FL.blur(t) / 30, px = sh ? travel(t - sh / 2, t + sh / 2) : 0, n = px < 4 ? 1 : Math.min(NMAX, Math.max(10, Math.ceil(px / 7)));
-  if (n === 1) { renderAt(t); mb.style.display = 'none'; }
-  else { const acc = new Float32Array(W * H * 3);
-    for (let i = 0; i < n; i++) { renderAt(t + ((i + 0.5) / n - 0.5) * sh); g2.drawImage(document.getElementById('gl'), 0, 0); const d = g2.getImageData(0, 0, W, H).data; for (let a = 0, b = 0; b < d.length; b += 4, a += 3) { acc[a] += LIN[d[b]]; acc[a + 1] += LIN[d[b + 1]]; acc[a + 2] += LIN[d[b + 2]]; } }
-    const im = mx.createImageData(W, H), o = im.data, k = 4096 / n; for (let a = 0, b = 0; b < o.length; b += 4, a += 3) { o[b] = ENC[Math.min(4096, acc[a] * k | 0)]; o[b + 1] = ENC[Math.min(4096, acc[a + 1] * k | 0)]; o[b + 2] = ENC[Math.min(4096, acc[a + 2] * k | 0)]; o[b + 3] = 255; }
-    mx.putImageData(im, 0, 0); mb.style.display = 'block'; }
-  window.LAST = { t, n, px: Math.round(px) }; caption(t); };
+const MB = motionBlur({ THREE, camAt: FL.camAt, shutter: FL.shutter, renderAt, gl: document.getElementById('gl') });   // sharp holds, real motion blur in the flights
+window.renderFrame = (t) => { window.LAST = { t, ...MB.render(t) }; caption(t); };
 window.QA = { scene, camera: cam, THREE, inside: [], actors: () => CAST.map((c, i) => ({ name: "c" + i, root: c.root, head: c.head, seat: null })).filter(a => a.root.visible) };
 window.DURATION = DUR; window.SHOTS = FL.shots; window.CREDITS = A.creditLines(); window.FL = FL;
 const SKIP = [SKY, CLOUDS, ...CAST.map(c => c.root), ...Object.values(SETS).flatMap(g => g.userData.skipTone || []), ...(FL.skip || [])];
