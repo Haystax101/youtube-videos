@@ -5,7 +5,8 @@
   "min_per_arm": 3,
   "decide_when": "one arm leads the other by 25%+ on day-7 views across at least 3 Shorts each, and no single outlier (e.g. video poker 3.5k) carries the result; otherwise keep testing",
   "explore_share": "after a winner, about 1 Short in 5 still runs the other arm",
-  "baseline_note": "all Shorts up to 024 count as control arms (look sticky_007, hook paradox, length standard, title statement); they are about 1.2k at day 7, so a new arm needs about 1.5k+ to count as a win"
+  "baseline_note": "all Shorts up to 024 count as control arms (look sticky_007, hook paradox, length standard, title statement); they are about 1.2k at day 7, so a new arm needs about 1.5k+ to count as a win",
+  "mixing": "All four new arms were 0 when 025 was assigned, so 025 took every new arm. From 026 assign so no two consecutive Shorts share the same full combination: alternate look, and pair each new arm with control arms of the others, so the arms can be separated."
  },
  "active": [
   {
@@ -54,5 +55,17 @@
   "ending: ironic line then CTA vs CTA over the payoff image"
  ],
  "decided": [],
- "history": []
+ "history": [
+  {
+   "ep": "025-edge-sort",
+   "date": "2026-12-28",
+   "arms": {
+    "look": "woh_ricks",
+    "hook_form": "you_challenge",
+    "length": "tight",
+    "title_form": "superlative"
+   },
+   "note": "first A/B Short; all four new arms at once (each is the least-tested arm); later Shorts mix them so each arm meets the control in different combinations"
+  }
+ ]
 }

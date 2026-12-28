@@ -1,0 +1,85 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 800 900; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+html,body{margin:0;background:#000;overflow:hidden} #stage{position:relative;width:1080px;height:1920px;overflow:hidden} canvas{position:absolute;inset:0}
+#lab{position:absolute;left:0;right:0;top:40px;text-align:center;font:800 40px Poppins;color:#fff;-webkit-text-stroke:8px #17121c;paint-order:stroke fill}
+#mag{position:absolute;left:290px;top:1180px;width:500px;height:500px;border-radius:50%;border:14px solid #f2c24a;box-shadow:0 0 0 8px #17121c;display:none}
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><canvas id="mag" width="500" height="500"></canvas><div id="lab"></div></div>
+<script type="module">
+// Test page for casino.js: ?set=pit|london|surv&cam=NAME[&mag=1&rot=1][&hero=tape|paused|zoom][&shuffle=0.5][&t=1.3]
+// Through makeLook exactly as sets-test/index.html (sRGB, ink, lens DOF, grade 'neutral', sat 1.08) with tone.js two-tone
+// light and sticky.js characters for scale. Stills: node <scratch>/casino-rend.cjs (writes sets-test/out-casino/*.jpg).
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { makeLook, inkClass } from '../look.js';
+import { makeSticky } from '../sticky.js';
+import * as K from '../kit.js';
+import * as PR from '../props.js';
+import * as TONE from '../tone.js';
+import * as CA from '../casino.js';
+
+const q = new URLSearchParams(location.search), SET = q.get('set') || 'pit', CAM = q.get('cam') || 'wide', T0 = +(q.get('t') || 1.3), W = 1080, H = 1920;
+const V = (a) => new THREE.Vector3(...a);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, W / H, 0.03, 4000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass }, exposure: 1.0, sat: 1.08, warm: 0.0, bloom: 0.32, srgb: true, ink: true, lens: true, grade: 'neutral' });
+L.bloomPass.threshold = 0.96; L.bloomPass.strength = 0.28; PR.setInk(true);
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9), sun = new THREE.DirectionalLight('#ffffff', 2.4), fill = new THREE.DirectionalLight('#9cc0ff', 0.4);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); { const sc = sun.shadow.camera; sc.near = 1; sc.far = 200; } fill.position.set(30, 20, 40); scene.add(hemi, sun, sun.target, fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY); inkClass(SKY, 'hidden');
+const TN = TONE.makeTone(THREE);
+const skip = [SKY], CAST = [];
+const LABEL = (s) => { document.getElementById('lab').textContent = s; };
+const char = (spec, p, ry, pose = 'idle', expr = 'neutral', o = {}) => { const c = makeSticky(THREE, spec); scene.add(c.root); CAST.push({ c, p: V(p), ry, pose, expr, o }); skip.push(c.root); inkClass(c.root, 'occluder'); return c; };
+const DEALER = { costume: { base: '#f4f0e8', vest: '#2a2630', buttons: '#f2c24a', cravat: '#b8262c' }, hat: 'none', hair: '#3a2416', hairStyle: 'side', seed: 3 };
+const IVEY = { costume: { base: '#2a2a34', shirt: '#3a3a44' }, hat: 'flatcap', seed: 7 };
+const SUN = { costume: { base: '#b8262c', vest: '#2a2630' }, hat: 'none', hair: '#1a1416', hairStyle: 'bob', seed: 8 };
+const GUEST = (i) => ({ costume: { base: ['#2f4f9a', '#3f8a5a', '#c86a2a', '#6a4a9a', '#2f7a8a'][i % 5], vest: '#f2ece0' }, hat: 'none', hair: ['#3a2416', '#8a5a2a', '#1a1416', '#d8b060'][i % 4], seed: 20 + i });
+const BOSS = { costume: { base: '#2a2630', coat: '#2a2630', shirt: '#f2efe8', cravat: '#2f4f9a' }, hat: 'none', hair: '#d8d2c6', hairStyle: 'side', seed: 30 };
+const OPER = (i) => ({ costume: { base: ['#2f4f9a', '#3a3a44'][i], shirt: '#f2efe8' }, hat: 'none', hair: ['#3a2416', '#8a5a2a'][i], hairStyle: ['side', 'bob'][i], seed: 40 + i });
+
+let G, cams, focusObj = null, dofPx = 0;
+if (SET === 'surv') {
+  G = CA.buildSurveillance(THREE, {}); scene.add(G); const a = G.userData.anchors;
+  a.seats.forEach((s, i) => { const c = char(OPER(i), s.p, s.ry, 'sit', i ? 'focus' : 'surprised', { seat: s.seatY }); if (i === 0) focusObj = c; });
+  char(BOSS, a.standBehind.p, a.standBehind.ry, 'hips', 'sceptical');
+  G.userData.setHero(T0, q.get('hero') || 'tape'); G.userData.jog(0.2);
+} else {
+  G = CA.buildBaccaratPit(THREE, { variant: SET === 'london' ? 'london' : 'atlantic' }); scene.add(G); const a = G.userData.anchors;
+  focusObj = char(DEALER, a.dealer.p, a.dealer.ry, 'idle', 'neutral');
+  a.seats.forEach((s, i) => { if (i === 2) char(IVEY, s.p, s.ry, 'sit', 'focus', { seat: s.seatY }); else if (i === 3) char(SUN, s.p, s.ry, 'sit', 'smug', { seat: s.seatY }); else if (i === 0 || i === 5) char(GUEST(i), s.p, s.ry, 'sit', 'happy', { seat: s.seatY }); });
+  char(BOSS, a.standSpots[0], -2.6, 'hips', 'sceptical'); char(GUEST(3), a.standSpots[3], 2.8, 'idle', 'grin'); char(GUEST(4), a.standSpots[4], -2.4, 'idle', 'neutral'); char(GUEST(1), a.standSpots[6], 0.3, 'idle', 'neutral');
+  // cards: player box = one normal + one turned (the edge difference), banker box face up
+  const rot = q.get('rot') === '1';
+  a.cardSpots.player.slice(0, 2).forEach((p, i) => { const c = G.userData.makeCard(null); c.position.set(...p); c.userData.setRotated(i === 1 || rot); scene.add(c); });
+  a.cardSpots.banker.forEach((p, i) => { const c = G.userData.makeCard(['KH', '9S', '4D'][i]); c.position.set(...p); if (i === 2) c.rotation.y = Math.PI / 2; c.userData.setFaceUp(1); scene.add(c); });
+  { const c = G.userData.makeCard(null); G.userData.deal(c, a.shoe, a.cardSpots.player[2], 0.55); c.rotation.y = 0.6; scene.add(c); }
+  G.userData.shuffle(+(q.get('shuffle') ?? 0.45), T0);
+}
+cams = G.userData.cams; const C = cams[CAM] || cams.wide; cam.fov = C.fov; cam.position.set(...C.p); cam.lookAt(V(C.l)); cam.userData.look = V(C.l);
+if (/Close|Both|shuffler|shoe|heroMonitor|jog/.test(CAM)) { dofPx = 26; focusObj = { head: { getWorldPosition: (v) => v.set(...C.l) } }; } else if (/playerPair|overDealer|operatorFace|table/.test(CAM)) dofPx = 22;
+if (CAM === 'playerPair' || CAM === 'overDealer') focusObj = CAST[2]?.c || focusObj;
+LABEL(`${SET} : ${CAM}`);
+// light (the set's own preset, as sets-test indoor())
+const tonePreset = G.userData.light; const E = tonePreset.env; scene.fog = new THREE.Fog(E.fog[0], E.fog[1], E.fog[2]); skip.push(...G.userData.skipTone);
+TN.set(tonePreset); hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+window.TONE_WRAPPED = TN.wrapScene(scene, { skip, env: E.envI ?? 0.25 });
+scene.environment = K.envFrom(THREE, L.renderer, SKY);
+for (const l of G.userData.lamps) l.intensity = E.lamps * (l.userData.k || 4);
+const dir = G.userData.sunDir.clone(), ctr = new THREE.Vector3(0, 2, 0); sun.target.position.copy(ctr); sun.position.copy(ctr).addScaledVector(dir, 60); SKY.material.userData.set({ sunDir: dir }); SKY.position.copy(cam.position);
+{ const sc = sun.shadow.camera, h = 10; sc.left = sc.bottom = -h; sc.right = sc.top = h; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025 * h / 9; }
+cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+for (const { c, p, ry, pose, expr, o } of CAST) { c.place(cam, p, ry, pose, expr, T0, { still: true, ...o }); c.setLight(tonePreset.head || 'day', { sun: dir, lit: true }); }
+G.userData.update(T0);
+if (dofPx && focusObj) { const fwd = cam.getWorldDirection(new THREE.Vector3()), eye = focusObj.head.getWorldPosition(new THREE.Vector3()); L.dof(Math.max(0.2, eye.sub(cam.position).dot(fwd)), dofPx, 0); } else L.dof(10, 0, 0);
+if (q.get('mag')) { const m = document.getElementById('mag'); m.style.display = 'block'; G.userData.drawEdgeCloseup(m.getContext('2d'), 500, 500, q.get('rot') === '1', 1); }
+let tris = 0, calls = 0; scene.traverse((o) => { if ((o.isMesh || o.isSprite) && o.visible) { calls++; if (o.geometry) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
+window.INFO = { set: SET, cam: CAM, tris: Math.round(tris), meshes: calls, tone: window.TONE_WRAPPED };
+window.renderFrame = () => L.render(); L.render(); window.READY = true;
+</script></body></html>
