@@ -27,6 +27,8 @@ import * as INT from '../interiors.js';
 import * as MOD from '../modern.js';
 import { makeFlag } from '../flags.js';
 import { galleyHull } from '../ship.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as A from '../assets.js';
 
 const q = new URLSearchParams(location.search), TILE = q.get('tile') || 'palace_wide', W = 1080, H = 1920, T0 = 1.3;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -89,6 +91,18 @@ const TILES = {
     look(R.userData.cams.car); focus = CAST[0].c; dofPx = 13; LABEL('road MS: car (boss board behind)'); },
   road_gauge() { outdoor('day'); const g = MOD.fuelGauge(THREE, { level: 0.02 }); g.position.set(0, 1.2, 0); scene.add(g); const d = new THREE.Mesh(new THREE.BoxGeometry(3, 1.2, 0.3), new THREE.MeshStandardMaterial({ color: '#4a4e58', roughness: 0.6 })); d.position.set(0, 1.2, -0.2); scene.add(d);
     look({ p: V(0.1, 1.25, 1.6), l: V(0, 1.2, 0) }); LABEL('fuel gauge'); },
+
+  // ---- imported detailed models (george 28 Dec: @ancientzapp drops high-fidelity car models into the same flat-character look)
+  // files live in assets/ext/import-test/ (git-ignored): Khronos CarConcept (CC-BY 4.0, Eric Chadwick / Darmstadt Graphics Group)
+  // and Poly Haven dutch_ship_medium (CC0). mode: 'raw' = the file's own PBR materials, no ink, no two-tone; 'look' = through our chain.
+  async car_ours() { await carScene(null); LABEL('our procedural car'); },
+  async car_raw() { await carScene('raw'); LABEL('imported car, as-is'); },
+  async car_look() { await carScene('look'); LABEL('imported car, our treatment'); },
+  async car_toon() { await carScene('toon'); LABEL('imported car, toon paint'); },
+  async car_look_side() { await carScene('toon', 'side'); LABEL('imported car, side'); },
+  async ship_ph_raw() { await shipPH('raw'); LABEL('Poly Haven ship, as-is'); },
+  async ship_ph_look() { await shipPH('look'); LABEL('Poly Haven ship, our treatment'); },
+  async ship_ph_close() { await shipPH('look', 'close'); LABEL('Poly Haven ship, close'); },
   // ship.js galleyHull with a plain deck and mast (the page adds its own rig): bow-on, three-quarter, close, wreck
   ship_bow() { shipT(0); look({ p: V(24, 3.2, 1.2), l: V(0, 2.4, 0) }); LABEL('galleyHull bow-on'); },
   ship_34() { shipT(0); look({ p: V(27, 6, 31), l: V(-0.5, 3.4, 0) }); LABEL('galleyHull 3/4'); },
@@ -96,6 +110,39 @@ const TILES = {
   ship_stern() { shipT(0); look({ p: V(-20, 4.2, 9), l: V(-6, 3.0, 0) }); LABEL('galleyHull stern'); },
   ship_wreck() { shipT(1, 'dawn'); look({ p: V(16, 3.5, 22), l: V(-1.5, 2.4, 0) }); LABEL('galleyHull wreck (dawn)'); },
 };
+
+const GL = new GLTFLoader(), EXTI = '/assets/ext/import-test/';
+const gl = (u) => new Promise((res, rej) => GL.load(u, res, undefined, rej));
+function fit(obj, len, axis = 'x') { const b = new THREE.Box3().setFromObject(obj), sz = b.getSize(V(0, 0, 0)), s = len / Math.max(sz.x, sz.z); if (sz.z > sz.x) obj.rotation.y = Math.PI / 2; obj.updateMatrixWorld(true); obj.scale.multiplyScalar(s);
+  const b2 = new THREE.Box3().setFromObject(obj), c = b2.getCenter(V(0, 0, 0)); obj.position.sub(V(c.x, b2.min.y, c.z)); const g = new THREE.Group(); g.add(obj); return g; }
+function carMats(root, mode) { root.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true;
+  const list = [].concat(o.material).map((m) => { const n = (m.name || '').toLowerCase();
+    if (n === 'glass' || m.transmission > 0) return new THREE.MeshStandardMaterial({ color: '#1c2430', roughness: 0.05, metalness: 0.2, transparent: true, opacity: mode === 'raw' ? 0.55 : 0.7 });
+    if (mode === 'raw') return m;
+    const out = new THREE.MeshStandardMaterial({ color: m.color.clone(), map: m.map, normalMap: m.normalMap, emissive: m.emissive, emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity });
+    if (n.includes('paint 1')) { out.color.set('#e0303a'); out.roughness = mode === 'toon' ? 0.6 : 0.32; out.metalness = mode === 'toon' ? 0 : 0.15; }       // body: our saturated red, soft gloss
+    else { out.roughness = Math.max(m.roughness ?? 1, mode === 'toon' ? 0.7 : 0.45); out.metalness = Math.min(m.metalness ?? 0, mode === 'toon' ? 0.1 : 0.5); if (mode === 'toon' && n.includes('rim')) out.color.set('#c8ccd4'); const hsl = {}; out.color.getHSL(hsl); if (hsl.l < 0.05) out.color.setHSL(hsl.h, hsl.s, 0.06); }
+    out.name = m.name; return out; });
+  o.material = Array.isArray(o.material) ? list : list[0];
+  o.userData.inkClass = mode === 'raw' ? 'hidden' : 'world'; if (mode === 'raw') skip.push(o); }); }
+async function carScene(mode, view = 'ms') { outdoor('day'); const R = await MOD.roadSet(THREE, {}); scene.add(R); const m = R.userData.marks; let car;
+  if (!mode) { car = MOD.car(THREE, { color: '#d8262c' }); car.userData.update(T0, {}); }
+  else { const g = await gl(EXTI + 'CarConcept.glb'); car = fit(g.scene, 4.6, 'x'); carMats(car, mode); }
+  car.position.copy(m.car).add(V(-0.6, 0, 0)); scene.add(car);
+  focus = char({ costume: { base: '#2f4f9a', vest: '#f2ece0' }, hat: 'flatcap', seed: 3 }, m.car.clone().add(V(1.0, 0.16, -1.9)), -0.4, 'pointup', 'grin');
+  char({ costume: { base: '#3a3a44', vest: '#f2ece0' }, hat: 'bowler', seed: 5 }, m.car.clone().add(V(-2.6, 0.16, -2.1)), 0.5, 'hips', 'neutral');
+  if (view === 'side') look({ p: m.car.clone().add(V(-0.6, 1.6, 10.5)), l: m.car.clone().add(V(-0.6, 0.9, 0)) });
+  else look({ p: m.car.clone().add(V(5.5, 2.0, -10.5)), l: m.car.clone().add(V(-0.6, 1.0, -0.8)) });
+  dofPx = 12; }
+async function shipPH(mode, view = 'wide') { outdoor('day'); sea(); shadowHalf = 22; const g = await gl(EXTI + 'ship/dutch_ship_medium_1k.gltf'); const ship = fit(g.scene, 24, 'z');
+  for (const o of (() => { const a = []; ship.traverse(x => { if (x.isMesh) a.push(x); }); return a; })()) { o.castShadow = o.receiveShadow = true;
+    if (mode === 'raw') { o.userData.inkClass = 'hidden'; skip.push(o); }
+    else { o.material = await A.toLook(o.material, { paint: { sat: 0.35, bright: 0.35 } }); o.userData.inkClass = 'world'; } }
+  ship.position.y = -1.2; scene.add(ship);
+  if (view === 'close') { const b = PR.rowboat(THREE, {}); b.position.set(5, 0, 14); b.rotation.y = 1.9; scene.add(b); b.userData.row(T0);
+    b.userData.seats.forEach((s0, i) => { if (i === 2) return; focus = char({ costume: { base: ['#2f4f9a', '#c86a2a'][i % 2], vest: '#f2ece0' }, hat: i ? 'knit' : 'tricorn', seed: 40 + i }, b.localToWorld(s0.clone()), 0.4, 'sit', 'worried', { seat: s0.y }); });
+    look({ p: V(9, 2.4, 26), l: V(0, 6, 4) }); dofPx = 8; }
+  else look({ p: V(48, 10, 44), l: V(0, 8, 0) }); }
 function shipT(dmg, preset = 'day') { outdoor(preset); sea(); shadowHalf = 16;
   const ins = K.planks(THREE, { base: K.ALBEDO.bulwark, n: 8, seed: 7, joists: 3 }), H = galleyHull(THREE, { band: '#1f3f78', wale: '#e8c04a', ports: [-5.6, -3.2, -0.8, 4.6], inside: ins, seed: 5 }); scene.add(H);
   const hw = H.userData.hw, sh = new THREE.Shape(); for (let i = 0; i <= 64; i++) { const x = -9 + i / 64 * 18; sh.lineTo(x, -(hw(x) - 0.12)); } for (let i = 64; i >= 0; i--) { const x = -9 + i / 64 * 18; sh.lineTo(x, hw(x) - 0.12); }
