@@ -14,26 +14,25 @@
   "mood": "none"
  },
  "pronounce": {},
- "label": "VAN *HOSTAGE*",
+ "label": "2 FREE *FLIGHTS*",
  "beats": [
   {
    "id": "hook",
    "hold": 0.05,
    "hook": true,
-   "label": "VAN *HOSTAGE*",
+   "label": "2 FREE *FLIGHTS*",
    "lines": [
     {
-     "text": "He's holding this van hostage for two free flights."
+     "text": "Buy a vacuum, get two free flights to America."
     }
    ]
   },
   {
    "id": "stakes",
    "hold": 0.05,
-   "label": "*300,000* PEOPLE",
    "lines": [
     {
-     "text": "The van belongs to Hoover. And Hoover has promised free flights to around three hundred thousand people."
+     "text": "It was a real deal. And it ended with this man holding a van hostage."
     }
    ]
   },
@@ -43,7 +42,7 @@
    "label": "BRITAIN, *1992*",
    "lines": [
     {
-     "text": "All they did was buy a vacuum. Spend a hundred pounds on Hoover products, and you get two return flights to America."
+     "text": "All you had to do was spend a hundred pounds on anything made by Hoover."
     }
    ]
   },
@@ -79,9 +78,10 @@
   {
    "id": "claims",
    "hold": 0.05,
+   "label": "*300,000* CLAIMS",
    "lines": [
     {
-     "text": "Hoover planned for about fifty thousand claims. It gets six times that, and people are left waiting for their tickets."
+     "text": "Hoover planned for about fifty thousand claims. It gets around three hundred thousand, and people are left waiting for their tickets."
     }
    ]
   },
@@ -91,7 +91,7 @@
    "label": "*13 DAYS*",
    "lines": [
     {
-     "text": "Then this man's new washing machine breaks. He says the repairman calls him an idiot for expecting free flights. So he blocks the van in, for thirteen days."
+     "text": "Then one man's new washing machine breaks. He says the repairman calls him an idiot for expecting free flights. So he blocks the van in, for thirteen days."
     }
    ]
   },
@@ -178,16 +178,16 @@
    "style": "set3d",
    "sound": "sfx_only",
    "theme": "everyday_thing_undone_by_loophole",
-   "words": 283,
+   "words": 275,
    "ending_cta": "pick_side",
-   "hook_form": "he_statement",
+   "hook_form": "statement",
    "post_time": "18:00",
    "title_form": "story",
    "ending": "better",
    "audience": "uk"
   },
   "ending_cta": "pick_side",
-  "hypothesis": "Batch of 10: something everyone knows, undone by one loophole. Opens on one man at the story's peak (george 28 Dec on 045: a general fact doesn't hook); question held until the 'You see' beat: how could Hoover afford it?",
+  "hypothesis": "Batch of 10: something everyone knows, undone by one loophole. Opens on the deal in words a 10-year-old gets first time, then the van hostage (george 28 Dec on 045: simple, one person); question held until the 'You see' beat: how could Hoover afford it?",
   "scores": {
    "fact": 5,
    "arc": 5,
