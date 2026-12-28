@@ -269,11 +269,10 @@ whizz(hr12, 0.5, 0.4, 0.8, 'whoosh:794818', 1); cue('baseball swing misses (home
 bn13, pm13, fu13, cw13, ri13, yl13 = WT(13, 'banned'), WT(13, 'prime'), WT(13, 'furious'), WT(13, 'cowardice', end=True) + 0.05, WT(13, 'right'), WT(13, 'yellow')   # cw13: just after his line
 beds('tavern:455732', S(13) - 0.1, pm13 + 0.2, 0.03, 150, 1800, 2); beds('hum:432712', S(13) - 0.1, S(14) + 0.1, 0.02, 90, 1200, 20); paper(S(13) + 0.1, 0.5, 0.4, 1); cue('rulebook opened', S(13) + 0.1)
 whizz(bn13 - 0.24, 0.35, 0.26); stamp(bn13, 1.15); cue('RUBBER STAMP (banned)', bn13); shape('crowd:811103', bn13 + 0.1, pm13 + 0.4, [(bn13 + 0.1, 0), (bn13 + 0.35, 0.07), (pm13 + 0.4, 0)], 150, 3000, 6)
-beds('tavern:178525', pm13 - 0.1, S(14) + 0.1, 0.05, 150, 2300, 12); cue('press room (prime minister)', pm13)
-for j, t in enumerate((pm13 + 0.1, fu13 - 0.12, cw13 + 0.12, WT(13, 'australia') + 0.1)): rec('camera:579884', t, 0.4, 0.16, 400, 4500, j % 4); cue(f'camera shutter {j + 1}', t)
+beds('hum:432712', pm13 - 0.1, WT(13, 'australia') - 0.1, 0.035, 90, 1600, 30); beds('crowd:160423', pm13 - 0.1, WT(13, 'australia') - 0.1, 0.035, 500, 2300, 33, r=1.1); cue('living room, the match booing on the TV', pm13); stadium(WT(13, 'australia') - 0.1, S(14) + 0.1, 0.9, 22)
 for t, q in ((fu13 + 0.08, 0.6), (cw13, 0.85)): rec('impact:799644', t, 0.7 * q, 0.25, 70, 2600); place(thump(100, 0.2, 0.05), t, 0.4 * q); cue('fist on the desk (furious, after cowardice)', t)
 gasp(cw13 + 0.1, 0.35, 1.05)
-whizz(ri13, 0.3, 0.3, 1.1); laugh(yl13 - 0.1, 0.95, S(14) - yl13 + 0.4, 33.5); cue('room laughs (yellow)', yl13 - 0.1)
+whizz(ri13, 0.3, 0.3, 1.1); laugh(yl13 - 0.1, 0.95, S(14) - yl13 + 0.4, 33.5); cue('crowd laughs (yellow)', yl13 - 0.1)
 # ==== 14 CTA: two brothers, two verdicts
 cl14, co14 = WT(14, 'clever'), WT(14, 'cowardly'); stadium(S(14) - 0.1, D_ + 0.2, 1.05, 10); clap(cl14 - 0.1, co14, 1.0, 4); bat(cl14, 0.5); cue('applause for one (clever)', cl14)
 boo(co14 - 0.15, co14 + 0.3, D_ + 0.2, 0.8, 2); softblock(co14 + 0.02, 0.6); cue('boo for the other (cowardly)', co14)
