@@ -1,0 +1,220 @@
+{
+ "title": "This goalie refused to play without a mask",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.28,
+ "cb_speed": 1.28,
+ "tail": 0.1,
+ "music": {
+  "mood": "none"
+ },
+ "pronounce": {
+  "Plante": "Plahnt",
+  "Canadiens": "Canadiens"
+ },
+ "label": "NO *MASK*",
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "hook": true,
+   "label": "NO *MASK*",
+   "lines": [
+    {
+     "text": "Try stopping a rock hard hockey puck with your bare face."
+    }
+   ]
+  },
+  {
+   "id": "fifties",
+   "hold": 0.05,
+   "label": "1950s",
+   "lines": [
+    {
+     "text": "In the nineteen fifties, that's exactly what every goalie in the league does. A mask, people say, means you're scared."
+    }
+   ]
+  },
+  {
+   "id": "plante",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Jacques Plante plays goal for Montreal, the best team in hockey. He's been wearing a mask, but only in practice."
+    }
+   ]
+  },
+  {
+   "id": "shot",
+   "hold": 0.05,
+   "label": "1959",
+   "lines": [
+    {
+     "text": "November nineteen fifty nine, New York. Three minutes in, a slap shot smashes straight into his face."
+    }
+   ]
+  },
+  {
+   "id": "nose",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "His nose breaks, and he's rushed off to get stitched up."
+    }
+   ]
+  },
+  {
+   "id": "deal",
+   "hold": 0.05,
+   "label": "*NO BACKUP*",
+   "lines": [
+    {
+     "text": "There's no backup goalie. So Plante tells his coach, Toe Blake, he'll go back out, but only in his mask."
+    }
+   ]
+  },
+  {
+   "id": "blake",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Blake is furious. But with nobody else, he gives in. Just until the cut heals."
+    }
+   ]
+  },
+  {
+   "id": "return",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Plante skates back out in a pale fibreglass mask, the crowd stares, and Montreal wins."
+    }
+   ]
+  },
+  {
+   "id": "streak",
+   "hold": 0.05,
+   "label": "*18 GAMES*",
+   "lines": [
+    {
+     "text": "Then they keep winning. Eighteen games without a loss."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So why would a winning coach still want the mask gone?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, Blake thinks the mask hides the puck at Plante's feet. So one night in March, he makes him take it off."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like telling a builder his hard hat is slowing him down."
+    }
+   ]
+  },
+  {
+   "id": "loss",
+   "hold": 0.05,
+   "label": "*LOSS*",
+   "lines": [
+    {
+     "text": "That night, Montreal loses three nil. The mask goes straight back on, for good."
+    }
+   ]
+  },
+  {
+   "id": "spread",
+   "hold": 0.05,
+   "label": "*EVERY GOALIE*",
+   "lines": [
+    {
+     "text": "Within fifteen years, nearly every goalie in the league wears one."
+    }
+   ]
+  },
+  {
+   "id": "loop",
+   "hold": 0.0,
+   "lines": [
+    {
+     "text": "Today, you can't play goal without one. Back then, the rule was simple."
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "none",
+   "ending_cta": "none_loop",
+   "speed": 1.28,
+   "hook_form": "dare",
+   "post_time": "18:00",
+   "title_form": "story",
+   "character": "flat_only",
+   "ending_form": "loop_to_open",
+   "transitions": "glides_xf",
+   "open_action": "action_0_5s",
+   "narrator": "chatterbox_michael",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "better",
+   "audience": "us_mainstream",
+   "look": "ricks",
+   "length": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "sound": "sfx_only",
+   "still_pct": 29.3
+  },
+  "ending_cta": "none_loop",
+  "hypothesis": "One-off loop_to_open trial (george yes 28 Dec): the last line runs straight back into the hook so the Short loops, no closing question. Sport topic familiar to US/Canada audiences, built for much more motion (still-frame target under 40%). character arm was model3d but 1959 kits need the flat cast, so flat_only.",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 5,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "On 1 November 1959 Andy Bathgate's shot broke Jacques Plante's nose about three minutes into Canadiens v Rangers in New York; he was stitched and returned in the mask he had used in practice since 1956 (after sinus surgery).",
+    "source": "Wikipedia 'Jacques Plante' citing Fischler, Goalies (1994) and Hockey Hall of Fame biography"
+   },
+   {
+    "claim": "Coach Toe Blake was livid but had no other goaltender; he allowed the mask only until the cut healed. Montreal won 3-1 and went 18 games unbeaten.",
+    "source": "Wikipedia 'Jacques Plante' citing Fischler (1994); Plante, Behind the Mask (2001); Hunter, A Breed Apart (1998)"
+   },
+   {
+    "claim": "Blake feared the mask impaired his vision; at Blake's request Plante played without it against Detroit on 8 March 1960 and Montreal lost 3-0; the mask returned the next night.",
+    "source": "Wikipedia 'Jacques Plante' citing Plante (2001)"
+   },
+   {
+    "claim": "Plante's original mask was fibreglass; masks are now mandatory for goaltenders; the last NHL goalie to play without a mask was Andy Brown in 1974.",
+    "source": "Wikipedia 'Jacques Plante'; Wikipedia 'Andy Brown (ice hockey)'; Hockey Hall of Fame"
+   }
+  ],
+  "comparison_only": "Held as a flat-character comparison copy (coordinator 28 Dec): the Blender-set Short on the same story is the one to post. Not counted in the backlog."
+ }
+}

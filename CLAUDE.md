@@ -112,10 +112,10 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
      `would_you` puts the viewer in the story's choice ("Would you have drunk the brown water?", "Would you have
      jumped in to save your dog?") / `pick_side` asks for a verdict or a side ("Genius or reckless? Tell me in the
      comments.", "Hero or idiot?"). The voice lint still applies; keep it under about 3 s.
-   - **Music** (active test): set `"music": {"mood": ARM}`. george (2026-11-25): these are
-     high-stakes videos, so music is always upbeat or dramatic; the arms are epic, hype,
-     suspense and chiptune (all synthesised in `pipeline/mix.py`, nothing to license). Don't
-     use pluck, lofi, musicbox or none for Shorts.
+   - **Music**: none. george (2026-12-28): "i thought none of the videos had music... yes let's drop it". Shorts use
+     sound effects and ambience only: set `"music": {"mood": "none"}` and mix the music stem at 0. With no music to
+     fill gaps, keep an ambience bed under every beat (crowd, room tone, weather) so nothing sounds bare. The old
+     music test (epic/hype/suspense/chiptune) is decided in `writing/experiments.json`.
      Narrator arms include female and softer voices (george, 2026-11-25): af_heart, af_bella,
      af_nicole (soft) and bf_emma alongside the male ones.
      **Narration is Chatterbox "michael" (george, 2026-11-28):** Chatterbox cloning a Kokoro am_michael clip
@@ -165,7 +165,7 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
        5-frame crossfades on place or time changes. NO whip cuts (george 2026-11-30: dizzying; `CAM.limitWhips(S, 0)`).
      - Sound is rich, not bare: ambient life under everything (crowd, birds, creaks, bells, diegetic
        singing or tunes where they fit) with effects only a little under the narration. Template levels:
-       effects `0.24*tanh(fx*0.15/0.24)`, beds x0.4, music 0.042 ducked; voice about 8.5 LU on top.
+       effects `0.24*tanh(fx*0.15/0.24)`, beds x0.55, no music; voice about 8.5 LU on top.
      - Ending lines must read naturally (a list of titles like "Pirate, hat thief, pirate hunter" sounded wrong).
      Copy the template folder to `episodes/NNN-slug/` and build new sets, characters and shots; follow the
      `make-set-video` skill. Record `"look": "ricks"` in `experiment.vars`. Do NOT use the plain sticky-look chain
