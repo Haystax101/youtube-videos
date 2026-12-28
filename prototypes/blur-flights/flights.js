@@ -142,23 +142,23 @@ function act(t) {
       pl(YOUNG, p, RY(50), 'kneel', ex, t, { ...o, hl: handTo(YOUNG, 'l', L_), hr: handTo(YOUNG, 'r', R_) }); look(YOUNG, 0, 0.18 * (1 - lift));
       for (const [G, s] of [[GLOB, 'l'], [GLOB2, 'r']]) if (dig > 0.9) { G.visible = true; G.position.copy(hw(YOUNG, s)).add(V(0, 0.05, 0)); G.scale.set(1.5, 1.25 + 0.25 * Math.sin(t * 14 + (s === 'l' ? 0 : 2)), 1.5); G.updateMatrixWorld(true); } } }
   // --- the creek: YOU, 1938 ---
-  if (t > F2[1] && t < F5[1]) { YOUC.userData.look('shirt'); const KP = CG(...KN), thr = T.but + 0.02, q = KQ * (1 - ease(T.rub - 0.05, T.rub + 0.32, t));
+  if (t > F2[1] && t < F5[1]) { YOUC.userData.look('shirt'); const KP = CG(...KN), thr = T.but + 0.02, q = KQ * (1 - ease(T.rub + 0.08, T.rub + 0.4, t));
     const ex = [[0, 'focus'], [T.jar, 'grin'], [T.on, 'focus'], [T.gone - 0.1, 'grin']], o = { still: true, k2cam: 0.8, q, fr: crouch(q) };
     const wind = ease(thr - 0.3, thr - 0.05, t), fling = ease(thr - 0.05, thr + 0.1, t);
     pl(YOUC, KP, RY(-48), 'kneel', ex, t, o);
-    const mudP = CG(KN[0] + 0.32, KN[1] + 0.45, 0.04), rest = CG(KN[0] - 0.36, KN[1] + 0.4, 0), upP = RL(YOUC, -0.46, 0.78, 0.34), raise = ease(T.jar - 0.2, T.jar + 0.08, t) * (1 - ease(T.rub - 0.06, T.rub + 0.2, t));
+    const mudP = CG(KN[0] + 0.32, KN[1] + 0.45, 0.04), rest = CG(KN[0] - 0.36, KN[1] + 0.4, 0), upP = RL(YOUC, -0.46, 0.78, 0.34), raise = ease(T.jar - 0.2, T.jar + 0.08, t) * (1 - ease(T.rub - 0.2, T.rub + 0.07, t));
     const jp = rest.clone().lerp(upP, raise); jp.y += 0.12 * Math.sin(Math.PI * raise);
     const plunge = bell(T.scoop - 0.12, T.scoop + 0.1, T.scoop + 0.2, T.scoop + 0.42, t), tip = bell(T.scoop + 0.2, T.scoop + 0.4, T.jar + 0.05, T.jar + 0.3, t);
-    const bp = RL(YOUC, 0.02, 1.2, 0.42); bp.y = KP.y + 1.24; const a = t * 17, rub = ease(T.rub + 0.14, T.rub + 0.36, t);
-    let L_ = jp.clone().add(V(0, 0.08, 0.07)), R_ = RL(YOUC, 0.3, 0.75, 0.35).lerp(mudP, plunge).lerp(jp.clone().add(V(0, 0.27, 0.02)), tip);
+    const bp = RL(YOUC, 0.02, 1.2, 0.42); bp.y = KP.y + 1.24; const a = t * 17, rub = ease(T.rub + 0.1, T.rub + 0.38, t), rest2 = CG(KN[0] + 0.5, KN[1] + 0.3, 0.05), grab = T.rub + 0.02, reach = ease(T.rub - 0.22, grab, t);   // the left hand sets the jar down while the right picks the ball up
+    let L_ = jp.clone().add(V(0, 0.08, 0.07)), R_ = RL(YOUC, 0.3, 0.75, 0.35).lerp(mudP, plunge).lerp(jp.clone().add(V(0, 0.27, 0.02)), tip).lerp(rest2.clone().add(V(0, 0.07, 0)), reach);
     L_ = L_.lerp(bp.clone().add(V(-0.02, -0.045, -0.06)), rub); R_ = R_.lerp(bp.clone().add(V(-0.05, 0.05 * Math.sin(a), 0.055 + 0.045 * Math.cos(a))), rub);
     const hrT = mix3(mix3(handTo(YOUC, 'r', R_), [0.32, 1.78, -0.2], wind), [0.24, 1.72, 0.55], fling), hlT = mix3(handTo(YOUC, 'l', L_), [-0.42, 1.3, 0.3], wind);
-    pl(YOUC, KP, RY(-48), 'kneel', ex, t, { ...o, hl: hlT, hr: hrT }); YOUC.body.rotation.x = -0.12 * wind + 0.3 * fling + 0.12 * plunge; YOUC.root.updateMatrixWorld(true); look(YOUC, 0.04, 0.16 * (1 - ease(T.jar - 0.2, T.jar, t)));
+    pl(YOUC, KP, RY(-48), 'kneel', ex, t, { ...o, hl: hlT, hr: hrT }); YOUC.body.rotation.x = -0.12 * wind + 0.3 * fling + 0.12 * plunge + 0.22 * reach * (1 - rub); YOUC.body.rotation.z = -0.24 * reach * (1 - rub); YOUC.root.updateMatrixWorld(true); look(YOUC, 0.04, 0.16 * (1 - ease(T.jar - 0.2, T.jar, t)));
     JAR.visible = true; JAR.position.copy(jp); JAR.rotation.set(0, YOUC.root.rotation.y, 0); JAR.scale.setScalar(1.25); JAR.userData.set({ lid: 0, fill: lerp(0.12, 0.9, ease(T.scoop + 0.2, T.jar, t)) }); JAR.updateMatrixWorld(true);
     if (t < T.jar + 0.05 && t > T.scoop) { GLOB.visible = true; GLOB.position.copy(hw(YOUC, 'r')).add(V(0, 0.03, 0)); GLOB.scale.setScalar(1.2); GLOB.updateMatrixWorld(true); }
     const mud = ease(T.on, T.gone, t), wet = 0.9 * Math.sin(Math.PI * clamp((t - T.on + 0.1) / (T.gone + 0.15 - T.on))), st = { mud, wet, spin: Math.sin(a) * 0.5 + t * 1.5, spinY: 0.5 };
-    if (t >= T.rub - 0.05 && t < thr) { const inH = hw(YOUC, 'r').add(V(0, 0.05, 0)), pop = ease(T.rub + 0.1, T.rub + 0.36, t); putBall(BALL, CG(KN[0] + 0.5, KN[1] + 0.3, 0.05).lerp(bp, pop).lerp(inH, wind), st, 1.25); }
-    else if (t < T.rub - 0.05) putBall(BALL, CG(KN[0] + 0.5, KN[1] + 0.3, 0.05), DRY, 1.25);
+    if (t >= grab && t < thr) { const inH = hw(YOUC, 'r').add(V(0, 0.04, 0)); putBall(BALL, rest2.clone().lerp(inH, ease(grab, grab + 0.06, t)).lerp(bp, rub).lerp(inH, wind), st, 1.25); }
+    else if (t < grab) putBall(BALL, rest2, DRY, 1.25);
     if (t >= thr && t < CATCH) { const q2 = airBall(t, thr, CATCH, hw(YOUC, 'r'), hw(UMP, 'r').add(V(0, 0.05, 0))); putBall(BALL, q2.p, { mud: 1, spin: t * 14 }, 1.2 * q2.k); } }
   if (t >= CATCH) putBall(BALL, hw(UMP, 'r').add(V(0, 0.06, 0.03)), { mud: 1, spin: 0.6 + 0.9 * ease(CATCH + 0.4, CATCH + 1.2, t), spinY: 0.7 }, 1.2);
   WARM.visible = false; }
