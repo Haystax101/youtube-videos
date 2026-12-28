@@ -46,7 +46,7 @@ export const FACES = {
   worried: mix(lr('MouthFrown', 0.7), lr('EyeWide', 0.4), lr('MouthStretch', 0.4), { BrowInnerUp: 1.2 }), sad: mix(lr('MouthFrown', 1), lr('EyeSquint', 0.3), { BrowInnerUp: 1.2, MouthPucker: 0.15 }),
   angry: mix(lr('BrowDown', 1.2), lr('NoseSneer', 0.8), lr('MouthFrown', 0.6), lr('MouthPress', 0.6), lr('EyeSquint', 0.4)),
   pain: mix(lr('BrowDown', 1), lr('EyeSquint', 1), lr('NoseSneer', 0.9), lr('MouthStretch', 0.9), lr('MouthLowerDown', 0.6), { JawOpen: 0.2, BrowInnerUp: 0.6 }),
-  bored: mix(lr('EyeBlink', 0.4), lr('MouthFrown', 0.35)), sleepy: mix(lr('EyeBlink', 0.6), { JawOpen: 0.08 }), fever: mix(lr('EyeBlink', 0.45), lr('MouthFrown', 0.6), { BrowInnerUp: 0.9, JawOpen: 0.15 }) };
+  bored: mix(lr('EyeBlink', 0.4), lr('MouthFrown', 0.35)), sleepy: mix(lr('EyeBlink', 0.6), { JawOpen: 0.08 }), asleep: mix(lr('EyeBlink', 1), { JawOpen: 0.12 }), fever: mix(lr('EyeBlink', 0.45), lr('MouthFrown', 0.6), { BrowInnerUp: 0.9, JawOpen: 0.15 }) };
 
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sm = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a)), h01 = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 // ---- steady motion: see the header ----
@@ -74,12 +74,13 @@ export function person(THREE, puppet, name, spec = {}) {
   const rest = Object.fromEntries(Object.entries(B).map(([k, b]) => [k, b.quaternion.clone()])), SHH = [0.13, 0.07];
   root.updateMatrixWorld(true);
   const fwdHead = V().set(0, 0, 1).applyQuaternion(B.Head.getWorldQuaternion(Q()).invert());
+  const KH = B.Bip01.position.y / 89.52;   // the clips were filmed on a 1.8 m man: women stand a little higher at the hip, children lower
   const bones = CL.bones.map((n) => B[n.replace('Bip01_', '')] || B[n]);
   const qa = Q(), qb = Q(), qc = Q(), qd = Q(), v1 = V(), v2 = V(), v3 = V(), v4 = V(), v5 = V();
   // one clip sampled at a (fractional) frame, blended over the current pose by w
   function sample(clip, f, w) { const c = CL.clips[clip] || CL.clips.idle, N = c.frames - 1; f = ((f % N) + N) % N; const i = Math.floor(f), k = f - i, a = c.off + i * CL.W, b = a + CL.W, D = CL.data;
     bones.forEach((o, j) => { if (!o) return; qa.set(D[a + j * 4], D[a + j * 4 + 1], D[a + j * 4 + 2], D[a + j * 4 + 3]).normalize(); qb.set(D[b + j * 4], D[b + j * 4 + 1], D[b + j * 4 + 2], D[b + j * 4 + 3]).normalize(); qa.slerp(qb, k); if (w >= 1) o.quaternion.copy(qa); else o.quaternion.slerp(qa, w); });
-    const p = a + CL.bones.length * 4, q = b + CL.bones.length * 4; v1.set(D[p] + (D[q] - D[p]) * k, D[p + 1] + (D[q + 1] - D[p + 1]) * k, D[p + 2] + (D[q + 2] - D[p + 2]) * k).multiplyScalar(0.01); if (w >= 1) B.Bip01.position.copy(v1); else B.Bip01.position.lerp(v1, w); }
+    const p = a + CL.bones.length * 4, q = b + CL.bones.length * 4; v1.set(D[p] + (D[q] - D[p]) * k, D[p + 1] + (D[q + 1] - D[p + 1]) * k, D[p + 2] + (D[q + 2] - D[p + 2]) * k).multiplyScalar(0.01 * KH); if (w >= 1) B.Bip01.position.copy(v1); else B.Bip01.position.lerp(v1, w); }
   // turn a bone by a world-space rotation about its own joint
   function turn(bone, dq) { bone.parent.getWorldQuaternion(qc); bone.quaternion.premultiply(qc.clone().invert().multiply(dq).multiply(qc)); bone.updateWorldMatrix(false, true); }
   const aim = (bone, tip, target) => { bone.getWorldPosition(v1); tip.getWorldPosition(v2).sub(v1).normalize(); v3.copy(target).sub(v1).normalize(); turn(bone, qd.setFromUnitVectors(v2, v3)); };
@@ -106,7 +107,7 @@ export function person(THREE, puppet, name, spec = {}) {
   function solve(st) { const { cam, pose, t, o, mv } = st, b = puppet.body.rotation;
     root.visible = true; root.position.copy(st.p); root.rotation.set(0, st.yaw, 0);
     const clip = o.clip || CLIPS[pose] || 'idle', base = mv ? (o.clip || (pose === 'hold' ? 'idle' : clip)) : clip; sample(base, t * 30 + seed * 97, 1);
-    if (mv) { const g = mv.run ? 'run' : 'walk', c = CL.clips[g]; sample(g, mv.dist / (c.travel * SC * mv.stride) * (c.frames - 1), mv.w); }
+    if (mv) { const g = mv.run ? 'run' : 'walk', c = CL.clips[g]; sample(g, mv.dist / (c.travel * SC * KH * mv.stride) * (c.frames - 1), mv.w); }
     if (clip === 'sit') { const lift = (o.seat ?? 0.45) + 0.1 - B.Bip01.position.y * SC; B.Bip01.position.y += lift / SC; }
     root.updateMatrixWorld(true);
     const bend = (ax, az) => { const right = v4.set(-1, 0, 0).applyQuaternion(root.quaternion).negate(), q1 = Q().setFromAxisAngle(right, ax / 3), q2 = Q().setFromAxisAngle(v5.set(0, 0, 1).applyQuaternion(root.quaternion), az / 3); q1.multiply(q2); for (const n of ['Spine', 'Spine1', 'Spine2']) turn(B[n], q1); };
@@ -152,6 +153,10 @@ export function person(THREE, puppet, name, spec = {}) {
       const w = Math.min(sm(dist / 0.25), sm((D - dist) / 0.25)), st = dist < D / 2 ? camYaw(cam, a, o.ry0 ?? ry, kc) : camYaw(cam, b, ry, kc), k = Math.min(sm(dist / 0.45), sm((D - dist) / 0.45));
       const v = pace([a.x, a.z, b.x, b.z, u0, u1].map((x) => x.toFixed(3)).join(), u, t, D, u1 - u0), run = o.run ?? v > 1.7;
       last = { cam, p, yaw: st + wrapA(go - st) * k, pose, t, o, hands: snap(), mv: { dist, w, run, stride: Math.max(1, v / (run ? 3.2 : 1.5)) } }; solve(last); setFace(expr, t, level(t, o)); },
+    // a steady run or walk along any path the shot works out itself: p and yaw now, dist = metres covered so far (drives the legs).
+    // The run clip covers 2.11 m per two steps, so dist = 2.85 m/s x t gives 2.7 steps a second. o: walk, w (0 = stands), hl / hr, stride, look3d
+    run(cam, p, yaw, dist, expr, t, o = {}) { head.rotation.set(0, 0, 0); puppet.place(cam, p, yaw, 'idle', 'neutral', t, { ...o, talk: 0 });
+      last = { cam, p: p.clone(), yaw, pose: 'idle', t, o, hands: snap(), mv: { dist, w: o.w ?? 1, run: !o.walk, stride: o.stride ?? 1 } }; solve(last); setFace(expr, t, level(t, o)); },
     look(cam, max) { puppet.look(cam, max); }, face(expr, t = 0, talk = 0) { setFace(expr, t, talk); },
     setLight() { if (last) solve(last); },
     reachMiss: () => miss,
