@@ -36,12 +36,33 @@ drops any of it. If `prototypes/ricks-look/look.js` or the 023 template is not o
 analytics steps only) and tell george. Never fall back to the plain sticky look (021/025 chain), the smol look or any
 older look below.
 
-**Shorts per day: up to 3** (george, 2026-11-24; fewer when the quality bar needs it). Each run repeats
+**Shorts per day: enough to fill 3 posting slots a day, 12:00, 15:30 and 19:00 London (george, 2026-12-28: "a new era";
+build every day whether or not earlier Shorts are posted; there is NO backlog pause any more, and Shorts from 045 and
+earlier don't count). Quality still wins: a day with fewer good Shorts beats a weak one. Every Short uses the approved
+idea (something everyone knows, undone by one strange rule, trick or loophole) and is checked against stories already
+used or being built (episodes/, `writing/sports-shortlist.md`). Keep a researched queue of at least 6 stories ahead
+of the builds in `writing/sports-shortlist.md`, with a mix of subjects (rugby, football, cricket, F1, everyday life, not
+all American). A 20:00 London scheduled task nudges george when a slot was missed while a finished Short waited.
+
+**Opening rules (george, 2026-12-28, after the goalie Short's opening "didn't hook at all"):**
+- The first frame shows ONE person, close enough to read, already doing the strange thing to one clear object, taken
+  from the story's peak. Never open on background or a general fact. By 3 s the picture shows the act or its result.
+- The first line is one sentence of about 8-17 words (the measured Ricks hook is 8-14): the act plus its contradiction,
+  no names, dates or places, in words a 10-year-old with no knowledge of the subject understands first time.
+  Good: "This man's job was getting hit in the face. And his boss wouldn't let him wear a mask."
+  Rejected: "One goalie. No spare. And he won't play." (too abstract).
+- The second line raises the stakes. It never restarts the story with a date or place.
+- Before building, write three or more openings and pick the one someone with no interest in the subject would stop
+  scrolling for; record them in `experiment.openings_considered`.
+- Explain any sport rule a non-fan needs, in one plain line with an on-screen graphic (george worries about UK viewers).
+The "You see," spine is a baseline (it shows up in hits and flops alike), not what makes a winner.
+
+Each run repeats
 steps 2-7 once per Short: every one a different concept with its own episode number, its
 own experiment knobs (vary them across the day's Shorts so each run tests several ideas),
 then deliver them all in one post (step 8),
 in the order george should upload them, with a suggested upload time for each, spread
-across the day (e.g. 12:00, 17:00, 20:00 London).
+in the 3 slots (12:00, 15:30, 19:00 London; the `post_time` arm picks which).
 
 1. `./setup.sh` (idempotent; downloads the free Kokoro TTS model if missing).
 2. Read `episodes/LOG.md` and `ideas.md`, then run the experiment loop (george, 2026-11-25:

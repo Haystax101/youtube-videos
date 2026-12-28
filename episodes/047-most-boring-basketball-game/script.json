@@ -1,0 +1,227 @@
+{
+ "title": "The most boring basketball game ever",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 0.1,
+ "music": {
+  "mood": "none"
+ },
+ "pronounce": {
+  "Mikan": "My-can",
+  "Biasone": "Bee-uh-sone"
+ },
+ "label": "*19-18*",
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "hook": true,
+   "label": "*19-18*",
+   "lines": [
+    {
+     "text": "This team won a basketball game by refusing to shoot the ball."
+    }
+   ]
+  },
+  {
+   "id": "normal",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Normally, each team scores about eighty points. This game ended nineteen to eighteen."
+    }
+   ]
+  },
+  {
+   "id": "mikan",
+   "hold": 0.05,
+   "label": "1950",
+   "lines": [
+    {
+     "text": "But in nineteen fifty, the Minneapolis Lakers have George Mikan, a giant nobody can stop. They've won twenty nine home games in a row."
+    }
+   ]
+  },
+  {
+   "id": "plan",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The little Fort Wayne Pistons come to town with a plan. If Mikan never gets the ball, he can't score."
+    }
+   ]
+  },
+  {
+   "id": "norule",
+   "hold": 0.05,
+   "label": "*NO RULE*",
+   "lines": [
+    {
+     "text": "And back then, there's no rule that says you ever have to shoot."
+    }
+   ]
+  },
+  {
+   "id": "hold",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So they just hold the ball. Players stand still. Minutes go by with nobody moving."
+    }
+   ]
+  },
+  {
+   "id": "boo",
+   "hold": 0.05,
+   "label": "*BOOOO*",
+   "lines": [
+    {
+     "text": "Seven thousand fans boo, shout, and throw things. Some start reading their newspapers."
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "hold": 0.05,
+   "label": "*6 SECONDS*",
+   "lines": [
+    {
+     "text": "With six seconds left, Fort Wayne finally shoots, and wins nineteen to eighteen. The lowest score in history."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So how did the most boring game ever end up saving basketball?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, games like this were driving fans away. So a team owner named Danny Biasone sat down and did the maths."
+    }
+   ]
+  },
+  {
+   "id": "maths",
+   "hold": 0.05,
+   "label": "*24 SECONDS*",
+   "lines": [
+    {
+     "text": "A forty eight minute game, about a hundred and twenty shots. That's one shot every twenty four seconds."
+    }
+   ]
+  },
+  {
+   "id": "clock",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So the league adds a clock. Shoot within twenty four seconds, or lose the ball."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like a quiz show buzzer. Answer in time, or your turn is over."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "label": "*+14 POINTS*",
+   "lines": [
+    {
+     "text": "The very next season, scoring jumps by fourteen points a game. Every game you watch today runs on that clock, because of the night nobody played."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.0,
+   "lines": [
+    {
+     "text": "Would you have booed, or cheered the plan?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "ending_cta": "would_you",
+   "speed": 1.12,
+   "hook_form": "statement",
+   "post_time": "15:30",
+   "title_form": "superlative",
+   "character": "flat",
+   "music": "none",
+   "sound": "sfx_only",
+   "idea_format": "rule_twist",
+   "audience": "us_mainstream",
+   "open_action": "action_0_5s",
+   "transitions": "glides_xf",
+   "ending_form": "cta_question",
+   "narrator": "chatterbox_michael",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "better",
+   "look": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d"
+  },
+  "ending_cta": "would_you",
+  "hypothesis": "Loophole batch (george 28 Dec): basketball undone by a missing rule (no shot clock). First frame: a packed arena, players frozen holding the ball, scoreboard 19-18, readable with sound off.",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 5,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "On 22 Nov 1950 in Minneapolis the Fort Wayne Pistons beat the Minneapolis Lakers 19-18, the lowest-scoring game in NBA history; the Pistons stalled to keep the ball from George Mikan; the Lakers had won 29 straight home games; crowd 7,021 booed.",
+    "source": "ESPN Classic 'Pistons stall Lakers'; Wikipedia 'Shot clock' citing NBA History of the Shot Clock and Pomerantz, Wilt 1962"
+   },
+   {
+    "claim": "Mikan scored 15 of the Lakers' 18; with six seconds left Larry Foust scored the winning basket.",
+    "source": "ESPN Classic; Wikipedia 'Larry Foust'"
+   },
+   {
+    "claim": "Syracuse owner Danny Biasone divided 2,880 seconds by about 120 shots a game to get 24 seconds; the NBA adopted the 24-second shot clock in 1954-55.",
+    "source": "Wikipedia 'Shot clock' citing NBA.com '24-Second Shot Clock Rescues League' and Pluto, Tall Tales (1992)"
+   },
+   {
+    "claim": "League scoring rose from 79.5 to 93.1 points per team per game in the shot clock's first season.",
+    "source": "NBA.com 1954-55 season recap"
+   },
+   {
+    "claim": "Fans reading newspapers during the stall.",
+    "source": "Widely repeated in retrospectives (e.g. Grunge citing NYT); treat as colour, shown not stated as a statistic"
+   }
+  ],
+  "openings_considered": [
+   "Try watching a basketball game where nobody shoots.",
+   "This team won a basketball game by refusing to shoot the ball. (chosen: one team, act plus contradiction, plain words)",
+   "Seven thousand fans booed a team for doing absolutely nothing."
+  ]
+ }
+}

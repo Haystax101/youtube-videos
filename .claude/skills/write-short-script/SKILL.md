@@ -39,6 +39,15 @@ The last line is the ironic payoff (section 3), not a stock "You died." line. Th
 video's story that viewers answer in the comments (george 2026-12-08; arm `would_you` or `pick_side` from CLAUDE.md's
 ending test); record the arm in `experiment.ending_cta`.
 
+**Openings (george + reference study, 28 Dec; also in CLAUDE.md "Opening rules"):** 28 big vs 30 weak Shorts on four
+reference channels: the first frame shows one person, close enough to read, already doing the strange thing to one
+clear object; the first line is ONE sentence of about 8-17 words, act plus contradiction, usually no names, dates or
+places; by 3 s the picture has shown the act or its result. A 10-year-old who knows nothing about the subject must get
+it first time ("This man's job was getting hit in the face. And his boss wouldn't let him wear a mask." works; "One
+goalie. No spare. And he won't play." was too abstract). Line 2 raises the stakes, never restarts with a date or place.
+Write 3+ openings and pick the one a person with no interest in the subject would stop for. The "You see," structure
+appears in hits and flops alike: keep it as the baseline, but it doesn't make a winner on its own.
+
 **Hook strength (george, 26 Nov 20:20): our facts are the edge, so the hook must be strong enough to carry them.**
 
 **Paradox first (george, 29 Nov):** the hook is an oxymoron or paradox stated as plain fact (section 3, beat 1).
