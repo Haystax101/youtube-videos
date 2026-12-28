@@ -6,8 +6,8 @@
 // [8]  B2  (xf) the creek: YOU holds the jar of mud up to the light; a big '?' pops on 'special'
 // [9]  B3a (xf, zoom-in) under the lens: clay flakes drift in, CLAY on 'clay'
 //      B3b closer: sand grains pop among the flakes on 'grains', SAND on 'sand'
-//      B4  (xf) the ballpark: the pitcher's fingers on a mud-rubbed ball: they peel up with sticky strands on 'sticky',
-//          clamp down hard on 'grip'
+//      B4  (xf) the mound: a pitcher holds the dull mud-rubbed ball up by his face (grin on 'sticky'), then winds up
+//          and throws it on 'grip'
 // [10] B5a (xf) the clubhouse: YOU holds up THE WORLD'S FINEST SANDPAPER on 'sandpaper'
 //      B5b the table: a little glue bottle tips over the sheet and squirts a blob on 'glue'
 // [11] B6a (xf) today: the hidden creek behind trees, NO TRESPASSING; a man in waders digging
@@ -65,7 +65,6 @@ const CRATE = P_(BB.crate(THREE, { dest: 'AMERICAN LEAGUE' }));
 const JAR = mkJar(), JARB = mkJar();
 const BALLS = [0, 1].map(() => P_(BP ? BP.baseball(THREE, { r: 0.045 }) : BB.ball(THREE, { s: 1.2 })));
 const setBall = (b, q) => { if (b.userData.set) b.userData.set(q); };
-const GRIP = P_(BB.grip(THREE, { sleeve: '#a8a49a', trim: '#c8202c' }));
 const PAPER = P_(BB.sandpaper(THREE)), PAPER2 = P_(BB.sandpaper(THREE)), GLUE = P_(BB.glue(THREE)), BLOB = P_(BB.glueBlob(THREE));
 const TUBS = P_(BP ? BP.mudTub(THREE, {}) : BB.tub(THREE, { lid: '#d8302a' }));
 const QM = X.addProp(BB.qPop(THREE, '?', { h: 0.62 })); const QSH = X.addProp(BB.inkShield(THREE, QM));
@@ -132,15 +131,23 @@ const micro = (t, q) => setUpd(MICRO, t, null, q);
       showLab(L_CLAY, mkw(MICRO, 'clayL').add(V(0.3, -0.15, 0.5)), 1); showLab(L_SAND, mkw(MICRO, 'sandL').add(V(-0.4, 0.2, 0.5)), pop(Ts, t)); },
     { place: 'b_micro', dofType: 'fs', focusOn: null, noDutch: true, noFit: true });
   fx(wt(9, 'sand', 0.42) + 0.03, 'sparkle', () => mkw(MICRO, 'grain').add(V(0.25, 0.25, 0.2)), 0.8); }
-// B4: the ballpark: the pitcher's fingers on a mud-rubbed ball; they peel up with sticky strands on 'sticky' and clamp
-//     down hard on 'grip' (the hand rolls a little as it squeezes)
-{ const t0 = wt(9, 'clay', 0.6, 2) - 0.08, Tst = wt(9, 'sticky', 0.72), Tsa = wt(9, 'sand', 0.88, 2), Tgr = wt(9, 'grip', 0.95), t1 = TB(10);
-  const MO = BP && PARK.userData.marks.mound ? wp(PARK, PARK.userData.marks.mound) : mkw(PARK, 'mound'), GP = MO.clone().add(V(0, 1.75, 0.6)), SC = 0.055;
-  shot(t0, 'day', hold(t0, { tg: GP.clone().add(V(0, -0.055, 0)), w: 0.34, yaw: 60, elev: 18, fov: 40 }, [{ T: Tgr - 0.04, f: 12, wMul: 0.88 }], { push: 0.0016, type: 'insert' }),
-    (u, t) => { setUpd(PARK, t, { crowd: { cheer: 0.2 } }); const lift = ease(Tst - 0.35, Tst + 0.02, t) * (1 - ease(Tsa - 0.15, Tsa + 0.15, t)), kk = lerp(0.55, 1, ease(Tgr - 0.1, Tgr + 0.08, t));
-      GRIP.visible = true; GRIP.position.copy(GP); GRIP.scale.setScalar(SC); GRIP.rotation.set(-0.15 + 0.06 * ease(Tgr - 0.1, Tgr + 0.15, t), 0.25 + 0.04 * Math.sin(t * 1.2), 0.05 * Math.sin(t * 0.9)); GRIP.userData.set(t, { k: kk, lift, mud: 1 }); },
-    { place: N_PARK, xf: true, dofType: 'insert', focusOn: null, noDutch: true, noFit: true, toneYaw: 30, sunEl: 50 });
-  fx(Tgr + 0.03, 'sparkle', () => GP.clone().add(V(0.07, 0.07, 0.03)), 0.12); }
+// B4: the ballpark mound, medium: the pitcher holds the dull mud-rubbed ball up by his face, rolling it in his fingers
+//     (a tacky grin on 'sticky'), then on 'grip' winds up and throws it confidently; the ball leaves his hand and flies
+//     off toward home (screen left, never at the lens)
+const PBALL = P_(BP ? BP.baseball(THREE, { r: 0.075 }) : BB.ball(THREE, { s: 2 }));
+const PIT = add(BP ? BP.playerSpec(1) : BB.umpSpec(0)); if (BP && BP.uniform) BP.uniform(THREE, PIT, { text: 'VISITORS', color: '#c8202c', fs: 40 });
+{ const t0 = wt(9, 'clay', 0.6, 2) - 0.08, Tst = wt(9, 'sticky', 0.72), Tgr = wt(9, 'grip', 0.95), t1 = TB(10);
+  const MO = wp(PARK, PARK.userData.marks.mound), Tw0 = Tgr - 0.62, Tw1 = Tgr + 0.16, Trel = Tw0 + 0.85 * (Tw1 - Tw0);
+  const kAt = (t) => clamp((t - Tw0) / (Tw1 - Tw0));
+  const pose = (t) => { const k = kAt(t), r = Math.sin(t * 6) * 0.015;
+    if (t < Tw0) place(PIT, MO, 0, 'idle', [[t0, 'focus'], [Tst, 'grin']], t, { k2cam: 0.7, look: 0.2, accents: [Tst], hr: [0.34 + r, 1.62, 0.3], hl: [0.12, 1.4 + r, 0.34] });
+    else place(PIT, MO, 0, 'throw', [[Tw0, 'focus'], [Tgr + 0.1, 'grin']], t, { k, k2cam: 0.65, look: 0.15, still: true }); PIT.root.updateMatrixWorld(true); };
+  shot(t0, 'day', hold(t0, { tg: MO.clone().add(V(0.1, 1.35, 0)), w: 2.1, yaw: 58, elev: 6, fov: 40 }, [{ T: Tst - 0.04, f: 14, wMul: 0.9 }, { T: Tgr - 0.3, dur: 0.6, wMul: 1.15 }], { push: 0.0016, type: 'ms' }),
+    (u, t) => { setUpd(PARK, t, { crowd: { cheer: 0.2 + 0.5 * ease(Tgr, Tgr + 0.4, t) } }); const b = PBALL; b.visible = true; setBall(b, { mud: 1 });
+      if (t < Trel) { pose(t); b.position.copy(hw(PIT, 'r')).add(V(0, 0.05, 0.03)); b.rotation.set(t * 2, t, 0); }
+      else { pose(Trel); const R0 = hw(PIT, 'r'), dt = t - Trel; pose(t); b.position.copy(R0).add(V(-3.5 * dt, 0.6 * dt - 2.0 * dt * dt, 9 * dt)); b.rotation.set(dt * 40, 0, 0); } },
+    { place: N_PARK, xf: true, dofType: 'ms', focusOn: PIT, noDutch: true, noFit: true, toneYaw: 30, sunEl: 50 });
+  fx(Trel + 0.02, 'dust', () => MO.clone().add(V(0.1, 0.05, 0.3)), 0.5); }
 
 // ===================================================================================================================
 // [10] "It's like the world's finest sandpaper, with a little bit of glue on it."
@@ -211,13 +218,13 @@ const BOARD = mkw(PARKM, 'board'), RIGP = mkw(PARKM, 'rig'), BUCK = mkw(PARKM, '
   shot(t0, 'day', hold(t0, { tg: RIGP.clone().add(V(0, -0.05, 0)), w: 1.45, yaw: RY0 + 38, elev: 6, fov: 40 }, [{ T: Tc - 0.04, f: 14, wMul: 0.84 }], { push: 0.0016, type: 'cu' }),
     (u, t) => { setUpd(PARKM, t, null, { pitch: 1, cheer: 0.3, rec: 1 }); },
     { place: 'b_parkm', dofType: 'insert', focusOn: null, noDutch: true, noFit: true, toneYaw: 40, sunEl: 50 }); }
-// B8c: glide down into the dugout to the plain bucket of mud on the step, arriving on 'bucket'
-{ const t0 = wt(12, 'still', 0.6), Tr = wt(12, 'replace', 0.66), Tb = wt(12, 'bucket', 0.78), t1 = TB(13);
-  const dur = clamp(Tb - Tr + 0.2, 0.8, 1.3);
-  shot(t0, 'day', hold(t0, { tg: BUCK.clone().add(V(0, 0.32, 0)), w: 1.7, yaw: DY + 18, elev: 16, fov: 40 }, [{ T: Tb - dur + 0.05, dur, tg: BUCK.clone().add(V(0, 0.2, 0)), w: 0.95, elev: 32 }], { push: 0.0014, type: 'fs' }),
+// B8c: tight on the plain bucket of mud on the dugout step (bench and helmets behind), settling lower and closer so the
+//      bucket fills 40-60 % of the frame by 'can't'; a sparkle on 'bucket'
+{ const t0 = wt(12, 'still', 0.6), Tc = wt(12, "can't", 0.63), Tb = wt(12, 'bucket', 0.78), t1 = TB(13);
+  shot(t0, 'day', hold(t0, { tg: BUCK.clone().add(V(0, 0.3, 0)), w: 0.8, yaw: DY + 16, elev: 24, fov: 40 }, [{ at: 0, dur: clamp(Tc - t0 + 0.05, 0.25, 0.6), tg: BUCK.clone().add(V(0, 0.2, 0)), w: 0.62, elev: 26 }], { push: 0.0012, type: 'fs' }),
     (u, t) => { setUpd(PARKM, t, null, { pitch: 1, cheer: 0.3, rec: 1 }); },
     { place: 'b_parkm', dofType: 'insert', focusOn: null, noDutch: true, noFit: true, toneYaw: 40, sunEl: 55 });
-  fx(Tb + 0.12, 'sparkle', () => BUCK.clone().add(V(0.17, 0.42, 0.05)), 0.3); }
+  fx(Tb + 0.12, 'sparkle', () => BUCK.clone().add(V(0.13, 0.36, 0.05)), 0.22); }
 
 // ===================================================================================================================
 // [13] "Would you have kept the spot a secret too?"
