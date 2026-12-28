@@ -10,22 +10,27 @@
  "noGary": true,
  "narrator_engine": "chatterbox",
  "voices": {
-  "narrator": "am_michael"
+  "narrator": "am_michael",
+  "captain": "am_fenrir",
+  "umpire": "bm_george",
+  "brian": "am_puck",
+  "keeper": "am_eric",
+  "pm": "bm_lewis"
  },
  "music": {
   "mood": "none"
  },
  "tail": 0.3,
- "label": "TOLD TO *CHEAT*",
+ "label": "HE *ROLLED* IT",
  "beats": [
   {
    "id": "hook",
    "hold": 0.05,
    "hook": true,
-   "label": "TOLD TO *CHEAT*",
+   "label": "HE *ROLLED* IT",
    "lines": [
     {
-     "text": "His big brother told him to cheat. And the rules allowed it."
+     "text": "He rolled the last ball along the ground so nobody could smash it. And it was legal."
     }
    ]
   },
@@ -63,7 +68,11 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "Australia's captain doesn't fancy the risk. The bowler is his little brother, Trevor. So he walks over, and tells him to roll it."
+     "text": "Australia's captain doesn't fancy the risk. The bowler is his little brother, Trevor. So he walks over."
+    },
+    {
+     "speaker": "captain",
+     "text": "Just roll it along the ground."
     }
    ]
   },
@@ -72,7 +81,15 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "The umpire warns Brian what's coming. Brian thinks he's joking."
+     "text": "So the umpire has to warn Brian."
+    },
+    {
+     "speaker": "umpire",
+     "text": "Last ball. Underarm."
+    },
+    {
+     "speaker": "brian",
+     "text": "You're joking."
     }
    ]
   },
@@ -82,6 +99,10 @@
    "lines": [
     {
      "text": "Even Australia's own wicketkeeper is shaking his head."
+    },
+    {
+     "speaker": "keeper",
+     "text": "No way, mate. Don't do it!"
     }
    ]
   },
@@ -146,7 +167,14 @@
    "label": "*BANNED*",
    "lines": [
     {
-     "text": "Underarm soon got banned. New Zealand's prime minister called it an act of cowardice, and said it was only right that Australia were wearing yellow."
+     "text": "Underarm soon got banned. And New Zealand's prime minister was furious."
+    },
+    {
+     "speaker": "pm",
+     "text": "It was an act of cowardice!"
+    },
+    {
+     "text": "He said it was only right that Australia were wearing yellow."
     }
    ]
   },
@@ -180,6 +208,7 @@
    "ending_cta": "pick_side",
    "speed": 1.2,
    "hook_form": "he_statement",
+   "character_voices": "yes",
    "post_time": "18:00",
    "title_form": "superlative",
    "ending": "loophole_wins",

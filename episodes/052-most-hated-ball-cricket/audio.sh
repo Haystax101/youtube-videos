@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Soundtrack for the 1959 goalie mask Short: Chatterbox voice + recorded sfx and place ambience (NO MUSIC, george 28 Dec)
+# Soundtrack for the 1981 underarm ball Short: Chatterbox voice + recorded sfx and stadium ambience (NO MUSIC, george 28 Dec)
 # (library: release sfx-v1 via EP/assets.txt; SFX_ROOT overrides assets/sfx) -> two-pass loudnorm -> EP/audio.norm.wav.
 set -euo pipefail
 EP="$1"; HERE="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$HERE/../.." && pwd)"

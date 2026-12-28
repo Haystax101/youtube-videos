@@ -3,40 +3,41 @@
  "speed": 1.2,
  "cb_speed": 1.2,
  "pronounce": {
-  "Schumacher": "Shoo-mah-ker",
-  "Prix": "Pree"
+  "Schumacher": "Shoo-mah-ker"
  },
  "style": "set3d",
  "look": "ricks",
  "noGary": true,
  "narrator_engine": "chatterbox",
  "voices": {
-  "narrator": "am_michael"
+  "narrator": "am_michael",
+  "boss": "bm_george",
+  "rivalboss": "bm_lewis"
  },
  "music": {
   "mood": "none"
  },
  "tail": 0.3,
- "label": "HE *STILL* WINS",
+ "label": "HE *STILL* WON",
  "beats": [
   {
    "id": "hook",
    "hold": 0.05,
    "hook": true,
-   "label": "HE *STILL* WINS",
+   "label": "HE *STILL* WON",
    "lines": [
     {
-     "text": "This man drives off the track. And he still wins the race."
+     "text": "He pulled off the track on the last lap, and still won the race."
     }
    ]
   },
   {
    "id": "stakes",
    "hold": 0.05,
-   "label": "*LAST* LAP",
+   "label": "*10 SECONDS* STILL",
    "lines": [
     {
-     "text": "It's the last lap. His team has called him in to sit still for ten seconds, while his rival is still flying round."
+     "text": "His team has ordered him in to sit still for ten seconds, while his rival is still flying round the track."
     }
    ]
   },
@@ -75,7 +76,14 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "But it doesn't say how. Do they just add it to his time, or does he have to pull in and sit there?"
+     "text": "But it doesn't say how."
+    },
+    {
+     "speaker": "boss",
+     "text": "What does this even mean?"
+    },
+    {
+     "text": "Do they just add ten seconds to his time, or does he have to pull in and sit there?"
     }
    ]
   },
@@ -95,6 +103,10 @@
    "lines": [
     {
      "text": "So his team waits. One lap goes by. Then, on the very last one, they call him in."
+    },
+    {
+     "speaker": "boss",
+     "text": "Come in! Come in now!"
     }
    ]
   },
@@ -149,7 +161,14 @@
    "label": "*31* MINUTES",
    "lines": [
     {
-     "text": "The other team is furious, and they appeal. But the officials only had twenty five minutes to hand out that penalty. They took thirty one."
+     "text": "The other team is furious."
+    },
+    {
+     "speaker": "rivalboss",
+     "text": "He never did his penalty!"
+    },
+    {
+     "text": "But the officials only had twenty five minutes to hand it out. They took thirty one."
     }
    ]
   },
@@ -192,6 +211,7 @@
    "ending_cta": "would_you",
    "speed": 1.2,
    "hook_form": "he_statement",
+   "character_voices": "yes",
    "post_time": "15:30",
    "title_form": "story",
    "ending": "loophole_wins",
