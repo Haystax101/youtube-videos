@@ -128,6 +128,8 @@ if (!FLAT) await P3.load(THREE, Object.values(ROLES));
 const ORDER = ['YOU', 'UMP1', 'UMP2', 'WORKER', 'WADER', 'ATT']; let castB = -1;   // shots_b.js makes its cast in this order
 const sticky3 = (T, spec) => { const s = makeSticky(T, spec), r = castB >= 0 ? ORDER[castB++] : null; if (!r || FLAT) return s; const c = P3.person(T, s, ROLES[r]);
   if (r === 'YOU') { const stub = new THREE.Group(), pl = c.place; c.hand = () => stub; c.place = (cam, p, ry, pose, ex, t, o = {}) => pl(cam, p, ry, pose, ex, t, stub.children[0] && stub.children[0].visible ? { ...o, gesture: 'shh' } : o); }   // the flat hand's finger prop becomes a real one
+  if (r === 'WADER') { const pl = c.place; c.place = (cam, p, ry, pose, ex, t, o = {}) => pl(cam, p, ry, pose, ex, t, o.hr && o.hl ? { ...o, hl: o.hl.map((x, i) => o.hr[i] + (x - o.hr[i]) * 0.55) } : o); }   // hands closer together on the shaft, so he can stand up to the shovel
+  if (r === 'WORKER') { const wk = c.walkTo, out = (h) => [h[0] * 1.22, h[1], h[2]]; c.walkTo = (cam, a, b, u, u0, u1, ry, pose, ex, t, o) => wk(cam, a, b, u, u0, u1, ry, pose, ex, t, { ...o, grip: 0.1, hl: out(o.hl), hr: out(o.hr) }); }   // real hands have fingers: hold the crate by its outer faces, not through them
   return c; };
 // real heads are a third the width of the flat ones: frame medium shots tighter, on the face and hands
 const hold3 = (t0, base, bursts = [], o = {}) => { if (FLAT || castB < 0 || !(o.type === 'ms' || o.type === 'fs' && base.w < 3.5)) return hold(t0, base, bursts, o); const beat = TL.beats.filter(b => b.start <= t0 + 0.01).length - 1, k = beat === 7 ? (o.type === 'ms' ? 0.82 : 0.92) : beat === 8 ? 1 : o.type === 'ms' ? 0.68 : 0.8; return hold(t0, { ...base, w: base.w * k }, bursts.map(b => b.w ? { ...b, w: b.w * k } : b), o); };
@@ -176,7 +178,11 @@ S.forEach((s, i) => { s.len = (S[i + 1] ? S[i + 1].t : DUR) - s.t; if (s.camf.se
 CAM.limitWhips(S, 0);
 const KICKS = S.flatMap(s => s.kicks || []);
 const XF = CAM.crossfader(document.getElementById('xf'), document.getElementById('gl'));
-function renderShot(si, t) {
+function renderShot(si, t) {   // people move through a pose switch instead of jumping (people3d.js, "Steady motion")
+  P3.steady(CAST, t, S[si].t, (tt) => poseShot(si, tt)); poseShot(si, t); P3.settle(CAST); scene.updateMatrixWorld(true);
+  if (!window.NODRAW) L.render();
+}
+function poseShot(si, t) {
   const s = S[si], u = t - s.t, len = s.len, un = clamp(u / len);
   CAST.forEach(c => { c.root.visible = false; }); BEASTS.forEach(b => (b.visible = false)); PROPS.forEach(o => (o.visible = false));
   const IG = SETS[s.place].userData.indoor ? SETS[s.place] : null, envName = s.env === 'in' ? 'day' : s.env;
@@ -206,8 +212,6 @@ function renderShot(si, t) {
   renderer.toneMappingExposure = (IG ? (IG.userData.light.env.exp ?? (TONE.PRESETS.interior && TONE.PRESETS.interior.env.exp) ?? 1) : ENV[envName].exp) * (1 + (flash || 0)) * (s.expMul || 1);
   CAST.forEach(ch => { if (ch.root.visible) ch.setLight(headT, { sun: sdir }); });
   scene.updateMatrixWorld(true);
-  if (window.NODRAW) return;
-  L.render();
 }
 window.renderFrame = (t) => {
   const si = shotAt(t), xa = si > 0 && !window.NODRAW && !(window.CUTS || []).some(c => t >= c && t < c + 0.3) ? XF.alpha(S[si], t) : 0;
@@ -215,7 +219,7 @@ window.renderFrame = (t) => {
   renderShot(si, t); XF.show(xa); if (window.DBGP) console.error('dbg', t, si, cam.position.toArray().map(v => v.toFixed(1)).join(','), cam.fov.toFixed(1));
   caption(t); labels(t);
 };
-window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, root: c.root, head: c.head, seat: null })).filter(a => a.root.visible) };
+window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, miss: c.is3d ? c.reachMiss() : 0, root: c.root, head: c.head, seat: null })).filter(a => a.root.visible) };
 window.DURATION = DUR; window.SHOTS = S.map(s => s.t);
 const SKIP = [SKY, CLOUDS, ...CAST.filter(c => !c.is3d).map(c => c.root), ...Object.values(SETS).flatMap(g => g.userData.skipTone || [])];
 window.TONE_WRAPPED = TN.wrapScene(scene, { skip: SKIP });

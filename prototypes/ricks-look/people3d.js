@@ -12,6 +12,11 @@
 // hands to the sticky's hand targets (two-bone IK, leaning in when the target is out of reach) and turns its head to the
 // lens. Faces use ARKit shapes: the sticky expression names, blinks, and a mouth that follows setTalk() / talkLevel().
 // Everything is a pure function of t, so frames can render out of order on the runners.
+// Steady motion (george, 28 Dec 2026: "there was a bit of glitching on the 3d realistic humans"): a shot that switches pose
+// moves a flat figure's arm in one frame, which reads as a pop here but as a glitch on a real body. The page MUST wrap its per-frame
+// pose code, so the pose is averaged over the frames around t and a switch becomes a quick move:
+//   P3.steady(CAST, t, shotStart, (tt) => poseShot(si, tt));  poseShot(si, t);  P3.settle(CAST);  L.render();
+// tools/check_steady.cjs (run by tools/qa.py) fails a page whose people still jump.
 //   o.clip: play this clip instead of the pose's own (CLIPS below)   o.look3d: 0-1 how far the head turns to the lens (0.8)
 // Models: Microsoft Rocketbox (MIT, models/people/LICENSE.md), packed by tools/people-pack/pack.mjs. 115 people exist (police,
 // pilots, medics, soldiers, footballers, builders, business, children): pack more as a story needs them.
@@ -44,6 +49,13 @@ export const FACES = {
   bored: mix(lr('EyeBlink', 0.4), lr('MouthFrown', 0.35)), sleepy: mix(lr('EyeBlink', 0.6), { JawOpen: 0.08 }), fever: mix(lr('EyeBlink', 0.45), lr('MouthFrown', 0.6), { BrowInnerUp: 0.9, JawOpen: 0.15 }) };
 
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sm = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a)), h01 = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+// ---- steady motion: see the header ----
+const SPAN = 7, UPPER = /Spine|Neck|Head|Clavicle|Arm|Hand|Finger|Forearm|UpperArm/, JOLT = 0.3;   // JOLT: radians a big joint may turn in one frame before it counts as a pose switch
+export function steady(cast, t, from, pose) {
+  const people = cast.filter((c) => c.is3d); people.forEach((c) => (c.samples = [])); if (!people.length) return;
+  pose(t + 1 / 30); pose(t);   // two passes so walkTo knows how fast each walk goes before any pose counts
+  for (let k = -SPAN; k <= SPAN; k++) { const tt = t + k / 30; if (k === 0 || tt < from - 1e-6) continue; pose(tt); for (const c of people) if (c.root.visible) c.samples.push({ k, ...c.capture() }); } }
+export function settle(cast) { for (const c of cast) if (c.is3d && c.root.visible && c.samples) c.steadyPose(); }
 const GAIN = 1.35;   // scanned faces under-act: push every shape past life
 let COUNT = 0;
 export function person(THREE, puppet, name, spec = {}) {
@@ -59,7 +71,7 @@ export function person(THREE, puppet, name, spec = {}) {
   // heads a little over life size: faces have to read on a phone next to a 100 px caption
   B.Head.scale.setScalar(spec.headScale ?? 1.18);
   const grips = {}; for (const s of ['L', 'R']) { const g = new THREE.Group(); g.scale.setScalar(1 / SC); B[s + '_Hand'].add(g); g.position.set(8.5, 3, 0); grips[s] = g; }
-  const rest = Object.fromEntries(Object.entries(B).map(([k, b]) => [k, b.quaternion.clone()])), SHH = [0.13, 0.035];
+  const rest = Object.fromEntries(Object.entries(B).map(([k, b]) => [k, b.quaternion.clone()])), SHH = [0.13, 0.07];
   root.updateMatrixWorld(true);
   const fwdHead = V().set(0, 0, 1).applyQuaternion(B.Head.getWorldQuaternion(Q()).invert());
   const bones = CL.bones.map((n) => B[n.replace('Bip01_', '')] || B[n]);
@@ -73,13 +85,16 @@ export function person(THREE, puppet, name, spec = {}) {
   const aim = (bone, tip, target) => { bone.getWorldPosition(v1); tip.getWorldPosition(v2).sub(v1).normalize(); v3.copy(target).sub(v1).normalize(); turn(bone, qd.setFromUnitVectors(v2, v3)); };
   const palm = (s, out) => out.set(8.5, 0, 0).applyMatrix4(B[s + '_Hand'].matrixWorld);
   const armLen = (s) => (B[s + '_Forearm'].position.length() + B[s + '_Hand'].position.length()) * SC;
-  function reach(s, T, out) { const U = B[s + '_UpperArm'], F = B[s + '_Forearm'], H = B[s + '_Hand'], a = F.position.length() * SC, b = H.position.length() * SC, W = T.clone(), sg = s === 'L' ? 1 : -1;
+  function reach(s, T, out, snug) { const U = B[s + '_UpperArm'], F = B[s + '_Forearm'], H = B[s + '_Hand'], a = F.position.length() * SC, b = H.position.length() * SC, W = T.clone(), sg = s === 'L' ? 1 : -1;
     for (let it = 0; it < 3; it++) { const S = U.getWorldPosition(V()), d = W.clone().sub(S), D = clamp(d.length(), Math.abs(a - b) + 0.03, (a + b) * 0.995); d.normalize();
-      const x = (a * a - b * b + D * D) / (2 * D), h = Math.sqrt(Math.max(0, a * a - x * x)); const pole = v4.set(sg * (out ? 1.5 : 0.45), out ? 0 : -1, out ? -0.5 : -0.35).applyQuaternion(root.quaternion); pole.addScaledVector(d, -pole.dot(d)).normalize();
+      const x = (a * a - b * b + D * D) / (2 * D), h = Math.sqrt(Math.max(0, a * a - x * x)); const near = out || snug ? 0 : clamp(1.6 - D / (0.5 * (a + b))), pole = v4.set(sg * (out ? 1.5 : 0.45 + 0.9 * near), out ? 0 : -1, out ? -0.5 : -0.35 + 0.35 * near).applyQuaternion(root.quaternion); pole.addScaledVector(d, -pole.dot(d)).normalize();
       aim(U, F, S.clone().addScaledVector(d, x).addScaledVector(pole, h)); aim(F, H, S.clone().addScaledVector(d, D)); W.add(T).sub(palm(s, v5)); } }
   function curl(s, k) { for (let f = 1; f < 5; f++) for (const j of ['', '1', '2']) { const b = B[`${s}_Finger${f}${j}`]; if (b) b.rotateZ(k * (j ? 0.75 : 0.5)); } }
   const LK = { L: 'r', R: 'l' }, BK = { l: 'R', r: 'L' };   // the sticky's 'l' is the hand at -x: a person facing +z has the right hand there
-  let last = null, talkSrc = null, oneLevel = null;
+  const list = [...new Set(Object.values(B))].filter((b) => !/Nub/.test(b.name)), BIG = new Set(['Spine', 'Spine2', 'Neck', 'Head', 'L_UpperArm', 'R_UpperArm', 'L_Forearm', 'R_Forearm', 'L_Hand', 'R_Hand', 'L_Thigh', 'R_Thigh', 'L_Calf', 'R_Calf'].map((n) => B[n]));
+  // average speed (m/s) of a walkTo, learned from two calls: anything quicker than a brisk walk has to be a run, or the legs whirr
+  const PACE = new Map(); function pace(key, u, t, D, du) { const m = PACE.get(key) || {}; if (m.t !== undefined && Math.abs(t - m.t) < 0.5 && Math.abs(u - m.u) > 1e-6 && !m.v) m.v = D * Math.abs((u - m.u) / (t - m.t)) / du; m.u = u; m.t = t; PACE.set(key, m); return m.v || 1; }
+  let miss = 0, last = null, talkSrc = null, oneLevel = null;
   function setFace(expr, t, lvl) { let e = expr, from = null, k = 1; if (Array.isArray(expr)) { const q = seqAt(expr, t); e = q.expr; from = q.from; k = from ? sm((t - q.since) * 30 / 6) : 1; }
     const w = {}; for (const [n, m] of [[from, 1 - k], [e, k]]) if (n && m > 0) for (const [a, v] of Object.entries(FACES[n] || {})) w[a] = (w[a] || 0) + v * m;
     // blinks every 2-5 s, small eye darts, and a breath of brow movement: a still face reads as a mannequin
@@ -91,21 +106,24 @@ export function person(THREE, puppet, name, spec = {}) {
   function solve(st) { const { cam, pose, t, o, mv } = st, b = puppet.body.rotation;
     root.visible = true; root.position.copy(st.p); root.rotation.set(0, st.yaw, 0);
     const clip = o.clip || CLIPS[pose] || 'idle', base = mv ? (o.clip || (pose === 'hold' ? 'idle' : clip)) : clip; sample(base, t * 30 + seed * 97, 1);
-    if (mv) { const g = mv.run ? 'run' : 'walk', c = CL.clips[g]; sample(g, mv.dist / (c.travel * SC) * (c.frames - 1), mv.w); }
+    if (mv) { const g = mv.run ? 'run' : 'walk', c = CL.clips[g]; sample(g, mv.dist / (c.travel * SC * mv.stride) * (c.frames - 1), mv.w); }
     if (clip === 'sit') { const lift = (o.seat ?? 0.45) + 0.1 - B.Bip01.position.y * SC; B.Bip01.position.y += lift / SC; }
     root.updateMatrixWorld(true);
     const bend = (ax, az) => { const right = v4.set(-1, 0, 0).applyQuaternion(root.quaternion).negate(), q1 = Q().setFromAxisAngle(right, ax / 3), q2 = Q().setFromAxisAngle(v5.set(0, 0, 1).applyQuaternion(root.quaternion), az / 3); q1.multiply(q2); for (const n of ['Spine', 'Spine1', 'Spine2']) turn(B[n], q1); };
     if (Math.abs(b.x) + Math.abs(b.z) > 1e-3) bend(b.x, b.z);
     // hands: the sticky's targets, from its flat depth back to a real one
     const want = ['L', 'R'].filter((s) => o['h' + LK[s]] || HANDS.has(pose)), T = {};
-    for (const s of want) { const l = st.hands[LK[s]]; T[s] = root.localToWorld(v1.set(l.x, l.y, l.z > 0.02 ? Math.max(l.z / FZ, 0.2) : l.z / FZ)).clone(); }
+    for (const s of want) { const l = st.hands[LK[s]], ask = o['h' + LK[s]];
+      if (Array.isArray(ask) && clip !== 'sit') { T[s] = root.localToWorld(v1.set(ask[0], ask[1], Math.max(ask[2], 0.12))).clone(); continue; }   // the exact spot the shot asked for: a flat arm may stop short of it, and the prop is drawn there
+      T[s] = root.localToWorld(v1.set(l.x, l.y, l.z > 0.02 ? Math.max(l.z / FZ, 0.2) : l.z / FZ)).clone(); }
     if (want.length === 2) { const m = T.L.clone().add(T.R).multiplyScalar(0.5), d = T.L.distanceTo(T.R); if (d < 0.3) for (const s of want) T[s].lerp(m, 0.42); }   // two hands on one small thing: real palms close round it
     const short = () => Math.max(0, ...want.map((s) => T[s].distanceTo(B[s + '_UpperArm'].getWorldPosition(v2)) - 0.98 * (armLen(s) + 8.5 * SC)));
     if (want.length && short() > 0.005) { const save = ['Spine', 'Spine1', 'Spine2'].map((n) => B[n].quaternion.clone()), reset = () => { ['Spine', 'Spine1', 'Spine2'].forEach((n, i) => B[n].quaternion.copy(save[i])); root.updateMatrixWorld(true); };
       // lean first, then bend the knees (legs of the crouch clip, feet kept on the ground), so the face stays in view
       const LEG = ['L_Thigh', 'L_Calf', 'L_Foot', 'R_Thigh', 'R_Calf', 'R_Foot'], leg0 = LEG.map((n) => B[n].quaternion.clone()), y0 = B.Bip01.position.y, low = () => Math.min(B.L_Foot.getWorldPosition(v1).y, B.R_Foot.getWorldPosition(v2).y), g0 = low(), c = CL.clips.crouch;
       const crouch = LEG.map((n) => { const j = bones.indexOf(B[n]), k = c.off + j * 4; return Q().set(CL.data[k], CL.data[k + 1], CL.data[k + 2], CL.data[k + 3]).normalize(); });
-      const go = (m) => { reset(); const w = clamp((m - 0.4) / 0.9) * 0.75; B.Bip01.position.y = y0; LEG.forEach((n, i) => B[n].quaternion.copy(leg0[i]).slerp(crouch[i], w)); root.updateMatrixWorld(true); if (w > 0 && !mv && clip !== 'sit') { B.Bip01.position.y -= (low() - g0) / SC; root.updateMatrixWorld(true); } bend(Math.min(m, 0.4) + Math.max(0, m - 0.4) * 0.25, 0); };
+      const go = (m) => { reset(); const w = clamp((m - 0.4) / 0.9) * 0.75; B.Bip01.position.y = y0; LEG.forEach((n, i) => B[n].quaternion.copy(leg0[i]).slerp(crouch[i], w)); root.updateMatrixWorld(true); if (w > 0 && !mv && clip !== 'sit') { B.Bip01.position.y -= (low() - g0) / SC; root.updateMatrixWorld(true); } const A = Math.min(m, 0.4) + Math.max(0, m - 0.4) * 0.25; bend(A * Math.cos(side), -A * Math.sin(side)); };
+      const tm = want.reduce((s, k) => s.add(root.worldToLocal(T[k].clone())), V()), side = clamp(Math.atan2(tm.x, Math.max(tm.z, 0.01)), -1.1, 1.1);
       let lo = 0, hi = 1.3; for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; go(m); if (short() > 0.005) lo = m; else hi = m; } go(hi); }
     // head to the lens, as far as a neck goes
     { const H = B.Head, hp = H.getWorldPosition(v1).clone(), f = fwdHead.clone().applyQuaternion(H.getWorldQuaternion(Q())), kL = o.look3d ?? spec.look3d ?? 0.8, d = cam ? cam.position.clone().sub(hp) : f.clone();
@@ -117,7 +135,8 @@ export function person(THREE, puppet, name, spec = {}) {
     if (o.gesture === 'shh') { const s = o.gestureHand || 'L', H = B.Head, f = fwdHead.clone().applyQuaternion(H.getWorldQuaternion(Q())), up = new THREE.Vector3(0, 1, 0), lips = H.getWorldPosition(V()).addScaledVector(f, SHH[0]).addScaledVector(up, SHH[1]);
       if (want.includes(s)) for (let f = 2; f < 5; f++) for (const j of ['', '1', '2']) B[`${s}_Finger${f}${j}`].rotateZ(j ? 1.0 : 0.75);
       for (const j of ['', '1', '2']) B[`${s}_Finger1${j}`].quaternion.copy(rest[`${s}_Finger1${j}`]);
-      for (let i = 0; i < 3; i++) { const tip = B[s + '_Finger12'].getWorldPosition(V()), wr = B[s + '_Hand'].getWorldPosition(V()); reach(s, palm(s, V()).add(lips).sub(tip), false); aim(B[s + '_Hand'], B[s + '_Finger1'], B[s + '_Hand'].getWorldPosition(V()).addScaledVector(up, 1).addScaledVector(f, -0.12)); } }
+      for (let i = 0; i < 3; i++) { const tip = B[s + '_Finger12'].getWorldPosition(V()), wr = B[s + '_Hand'].getWorldPosition(V()); reach(s, palm(s, V()).add(lips).sub(tip), false, true); aim(B[s + '_Hand'], B[s + '_Finger1'], B[s + '_Hand'].getWorldPosition(V()).addScaledVector(up, 1).addScaledVector(f, -0.12)); } }
+    miss = o.gesture === 'shh' ? 0 : Math.max(0, ...want.map((s) => palm(s, V()).distanceTo(T[s])));   // how far a hand ends from what the shot told it to hold
     root.updateMatrixWorld(true); head.position.copy(root.worldToLocal(B.Head.localToWorld(v1.set(9, 3, 0)))); head.updateMatrixWorld(true); }
   const snap = () => { puppet.root.updateMatrixWorld(true); return Object.fromEntries(['l', 'r'].map((s) => [s, puppet.root.worldToLocal(puppet.handWorld(s, V()))])); };
   const camYaw = (cam, p, ry, k) => { const to = Math.atan2(cam.position.x - p.x, cam.position.z - p.z); return ry + wrapA(to - ry) * k; };
@@ -131,9 +150,22 @@ export function person(THREE, puppet, name, spec = {}) {
     walkTo(cam, a, b, u, u0, u1, ry, pose, expr, t, o = {}) { if (u <= u0 || u >= u1) return api.place(cam, u <= u0 ? a : b, u <= u0 ? (o.ry0 ?? ry) : ry, u <= u0 ? (o.pose0 || pose) : pose, expr, t, o);
       puppet.walkTo(cam, a, b, u, u0, u1, ry, pose, 'neutral', t, { ...o, talk: 0 }); const p = puppet.root.position.clone(), D = a.distanceTo(b), dist = p.distanceTo(a), go = Math.atan2(b.x - a.x, b.z - a.z), kc = (o.k2cam ?? 0.8) * 0.5;
       const w = Math.min(sm(dist / 0.25), sm((D - dist) / 0.25)), st = dist < D / 2 ? camYaw(cam, a, o.ry0 ?? ry, kc) : camYaw(cam, b, ry, kc), k = Math.min(sm(dist / 0.45), sm((D - dist) / 0.45));
-      last = { cam, p, yaw: st + wrapA(go - st) * k, pose, t, o, hands: snap(), mv: { dist, w, run: !!o.run } }; solve(last); setFace(expr, t, level(t, o)); },
+      const v = pace([a.x, a.z, b.x, b.z, u0, u1].map((x) => x.toFixed(3)).join(), u, t, D, u1 - u0), run = o.run ?? v > 1.7;
+      last = { cam, p, yaw: st + wrapA(go - st) * k, pose, t, o, hands: snap(), mv: { dist, w, run, stride: Math.max(1, v / (run ? 3.2 : 1.5)) } }; solve(last); setFace(expr, t, level(t, o)); },
     look(cam, max) { puppet.look(cam, max); }, face(expr, t = 0, talk = 0) { setFace(expr, t, talk); },
     setLight() { if (last) solve(last); },
+    reachMiss: () => miss,
+    capture() { return { q: list.map((b) => b.quaternion.toArray()), p: B.Bip01.position.toArray(), r: root.position.toArray(), y: root.rotation.y, clip: last && last.mv ? 'move' : 'stand' }; },
+    // weighted mean of the poses around t: narrow always (takes the jitter off), wide next to a pose switch
+    steadyPose() { const me = { k: 0, ...api.capture() }, A = [...api.samples, me].sort((a, b) => a.k - b.k); api.samples = null; if (A.length < 2) return;
+      const ang = (a, b) => 2 * Math.acos(Math.min(1, Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3])));
+      let nu = 0, nl = 0;   // how close the nearest switch is: 1 = here, 0 = out of the window
+      for (let i = 1; i < A.length; i++) { const at = Math.abs((A[i].k + A[i - 1].k) / 2), w = sm(1 - (at - 0.5) / (SPAN - 0.5)); let u = 0, l = 0; list.forEach((b, j) => { if (!BIG.has(b)) return; const d = ang(A[i].q[j], A[i - 1].q[j]); if (UPPER.test(b.name)) u = Math.max(u, d); else l = Math.max(l, d); }); if (u > JOLT) nu = Math.max(nu, w); if (l > JOLT && me.clip !== 'move') nl = Math.max(nl, w); }
+      const kern = (sig) => { const w = A.map((s) => Math.exp(-s.k * s.k / (2 * sig * sig))), n = w.reduce((a, b) => a + b); return w.map((x) => x / n); };
+      const wu = kern(1.3 + 2.1 * nu), wl = kern(0.8 + 2.6 * nl), wr = kern(1.3), mean = (f, w) => [0, 1, 2].map((i) => A.reduce((s, a, n) => s + f(a)[i] * w[n], 0));
+      list.forEach((b, j) => { const w = UPPER.test(b.name) ? wu : wl, m = me.q[j], o = [0, 0, 0, 0]; A.forEach((a, n) => { const q = a.q[j], g = (q[0] * m[0] + q[1] * m[1] + q[2] * m[2] + q[3] * m[3] < 0 ? -1 : 1) * w[n]; for (let i = 0; i < 4; i++) o[i] += q[i] * g; }); b.quaternion.fromArray(o).normalize(); });
+      B.Bip01.position.fromArray(mean((a) => a.p, wl)); root.position.fromArray(mean((a) => a.r, wr)); root.rotation.y = me.y + A.reduce((s, a, n) => s + wrapA(a.y - me.y) * wr[n], 0);
+      root.updateMatrixWorld(true); head.position.copy(root.worldToLocal(B.Head.localToWorld(v1.set(9, 3, 0)))); head.updateMatrixWorld(true); },
   });
   return api;
 }

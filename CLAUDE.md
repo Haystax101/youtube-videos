@@ -56,6 +56,9 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
      adding ideas to the backlog: hooks, pacing, captions, music, sound, cameras, length,
      labels, titles, formats, camera moves, set density (not the overall look: locked to the Ricks look). Write one line in the LOG on what changed and why.
    - After a winner is set, about 1 Short in 5 still tries a non-default arm (explore_share).
+   - **3D people test (george's yes, 2026-12-28):** when `character` is assigned `model3d`, the cast is rigged 3D people
+     (`prototypes/ricks-look/people3d.js`, "3D people" in the README there); everything else stays the Ricks look. Pick a
+     fact that suits them (modern people), or use the flat cast and record `flat_only`. A test, not a new default.
 3. `python3 pipeline/experiments.py assign 3` gives each of today's Shorts its arms for every
    active test (balanced so the least-tested arms run first). Use them exactly; they vary
    several knobs at once on purpose, and the report compares each variable across many videos.

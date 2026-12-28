@@ -75,6 +75,16 @@
    "since": "2026-12-27",
    "metric": "views",
    "why": "2026-12-27: 040's superlative title drew the most search views of any Short (142) and it is the only one past the first test audience; 039 had the same retention with a story title and stalled. One data point, so test it."
+  },
+  "character": {
+   "arms": [
+    "flat",
+    "model3d"
+   ],
+   "set_by": "experiment.vars.character: flat = sticky.js figures; model3d = rigged people (prototypes/ricks-look/people3d.js; how-to in prototypes/ricks-look/README.md, '3D people'). One cast per Short, never mixed. If model3d is assigned but the story needs people we don't have (period clothes, hats, team uniforms, lying down), use the flat cast and record flat_only, which counts for neither arm, so the next suitable Short gets model3d.",
+   "since": "2026-12-28",
+   "metric": "views",
+   "why": "george 2026-12-28: 'presumably our characters could be models too? this is worth a/b testing if feasible. have seen other channels do this successfully'. Comparison clip: 043 shots with both casts. george said yes to the test on 2026-12-28 after the clip."
   }
  },
  "content_vars": {
@@ -124,17 +134,6 @@
   }
  },
  "backlog": [
-  {
-   "var": "character",
-   "arms": [
-    "flat",
-    "model3d"
-   ],
-   "set_by": "script.character: flat = sticky.js figures; model3d = rigged people (prototypes/ricks-look/people3d.js)",
-   "metric": "views",
-   "why": "george 2026-12-28: 'presumably our characters could be models too? this is worth a/b testing if feasible. have seen other channels do this successfully'. Comparison clip: 043 shots with both casts.",
-   "needs": "george's yes on the comparison clip. Then move to active. One cast per Short, never mixed. Only facts whose people exist in the Rocketbox set (modern, sport, work, police, medical, business) can take model3d; period costume and lying poses are not built."
-  },
   {
    "var": "captions",
    "arms": [

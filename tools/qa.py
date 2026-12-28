@@ -24,6 +24,8 @@ Checks (each one PASS / WARN / FAIL):
   length     portrait videos: warn outside 20-180 s
   continuity tools/set_check.cjs on the page (--page, or the one .html in EP_DIR; needs window.SETCHECK)
   look       episode 026+: the page uses the Ricks look (prototypes/ricks-look/README.md) = FAIL if a piece is missing
+  steady     tools/check_steady.cjs on pages with rigged 3D people: joints that jump in a frame, whirring legs, hands that
+             miss their prop (george, 28 Dec: the first 3D people clip glitched)
   overlap    tools/check_overlap.cjs on the same page (needs window.QA): characters through each other, heads
              or bodies inside props and furniture, from any camera that films them; FAIL if found, and FAIL
              if a set page has neither hook (then nothing checked it)
@@ -200,6 +202,10 @@ if page:
     elif o.returncode != 2:
         if ep: os.makedirs(os.path.join(ep, 'qa'), exist_ok=True); open(os.path.join(ep, 'qa', 'overlap.txt'), 'w').write(o.stdout)
         add('overlap', 'PASS' if o.returncode == 0 else 'FAIL', tail(o.stdout, 10) + (' -> full list in qa/overlap.txt' if o.returncode else ''))
+
+    if 'people3d.js' in open(page).read():
+        g = run(['node', os.path.join(ROOT, 'tools', 'check_steady.cjs'), os.path.abspath(page)], env=nenv)
+        add('steady', 'PASS' if g.returncode == 0 else 'FAIL', tail(g.stdout or g.stderr, 12))
 
 # ---- look: every new Short is built on the measured Ricks look (george 2 Dec: the daily Shorts must carry the research
 # upgrades). Applies to vertical World of How episodes from 026 on; see prototypes/ricks-look/README.md.
