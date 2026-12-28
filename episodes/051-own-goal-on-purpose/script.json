@@ -26,7 +26,7 @@
    "label": "OWN GOAL. *ON PURPOSE*",
    "lines": [
     {
-     "text": "He just scored in his own goal. On purpose."
+     "text": "He just scored against his own team. On purpose."
     }
    ]
   },
@@ -35,7 +35,7 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "He's got three minutes to save his team, and this is the plan."
+     "text": "And he did it to help them win."
     }
    ]
   },
@@ -93,7 +93,7 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "Two all. So why on earth would he do that?"
+     "text": "Two all. So why would he do that?"
     }
    ]
   },
@@ -193,12 +193,13 @@
    "title_form": "superlative",
    "ending": "better",
    "audience": "uk",
-   "words": 249
+   "words": 242
   },
   "openings_tried": [
    "They scored in their own goal, to win.",
    "This defender is about to beat his own goalkeeper.",
-   "He just scored in his own goal. On purpose. (picked: one man, action already happening, and you need to know why)"
+   "He just scored in his own goal. On purpose.",
+   "He just scored against his own team. On purpose. (picked: a child gets it first time)"
   ],
   "hypothesis": "Everyone knows you score in the other team's goal; one rule turned it round. Football for the UK audience george worries about.",
   "scores": {
