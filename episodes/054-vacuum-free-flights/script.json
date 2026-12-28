@@ -1,0 +1,220 @@
+{
+ "title": "This Vacuum Came With Two Free Flights To New York",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.28,
+ "cb_speed": 1.28,
+ "tail": 0.1,
+ "music": {
+  "mood": "none"
+ },
+ "pronounce": {},
+ "label": "FREE *FLIGHTS*",
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "hook": true,
+   "label": "FREE *FLIGHTS*",
+   "lines": [
+    {
+     "text": "Buy this vacuum, and you fly to New York free."
+    }
+   ]
+  },
+  {
+   "id": "offer",
+   "hold": 0.05,
+   "label": "BRITAIN, *1992*",
+   "lines": [
+    {
+     "text": "That's a real offer from Hoover, in nineteen ninety two. Spend a hundred pounds on its products, and you get two return flights to America."
+    }
+   ]
+  },
+  {
+   "id": "maths",
+   "hold": 0.05,
+   "label": "£119 or *£600*?",
+   "lines": [
+    {
+     "text": "The cheapest vacuum that counts costs a hundred and nineteen pounds. The flights are worth about six hundred."
+    }
+   ]
+  },
+  {
+   "id": "rush",
+   "hold": 0.05,
+   "label": "*SOLD OUT*",
+   "lines": [
+    {
+     "text": "So shops sell out. People queue for vacuums they don't even need, and the factory runs seven days a week to keep up."
+    }
+   ]
+  },
+  {
+   "id": "ads",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The small ads fill up with brand new Hoovers, still in the box. It's not a vacuum any more. It's a plane ticket with a plug."
+    }
+   ]
+  },
+  {
+   "id": "claims",
+   "hold": 0.05,
+   "label": "*300,000* CLAIMS",
+   "lines": [
+    {
+     "text": "Hoover expects about fifty thousand claims. It gets around three hundred thousand."
+    }
+   ]
+  },
+  {
+   "id": "van",
+   "hold": 0.05,
+   "label": "*13 DAYS*",
+   "lines": [
+    {
+     "text": "But the tickets don't turn up, and people get angry. One man says a Hoover repairman called him an idiot for expecting them. So he traps the repairman's van on his drive, for thirteen days."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So how did Hoover ever think it could afford this?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "label": "THE *CATCH*",
+   "lines": [
+    {
+     "text": "You see, it was betting you'd give up. You had to post your receipt within two weeks, send back another form within two weeks, then choose three different trips. And Hoover could say no to all three."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like a gym that sells far more memberships than it has room for, because most people never turn up."
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But when the prize is New York, people turn up."
+    }
+   ]
+  },
+  {
+   "id": "cost",
+   "hold": 0.05,
+   "label": "*£50 MILLION*",
+   "lines": [
+    {
+     "text": "In the end, about two hundred and twenty thousand people fly. It costs around fifty million pounds, and three top bosses are sacked."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Hoover wanted to clean up. Instead, it got taken to the cleaners."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So who played dirty, Hoover or the customers?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "none",
+   "speed": 1.28,
+   "character": "flat",
+   "ending_form": "cta_question",
+   "transitions": "glides_xf",
+   "open_action": "action_0_5s",
+   "narrator": "chatterbox_michael",
+   "format": "no_gary",
+   "premise": "true_history",
+   "look": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "sound": "sfx_only",
+   "theme": "everyday_thing_undone_by_loophole",
+   "words": 269,
+   "ending_cta": "pick_side",
+   "hook_form": "statement",
+   "post_time": "18:00",
+   "title_form": "story",
+   "ending": "better",
+   "audience": "uk"
+  },
+  "ending_cta": "pick_side",
+  "hypothesis": "Batch of 10: something everyone knows, undone by one loophole. A UK household name and a deal a scroller gets from one sign with the sound off; question held until beat 8: how could Hoover afford it?",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 5,
+   "pace": 4,
+   "craft": 5
+  },
+  "facts": [
+   {
+    "claim": "Late 1992: £100 spent on Hoover products earned two return flights, extended from Europe to New York or Orlando; worth about £600.",
+    "source": "UPI, 31 March 1993, 'Hoover top executives fired for free flights offer'; https://en.wikipedia.org/wiki/Hoover_free_flights_promotion; TIME, 12 April 1993, 'Marketing Madness'"
+   },
+   {
+    "claim": "Cheapest qualifying product was a £119 (£119.99) vacuum; it created a second-hand market; small ads were full of unwanted Hoovers still in their boxes; people queued for vacuums they didn't need.",
+    "source": "UPI, 31 March 1993, 'Hoover top executives fired for free flights offer'; PROMO magazine / Chief Marketer, 'A Bloody Dust Up', 2005 (quoting Leask)"
+   },
+   {
+    "claim": "Factories moved to seven-day working and shops sold out.",
+    "source": "The Hustle, 'The worst sales promotion in history' (citing The Independent and Observer, 1992-93)"
+   },
+   {
+    "claim": "Hoover expected about 50,000 applications and got around 300,000 (UPI's March 1993 estimate was 200,000 people).",
+    "source": "https://en.wikipedia.org/wiki/Hoover_free_flights_promotion; UPI, 31 March 1993, 'Hoover top executives fired for free flights offer'"
+   },
+   {
+    "claim": "1993: a customer whose Hoover washing machine broke down said the engineer called anyone expecting US tickets an idiot; he blocked the van in his drive for 13 days until a court order.",
+    "source": "The Hustle, 'The worst sales promotion in history' (citing The Independent and Observer, 1992-93); Chris Rogers, 'Hoover flights fiasco' (2014); https://en.wikipedia.org/wiki/Hoover_free_flights_promotion"
+   },
+   {
+    "claim": "Claim steps: receipt and application within 14 days, registration form within 14 days, then three choices of trip which Hoover could refuse. Hoover assumed few would finish; TIME: conditions 'seemed meant to discourage claims'.",
+    "source": "https://en.wikipedia.org/wiki/Hoover_free_flights_promotion; The Hustle, 'The worst sales promotion in history' (citing The Independent and Observer, 1992-93); TIME 1993"
+   },
+   {
+    "claim": "About 220,000 people flew; total cost about £50m (estimates vary, £20m to £50m+); president and two marketing executives dismissed March 1993.",
+    "source": "PROMO magazine / Chief Marketer, 'A Bloody Dust Up', 2005; BBC Two Trouble at the Top (2004) listing; UPI, 31 March 1993, 'Hoover top executives fired for free flights offer'"
+   }
+  ]
+ }
+}

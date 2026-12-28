@@ -1,0 +1,225 @@
+{
+ "title": "He Paid For Years Of Flights With Chocolate Pudding",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 0.1,
+ "music": {
+  "mood": "none"
+ },
+ "pronounce": {},
+ "label": "PAID IN *PUDDING*",
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "hook": true,
+   "label": "PAID IN *PUDDING*",
+   "lines": [
+    {
+     "text": "He paid for years of flights with chocolate pudding."
+    }
+   ]
+  },
+  {
+   "id": "shop",
+   "hold": 0.05,
+   "label": "CALIFORNIA, *1999*",
+   "lines": [
+    {
+     "text": "It's nineteen ninety nine. An engineer called David Phillips walks into a discount shop, and buys every chocolate pudding it has."
+    }
+   ]
+  },
+  {
+   "id": "ten",
+   "hold": 0.05,
+   "label": "*10 SHOPS*",
+   "lines": [
+    {
+     "text": "Then he drives to the next one. And the next. Ten shops in all, and he clears out every one."
+    }
+   ]
+  },
+  {
+   "id": "why",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The staff ask what on earth he's doing. He says he's stocking up for the millennium bug."
+    }
+   ]
+  },
+  {
+   "id": "guy",
+   "hold": 0.05,
+   "label": "*12,000* PUDDINGS",
+   "lines": [
+    {
+     "text": "So they call him the Pudding Guy. And he now owns more than twelve thousand cups of it."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But how does any of that get you on a plane?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "label": "THE *OFFER*",
+   "lines": [
+    {
+     "text": "You see, a food brand called Healthy Choice is running an offer. Send in ten barcodes, and you get five hundred air miles. Send them early, and you get a thousand."
+    }
+   ]
+  },
+  {
+   "id": "loophole",
+   "hold": 0.05,
+   "label": "*25 CENTS*",
+   "lines": [
+    {
+     "text": "A ready meal costs about two dollars. But one little pudding costs twenty five cents, and it has its own barcode too."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "By his maths, it's like a cash machine that swallows two dollars fifty, and spits out twenty."
+    }
+   ]
+  },
+  {
+   "id": "peel",
+   "hold": 0.05,
+   "label": "PEEL *12,000*",
+   "lines": [
+    {
+     "text": "There's just one problem. Somebody has to peel off twelve thousand barcodes, and the early deadline is weeks away."
+    }
+   ]
+  },
+  {
+   "id": "charity",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So David makes a deal with the Salvation Army. Help me peel the labels, and you can keep the pudding."
+    }
+   ]
+  },
+  {
+   "id": "tax",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "They get a mountain of dessert. He even gets a tax break, for giving it to charity."
+    }
+   ]
+  },
+  {
+   "id": "miles",
+   "hold": 0.05,
+   "label": "*1,250,000* MILES",
+   "lines": [
+    {
+     "text": "Then the miles land. One and a quarter million of them, for about three thousand dollars. They keep him flying for five years."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The company wanted people to eat more of its food. Its best customer gave it all away."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Would you peel twelve thousand puddings to fly for free?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "none",
+   "speed": 1.12,
+   "character": "flat",
+   "ending_form": "cta_question",
+   "transitions": "glides_xf",
+   "open_action": "action_0_5s",
+   "narrator": "chatterbox_michael",
+   "format": "no_gary",
+   "premise": "true_history",
+   "look": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "sound": "sfx_only",
+   "theme": "everyday_thing_undone_by_loophole",
+   "words": 272,
+   "ending_cta": "would_you",
+   "hook_form": "he_statement",
+   "post_time": "15:30",
+   "title_form": "story",
+   "ending": "better",
+   "audience": "global"
+  },
+  "ending_cta": "would_you",
+  "hypothesis": "Batch of 10: something everyone knows, undone by one loophole. Paradox readable with the sound off (paying at an airline desk with a mountain of pudding); question held until beat 6: how does pudding buy a flight?",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 5,
+   "pace": 5,
+   "craft": 5
+  },
+  "facts": [
+   {
+    "claim": "1999 Healthy Choice promotion: 500 air miles per 10 barcodes, doubled for those sent by 31 May.",
+    "source": "UC Davis Dateline, 4 Feb 2000, 'Engineer finds sweet travel deal in cups of pudding' (ucdavis.edu); Wikipedia 'David Phillips (entrepreneur)' citing Phillips's own FlyerTalk account"
+   },
+   {
+    "claim": "He bought every case of 25-cent chocolate pudding at ten Grocery Outlet stores, told clerks he was stocking up for Y2K, and they called him 'Pudding Guy'.",
+    "source": "Wikipedia 'David Phillips (entrepreneur)' citing Phillips's own FlyerTalk account; UC Davis Dateline, 4 Feb 2000, 'Engineer finds sweet travel deal in cups of pudding' (ucdavis.edu)"
+   },
+   {
+    "claim": "More than 12,000 cups (12,150 per Phillips/Snopes; 12,500 and 12,560 in UC Davis pieces) for about $3,140.",
+    "source": "UC Davis Dateline, 4 Feb 2000, 'Engineer finds sweet travel deal in cups of pudding' (ucdavis.edu); HuffPost, 13 July 2016 interview; Wikipedia 'David Phillips (entrepreneur)' citing Phillips's own FlyerTalk account; Snopes 'Pudding on the Ritz'"
+   },
+   {
+    "claim": "Frozen meals in the range cost about $2 each. He valued a mile at about two cents, so ten 25-cent cups ($2.50) for 1,000 miles was about $20 of flights by his own maths.",
+    "source": "Wikipedia 'David Phillips (entrepreneur)' citing Phillips's own FlyerTalk account; Snopes / Useless Information"
+   },
+   {
+    "claim": "He and his wife peeled barcodes; the Salvation Army removed the rest in return for the pudding; $815 tax write-off.",
+    "source": "UC Davis Dateline, 4 Feb 2000, 'Engineer finds sweet travel deal in cups of pudding' (ucdavis.edu); Wikipedia 'David Phillips (entrepreneur)' citing Phillips's own FlyerTalk account"
+   },
+   {
+    "claim": "1,253,000 miles awarded; 'I spent all the pudding miles in the first five years.'",
+    "source": "Wikipedia 'David Phillips (entrepreneur)' citing Phillips's own FlyerTalk account; HuffPost, 13 July 2016 interview"
+   }
+  ]
+ }
+}
