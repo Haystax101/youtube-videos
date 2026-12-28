@@ -25,17 +25,26 @@
    "label": "MARATHON *BY CAR*",
    "lines": [
     {
-     "text": "He came first in the Olympic marathon. By car."
+     "text": "He's about to win the Olympic marathon. In a car."
     }
    ]
   },
   {
-   "id": "setting",
+   "id": "stakes",
    "hold": 0.05,
-   "label": "1904",
    "lines": [
     {
-     "text": "It's nineteen oh four, and thirty two runners set off through Saint Louis in ninety degree heat."
+     "text": "And the man who takes the medal off him is doing something far worse."
+    }
+   ]
+  },
+  {
+   "id": "quit",
+   "hold": 0.05,
+   "label": "1904: *MILE 9*",
+   "lines": [
+    {
+     "text": "This is Fred Lorz. Nine miles in, he gets cramps, so he quits and climbs into a car."
     }
    ]
   },
@@ -45,17 +54,7 @@
    "label": "90°F / *32°C*",
    "lines": [
     {
-     "text": "The road is inches deep in dust, and there's only one official water stop."
-    }
-   ]
-  },
-  {
-   "id": "quit",
-   "hold": 0.05,
-   "label": "MILE 9",
-   "lines": [
-    {
-     "text": "After nine miles, Fred Lorz gets cramps. So he quits, and climbs into a car."
+     "text": "And you can see why. It's ninety degrees, the road is inches deep in dust, and there's one official water stop for thirty two runners."
     }
    ]
   },
@@ -64,7 +63,7 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "He rides along for about eleven miles, waving at the other runners as he goes past."
+     "text": "So Fred rides along for about eleven miles, waving at everyone he passes."
     }
    ]
   },
@@ -182,8 +181,13 @@
    "title_form": "superlative",
    "ending": "better",
    "audience": "global",
-   "words": 239
+   "words": 248
   },
+  "openings_tried": [
+   "He came first in the Olympic marathon. By car.",
+   "He's in the Olympic marathon. He's also in a car.",
+   "He's about to win the Olympic marathon. In a car. (picked: one man, one impossible moment, and you need to know if he gets away with it)"
+  ],
   "hypothesis": "Everyone knows you have to RUN a marathon; the first man home came by car, and the real winner was on legal poison. One question (who won?) held to the end.",
   "scores": {
    "fact": 5,
