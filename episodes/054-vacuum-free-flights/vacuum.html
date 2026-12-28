@@ -167,7 +167,12 @@ function labels(t) { const b1 = TL.beats[1];
 
 // ---------- per frame ----------
 const shotAt = (t) => { let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k].t) i = k; return i; };
-S.forEach((s, i) => { s.len = (S[i + 1] ? S[i + 1].t : DUR) - s.t; if (s.camf.sec) { const f = s.camf; s.secCam = true; s.dofType = s.dofType || f.type; s.camf = (un) => f(un * s.len); } });
+// Living camera: every held shot also creeps in a little faster and slides round its subject (parallax between the people and the set).
+// The subject stays centred and the framing halfway through a shot is the one the shot was built with. LIVE = [zoom per frame, degrees per second]
+const LIVE = [0.0011, 2.6];
+function living(c, x, len, i) { const n = Math.min(len, 5), h = x - 0.5, k = Math.min(1.08, Math.pow(1 - LIVE[0], 30 * n * h)), a = (i % 2 ? 1 : -1) * LIVE[1] * n * h * D2R, d = c.p.clone().sub(c.l).multiplyScalar(k);
+  c.p.copy(d.applyAxisAngle(V(0, 1, 0), a)).add(c.l); if (c.w) c.w *= k; return c; }
+S.forEach((s, i) => { s.len = (S[i + 1] ? S[i + 1].t : DUR) - s.t; if (s.camf.sec) { const f = s.camf; s.secCam = true; s.dofType = s.dofType || f.type; s.camf = (un) => s.live === 0 ? f(un * s.len) : living(f(un * s.len), clamp(un), s.len, i); } });
 CAM.limitWhips(S, 0);
 const KICKS = S.flatMap(s => s.kicks || []);
 const XF = CAM.crossfader(document.getElementById('xf'), document.getElementById('gl'));
