@@ -1,11 +1,14 @@
 // The test clip: a 1910s ballplayer walks out, calls his shot, runs the bases, crouches at the bag and celebrates.
 import * as BP from '../../prototypes/ricks-look/ballpark1938.js';
 export const DUR = 13;
+export function extendFaces(P3) {
+  const S2 = (k, v) => ({ [k + 'Left']: v, [k + 'Right']: v });   // a laugh without the raised inner brows, which read as worry on this face
+  P3.FACES.joy = { ...S2('MouthSmile', 1.0), ...S2('CheekSquint', 0.6), ...S2('EyeSquint', 0.45), ...S2('MouthUpperUp', 0.4), ...S2('BrowOuterUp', 0.2), BrowInnerUp: 0.45, JawOpen: 0.32 };
+}
 export async function build(X) {
   const { THREE, V, wp, clamp, hold, shot, lerp } = X, G = X.addSet('park', BP.ballpark(THREE, {})); G.userData.cam = X.cam;
   await X.P3.load(THREE, ['Ballplayer_1910']); const A = X.addCast(X.P3.person(THREE, X.makeSticky(THREE, {}), 'Ballplayer_1910', { seed: 1 }));
-  const S2 = (k, v) => ({ [k + 'Left']: v, [k + 'Right']: v });   // a laugh without the raised inner brows, which read as worry on this face
-  X.P3.FACES.joy = { ...S2('MouthSmile', 1.0), ...S2('CheekSquint', 0.9), ...S2('EyeSquint', 0.45), ...S2('MouthUpperUp', 0.4), ...S2('BrowOuterUp', 0.35), JawOpen: 0.32 };
+  extendFaces(X.P3);
   const P = (x, z, y = 0.03) => wp(G, V(x, y, z)), up = (p, y) => p.clone().add(V(0, y, 0)), D = Math.PI / 180;
   const BAT = X.addProp(BP.bat(THREE)); BAT.scale.setScalar(1.05);
   // the bat rides in the right hand, resting back on the shoulder
@@ -28,5 +31,5 @@ export async function build(X) {
   // 5. they won: the crowd behind him, both arms up (the hardest bend for a shirt)
   const e = P(0, -4), OFF = -2.1, y5 = (t) => 1.5 + 0.42 * X.ease(11.4, 11.9, t) + 0.03 * Math.sin(t * 11);   // OFF: start the clip where the arms are already going up
   shot(10.4, 'day', hold(10.4, { tg: up(e, 1.14), w: 1.7, yaw: 192, elev: -1, fov: 34 }, [{ at: 0.9, f: 30, w: 1.12, tg: up(e, 1.5) }], { type: 'fs' }),
-    (u, t) => X.place(A, e, Math.PI, 'cheer', [[8, 'joy']], t + OFF, { k2cam: 0.3, ...(t > 11.4 ? { hl: [-0.4, y5(t), 0.16], hr: [0.4, y5(t), 0.16], grip: 1.2 } : {}) }), { place: 'park', focusOn: A, crowd: { cheer: 0.9, stand: 1 } });
+    (u, t) => X.place(A, e, Math.PI, 'cheer', [[8, 'joy']], t + OFF, { k2cam: 0.3, ...(t > 11.4 ? { hl: [-0.4, y5(t), 0.16], hr: [0.4, y5(t), 0.16], grip: 2.0 } : {}) }), { place: 'park', focusOn: A, crowd: { cheer: 0.9, stand: 1 } });
 }

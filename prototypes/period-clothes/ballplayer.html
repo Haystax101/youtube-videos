@@ -34,7 +34,7 @@ import * as CAM from '../../prototypes/ricks-look/cam.js';
 import { makeFX } from '../../prototypes/ricks-look/fx.js';
 import * as TONE from '../../prototypes/ricks-look/tone.js';
 import * as P3 from '../../prototypes/ricks-look/people3d.js';
-const W = 1080, H = 1920, BEND = location.search.includes('bend') || window.BEND, MOD = await import(BEND ? './bend.js' : './shots.js'), DUR = MOD.DUR;
+const W = 1080, H = 1920, BEND = location.search.includes('bend') || window.BEND, MOD = await import(window.FACES ? './faces.js' : BEND ? './bend.js' : './shots.js'), DUR = MOD.DUR;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, k) => a + (b - a) * k;
