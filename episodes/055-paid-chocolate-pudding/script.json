@@ -14,26 +14,35 @@
   "mood": "none"
  },
  "pronounce": {},
- "label": "PAID IN *PUDDING*",
+ "label": "12,000 *PUDDINGS*",
  "beats": [
   {
    "id": "hook",
    "hold": 0.05,
    "hook": true,
-   "label": "PAID IN *PUDDING*",
+   "label": "12,000 *PUDDINGS*",
    "lines": [
     {
-     "text": "He paid for years of flights with chocolate pudding."
+     "text": "This man is buying twelve thousand chocolate puddings."
     }
    ]
   },
   {
-   "id": "shop",
+   "id": "stakes",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "And he's about to swap them for five years of free flights."
+    }
+   ]
+  },
+  {
+   "id": "why",
    "hold": 0.05,
    "label": "CALIFORNIA, *1999*",
    "lines": [
     {
-     "text": "It's nineteen ninety nine. An engineer called David Phillips walks into a discount shop, and buys every chocolate pudding it has."
+     "text": "The staff ask what on earth he's doing. He says he's stocking up for the millennium bug."
     }
    ]
   },
@@ -43,26 +52,16 @@
    "label": "*10 SHOPS*",
    "lines": [
     {
-     "text": "Then he drives to the next one. And the next. Ten shops in all, and he clears out every one."
-    }
-   ]
-  },
-  {
-   "id": "why",
-   "hold": 0.05,
-   "lines": [
-    {
-     "text": "The staff ask what on earth he's doing. He says he's stocking up for the millennium bug."
+     "text": "He's really an engineer called David Phillips. He clears out this shop, then the next one, and the next. Ten shops in all."
     }
    ]
   },
   {
    "id": "guy",
    "hold": 0.05,
-   "label": "*12,000* PUDDINGS",
    "lines": [
     {
-     "text": "So they call him the Pudding Guy. And he now owns more than twelve thousand cups of it."
+     "text": "They start calling him the Pudding Guy. But he still won't say what it's for."
     }
    ]
   },
@@ -71,7 +70,7 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "But how does any of that get you on a plane?"
+     "text": "But how does a pudding get you on a plane?"
     }
    ]
   },
@@ -138,7 +137,7 @@
    "label": "*1,250,000* MILES",
    "lines": [
     {
-     "text": "Then the miles land. One and a quarter million of them, for about three thousand dollars. They keep him flying for five years."
+     "text": "Then the miles land. One and a quarter million of them, for about three thousand dollars. Enough for five years of trips."
     }
    ]
   },
@@ -178,7 +177,7 @@
    "style": "set3d",
    "sound": "sfx_only",
    "theme": "everyday_thing_undone_by_loophole",
-   "words": 272,
+   "words": 260,
    "ending_cta": "would_you",
    "hook_form": "he_statement",
    "post_time": "15:30",
@@ -187,7 +186,7 @@
    "audience": "global"
   },
   "ending_cta": "would_you",
-  "hypothesis": "Batch of 10: something everyone knows, undone by one loophole. Paradox readable with the sound off (paying at an airline desk with a mountain of pudding); question held until beat 6: how does pudding buy a flight?",
+  "hypothesis": "Batch of 10: something everyone knows, undone by one loophole. Opens on one man in one absurd situation (a till buried in pudding, george 28 Dec on 045); question held until beat 6: how does pudding buy a flight?",
   "scores": {
    "fact": 5,
    "arc": 5,

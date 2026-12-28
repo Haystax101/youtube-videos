@@ -14,16 +14,26 @@
   "mood": "none"
  },
  "pronounce": {},
- "label": "FREE *FLIGHTS*",
+ "label": "VAN *HOSTAGE*",
  "beats": [
   {
    "id": "hook",
    "hold": 0.05,
    "hook": true,
-   "label": "FREE *FLIGHTS*",
+   "label": "VAN *HOSTAGE*",
    "lines": [
     {
-     "text": "Buy this vacuum, and you fly to New York free."
+     "text": "He's holding this van hostage for two free flights."
+    }
+   ]
+  },
+  {
+   "id": "stakes",
+   "hold": 0.05,
+   "label": "*300,000* PEOPLE",
+   "lines": [
+    {
+     "text": "The van belongs to Hoover. And Hoover has promised free flights to around three hundred thousand people."
     }
    ]
   },
@@ -33,7 +43,7 @@
    "label": "BRITAIN, *1992*",
    "lines": [
     {
-     "text": "That's a real offer from Hoover, in nineteen ninety two. Spend a hundred pounds on its products, and you get two return flights to America."
+     "text": "All they did was buy a vacuum. Spend a hundred pounds on Hoover products, and you get two return flights to America."
     }
    ]
   },
@@ -43,7 +53,7 @@
    "label": "£119 or *£600*?",
    "lines": [
     {
-     "text": "The cheapest vacuum that counts costs a hundred and nineteen pounds. The flights are worth about six hundred."
+     "text": "The cheapest one that counts costs a hundred and nineteen pounds. The flights are worth about six hundred."
     }
    ]
   },
@@ -69,10 +79,9 @@
   {
    "id": "claims",
    "hold": 0.05,
-   "label": "*300,000* CLAIMS",
    "lines": [
     {
-     "text": "Hoover expects about fifty thousand claims. It gets around three hundred thousand."
+     "text": "Hoover planned for about fifty thousand claims. It gets six times that, and people are left waiting for their tickets."
     }
    ]
   },
@@ -82,7 +91,7 @@
    "label": "*13 DAYS*",
    "lines": [
     {
-     "text": "But the tickets don't turn up, and people get angry. One man says a Hoover repairman called him an idiot for expecting them. So he traps the repairman's van on his drive, for thirteen days."
+     "text": "Then this man's new washing machine breaks. He says the repairman calls him an idiot for expecting free flights. So he blocks the van in, for thirteen days."
     }
    ]
   },
@@ -169,16 +178,16 @@
    "style": "set3d",
    "sound": "sfx_only",
    "theme": "everyday_thing_undone_by_loophole",
-   "words": 269,
+   "words": 283,
    "ending_cta": "pick_side",
-   "hook_form": "statement",
+   "hook_form": "he_statement",
    "post_time": "18:00",
    "title_form": "story",
    "ending": "better",
    "audience": "uk"
   },
   "ending_cta": "pick_side",
-  "hypothesis": "Batch of 10: something everyone knows, undone by one loophole. A UK household name and a deal a scroller gets from one sign with the sound off; question held until beat 8: how could Hoover afford it?",
+  "hypothesis": "Batch of 10: something everyone knows, undone by one loophole. Opens on one man at the story's peak (george 28 Dec on 045: a general fact doesn't hook); question held until the 'You see' beat: how could Hoover afford it?",
   "scores": {
    "fact": 5,
    "arc": 5,
