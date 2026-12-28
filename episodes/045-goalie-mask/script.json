@@ -14,44 +14,45 @@
   "Jacques": "Zhahk",
   "Plante": "Plahnt"
  },
- "label": "THEIR ONLY GOALIE *REFUSES* TO PLAY",
+ "label": "HIS JOB: GET *HIT* IN THE FACE",
  "beats": [
   {
    "id": "hook",
    "hold": 0.05,
    "hook": true,
-   "label": "THEIR ONLY GOALIE *REFUSES* TO PLAY",
+   "label": "HIS JOB: GET *HIT* IN THE FACE",
    "lines": [
     {
-     "text": "One goalie. No spare. And he won't play."
+     "text": "This man's job was getting hit in the face."
     }
    ]
   },
   {
-   "id": "cut",
+   "id": "boss",
    "hold": 0.05,
+   "label": "*NO MASKS*",
    "lines": [
     {
-     "text": "A frozen puck just split his face open. And a whole arena is waiting."
+     "text": "And his boss wouldn't let him wear a mask."
     }
    ]
   },
   {
-   "id": "condition",
+   "id": "night",
    "hold": 0.05,
    "lines": [
     {
-     "text": "Jacques Plante has one condition. He wants to wear a mask."
+     "text": "Then one night, a hockey puck split his face open. And his team had no other goalie."
     }
    ]
   },
   {
-   "id": "cowards",
+   "id": "deal",
    "hold": 0.05,
-   "label": "*COWARD!*",
+   "label": "*NO MASK, NO GAME*",
    "lines": [
     {
-     "text": "But in nineteen fifty nine, masks are for cowards."
+     "text": "So he told his boss, no mask, no game."
     }
    ]
   },
@@ -61,26 +62,26 @@
    "label": "*150* STITCHES",
    "lines": [
     {
-     "text": "Never mind that Plante has already broken his nose twice, cracked both cheekbones, and had about a hundred and fifty stitches."
+     "text": "His name was Jacques Plante, and he'd already broken his nose twice, cracked both cheekbones, and had about a hundred and fifty stitches."
     }
    ]
   },
   {
-   "id": "practice",
+   "id": "coward",
    "hold": 0.05,
+   "label": "*1959*",
    "lines": [
     {
-     "text": "He does own a mask. But Coach Blake only allows it in practice. He says it'll block his view."
+     "text": "But in nineteen fifty nine, people said only cowards wore masks. And his boss, Coach Blake, thought it would block his view."
     }
    ]
   },
   {
    "id": "givesin",
    "hold": 0.05,
-   "label": "*NO MASK, NO GOALIE*",
    "lines": [
     {
-     "text": "Tonight, though, Blake has nobody else. So he gives in, and Plante skates out in the mask."
+     "text": "But the whole crowd is waiting. So Blake gives in, and Plante skates out in the mask."
     }
    ]
   },
@@ -154,7 +155,7 @@
    "music": "none",
    "ending_cta": "would_you",
    "speed": 1.2,
-   "hook_form": "standoff",
+   "hook_form": "plain_job",
    "post_time": "18:00",
    "title_form": "story",
    "character": "flat",
@@ -171,7 +172,7 @@
    "style": "set3d",
    "open_action": "action_0_5s"
   },
-  "hypothesis": "First Short on Blender-baked sets (george approved the dressing room, 28 Dec). Sound effects only, no music, and flat cast, both at george's request, so music and character arms from assign were overridden. Recut 28 Dec after george said the old opening (goalies used to stop pucks with bare faces) did not hook: now opens on the standoff, one person in an impossible situation.",
+  "hypothesis": "First Short on Blender-baked sets (george approved the dressing room, 28 Dec). Sound effects only, no music, and flat cast, both at george's request, so music and character arms from assign were overridden. Recut 28 Dec: george said the old opening (goalies used to stop pucks with bare faces) did not hook, and that a standoff opening was still too abstract. Now two plain lines a 10-year-old gets first time, over a puck hitting his bare face.",
   "scores": {
    "fact": 5,
    "arc": 5,
