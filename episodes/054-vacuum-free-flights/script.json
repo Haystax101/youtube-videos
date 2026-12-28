@@ -5,7 +5,9 @@
  "noGary": true,
  "narrator_engine": "chatterbox",
  "voices": {
-  "narrator": "am_michael"
+  "narrator": "am_michael",
+  "repairman": "bm_lewis",
+  "vanman": "bm_george"
  },
  "speed": 1.28,
  "cb_speed": 1.28,
@@ -83,7 +85,8 @@
     {
      "text": "Hoover planned for about fifty thousand claims. It gets around three hundred thousand, and people are left waiting for their tickets."
     }
-   ]
+   ],
+   "labelAt": "three"
   },
   {
    "id": "van",
@@ -91,7 +94,18 @@
    "label": "*13 DAYS*",
    "lines": [
     {
-     "text": "Then one man's new washing machine breaks. He says the repairman calls him an idiot for expecting free flights. So he blocks the van in, for thirteen days."
+     "text": "Then one man's new washing machine breaks. He says he asked the repairman about his free flights."
+    },
+    {
+     "speaker": "repairman",
+     "text": "Flights, for a washing machine? You idiot!"
+    },
+    {
+     "speaker": "vanman",
+     "text": "No flights? No van!"
+    },
+    {
+     "text": "So he blocks it in, for thirteen days."
     }
    ]
   },
@@ -178,7 +192,7 @@
    "style": "set3d",
    "sound": "sfx_only",
    "theme": "everyday_thing_undone_by_loophole",
-   "words": 275,
+   "words": 283,
    "ending_cta": "pick_side",
    "hook_form": "statement",
    "post_time": "18:00",
@@ -188,6 +202,12 @@
   },
   "ending_cta": "pick_side",
   "hypothesis": "Batch of 10: something everyone knows, undone by one loophole. Opens on the deal in words a 10-year-old gets first time, then the van hostage (george 28 Dec on 045: simple, one person); question held until the 'You see' beat: how could Hoover afford it?",
+  "openings_considered": [
+   "He trapped a repairman's van for thirteen days, over two free flights.",
+   "He's holding this van hostage for two free flights.",
+   "Buy a vacuum, get two free flights to America. (picked: george prefers the plain offer)"
+  ],
+  "dialogue": "Character lines are short paraphrases of what the sources report was said, not verbatim quotes.",
   "scores": {
    "fact": 5,
    "arc": 5,

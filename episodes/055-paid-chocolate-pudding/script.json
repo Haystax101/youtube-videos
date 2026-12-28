@@ -5,7 +5,10 @@
  "noGary": true,
  "narrator_engine": "chatterbox",
  "voices": {
-  "narrator": "am_michael"
+  "narrator": "am_michael",
+  "cashier": "af_sky",
+  "david": "am_eric",
+  "manager": "af_bella"
  },
  "speed": 1.12,
  "cb_speed": 1.12,
@@ -42,7 +45,12 @@
    "label": "CALIFORNIA, *1999*",
    "lines": [
     {
-     "text": "The staff ask what on earth he's doing. He says he's stocking up for the millennium bug."
+     "speaker": "cashier",
+     "text": "What on earth are you doing?"
+    },
+    {
+     "speaker": "david",
+     "text": "I'm stocking up. For the millennium bug."
     }
    ]
   },
@@ -61,7 +69,14 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "They start calling him the Pudding Guy. But he still won't say what it's for."
+     "text": "The staff soon have a name for him."
+    },
+    {
+     "speaker": "manager",
+     "text": "It's the Pudding Guy!"
+    },
+    {
+     "text": "But he still won't say what it's for."
     }
    ]
   },
@@ -118,7 +133,11 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "So David makes a deal with the Salvation Army. Help me peel the labels, and you can keep the pudding."
+     "text": "So David makes a deal with the Salvation Army."
+    },
+    {
+     "speaker": "david",
+     "text": "Help me peel the labels, and you can keep the pudding."
     }
    ]
   },
@@ -177,7 +196,7 @@
    "style": "set3d",
    "sound": "sfx_only",
    "theme": "everyday_thing_undone_by_loophole",
-   "words": 260,
+   "words": 261,
    "ending_cta": "would_you",
    "hook_form": "he_statement",
    "post_time": "15:30",
@@ -187,6 +206,12 @@
   },
   "ending_cta": "would_you",
   "hypothesis": "Batch of 10: something everyone knows, undone by one loophole. Opens on one man in one absurd situation (a till buried in pudding, george 28 Dec on 045); question held until beat 6: how does pudding buy a flight?",
+  "openings_considered": [
+   "He paid for years of flights with chocolate pudding.",
+   "This man is buying twelve thousand chocolate puddings.",
+   "This man bought twelve thousand puddings, but he didn't want the pudding. (picked)"
+  ],
+  "dialogue": "Character lines are short paraphrases of what the sources report was said, not verbatim quotes.",
   "scores": {
    "fact": 5,
    "arc": 5,

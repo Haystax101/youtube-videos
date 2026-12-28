@@ -111,7 +111,7 @@ function fromCam(g, c, fov = 40, wMul = 1) { const p = wp(g, c.p), l = wp(g, c.l
 const B2 = 2 / 30;
 const FX = makeFX(THREE, scene);
 const FXL = [];   // fx belong to the shot pushed just before them; re-indexed after the sort
-const fx = (T, type, atf, size = 1) => { const e = { T, type, at: atf, size, shot: S.length - 1 }; FX.add(e); FXL.push([e, S.at(-1)]); };
+const fx = (T, type, atf, size = 1) => { const e = { T, type, at: atf, size, shot: S.length - 1 }; FX.add(e); FXL.push([FX.events.at(-1), S.at(-1)]); };
 const yawTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 const headOf = (c) => () => c.head.getWorldPosition(V(0, 0, 0));
 const shinOf = (c) => () => c.root.localToWorld(V(0.1, 0.35, 0.1));
@@ -121,7 +121,9 @@ const shinOf = (c) => () => c.root.localToWorld(V(0.1, 0.35, 0.1));
 // Each exports async build(X) and pushes its shots with X.shot() in time order. Sets are placed 4 km apart by X.addSet.
 const INSIDE = [];   // [() => ({ item, container }) or null]: everything the story puts into something (contact gate)
 const SEAT = new Map();   // cast member -> the chair group they sit on (set in an act, cleared every frame)
-const X = { INSIDE, SEAT, THREE, scene, cam, W, H, DUR, TL, SCRIPT, WORDS, V, clamp, lerp, ease, clean, WT, TB, D2R, RY, K, CAM, TONE, makeSticky, inkClass, at,
+const MOUTH = await fetch('./mouth.json').then(r => r.ok ? r.json() : null).catch(() => null);
+const talk = (who) => mouthTrack(MOUTH, who) || wordsTrack(WORDS, who);   // a speaking character's mouth follows their own voice
+const X = { talk, INSIDE, SEAT, THREE, scene, cam, W, H, DUR, TL, SCRIPT, WORDS, V, clamp, lerp, ease, clean, WT, TB, D2R, RY, K, CAM, TONE, makeSticky, inkClass, at,
   SETS, M_, wp, mk, mki, BEASTS, PROPS, CAST, std, frame, place, walkTo, S, shot, HEADUP, hold, fromCam, B2, FX, fx, yawTo, headOf,
   addSet(name, g) { g.position.set(SETX, 0, 0); SETX += 4000; SETS[name] = g; scene.add(g); g.updateMatrixWorld(true); return g; },
   addCast(c) { inkClass(c.root, 'occluder'); scene.add(c.root); c.root.visible = false; CAST.push(c); return c; },
@@ -158,7 +160,7 @@ function caption(t) { let ci = -1; WORDS.forEach((w, i) => { if (t >= w.s - 0.08
 const HOOKL = (SCRIPT.beats[0].label || '').replace(/\*(.+?)\*/g, '<b>$1</b>');
 function labels(t) { const b1 = TL.beats[1];
   if (t < b1.start - 0.1) { if (labEl.innerHTML !== HOOKL) labEl.innerHTML = HOOKL; const k = clamp(t / 0.18); labEl.style.opacity = 1; labEl.style.transform = `scale(${0.7 + 0.3 * k})`; } else labEl.style.opacity = 0;
-  let txt = '', k = 0; TL.beats.forEach((b, i) => { const lb = SCRIPT.beats[i] && SCRIPT.beats[i].label, st = b.start, ln = 1.9;
+  let txt = '', k = 0; TL.beats.forEach((b, i) => { const lb = SCRIPT.beats[i] && SCRIPT.beats[i].label, st = SCRIPT.beats[i] && SCRIPT.beats[i].labelAt ? WT(i, SCRIPT.beats[i].labelAt) : b.start, ln = 1.9;
     if (i > 0 && lb && t >= st - 0.05 && t < st + ln) { txt = lb; k = clamp((t - st + 0.05) / 0.15) * clamp((st + ln - t) / 0.2); } });
   const html = txt.replace(/\*(.+?)\*/g, '<b>$1</b>'); if (chipEl.innerHTML !== html) chipEl.innerHTML = html; chipEl.style.opacity = txt ? 1 : 0; chipEl.style.transform = `scale(${0.6 + 0.4 * k})`; }
 
