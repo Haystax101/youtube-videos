@@ -111,7 +111,8 @@ function fromCam(g, c, fov = 40, wMul = 1) { const p = wp(g, c.p), l = wp(g, c.l
 const B2 = 2 / 30;
 const FX = makeFX(THREE, scene);
 const FXL = [];   // fx belong to the shot pushed just before them; re-indexed after the sort
-const fx = (T, type, atf, size = 1) => { const e = { T, type, at: atf, size, shot: S.length - 1 }; FX.add(e); FXL.push([FX.events.at(-1), S.at(-1)]); };
+const fx = (T, type, atf, size = 1) => { if ((type === 'dust' || type === 'sparkle') && size < 0.46) return;   // small puffs only add clutter (10-20 effects a minute)
+  const e = { T, type, at: atf, size, shot: S.length - 1 }; FX.add(e); FXL.push([FX.events.at(-1), S.at(-1)]); };
 const yawTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 const headOf = (c) => () => c.head.getWorldPosition(V(0, 0, 0));
 const shinOf = (c) => () => c.root.localToWorld(V(0.1, 0.35, 0.1));
