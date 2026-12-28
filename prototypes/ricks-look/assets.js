@@ -10,6 +10,9 @@
 //
 // Where the files come from (licences: see each folder's LICENSE.txt):
 //   models/quaternius/   Quaternius Stylized Nature MegaKit subset, CC0, committed.
+//   /assets/ext/kh_car_concept/, ph_dutch_ship_medium/   detailed imported models (28 Dec 2026, george: "@ancientzapp ... imports
+//                        actually high fidelity car models"): Khronos Car Concept (CC-BY 4.0: put MODELS.car_concept.credit in the
+//                        video description) and Poly Haven's Dutch galleon (CC0). Fetched like FreeStylized, glTF, our toon treatment.
 //   /assets/ext/<id>/    FreeStylized models and skies ("may not be redistributed as-is"): NOT committed. tools/fetch_ext_assets.py
 //                        downloads them (assets/ext-manifest.json; the set-render workflow runs it on every runner) and writes
 //                        assets/ext/index.json. Anything not listed there is never requested: loadModel() returns the
@@ -22,8 +25,11 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { CATALOG } from './models/catalog.js';
 
 const Q = new URL('./models/quaternius/', import.meta.url).href;
+const PACK = new URL('./models/pack/', import.meta.url).href;
 const EXT = new URL('../../assets/ext/', import.meta.url).href;
 const FS_WHEEL = 'ship_wheel_M45/', FS_ANCHOR = 'anchor_01_M29/';
 
@@ -47,7 +53,21 @@ export const MODELS = {
     tex: { map: FS_ANCHOR + 'textures/anchor_01_Base_color.png', roughnessMap: FS_ANCHOR + 'textures/anchor_01_Roughness.png',
       metalnessMap: FS_ANCHOR + 'textures/anchor_01_Metallic.png', aoMap: FS_ANCHOR + 'textures/anchor_01_Mixed_AO.png' },
     paint: { sat: 0.1, roughness: 1, metalness: 0.45 }, fallback: () => procAnchor() },
+  // ---- detailed imported models (fetched; see sets-test tiles car_toon, ship_ph_look) ----
+  // car: 4.6 m long, nose toward +x. paint.car: body to paint.color, glass tinted see-through, near-black parts lifted, rims light
+  car_concept: { ext: 'kh_car_concept', gltf: true, file: 'CarConcept.glb', fit: 'x', height: 4.6, rot: [0, Math.PI / 2, 0],
+    licence: 'CC-BY 4.0', credit: 'Car Concept by Eric Chadwick / Darmstadt Graphics Group, CC BY 4.0',
+    paint: { car: true, color: '#e0303a', roughness: 0.6 } },
+  // Dutch galleon, 24 m long along x, ~25 m tall, full rigging and sails; hull sits ~1.2 m below the base line
+  galleon: { ext: 'ph_dutch_ship_medium', gltf: true, file: 'dutch_ship_medium_1k.gltf', fit: 'x', height: 24, licence: 'CC0 (Poly Haven)',
+    paint: { sat: 0.35, bright: 0.35 } },
 };
+// ---- the model pack (george, 28 Dec: "models for storefronts, vehicles, props, literally ANYTHING would help improve our
+// fidelity"): ~165 CC-BY / CC0 models at real size in metres, base on y = 0, front toward +z (vehicles: nose toward +x).
+// Browse prototypes/ricks-look/models-gallery/ (README there). loadModel(name, { color }) repaints the body of the ones that have
+// a `body` pattern. creditLines() returns the credits the video description must carry for what the page loaded.
+for (const [k, c] of Object.entries(CATALOG)) MODELS[k] = { url: PACK + k + '.glb', height: c.size[1], size: c.size, group: c.group,
+  body: c.body, licence: c.licence, credit: c.credit, paint: { sat: 0.15, bright: c.group === 'buildings' ? 0.45 : 0.15, roughness: 0.55, lift: true } };
 MODELS.tree = MODELS.CommonTree_1; MODELS.bush = MODELS.Bush_Common_Flowers; MODELS.fern = MODELS.Fern_1; MODELS.rock = MODELS.Rock_Medium_1;
 MODELS.plant = MODELS.Plant_1_Big; MODELS.grass = MODELS.Grass_Common_Tall; MODELS.ship_wheel_m45 = MODELS.ship_wheel; MODELS.anchor_01_m29 = MODELS.anchor;
 
@@ -119,6 +139,13 @@ export async function toLook(m, { paint = {}, tone = null, texs = null } = {}) {
       alphaMap: m.alphaMap || null, transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, side: m.side, vertexColors: m.vertexColors });
     out.name = m.name;
   }
+  if (paint.car) { // imported car: our flat saturated paint, no chrome (see MODELS.car_concept)
+    const n = (m.name || '').toLowerCase();
+    if (n === 'glass' || m.transmission > 0) { out = new THREE.MeshStandardMaterial({ color: '#1c2430', roughness: 0.05, metalness: 0, transparent: true, opacity: 0.7, name: m.name }); LOOKED.set(m, out); return out; }
+    if (n.includes('paint 1')) out.color.set(paint.color || '#e0303a');
+    else { const h = {}; out.color.getHSL(h); if (h.l < 0.05) out.color.setHSL(h.h, h.s, 0.06); if (n.includes('rim')) out.color.set('#c8ccd4'); }
+  }
+  if (!paint.car && (m.transmission > 0 || (m.transparent && /_glass$/i.test(m.name || '')))) { out = new THREE.MeshStandardMaterial({ color: '#eaf4ff', roughness: 0.1, metalness: 0, transparent: true, opacity: 0.14, depthWrite: false, name: m.name }); LOOKED.set(m, out); return out; }   // clock and lamp glass
   if (texs) { // FBX: the file's own texture paths are useless; use the files we know
     out.color.set(0xffffff);
     for (const [slot, t] of Object.entries(texs)) if (t) out[slot] = t;
@@ -130,7 +157,9 @@ export async function toLook(m, { paint = {}, tone = null, texs = null } = {}) {
   }
   out.roughness = Math.max(out.roughness ?? 1, paint.roughness ?? 0.7);
   out.metalness = Math.min(out.metalness ?? 0, paint.metalness ?? 0);
-  if (paint.color) out.color.set(paint.color);
+  if (paint.color && !paint.car) out.color.set(paint.color);
+  if (paint.lift) { const h = {}; out.color.getHSL(h); if (h.l < 0.07 && !out.map) out.color.setHSL(h.h, h.s, 0.07); }   // pure black paint swallows the ink lines
+  if (paint.bodyColor && paint.body && new RegExp(paint.body, 'i').test(m.name || '')) out.color.set(paint.bodyColor);
   // foliage glow: cut-out leaves face every way, so many sit in the flat shade tone and go muddy; a little of their own
   // colour as emission keeps canopies bright and readable like the reference's trees
   if (paint.glow && out.alphaTest > 0 && out.map) { out.emissive.set(0xffffff); out.emissiveMap = out.map; out.emissiveIntensity = paint.glow; }
@@ -143,17 +172,17 @@ export async function toLook(m, { paint = {}, tone = null, texs = null } = {}) {
 // FBX files name their textures with absolute paths from the artist's disk: answer those requests with a blank pixel.
 const BLANK = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=';
 const fbxManager = new THREE.LoadingManager(); fbxManager.setURLModifier((u) => (/\.(png|jpe?g|tga|tif|bmp|psd)$/i.test(u) && !u.startsWith(EXT) ? BLANK : u));
-const gltfLoader = new GLTFLoader(), fbxLoader = new FBXLoader(fbxManager);
+const gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), fbxLoader = new FBXLoader(fbxManager);
 const loadFile = (loader, url) => new Promise((res, rej) => loader.load(url, res, undefined, rej));
 
 const PROTO = new Map();
 // a normalised prototype: 1 m tall along fit axis, base at y = 0, centred in x/z; null when the files are missing
-function proto(name, def, tone) {
-  const key = name + (tone ? '|tone' : '');
+function proto(name, def, tone, color) {
+  const key = name + (tone ? '|tone' : '') + (color ? '|' + color : ''), paint = color ? { ...def.paint, body: def.body, bodyColor: color } : def.paint;
   if (PROTO.has(key)) return PROTO.get(key);
   const p = track((async () => {
     let root;
-    if (def.ext) {
+    if (def.ext && !def.gltf) {
       if (!(await available(name))) return null;
       const base = EXT + def.ext + '/';
       const obj = await loadFile(fbxLoader, base + def.file);
@@ -165,10 +194,11 @@ function proto(name, def, tone) {
         o.material = Array.isArray(o.material) ? list : list[0]; }
       root = obj;
     } else {
-      const g = await loadFile(gltfLoader, def.url); root = g.scene;
+      if (def.ext && !(await available(name))) return null;
+      const g = await loadFile(gltfLoader, def.ext ? EXT + def.ext + '/' + def.file : def.url); root = g.scene;
       const mats = new Map();
       for (const o of collect(root)) { const list = [].concat(o.material);
-        for (let i = 0; i < list.length; i++) { if (!mats.has(list[i])) mats.set(list[i], await toLook(list[i], { paint: def.paint, tone })); list[i] = mats.get(list[i]); }
+        for (let i = 0; i < list.length; i++) { if (!mats.has(list[i])) mats.set(list[i], await toLook(list[i], { paint, tone })); list[i] = mats.get(list[i]); }
         o.material = Array.isArray(o.material) ? list : list[0]; }
     }
     if (def.rot) root.rotation.set(...def.rot);
@@ -180,9 +210,9 @@ const collect = (root) => { const a = []; root.traverse((o) => { if (o.isMesh) a
 const BOX = new THREE.Box3(), SIZE = new THREE.Vector3(), CEN = new THREE.Vector3();
 function normalise(obj, fit) {
   const holder = new THREE.Group(); holder.add(obj); holder.updateMatrixWorld(true);
-  BOX.setFromObject(obj); BOX.getSize(SIZE); const s = 1 / (SIZE[fit] || 1);
+  BOX.setFromObject(obj, true); BOX.getSize(SIZE); const s = 1 / (SIZE[fit] || 1);
   const inner = new THREE.Group(); inner.add(obj); inner.scale.setScalar(s); inner.updateMatrixWorld(true);
-  BOX.setFromObject(inner); BOX.getCenter(CEN); inner.position.set(-CEN.x, -BOX.min.y, -CEN.z);
+  BOX.setFromObject(inner, true); BOX.getCenter(CEN); inner.position.set(-CEN.x, -BOX.min.y, -CEN.z);
   const out = new THREE.Group(); out.add(inner); return out;
 }
 function finish(o, { inkClass = 'world', shadows = true } = {}) {
@@ -193,10 +223,13 @@ function finish(o, { inkClass = 'world', shadows = true } = {}) {
 // loadModel(name, { height, inkClass, shadows, tone, fallback }) -> Promise<Group | null>
 //   height: target size in metres along the model's fit axis (MODELS[name].fit, default 'y'). The Group's own transform is identity:
 //   set its position / rotation / scale as usual. fallback: false = return null when files are missing (default: the
-//   procedural stand-in, where one exists). tone: a tone.js makeTone() object to two-tone wrap the materials now.
+//   procedural stand-in, where one exists). color: body colour for models with a `body` pattern (cars, van, trucks, golf cart). tone: a tone.js makeTone() object to two-tone wrap the materials now.
+const USED = new Set();
+// credits (CC-BY) for every model this page has loaded, one per line: paste into the video description
+export const creditLines = () => [...new Set([...USED].map((n) => MODELS[n].credit).filter(Boolean))];
 export async function loadModel(name, o = {}) {
   const def = MODELS[name]; if (!def) throw new Error(`assets.js: unknown model ${name}`);
-  const p = await proto(name, def, o.tone || null);
+  const p = await proto(name, def, o.tone || null, def.body ? o.color : null); if (p) USED.add(name);
   let inner;
   if (p) inner = p.children[0].clone(true);
   else if (o.fallback !== false && (o.fallback || def.fallback)) { inner = normalise((o.fallback || def.fallback)(), def.fit || 'y').children[0]; }
