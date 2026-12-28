@@ -111,7 +111,7 @@ const TILES = {
   ship_wreck() { shipT(1, 'dawn'); look({ p: V(16, 3.5, 22), l: V(-1.5, 2.4, 0) }); LABEL('galleyHull wreck (dawn)'); },
 };
 
-const GL = new GLTFLoader(), EXTI = '/assets/ext/import-test/';
+const GL = new GLTFLoader(), EXTI = '/assets/ext/';
 const gl = (u) => new Promise((res, rej) => GL.load(u, res, undefined, rej));
 function fit(obj, len, axis = 'x') { const b = new THREE.Box3().setFromObject(obj), sz = b.getSize(V(0, 0, 0)), s = len / Math.max(sz.x, sz.z); if (sz.z > sz.x) obj.rotation.y = Math.PI / 2; obj.updateMatrixWorld(true); obj.scale.multiplyScalar(s);
   const b2 = new THREE.Box3().setFromObject(obj), c = b2.getCenter(V(0, 0, 0)); obj.position.sub(V(c.x, b2.min.y, c.z)); const g = new THREE.Group(); g.add(obj); return g; }
@@ -127,15 +127,16 @@ function carMats(root, mode) { root.traverse((o) => { if (!o.isMesh) return; o.c
   o.userData.inkClass = mode === 'raw' ? 'hidden' : 'world'; if (mode === 'raw') skip.push(o); }); }
 async function carScene(mode, view = 'ms') { outdoor('day'); const R = await MOD.roadSet(THREE, {}); scene.add(R); const m = R.userData.marks; let car;
   if (!mode) { car = MOD.car(THREE, { color: '#d8262c' }); car.userData.update(T0, {}); }
-  else { const g = await gl(EXTI + 'CarConcept.glb'); car = fit(g.scene, 4.6, 'x'); carMats(car, mode); }
+  else if (mode === 'toon') { car = await A.loadModel('car_concept', { fallback: false }); }   // the library version
+  else { const g = await gl(EXTI + 'kh_car_concept/CarConcept.glb'); car = fit(g.scene, 4.6, 'x'); carMats(car, mode); }
   car.position.copy(m.car).add(V(-0.6, 0, 0)); scene.add(car);
   focus = char({ costume: { base: '#2f4f9a', vest: '#f2ece0' }, hat: 'flatcap', seed: 3 }, m.car.clone().add(V(1.0, 0.16, -1.9)), -0.4, 'pointup', 'grin');
   char({ costume: { base: '#3a3a44', vest: '#f2ece0' }, hat: 'bowler', seed: 5 }, m.car.clone().add(V(-2.6, 0.16, -2.1)), 0.5, 'hips', 'neutral');
   if (view === 'side') look({ p: m.car.clone().add(V(-0.6, 1.6, 10.5)), l: m.car.clone().add(V(-0.6, 0.9, 0)) });
   else look({ p: m.car.clone().add(V(5.5, 2.0, -10.5)), l: m.car.clone().add(V(-0.6, 1.0, -0.8)) });
   dofPx = 12; }
-async function shipPH(mode, view = 'wide') { outdoor('day'); sea(); shadowHalf = 22; const g = await gl(EXTI + 'ship/dutch_ship_medium_1k.gltf'); const ship = fit(g.scene, 24, 'z');
-  for (const o of (() => { const a = []; ship.traverse(x => { if (x.isMesh) a.push(x); }); return a; })()) { o.castShadow = o.receiveShadow = true;
+async function shipPH(mode, view = 'wide') { outdoor('day'); sea(); shadowHalf = 22; let ship; if (mode === 'raw') { const g = await gl(EXTI + 'ph_dutch_ship_medium/dutch_ship_medium_1k.gltf'); ship = fit(g.scene, 24, 'z'); } else { ship = await A.loadModel('galleon', { fallback: false }); ship.position.y = -1.2; }
+  if (mode === 'raw') for (const o of (() => { const a = []; ship.traverse(x => { if (x.isMesh) a.push(x); }); return a; })()) { o.castShadow = o.receiveShadow = true;
     if (mode === 'raw') { o.userData.inkClass = 'hidden'; skip.push(o); }
     else { o.material = await A.toLook(o.material, { paint: { sat: 0.35, bright: 0.35 } }); o.userData.inkClass = 'world'; } }
   ship.position.y = -1.2; scene.add(ship);

@@ -53,7 +53,7 @@ keep the renderer, light, camera, focus, FX, caption and render plumbing exactly
 - `sticky.js` Ricks characters; `hats.js` (tricorn, captain, bandana, knit, straw, bicorn, beanie, flatcap, bowler, chef).
 - `kit.js` painted textures, sky dome, clouds, sea; `nature.js` palms, islands, rocks, grass; `props.js` deck, court
   and office props; `interiors.js` palace and courtroom; `ship.js` galley hull; `flags.js` waving flags;
-  `modern.js` suburban road, car, speech board, fuel gauge; `assets.js` CC0 model and sky loader.
+  `modern.js` suburban road, car, speech board, fuel gauge; `assets.js` CC0 model and sky loader. Detailed imported models (george, 28 Dec 2026, after @ancientzapp): `A.loadModel('car_concept')` (a 4.6 m sports car, long axis x, flat saturated paint; set `MODELS.car_concept.paint.color` before loading for another colour; CC-BY 4.0, so the video description MUST carry `MODELS.car_concept.credit`: "Car Concept by Eric Chadwick / Darmstadt Graphics Group, CC BY 4.0") and `A.loadModel('galleon')` (24 m Dutch galleon with full rigging, long axis x, set y about -1.2 so the hull sits in the sea; CC0). Both are fetched at render time (assets/ext-manifest.json) and return null if missing (`{ fallback: false }`), so keep a fallback. Test tiles: sets-test `car_toon`, `car_look_side`, `ship_ph_look`, `ship_ph_close`. Use them where a fact has a car or a sailing ship; never real car brands (trademarks).
 - Animals: `prototypes/sticky-look/animals.js` (pig, dog) imports into a ricks page; check stills, since it was
   built for the older chain.
 - Test pages: `assets-test/`, `sets-test/` (contact sheets).

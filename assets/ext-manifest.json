@@ -1,41 +1,158 @@
 {
-  "_doc": "Third-party files that may NOT be committed to this public repo (FreeStylized: 'may not be redistributed as-is'). tools/fetch_ext_assets.py downloads each item from its source into assets/ext/<id>/ (git-ignored), checks sha256, keeps only the 'keep' files, writes LICENSE.txt and assets/ext/index.json. prototypes/ricks-look/assets.js reads index.json and falls back to procedural assets for anything missing. CC0 models are committed instead, under prototypes/ricks-look/models/.",
-  "items": [
+ "_doc": "Third-party files that may NOT be committed to this public repo (FreeStylized: 'may not be redistributed as-is'). tools/fetch_ext_assets.py downloads each item from its source into assets/ext/<id>/ (git-ignored), checks sha256, keeps only the 'keep' files, writes LICENSE.txt and assets/ext/index.json. prototypes/ricks-look/assets.js reads index.json and falls back to procedural assets for anything missing. CC0 models are committed instead, under prototypes/ricks-look/models/.",
+ "items": [
+  {
+   "id": "fs_ship_wheel_m45",
+   "kind": "model",
+   "author": "FreeStylized",
+   "page": "https://freestylized.com/3d_models/ship_wheel_m45/",
+   "url": "https://drive.google.com/uc?export=download&id=1gsfKe786K8WgdYpezh3zPTk3rh2tycnW",
+   "sha256": "c22b1f6780cbbc8be57b3729c036b007428d190f4e042446e9acb561f9f21711",
+   "licence": "FreeStylized royalty-free licence: free for commercial and non-commercial use; may not be redistributed as-is",
+   "licence_url": "https://freestylized.com/disclaimer/",
+   "keep": [
+    "ship_wheel_M45/source/ship_wheel_lod0.fbx",
+    "ship_wheel_M45/textures/ship_wheel_Base_color.png",
+    "ship_wheel_M45/textures/ship_wheel_Normal_GL.png",
+    "ship_wheel_M45/textures/ship_wheel_Roughness.png",
+    "ship_wheel_M45/textures/ship_wheel_Mixed_AO.png"
+   ]
+  },
+  {
+   "id": "fs_anchor_01_m29",
+   "kind": "model",
+   "author": "FreeStylized",
+   "page": "https://freestylized.com/3d_models/anchor_01_m29/",
+   "url": "https://drive.google.com/uc?export=download&id=1kvPRbU7sWFTs6rSAnR3NsDFWWPpvcuxR",
+   "sha256": "5c4a955e51ef1002ee548ca2ec4815069ad62dde04ddd08931144821658b338c",
+   "licence": "FreeStylized royalty-free licence: free for commercial and non-commercial use; may not be redistributed as-is",
+   "licence_url": "https://freestylized.com/disclaimer/",
+   "keep": [
+    "anchor_01_M29/source/anchor_01_lod0.fbx",
+    "anchor_01_M29/textures/anchor_01_Base_color.png",
+    "anchor_01_M29/textures/anchor_01_Roughness.png",
+    "anchor_01_M29/textures/anchor_01_Metallic.png",
+    "anchor_01_M29/textures/anchor_01_Mixed_AO.png"
+   ]
+  },
+  {
+   "id": "fs_sky_clouds_09",
+   "kind": "sky",
+   "author": "FreeStylized",
+   "page": "https://freestylized.com/skybox/sky_clouds_09/",
+   "url": "https://pub-a67cbe8efa4c4ce3b56e525e91e4c311.r2.dev/Skybox/2k/sky_09_2k.zip",
+   "sha256": "c032aa514c888af84db17990b32fd44c12b64ac5f2d14da5b2490226b24c0462",
+   "licence": "FreeStylized royalty-free licence (site notes gen-AI was used with traditional painting for its skyboxes); may not be redistributed as-is",
+   "licence_url": "https://freestylized.com/disclaimer/",
+   "keep": [
+    "sky_09_cubemap_2k/px.png",
+    "sky_09_cubemap_2k/nx.png",
+    "sky_09_cubemap_2k/py.png",
+    "sky_09_cubemap_2k/ny.png",
+    "sky_09_cubemap_2k/pz.png",
+    "sky_09_cubemap_2k/nz.png"
+   ]
+  },
+  {
+   "id": "fs_sky_104",
+   "kind": "sky",
+   "author": "FreeStylized",
+   "page": "https://freestylized.com/skybox/sky_104/",
+   "url": "https://pub-a67cbe8efa4c4ce3b56e525e91e4c311.r2.dev/Skybox/2k/sky_104_2k.zip",
+   "sha256": "49e667c3b74fac2a6999ff56a3c77cfdba2113da2454ab24b8fe1c843e0f14b4",
+   "licence": "FreeStylized royalty-free licence (site notes gen-AI was used with traditional painting for its skyboxes); may not be redistributed as-is",
+   "licence_url": "https://freestylized.com/disclaimer/",
+   "keep": [
+    "sky_104_cubemap_2k/px.png",
+    "sky_104_cubemap_2k/nx.png",
+    "sky_104_cubemap_2k/py.png",
+    "sky_104_cubemap_2k/ny.png",
+    "sky_104_cubemap_2k/pz.png",
+    "sky_104_cubemap_2k/nz.png"
+   ]
+  },
+  {
+   "id": "kh_car_concept",
+   "kind": "model",
+   "author": "Eric Chadwick / Darmstadt Graphics Group (Khronos glTF Sample Assets)",
+   "page": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept",
+   "licence": "CC-BY 4.0: credit 'Car Concept by Eric Chadwick / Darmstadt Graphics Group (CC BY 4.0)' in the video description",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "credit": "Car Concept by Eric Chadwick / Darmstadt Graphics Group, CC BY 4.0",
+   "files": [
     {
-      "id": "fs_ship_wheel_m45", "kind": "model", "author": "FreeStylized",
-      "page": "https://freestylized.com/3d_models/ship_wheel_m45/",
-      "url": "https://drive.google.com/uc?export=download&id=1gsfKe786K8WgdYpezh3zPTk3rh2tycnW",
-      "sha256": "c22b1f6780cbbc8be57b3729c036b007428d190f4e042446e9acb561f9f21711",
-      "licence": "FreeStylized royalty-free licence: free for commercial and non-commercial use; may not be redistributed as-is", "licence_url": "https://freestylized.com/disclaimer/",
-      "keep": ["ship_wheel_M45/source/ship_wheel_lod0.fbx", "ship_wheel_M45/textures/ship_wheel_Base_color.png", "ship_wheel_M45/textures/ship_wheel_Normal_GL.png",
-               "ship_wheel_M45/textures/ship_wheel_Roughness.png", "ship_wheel_M45/textures/ship_wheel_Mixed_AO.png"]
-    },
-    {
-      "id": "fs_anchor_01_m29", "kind": "model", "author": "FreeStylized",
-      "page": "https://freestylized.com/3d_models/anchor_01_m29/",
-      "url": "https://drive.google.com/uc?export=download&id=1kvPRbU7sWFTs6rSAnR3NsDFWWPpvcuxR",
-      "sha256": "5c4a955e51ef1002ee548ca2ec4815069ad62dde04ddd08931144821658b338c",
-      "licence": "FreeStylized royalty-free licence: free for commercial and non-commercial use; may not be redistributed as-is", "licence_url": "https://freestylized.com/disclaimer/",
-      "keep": ["anchor_01_M29/source/anchor_01_lod0.fbx", "anchor_01_M29/textures/anchor_01_Base_color.png", "anchor_01_M29/textures/anchor_01_Roughness.png",
-               "anchor_01_M29/textures/anchor_01_Metallic.png", "anchor_01_M29/textures/anchor_01_Mixed_AO.png"]
-    },
-    {
-      "id": "fs_sky_clouds_09", "kind": "sky", "author": "FreeStylized",
-      "page": "https://freestylized.com/skybox/sky_clouds_09/",
-      "url": "https://pub-a67cbe8efa4c4ce3b56e525e91e4c311.r2.dev/Skybox/2k/sky_09_2k.zip",
-      "sha256": "c032aa514c888af84db17990b32fd44c12b64ac5f2d14da5b2490226b24c0462",
-      "licence": "FreeStylized royalty-free licence (site notes gen-AI was used with traditional painting for its skyboxes); may not be redistributed as-is", "licence_url": "https://freestylized.com/disclaimer/",
-      "keep": ["sky_09_cubemap_2k/px.png", "sky_09_cubemap_2k/nx.png", "sky_09_cubemap_2k/py.png", "sky_09_cubemap_2k/ny.png", "sky_09_cubemap_2k/pz.png", "sky_09_cubemap_2k/nz.png"]
-    },
-    {
-      "id": "fs_sky_104", "kind": "sky", "author": "FreeStylized",
-      "page": "https://freestylized.com/skybox/sky_104/",
-      "url": "https://pub-a67cbe8efa4c4ce3b56e525e91e4c311.r2.dev/Skybox/2k/sky_104_2k.zip",
-      "sha256": "49e667c3b74fac2a6999ff56a3c77cfdba2113da2454ab24b8fe1c843e0f14b4",
-      "licence": "FreeStylized royalty-free licence (site notes gen-AI was used with traditional painting for its skyboxes); may not be redistributed as-is", "licence_url": "https://freestylized.com/disclaimer/",
-      "keep": ["sky_104_cubemap_2k/px.png", "sky_104_cubemap_2k/nx.png", "sky_104_cubemap_2k/py.png", "sky_104_cubemap_2k/ny.png", "sky_104_cubemap_2k/pz.png", "sky_104_cubemap_2k/nz.png"]
+     "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CarConcept/glTF-Binary/CarConcept.glb",
+     "path": "CarConcept.glb",
+     "sha256": "c272098089d78c5cd9fd9f24ff50ee8acf8d932c55f2d55fc10adb6c8998966b"
     }
-  ],
-  "_sketchfab_doc": "Sketchfab models by uid. Fetched only when SKETCHFAB_TOKEN is set; only CC0 or CC-BY models are accepted, and the author is recorded in assets/ext/CREDITS.json for the video description. Example entry: {\"id\": \"sf_parrot\", \"uid\": \"<32-hex model uid>\", \"kind\": \"model\"}",
-  "sketchfab": []
+   ]
+  },
+  {
+   "id": "ph_dutch_ship_medium",
+   "kind": "model",
+   "author": "Poly Haven (James Ray Cock, Rico Cilliers, Nicolò Zubbini)",
+   "page": "https://polyhaven.com/a/dutch_ship_medium",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "files": [
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dutch_ship_medium/dutch_ship_medium_1k.gltf",
+     "path": "dutch_ship_medium_1k.gltf",
+     "sha256": "208112252d4f83a9c404563371053820a90963a53b465fd6c745b16868f4bade"
+    },
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dutch_ship_medium/dutch_ship_medium.bin",
+     "path": "dutch_ship_medium.bin",
+     "sha256": "7ff5d886d3baea1f60afdc17c50b99029d7abca159db10212c89c95e39c5437e"
+    },
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dutch_ship_medium/dutch_ship_medium_hull_arm_1k.jpg",
+     "path": "textures/dutch_ship_medium_hull_arm_1k.jpg",
+     "sha256": "10274d6f3815b73f559a920d01a7e9df8feba2ee2e3f574fdc106cedd769106b"
+    },
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dutch_ship_medium/dutch_ship_medium_sails_diff_1k.jpg",
+     "path": "textures/dutch_ship_medium_sails_diff_1k.jpg",
+     "sha256": "0a877ee5b446ee5fe624618b3bc7224bd4555a077804c4f1afe61d8ae4600147"
+    },
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dutch_ship_medium/dutch_ship_medium_rigging_arm_1k.jpg",
+     "path": "textures/dutch_ship_medium_rigging_arm_1k.jpg",
+     "sha256": "7429a00828ab899e00460c128e06dcd8fb291ab906f4af9a5bd49568e6d3062e"
+    },
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dutch_ship_medium/dutch_ship_medium_hull_nor_gl_1k.jpg",
+     "path": "textures/dutch_ship_medium_hull_nor_gl_1k.jpg",
+     "sha256": "9f2c281b1b34182a8487cb2358d5e926bd1b2a5b898e8a22d17e0c4a5de9fb23"
+    },
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dutch_ship_medium/dutch_ship_medium_rigging_nor_gl_1k.jpg",
+     "path": "textures/dutch_ship_medium_rigging_nor_gl_1k.jpg",
+     "sha256": "1a6c2fd46ba46239c6fe8d19b7462d86252f161d2dc21954780c12addbb6622c"
+    },
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dutch_ship_medium/dutch_ship_medium_sails_arm_1k.jpg",
+     "path": "textures/dutch_ship_medium_sails_arm_1k.jpg",
+     "sha256": "ecc0c3b7903ae642cd74214d6a20e6804386cab98759c2f0738a6b0268f825c5"
+    },
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dutch_ship_medium/dutch_ship_medium_hull_diff_1k.jpg",
+     "path": "textures/dutch_ship_medium_hull_diff_1k.jpg",
+     "sha256": "8bb56d0a31b08c5ca133041cf703daa33d6742d6df0d267c7fe5eced45c9d605"
+    },
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dutch_ship_medium/dutch_ship_medium_sails_nor_gl_1k.jpg",
+     "path": "textures/dutch_ship_medium_sails_nor_gl_1k.jpg",
+     "sha256": "3ba665979b047c91386e89a855d1b9038f1c2e5cda116ecea1a54f976cf12fa4"
+    },
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dutch_ship_medium/dutch_ship_medium_rigging_diff_1k.jpg",
+     "path": "textures/dutch_ship_medium_rigging_diff_1k.jpg",
+     "sha256": "e88492e5cceef5b17e31d727b7d67ddce07ca58418e86581d845b949df2cb2d7"
+    }
+   ]
+  }
+ ],
+ "_sketchfab_doc": "Sketchfab models by uid. Fetched only when SKETCHFAB_TOKEN is set; only CC0 or CC-BY models are accepted, and the author is recorded in assets/ext/CREDITS.json for the video description. Example entry: {\"id\": \"sf_parrot\", \"uid\": \"<32-hex model uid>\", \"kind\": \"model\"}",
+ "sketchfab": []
 }
