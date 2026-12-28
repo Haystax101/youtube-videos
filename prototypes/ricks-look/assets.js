@@ -10,6 +10,9 @@
 //
 // Where the files come from (licences: see each folder's LICENSE.txt):
 //   models/quaternius/   Quaternius Stylized Nature MegaKit subset, CC0, committed.
+//   /assets/ext/kh_car_concept/, ph_dutch_ship_medium/   detailed imported models (28 Dec 2026, george: "@ancientzapp ... imports
+//                        actually high fidelity car models"): Khronos Car Concept (CC-BY 4.0: put MODELS.car_concept.credit in the
+//                        video description) and Poly Haven's Dutch galleon (CC0). Fetched like FreeStylized, glTF, our toon treatment.
 //   /assets/ext/<id>/    FreeStylized models and skies ("may not be redistributed as-is"): NOT committed. tools/fetch_ext_assets.py
 //                        downloads them (assets/ext-manifest.json; the set-render workflow runs it on every runner) and writes
 //                        assets/ext/index.json. Anything not listed there is never requested: loadModel() returns the
@@ -47,6 +50,14 @@ export const MODELS = {
     tex: { map: FS_ANCHOR + 'textures/anchor_01_Base_color.png', roughnessMap: FS_ANCHOR + 'textures/anchor_01_Roughness.png',
       metalnessMap: FS_ANCHOR + 'textures/anchor_01_Metallic.png', aoMap: FS_ANCHOR + 'textures/anchor_01_Mixed_AO.png' },
     paint: { sat: 0.1, roughness: 1, metalness: 0.45 }, fallback: () => procAnchor() },
+  // ---- detailed imported models (fetched; see sets-test tiles car_toon, ship_ph_look) ----
+  // car: 4.6 m long, nose toward +x. paint.car: body to paint.color, glass tinted see-through, near-black parts lifted, rims light
+  car_concept: { ext: 'kh_car_concept', gltf: true, file: 'CarConcept.glb', fit: 'x', height: 4.6, rot: [0, Math.PI / 2, 0],
+    licence: 'CC-BY 4.0', credit: 'Car Concept by Eric Chadwick / Darmstadt Graphics Group, CC BY 4.0',
+    paint: { car: true, color: '#e0303a', roughness: 0.6 } },
+  // Dutch galleon, 24 m long along x, ~25 m tall, full rigging and sails; hull sits ~1.2 m below the base line
+  galleon: { ext: 'ph_dutch_ship_medium', gltf: true, file: 'dutch_ship_medium_1k.gltf', fit: 'x', height: 24, licence: 'CC0 (Poly Haven)',
+    paint: { sat: 0.35, bright: 0.35 } },
 };
 MODELS.tree = MODELS.CommonTree_1; MODELS.bush = MODELS.Bush_Common_Flowers; MODELS.fern = MODELS.Fern_1; MODELS.rock = MODELS.Rock_Medium_1;
 MODELS.plant = MODELS.Plant_1_Big; MODELS.grass = MODELS.Grass_Common_Tall; MODELS.ship_wheel_m45 = MODELS.ship_wheel; MODELS.anchor_01_m29 = MODELS.anchor;
@@ -119,6 +130,12 @@ export async function toLook(m, { paint = {}, tone = null, texs = null } = {}) {
       alphaMap: m.alphaMap || null, transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, side: m.side, vertexColors: m.vertexColors });
     out.name = m.name;
   }
+  if (paint.car) { // imported car: our flat saturated paint, no chrome (see MODELS.car_concept)
+    const n = (m.name || '').toLowerCase();
+    if (n === 'glass' || m.transmission > 0) { out = new THREE.MeshStandardMaterial({ color: '#1c2430', roughness: 0.05, metalness: 0, transparent: true, opacity: 0.7, name: m.name }); LOOKED.set(m, out); return out; }
+    if (n.includes('paint 1')) out.color.set(paint.color || '#e0303a');
+    else { const h = {}; out.color.getHSL(h); if (h.l < 0.05) out.color.setHSL(h.h, h.s, 0.06); if (n.includes('rim')) out.color.set('#c8ccd4'); }
+  }
   if (texs) { // FBX: the file's own texture paths are useless; use the files we know
     out.color.set(0xffffff);
     for (const [slot, t] of Object.entries(texs)) if (t) out[slot] = t;
@@ -130,7 +147,7 @@ export async function toLook(m, { paint = {}, tone = null, texs = null } = {}) {
   }
   out.roughness = Math.max(out.roughness ?? 1, paint.roughness ?? 0.7);
   out.metalness = Math.min(out.metalness ?? 0, paint.metalness ?? 0);
-  if (paint.color) out.color.set(paint.color);
+  if (paint.color && !paint.car) out.color.set(paint.color);
   // foliage glow: cut-out leaves face every way, so many sit in the flat shade tone and go muddy; a little of their own
   // colour as emission keeps canopies bright and readable like the reference's trees
   if (paint.glow && out.alphaTest > 0 && out.map) { out.emissive.set(0xffffff); out.emissiveMap = out.map; out.emissiveIntensity = paint.glow; }
@@ -153,7 +170,7 @@ function proto(name, def, tone) {
   if (PROTO.has(key)) return PROTO.get(key);
   const p = track((async () => {
     let root;
-    if (def.ext) {
+    if (def.ext && !def.gltf) {
       if (!(await available(name))) return null;
       const base = EXT + def.ext + '/';
       const obj = await loadFile(fbxLoader, base + def.file);
@@ -165,7 +182,8 @@ function proto(name, def, tone) {
         o.material = Array.isArray(o.material) ? list : list[0]; }
       root = obj;
     } else {
-      const g = await loadFile(gltfLoader, def.url); root = g.scene;
+      if (def.ext && !(await available(name))) return null;
+      const g = await loadFile(gltfLoader, def.ext ? EXT + def.ext + '/' + def.file : def.url); root = g.scene;
       const mats = new Map();
       for (const o of collect(root)) { const list = [].concat(o.material);
         for (let i = 0; i < list.length; i++) { if (!mats.has(list[i])) mats.set(list[i], await toLook(list[i], { paint: def.paint, tone })); list[i] = mats.get(list[i]); }

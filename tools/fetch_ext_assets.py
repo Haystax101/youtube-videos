@@ -60,7 +60,31 @@ def licence_text(it):
                       'Fetched by tools/fetch_ext_assets.py into a git-ignored folder. Do not commit or redistribute these files.', ''])
 
 
+def fetch_files(it, dest, force=False, accept_changed=False):
+    """An item made of plain files (no archive): "files": [{"url", "path", "sha256"}]. CC0 / CC-BY sources such as Poly Haven."""
+    root = os.path.join(dest, it['id'])
+    if not force and all(os.path.exists(os.path.join(root, f['path'])) for f in it['files']):
+        print(f"ok   {it['id']} (cached)"); return True
+    print(f"get  {it['id']} ({len(it['files'])} files)")
+    tmp = tempfile.mkdtemp(prefix='fa_', dir=dest)
+    try:
+        for f in it['files']:
+            name = f['path'].replace('\\', '/')
+            if name.startswith('/') or '..' in name.split('/'): raise RuntimeError(f'unsafe path: {name}')
+            data = download(f['url']); h = hashlib.sha256(data).hexdigest()
+            if h != f['sha256']:
+                print(f"  sha256 changed upstream for {name}: {h}")
+                if not accept_changed: print('  skipped: check the new file, then update the manifest or pass --accept-changed'); return False
+            out = os.path.join(tmp, *name.split('/')); os.makedirs(os.path.dirname(out), exist_ok=True); open(out, 'wb').write(data)
+        open(os.path.join(tmp, 'LICENSE.txt'), 'w').write(licence_text(it))
+        shutil.rmtree(root, ignore_errors=True); os.replace(tmp, root)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    print(f"ok   {it['id']} ({len(it['files'])} files)"); return True
+
+
 def fetch_item(it, dest, force=False, accept_changed=False):
+    if 'files' in it: return fetch_files(it, dest, force, accept_changed)
     root = os.path.join(dest, it['id']); stamp = os.path.join(root, '.sha256')
     if not force and os.path.exists(stamp) and open(stamp).read().strip() == it['sha256'] and all(os.path.exists(os.path.join(root, f)) for f in it.get('keep', [])):
         print(f"ok   {it['id']} (cached)"); return True
