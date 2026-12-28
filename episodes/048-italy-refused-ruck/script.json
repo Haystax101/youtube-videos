@@ -25,7 +25,7 @@
    "label": "*HOW* DO WE PLAY?",
    "lines": [
     {
-     "text": "England asked the referee how to play rugby. Mid match."
+     "text": "This England star just asked how to play rugby."
     }
    ]
   },
@@ -35,7 +35,7 @@
    "label": "TWICKENHAM, *2017*",
    "lines": [
     {
-     "text": "England have won sixteen games in a row. Today they're playing Italy, who finished last the year before."
+     "text": "Eighty thousand people are watching. And the team that came last is making England look like beginners."
     }
    ]
   },
@@ -44,17 +44,16 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "Nobody gives Italy a chance. But their coaches have found a hole in the rules."
+     "text": "It's all because Italy's coaches have found a hole in the rules."
     }
    ]
   },
   {
    "id": "normal",
    "hold": 0.05,
-   "label": "*KICK OFF*",
    "lines": [
     {
-     "text": "The game starts. An England player gets tackled, and puts the ball down for his teammates. Totally normal."
+     "text": "Watch. An England player gets tackled, and puts the ball down for his teammates. Totally normal."
     }
    ]
   },
@@ -199,8 +198,13 @@
    "post_time": "18:00",
    "title_form": "story",
    "ending": "twist",
-   "words": 255
+   "words": 248
   },
+  "openings_considered": [
+   "This England star just asked how to play rugby. (picked: one person, impossible question, unanswered)",
+   "He's standing where no player is allowed to stand.",
+   "This looks like cheating. The referee can't touch him."
+  ],
   "hypothesis": "Batch of 10 on 'something everyone knows, undone by one strange rule, trick or loophole' (george 28 Dec). A UK rugby subject told so a non-fan follows it. Assigned speed 1.28 and hook question were overridden: the rule needs a listenable pace, and george wants the impossible moment stated in under 10 words.",
   "scores": {
    "fact": 5,
@@ -235,8 +239,8 @@
     "source": "ESPN 'World Rugby rubber-stamps six law amendments'; Scottish Rugby"
    },
    {
-    "claim": "England were on 16 wins in a row before the game (17 after it, 18 after Scotland on 11 March 2017); Italy finished last in the 2016 Six Nations.",
-    "source": "Wikipedia 'History of the England national rugby union team', '2016 Six Nations Championship'"
+    "claim": "Italy finished last in the 2016 Six Nations.",
+    "source": "Wikipedia '2016 Six Nations Championship'"
    }
   ]
  }
