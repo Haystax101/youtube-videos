@@ -1,5 +1,5 @@
 // node rend.cjs stills 1,5,9  |  node rend.cjs video out.mp4 [workers]   (page: the folder's only .html, or env PAGE)
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const gl = require('../../pipeline/browser.cjs'); gl.reexecUnderXvfb();
 const http = require('http'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const ROOT = path.resolve(__dirname, '../..'), PAGE = '/' + path.relative(ROOT, path.join(__dirname, process.env.PAGE || fs.readdirSync(__dirname).filter(f => f.endsWith('.html'))[0])).split(path.sep).join('/');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2' };
@@ -7,7 +7,7 @@ const server = http.createServer((req, res) => { const p = path.join(ROOT, decod
   if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(res); }).listen(0);
 const port = server.address().port, FPS = 30;
-async function open() { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+async function open() { const b = await gl.launch(chromium);
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } }); p.on('pageerror', e => { console.log('ERR', e.message); process.exit(1); }); p.on('console', m => { if (m.type() === 'error') console.log('[c]', m.text()); });
   if(process.env.INIT) await p.addInitScript(process.env.INIT); await p.goto(`http://localhost:${port}${PAGE}`); await p.waitForFunction('window.READY', null, { timeout: 180000 }); return { b, p, st: await p.$('#stage'), dur: await p.evaluate(() => window.DURATION) }; }
 (async () => {
