@@ -7,7 +7,7 @@
  "voices": {
   "narrator": "am_michael",
   "referee": "bm_george",
-  "player": "bm_lewis"
+  "player": "bm_fable"
  },
  "speed": 1.2,
  "cb_speed": 1.2,
@@ -91,7 +91,11 @@
    "label": "*REAL* QUOTE",
    "lines": [
     {
-     "text": "So England's players go and ask him what they're supposed to do."
+     "text": "So England's players go and ask him."
+    },
+    {
+     "speaker": "player",
+     "text": "What do we need to do?"
     },
     {
      "speaker": "referee",
@@ -198,7 +202,7 @@
    "post_time": "18:00",
    "title_form": "story",
    "ending": "twist",
-   "words": 249
+   "words": 250
   },
   "openings_considered": [
    "England had to ask the referee how to play rugby. (picked: a child gets it first time)",
