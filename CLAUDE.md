@@ -36,12 +36,33 @@ drops any of it. If `prototypes/ricks-look/look.js` or the 023 template is not o
 analytics steps only) and tell george. Never fall back to the plain sticky look (021/025 chain), the smol look or any
 older look below.
 
-**Shorts per day: up to 3** (george, 2026-11-24; fewer when the quality bar needs it). Each run repeats
+**Shorts per day: enough to fill 3 posting slots a day, 12:00, 15:30 and 19:00 London (george, 2026-12-28: "a new era";
+build every day whether or not earlier Shorts are posted; there is NO backlog pause any more, and Shorts from 045 and
+earlier don't count). Quality still wins: a day with fewer good Shorts beats a weak one. Every Short uses the approved
+idea (something everyone knows, undone by one strange rule, trick or loophole) and is checked against stories already
+used or being built (episodes/, `writing/sports-shortlist.md`). Keep a researched queue of at least 6 stories ahead
+of the builds in `writing/sports-shortlist.md`, with a mix of subjects (rugby, football, cricket, F1, everyday life, not
+all American). A 20:00 London scheduled task nudges george when a slot was missed while a finished Short waited.
+
+**Opening rules (george, 2026-12-28, after the goalie Short's opening "didn't hook at all"):**
+- The first frame shows ONE person, close enough to read, already doing the strange thing to one clear object, taken
+  from the story's peak. Never open on background or a general fact. By 3 s the picture shows the act or its result.
+- The first line is one sentence of about 8-17 words (the measured Ricks hook is 8-14): the act plus its contradiction,
+  no names, dates or places, in words a 10-year-old with no knowledge of the subject understands first time.
+  Good: "This man's job was getting hit in the face. And his boss wouldn't let him wear a mask."
+  Rejected: "One goalie. No spare. And he won't play." (too abstract).
+- The second line raises the stakes. It never restarts the story with a date or place.
+- Before building, write three or more openings and pick the one someone with no interest in the subject would stop
+  scrolling for; record them in `experiment.openings_considered`.
+- Explain any sport rule a non-fan needs, in one plain line with an on-screen graphic (george worries about UK viewers).
+The "You see," spine is a baseline (it shows up in hits and flops alike), not what makes a winner.
+
+Each run repeats
 steps 2-7 once per Short: every one a different concept with its own episode number, its
 own experiment knobs (vary them across the day's Shorts so each run tests several ideas),
 then deliver them all in one post (step 8),
 in the order george should upload them, with a suggested upload time for each, spread
-across the day (e.g. 12:00, 17:00, 20:00 London).
+in the 3 slots (12:00, 15:30, 19:00 London; the `post_time` arm picks which).
 
 1. `./setup.sh` (idempotent; downloads the free Kokoro TTS model if missing).
 2. Read `episodes/LOG.md` and `ideas.md`, then run the experiment loop (george, 2026-11-25:
@@ -62,8 +83,13 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
 3. `python3 pipeline/experiments.py assign 3` gives each of today's Shorts its arms for every
    active test (balanced so the least-tested arms run first). Use them exactly; they vary
    several knobs at once on purpose, and the report compares each variable across many videos.
-   Then pick the next idea. **Sole idea source (george, 2026-11-25): the No Such Thing As A Fish
-   fan fact list**, `/mnt/project-files/gary-tries-it/research/fish-master-fact-list.csv`
+   Then pick the next idea. **Theme (george, 2026-12-28): the strangest things that ever happened in sports Americans
+   already love** (baseball, football, basketball, hockey, golf, boxing), building on 040 baseball, our one Short that
+   escaped ~1k views. Test every idea: a stranger gets it from the title alone. Hold one question the viewer needs
+   answered until the end; show the impossible moment in the first 3 s and say it in under 10 words. **Sources
+   (george, 2026-12-28): any source, not only the Fish list**, but every claim is still checked against original
+   sources and credited. Shortlist: `writing/sports-shortlist.md`. The No Such Thing As A Fish fan fact list
+   is still a good lead source: `/mnt/project-files/gary-tries-it/research/fish-master-fact-list.csv`
    (~1,890 one-line facts by episode; if the file is missing, read Google Sheet
    `1f8ITcZz8DfrTDVwY5f1gOphq4wjEu3VJvVqZ1SSjSWU` with the Google Drive connector). Start with the
    unused rows of the shortlist in `writing/fact-catalogue.md`, then scan the list for facts
@@ -112,10 +138,10 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
      `would_you` puts the viewer in the story's choice ("Would you have drunk the brown water?", "Would you have
      jumped in to save your dog?") / `pick_side` asks for a verdict or a side ("Genius or reckless? Tell me in the
      comments.", "Hero or idiot?"). The voice lint still applies; keep it under about 3 s.
-   - **Music** (active test): set `"music": {"mood": ARM}`. george (2026-11-25): these are
-     high-stakes videos, so music is always upbeat or dramatic; the arms are epic, hype,
-     suspense and chiptune (all synthesised in `pipeline/mix.py`, nothing to license). Don't
-     use pluck, lofi, musicbox or none for Shorts.
+   - **Music**: none. george (2026-12-28): "i thought none of the videos had music... yes let's drop it". Shorts use
+     sound effects and ambience only: set `"music": {"mood": "none"}` and mix the music stem at 0. With no music to
+     fill gaps, keep an ambience bed under every beat (crowd, room tone, weather) so nothing sounds bare. The old
+     music test (epic/hype/suspense/chiptune) is decided in `writing/experiments.json`.
      Narrator arms include female and softer voices (george, 2026-11-25): af_heart, af_bella,
      af_nicole (soft) and bf_emma alongside the male ones.
      **Narration is Chatterbox "michael" (george, 2026-11-28):** Chatterbox cloning a Kokoro am_michael clip
@@ -130,10 +156,9 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
    - Record `experiment.vars`: every assigned arm plus `ending` (dies / survives / better),
      `premise` (life_change / beneficial / absurd_event / true_history) and `style`, and fill
      the LOG's Ending / CTA column.
-   - **Length: Ricks length by default (george, 2026-11-29 23:18: "our vids should basically just be ricks clips but
-     based on our own unique fish facts"):** ~190-215 words (~55-60 s). About 1 Short in 5 may still try `short`
-     (~100-115 words, ~30 s) as an explore arm. Our viewers watch 18-26 s whatever the length, so judge this test on average view duration x views,
-     not % viewed. Cut escalation beats to fit, never the mystery, pivot or payoff.
+   - **Length: no target (george, 2026-12-28): "it should just be however long it needs to be in order to convey the
+     story".** Don't pad to a minute and don't squeeze the story; cut any beat that doesn't move it. Record the length
+     (seconds and words) in `experiment.vars.length_s` and the LOG.
    - Cold open: beat 1 shows the strangest moment while the paradox is said; then the story runs forwards.
    - Mix in single absurd-event premises ("What happens if you're bitten by 10,000 snakes",
      "you swallow a magnet") alongside life-change ones; at least one of each per day. For
@@ -158,6 +183,8 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
      `prototypes/ricks-look/models/catalog.js` (166 models, `A.loadModel(name)`, "Model pack" in the README there) and use it where it
      fits the story. Paste `A.creditLines()` into the video description (CC-BY credits are a licence condition). Missing something?
      Add it with `tools/model-pack/README.md`.
+     **Anything worn on the head (mask, helmet, glasses, hat; george, 2026-12-28: "the masks just don't fit the face"):** fit it with
+     `prototypes/ricks-look/fit.js`, never by hand, and check it at every head turn with `fit-test.js` ("Things people wear" in the README there).
      Rules george set while iterating it:
      - Characters MOVE ABOUT all the time: never stand like statues. Use `c.place()` (weight shift and look-around
        turn on standing poses) and `c.walkTo()` for walks and runs in most shots.
@@ -165,7 +192,7 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
        5-frame crossfades on place or time changes. NO whip cuts (george 2026-11-30: dizzying; `CAM.limitWhips(S, 0)`).
      - Sound is rich, not bare: ambient life under everything (crowd, birds, creaks, bells, diegetic
        singing or tunes where they fit) with effects only a little under the narration. Template levels:
-       effects `0.24*tanh(fx*0.15/0.24)`, beds x0.4, music 0.042 ducked; voice about 8.5 LU on top.
+       effects `0.24*tanh(fx*0.15/0.24)`, beds x0.55, no music; voice about 8.5 LU on top.
      - Ending lines must read naturally (a list of titles like "Pirate, hat thief, pirate hunter" sounded wrong).
      Copy the template folder to `episodes/NNN-slug/` and build new sets, characters and shots; follow the
      `make-set-video` skill. Record `"look": "ricks"` in `experiment.vars`. Do NOT use the plain sticky-look chain
@@ -178,7 +205,7 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
    - Gary is optional in this look: "you" is the viewer, played by a big-head character when the
      story is about something you do; history and animal facts are told straight. Keep the strong
      "you" cold-open hook (bold claim over the most striking image), escalating labels, sourced
-     facts and the assigned CTA. Length follows the Ricks default above; don't pad.
+     facts and the assigned CTA. Length is whatever the story needs; don't pad.
    - **Faces and sets (george, 2026-11-26):** keep the pearly-white faces we already use, and make
      scenes super detailed with angular environments (strong shapes and hard edges, layered detail
      at every distance). See the `make-set-video` skill.
@@ -215,8 +242,8 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
 8. Deliver (only after the quality gate passed): copy the video to `/mnt/project-files/gary-tries-it/NNN-slug.mp4` and post it
    to george with a suggested YouTube title, description and 3-5 hashtags (and the
    YouTube link plus publish time if it was uploaded). The description ends with the credit
-   line "Fact rabbit-hole inspired by No Such Thing As A Fish (episode #N). Sources: ..." with
-   the sources from `experiment.facts`. Never put the podcast's name in the title.
+   line "Sources: ..." with the sources from `experiment.facts`; when the idea came from the Fish list, put
+   "Fact rabbit-hole inspired by No Such Thing As A Fish (episode #N)." before it. Never put the podcast's name in the title.
 
 ## Set videos (one-camera 3D sets)
 
