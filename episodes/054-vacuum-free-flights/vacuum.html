@@ -18,7 +18,7 @@ canvas{position:absolute;inset:0}
 <script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
 </head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><canvas id="xf" width="1080" height="1920"></canvas><canvas id="ovl" width="1080" height="1920"></canvas><div id="lab"></div><div id="chip"><span></span></div><div id="cap"><span></span></div></div>
 <script type="module">
-// 045 goalie mask: Ricks look on Blender-baked sets (prototypes/blender-sets). Page copied from blender-sets/clip.
+// This vacuum came with two free flights (Hoover UK, 1992): Ricks look, Blender-baked hero set, page copied from 045-goalie-mask.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -110,21 +110,25 @@ function fromCam(g, c, fov = 40, wMul = 1) { const p = wp(g, c.p), l = wp(g, c.l
   return { tg: l, w: 2 * D * Math.tan(hf / 2) * wMul, yaw: Math.atan2(d.x, d.z) / D2R, elev: Math.asin(d.y / D) / D2R, fov }; }
 const B2 = 2 / 30;
 const FX = makeFX(THREE, scene);
-const fx = (T, type, atf, size = 1) => FX.add({ T, type, at: atf, size, shot: S.length - 1 });
+const FXL = [];   // fx belong to the shot pushed just before them; re-indexed after the sort
+const fx = (T, type, atf, size = 1) => { const e = { T, type, at: atf, size, shot: S.length - 1 }; FX.add(e); FXL.push([e, S.at(-1)]); };
 const yawTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 const headOf = (c) => () => c.head.getWorldPosition(V(0, 0, 0));
 const shinOf = (c) => () => c.root.localToWorld(V(0.1, 0.35, 0.1));
 
 // ================= SHOTS =================
-// shots.js: all 15 beats.
+// shots_a.js / shots_b.js: each owns the beats listed in shotplan.md; shots are sorted by time after both have built.
 // Each exports async build(X) and pushes its shots with X.shot() in time order. Sets are placed 4 km apart by X.addSet.
-const X = { THREE, scene, cam, W, H, DUR, TL, SCRIPT, WORDS, V, clamp, lerp, ease, clean, WT, TB, D2R, RY, K, CAM, TONE, makeSticky, inkClass, at,
+const INSIDE = [];   // [() => ({ item, container }) or null]: everything the story puts into something (contact gate)
+const SEAT = new Map();   // cast member -> the chair group they sit on (set in an act, cleared every frame)
+const X = { INSIDE, SEAT, THREE, scene, cam, W, H, DUR, TL, SCRIPT, WORDS, V, clamp, lerp, ease, clean, WT, TB, D2R, RY, K, CAM, TONE, makeSticky, inkClass, at,
   SETS, M_, wp, mk, mki, BEASTS, PROPS, CAST, std, frame, place, walkTo, S, shot, HEADUP, hold, fromCam, B2, FX, fx, yawTo, headOf,
   addSet(name, g) { g.position.set(SETX, 0, 0); SETX += 4000; SETS[name] = g; scene.add(g); g.updateMatrixWorld(true); return g; },
   addCast(c) { inkClass(c.root, 'occluder'); scene.add(c.root); c.root.visible = false; CAST.push(c); return c; },
   addBeast(b) { b.traverse(o => (o.userData.noCheck = true)); scene.add(b); b.visible = false; BEASTS.push(b); return b; },
   addProp(o) { scene.add(o); o.visible = false; PROPS.push(o); return o; } };
-for (const m of ['./shots.js']) await (await import(m + '?v=' + Date.now())).build(X);
+for (const m of ['./shots_a.js', './shots_b.js']) await (await import(m + '?v=' + Date.now())).build(X);
+{ const own = FXL.map(([e, s]) => [e, s]); S.sort((p, q) => p.t - q.t); own.forEach(([e, s]) => { e.shot = S.indexOf(s); }); }
 for (let i = 1; i < S.length; i++) if (S[i].t < S[i - 1].t) throw new Error(`shots out of order at ${i}: ${S[i].t} < ${S[i - 1].t}`);
 
 // ---------- camera fit (pull in front of occluders) ----------
@@ -166,7 +170,7 @@ const KICKS = S.flatMap(s => s.kicks || []);
 const XF = CAM.crossfader(document.getElementById('xf'), document.getElementById('gl'));
 function renderShot(si, t) {
   const s = S[si], u = t - s.t, len = s.len, un = clamp(u / len);
-  CAST.forEach(c => { c.root.visible = false; }); BEASTS.forEach(b => (b.visible = false)); PROPS.forEach(o => (o.visible = false));
+  SEAT.clear(); CAST.forEach(c => { c.root.visible = false; }); BEASTS.forEach(b => (b.visible = false)); PROPS.forEach(o => (o.visible = false));
   const IG = SETS[s.place].userData.indoor ? SETS[s.place] : null, envName = s.env === 'in' ? 'day' : s.env;
   if (!IG) setEnv(envName); else if (curEnv !== 'in:' + s.place) { curEnv = ''; setEnv('day'); curEnv = 'in:' + s.place; indoorOn = ''; }
   for (const [k, g] of Object.entries(SETS)) g.visible = k === s.place;
@@ -203,7 +207,7 @@ window.renderFrame = (t) => {
   renderShot(si, t); XF.show(xa); if (window.DBGP) console.error('dbg', t, si, cam.position.toArray().map(v => v.toFixed(1)).join(','), cam.fov.toFixed(1));
   caption(t); labels(t);
 };
-window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, root: c.root, head: c.head, seat: null })).filter(a => a.root.visible) };
+window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, root: c.root, head: c.head, seat: SEAT.get(c) || null })).filter(a => a.root.visible), inside: () => INSIDE.map(f => f()).filter(Boolean) };
 window.DURATION = DUR; window.SHOTS = S.map(s => s.t);
 const SKIP = [SKY, CLOUDS, ...CAST.map(c => c.root), ...Object.values(SETS).flatMap(g => g.userData.skipTone || [])];
 window.TONE_WRAPPED = TN.wrapScene(scene, { skip: SKIP });

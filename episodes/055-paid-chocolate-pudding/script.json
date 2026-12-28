@@ -23,7 +23,7 @@
    "label": "12,000 *PUDDINGS*",
    "lines": [
     {
-     "text": "This man bought twelve thousand puddings."
+     "text": "This man bought twelve thousand puddings, but he didn't want the pudding."
     }
    ]
   },
@@ -32,7 +32,7 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "But he didn't want the pudding. He wanted free flights."
+     "text": "He wanted free flights. Five years of them."
     }
    ]
   },
@@ -177,7 +177,7 @@
    "style": "set3d",
    "sound": "sfx_only",
    "theme": "everyday_thing_undone_by_loophole",
-   "words": 256,
+   "words": 260,
    "ending_cta": "would_you",
    "hook_form": "he_statement",
    "post_time": "15:30",
