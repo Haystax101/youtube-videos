@@ -52,7 +52,6 @@
   {
    "id": "deal",
    "hold": 0.05,
-   "label": "*NO MASK, NO GAME*",
    "lines": [
     {
      "text": "So he told his boss,"
@@ -73,7 +72,8 @@
     {
      "text": "His name was Jacques Plante, and he'd already broken his nose twice, cracked both cheekbones, and had about a hundred and fifty stitches."
     }
-   ]
+   ],
+   "labelAt": "hundred"
   },
   {
    "id": "coward",
