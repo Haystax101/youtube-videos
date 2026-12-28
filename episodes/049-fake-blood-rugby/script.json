@@ -5,7 +5,9 @@
  "noGary": true,
  "narrator_engine": "chatterbox",
  "voices": {
-  "narrator": "am_michael"
+  "narrator": "am_michael",
+  "player": "bm_lewis",
+  "rival": "bm_george"
  },
  "speed": 1.12,
  "cb_speed": 1.12,
@@ -111,7 +113,14 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "The other team's doctor isn't buying it. He chases them to the dressing room, but the door slams shut."
+     "text": "The other team's doctor isn't buying it. He chases them to the dressing room."
+    },
+    {
+     "speaker": "rival",
+     "text": "Let me see that cut!"
+    },
+    {
+     "text": "But the door slams shut."
     }
    ]
   },
@@ -129,7 +138,14 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "You see, with no wound, the whole trick falls apart. So he asks again. And the doctor cuts his lip, for real."
+     "text": "You see, with no wound, the whole trick falls apart. So he asks again."
+    },
+    {
+     "speaker": "player",
+     "text": "Please, just cut my lip!"
+    },
+    {
+     "text": "And the doctor does it, for real."
     }
    ]
   },
@@ -201,7 +217,7 @@
    "post_time": "15:30",
    "title_form": "superlative",
    "ending": "twist",
-   "words": 274
+   "words": 283
   },
   "openings_considered": [
    "This man is begging a doctor to cut him. (picked: the peak, one person, why?)",
