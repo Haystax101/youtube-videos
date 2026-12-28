@@ -73,3 +73,19 @@ keep the renderer, light, camera, focus, FX, caption and render plumbing exactly
 - Stills: `node EP/rend.cjs stills t1,t2`; `node tools/check_overlap.cjs $PWD/EP/page.html 0.1` = 0 overlaps.
 - Full render: `render-set-request.txt` (8 GitHub runners; `local: 2` hands two parts to george's Mac when it is
   connected). Then `python3 tools/qa.py EP --fix` and the contact-sheet review.
+
+## 3D people (active test `character` since 28 Dec 2026: not the default look)
+george, 28 Dec: "presumably our characters could be models too? this is worth a/b testing if feasible." `people3d.js` puts
+rigged people (Microsoft Rocketbox, MIT, `models/people/`) into a Ricks page. They take the same calls as `makeSticky`, so a
+Short's shots run with either cast. Working example: `prototypes/people3d-test/people.html` (episode 043's shots; `?flat` keeps
+the flat cast).
+- `await P3.load(THREE, names)`, then `P3.person(THREE, makeSticky(THREE, spec), 'Wood_Male_01')`; `inkClass(c.root, 'silhouette')`
+  and leave 3D people out of `TN.wrapScene`'s skip list, so they get the world's light, shadows and outline.
+- Wrap the per-frame pose code in `P3.steady(...)` / `P3.settle(CAST)` (header of `people3d.js`, `renderShot` in the example page)
+  and add `miss: c.is3d ? c.reachMiss() : 0` to the `window.QA` actors. Without it a pose switch moves an arm in one frame, which
+  george saw as "a bit of glitching". `tools/qa.py` runs `tools/check_steady.cjs` on these pages and must PASS.
+- Real hands have fingers: hold boxes by their outer faces (`hl`/`hr` as wide as the box, `grip: 0.1`), and keep both hands within
+  about 0.3 m on a pole so the person can stand up to it. Pose hand targets are met exactly at the spot given in `hl`/`hr`.
+- Real heads are about a third as wide as the flat ones: frame medium shots about 0.7x as wide (`hold3` in the example).
+- Props sized for flat hands (a drawn finger, for instance) need a real gesture instead (`o.gesture: 'shh'`).
+- Not built: lying down, period clothes, hats. Pack more people or motion clips with `tools/people-pack/pack.mjs`.
