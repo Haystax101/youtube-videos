@@ -55,6 +55,14 @@ const WESSEL = { costume: { base: '#2f4f9a', vest: '#f2ece0', buttons: '#f2c24a'
 const JUDGE = (i) => ({ costume: { base: ['#1f2f5a', '#2f4f9a', '#1f2f5a', '#3a3a6a', '#2f4f9a'][i], vest: '#f2ece0', buttons: '#f2c24a' }, wig: i % 2 ? '#d8d2c6' : '#ece6da', hat: i === 2 ? 'bicorn' : 'none', seed: 10 + i });
 const COURTIER = (i) => ({ costume: { base: ['#3f8a5a', '#8a3a7a', '#c86a2a', '#2f7a8a', '#6a4a9a'][i % 5], vest: '#f6eedc' }, wig: '#e0d6c4', hat: 'none', seed: 20 + i });
 
+const MAN1 = { costume: { base: '#2f4f9a', vest: '#f2ece0' }, hat: 'flatcap', seed: 3 }, MAN2 = { costume: { base: '#c86a2a', vest: '#f2ece0' }, hat: 'bowler', seed: 5 };
+// model pack helpers: put([name, x, z, ry, loadModel options], ...) stands models on the ground (y 0); groundT, walkT: plain ground, pavement
+async function put(...list) { const out = await Promise.all(list.map(async ([n, x, z, ry = 0, o = {}]) => { const g = await A.loadModel(n, o); if (!g) throw new Error('model missing: ' + n); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); return g; })); return out; }
+function groundT(col, s) { const m = new THREE.Mesh(new THREE.PlaneGeometry(s * 4, s * 4).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: col, roughness: 1 })); m.receiveShadow = true; scene.add(m); }
+function walkT(z = -3) { const m = new THREE.Mesh(new THREE.BoxGeometry(160, 0.15, 12), new THREE.MeshStandardMaterial({ color: '#b9b4a8', roughness: 1 })); m.position.set(0, 0.075, z - 6); m.receiveShadow = true; scene.add(m); }
+async function tableT(...list) { const P = INT.palace(THREE, { shafts: false }); indoor(P); const tb = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.08, 1.7), new THREE.MeshStandardMaterial({ ...K.planks(THREE, { base: '#b98448', n: 6, seed: 3 }), roughness: 0.8 })); tb.position.set(0, 0.76, 1.2); tb.castShadow = tb.receiveShadow = true; scene.add(tb);
+  for (const g of await put(...list)) { g.position.y = 0.8; g.position.z += 1.2; } focus = char(MAN1, V(0, 0, -0.2), 0, 'idle', 'grin'); look({ p: V(0, 2.25, 4.5), l: V(0, 0.95, 1.0) }); cam.fov = 44; }
+
 const TILES = {
   palace_wide() { const P = INT.palace(THREE); indoor(P); const m = P.userData.marks;
     char(KING, m.kingSeat.clone().setY(P.userData.marks.kingSeat.y), 0, 'sit', 'angry', { seat: 0.45 }); char(WESSEL, m.wessel, Math.PI, 'idle', 'worried');
@@ -103,6 +111,27 @@ const TILES = {
   async ship_ph_raw() { await shipPH('raw'); LABEL('Poly Haven ship, as-is'); },
   async ship_ph_look() { await shipPH('look'); LABEL('Poly Haven ship, our treatment'); },
   async ship_ph_close() { await shipPH('look', 'close'); LABEL('Poly Haven ship, close'); },
+  // ---- the model pack (28 Dec 2026): each tile mixes pack models with our characters, through the full look
+  async pack_street() { outdoor('day'); shadowHalf = 26; groundT('#6b6e76', 60); await put(['tenement_shops', -9, -16], ['corner_store_yellow', 17, -17], ['brownstone_row_shop', -40, -16], ['tenement_white', 35, -16]); walkT();
+    await put(['taxi', -4.5, 1.2], ['car_1938', -12, 1], ['hydrant_red', 1.9, -4.1], ['traffic_light', 3.4, -3.9], ['mailbox_us', -2.6, -4.6], ['street_lamp_hook', -4.2, -4.2], ['litter_bin', 0.4, -4.9]);
+    focus = char(MAN1, V(-0.9, 0.15, -3.5), 0.2, 'pointup', 'grin'); char(MAN2, V(1.0, 0.15, -3.6), -0.3, 'hips', 'neutral'); look({ p: V(9, 3.0, 13), l: V(-0.6, 3.6, -5) }); dofPx = 8; LABEL('street'); },
+  async pack_shops() { outdoor('day'); shadowHalf = 16; groundT('#6b6e76', 40); walkT(-1.5); await put(['shopfront_wood', 0, -8.4], ['shopfront_blue', -6, -9.05], ['shopfront_navy', 5.8, -8.6], ['tenement_narrow', 14, -15]);
+    await put(['cafe_table_set', 2.3, -3.6, 0.8], ['chalkboard_sign', -1.9, -3.7, 0.3], ['park_bench', -4.4, -4.2], ['street_lamp_old', 3.4, -2.2], ['van', -6.2, 0.8, 0, { color: '#2f7fd0' }]);
+    focus = char(MAN1, V(-0.7, 0.15, -3.0), 0.2, 'hips', 'grin'); char(MAN2, V(0.9, 0.15, -3.2), -0.4, 'point', 'neutral'); look({ p: V(3.4, 2.2, 10.5), l: V(-0.6, 2.1, -4) }); dofPx = 8; LABEL('shopfronts'); },
+  async pack_cars() { outdoor('day'); shadowHalf = 16; groundT('#6b6e76', 60); await put(['police_car', -2.2, 0, -0.5], ['ambulance', 3.2, -3.5, -0.5], ['muscle_car', -3.4, -5, -0.5, { color: '#f08a1c' }], ['fire_truck_1940s', 2.6, -9.5, -0.5], ['school_bus', -5, -13, -0.5], ['sedan_red', 2.4, 2.2, -0.5], ['shops_two_storey', 0, -24], ['tower_art_deco', -22, -55], ['tower_flatiron', 22, -90]);
+    focus = char(MAN1, V(0.4, 0, 1.2), 0.2, 'pointup', 'grin'); look({ p: V(1.5, 3.4, 13), l: V(0, 1.6, -3) }); dofPx = 6; LABEL('vehicles'); },
+  async pack_tennis() { outdoor('day'); shadowHalf = 14; groundT('#3f9a55', 60); await put(['tennis_net', -2.5, -3], ['tennis_net', 2.4, -3], ['umpire_chair', -2.6, -4.6, 0.5], ['floodlight', 4.5, -12]); const r = await put(['tennis_racket', 1.25, 0.2, 0.3]); r[0].position.y = 0.55;
+    focus = char(MAN1, V(0.8, 0, 0), -0.3, 'hips', 'grin'); char(MAN2, V(-0.9, 0, -5.3), 0.2, 'point', 'angry'); look({ p: V(0.4, 1.7, 7.5), l: V(-0.4, 1.3, -2) }); dofPx = 8; LABEL('tennis'); },
+  async pack_golf() { outdoor('day'); shadowHalf = 12; groundT('#58a83f', 60); await put(['golf_cart', -1.2, -3.2, -0.5], ['golf_bag', 1.7, -0.4, -0.4], ['golf_putter', 0.62, 0.35, 0]);
+    focus = char(MAN1, V(0.1, 0, 0), 0.2, 'hips', 'grin'); look({ p: V(0.8, 1.7, 6.2), l: V(0, 1.0, -1) }); dofPx = 8; LABEL('golf'); },
+  async pack_train() { outdoor('day'); shadowHalf = 24; groundT('#b79a72', 80); await put(['steam_loco', -3, -6, -0.35, { color: '#2c4638' }], ['train_carriage', -23.5, 1.5, -0.35], ['suitcases', 1.3, 0.8, 0.2], ['barrel', -2.3, 0.2], ['wooden_chest', -2.4, 1.3, 0.4]);
+    focus = char(MAN1, V(0, 0, 0.6), 0.2, 'pointup', 'grin'); look({ p: V(9, 2.6, 13), l: V(0.6, 2.4, -4) }); dofPx = 6; LABEL('steam train'); },
+  async pack_sport() { await tableT(['trophy', -0.95, -0.35], ['goalie_mask_vintage', -0.45, -0.2, 0.3], ['goalie_mask_modern', 0.05, -0.3, 0.3], ['ice_skates', 0.55, -0.3], ['skate_antique', 1.0, -0.2, -0.3], ['racing_shoe', -0.85, 0.35, 1.2], ['baseball', -0.4, 0.4], ['football_old', 0.0, 0.3], ['american_football', 0.5, 0.35, 0.4], ['stopwatch', 0.95, 0.4], ['gravy_boat', -0.2, 0.62]); LABEL('sport props'); },
+  async pack_props() { await tableT(['typewriter', -0.85, -0.2, 0.2], ['camera_rangefinder', -0.3, -0.3], ['wall_telephone', 0.15, -0.45], ['boombox', 0.8, -0.35, -0.2], ['mantel_clock', -0.9, 0.35, 0.3], ['fruit_basket', -0.3, 0.3], ['film_camera', 0.12, 0.35, 0.3], ['alarm_clock', 0.4, 0.55], ['megaphone', 0.85, 0.35, 0.4], ['carrot_cake', 0.35, 0.05], ['pocket_watch', 0.6, 0.6]); LABEL('small props'); },
+  async pack_room() { const P = INT.palace(THREE, { shafts: false }); indoor(P); await put(['grandfather_clock', -2.0, -1.2], ['piano', -0.6, -1.3], ['armchair_leather_set', 1.8, -0.6, -0.3], ['tv_wood', 1.4, 1.2, -0.3], ['bathtub', -1.3, 1.4, 0.3], ['wheelchair', 2.4, 1.0, -0.5]);
+    focus = char(MAN1, V(0.4, 0, 0.4), 0.2, 'hips', 'grin'); look({ p: V(0.3, 1.9, 7.2), l: V(0.1, 1.0, -0.5) }); dofPx = 6; LABEL('furniture'); },
+  async pack_diner() { outdoor('day'); groundT('#6b6e76', 40); await put(['diner_crime_scene', 0, 0]); focus = char(MAN1, V(0.9, 0.05, 1.3), 0.4, 'pointup', 'grin'); look({ p: V(4.2, 2.6, 6.6), l: V(-0.4, 1.0, 0) }); dofPx = 5; LABEL('diner crime scene'); },
+  async pack_sea() { outdoor('day'); sea(); shadowHalf = 16; await put(['fishing_boat', 2, -16, -0.5], ['viking_boat', -2.2, -3, -0.5], ['sea_buoy', 3, 3]).then((g) => [-1.1, -0.35, -1.2].forEach((y, i) => { g[i].position.y = y; })); look({ p: V(1, 3.5, 22), l: V(0, 2.6, -4) }); LABEL('boats'); },
   // ship.js galleyHull with a plain deck and mast (the page adds its own rig): bow-on, three-quarter, close, wreck
   ship_bow() { shipT(0); look({ p: V(24, 3.2, 1.2), l: V(0, 2.4, 0) }); LABEL('galleyHull bow-on'); },
   ship_34() { shipT(0); look({ p: V(27, 6, 31), l: V(-0.5, 3.4, 0) }); LABEL('galleyHull 3/4'); },

@@ -54,6 +54,13 @@ keep the renderer, light, camera, focus, FX, caption and render plumbing exactly
 - `kit.js` painted textures, sky dome, clouds, sea; `nature.js` palms, islands, rocks, grass; `props.js` deck, court
   and office props; `interiors.js` palace and courtroom; `ship.js` galley hull; `flags.js` waving flags;
   `modern.js` suburban road, car, speech board, fuel gauge; `assets.js` CC0 model and sky loader. Detailed imported models (george, 28 Dec 2026, after @ancientzapp): `A.loadModel('car_concept')` (a 4.6 m sports car, long axis x, flat saturated paint; set `MODELS.car_concept.paint.color` before loading for another colour; CC-BY 4.0, so the video description MUST carry `MODELS.car_concept.credit`: "Car Concept by Eric Chadwick / Darmstadt Graphics Group, CC BY 4.0") and `A.loadModel('galleon')` (24 m Dutch galleon with full rigging, long axis x, set y about -1.2 so the hull sits in the sea; CC0). Both are fetched at render time (assets/ext-manifest.json) and return null if missing (`{ fallback: false }`), so keep a fallback. Test tiles: sets-test `car_toon`, `car_look_side`, `ship_ph_look`, `ship_ph_close`. Use them where a fact has a car or a sailing ship; never real car brands (trademarks).
+- **Model pack** (george, 28 Dec 2026: "models for storefronts, vehicles, props, literally ANYTHING would help improve our fidelity"; "if it's overly
+  high fidelity that's still ok"): 166 detailed models, `await A.loadModel(name)`, already at real size in metres, base on y = 0, front toward +z
+  (vehicles: nose toward +x). Browse `models/catalog.js` (groups: vehicles, buildings, street, sport, interior, props; read the `note`s) and the
+  picture `/mnt/project-files/gary-tries-it/look-gap/model-pack.jpg`. Reach for these before building a prop, vehicle or street by hand.
+  `loadModel('van', { color: '#2f7fd0' })` repaints models that have a `body`. Building textures are soft up close: keep the camera about 8 m away,
+  or put a `shopfront_*` in front (its sign board is blank for your own text). CC-BY credits are a MUST: `A.creditLines()` lists them for everything
+  the page loaded; paste them under the sources in the video description. The files are committed, so the render runners have them. Add more: `tools/model-pack/README.md`.
 - Animals: `prototypes/sticky-look/animals.js` (pig, dog) imports into a ricks page; check stills, since it was
   built for the older chain.
 - Test pages: `assets-test/`, `sets-test/` (contact sheets).

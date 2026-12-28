@@ -150,6 +150,11 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
      `sticky.js` Ricks characters (big pure-white flat head, small eyes, faces slide toward the turn, bean torso,
      long thin limbs, hats over hair), `cam.js` camera grammar, `fx.js` effect sprites (10-20 a minute), `kit.js`,
      `props.js`, `interiors.js`, `nature.js`, `modern.js`, `ship.js`, `flags.js`, `assets.js` (CC0 models).
+     **Detailed models (george, 2026-12-28: "models for storefronts, vehicles, props, literally ANYTHING would help improve our
+     fidelity"; "if it's overly high fidelity that's still ok"):** before building a vehicle, building, street or prop by hand, look in
+     `prototypes/ricks-look/models/catalog.js` (166 models, `A.loadModel(name)`, "Model pack" in the README there) and use it where it
+     fits the story. Paste `A.creditLines()` into the video description (CC-BY credits are a licence condition). Missing something?
+     Add it with `tools/model-pack/README.md`.
      Rules george set while iterating it:
      - Characters MOVE ABOUT all the time: never stand like statues. Use `c.place()` (weight shift and look-around
        turn on standing poses) and `c.walkTo()` for walks and runs in most shots.
