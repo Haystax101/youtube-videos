@@ -461,6 +461,9 @@ export function makeSticky(THREE, spec = {}) {
     pose(name, t = 0, o = {}) {
       const ph = o.ph || 0, br = Math.sin(t * 2.1 + ph);
       body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); head.position.set(0, HC, 0);
+      // seated: the feet go in front of the seat so the legs bend over its edge and not through it (george 28 Dec: legs cut through chairs).
+      // o.edge = metres from the hips to the front edge of the seat (default 0.26); on a tall stool the feet hang; o.tuck = legs are under a sheet, not drawn
+      const sitZ = ((o.edge ?? 0.26) + 0.08) / FZ, sitY = Math.max(0.05, (o.seat ?? 0.45) - 0.48);
       let fl = [-0.1, 0.05, 0.0], fr = [0.1, 0.05, 0.0], hl = [-0.28, 0.66 + br * 0.01, 0.05], hr = [0.28, 0.66 + br * 0.01, 0.05];
       body.position.y = br * 0.004; let lift = [0, 0];
       if (name === 'walk' || name === 'run') { const f = (name === 'run' ? 9.5 : 6.4) * (o.speed || 1), a = t * f + ph, st = name === 'run' ? 0.22 : 0.15;
@@ -488,11 +491,12 @@ export function makeSticky(THREE, spec = {}) {
       if (name === 'climb') { const a = Math.sin(t * 6); hl = [-0.28, 1.9 + a * 0.08, 0.18]; hr = [0.28, 1.9 - a * 0.08, 0.18]; fl = [-0.09, 0.25 + a * 0.12, 0.16]; fr = [0.09, 0.25 - a * 0.12, 0.16]; }
       if (name === 'sway') { const a = Math.sin(t * 1.7 + ph); body.rotation.z = a * 0.09; body.position.x = a * 0.03; hr = [0.24, 1.42, 0.28]; hl = [-0.31, 0.78, 0.0]; }   // drunk, mug up
       if (name === 'slump') { body.rotation.x = 0.16; hl = [-0.24, 0.72, 0.1]; hr = [0.24, 0.72, 0.1]; head.rotation.x = 0.25; }
-      if (name === 'sit') { body.position.y = (o.seat ?? 0.45) - HIP + 0.04; fl = [-0.11, 0.05 - body.position.y, 0.42]; fr = [0.11, 0.05 - body.position.y, 0.42]; }
+      if (name === 'sit') { body.position.y = (o.seat ?? 0.45) - HIP + 0.04; fl = [-0.11, sitY - body.position.y, sitZ]; fr = [0.11, sitY - body.position.y, sitZ]; }
       if (name === 'crouch') { body.position.y = -0.3; body.rotation.x = 0.14; fl = [-0.13, 0.35, 0.14]; fr = [0.13, 0.35, 0.1]; hl = [-0.1, 1.0, 0.34]; hr = [0.1, 1.0, 0.34]; }   // squatting, something held low in both hands
       if (name === 'duck') { body.position.y = -0.32; body.rotation.x = 0.32; fl = [-0.13, 0.37, 0.12]; fr = [0.13, 0.37, 0.06]; hl = [-0.2, 1.64, 0.2]; hr = [0.2, 1.64, 0.2]; }   // cowering, hands over the head
       if (name === 'light') { hl = [-0.08, 1.08, 0.32]; hr = [0.07, 1.4, 0.3]; }   // something held out in the left hand, the right at the mouth (a cigarette)
       if (o.hl) hl = o.hl; if (o.hr) hr = o.hr;
+      for (const l of legs) { l.tube.visible = l.shoe.visible = !o.tuck; if (l.boot) l.boot.visible = !o.tuck; }
       leg(0, fl, lift[0]); leg(1, fr, lift[1]); arm('l', hl); arm('r', hr);
     },
   };
