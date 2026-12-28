@@ -90,4 +90,6 @@ the flat cast).
   about 0.3 m on a pole so the person can stand up to it. Pose hand targets are met exactly at the spot given in `hl`/`hr`.
 - Real heads are about a third as wide as the flat ones: frame medium shots about 0.7x as wide (`hold3` in the example).
 - Props sized for flat hands (a drawn finger, for instance) need a real gesture instead (`o.gesture: 'shh'`).
-- Not built: lying down, period clothes, hats. Pack more people or motion clips with `tools/people-pack/pack.mjs`.
+- **Period clothes:** `Ballplayer_1910` wears a 1910s baseball uniform and cap built from scratch in headless Blender
+  (`tools/people-pack/outfits/`, README there; example `prototypes/period-clothes`). It loads and moves like everyone else.
+- Not built: lying down. Pack more people or motion clips with `tools/people-pack/pack.mjs`.
