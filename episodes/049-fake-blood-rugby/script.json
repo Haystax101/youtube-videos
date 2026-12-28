@@ -16,45 +16,45 @@
  "pronounce": {
   "TV": "tee-vee"
  },
- "label": "*FAKE* BLOOD",
+ "label": "*CUT* ME!",
  "beats": [
   {
    "id": "hook",
    "hold": 0.05,
    "hook": true,
-   "label": "*FAKE* BLOOD",
+   "label": "*CUT* ME!",
    "lines": [
     {
-     "text": "He faked the blood. Then a doctor cut him."
+     "text": "He's begging his own doctor to cut his lip."
+    }
+   ]
+  },
+  {
+   "id": "stakes",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Because the blood in his mouth is fake. And the people banging on the door want to see the wound."
     }
    ]
   },
   {
    "id": "setting",
    "hold": 0.05,
-   "label": "*2009*",
+   "label": "MINUTES *EARLIER*",
    "lines": [
     {
-     "text": "It's a huge quarter final in London, and Harlequins are losing by a single point."
+     "text": "Minutes earlier, his team, Harlequins, are losing a huge quarter final by one point. One good kick would win it."
     }
    ]
   },
   {
    "id": "kicker",
    "hold": 0.05,
-   "lines": [
-    {
-     "text": "One good kick would win it. But their best kicker is stuck on the bench."
-    }
-   ]
-  },
-  {
-   "id": "rule",
-   "hold": 0.05,
    "label": "OFF MEANS *OFF*",
    "lines": [
     {
-     "text": "He went off earlier, and in rugby, once you're swapped off, you can't just come back on."
+     "text": "But their best kicker is stuck on the bench. And in rugby, once you're swapped off, you can't just come back on."
     }
    ]
   },
@@ -111,7 +111,7 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "The other team's doctor isn't buying it. He follows them to the dressing room, and people start banging on the door."
+     "text": "The other team's doctor isn't buying it. He chases them to the dressing room, but the door slams shut."
     }
    ]
   },
@@ -120,7 +120,7 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "So how do you show them a cut that isn't there?"
+     "text": "So, does his own doctor really cut him?"
     }
    ]
   },
@@ -129,7 +129,7 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "You see, the trick only works if there's a real wound. So he begs his own team's doctor to cut his lip. And the doctor does it."
+     "text": "You see, with no wound, the whole trick falls apart. So he asks again. And the doctor cuts his lip, for real."
     }
    ]
   },
@@ -201,8 +201,13 @@
    "post_time": "15:30",
    "title_form": "superlative",
    "ending": "twist",
-   "words": 269
+   "words": 274
   },
+  "openings_considered": [
+   "He's begging his own doctor to cut his lip. (picked: the peak, one person, why?)",
+   "He faked the blood. Then a doctor cut him.",
+   "This blood came from a joke shop."
+  ],
   "hypothesis": "Same batch idea: everyone knows a substitute stays off, undone by the blood loophole. Nobody is named; the script keeps to what the ERC appeal and GMC hearings established. Assigned hook 'dare' overridden with a statement of the impossible moment (george 28 Dec).",
   "scores": {
    "fact": 5,
