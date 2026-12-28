@@ -26,17 +26,16 @@
    "label": "OWN GOAL. *ON PURPOSE*",
    "lines": [
     {
-     "text": "They scored in their own goal, to win."
+     "text": "He just scored in his own goal. On purpose."
     }
    ]
   },
   {
-   "id": "setting",
+   "id": "stakes",
    "hold": 0.05,
-   "label": "1994",
    "lines": [
     {
-     "text": "It's nineteen ninety four, and Barbados play Grenada for a place in the Caribbean Cup."
+     "text": "He's got three minutes to save his team, and this is the plan."
     }
    ]
   },
@@ -46,16 +45,17 @@
    "label": "WIN *BY TWO*",
    "lines": [
     {
-     "text": "But winning isn't enough. To go through, Barbados have to win by two goals."
+     "text": "He plays for Barbados, and they were already beating Grenada. But to go through, they have to win by two goals."
     }
    ]
   },
   {
    "id": "up",
    "hold": 0.05,
+   "label": "1994",
    "lines": [
     {
-     "text": "And it's going perfectly. They're two nil up, with seven minutes left. Then Grenada score."
+     "text": "And they were. Two nil up, with seven minutes left. Then Grenada score."
     }
    ]
   },
@@ -65,7 +65,7 @@
    "label": "*7 MINUTES* LEFT",
    "lines": [
     {
-     "text": "Now Barbados are winning the match, and still going out."
+     "text": "Now Barbados are winning the match, and still getting knocked out."
     }
    ]
   },
@@ -188,13 +188,18 @@
    "theme": "rule_trick_loophole",
    "ending_cta": "would_you",
    "speed": 1.12,
-   "hook_form": "they_statement",
+   "hook_form": "he_statement",
    "post_time": "15:30",
    "title_form": "superlative",
    "ending": "better",
    "audience": "uk",
-   "words": 244
+   "words": 249
   },
+  "openings_tried": [
+   "They scored in their own goal, to win.",
+   "This defender is about to beat his own goalkeeper.",
+   "He just scored in his own goal. On purpose. (picked: one man, action already happening, and you need to know why)"
+  ],
   "hypothesis": "Everyone knows you score in the other team's goal; one rule turned it round. Football for the UK audience george worries about.",
   "scores": {
    "fact": 5,
