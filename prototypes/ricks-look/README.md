@@ -134,6 +134,22 @@ wear(c, mask);
 - Painted things (a mask, goggles, face paint) look best drawn straight in head coordinates with `maskEdge()` and `warpX()`: see `makeMask` in
   `hockey1959.js`, the 045 goalie mask. The hats in `hats.js` already fit.
 
+## Characters who speak their own lines (george, 28 Dec 2026)
+"if someone is saying something, we can have them actually say it": when the story quotes or paraphrases a person, the character says it on screen, in their own voice with a
+moving mouth, and the narrator only sets it up ("So he told his boss," then the goalie: "No mask, no game!"). Template: `episodes/045-goalie-mask`.
+1. **Script:** split the beat into `lines` and give the character's line a `speaker`; name each voice in `voices`:
+   ```json
+   "voices": { "narrator": "am_michael", "goalie": "am_puck", "coach": "am_onyx" },
+   "lines": [ { "text": "So he told his boss," },
+              { "speaker": "goalie", "text": "No mask, no game!", "cb_exaggeration": 0.7, "speed": 0.92 } ]
+   ```
+   `cb_exaggeration` 0.55 to 0.7 gives a character more life than the narrator's 0.3. Keep lines short (3 to 6 words) and true to what the person argued; note in `experiment.facts` that they
+   are paraphrases, and tell george so.
+2. **Mouth:** `import { wordsTrack } from '../../prototypes/ricks-look/sticky.js'`, then once per character `c.setTalk(wordsTrack(X.TL.beats.flatMap(b => b.words), 'goalie'))`. It follows the word times.
+3. **Shot:** snap the camera to the speaker about 0.1 s before their first word (`WT(beat, 'No') - 0.1`), face visible (not behind a mask or a hand), and give them a gesture.
+4. **Check the voice before building on it:** transcribe it. One-word shouts can come out garbled ("Fine!" did; "Fine, you can wear it!" was clean). Reword and voice again.
+5. **Mix:** character lines come out louder or quieter than the narrator. `level()` in 045's `mixep.py` matches every speaker.
+
 ## Build and render (fast path, 30 Nov)
 - Push the script for the Chatterbox voice first (about 20 minutes on GitHub) and build while it runs.
 - Split the build across parallel Opus agents (never Fable), one owner per file: new reusable sets or props in this
