@@ -24,9 +24,14 @@ Checks (each one PASS / WARN / FAIL):
   length     portrait videos: warn outside 20-180 s
   continuity tools/set_check.cjs on the page (--page, or the one .html in EP_DIR; needs window.SETCHECK)
   look       episode 026+: the page uses the Ricks look (prototypes/ricks-look/README.md) = FAIL if a piece is missing
+  steady     tools/check_steady.cjs on pages with rigged 3D people: joints that jump in a frame, whirring legs, hands that
+             miss their prop (george, 28 Dec: the first 3D people clip glitched)
   overlap    tools/check_overlap.cjs on the same page (needs window.QA): characters through each other, heads
              or bodies inside props and furniture, from any camera that films them; FAIL if found, and FAIL
              if a set page has neither hook (then nothing checked it)
+  contact    tools/check_contact.cjs on the same page: legs and arms through seats, sheets, walls, floors, and things that stick
+             out of what they were put into (george, 28 Dec); close-ups of every fault in EP/qa/faults.jpg and of the
+             legs in every shot in EP/qa/legs.jpg for the Claude review
 Then it writes EP/qa/contact.jpg (frames across every beat in timeline.json, about one per 1.5 s, else one
 per second; each labelled with its time) for the Claude review in .claude/skills/qa-video, and EP/qa/qa.json.
 Exit code 1 if anything FAILs. WARNs need a look but don't block delivery."""
@@ -185,6 +190,24 @@ else: add('vanish', 'PASS', 'nothing blinks out for a frame')
 # ---- length (Shorts)
 if H > W and dur < 180: add('length', 'PASS' if 20 <= dur <= 180 else 'WARN', f'{dur:.1f} s (daily Shorts aim for 25-31 s; set videos up to 3 min)')
 
+def close_ups(items, name):
+    """Zoomed squares from the video, 5 a row: (time, x, y in -1..1 screen units, size as a share of the width, label, ring the spot?)."""
+    from PIL import Image, ImageDraw
+    path = os.path.join(out_dir, name); tiles = []
+    if os.path.exists(path): os.remove(path)
+    for t, x, y, size, lab, ring in items:
+        side = int(min(W, H) * min(1, size)) // 2 * 2; cx, cy = (x + 1) / 2 * W, (1 - y) / 2 * H
+        x0, y0 = int(max(0, min(W - side, cx - side / 2))), int(max(0, min(H - side, cy - side / 2)))
+        raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-ss', f'{min(t, dur - 0.1):.3f}', '-i', video_for_rest, '-frames:v', '1', '-vf', f'crop={side}:{side}:{x0}:{y0},scale=380:380', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'], capture_output=True).stdout
+        if len(raw) < 380 * 380 * 3: continue
+        im = Image.frombytes('RGB', (380, 380), raw[:380 * 380 * 3]); d = ImageDraw.Draw(im); q = 380 / side
+        if ring: d.ellipse([(cx - x0) * q - 34, (cy - y0) * q - 34, (cx - x0) * q + 34, (cy - y0) * q + 34], outline=(255, 0, 255), width=4)
+        d.rectangle([0, 0, 380, 16], fill=(0, 0, 0)); d.text((5, 2), lab, fill=(255, 255, 255)); tiles.append(im)
+    if not tiles: return
+    out = Image.new('RGB', (5 * 384, (len(tiles) + 4) // 5 * 384), (24, 24, 24))
+    for i, im in enumerate(tiles): out.paste(im, (i % 5 * 384, i // 5 * 384))
+    out.save(path, quality=88)
+
 # ---- continuity
 page = opt('--page')
 if not page and ep:   # a set-video folder holds exactly one page: check it without being asked
@@ -200,6 +223,22 @@ if page:
     elif o.returncode != 2:
         if ep: os.makedirs(os.path.join(ep, 'qa'), exist_ok=True); open(os.path.join(ep, 'qa', 'overlap.txt'), 'w').write(o.stdout)
         add('overlap', 'PASS' if o.returncode == 0 else 'FAIL', tail(o.stdout, 10) + (' -> full list in qa/overlap.txt' if o.returncode else ''))
+
+    if o.returncode != 2:
+        cj = os.path.join(out_dir, 'touching.json')
+        if os.path.exists(cj): os.remove(cj)
+        k = run(['node', os.path.join(ROOT, 'tools', 'check_contact.cjs'), os.path.abspath(page), '--json', cj], env=nenv)
+        if not os.path.exists(cj): add('contact', 'FAIL', 'the contact check did not finish: ' + tail(k.stdout + k.stderr, 3))
+        else:
+            res = json.load(open(cj)); bad = [f for f in res['faults'] if f['level'] == 'FAIL']; look = [f for f in res['faults'] if f['level'] != 'FAIL']
+            line = lambda f: f"{f['t0']:.1f}-{f['t1']:.1f}s {f['text']}"
+            close_ups([(f['t'], f['x'], f['y'], 0.36, f"{f['level']} {f['t']:.1f}s", True) for f in res['faults'][:40]], 'faults.jpg')
+            close_ups([(v['t'], (v['x0'] + v['x1']) / 2, (v['y0'] + v['y1']) / 2, min(1.0, max(0.3, 1.0 * max((v['x1'] - v['x0']) / 2, (v['y1'] - v['y0']) / 2 * H / W))), f"{v['t']:.1f}s {v['who']}", False) for v in res['views'][:60]], 'legs.jpg')
+            add('contact', 'FAIL' if bad else ('WARN' if look else 'PASS'), (' | '.join(line(f) for f in (bad or look)[:8]) + f' ({len(bad)} fault(s), {len(look)} to look at) -> close-ups in qa/faults.jpg, full list in qa/touching.json') if res['faults'] else 'legs and arms stay out of things, and things stay inside their containers')
+
+    if 'people3d.js' in open(page).read():
+        g = run(['node', os.path.join(ROOT, 'tools', 'check_steady.cjs'), os.path.abspath(page)], env=nenv)
+        add('steady', 'PASS' if g.returncode == 0 else 'FAIL', tail(g.stdout or g.stderr, 12))
 
 # ---- look: every new Short is built on the measured Ricks look (george 2 Dec: the daily Shorts must carry the research
 # upgrades). Applies to vertical World of How episodes from 026 on; see prototypes/ricks-look/README.md.

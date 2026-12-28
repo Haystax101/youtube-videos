@@ -38,6 +38,7 @@ Set-video renders on GitHub run it in the join job and attach `qa.json`, `contac
 | hiss | find the SFX or Qwen line at those times; swap noise-based SFX for a recorded CC0 one, low-pass Qwen lines at 6 kHz |
 | balance | music/SFX too loud under narration: duck harder or lower the bed |
 | continuity | move the walk path / seat anchor, re-run until 0 on-screen problems |
+| contact | a leg goes through a seat, sheet, wall or floor, or something sticks out of what it was put into: open `qa/faults.jpg` (ringed close-ups) and move the person or the prop. Sitting: `{ seat: height, edge: hips to the front of the seat }`, and sit people near the front edge. In bed: `{ tuck: true }` hides legs that are under the sheet. Feet sunk in a mound or bank: raise the person to the ground there. Contents: shrink, lower or turn the item, or open the lid. Never silence it with `noContact`; `wade` is only for water, deep snow and long grass |
 | vanish | a label, card or prop blinks out for a frame (often every other frame): look at `qa/vanish.jpg`; often a GPU-accelerated 2D overlay canvas that fails to present a cleared frame in headless chunk renders, leaving a stale card on every other frame (use `getContext('2d', { willReadFrequently: true })` and a tiny pixel fill after `clearRect`, as dark-story 004 does); otherwise two overlays on the same plane fighting (give labels `depthTest: false` and a `renderOrder`), a label toggled by a rounding test on the frame time, or a DOM overlay redrawn late; fix and re-render those seconds |
 | flicker | a big one-frame pop = a surface vanishing (z-fighting) or a character jumping: apply "No glitching in motion" in make-set-video (MSAA composer target, near >= 0.05 / tighter far or log depth, texel-snapped shadow camera, slower shake and wheel spin) and re-render those chunks |
 
@@ -46,6 +47,9 @@ each one: a blink, snow or sparks are fine; a flashing facade, ground vanishing,
 jumping is a FAIL. Also: a `dark` stretch must be a dark shot on purpose (not the camera inside a
 wall); a `freeze` must be a held end card; `guard` frames are ones the renderer could not get clean.
 Check those times with frames from `ffmpeg -ss T -i video.mp4 -frames:v 1 -update 1 f.jpg`.
+
+**What was put into something:** list every such pair in `window.QA.inside: () => [{ item, container }]` (cash in a bag, mud in a
+tin, a letter in an envelope). Listed pairs FAIL when they poke out; pairs the check only guesses are a WARN, and it can miss some.
 
 ## 2. Claude review of the contact sheet
 
@@ -57,6 +61,12 @@ its time). Grade every frame against the quality bar in CLAUDE.md step 6 and the
 - Text off screen, captions covering faces, labels overlapping.
 - The camera inside geometry, empty or flat-looking frames, dull washed-out colour.
 - Continuity: props or characters popping in/out between neighbouring frames that shouldn't.
+
+Then open `EP_DIR/qa/legs.jpg` (the legs in every shot, close up) and `EP_DIR/qa/faults.jpg` if it exists. george, 28 Dec: "you often
+miss how legs interact with objects - like bedsheets, chairs or walls" and objects "stick out of that container which looks bad". For
+every tile ask: do the legs bend over the seat, not through it? Are both feet there and on the ground? Do legs in bed stay under the
+sheet? Does anything cut through a leg? Then look at every bag, box, cup, drawer and car in the contact sheet: is what is inside
+really inside? Animals, crowds and flat 2D card pages are not covered by the automatic check, so look harder there.
 
 Zoom in on anything doubtful by pulling the full-size frame at that time. Then add your verdict to
 `EP_DIR/qa/qa.json` as `"review": {"result": "PASS" | "FAIL", "notes": [...]}`. FAIL means fix and re-run.

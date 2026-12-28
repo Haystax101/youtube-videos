@@ -13,17 +13,6 @@
   "explore_share": 0.2
  },
  "active": {
-  "music": {
-   "arms": [
-    "epic",
-    "hype",
-    "suspense",
-    "chiptune"
-   ],
-   "set_by": "script.music.mood",
-   "since": "2026-11-26",
-   "why": "george 2026-11-25: every Short so far used the same procedural pluck loop for its style | 2026-11-25 evening: george wants upbeat or dramatic music to match high-stakes content, so the test is narrowed to epic, hype (new), suspense and chiptune; pluck, lofi, musicbox and none dropped."
-  },
   "ending_cta": {
    "arms": [
     "would_you",
@@ -31,8 +20,8 @@
    ],
    "set_by": "closing line (rules in CLAUDE.md): a question about THIS video's story",
    "since": "2026-12-08",
-   "metric": "comments_per_1k",
-   "why": "george 2026-12-08: CTAs must ask a question that gets people engaging with the video itself. would_you = puts the viewer in the story's choice ('Would you have drunk the brown water?'); pick_side = asks for a verdict or a side ('Genius or reckless? Tell me in the comments.')."
+   "metric": "likes_per_1k",
+   "why": "george 2026-12-08: CTAs must ask a question that gets people engaging with the video itself. would_you = puts the viewer in the story's choice ('Would you have drunk the brown water?'); pick_side = asks for a verdict or a side ('Genius or reckless? Tell me in the comments.'). | 2026-12-27: comments are 0 on every Short so far, so comments_per_1k can't separate the arms; judge on likes per 1k and engaged-view share instead until comments appear."
   },
   "speed": {
    "arms": [
@@ -55,10 +44,41 @@
    "since": "2026-11-25",
    "why": "question 'What happens if you...?' / statement 'You just got struck by lightning.' / number first '1,000 bees. 30 seconds.' / dare 'Would you...?' / he_statement (george 27 Nov, RicksClips style, for told-straight stories) 'He got shot in the chest, then did a speech straight after.' | 2026-12-01: number_first dropped: george 27 Nov said hooks must be short and simple with no numbers (Deimos hook rejected).",
    "metric": "retention_3s"
+  },
+  "post_time": {
+   "arms": [
+    "12:00",
+    "15:30",
+    "19:00"
+   ],
+   "set_by": "suggested upload time (London) in the delivery post; record the actual time george posted in experiment.vars.post_time once linked",
+   "since": "2026-12-27",
+   "metric": "views",
+   "why": "2026-12-27 baseball analysis: 040 (posted 15:37 London = 10:37 New York) was tested on a 76% US audience and reached 7.4k; every other recent Short got a GB/PH-led first audience and stopped at ~1.2k on day 1. Posting time is one possible cause (guess); test US-morning 15:30 vs UK-evening 18:00. | 2026-12-28: george posts about 3 World of How Shorts a day, so the arms are the three slots 12:00, 15:30 and 19:00 London (coordinator). Log the real posting time from youtube stats, not the suggestion."
+  },
+  "title_form": {
+   "arms": [
+    "superlative",
+    "story"
+   ],
+   "set_by": "suggested YouTube title: superlative = 'The Longest Baseball Game Ever' / 'The Deadliest Tug Of War' (record + plain noun, searchable); story = 'He Walked On Water For 40 Days'. Must still contain every slug word.",
+   "since": "2026-12-27",
+   "metric": "views",
+   "why": "2026-12-27: 040's superlative title drew the most search views of any Short (142) and it is the only one past the first test audience; 039 had the same retention with a story title and stalled. One data point, so test it."
+  },
+  "character": {
+   "arms": [
+    "flat",
+    "model3d"
+   ],
+   "set_by": "experiment.vars.character: flat = sticky.js figures; model3d = rigged people (prototypes/ricks-look/people3d.js; how-to in prototypes/ricks-look/README.md, '3D people'). One cast per Short, never mixed. If model3d is assigned but the story needs people we don't have (period clothes, hats, team uniforms, lying down), use the flat cast and record flat_only, which counts for neither arm, so the next suitable Short gets model3d.",
+   "since": "2026-12-28",
+   "metric": "views",
+   "why": "george 2026-12-28: 'presumably our characters could be models too? this is worth a/b testing if feasible. have seen other channels do this successfully'. Comparison clip: 043 shots with both casts. george said yes to the test on 2026-12-28 after the clip."
   }
  },
  "content_vars": {
-  "_about": "Chosen by the writer to fit the idea, not assigned, but always recorded in experiment.vars so the report can compare them.",
+  "_about": "Chosen by the writer to fit the idea, not assigned, but always recorded in experiment.vars so the report can compare them. audience (2026-12-27): who the subject is most familiar to; 040's US-mainstream topic got a 76% US audience. open_action (2026-12-28): does the story's main physical action land in the first 0.5 s (action_0_5s, from the 12.4M-view reference Short analysis) or open on setup (040 opened on ~3 s of players standing round a barrel). Recorded per Short, not assigned, because 7 tests are already active; from 043 on, daily builds aim for action_0_5s. transitions / ending_form (george yes 2026-12-28, one Short each, from /mnt/project-files/gary-tries-it/research/mayor-road-12m-analysis.md): blur_flights = most cuts replaced by ~0.6 s motion-blurred camera flights then a hold on the action; loop_to_open = the last shot returns to the opening shot so the video loops, instead of the closing question. One-off trials, recorded per Short; defaults stay glides_xf and cta_question.",
   "ending": [
    "dies",
    "survives",
@@ -81,7 +101,45 @@
   "format": [
    "gary_you",
    "no_gary"
-  ]
+  ],
+  "audience": [
+   "us_mainstream",
+   "uk",
+   "global"
+  ],
+  "open_action": [
+   "action_0_5s",
+   "setup"
+  ],
+  "transitions": [
+   "glides_xf",
+   "blur_flights"
+  ],
+  "ending_form": [
+   "cta_question",
+   "loop_to_open"
+  ],
+  "idea_format": {
+   "arms": [
+    "rule_twist",
+    "plain_fact"
+   ],
+   "since": "2026-12-28",
+   "why": "george approved 28 Dec 21:21: each Short is about something everyone knows, undone by one strange rule, trick or loophole (rule_twist). Batch of 10 (046-055) built in parallel. Judge the batch against ~3,600 views (3x our ~1.2k normal; 39 of 45 channels that broke out of 1k had a 3x hit first). If none of the 10 passes 3,600 views by day 7, change the idea again. Earlier Shorts count as plain_fact (040 baseball curfew loophole counts as rule_twist).",
+   "batch": [
+    "046",
+    "047",
+    "048",
+    "049",
+    "050",
+    "051",
+    "052",
+    "053",
+    "054",
+    "055"
+   ],
+   "bar_views": 3600
+  }
  },
  "decided": {
   "length": {
@@ -91,11 +149,24 @@
    ],
    "set_by": "word count: short ~100-115 words (~30 s), long ~190-215 (~55-60 s)",
    "since": "2026-11-29",
-   "why": "george 2026-11-29 adopted the Ricks Clips viral script structure (paradox hook, You see pivot, payoff); Ricks Shorts run 55-65 s, ours 25-31 s. Our viewers watch 18-26 s regardless of length, so % viewed is biased against long: judge on averageViewDuration x views.",
+   "why": "george 2026-11-29 adopted the Ricks Clips viral script structure (paradox hook, You see pivot, payoff); Ricks Shorts run 55-65 s, ours 25-31 s. Our viewers watch 18-26 s regardless of length, so % viewed is biased against long: judge on averageViewDuration x views. | 2026-12-28 george: no target length at all; each Short runs as long as its story needs (record length_s).",
    "metric": "averageViewDuration",
    "winner": "long",
    "date": "2026-11-29",
    "why_decided": "george 2026-11-29 23:18: 'just follow the data. our vids should basically just be ricks clips but based on our own unique fish facts'. Ricks Shorts run 55-65 s, so long (~190-215 words) is the default; short stays available as an explore arm (explore_share)."
+  },
+  "music": {
+   "arms": [
+    "epic",
+    "hype",
+    "suspense",
+    "chiptune"
+   ],
+   "set_by": "script.music.mood",
+   "since": "2026-11-26",
+   "why": "george 2026-11-25: every Short so far used the same procedural pluck loop for its style | 2026-11-25 evening: george wants upbeat or dramatic music to match high-stakes content, so the test is narrowed to epic, hype (new), suspense and chiptune; pluck, lofi, musicbox and none dropped.",
+   "decided": "2026-12-28: ended. george (28 Dec 17:42): \"i thought none of the videos had music to be honest. the baseball one didn't seem to...hence yes let's drop it\". Shorts are sound effects and ambience only from 045 on; set script music.mood \"none\".",
+   "winner": "none (sound effects only)"
   }
  },
  "backlog": [

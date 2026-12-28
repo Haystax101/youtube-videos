@@ -1,0 +1,34 @@
+{
+ "title": "She learned to ride a bike, then cycled around the world",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "speed": 1.2,
+ "cb_speed": 1.2,
+ "music": {
+  "mood": "chiptune"
+ },
+ "restored": "2026-12-27: experiment record only. The full script, page and sets were built and delivered but lost unpushed when the cloud workspace was replaced on 25 Dec; the MP4 is in project files.",
+ "beats": [],
+ "experiment": {
+  "vars": {
+   "look": "ricks",
+   "length": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "narrator": "chatterbox_michael",
+   "premise": "true_history",
+   "music": "chiptune",
+   "ending_cta": "pick_side",
+   "speed": 1.2,
+   "hook_form": "he_statement",
+   "format": "no_gary",
+   "ending": "better",
+   "audience": "global"
+  },
+  "ending_cta": "pick_side",
+  "source": "Fish #27, Annie Londonderry 1894"
+ }
+}

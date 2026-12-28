@@ -131,6 +131,10 @@ Use `web/lib/stage2d.js` in every set page (import it; don't copy it):
   a door edge and a glass mullion, a head inside a desk top, a judge's head inside his chair back, defendants'
   bodies through their table, an officer's head inside a canopy pillar, a man standing half inside a car, and
   two people "talking" with their heads 20 cm inside each other. Big heads need about 1 m between two people.
+- **Contact check (george, 28 Dec: legs through bedsheets, chairs, walls; things sticking out of their container):**
+  `NODE_PATH=$(npm root -g) node tools/check_contact.cjs EP/page.html` must report 0 faults before the full render (also in
+  `tools/qa.py`). It tests legs and arms against the real triangles and ignores `seat` and `noCheck`. Add to `window.QA`:
+  `inside: () => [{ item, container }]` for everything the story puts into something, and `wade: [water]` where legs may go in.
 
 ## Story and script
 

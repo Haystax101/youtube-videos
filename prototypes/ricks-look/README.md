@@ -49,20 +49,114 @@ keep the renderer, light, camera, focus, FX, caption and render plumbing exactly
 ## Modules
 - `look.js` renderer and post stack; `ink.js` world line art; `lensdof.js` depth of field; `tone.js` two-tone light.
 - `cam.js` camera grammar (camPath, snap, truck, crane, crossfader, autoDutch, dofCall, limitWhips).
+- `flights.js` camera flights with real motion blur between connected places ("Camera flights" below).
 - `fx.js` 2D effect sprites and smoke columns.
 - `sticky.js` Ricks characters; `hats.js` (tricorn, captain, bandana, knit, straw, bicorn, beanie, flatcap, bowler, chef).
 - `kit.js` painted textures, sky dome, clouds, sea; `nature.js` palms, islands, rocks, grass; `props.js` deck, court
   and office props; `interiors.js` palace and courtroom; `ship.js` galley hull; `flags.js` waving flags;
-  `modern.js` suburban road, car, speech board, fuel gauge; `assets.js` CC0 model and sky loader.
+  `modern.js` suburban road, car, speech board, fuel gauge; `assets.js` CC0 model and sky loader. Detailed imported models (george, 28 Dec 2026, after @ancientzapp): `A.loadModel('car_concept')` (a 4.6 m sports car, long axis x, flat saturated paint; set `MODELS.car_concept.paint.color` before loading for another colour; CC-BY 4.0, so the video description MUST carry `MODELS.car_concept.credit`: "Car Concept by Eric Chadwick / Darmstadt Graphics Group, CC BY 4.0") and `A.loadModel('galleon')` (24 m Dutch galleon with full rigging, long axis x, set y about -1.2 so the hull sits in the sea; CC0). Both are fetched at render time (assets/ext-manifest.json) and return null if missing (`{ fallback: false }`), so keep a fallback. Test tiles: sets-test `car_toon`, `car_look_side`, `ship_ph_look`, `ship_ph_close`. Use them where a fact has a car or a sailing ship; never real car brands (trademarks).
+- **Model pack** (george, 28 Dec 2026: "models for storefronts, vehicles, props, literally ANYTHING would help improve our fidelity"; "if it's overly
+  high fidelity that's still ok"): 166 detailed models, `await A.loadModel(name)`, already at real size in metres, base on y = 0, front toward +z
+  (vehicles: nose toward +x). Browse `models/catalog.js` (groups: vehicles, buildings, street, sport, interior, props; read the `note`s) and the
+  picture `/mnt/project-files/gary-tries-it/look-gap/model-pack.jpg`. Reach for these before building a prop, vehicle or street by hand.
+  `loadModel('van', { color: '#2f7fd0' })` repaints models that have a `body`. Building textures are soft up close: keep the camera about 8 m away,
+  or put a `shopfront_*` in front (its sign board is blank for your own text). CC-BY credits are a MUST: `A.creditLines()` lists them for everything
+  the page loaded; paste them under the sources in the video description. The files are committed, so the render runners have them. Add more: `tools/model-pack/README.md`.
 - Animals: `prototypes/sticky-look/animals.js` (pig, dog) imports into a ricks page; check stills, since it was
   built for the older chain.
 - Test pages: `assets-test/`, `sets-test/` (contact sheets).
+
+## Camera flights (approved 28 Dec 2026)
+george, 28 Dec 2026, on the test clip `prototypes/blur-flights`: "looks really good, not dizzying. if careful, it can add dynamism to
+the vids". Instead of cutting, the camera flies to the next framing with real motion blur, then holds while something happens.
+Module: `flights.js`. Working example: `prototypes/blur-flights` (`flights.js` there holds the path, `flights.html` the renderer).
+
+**Being careful means:**
+- Fly only between places that stand in one scene, and lay them out so the camera keeps facing the same way. In the clip no flight
+  turned more than 29 degrees; a spin is what makes a whip pan dizzying. Time jumps and places that aren't connected keep their crossfade.
+- Every flight ends in a crisp hold on a visible action. The clip held 0.85-2.15 s between flights.
+- On a big flight, give the eye one sharp thing to follow (`rideAlong`: the baseball rides 4.6 m in front of the lens).
+- The clip had 5 flights in 12.7 s, 2 of them big. Nobody has seen that density over a whole Short yet, so start lower.
+- No whip cuts still stands: a flight is at least half a second and arrives somewhere.
+
+**Settings that worked** (the defaults of `flightPath`, except times and lift):
+
+| | big flight (over the grandstand and back) | small hop (along the creek, into a close-up) |
+|---|---|---|
+| length | 0.9 s | 0.52-0.64 s |
+| lift | 15.5 m | 0-1.1 m |
+| `shape` | `'over'` going out, `'back'` returning | `'arc'` |
+| widens by / looks down | 14 degrees / 0.42 | 4 degrees / 0.05 |
+| `shutter` (frames) | 0.6 | 0.45 |
+
+`path.report()` logs length, distance, turn and hold for each flight and warns when one leaves the range of the approved clip.
+
+**In a template page** (tried on a copy of 043): make the whole connected stretch one entry in `S`, with every person in it posed by one `act`.
+```js
+const path = FLY.flightPath({ holds: [camA, camB], flights: [{ t0, t1, lift: 1 }] });      // camA(t) -> { p, l, fov, dof: CAM.DOFPX.ms }, absolute seconds
+const f = (u) => path.camAt(t + u); f.sec = true;                                          // t: start of the stretch
+S.push({ t, env: 'day', place: 'park', camf: f, fly: path, noFit: true, act });
+// renderShot: focus and sun. One sun for the whole stretch, or the light swings with the camera
+CAM.dofCall(L, dist, c.dof ?? CAM.DOFPX[dofT] ?? 0, 0);      const sc = s.fly ? s.fly.camAt(s.t) : c;   // then TONE.sunDir(THREE, sc.p, sc.l, ...)
+// renderFrame: MB.render(t) in place of renderShot(si, t)
+let shotNow = 0; const MB = FLY.motionBlur({ THREE, gl: document.getElementById('gl'), camAt: (t) => S[shotNow].fly.camAt(t),
+  shutter: (t) => (S[shotNow].fly ? S[shotNow].fly.shutter(t) : 0), renderAt: (t) => renderShot(shotNow, t) });
+shotNow = si; MB.render(t);
+```
+When `c.far` is true, widen the shadow area (`TONE.applyShadow(sun, preset, 34)`). Sound: one soft recorded whoosh per flight, peaking mid-flight.
+
+**Render cost:** a hold frame is one render, a blurred frame 10-26 of them. Here that was 1.5-3 s against 18-60 s a frame. On the GitHub
+runners a 2 s chunk took 3-10 minutes, and the one with the pull-back over the full stadium about 28. Use all 8 runners, draft with
+`window.NOBLUR = true`, and don't render stills next to a local render (it ran out of memory).
+
+**Pitfalls, all hit in the test clip:**
+- *First frame of a render chunk:* the body was twisted for one frame at 8.0 s and 10.0 s, where chunks begin, because part of the pose follows
+  the frame before. `motionBlur` renders the frame once and throws it away after any jump in time. Pages that don't use it don't have this fix.
+- *Local and GitHub chunks in one video:* contrast stepped at the joins (full-range against TV-range colour). Fixed in `pipeline/render_set.cjs`.
+- *Pose changes during a flight* show as a ghost. Start the new move from the last pose (the boy's take-off in the example).
+
+## Things people wear: masks, helmets, glasses, hats (george, 28 Dec 2026: "the masks just don't fit the face")
+Our heads are wide flat ovals, and on a turn the face slides while the outline stays. A model made for a human head never fits by scaling it, so
+**never put a worn model on a head by hand (position + scale). Use `fit.js`:**
+```js
+import { fitWorn, wear } from '../../prototypes/ricks-look/fit.js';
+const mask = X.addProp(fitWorn(THREE, await A.loadModel('goalie_mask_vintage'), { kind: 'mask', eye: [0.26, 0.47], mouth: 0.21, crown: 0.88 }));
+// every frame, after c.place(...):
+wear(c, mask);
+// in a hand or on a table: X.scene.add(mask); mask.userData.rest(); then position, rotate and scale it like any prop
+```
+- It re-shapes the model to the head's outline, puts its eye holes on the drawn eyes, flattens it in front of the face and slides it with every turn.
+- `kind`: `mask`, `helmet`, `glasses`, `hat`. Read the landmarks off a front view as fractions of the model's box (`eye: [x from the middle, y from the
+  bottom]`, `mouth`, `crown` = top of the shell below a strap, `rim` for hats). The model must face +z: some catalog models don't
+  (`goalie_mask_modern` needs `rotation.y = Math.PI / 2` inside a Group first). All options are at the top of `fit.js`.
+- **Check every new item before building shots with it:** add a row to `ITEMS` in `fit-test.js` and render it (how-to at the top of that file). It shows the
+  item at six head turns in close-up. Pass = no bare face at the edges, both eyes in their holes at every turn, nothing cut or ragged.
+- Painted things (a mask, goggles, face paint) look best drawn straight in head coordinates with `maskEdge()` and `warpX()`: see `makeMask` in
+  `hockey1959.js`, the 045 goalie mask. The hats in `hats.js` already fit.
 
 ## Build and render (fast path, 30 Nov)
 - Push the script for the Chatterbox voice first (about 20 minutes on GitHub) and build while it runs.
 - Split the build across parallel Opus agents (never Fable), one owner per file: new reusable sets or props in this
   folder, shots in the page, `score.py` + `mixep.py` + `audio.sh`. Review their stills as they land.
 - Stage characters as a function of time per set; cameras only in shots; compute positions analytically.
-- Stills: `node EP/rend.cjs stills t1,t2`; `node tools/check_overlap.cjs $PWD/EP/page.html 0.1` = 0 overlaps.
+- Stills: `node EP/rend.cjs stills t1,t2`; `node tools/check_overlap.cjs $PWD/EP/page.html 0.1` = 0 overlaps, and
+  `node tools/check_contact.cjs EP/page.html` = 0 contact faults (legs through seats, sheets, walls, floors; contents poking out of
+  containers: list those pairs in `window.QA.inside`). Sitting takes `{ seat, edge }`, legs under a sheet take `{ tuck: true }`.
 - Full render: `render-set-request.txt` (8 GitHub runners; `local: 2` hands two parts to george's Mac when it is
   connected). Then `python3 tools/qa.py EP --fix` and the contact-sheet review.
+
+## 3D people (active test `character` since 28 Dec 2026: not the default look)
+george, 28 Dec: "presumably our characters could be models too? this is worth a/b testing if feasible." `people3d.js` puts
+rigged people (Microsoft Rocketbox, MIT, `models/people/`) into a Ricks page. They take the same calls as `makeSticky`, so a
+Short's shots run with either cast. Working example: `prototypes/people3d-test/people.html` (episode 043's shots; `?flat` keeps
+the flat cast).
+- `await P3.load(THREE, names)`, then `P3.person(THREE, makeSticky(THREE, spec), 'Wood_Male_01')`; `inkClass(c.root, 'silhouette')`
+  and leave 3D people out of `TN.wrapScene`'s skip list, so they get the world's light, shadows and outline.
+- Wrap the per-frame pose code in `P3.steady(...)` / `P3.settle(CAST)` (header of `people3d.js`, `renderShot` in the example page)
+  and add `miss: c.is3d ? c.reachMiss() : 0` to the `window.QA` actors. Without it a pose switch moves an arm in one frame, which
+  george saw as "a bit of glitching". `tools/qa.py` runs `tools/check_steady.cjs` on these pages and must PASS.
+- Real hands have fingers: hold boxes by their outer faces (`hl`/`hr` as wide as the box, `grip: 0.1`), and keep both hands within
+  about 0.3 m on a pole so the person can stand up to it. Pose hand targets are met exactly at the spot given in `hl`/`hr`.
+- Real heads are about a third as wide as the flat ones: frame medium shots about 0.7x as wide (`hold3` in the example).
+- Props sized for flat hands (a drawn finger, for instance) need a real gesture instead (`o.gesture: 'shh'`).
+- Not built: lying down, period clothes, hats. Pack more people or motion clips with `tools/people-pack/pack.mjs`.

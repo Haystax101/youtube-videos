@@ -677,6 +677,9 @@ export function makeSticky(THREE, spec = {}) {
     pose(name, t = 0, o = {}) {
       const ph = o.ph || 0, br = Math.sin(t * 2.1 + ph);
       body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); head.position.set(0, HC, 0); head.rotation.x = 0; head.rotation.z = 0;
+      // seated: the feet go in front of the seat so the legs bend over its edge and not through it (george 28 Dec: legs cut through chairs).
+      // o.edge = metres from the hips to the front edge of the seat (default 0.26; sit people near the edge of deep benches and beds)
+      const sitZ = ((o.edge ?? 0.26) + 0.08) / FZ, sitY = (d) => Math.max(0.05, (o.seat ?? d) - 0.48);   // on a tall stool or couch the feet hang instead of stretching to the floor
       let fl = [-0.1, 0.05, 0.0], fr = [0.1, 0.05, 0.0], hl = [-0.28, 0.66 + br * 0.01, 0.05], hr = [0.28, 0.66 + br * 0.01, 0.05];
       body.position.y = br * 0.004; let lift = [0, 0], elbowsOut = false;
       if (name === 'walk' || name === 'run') {   // chars 3.4: scissoring legs along the travel direction, planted feet, bob lowest at contact
@@ -717,7 +720,7 @@ export function makeSticky(THREE, spec = {}) {
       if (name === 'climb') { const a = Math.sin(t * 6); hl = [-0.28, 1.9 + a * 0.08, 0.18]; hr = [0.28, 1.9 - a * 0.08, 0.18]; fl = [-0.09, 0.25 + a * 0.12, 0.16]; fr = [0.09, 0.25 - a * 0.12, 0.16]; }
       if (name === 'sway') { const a = Math.sin(t * 1.7 + ph); body.rotation.z = a * 0.09; body.position.x = a * 0.03; hr = [0.24, 1.42, 0.28]; hl = [-0.31, 0.78, 0.0]; }   // drunk, mug up
       if (name === 'slump') { body.rotation.x = 0.16; hl = [-0.24, 0.72, 0.1]; hr = [0.24, 0.72, 0.1]; head.rotation.x = 0.25; }
-      if (name === 'sit') { body.position.y = (o.seat ?? 0.45) - HIP + 0.04; fl = [-0.11, 0.05 - body.position.y, 0.42]; fr = [0.11, 0.05 - body.position.y, 0.42]; }
+      if (name === 'sit') { body.position.y = (o.seat ?? 0.45) - HIP + 0.04; fl = [-0.11, sitY(0.45) - body.position.y, sitZ]; fr = [0.11, sitY(0.45) - body.position.y, sitZ]; }
       // ep 023 (borrowed ammo): naval and court poses
       if (name === 'telescope') { hr = [0.24, 1.6, 0.3]; hl = [0.16, 1.5, 0.42]; head.rotation.z = -0.05; body.rotation.x = -0.03; }   // spyglass to the right eye (prop in hand('r'))
       if (name === 'toast') { const k = o.k ?? 1; hr = [0.32, 1.12 + 0.66 * k, 0.24 + 0.16 * k]; hl = [-0.26, 0.98, 0.02]; elbowsOut = false; body.rotation.x = -0.05 * k; head.rotation.z = -0.04 * k; }   // cup raised to the other man
@@ -727,10 +730,10 @@ export function makeSticky(THREE, spec = {}) {
         hr = [0.3, 1.18 + 0.62 * up - 0.82 * dn, 0.36]; hl = [-0.3, 1.02, 0.3]; body.rotation.x = 0.04 + 0.16 * dn; head.rotation.x = 0.08 * dn; }
       if (name === 'wag') { hr = [0.32 + Math.sin(t * 11 + ph) * 0.06, 1.56, 0.32]; hl = [-0.25, 0.98, 0.0]; head.rotation.z = Math.sin(t * 5.5 + ph) * 0.06; }   // a finger wagged: no
       if (name === 'gavel') { const k = o.k ?? 0, dn = Math.abs(Math.sin(k * Math.PI * 2)); hr = [0.28, 1.08 + 0.36 * (1 - dn), 0.36]; hl = [-0.22, 1.0, 0.3]; }   // two raps of a gavel (prop in hand('r'))
-      if (name === 'kneel') { body.position.y = -0.36; fl = [-0.11, 0.05 + 0.36, 0.34]; fr = [0.11, 0.05, -0.38]; hl = [-0.12, 0.98 - 0.36, 0.3]; hr = [0.24, 0.9 - 0.36, 0.06]; head.rotation.x = -0.06; }   // one knee down
+      if (name === 'kneel') { const q = o.q ?? 1; body.position.y = -0.36 * q; fl = [-0.11, 0.05 + 0.36 * q, 0.34 * q]; fr = [0.11, 0.05, -0.38 * q]; hl = [-0.12, 0.98 - 0.36, 0.3]; hr = [0.24, 0.9 - 0.36, 0.06]; head.rotation.x = -0.06; }   // one knee down (o.q 1 -> 0 stands him up)
       if (name === 'row') { const a = t * (o.rate || 3.4) + ph, c = Math.sin(a); body.position.y = (o.seat ?? 0.42) - HIP + 0.04; body.rotation.x = 0.1 + c * 0.2;   // seated, pulling the oars
         fl = [-0.13, 0.05 - body.position.y, 0.46]; fr = [0.13, 0.05 - body.position.y, 0.46]; hl = [-0.36, 0.98 + c * 0.06, 0.36 + c * 0.26]; hr = [0.36, 0.98 + c * 0.06, 0.36 + c * 0.26]; }
-      if (name === 'sitHold') { body.position.y = (o.seat ?? 0.42) - HIP + 0.04; fl = [-0.11, 0.05 - body.position.y, 0.42]; fr = [0.11, 0.05 - body.position.y, 0.42]; hl = [-0.11, 1.0 + body.position.y * 0.3, 0.32]; hr = [0.11, 1.0 + body.position.y * 0.3, 0.32]; }   // seated, a letter held in both hands
+      if (name === 'sitHold') { body.position.y = (o.seat ?? 0.42) - HIP + 0.04; fl = [-0.11, sitY(0.42) - body.position.y, sitZ]; fr = [0.11, sitY(0.42) - body.position.y, sitZ]; hl = [-0.11, 1.0 + body.position.y * 0.3, 0.32]; hr = [0.11, 1.0 + body.position.y * 0.3, 0.32]; }   // seated, a letter held in both hands
       // ep 027 (king monkey bite): chores, sickbed and border poses
       if (name === 'broom' || o.swing) { const a = Math.sin(t * (o.rate || 8) + ph);   // both hands on a broom handle, swung overhead and down (o.swing overlays it on walk / run)
         hr = [0.3 + a * 0.06, 1.55 + a * 0.34, 0.26]; hl = [0.06 + a * 0.04, 1.28 + a * 0.2, 0.32]; if (name === 'broom') { body.rotation.x = 0.06 - a * 0.06; head.rotation.z = a * 0.04; } }
@@ -748,6 +751,7 @@ export function makeSticky(THREE, spec = {}) {
         hl = [-0.14, 1.0, 0.36]; hr = [0.12, 1.04, 0.36]; head.rotation.x = o.chin ?? 0.45; if (o.toss) { const q = Math.sin(t * 2.6 + ph); head.rotation.z = q * 0.12 * o.toss; body.rotation.z = q * 0.04 * o.toss; } }
       if (o.fl) fl = o.fl; if (o.fr) fr = o.fr;
       if (o.hl) hl = o.hl; if (o.hr) hr = o.hr;
+      for (const l of legs) { l.tube.visible = l.shoe.visible = l.shadow.visible = !o.tuck; if (l.boot) l.boot.visible = !o.tuck; }   // o.tuck: legs are under a sheet or inside something, so they are not drawn at all
       leg(0, fl, lift[0]); leg(1, fr, lift[1]); arm('l', hl, elbowsOut ? [-1.4, 0.1, -0.2] : undefined); arm('r', hr, elbowsOut ? [1.4, 0.1, -0.2] : undefined);   // hands on hips: elbows out
     },
   };

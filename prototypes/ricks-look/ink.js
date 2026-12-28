@@ -34,13 +34,19 @@ const PRE_VERT = /* glsl */`
 uniform mat3 cutUv;
 attribute vec3 inkN;   // optional baked 'snapped' normal (bakeInkNormals): bevels then ink as one sharp crease
 varying vec3 vN; varying vec3 vV; varying vec2 vCut; varying vec3 vInkN;
+#include <morphtarget_pars_vertex>
+#include <skinning_pars_vertex>
 void main() {
   vInkN = inkN;                                     // missing attribute reads (0,0,0): fragment keeps the real normal
   #include <beginnormal_vertex>
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
   #include <defaultnormal_vertex>
   vN = transformedNormal;
   vCut = (cutUv * vec3(uv, 1.0)).xy;
   #include <begin_vertex>
+  #include <morphtarget_vertex>
+  #include <skinning_vertex>
   #include <project_vertex>
   #include <logdepthbuf_vertex>
   vV = mvPosition.xyz;
