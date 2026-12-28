@@ -1,0 +1,221 @@
+{
+ "title": "He Won the Grand Prix From the Pit Lane",
+ "speed": 1.2,
+ "cb_speed": 1.2,
+ "pronounce": {
+  "Schumacher": "Shoo-mah-ker",
+  "Prix": "Pree"
+ },
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "music": {
+  "mood": "none"
+ },
+ "tail": 0.3,
+ "label": "HE WON FROM THE *PIT LANE*",
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "hook": true,
+   "label": "HE WON FROM THE *PIT LANE*",
+   "lines": [
+    {
+     "text": "He won this race by leaving the track."
+    }
+   ]
+  },
+  {
+   "id": "setting",
+   "hold": 0.05,
+   "label": "SILVERSTONE 1998",
+   "lines": [
+    {
+     "text": "It's nineteen ninety eight, at the British Grand Prix. It's pouring with rain, and cars are spinning off everywhere."
+    }
+   ]
+  },
+  {
+   "id": "lead",
+   "hold": 0.05,
+   "label": "*2 LAPS* LEFT",
+   "lines": [
+    {
+     "text": "With two laps to go, Michael Schumacher is winning by twenty seconds. Then his team gets a note from the officials."
+    }
+   ]
+  },
+  {
+   "id": "crime",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Earlier, he overtook another car while the yellow flags were out. That's not allowed."
+    }
+   ]
+  },
+  {
+   "id": "penalty",
+   "hold": 0.05,
+   "label": "*10 SECOND* PENALTY",
+   "lines": [
+    {
+     "text": "The punishment is ten seconds. But the note doesn't say how. Do they just add it to his time, or does he have to pull in and sit there?"
+    }
+   ]
+  },
+  {
+   "id": "stakes",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "If he pulls in now, he'll lose about half a minute, and the race."
+    }
+   ]
+  },
+  {
+   "id": "wait",
+   "hold": 0.05,
+   "label": "*LAST* LAP",
+   "lines": [
+    {
+     "text": "So his team waits. One lap goes by. Then, on the very last lap, they call him in."
+    }
+   ]
+  },
+  {
+   "id": "pits",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "He turns off the track, with the finish in sight. He crawls down the pit lane, stops at his garage, and sits there for ten seconds."
+    }
+   ]
+  },
+  {
+   "id": "rival",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "His rival comes flying round the last corner, and crosses the line. But he's only second."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So how do you win a race you've already left?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, the finish line isn't just painted across the track. The rulebook says it's one single line, across the track and the pit lane too. And his garage was just past it."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like being sent to your room, and the finish line is on the stairs."
+    }
+   ]
+  },
+  {
+   "id": "protest",
+   "hold": 0.05,
+   "label": "*31* MINUTES",
+   "lines": [
+    {
+     "text": "The other team is furious, and they appeal. But the officials only had twenty five minutes to hand out that penalty. They took thirty one."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So the penalty is cancelled, and the officials hand in their licences. He'd served a punishment that never even counted."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Would you have let him keep the win?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "none",
+   "character": "flat",
+   "narrator": "chatterbox_michael",
+   "format": "no_gary",
+   "premise": "true_history",
+   "look": "ricks",
+   "sets": "blender_baked",
+   "length": "as_needed",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "open_action": "action_0_5s",
+   "transitions": "glides_xf",
+   "ending_form": "cta_question",
+   "theme": "loophole",
+   "ending_cta": "would_you",
+   "speed": 1.2,
+   "hook_form": "he_statement",
+   "post_time": "15:30",
+   "title_form": "story",
+   "ending": "loophole_wins",
+   "audience": "uk_global"
+  },
+  "hypothesis": "Batch of 10 on one idea: something everyone knows undone by one strange rule, trick or loophole (george 28 Dec). The paradox is one picture: the winner is in the wrong lane.",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 5,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "12 July 1998, Silverstone, 60 laps. Schumacher overtook Wurz under a yellow flag on lap 43 at 15:15. The penalty was only notified to his team at 15:46:30, on lap 58, 31 minutes later; the limit was 25 minutes.",
+    "source": "FIA International Court of Appeal, ruling of 27 July 1998 (fia.com, 1998-ica-27-07.pdf)"
+   },
+   {
+    "claim": "The finish line 'is a single line which crosses both the track and the pit lane' (Article 14); crossing it in the pit lane was not prohibited. His pit was on the far side of the line. He stopped on lap 60 and won by 22 seconds.",
+    "source": "FIA International Court of Appeal, 27 July 1998"
+   },
+   {
+    "claim": "The note cited an article for adding 10 seconds, and his team did not know whether it meant a stop. His rivals argued a stop would have cost 29 seconds. Penalties had to be served within 3 laps.",
+    "source": "FIA International Court of Appeal, 27 July 1998; Grandprix.com, 'Scandal at Silverstone'"
+   },
+   {
+    "claim": "The penalty was rescinded, the protest and the appeal failed, and the three stewards handed in their licences.",
+    "source": "FIA International Court of Appeal, 27 July 1998; Wikipedia '1998 British Grand Prix' citing Grandprix.com '...but the stewards got the axe'"
+   },
+   {
+    "claim": "Heavy rain and many spins, including the leader's.",
+    "source": "Wikipedia '1998 British Grand Prix' citing Autosport and BBC News"
+   }
+  ]
+ }
+}

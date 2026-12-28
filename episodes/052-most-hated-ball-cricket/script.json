@@ -1,0 +1,232 @@
+{
+ "title": "The Most Hated Ball in Cricket History",
+ "speed": 1.2,
+ "cb_speed": 1.2,
+ "pronounce": {
+  "McKechnie": "Muh-keck-nee"
+ },
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "music": {
+  "mood": "none"
+ },
+ "tail": 0.3,
+ "label": "CRICKET'S *DIRTIEST* TRICK",
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "hook": true,
+   "label": "CRICKET'S *DIRTIEST* TRICK",
+   "lines": [
+    {
+     "text": "He rolled the ball so nobody could hit it."
+    }
+   ]
+  },
+  {
+   "id": "setting",
+   "hold": 0.05,
+   "label": "MELBOURNE 1981",
+   "lines": [
+    {
+     "text": "It's nineteen eighty one, and Australia are playing New Zealand in a cricket final. Fifty thousand people are watching."
+    }
+   ]
+  },
+  {
+   "id": "stakes",
+   "hold": 0.05,
+   "label": "*1 BALL* LEFT",
+   "lines": [
+    {
+     "text": "There's one ball left, and New Zealand need six runs to draw level."
+    }
+   ]
+  },
+  {
+   "id": "six",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "There's only one way to get six from one ball. Smash it right out of the field, without a bounce."
+    }
+   ]
+  },
+  {
+   "id": "hero",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The man with the bat is Brian McKechnie. He also plays rugby for New Zealand, and he once beat Wales with a kick in the dying minutes."
+    }
+   ]
+  },
+  {
+   "id": "captain",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Australia's captain doesn't fancy the risk. So he walks over to the bowler, who happens to be his little brother, and tells him to roll it."
+    }
+   ]
+  },
+  {
+   "id": "warn",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The umpire warns Brian what's coming. Brian thinks he's joking."
+    }
+   ]
+  },
+  {
+   "id": "keeper",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Even Australia's own wicketkeeper is shaking his head."
+    }
+   ]
+  },
+  {
+   "id": "roll",
+   "hold": 0.05,
+   "label": "THE *LAST* BALL",
+   "lines": [
+    {
+     "text": "But little brother does as he's told. The ball trundles along the grass, Brian blocks it, and throws his bat away in disgust."
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Australia win, and the whole crowd starts booing."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So how on earth was that allowed?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, cricket began with everyone bowling underarm. Then overarm took over, but nobody ever crossed out the old way. The rules just said you had to warn the batsman first."
+    }
+   ]
+  },
+  {
+   "id": "physics",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "And a normal ball bounces up, so you can get your bat underneath it. A rolling ball never leaves the floor."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like trying to hit a home run off a bowling ball."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "label": "*BANNED*",
+   "lines": [
+    {
+     "text": "Underarm soon got banned. New Zealand's prime minister called it an act of cowardice, and said it was only right that Australia were wearing yellow."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So was it clever, or cowardly?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "none",
+   "character": "flat",
+   "narrator": "chatterbox_michael",
+   "format": "no_gary",
+   "premise": "true_history",
+   "look": "ricks",
+   "sets": "blender_baked",
+   "length": "as_needed",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "open_action": "action_0_5s",
+   "transitions": "glides_xf",
+   "ending_form": "cta_question",
+   "theme": "loophole",
+   "ending_cta": "pick_side",
+   "speed": 1.2,
+   "hook_form": "he_statement",
+   "post_time": "18:00",
+   "title_form": "superlative",
+   "ending": "loophole_wins",
+   "audience": "uk_global"
+  },
+  "hypothesis": "Batch of 10 on one idea: something everyone knows undone by one strange rule, trick or loophole (george 28 Dec). A trick anyone gets in one frame (a rolling ball), with 'how was that allowed?' held to the end.",
+  "scores": {
+   "fact": 5,
+   "arc": 4,
+   "hook": 5,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "1 Feb 1981, Melbourne Cricket Ground, third match of the World Series Cup final, about 53,000 people. New Zealand needed 7 to win and 6 to tie off the last ball. Greg Chappell told his younger brother Trevor to bowl it underarm along the ground; Brian McKechnie blocked it and threw his bat; Australia won by 6 runs and were booed.",
+    "source": "Wikipedia 'Underarm bowling incident of 1981' citing Cricinfo and The Canberra Times; Wisden Cricket Monthly, March 1981"
+   },
+   {
+    "claim": "Underarm was legal: Law 24 of the 1980 Code only made the bowler give notice of overarm or underarm, and the umpire tell the striker; failing to warn was a no-ball.",
+    "source": "Laws of Cricket 1980 Code, Law 24, Association of Cricket Statisticians and Historians"
+   },
+   {
+    "claim": "McKechnie thought the umpire was joking; wicketkeeper Rod Marsh shook his head and said don't do it.",
+    "source": "Bruce Edgar in the NZ Herald (2019, 2021); Trevor Chappell in ESPNcricinfo; The Guardian"
+   },
+   {
+    "claim": "McKechnie was a double All Black; his late penalty beat Wales 13-12 in Cardiff in 1978.",
+    "source": "NZHistory, 'Andy Haden dives to save rugby test'; NZ Herald"
+   },
+   {
+    "claim": "Cricket was bowled underarm at first; roundarm was legalised in 1835 and overarm in 1864, without underarm being removed.",
+    "source": "ESPNcricinfo, 'The evolution of bowling'"
+   },
+   {
+    "claim": "New Zealand prime minister Robert Muldoon: 'an act of true cowardice and I consider it appropriate that the Australian team were wearing yellow'. Underarm was then banned.",
+    "source": "Wisden Cricket Monthly, March 1981; The Citizen/AFP 2021; Wikipedia 'Underarm bowling'"
+   }
+  ]
+ }
+}
