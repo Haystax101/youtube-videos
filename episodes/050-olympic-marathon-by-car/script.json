@@ -25,7 +25,7 @@
    "label": "MARATHON *BY CAR*",
    "lines": [
     {
-     "text": "He's about to win the Olympic marathon. In a car."
+     "text": "He's about to win a running race. In a car."
     }
    ]
   },
@@ -34,7 +34,7 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "And the man who takes the medal off him is doing something far worse."
+     "text": "It's the Olympic marathon, and the man who beats him is doing something far worse."
     }
    ]
   },
@@ -181,12 +181,13 @@
    "title_form": "superlative",
    "ending": "better",
    "audience": "global",
-   "words": 248
+   "words": 249
   },
   "openings_tried": [
    "He came first in the Olympic marathon. By car.",
    "He's in the Olympic marathon. He's also in a car.",
-   "He's about to win the Olympic marathon. In a car. (picked: one man, one impossible moment, and you need to know if he gets away with it)"
+   "He's about to win the Olympic marathon. In a car.",
+   "He's about to win a running race. In a car. (picked: simplest, nothing to work out)"
   ],
   "hypothesis": "Everyone knows you have to RUN a marathon; the first man home came by car, and the real winner was on legal poison. One question (who won?) held to the end.",
   "scores": {
