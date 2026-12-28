@@ -56,6 +56,12 @@ all American). A 20:00 London scheduled task nudges george when a slot was misse
   scrolling for; record them in `experiment.openings_considered`.
 - Explain any sport rule a non-fan needs, in one plain line with an on-screen graphic (george worries about UK viewers).
 The "You see," spine is a baseline (it shows up in hits and flops alike), not what makes a winner.
+**Spoken lines (george, 2026-12-28):** when someone in the story says something ("No mask, no game"), the character
+says it on screen, with a moving mouth (sticky.js mouthTrack) and their own voice, separate from the narrator
+(`voices` per speaker; see README "Speaking characters"). Write such lines as dialogue beats, not narration.
+**Blurred camera flights (george, 2026-12-28: "looks really good, not dizzying. if careful, it can add dynamism"):**
+use a few per Short (~0.6 s motion-blurred flights) where they carry the viewer between places, then hold still on the
+action. Record `transitions: blur_flights`. Reusable code from thread "Try blurred camera flights clip".
 
 Each run repeats
 steps 2-7 once per Short: every one a different concept with its own episode number, its

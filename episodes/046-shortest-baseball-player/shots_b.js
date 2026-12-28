@@ -83,6 +83,7 @@ function paintBack(c, txt) { let tm = null; c.body.traverse(q => { if (!tm && q.
 // ---------------- props ----------------
 const CAKE_A = !!(SB && SB.cake), CAKE = pk('props.CAKE', 'props.cake') || X.addProp(CAKE_A ? SB.cake(THREE) : BB.cakeB(THREE));
 const cakeSet = (q) => CAKE.userData.set({ ...q, wheel: (q.roll || 0) / 0.3 });
+CAKE.traverse(q => { q.userData.noCheck = true; });
 const CM_ = CAKE.userData.marks || {}, CAKE_BED = CM_.inside ? CM_.inside.y : 0.62, CAKE_TOP = CM_.top ? (CM_.top.isVector3 ? CM_.top.y : CM_.top) : 2.46;
 const CAKE_YAW = CAKE_A ? Math.PI / 2 : 0, CAKE_BACK = CAKE_A && CM_.hitch ? Math.abs(CM_.hitch.z) - 0.4 : 1.75, cakeLid = () => (CAKE.userData.parts && CAKE.userData.parts.lid) || CAKE.userData.lid;
 const RISER = X.addProp((() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 1, 20), new THREE.MeshStandardMaterial({ color: '#d8d0c0', roughness: 0.7 })); const g = new THREE.Group(); m.position.y = -0.5; g.add(m); return g; })());
@@ -96,7 +97,7 @@ const PAPER = P_(BB.newspaper(THREE)), CONTRACT = P_(BB.paper(THREE)), CONTRACT2
 const CARD = X.addProp(BB.bigCard(THREE));
 const HATS = [...Array(12)].map((_, i) => P_(BB.hatProp(THREE, i)));
 const CAPH = P_((() => { const g = new THREE.Group(); const h = makeHat(THREE, 'flatcap', { color: BROWN, hatC: BROWN }); h.scale.setScalar(0.62); g.add(h); return g; })());
-const POCKET = X.addProp((() => { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.22, 0.03), new THREE.MeshStandardMaterial({ color: '#ffe680', roughness: 0.6 })); m.position.y = -0.11; g.add(m); return g; })());
+const POCKET = X.addProp((() => { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.22, 0.03), new THREE.MeshStandardMaterial({ color: '#ffe680', roughness: 0.6 })); m.position.y = -0.11; g.add(m); g.traverse(q => { q.userData.noCheck = true; }); return g; })());
 const DOTS = P_((() => { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }); for (let i = 0; i < 40; i++) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.09, 14), m); d.rotation.x = -Math.PI / 2; d.userData.inkClass = 'hidden'; g.add(d); } return g; })());
 const TAGS = ['GENIUS?', 'CHEATING?'].map((s, i) => { const sp = BB.label(THREE, s, { fill: i ? '#ff4a3a' : '#4af07a', h: 0.17, strokeW: 34 }); sp.material.depthTest = false; sp.renderOrder = 9; return X.addProp(sp); });
 const tagShow = (sp, pos, q) => { sp.visible = q > 0.01; sp.position.copy(pos); sp.scale.copy(sp.userData.base).multiplyScalar(Math.max(1e-3, q)); };
@@ -112,13 +113,13 @@ const flyBall = (b, a, z, t0, t1, t, arc = 0.6) => { if (t < t0 || t > t1 + 0.06
 
 // ===================================================================================================================
 // [7] "On game day, a giant birthday cake rolls onto the field, and out pops Eddie, wearing number one eighth."
-const T7 = TB(7), Tstop = wt(7, 'out', 0.55) - 0.12, Tpop = wt(7, 'pops', 0.6), Ted = wt(7, 'Eddie', 0.66), Tnum = wt(7, 'number', 0.8), T8 = TB(8);
+const T7 = TB(7), Tstop = wt(7, 'out', 0.55) - 0.3, Tpop = wt(7, 'out', 0.55) + 0.06, Ted = wt(7, 'Eddie', 0.66), Tnum = wt(7, 'number', 0.8), T8 = TB(8);
 const CZ = -3.6, CX0 = -15.5, CX1 = -3.4;
 const cakeX = (t) => { const k = clamp((t - T7 + 0.9) / (Tstop - T7 + 0.9)); return CX1 - (CX1 - CX0) * (1 - k) * (1 - k); };
 const cakeAt = (t) => PW(cakeX(t), GY(cakeX(t), CZ), CZ);
 const crowd7 = (t) => ({ cheer: 0.2 + 0.75 * ease(Tpop - 0.1, Tpop + 0.4, t), stand: lerp(0.15, 0.7, ease(T7, Tstop, t)) + 0.3 * ease(Tpop, Tpop + 0.5, t), hush: 0 });
 // Eddie inside the cake: hidden on the bed, then a riser lifts him so his chest clears the rim
-const eddieY = (t) => lerp(CAKE_BED, CAKE_TOP - 0.42 * ESC / 0.6, smooth(Tpop - 0.02, Tpop + 0.28, t));
+const eddieY = (t) => lerp(CAKE_BED, CAKE_TOP - 0.42 * ESC / 0.6, smooth(Tpop - 0.02, Tpop + 0.2, t));
 const stageCake = (t, o = {}) => { const c = cakeAt(t); CAKE.visible = true; CAKE.position.copy(c); CAKE.rotation.set(0, CAKE_YAW, 0); cakeSet({ lid: clamp((t - Tpop + 0.05) / 0.5), roll: cakeX(t) - CX0 });
   if (t < Tpop - 0.02 && cakeLid()) cakeLid().rotation.z = 0.06 * Math.sin(t * 40) * ease(Tstop - 0.1, Tpop, t);
   // groundsmen pushing at the back (the -x end)
@@ -140,8 +141,8 @@ const Tcake = wt(7, 'cake', 0.3);
 // B1c+B2: the lid pops, Eddie bursts up, arms high (the camera cranes up), then on 'number' he turns to wave at the stands
 // while the camera swings round behind him: "1/8" on his back, the crowd roaring beyond
 { const t0 = wt(7, 'and', 0.52), t1 = T8 + 0.17, Tturn = Tnum - 0.15;
-  shot(t0, 'day', camT(t0, (t) => { const c = CAKE.position, k = smooth(t0, Tpop + 0.5, t), o = smooth(Tturn - 0.1, t1, t);
-      const tg = c.clone().add(V(0, lerp(CAKE_TOP - 0.1, eddieY(t) + 0.66 * ESC / 0.6, k), 0)), a = lerp(150, 205, o) * D2R, r = lerp(lerp(4.6, 3.6, k), 2.9, o), y = lerp(lerp(-0.6, -0.15, k), -0.25, o);
+  shot(t0, 'day', camT(t0, (t) => { const c = cakeAt(t), k = smooth(t0, Tpop + 0.5, t), o = smooth(Tturn - 0.1, t1, t);
+      const tg = c.clone().add(V(0, lerp(CAKE_TOP - 0.1, eddieY(t) + 0.66 * ESC / 0.6, k), 0)), a = lerp(125, 205, o) * D2R, r = lerp(lerp(5.4, 4.2, k), 2.9, o), y = lerp(lerp(0.1, 0.0, k), -0.25, o);
       return { p: tg.clone().add(V(Math.sin(a) * r, y, Math.cos(a) * r)), l: tg.clone().add(V(0, 0.1 * (1 - o), 0)) }; }, 'ms'),
     (u, t) => { stageCake(t); const turn = smooth(Tturn, Tturn + 0.5, t); eddieInCake(t, lerp(2.6, 0.2, turn), turn > 0.05 ? 'wave' : 'cheer', [[t0, 'happy'], [Ted, 'grin'], [Tturn + 0.3, 'laugh']], { still: true, k2cam: lerp(0.5, 0, turn) }); },
     O({ place: N_PARK, dofType: 'ms', focusOn: EDDIE, crowd: crowd7 }));
@@ -150,7 +151,7 @@ const Tcake = wt(7, 'cake', 0.3);
 
 // ===================================================================================================================
 // [8] "Then he walks up to bat for real. The umpire stops the game, but Veeck hands over the contract."
-const E8a = PW(-3.2, 0, -2.6), E8b = BAT_M.clone().add(V(-0.05, 0, -0.1)); const E8b_w = PV(E8b);
+const E8a = PW(-2.4, 0, -1.5), E8b = BAT_M.clone().add(V(-0.05, 0, -0.1)); const E8b_w = PV(E8b);
 const Tw8 = wt(8, 'he', 0.08), Tbox = wt(8, 'The', 0.4);
 const ed8 = (t) => { const k = smooth(Tw8 - 0.25, Tbox, t), p = E8a.clone().lerp(E8b_w, k); return { p, k, d: k * E8a.distanceTo(E8b_w), yaw: yawOf(E8b_w.clone().sub(E8a)) }; };
 const BATYAW = Math.PI / 2;   // a right-handed batter faces +x (the plate), looking toward the mound (-z)
@@ -165,26 +166,26 @@ const batOnShoulder = (t) => { const h = hw(EDDIE, 'r'), dir = V(0.1, 0.8, -0.9)
 // B3: he struts to the plate with his toy bat, the camera tracking alongside at his height
 { const t0 = Tw8, t1 = Tbox;
   shot(t0, 'day', camT(t0, (t) => { const { p, yaw } = ed8(t), f = V(Math.sin(yaw), 0, Math.cos(yaw)), sd = V(f.z, 0, -f.x); return { p: p.clone().addScaledVector(f, 1.9).addScaledVector(sd, -1.25).add(V(0, 0.82, 0)), l: p.clone().addScaledVector(f, 0.2).add(V(0, 0.66, 0)) }; }, 'ms'),
-    (u, t) => { const { p, d, yaw, k } = ed8(t); if (k < 0.999) stroll(EDDIE, p, yaw, d, t, [[t0, 'smug'], [wt(8, 'real', 0.3), 'grin']], { k2cam: 0.55, step: 0.62, hl: [-0.2, 0.9, 0.2], hr: [0.24, 1.42, 0.12] }); else eddieAtBat(t, 'grin');
+    (u, t) => { const { p, d, yaw, k } = ed8(t); if (k < 0.999) stroll(EDDIE, p, yaw, d, t, [[t0, 'smug'], [wt(8, 'real', 0.3), 'grin']], { k2cam: 0.55, step: 0.95, hl: [-0.2, 0.9, 0.2], hr: [0.24, 1.42, 0.12] }); else eddieAtBat(t, 'grin');
       if (k < 0.999) batOnShoulder(t); homeTeam(t); place(PITCH, PV(MOUND), 0, 'idle', 'neutral', t, { k2cam: 0.3 }); },
     O({ place: N_PARK, dofType: 'ms', focusOn: EDDIE, crowd: () => ({ cheer: 0.55, stand: 0.6 }) })); }
 // B4a: the umpire straightens up and holds up both hands on 'stops'
 const Tst = wt(8, 'stops', 0.55), Tbut = wt(8, 'but', 0.65), Thand = wt(8, 'hands', 0.72), Tcon = wt(8, 'contract', 0.85), T9 = TB(9);
 const UMP2 = PV(UMP_M.clone().add(V(0.9, 0, -0.35)));
-const umpUp = (t) => smooth(Tst - 0.45, Tst - 0.05, t);
+const umpUp = (t) => smooth(Tst - 0.95, Tst - 0.05, t);
 { const t0 = Tbox, t1 = Tbut;
   shot(t0, 'day', camT(t0, (t) => { const k = smooth(t0, t1 + 0.2, t); return { p: UMP2.clone().add(V(lerp(1.0, 0.6, k), 1.3, lerp(-3.6, -3.1, k))), l: UMP2.clone().add(V(0.15, 1.15, -0.2)) }; }, 'fs'),
     (u, t) => { eddieAtBat(t, [[t0, 'focus'], [Tst + 0.1, 'surprised']], { turn: 0.5 * ease(Tst, Tst + 0.4, t) }); homeTeam(t, { noUmp: true, cexpr: t > Tst ? 'surprised' : 'neutral' });
       const ku = umpUp(t), p = PV(UMP_M).lerp(UMP2, ku), yaw = Math.PI + 0.55 * ku;
-      if (ku > 0.02 && ku < 0.98) stroll(UMP, p, yaw, ku * 1.0, t, 'sceptical', { k2cam: 0.5 }); else place(UMP, p, yaw, ku >= 0.98 ? 'stop' : 'idle', [[t0, 'sceptical'], [Tst, 'angry']], t, { k2cam: 0.55, accents: [Tst + 0.1], ...(ku >= 0.98 ? { hl: [-0.36, 1.62 + 0.04 * Math.sin(t * 10), 0.45], hr: [0.36, 1.62 - 0.04 * Math.sin(t * 10), 0.45] } : {}) }); },
+      if (ku > 0.02 && ku < 0.98) stroll(UMP, p, yaw, ku * 1.0, t, 'sceptical', { k2cam: 0.5, step: 0.75 }); else place(UMP, p, yaw, ku >= 0.98 ? 'stop' : 'idle', [[t0, 'sceptical'], [Tst, 'angry']], t, { k2cam: 0.55, accents: [Tst + 0.1], ...(ku >= 0.98 ? { hl: [-0.36, 1.62 + 0.04 * Math.sin(t * 10), 0.45], hr: [0.36, 1.62 - 0.04 * Math.sin(t * 10), 0.45] } : {}) }); },
     O({ place: N_PARK, dofType: 'fs', focusOn: UMP, crowd: (t) => ({ cheer: 0.5 * (1 - ease(Tst, Tst + 0.5, t)), hush: 0.5 * ease(Tst, Tst + 0.5, t), stand: 0.6 }) })); }
 // B4b: Veeck walks in and hands over the contract; the umpire reads it and shrugs
-const VE0 = PW(4.6, 0, -0.6), VE1 = PV(UMP_M.clone().add(V(1.85, 0, -0.9)));
+const VE1 = PV(UMP_M.clone().add(V(1.85, 0, -0.9))), VE0 = VE1.clone().add(V(1.3, 0, -0.5));
 const Tread = Tcon - 0.05, Tshrug = Math.min(T9 - 0.3, Tcon + 0.42);
 { const t0 = Tbut, t1 = T9;
   shot(t0, 'day', camT(t0, (t) => { const k = smooth(t0, t1, t), m = UMP2.clone().lerp(VE1, 0.5); return { p: m.clone().add(V(lerp(0.9, 0.5, k), 1.5, lerp(-3.9, -3.4, k))), l: m.clone().add(V(0.05, 1.3, 0)) }; }, 'ms'),
-    (u, t) => { const kv = smooth(t0 - 0.5, Thand - 0.15, t), vp = VE0.clone().lerp(VE1, kv), vy = yawOf(UMP2.clone().sub(VE1));
-      if (kv < 0.995) stroll(VEECK, vp, yawOf(VE1.clone().sub(VE0)), kv * VE0.distanceTo(VE1), t, 'grin', { k2cam: 0.6 });
+    (u, t) => { const kv = smooth(t0 - 0.55, Thand - 0.15, t), vp = VE0.clone().lerp(VE1, kv), vy = yawOf(UMP2.clone().sub(VE1));
+      if (kv < 0.995) stroll(VEECK, vp, yawOf(VE1.clone().sub(VE0)), kv * VE0.distanceTo(VE1), t, 'grin', { k2cam: 0.6, step: 0.75 });
       else place(VEECK, VE1, vy - 0.35, ease(Thand - 0.15, Thand + 0.1, t) < 1 || t < Tread ? 'offer' : 'hips', [[t0, 'grin'], [Tshrug, 'smug']], t, { k2cam: 0.55, k: ease(Thand - 0.2, Thand + 0.05, t), accents: [Thand] });
       place(UMP, UMP2, Math.PI + 0.55 + 0.45 * ease(t0, Thand, t), t > Tshrug ? 'shrug' : t > Tread ? 'hold' : 'stop', [[t0, 'angry'], [Thand, 'sceptical'], [Tread + 0.1, 'surprised'], [Tshrug, 'neutral']], t, { k2cam: 0.55, accents: [Thand, Tshrug] });
       // the contract: in Veeck's hand, across on 'hands', then held up to read
@@ -238,7 +239,7 @@ const hatsFly = (t, c) => HATS.forEach((h, i) => { const T0 = HATS_T(i); if (t <
 { const t0 = Tewalk - 0.06, t1 = T10, Tcap = Tcrowd - 0.05;
   shot(t0, 'day', camT(t0, (t) => { const d = runD(t), p = HW.clone().addScaledVector(LDIR, d), k = smooth(t0, t1, t); return { p: p.clone().addScaledVector(LDIR, lerp(2.2, 1.2, k)).addScaledVector(LSIDE, lerp(-1.9, -2.4, k)).add(V(0, lerp(0.85, 1.0, k), 0)), l: p.clone().addScaledVector(LDIR, 0.25).add(V(0, lerp(0.72, 0.95, k), 0)) }; }, 'ms'),
     (u, t) => { const d = runD(t), p = HW.clone().addScaledVector(LDIR, d), cap = ease(Tcap - 0.15, Tcap + 0.15, t);
-      stroll(EDDIE, p, yawOf(LDIR), d, t, [[t0, 'grin'], [t0 + 0.6, 'laugh']], { k2cam: 0.6, run: true, step: 0.6, hl: [-0.3, 1.1, 0.25], hr: cap > 0 ? [0.3, lerp(1.05, 1.95, cap), lerp(0.25, 0.1, cap)] : [0.3, 1.05, 0.25] });
+      stroll(EDDIE, p, yawOf(LDIR), d, t, [[t0, 'grin'], [t0 + 0.6, 'laugh']], { k2cam: 0.6, run: true, step: 1.15, hl: [-0.3, 1.1, 0.25], hr: cap > 0 ? [0.3, lerp(1.05, 1.95, cap), lerp(0.25, 0.1, cap)] : [0.3, 1.05, 0.25] });
       if (cap > 0.5) { if (EDDIE.hat) EDDIE.hat.visible = false; inHand(EDDIE, CAPH, 'r', V(0, 0.04, 0), [0, 0, 0.35 * Math.sin(t * 9)]); }
       if (PATH) { PATH.visible = true; PATH.position.copy(PARK.position); PATH.rotation.set(0, 0, 0); PATH.userData.set(ease(t0 - 0.2, t0 + 0.5, t)); } else showDots(t, t0 - 0.3);
       hatsFly(t); },
@@ -274,7 +275,7 @@ const official = (t, T, expr) => { const sy = stampY(t, T), hr = [0.12, 0.84 + s
     O({ place: N_OFF, xf: true, dofType: 'cu', focusOn: null, noFit: true })); }
 // B9b: VOID stamped on Eddie's contract on 'cancels'
 { const t0 = Tleague, t1 = Tand;
-  shot(t0, 'in', camT(t0, (t) => { const k = smooth(t0, t1, t); return { p: SLOT.clone().add(V(lerp(0.75, 0.6, k), lerp(0.85, 0.75, k), lerp(1.25, 1.05, k))), l: SLOT.clone().add(V(-0.05, lerp(0.4, 0.3, k), -0.3)) }; }, 'ms'),
+  shot(t0, 'in', camT(t0, (t) => { const k = smooth(t0, t1, t); return { p: SLOT.clone().add(V(lerp(0.8, 0.65, k), lerp(0.95, 0.88, k), lerp(1.45, 1.25, k))), l: SLOT.clone().add(V(-0.05, lerp(0.88, 0.8, k), -0.35)) }; }, 'ms'),
     (u, t) => { official(t, Tcanc, [[t0, 'sceptical'], [Tcanc, 'angry']]); CONTRACT.visible = true; CONTRACT.scale.setScalar(1); CONTRACT.position.copy(SLOT).add(V(-0.02, 0.0, 0)); CONTRACT.rotation.set(-Math.PI / 2, 0, 0.08); CONTRACT.userData.set({ stamp: 'VOID', k: ease(Tcanc - 0.01, Tcanc + 0.06, t), name: 'EDWARD GAEDEL' });
       if (t > Tcanc + 0.2) STAMPER.position.add(V(0.12 * ease(Tcanc + 0.2, Tcanc + 0.45, t), 0, -0.06 * ease(Tcanc + 0.2, Tcanc + 0.45, t))); },
     O({ place: N_OFF, dofType: 'ms', focusOn: OFFICIAL }));
@@ -353,12 +354,12 @@ const cardC = () => CARDP.clone().add(V(0, 1.6, 0)), toCamDir = HW.clone().sub(C
 // B12b: it flips to the stats; the gold PERFECT stamp on 'perfect'
 { const t0 = Tbut13, t1 = THe;
   shot(t0, 'day', camT(t0, (t) => { const k = smooth(t0, t1, t), c = cardC(); return { p: c.clone().addScaledVector(toCamDir, lerp(5.2, 4.3, k)).addScaledVector(cardSd, lerp(0.5, 0.15, k)).add(V(0, lerp(-0.2, -0.35, k), 0)), l: c.clone().add(V(0, lerp(0.0, -0.25, k), 0)) }; }, 'fs'),
-    (u, t) => { stageCard(t); }, O({ place: N_PARK, dofType: 'fs', focusOn: null, crowd: () => ({ cheer: 0.7, stand: 0.7 }) }));
+    (u, t) => { stageCard(t); }, O({ place: N_PARK, dofType: 'ws', focusOn: null, crowd: () => ({ cheer: 0.7, stand: 0.7 }) }));
   fx(Tperf + 0.12, 'sparkle', () => cardC().add(V(0, -0.95, 0)).addScaledVector(toCamDir, 0.35), 1.1); fx(Tperf + 0.3, 'sparkle', () => cardC().add(V(0.6, -0.7, 0)).addScaledVector(toCamDir, 0.35), 0.7); }
 // B12c: closer on the stats: OUTS 0 ringed on 'out'
 { const t0 = THe, t1 = T14;
-  shot(t0, 'day', camT(t0, (t) => { const k = smooth(t0, t1, t), c = cardC().add(V(0, 0.1, 0)).addScaledVector(cardSd, 0.32); const f = c.clone().addScaledVector(toCamDir, 0.27); return { p: f.clone().addScaledVector(toCamDir, lerp(3.3, 2.9, k)).addScaledVector(cardSd, lerp(-0.4, -0.2, k)), l: f }; }, 'fs'),
-    (u, t) => { stageCard(t); }, O({ place: N_PARK, dofType: 'ms', focusOn: null, crowd: () => ({ cheer: 0.7, stand: 0.7 }) })); }
+  shot(t0, 'day', camT(t0, (t) => { const k = smooth(t0, t1, t), c = cardC().add(V(0, 0.1, 0)).addScaledVector(cardSd, 0.32); const f = cardC().add(V(0, -0.1, 0)).addScaledVector(toCamDir, 0.27); return { p: f.clone().addScaledVector(toCamDir, lerp(4.9, 4.5, k)).addScaledVector(cardSd, lerp(-0.2, -0.1, k)), l: f }; }, 'ws'),
+    (u, t) => { stageCard(t); }, O({ place: N_PARK, dofType: 'ws', focusOn: null, crowd: () => ({ cheer: 0.7, stand: 0.7 }) })); }
 
 // ===================================================================================================================
 // [14] "Genius move or cheating? Tell me in the comments."   Eddie on first base waving his cap to the lens; tags pop
@@ -378,9 +379,9 @@ const MYCAST = [EDDIE, VEECK, PITCH, CATCH, UMP, ...CREW, OFFICIAL, ...QUEUE, SE
 const isA = (c) => !!(P && [pk('EDDIE', 'ED', 'cast.eddie'), pk('VEECK', 'VE', 'cast.veeck'), pk('PITCHER', 'PI', 'cast.pitcher'), pk('CATCHER', 'CA', 'cast.catcher'), pk('UMP', 'UM', 'cast.ump')].includes(c));
 for (const sh of X.S) { const f = sh.act; if (!MINE.has(sh)) continue;
   sh.act = (u, t) => { if (P && P.helpers && P.helpers.props0) P.helpers.props0(); if (CATCH.userData && CATCH.userData.mask) CATCH.userData.mask(true); for (const c of MYCAST) { c.head.rotation.set(0, 0, 0); c.body.rotation.set(0, 0, 0); if (c.hat) c.hat.visible = true; }
-    EDDIE.root.scale.setScalar(ESC); TINY.root.scale.setScalar(0.2); QM.visible = QSH.visible = false; f(u, t); }; }
+    EDDIE.root.scale.setScalar(ESC); TINY.root.scale.setScalar(0.2); CAKE.traverse(q => { q.userData.noCheck = true; }); POCKET.traverse(q => { q.userData.noCheck = true; }); QM.visible = QSH.visible = false; f(u, t); }; }
 const mineInside = () => [...(EDDIE.root.visible && CAKE.visible && RISER.visible ? [{ item: EDDIE.root, container: (CAKE.userData.parts && CAKE.userData.parts.walls) || CAKE }] : []), ...(TINY.root.visible && POCKET.visible && TINY.root.scale.x < 0.3 ? [{ item: TINY.root, container: POCKET }] : [])];
 if (X.INSIDE) X.INSIDE.push(mineInside); else setTimeout(() => { const Q = window.QA; if (!Q) return; const prev = Q.inside; Q.inside = () => [...(typeof prev === 'function' ? prev() : (prev || [])), ...mineInside()]; }, 0);
-X.B046 = { CAKE, CARD, EDDIE };
+X.B046 = { CAKE, CARD, EDDIE }; window.B046 = X.B046;
 if (window.BDBG) { const M = X.S.filter(s => s.t >= TB(7) - 1e-6); console.error('BSHOTS ' + M.map((s, i) => s.t.toFixed(2) + '+' + (((M[i + 1] ? M[i + 1].t : DUR) - s.t).toFixed(2))).join(' ')); }
 }
