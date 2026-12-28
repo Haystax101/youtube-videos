@@ -1,0 +1,226 @@
+{
+ "title": "The shortest player in baseball history",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.28,
+ "cb_speed": 1.28,
+ "tail": 0.1,
+ "music": {
+  "mood": "none"
+ },
+ "pronounce": {
+  "Gaedel": "Gay-dell",
+  "Veeck": "Veck"
+ },
+ "label": "TOO *SMALL*",
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "hook": true,
+   "label": "TOO *SMALL*",
+   "lines": [
+    {
+     "text": "This baseball player was so small, nobody could throw the ball to him."
+    },
+    {
+     "text": "And it was totally allowed."
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "In baseball, the pitcher must throw the ball through a box called the strike zone, from the batter's knees up to his chest."
+    }
+   ]
+  },
+  {
+   "id": "walk",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Miss that box four times, and the batter gets to walk to first base for free."
+    }
+   ]
+  },
+  {
+   "id": "browns",
+   "hold": 0.05,
+   "label": "1951",
+   "lines": [
+    {
+     "text": "Nineteen fifty one. The Saint Louis Browns are the worst team in the league, and their stadium is almost empty."
+    }
+   ]
+  },
+  {
+   "id": "veeck",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Their new owner, Bill Veeck, reads the rule book and spots something nobody ever wrote down."
+    }
+   ]
+  },
+  {
+   "id": "eddie",
+   "hold": 0.05,
+   "label": "3 FT 7 IN",
+   "lines": [
+    {
+     "text": "There's no rule about how tall a player has to be. So he secretly signs Eddie Gaedel, who is three foot seven."
+    }
+   ]
+  },
+  {
+   "id": "crouch",
+   "hold": 0.05,
+   "label": "*1.5 INCHES*",
+   "lines": [
+    {
+     "text": "He teaches Eddie to crouch, until his strike zone is just one and a half inches tall."
+    }
+   ]
+  },
+  {
+   "id": "cake",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "On game day, a giant birthday cake rolls onto the field, and out pops Eddie, wearing number one eighth."
+    }
+   ]
+  },
+  {
+   "id": "bat",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then he walks up to bat for real. The umpire stops the game, but Veeck hands over the contract."
+    }
+   ]
+  },
+  {
+   "id": "pitches",
+   "hold": 0.05,
+   "label": "*BALL FOUR*",
+   "lines": [
+    {
+     "text": "The pitcher can't stop laughing. Four throws, all too high. Eddie walks to first, and the crowd goes wild."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So why has no team ever tried this again?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "label": "*BANNED*",
+   "lines": [
+    {
+     "text": "You see, the very next day, the league cancels Eddie's contract, and from then on, every new player has to be approved first."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like winning hide and seek by hiding inside the seeker's pocket. Clever, but never again."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "label": "*PERFECT*",
+   "lines": [
+    {
+     "text": "Eddie never played again. But he retired with a perfect record. He never once got out."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.0,
+   "lines": [
+    {
+     "text": "Genius move or cheating? Tell me in the comments."
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "ending_cta": "pick_side",
+   "speed": 1.28,
+   "hook_form": "question",
+   "post_time": "19:00",
+   "title_form": "story",
+   "character": "flat_only",
+   "music": "none",
+   "sound": "sfx_only",
+   "idea_format": "rule_twist",
+   "audience": "us_mainstream",
+   "open_action": "action_0_5s",
+   "transitions": "glides_xf",
+   "ending_form": "cta_question",
+   "narrator": "chatterbox_michael",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "better",
+   "look": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d"
+  },
+  "ending_cta": "pick_side",
+  "hypothesis": "Loophole batch (george 28 Dec): something everyone knows (baseball) undone by one missing rule (no minimum height). First frame: a 3 ft 7 in man at a major league plate in a packed stadium, readable with sound off. Explains the strike zone for non-fans. character arm was model3d, but the batch uses flat characters (coordinator brief), so flat_only.",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 5,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "On 19 Aug 1951, in the second game of a doubleheader against Detroit at Sportsman's Park, St. Louis Browns owner Bill Veeck sent 3 ft 7 in Eddie Gaedel up as a pinch-hitter, wearing number 1/8.",
+    "source": "Wikipedia 'Eddie Gaedel' citing AP (Youngstown Vindicator, 20 Aug 1951) and Veeck, Veeck as in Wreck (1962)"
+   },
+   {
+    "claim": "Veeck coached Gaedel to crouch, giving a strike zone he measured at 1.5 inches; Gaedel jumped out of a papier-mache birthday cake between games, celebrating the American League's 50th season.",
+    "source": "Wikipedia 'Eddie Gaedel'; Sports Illustrated Vault 'Short hitter, long memory' (1996); MLB.com Cut4"
+   },
+   {
+    "claim": "The umpire queried it and was shown the contract; pitcher Bob Cain, laughing, threw four straight balls, all high; Gaedel walked and was replaced by pinch-runner Jim Delsing; 18,369 fans.",
+    "source": "Sports Illustrated Vault (1996); Baseball-Reference Bullpen 'Bob Cain'; Wikipedia 'Eddie Gaedel'"
+   },
+   {
+    "claim": "AL president Will Harridge voided Gaedel's contract the next day, saying Veeck was making a mockery of the game; afterwards contracts had to be approved before a player could appear. Gaedel's only plate appearance was a walk, so his on-base percentage is 1.000.",
+    "source": "Wikipedia 'Eddie Gaedel'; Baseball-Reference"
+   }
+  ],
+  "openings_considered": [
+   "Why was this baseball player too small to pitch to?",
+   "This baseball player was so small, nobody could throw the ball to him. (chosen: one person, act plus contradiction, a 10-year-old gets it)",
+   "A team owner found a loophole three foot seven tall."
+  ]
+ }
+}
