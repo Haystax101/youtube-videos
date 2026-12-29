@@ -90,6 +90,9 @@ def beds(ref, a, b, g, lo=80, hi=3500, start=0.0, fi=0.35, fo=0.35, r=1.0):   # 
     if b - a < 0.1: return
     x = cut(ref, start, b - a, r)
     if x is not None: x = band(x, lo, hi); put(bed, fade(x / (np.sqrt(np.mean(x ** 2)) + 1e-9), fi, fo), a, g)
+def murmur(a, b, g, start=0.0, fi=0.35, fo=0.35, hi=1700):   # a big crowd's talk: one clean chatter recording, slowed, muffled and layered so no words come through
+    # Not used on purpose: see NOT TO REUSE in prototypes/ricks-look/README.md
+    for k, (r, st, q) in enumerate(((0.86, 5, 0.62), (0.74, 27, 0.58), (0.8, 46, 0.52))): beds('tavern:651364', a, b, q * g, 110, hi - 200 * k, (st + start) % 52, fi, fo, r)
 def peakat(x, nth=0):   # index of the onset of the nth-loudest moment
     w = SR // 50; e = np.sqrt(box(x ** 2, w)); q = e[::w]; got = []
     for i in np.argsort(q)[::-1]:
@@ -156,13 +159,13 @@ def peakat(x, nth=0):   # remembered per recording: the search over a long file 
     return _pc[id(x), nth]
 # ---- cricket
 def stadium(a, b, g=1.0, start=0.0, fi=0.35, fo=0.35):   # fifty thousand people murmuring in the sun
-    beds('crowd:160423', a, b, 0.06 * g, 120, 2800, start, fi, fo); beds('cheer:563011', a, b, 0.03 * g, 150, 2200, start % 8, fi, fo, 0.8); beds('tavern:178525', a, b, 0.025 * g, 150, 2200, start, fi, fo)
+    murmur(a, b, 0.06 * g, start, fi, fo, 2100); beds('crowd:264377', a, b, 0.033 * g, 130, 1700, start % 9, fi, fo, 0.7); beds('cheer:678541', a, b, 0.03 * g, 150, 2200, start % 8, fi, fo, 0.8); murmur(a, b, 0.025 * g, start, fi, fo)
 def roar(a, peak, b, g, start=4.0):   # a stadium roar rising to `peak` and dying by b
-    shape('cheer:563011', a, b, [(a, 0.0), (peak, 0.16 * g), (peak + 0.4 * (b - peak), 0.11 * g), (b, 0)], 150, 3300, start % 6)
+    shape('cheer:678541', a, b, [(a, 0.0), (peak, 0.16 * g), (peak + 0.4 * (b - peak), 0.11 * g), (b, 0)], 150, 3300, start % 6)
     shape('crowd:811103', a, b, [(a, 0.0), (peak, 0.09 * g), (b, 0)], 150, 3000, 6.0 + start % 4)
 def boo(a, peak, b, g, seed=0):   # thousands going "boooo": recorded massed shouts slowed to a dark "oo", over many low voices on the same vowel
     E_ = lambda q: [(a, 0.0), (a + 0.35 * (peak - a), 0.4 * q), (peak, q), (peak + 0.6 * (b - peak), 0.75 * q), (b, 0)]
-    shape('scream:759458', a, b, E_(0.13 * g), 90, 1000, 0.3, 0.55); shape('cheer:866009', a, b, E_(0.09 * g), 90, 1100, 0.2 + 0.4 * seed, 0.5); shape('cheer:563011', a, b, E_(0.08 * g), 90, 1500, 3, 0.62)
+    shape('scream:759458', a, b, E_(0.13 * g), 90, 1000, 0.3, 0.55); shape('cheer:480755', a, b, E_(0.09 * g), 90, 1100, 0.2 + 0.4 * seed, 0.5); shape('cheer:678541', a, b, E_(0.08 * g), 90, 1300, 3, 0.6)
     n = max(2, int((b - a) / 0.6)); u = np.array([p[0] for p in E_(1)]); v = np.array([p[1] for p in E_(1)])
     for j in range(n):   # overlapping waves of voices so it breathes
         at = a + (b - a) * j / n; d = min(1.8, b - at); q = float(np.interp(at + d * 0.4, u, v))
@@ -214,7 +217,7 @@ mk3, ru3, wl3, ki3, mi3 = WT(3, 'mckechnie'), WT(3, 'rugby'), WT(3, 'wales'), WT
 stadium(S(3) - 0.1, ru3 + 0.15, 0.95, 55); cloth(WT(3, 'man'), 0.3, 0.3)
 for j, t in enumerate((WT(3, 'bat'), WT(3, 'bat') + 0.3, mk3 + 0.1)): softblock(t, 0.55); cue(f'bat taps the crease {j + 1}', t)
 clap(mk3, WT(3, 'zealand') + 0.6, 0.8); cue('applause (McKechnie)', mk3)
-beds('crowd:811103', ru3 - 0.15, S(4) + 0.05, 0.05, 150, 2600, 6); beds('crowd:691975', ru3 - 0.15, S(4) + 0.05, 0.035, 120, 2600, 16)
+beds('crowd:811103', ru3 - 0.15, S(4) + 0.05, 0.05, 150, 2600, 6); beds('crowd:264377', ru3 - 0.15, S(4) + 0.05, 0.035, 120, 2600, 3, r=0.8)
 for j in range(4): rec('footsteps_forest:452064', ki3 - 0.86 + 0.2 * j, 0.35 + 0.07 * j, 0.2, 80, 2200, j, 1.0)
 cue('rugby run-up', ki3 - 0.86); place(thump(82, 0.35, 0.09), ki3, 0.95); rec('impact:477413', ki3, 0.65, 0.2, 60, 3200); rec('fall:667391', ki3, 0.7, 0.3, 50, 2500); cue('RUGBY KICK THUMP (kick)', ki3)
 whizz(ki3 + 0.08, 0.4, 0.6, 0.75); roar(ki3 + 0.25, mi3 - 0.05, S(4) + 0.3, 1.25, 2); cue('roar, it goes over (minutes)', mi3)
@@ -263,13 +266,13 @@ whizz(WT(11, 'bat') - 0.05, 0.5, 0.36, 0.95, 'whoosh:794818'); bat(ub11 + 0.05, 
 duck(rl11, fl11, 0.35, 0.25); trundle(rl11 - 0.05, fl11 + 0.05, 1.2, 9, 6, 1); cue('trundle (rolling)', rl11); whizz(nv11 + 0.02, 0.4, 0.36, 0.95, 'whoosh:794818', 1); cue('bat swings over it (never)', nv11); softblock(fl11 + 0.08, 0.6); cue('ball stops (floor)', fl11 + 0.08)
 # ==== 12 HOME RUN OFF A BOWLING BALL
 tr12, hr12, bw12, bl12 = WT(12, 'trying'), WT(12, 'home'), WT(12, 'bowling'), WT(12, 'ball')
-beds('tavern:178525', S(12) - 0.1, S(13) + 0.1, 0.045, 150, 2400, 40); beds('hum:432712', S(12) - 0.1, S(13) + 0.1, 0.025, 90, 1200, 5); lane(S(12) - 0.05, bl12 - 0.02, 0.95); cue('BOWLING BALL ROLLS', S(12))
+murmur(S(12) - 0.1, S(13) + 0.1, 0.045, 40); beds('hum:432712', S(12) - 0.1, S(13) + 0.1, 0.025, 90, 1200, 5); lane(S(12) - 0.05, bl12 - 0.02, 0.95); cue('BOWLING BALL ROLLS', S(12))
 whizz(hr12, 0.5, 0.4, 0.8, 'whoosh:794818', 1); cue('baseball swing misses (home run)', hr12); pins(bl12, 1.0); cue('PINS (ball)', bl12)
 # ==== 13 BANNED; the prime minister; yellow
 bn13, pm13, fu13, cw13, ri13, yl13 = WT(13, 'banned'), WT(13, 'prime'), WT(13, 'furious'), WT(13, 'cowardice', end=True) + 0.05, WT(13, 'right'), WT(13, 'yellow')   # cw13: just after his line
 beds('tavern:455732', S(13) - 0.1, pm13 + 0.2, 0.03, 150, 1800, 2); beds('hum:432712', S(13) - 0.1, S(14) + 0.1, 0.02, 90, 1200, 20); paper(S(13) + 0.1, 0.5, 0.4, 1); cue('rulebook opened', S(13) + 0.1)
 whizz(bn13 - 0.24, 0.35, 0.26); stamp(bn13, 1.15); cue('RUBBER STAMP (banned)', bn13); shape('crowd:811103', bn13 + 0.1, pm13 + 0.4, [(bn13 + 0.1, 0), (bn13 + 0.35, 0.07), (pm13 + 0.4, 0)], 150, 3000, 6)
-beds('hum:432712', pm13 - 0.1, WT(13, 'australia') - 0.1, 0.035, 90, 1600, 30); beds('crowd:160423', pm13 - 0.1, WT(13, 'australia') - 0.1, 0.035, 500, 2300, 33, r=1.1); cue('living room, the match booing on the TV', pm13); stadium(WT(13, 'australia') - 0.1, S(14) + 0.1, 0.9, 22)
+beds('hum:432712', pm13 - 0.1, WT(13, 'australia') - 0.1, 0.035, 90, 1600, 30); beds('crowd:264377', pm13 - 0.1, WT(13, 'australia') - 0.1, 0.035, 500, 2300, 4, r=0.8); cue('living room, the match booing on the TV', pm13); stadium(WT(13, 'australia') - 0.1, S(14) + 0.1, 0.9, 22)
 for t, q in ((fu13 + 0.08, 0.6), (cw13, 0.85)): rec('impact:799644', t, 0.7 * q, 0.25, 70, 2600); place(thump(100, 0.2, 0.05), t, 0.4 * q); cue('fist on the desk (furious, after cowardice)', t)
 gasp(cw13 + 0.1, 0.35, 1.05)
 whizz(ri13, 0.3, 0.3, 1.1); laugh(yl13 - 0.1, 0.95, S(14) - yl13 + 0.4, 33.5); cue('crowd laughs (yellow)', yl13 - 0.1)
