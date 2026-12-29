@@ -128,5 +128,13 @@ else:
     area((-3.2,-.6,3.6),(0,0,1.3),.5,3.4,210,(.86,.94,1));area((3.2,1.2,3.2),(0,0,1.4),.4,3.4,260);area((-1.2,-4.6,3.8),(0,0,1.2),2.4,1.2,70);area((-2.4,2.2,1.4),(0,0,1.3),.3,3,120,(.7,1,.25))
     look((-.75,-8.2,2.0),(.05,0,1.02),58,2.8,(-.2,-.9,1.8))
 sc.render.engine='CYCLES';cy=sc.cycles;cy.samples=spp;cy.use_denoising=True;cy.denoiser='OPENIMAGEDENOISE';cy.adaptive_threshold=.03;cy.max_bounces=8;cy.transparent_max_bounces=8;cy.sample_clamp_indirect=4;cy.caustics_reflective=cy.caustics_refractive=False
+import os
+def gpu():      # GPU=1 on a Mac: Metal
+    pr=bpy.context.preferences.addons['cycles'].preferences;pr.compute_device_type='METAL';pr.get_devices()
+    for d in pr.devices:d.use=d.type=='METAL'
+    cy.device='GPU';cy.denoising_use_gpu=True;print('DEVICES',[(d.name,d.type,d.use) for d in pr.devices])
+if os.environ.get('GPU'):gpu()
+if os.environ.get('EEVEE'):
+    sc.render.engine='BLENDER_EEVEE' if 'BLENDER_EEVEE' in sc.render.bl_rna.properties['engine'].enum_items else 'BLENDER_EEVEE_NEXT';sc.eevee.taa_render_samples=spp;sc.eevee.use_raytracing=True;sc.eevee.use_shadows=True
 sc.render.resolution_x=1080;sc.render.resolution_y=1920;sc.render.resolution_percentage=pc;sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.render.filepath=out
 t=time.time();bpy.ops.render.render(write_still=True);print('SECONDS',round(time.time()-t,1))
