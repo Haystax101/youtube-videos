@@ -189,5 +189,7 @@ All are CC0 in `sfx-v1`, but what is audible in them is a problem (each one's Fr
 - `tavern:178525`: a London pub with music in the background.
 - `cheer:400589`: a chanted word.
 
+Licence is fine, but wrong for a happy crowd: `cheer:563011` ("people screaming in agony when charging into battle") and `cheer:866009` (one AI-generated war cry). Taken out of 052 and 053.
+
 Use instead: `crowd:264377` (football-match extras) and `cheer:678541` / `cheer:480755` for cheering; `tavern:651364` for chatter, slowed, muffled and layered so no words come through (`murmur` in 045's
 `mixep.py`, `stadium` in 048's).

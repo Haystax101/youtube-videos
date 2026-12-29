@@ -92,6 +92,9 @@ def beds(ref, a, b, g, lo=80, hi=3500, start=0.0, fi=0.35, fo=0.35, r=1.0):   # 
     if b - a < 0.1: return
     x = cut(ref, start, b - a, r)
     if x is not None: x = band(x, lo, hi); put(bed, fade(x / (np.sqrt(np.mean(x ** 2)) + 1e-9), fi, fo), a, g)
+def murmur(a, b, g, start=0.0, fi=0.35, fo=0.35, hi=1700):   # a big crowd's talk: one clean chatter recording, slowed, muffled and layered so no words come through
+    # Not used on purpose: see NOT TO REUSE in prototypes/ricks-look/README.md
+    for k, (r, st, q) in enumerate(((0.86, 5, 0.62), (0.74, 27, 0.58), (0.8, 46, 0.52))): beds('tavern:651364', a, b, q * g, 110, hi - 200 * k, (st + start) % 52, fi, fo, r)
 def peakat(x, nth=0):   # index of the onset of the nth-loudest moment
     w = SR // 50; e = np.sqrt(box(x ** 2, w)); q = e[::w]; got = []
     for i in np.argsort(q)[::-1]:
@@ -200,9 +203,9 @@ def idle(a, b, g, blips=(), seed=0):   # waiting in the pits: a lumpy idle, with
 # ---- the rest of the circuit
 def rain(a, b, g=1.0, start=9.0, fi=0.3, fo=0.3):   # heavy rain on the pit roof, water running, far thunder under it
     beds('rain:666624', a, b, 0.062 * g, 150, 2900, 8 + start % 10, fi, fo); beds('rain:856405', a, b, 0.02 * g, 90, 1200, 25 + start, fi, fo); beds('water:645909', a, b, 0.012 * g, 250, 2800, start, fi, fo)
-def crowd(a, b, g=1.0, start=5.0, fi=0.35, fo=0.35): beds('crowd:160423', a, b, 0.04 * g, 130, 2400, start, fi, fo); beds('cheer:563011', a, b, 0.02 * g, 150, 2200, start % 7, fi, fo, 0.85)
+def crowd(a, b, g=1.0, start=5.0, fi=0.35, fo=0.35): murmur(a, b, 0.04 * g, start, fi, fo, 2100); beds('crowd:264377', a, b, 0.022 * g, 130, 1700, start % 9, fi, fo, 0.7); beds('cheer:678541', a, b, 0.02 * g, 150, 2200, start % 7, fi, fo, 0.85)
 def roar(a, peak, b, g, start=4.0):
-    shape('cheer:563011', a, b, [(a, 0.0), (peak, 0.16 * g), (peak + 0.4 * (b - peak), 0.11 * g), (b, 0)], 150, 3300, start % 6); shape('crowd:811103', a, b, [(a, 0.0), (peak, 0.09 * g), (b, 0)], 150, 3000, 6.0 + start % 4)
+    shape('cheer:678541', a, b, [(a, 0.0), (peak, 0.16 * g), (peak + 0.4 * (b - peak), 0.11 * g), (b, 0)], 150, 3300, start % 6); shape('crowd:811103', a, b, [(a, 0.0), (peak, 0.09 * g), (b, 0)], 150, 3000, 6.0 + start % 4)
 def squeal(at, g, dur=0.8, r=1.0, st=25.85): rec('tyre:101347', at, g, dur, 350, 3600, r=r, start=st, fi=0.05, fo=dur * 0.4)
 def splash(at, g, k=0): rec('splash:390391', at, g, 0.6, 120, 3400, k, 0.85, fi=0.015); place(thump(95, 0.2, 0.05), at, 0.3 * g)
 def spin(at, g, seed=0):   # a car losing it: revs flare, tyres squeal as it goes round, water
@@ -214,8 +217,8 @@ def radioclick(at, g, k=0, bus=None):   # the press (k=0, with its short beep) o
 def clock(at, g, k=0): place(tick((1900, 1650)[k % 2]), at, 0.55 * g); place(wood((760, 640)[k % 2]), at, 0.4 * g); rec('stamp:339012', at, 0.3 * g, 0.05, 400, 4500, k % 3)   # ONE tick
 def flagwave(at, g, n=3):
     for j in range(n): rec('sheets:435293', at + 0.17 * j, g * (1 - 0.15 * (j % 2)), 0.2, 150, 2800, j, 0.9)
-def garage(a, b, g=1.0, start=0.0, wet=0.45, fi=0.3, fo=0.3): beds('hum:432712', a, b, 0.03 * g, 90, 1400, start, fi, fo); beds('tavern:178525', a, b, 0.028 * g, 150, 2000, start + 10, fi, fo); rain(a, b, wet * g, start, fi, fo)
-def office(a, b, g=1.0, start=0.0, fi=0.3, fo=0.3): beds('hum:432712', a, b, 0.035 * g, 90, 1400, start, fi, fo); beds('tavern:178525', a, b, 0.04 * g, 150, 2200, start + 30, fi, fo); rain(a, b, 0.35 * g, start, fi, fo)
+def garage(a, b, g=1.0, start=0.0, wet=0.45, fi=0.3, fo=0.3): beds('hum:432712', a, b, 0.03 * g, 90, 1400, start, fi, fo); murmur(a, b, 0.028 * g, start + 10, fi, fo); rain(a, b, wet * g, start, fi, fo)
+def office(a, b, g=1.0, start=0.0, fi=0.3, fo=0.3): beds('hum:432712', a, b, 0.035 * g, 90, 1400, start, fi, fo); murmur(a, b, 0.04 * g, start + 30, fi, fo); rain(a, b, 0.35 * g, start, fi, fo)
 
 # ==== 0 HOOK: the red car dives off the track on the last lap; a rival screams past on the other side of the wall
 pu0, of0, tr0, la0, lp0, st0, wo0 = WT(0, 'pulled'), WT(0, 'off'), WT(0, 'track'), WT(0, 'last'), WT(0, 'lap'), WT(0, 'still'), WT(0, 'won')
