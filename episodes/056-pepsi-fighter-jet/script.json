@@ -1,0 +1,38 @@
+{
+ "title": "The biggest prize Pepsi ever offered was a fighter jet",
+ "style": "set3d", "look": "ricks", "noGary": true,
+ "narrator_engine": "chatterbox", "voices": {"narrator": "am_michael"},
+ "speed": 1.2, "cb_speed": 1.2, "tail": 0.1,
+ "music": {"mood": "none"},
+ "pronounce": {"Pepsi": "Pepsi", "Harrier": "Harrier"},
+ "label": "*7,000,000* POINTS",
+ "beats": [
+  {"id": "hook", "hold": 0.05, "hook": true, "label": "*7,000,000* POINTS", "lines": [{"text": "Try paying for a fighter jet with soda points."}, {"text": "One student actually did, and he had the money."}]},
+  {"id": "ad", "hold": 0.05, "label": "1996", "lines": [{"text": "Pepsi has a new TV advert. Drink Pepsi, collect points, and swap them for T-shirts and sunglasses."}]},
+  {"id": "jet", "hold": 0.05, "lines": [{"text": "Then, as a joke at the end, a teenager lands a real fighter jet outside his school. The price? Seven million points."}]},
+  {"id": "john", "hold": 0.05, "lines": [{"text": "A twenty one year old student called John Leonard watches it, and reads the small print."}]},
+  {"id": "print", "hold": 0.05, "label": "*10 CENTS*", "lines": [{"text": "Buried in the rules: if you're short of points, you can just buy them, for ten cents each."}]},
+  {"id": "maths", "hold": 0.05, "label": "*$700,000*", "lines": [{"text": "Seven million points, at ten cents, is seven hundred thousand dollars. And the jet is worth tens of millions."}]},
+  {"id": "cheque", "hold": 0.05, "lines": [{"text": "So John finds five investors, borrows the money, and posts Pepsi a cheque. Plus ten dollars for shipping."}]},
+  {"id": "no", "hold": 0.05, "label": "*NO*", "lines": [{"text": "Pepsi sends it straight back. So John takes Pepsi to court."}]},
+  {"id": "mystery", "hold": 0.05, "lines": [{"text": "So who was right, the student, or the soda company?"}]},
+  {"id": "see", "hold": 0.05, "lines": [{"text": "You see, the judge rules that no sensible person could think the advert was a real offer. A jet landing at school was obviously a joke."}]},
+  {"id": "analogy", "hold": 0.05, "lines": [{"text": "It's like suing a cereal company because their tiger never came to your house."}]},
+  {"id": "payoff", "hold": 0.05, "label": "*700,000,000*", "lines": [{"text": "But Pepsi didn't take any chances. They kept the advert, and changed the jet's price to seven hundred million points."}]},
+  {"id": "cta", "hold": 0.0, "lines": [{"text": "Fair ruling, or should he have got the jet?"}]}
+ ],
+ "experiment": {
+  "vars": {"ending_cta": "pick_side", "speed": 1.2, "hook_form": "dare", "post_time": "12:00", "title_form": "superlative", "character": "model3d", "music": "none", "sound": "sfx_only", "idea_format": "rule_twist", "audience": "global", "open_action": "action_0_5s", "transitions": "blur_flights", "ending_form": "cta_question", "narrator": "chatterbox_michael", "format": "no_gary", "premise": "true_history", "ending": "better", "look": "ricks", "structure": "ricks_spine", "camera": "ricks_glides", "style": "set3d"},
+  "ending_cta": "pick_side",
+  "openings_considered": ["Try paying for a fighter jet with soda points. One student actually did, and he had the money. (chosen: dare arm, one person, plain words)", "This student sent Pepsi a cheque for a fighter jet.", "A soda advert offered a fighter jet, so a student tried to buy one."],
+  "hypothesis": "First post-batch loophole Short (queue Q6): a brand everyone knows (Pepsi) undone by its own small print. Modern 1996 people, so the character arm model3d applies (generic 3D people; description says they are illustrations, not likenesses). First use of blur flights in a full Short (george approved 28 Dec 22:31), a few between places only.",
+  "scores": {"fact": 5, "arc": 5, "hook": 5, "pace": 4, "craft": 4},
+  "facts": [
+   {"claim": "In 1996 a Pepsi Stuff TV commercial ended with a teenager landing a Harrier jet at school, priced at 7,000,000 Pepsi Points; points could be bought for 10 cents each.", "source": "Leonard v. PepsiCo, Inc., 88 F. Supp. 2d 116 (S.D.N.Y. 1999); Wikipedia 'Leonard v. Pepsico, Inc.'; NYT 27 Mar 1996"},
+   {"claim": "John Leonard, a 21-year-old business student, borrowed from five investors and sent 15 points plus a cheque for $700,008.50, including $10 shipping and handling; Pepsi refused.", "source": "Wikipedia 'Leonard v. Pepsico, Inc.'; AOPA Pilot 2023; Mental Floss"},
+   {"claim": "Judge Kimba Wood ruled for PepsiCo in August 1999: no objective person could reasonably have concluded the commercial actually offered a Harrier jet; the Second Circuit affirmed in 2000.", "source": "88 F. Supp. 2d 116; 210 F.3d 88 (2d Cir. 2000)"},
+   {"claim": "The jet was worth tens of millions of dollars (reports range from $23m to $37.4m).", "source": "AOPA Pilot 2023; Netflix 'Pepsi, Where's My Jet?' explainer"},
+   {"claim": "Pepsi kept airing the ad but raised the jet to 700,000,000 points and added a 'just kidding' line.", "source": "Wikipedia 'Leonard v. Pepsico, Inc.' citing Wired 2020 and CBS News 2015"}
+  ]
+ }
+}

@@ -25,3 +25,13 @@ crowds that share textures: groups named `v_<atlas>_<nnn>` are baked once each a
 (3,000 fans cost the texture of 144; `G.userData.crowd(t, wild)` bobs them). Coordinates, page settings and screen plates: `NOTES.md` in each set folder.
 A stadium bake at `4096 2048 20` takes about 30 minutes on 4 cores. Cloth made with `S.grid` must wind toward the viewer (use the scripts' `hang`), or it bakes dark.
 Two boxes sharing a face plane bake black where they overlap: offset them.
+
+## Use a baked set in a new Short (template: `episodes/045-goalie-mask`)
+Sets ready to use: `dressing1959` (dressing room), `rink1959` (ice rink with a packed crowd, blank scoreboard plates), `snow1959` (snowy clearing with a cabin).
+1. Copy `episodes/045-goalie-mask/` (`mask.html`, `shots.js`, `rend.cjs`, `mixep.py`, `audio.sh`, `assets.txt`). In `shots.js`, `load(name, dir, sun, fog, light)` puts a set on the
+   page with the flags it needs (`indoor`, `baked`, `skipTone`...). Place people with `D(x, y, z)`, `R(...)`, `N(...)` (room, rink, snow) in the set's own metres.
+2. A new set: copy the nearest `*.py`, model on `bset.py`, preview from the shots' own angles, bake a draft, then the full bake (steps 1-3 above). Add an eye point for every
+   place a camera looks from, or those faces are missing. The page needs only the files in `sets/NAME/`; no Blender on the render runners.
+3. Things that must move or change (scoreboard digits, crowd bob, red lamps) stay separate objects or live planes on the page: see `PLATES`, `CROWD` and `reds` in 045's `shots.js`.
+4. **Credits:** models baked into a set are NOT listed by `A.creditLines()`. Add their CC BY lines to the video description by hand. For `dressing1959`: both lines in
+   `clip/CREDITS.txt`. For any other set, look up each `S.model('name')` in `../ricks-look/models/catalog.js`.

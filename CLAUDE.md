@@ -36,12 +36,39 @@ drops any of it. If `prototypes/ricks-look/look.js` or the 023 template is not o
 analytics steps only) and tell george. Never fall back to the plain sticky look (021/025 chain), the smol look or any
 older look below.
 
-**Shorts per day: up to 3** (george, 2026-11-24; fewer when the quality bar needs it). Each run repeats
+**Shorts per day: enough to fill 3 posting slots a day, 12:00, 15:30 and 19:00 London (george, 2026-12-28: "a new era";
+build every day whether or not earlier Shorts are posted; there is NO backlog pause any more, and Shorts from 045 and
+earlier don't count). Quality still wins: a day with fewer good Shorts beats a weak one. Every Short uses the approved
+idea (something everyone knows, undone by one strange rule, trick or loophole) and is checked against stories already
+used or being built (episodes/, `writing/sports-shortlist.md`). Keep a researched queue of at least 6 stories ahead
+of the builds in `writing/sports-shortlist.md`, with a mix of subjects (rugby, football, cricket, F1, everyday life, not
+all American). A 20:00 London scheduled task nudges george when a slot was missed while a finished Short waited.
+
+**Opening rules (george, 2026-12-28, after the goalie Short's opening "didn't hook at all"):**
+- The first frame shows ONE person, close enough to read, already doing the strange thing to one clear object, taken
+  from the story's peak. Never open on background or a general fact. By 3 s the picture shows the act or its result.
+- The first line is one sentence of about 8-17 words (the measured Ricks hook is 8-14): the act plus its contradiction,
+  no names, dates or places, in words a 10-year-old with no knowledge of the subject understands first time.
+  Good: "This man's job was getting hit in the face. And his boss wouldn't let him wear a mask."
+  Rejected: "One goalie. No spare. And he won't play." (too abstract).
+- The second line raises the stakes. It never restarts the story with a date or place.
+- Before building, write three or more openings and pick the one someone with no interest in the subject would stop
+  scrolling for; record them in `experiment.openings_considered`.
+- Explain any sport rule a non-fan needs, in one plain line with an on-screen graphic (george worries about UK viewers).
+The "You see," spine is a baseline (it shows up in hits and flops alike), not what makes a winner.
+**Spoken lines (george, 2026-12-28):** when someone in the story says something ("No mask, no game"), the character
+says it on screen, with a moving mouth (sticky.js mouthTrack) and their own voice, separate from the narrator
+(`voices` per speaker; see README "Speaking characters"). Write such lines as dialogue beats, not narration.
+**Blurred camera flights (george, 2026-12-28: "looks really good, not dizzying. if careful, it can add dynamism"):**
+use a few per Short (~0.6 s motion-blurred flights) where they carry the viewer between places, then hold still on the
+action. Record `transitions: blur_flights`. Reusable code from thread "Try blurred camera flights clip".
+
+Each run repeats
 steps 2-7 once per Short: every one a different concept with its own episode number, its
 own experiment knobs (vary them across the day's Shorts so each run tests several ideas),
 then deliver them all in one post (step 8),
 in the order george should upload them, with a suggested upload time for each, spread
-across the day (e.g. 12:00, 17:00, 20:00 London).
+in the 3 slots (12:00, 15:30, 19:00 London; the `post_time` arm picks which).
 
 1. `./setup.sh` (idempotent; downloads the free Kokoro TTS model if missing).
 2. Read `episodes/LOG.md` and `ideas.md`, then run the experiment loop (george, 2026-11-25:
@@ -164,11 +191,18 @@ across the day (e.g. 12:00, 17:00, 20:00 London).
      Add it with `tools/model-pack/README.md`.
      **Anything worn on the head (mask, helmet, glasses, hat; george, 2026-12-28: "the masks just don't fit the face"):** fit it with
      `prototypes/ricks-look/fit.js`, never by hand, and check it at every head turn with `fit-test.js` ("Things people wear" in the README there).
+     **Characters speak their own lines (george, 2026-12-28: "if someone is saying something, we can have them actually say it"):** on screen, own voice,
+     moving mouth; the narrator only sets it up. How-to: "Characters who speak their own lines" in `prototypes/ricks-look/README.md`.
+     **Blender-baked sets (george liked the first ones, 2026-12-28):** ready sets and how to use or build one are in `prototypes/blender-sets/README.md`; copy
+     `episodes/045-goalie-mask`. Models baked into a set need their credit lines added to the description by hand.
      Rules george set while iterating it:
      - Characters MOVE ABOUT all the time: never stand like statues. Use `c.place()` (weight shift and look-around
        turn on standing poses) and `c.walkTo()` for walks and runs in most shots.
      - Camera: held shots with a slow push and snap-zoom bursts on key words, smooth glides between subjects and
        5-frame crossfades on place or time changes. NO whip cuts (george 2026-11-30: dizzying; `CAM.limitWhips(S, 0)`).
+       **Motion-blurred camera flights** between places in one connected set are approved (george 2026-12-28: "looks really good, not
+       dizzying. if careful, it can add dynamism to the vids"): use `prototypes/ricks-look/flights.js` within the limits under "Camera
+       flights" in the README there. An option where the story moves through connected places, not a quota.
      - Sound is rich, not bare: ambient life under everything (crowd, birds, creaks, bells, diegetic
        singing or tunes where they fit) with effects only a little under the narration. Template levels:
        effects `0.24*tanh(fx*0.15/0.24)`, beds x0.55, no music; voice about 8.5 LU on top.
