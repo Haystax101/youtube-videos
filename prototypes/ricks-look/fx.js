@@ -98,5 +98,11 @@ export function makeFX(THREE, scene) {
     return { at, parts, update(t, on = true) { parts.forEach((p) => { const s = p.s; s.visible = on; if (!on) return; const k = ((t / P + p.ph) % 1 + 1) % 1;
       s.position.copy(at).addScaledVector(w, k * rise * 0.6).add(tmp.set(p.d * 0.3, k * rise, p.r * 0.3)); s.scale.setScalar((0.7 + 2.6 * k) * size * (0.8 + p.r * 0.4));
       s.material.opacity = Math.min(1, k * 8) * Math.min(1, (1 - k) * 2.2) * 0.92; s.material.rotation = p.d + k * p.d; }); } }; }
-  return { add, update, events, perMinute, LIFE, smokeColumn };
+  // optional: invisible discs behind solid smoke puffs, so the world's ink lines don't show through the smoke. Call after update(): FX.inkMask(cam, inkClass)
+  const discs = []; function inkMask(cam, inkClass) { let n = 0;
+    for (const ev of events) if (['dust', 'steam', 'smoke', 'impact'].includes(ev.type)) for (const { s } of ev.parts) { if (!s.visible || s.material.opacity < 0.55) continue;
+      let d = discs[n]; if (!d) { const m = new THREE.MeshBasicMaterial(); m.depthFunc = THREE.NeverDepth; m.colorWrite = false; d = discs[n] = new THREE.Mesh(new THREE.CircleGeometry(0.37, 24), m); d.userData.noCheck = d.userData.noFit = d.userData.noTone = true; inkClass(d, 'occluder'); d.frustumCulled = false; scene.add(d); }
+      d.visible = true; d.position.copy(s.position); d.quaternion.copy(cam.quaternion); d.scale.setScalar(s.scale.x); n++; }
+    for (; n < discs.length; n++) discs[n].visible = false; }
+  return { add, update, events, perMinute, LIFE, smokeColumn, inkMask };
 }

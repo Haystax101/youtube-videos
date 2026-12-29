@@ -126,7 +126,7 @@ const shinOf = (c) => () => c.root.localToWorld(V(0.1, 0.35, 0.1));
 // ================= SHOTS =================
 // shots_a.js beats 0-6 (hook, borders, radio, the fort, the principality, flag/passports/stamps/coins, warning shots); shots_b.js beats 7-13
 // Each exports async build(X) and pushes its shots with X.shot() in time order. Sets are placed 4 km apart by X.addSet.
-const X = { ENV, FLY, A, THREE, scene, cam, W, H, DUR, TL, SCRIPT, WORDS, V, clamp, lerp, ease, clean, WT, TB, D2R, RY, K, CAM, TONE, makeSticky, inkClass, at,
+const X = { renderer, ENV, FLY, A, THREE, scene, cam, W, H, DUR, TL, SCRIPT, WORDS, V, clamp, lerp, ease, clean, WT, TB, D2R, RY, K, CAM, TONE, makeSticky, inkClass, at,
   SETS, M_, wp, mk, mki, BEASTS, PROPS, CAST, std, frame, place, walkTo, S, shot, HEADUP, hold, fromCam, B2, FX, fx, yawTo, headOf,
   addSet(name, g) { g.position.set(SETX, 0, 0); SETX += 4000; SETS[name] = g; scene.add(g); g.updateMatrixWorld(true); return g; },
   addCast(c) { inkClass(c.root, 'occluder'); scene.add(c.root); c.root.visible = false; CAST.push(c); return c; },
@@ -193,7 +193,7 @@ function renderShot(si, t) {
   CAM.applyKick(cam, CAM.kickAt(t, KICKS));
   cam.updateMatrixWorld(true); if (G.userData.update) G.userData.update(t, s);   // after the camera is set: sets that cull by camera distance must see THIS frame's camera (frames render out of order)
   s.act(un, t);
-  const { flash } = FX.update(t, si) || { flash: 0 };
+  const { flash } = FX.update(t, si) || { flash: 0 }; FX.inkMask(cam, inkClass);
   L.whip(0, 0);
   const fwd = cam.getWorldDirection(V(0, 0, 0)), who = s.focusOn, eye = who && who.root.visible ? who.head.getWorldPosition(V(0, 0, 0)) : c.l;
   let dofT = s.dofType; if (s.dofSeq) for (const [tt, ty] of s.dofSeq) if (t >= tt) dofT = ty;

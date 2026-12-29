@@ -3,6 +3,7 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { makeExt } from '../ricks-look/extmodel.js';
 import * as CC from '../ricks-look/carchase.js';
+import { heroCar, nightEnv } from '../ricks-look/herocar.js';
 import { crowdCards } from '../ricks-look/ballpark1938.js';
 export async function build(X) {
 const { THREE, V, clamp, lerp, ease, WT, TB, shot, cam, DUR, fx, makeSticky, inkClass, K, A } = X; const PI = Math.PI, TAU = PI * 2;
@@ -35,20 +36,25 @@ const list = []; { const r = K.rng(4); for (let i = 0; i < 520; i++) { const a =
 const CROWD = crowdCards(THREE, list, { modern: true }); CROWD.material.color.set('#c9c4e6'); SQ.add(CROWD);
 SQ.userData.skipTone = [CROWD]; let cheer = 0.6; SQ.userData.update = (t) => CROWD.userData.update(t, cam.position, { cheer }); X.addSet('square', SQ);
 // ---------- cars ----------
-const pm = await EXT.load('v_porsche', 4.3, { ry: PI / 2, hide: /material_0|sticker|plate|wunderbaum/i, paint: { '^paint$|^coat$': '#f4f3ef' }, glass: 0.2 });
-{ pm.updateMatrixWorld(true); const v = V(0, 0, 0), kill = [];   // the roof panel comes off, with the mirror that hung from it
-  pm.traverse((m) => { if (!m.isMesh) return; if (m.material.name === 'black' && /_55|_23/.test(m.name + m.parent?.name) || /Cube_27|Cube\.004|Cube004/.test((m.parent?.name || '') + m.name)) { kill.push(m); return; } if (!/^(coat|paint|930_plastics|930_chromes|930_lights|glass)$/.test(m.material.name)) return;
-    const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, P = g.attributes.position, keep = []; for (let i = 0; i < P.count; i += 3) { let c = V(0, 0, 0); for (let j = 0; j < 3; j++) c.add(v.fromBufferAttribute(P, i + j).applyMatrix4(m.matrixWorld)); c.multiplyScalar(1 / 3); if (!(c.y > 1.1 && c.x > -0.62 && c.x < 0.36 && Math.abs(c.z) < 0.62)) keep.push(i, i + 1, i + 2); }
-    if (keep.length < P.count) { g.setIndex(keep); m.geometry = g.toNonIndexed(); } }); kill.forEach((m) => m.parent.remove(m)); }
-CC.SEATS.porsche = { driver: [-0.2, 0.3, -0.34], passenger: [-0.2, 0.3, 0.34], sc: 0.82 };
-const POR = await CC.carRig(X, 'porsche', { model: pm, mirror: false, hide: /^$/ }); X.addProp(POR);
+const PAINT = { color: '#fffaf0', emissive: new THREE.Color('#fff2dc'), emissiveIntensity: 0.16, metalness: 0.0, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.04, map: null };
+const GL_ = { color: '#0c1220', metalness: 0, roughness: 0.03, transparent: true, opacity: 0.2, depthWrite: false, env: 1.3 }, TYRE = { color: '#17171b', metalness: 0, roughness: 0.85 }, CHR = { color: '#e6e8ee', metalness: 1, roughness: 0.12 };
+const HEROES = {
+  singer: { glb: '/assets/ext/p_singer/car.glb', len: 4.25, ry: PI, wheel: /wheel.?fr/i, hide: /roof/i, open: { re: /windows|rubber|cabin|body_CAR/i, planes: [[1, 0, 0, 0.5], [0, 1, 0, -0.875], [-1, -0.98, 0, 1.25]] }, seats: { driver: [-0.3, 0.42, -0.36], passenger: [-0.3, 0.42, 0.36], sc: 0.8 },
+    mats: [[/CAR_PAINT$/, PAINT], [/CAR_PAINT\.001$/, { color: '#d8a24a', metalness: 1, roughness: 0.25 }], [/TIRES/, TYRE], [/\|GLASS$/, GL_], [/CHROME/, CHR], [/LEATHER/, { color: '#9a4f28', roughness: 0.6 }], [/BLACK|CARBON/, { color: '#1b1c22', metalness: 0.1, roughness: 0.45 }]] },
+  papa: { glb: '/assets/ext/p_papa/car.glb', len: 4.16, ry: PI / 2, wheel: /Felge/i, hide: /Cube_5|Circle_7/, seats: { driver: [-0.3, 0.42, -0.36], passenger: [-0.3, 0.42, 0.36], sc: 0.8 },
+    mats: [[/Lack/, PAINT], [/Gummi|Schwarz|006$/, TYRE], [/Glas$/, GL_], [/Chrome|\|material$/, CHR]] },
+  leys: { glb: '/assets/ext/p_leys/car.glb', len: 4.29, ry: -PI / 2, wheel: /^(ruiten0|Cylinder00[1567]|Tube0(01|09|10|11))/i, seats: { driver: [-0.3, 0.42, -0.36], passenger: [-0.3, 0.42, 0.36], sc: 0.8 },
+    mats: [[/CAR.*\|Default$/, PAINT], [/bandenmix/, TYRE], [/Material_101$/, GL_], [/dashbaord/, CHR]] },
+};
+const CARN = location.hash.slice(1) || 'singer', NENV = nightEnv(THREE, X.renderer), POR = await heroCar(X, GLTFLoader, { ...HEROES[CARN], env: NENV }); X.addProp(POR);
+for (const m of POR.userData.body.children) if (/rear_lights_RED/.test(m.name)) { const P = m.geometry.attributes.position, c = m.material.color, am = new THREE.Color('#ff8a1e'), a = []; for (let i = 0; i < P.count; i++) { const q = P.getX(i) > 0 ? am : c; a.push(q.r, q.g, q.b); } m.geometry.setAttribute('color', new THREE.Float32BufferAttribute(a, 3)); m.material.vertexColors = true; m.material.color = new THREE.Color('#ffffff'); }   // the model has red lamps at both ends: amber at the front
 CC.SEATS.lhd = { ...CC.SEATS.sedan_green, driver: [-0.12, 0.43, -0.38], passenger: [-0.12, 0.43, 0.38] };
 const COPS = []; for (let i = 0; i < 2; i++) { const c = await CC.carRig(X, 'lhd', { model: await A.loadModel('sedan_green', { color: '#f2f2f6' }), mirror: false, hide: /Numberplate|_np_/i }); X.addProp(c); COPS.push(c);
   const b = c.userData.body, bl = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.2, 20), new THREE.MeshBasicMaterial({ color: '#4f8dff' })); const ty = c.userData.box.max.y; bl.position.set(-0.25, ty + 0.1, 0); inkClass(bl, 'world'); b.add(bl);
   const st = tex(1024, 128, (x) => { x.fillStyle = '#2458c8'; x.fillRect(0, 0, 1024, 128); x.fillStyle = '#ffffff'; x.font = '800 100px Poppins'; x.textAlign = 'center'; x.fillText('POLICE', 512, 100); }); for (const s of [1, -1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.25), std('#fff', { map: st })); m.position.set(-0.3, 0.62, s * (c.userData.box.max.z + 0.004)); m.rotation.y = s > 0 ? 0 : PI; inkClass(m, 'none'); m.userData.noCheck = true; b.add(m); }
   c.userData.beacon = [bl, orb(V(-0.25, ty + 0.2, 0), 2.4, '#3f7dff', 1, b), pool(V(0, 0.03, 0), 9, 9, '#2f6bff', 0.7, c)]; }
 const lights = (c, y, z, x0) => { c.userData.head = []; for (const s of [1, -1]) { c.userData.head.push(orb(V(x0, y, s * z), 0.42, '#fff2c8', 0.9, c.userData.body)); orb(V(-x0, y + 0.06, s * z), 0.45, '#ff3020', 0.9, c.userData.body); } pool(V(x0 + 4.4, 0.03, 0), 8, 4.4, '#ffe9b0', 0.75, c); };
-lights(POR, 0.62, 0.6, 2.05); COPS.forEach((c) => lights(c, 0.66, 0.62, c.userData.box.max.x));
+lights(POR, 0.65, 0.61, 1.84); COPS.forEach((c) => lights(c, 0.66, 0.62, c.userData.box.max.x));
 const BUS = []; for (let i = 0; i < 2; i++) { const b = await A.loadModel('city_bus_1940s', {}); const bx = new THREE.Box3().setFromObject(b), s = bx.getSize(V(0, 0, 0)), g = new THREE.Group(); if (s.z > s.x) b.rotation.y = PI / 2; g.add(b); X.addProp(g); g.traverse((q) => { q.userData.noCheck = true; }); BUS.push(g); g.userData.len = Math.max(s.x, s.z); } console.error('bus', BUS[0].userData.len);
 const BOOTH = await A.loadModel('phone_booth', { height: 2.5 }); X.addProp(BOOTH);
 const HS = new THREE.Group(); { const m = std('#1c1c24', { roughness: 0.4 }), a = new THREE.Mesh(new THREE.CapsuleGeometry(0.035, 0.24, 6, 14), m); HS.add(a); for (const s of [1, -1]) { const e = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 18).rotateZ(PI / 2), m); e.position.set(0.05, s * 0.13, 0); HS.add(e); } HS.traverse((q) => { inkClass(q, 'world'); q.userData.noCheck = true; }); } X.addProp(HS);
@@ -88,7 +94,7 @@ shot(S2, 'day', raw(S2, (t) => { const k = t - S2; return { p: at(35.5 - 0.6 * k
 smokeR(S2, S3, a2(S2), W2, R0 + 0.8, 1.2);
 // ---------- 3 "and their little cars couldn't catch him": in front of him, looking back; they shake, smoke and drop away
 const S4 = T.thou - 0.05, W3 = 1.0, a3 = (t) => 0.9 + W3 * (t - S3);
-shot(S3, 'day', raw(S3, (t) => { const k = t - S3, a = a3(t); return { p: at(R0 + 2.7 - 0.5 * k, a + 0.31, 1.5 + 0.1 * k), l: at(R0 - 0.1, a - 0.045, 1.0), fov: 48, dof: 4 }; }),
+shot(S3, 'day', raw(S3, (t) => { const k = t - S3, a = a3(t); return { p: at(R0 + 2.7 - 0.5 * k, a + 0.31, 1.5 + 0.1 * k), l: at(R0 - 0.1, a + 0.005, 1.0), fov: 48, dof: 4 }; }),
   (u, t) => { reset(); const a = a3(t), k = t - S3; onRing(POR, a, R0 - 0.7, t, { slip: 0.12, steer: 0.1 }); drive(t, [[0, 'grin'], [S3 + 1.2, 'laugh']], { lean: 0.08 * Math.sin(t * 5), head: 0 }); beacon(t); COPS.forEach((c, i) => { onRing(c, a - 0.33 - i * 0.2 - 0.13 * Math.max(0, k - 0.5), [R0 + 2.6, R0 + 0.2][i], t, { roll: 0.05 * Math.sin(t * 21 + i) }); c.userData.sit(COP[i], 'driver', [[0, 'angry'], [S3 + 1.3 + i * 0.3, 'shock']], t, { pose: 'sitHold' }); }); }, S_({ focusOn: HERO }));
 for (let t = S3 + 0.9; t < S4; t += 0.2) { const a = a3(t); fx(t, 'dust', at(R0 + 2.6, a - 0.3 - 0.13 * (t - S3 - 0.5), 1.0), 1.3); }
 // ---------- 4 "Thousands came out to cheer": the front row goes wild as he tears past
@@ -104,12 +110,12 @@ shot(S5, 'day', raw(S5, (t) => { const k = t - S5; return { p: at(17.2 + 0.1 * k
 // ---------- 6 "Um. That bus is new.": over the bonnet, his face drops
 const S7 = Math.min(T.cr - 0.08, T.umE + 0.42), HITT = Math.max(S7 + 0.22, T.cr + 0.12), AH = BA - (1.45 + 2.1) / 17.9, a6 = (t) => AH - 0.055 - 0.75 * (HITT - t);
 shot(S6, 'day', raw(S6, (t) => { const a = a6(t), k = t - S6; return { p: at(17.9 + 1.15, a + 0.185 - 0.012 * k, 1.72), l: at(17.9 - 0.2, a - 0.012, 1.3), fov: 40, dof: 8 }; }, 'ms'),
-  (u, t) => { reset(); cheer = 0.3; const a = a6(t); onRing(POR, a, 17.9, t, { steer: 0.1 * Math.sin(t * 9) }); const w = ease(T.umE + 0.1, T.umE + 0.35, t); drive(t, [[0, 'worried'], [T.umE + 0.1, 'shock']], w > 0 ? { pose: 'idle', hl: [-0.42, lerp(1.2, 1.8, w), 0.15], hr: [0.42, lerp(1.2, 1.8, w), 0.15] } : {}); HERO.setTalk((tt) => (tt > T.um && tt < T.umE + 0.3 ? 0.2 + 0.5 * Math.abs(Math.sin(tt * 14)) : 0)); }, S_({ focusOn: HERO }));
+  (u, t) => { reset(); cheer = 0.3; const a = a6(t); onRing(POR, a, 17.9, t, { steer: 0.1 * Math.sin(t * 9) }); const w = ease(T.umE + 0.1, T.umE + 0.35, t); drive(t, [[0, 'worried'], [T.umE + 0.1, 'shock']], w > 0 ? { pose: 'idle', dy: -0.1 + 0.08 * Math.sin(w * PI), hl: [-0.42, lerp(1.2, 1.8, w), 0.15], hr: [0.42, lerp(1.2, 1.8, w), 0.15] } : {}); HERO.setTalk((tt) => (tt > T.um && tt < T.umE + 0.3 ? 0.2 + 0.5 * Math.abs(Math.sin(tt * 14)) : 0)); }, S_({ focusOn: HERO }));
 // ---------- 7 "He crashed.": nose first into the side of the bus
 const S8 = T.and2 - 0.04;
 shot(S7, 'day', raw(S7, (t) => { const k = t - S7; return { p: at(RO + 1.0 - 0.35 * k, BA - 0.2, 2.0), l: at(17.9, BA - 0.155, 1.25), fov: 56, dof: 0 }; }),
   (u, t) => { reset(); cheer = 0.2; const h = t - HITT, hit = h > 0; buses(t, 1, 1); if (hit) { BUS[0].rotation.x = 0; BUS[0].rotation.z += 0; BUS[0].position.add(at(0.25 * (1 - Math.exp(-h * 9)), BA + PI / 2)); BUS[0].rotateX(-0.05 * Math.sin(h * 14) * Math.exp(-h * 4)); BUS[0].updateMatrixWorld(true); }
-    const a = hit ? AH + 0.02 * (1 - Math.exp(-h * 12)) - 0.012 * ease(0.1, 0.5, h) : AH - 0.9 * (HITT - t); onRing(POR, a, 17.9, t, { dent: hit ? 0.5 * (1 - Math.exp(-h * 14)) : 0, slip: hit ? 0.1 * (1 - Math.exp(-h * 6)) : 0, roll: hit ? 0.09 * Math.sin(h * 16) * Math.exp(-h * 4) : 0 }); drive(t, 'shock', { pose: 'idle', dy: 0.2 + (hit ? 0.35 * Math.sin(Math.min(PI, h * 6)) : 0), hl: [-0.45, 1.85, 0.15], hr: [0.45, 1.85, 0.15] }); }, S_({ focusOn: HERO, kicks: [[HITT, 16]] }));
+    const a = hit ? AH + 0.02 * (1 - Math.exp(-h * 12)) - 0.012 * ease(0.1, 0.5, h) : AH - 0.9 * (HITT - t); onRing(POR, a, 17.9, t, { dent: hit ? 0.5 * (1 - Math.exp(-h * 14)) : 0, slip: hit ? 0.1 * (1 - Math.exp(-h * 6)) : 0, roll: hit ? 0.09 * Math.sin(h * 16) * Math.exp(-h * 4) : 0 }); drive(t, 'shock', { pose: 'idle', dy: -0.12 + (hit ? 0.12 * Math.sin(Math.min(PI, h * 6)) : 0), hl: [-0.45, 1.85, 0.15], hr: [0.45, 1.85, 0.15] }); }, S_({ focusOn: HERO, kicks: [[HITT, 16]] }));
 fx(HITT, 'impact', at(18.2, BA - 0.08, 1.1), 3.0); for (let i = 0; i < 6; i++) fx(HITT + 0.05 + i * 0.12, i % 2 ? 'steam' : 'dust', at(17.6 + (i % 3) * 0.5, BA - 0.1, 0.9), i % 2 ? 1.6 : 1.5);
 // ---------- 8 "And the crowd hid him.": he ducks in the front row while a policeman runs by, then pops up grinning
 shot(S8, 'day', raw(S8, (t) => { const k = t - S8; return { p: at(RO - 4.7 + 0.35 * k, CA + 0.02 - 0.015 * k, 1.7), l: at(RO + 1.3, CA, 1.35), fov: 44, dof: 4 }; }, 'ms'),
