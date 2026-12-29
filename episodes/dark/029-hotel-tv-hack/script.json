@@ -1,0 +1,190 @@
+{
+ "title": "He Hacked Rockstar Games With A Hotel TV",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael",
+  "hacker": "am_liam",
+  "officer": "bm_lewis",
+  "gamer": "af_bella"
+ },
+ "speed": 1.2,
+ "cb_speed": 1.15,
+ "tail": 0.3,
+ "pronounce": {},
+ "label": "HACKED WITH<br>A *HOTEL TV*",
+ "beats": [
+  {
+   "id": "hook",
+   "lines": [
+    {
+     "text": "This teenager hacked one of the biggest video game companies in the world, using a hotel tee vee."
+    }
+   ],
+   "hook": true,
+   "label": "HACKED WITH<br>A *HOTEL TV*"
+  },
+  {
+   "id": "stakes",
+   "lines": [
+    {
+     "text": "And he did it while the police were supposed to be keeping an eye on him."
+    }
+   ]
+  },
+  {
+   "id": "before",
+   "lines": [
+    {
+     "text": "He had already been arrested for hacking giant tech companies. So police took his laptop away."
+    }
+   ],
+   "label": "NO *LAPTOP*"
+  },
+  {
+   "id": "hotel",
+   "lines": [
+    {
+     "text": "While he waited for his trial, he was kept in a cheap hotel room, under police protection."
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "lines": [
+    {
+     "text": "But the room had a television. He plugged in a little streaming stick, the kind you use for films, and grabbed his phone."
+    }
+   ],
+   "label": "TV + *STICK*"
+  },
+  {
+   "id": "inside",
+   "lines": [
+    {
+     "text": "He broke into the team chat of Rockstar Games, the makers of Grand Theft Auto, and found their biggest secret: videos of the next game."
+    }
+   ]
+  },
+  {
+   "id": "leak",
+   "lines": [
+    {
+     "text": "Then he posted more than ninety clips on a fan forum, and sent the company a warning."
+    },
+    {
+     "speaker": "hacker",
+     "text": "Talk to me in a day, or I leak your code!",
+     "cb_exaggeration": 0.6,
+     "speed": 0.95
+    }
+   ],
+   "label": "*90* CLIPS"
+  },
+  {
+   "id": "world",
+   "lines": [
+    {
+     "text": "Gamers all over the world saw a secret game years before it was finished."
+    },
+    {
+     "speaker": "gamer",
+     "text": "No way! Is that real?",
+     "cb_exaggeration": 0.65,
+     "speed": 0.95
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "lines": [
+    {
+     "text": "So how do you find a hacker with no laptop?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "lines": [
+    {
+     "text": "You see, he wasn't hiding at all. The police knew exactly where he was, because they had put him there."
+    },
+    {
+     "speaker": "officer",
+     "text": "Hello again.",
+     "cb_exaggeration": 0.5,
+     "speed": 0.92
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "lines": [
+    {
+     "text": "It's like taking away someone's car keys, then leaving them alone in a car park."
+    }
+   ]
+  },
+  {
+   "id": "caught",
+   "lines": [
+    {
+     "text": "He was arrested again, and a jury found that he had carried out the hacks."
+    }
+   ],
+   "label": "*GUILTY*"
+  },
+  {
+   "id": "payoff",
+   "lines": [
+    {
+     "text": "A judge sent him to a secure hospital, with no release date. Police took away his laptop, but forgot about the tee vee."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "lines": [
+    {
+     "text": "Would you have thought to take away the tee vee?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "look": "woh_goalie",
+   "sets": "blender_baked",
+   "speakers": "narrator_plus_characters",
+   "hook_form": "plain_act",
+   "length": "free",
+   "title_form": "story",
+   "format": "sluth",
+   "cta": "would_you",
+   "music": "sluth_existing",
+   "topic": "gaming"
+  },
+  "openings_considered": [
+   "This teenager hacked one of the biggest video game companies in the world, using a hotel tee vee. (picked)",
+   "Police took this boy's laptop away, so he hacked a video game giant with a TV.",
+   "He leaked the most wanted video game on earth from a cheap hotel room."
+  ],
+  "hypothesis": "Daily Sluth in the new goalie style; first gaming topic (Grand Theft Auto has huge reach). Character lines are dramatised, not quotes; the hacker line paraphrases the reported ransom note.",
+  "facts": [
+   {
+    "claim": "Arion Kurtaj, a Lapsus$ member from Oxford, had his laptop confiscated after an earlier arrest and, while held under police protection at a Travelodge hotel and on bail, hacked Rockstar Games in September 2022 using an Amazon Fire Stick, the hotel TV and his mobile phone.",
+    "source": "ITPro (22 Dec 2023); CBS News (22 Dec 2023, citing BBC, Bloomberg, AP); Business Insider via Yahoo (22 Dec 2023)"
+   },
+   {
+    "claim": "He got into Rockstar's Slack, leaked more than 90 clips of an early Grand Theft Auto VI on a GTA fan forum as TeaPotUberHacker, and threatened to start releasing source code if Rockstar did not contact him within 24 hours.",
+    "source": "ITPro; Business Insider via Yahoo; CBS News"
+   },
+   {
+    "claim": "The leak led to his re-arrest; a jury at Southwark Crown Court found he carried out the hacks (he had been found unfit for a normal trial); on 21 Dec 2023 he was given an indefinite hospital order.",
+    "source": "ITPro; CBS News; Bloomberg (21 Dec 2023)"
+   }
+  ]
+ }
+}
