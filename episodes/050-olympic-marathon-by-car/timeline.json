@@ -1,1616 +1,1664 @@
 {
- "duration": 73.183,
+ "duration": 77.281,
  "beats": [
   {
    "i": 0,
    "start": 0.15,
-   "end": 2.997,
+   "end": 4.628,
    "deathAt": null,
    "words": [
     {
-     "w": "He's",
+     "w": "He",
      "s": 0.15,
-     "e": 0.336,
+     "e": 0.328,
      "speaker": "narrator"
     },
     {
-     "w": "about",
-     "s": 0.336,
-     "e": 0.703,
+     "w": "crossed",
+     "s": 0.328,
+     "e": 0.702,
      "speaker": "narrator"
     },
     {
-     "w": "to",
-     "s": 0.703,
-     "e": 0.883,
+     "w": "the",
+     "s": 0.702,
+     "e": 0.886,
      "speaker": "narrator"
     },
     {
-     "w": "win",
-     "s": 0.883,
-     "e": 1.069,
+     "w": "Olympic",
+     "s": 0.886,
+     "e": 1.426,
+     "speaker": "narrator"
+    },
+    {
+     "w": "finish",
+     "s": 1.426,
+     "e": 1.794,
+     "speaker": "narrator"
+    },
+    {
+     "w": "line",
+     "s": 1.794,
+     "e": 1.984,
+     "speaker": "narrator"
+    },
+    {
+     "w": "first,",
+     "s": 1.984,
+     "e": 2.28,
+     "speaker": "narrator"
+    },
+    {
+     "w": "after",
+     "s": 2.28,
+     "e": 2.641,
+     "speaker": "narrator"
+    },
+    {
+     "w": "riding",
+     "s": 2.641,
+     "e": 3.009,
+     "speaker": "narrator"
+    },
+    {
+     "w": "eleven",
+     "s": 3.009,
+     "e": 3.543,
+     "speaker": "narrator"
+    },
+    {
+     "w": "miles",
+     "s": 3.543,
+     "e": 3.905,
+     "speaker": "narrator"
+    },
+    {
+     "w": "in",
+     "s": 3.905,
+     "e": 4.082,
      "speaker": "narrator"
     },
     {
      "w": "a",
-     "s": 1.069,
-     "e": 1.243,
-     "speaker": "narrator"
-    },
-    {
-     "w": "running",
-     "s": 1.243,
-     "e": 1.621,
-     "speaker": "narrator"
-    },
-    {
-     "w": "race.",
-     "s": 1.621,
-     "e": 1.814,
-     "speaker": "narrator"
-    },
-    {
-     "w": "In",
-     "s": 1.954,
-     "e": 2.238,
-     "speaker": "narrator"
-    },
-    {
-     "w": "a",
-     "s": 2.238,
-     "e": 2.513,
+     "s": 4.082,
+     "e": 4.254,
      "speaker": "narrator"
     },
     {
      "w": "car.",
-     "s": 2.513,
-     "e": 2.807,
+     "s": 4.254,
+     "e": 4.438,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 1,
-   "start": 2.997,
-   "end": 7.475,
+   "start": 4.628,
+   "end": 9.639,
    "deathAt": null,
    "words": [
     {
-     "w": "It's",
-     "s": 2.997,
-     "e": 3.196,
-     "speaker": "narrator"
-    },
-    {
-     "w": "the",
-     "s": 3.196,
-     "e": 3.394,
-     "speaker": "narrator"
-    },
-    {
-     "w": "Olympic",
-     "s": 3.394,
-     "e": 3.976,
-     "speaker": "narrator"
-    },
-    {
-     "w": "marathon,",
-     "s": 3.976,
-     "e": 4.672,
-     "speaker": "narrator"
-    },
-    {
-     "w": "and",
-     "s": 4.672,
-     "e": 4.87,
-     "speaker": "narrator"
-    },
-    {
-     "w": "the",
-     "s": 4.87,
-     "e": 5.069,
-     "speaker": "narrator"
-    },
-    {
-     "w": "man",
-     "s": 5.069,
-     "e": 5.267,
-     "speaker": "narrator"
-    },
-    {
-     "w": "who",
-     "s": 5.267,
-     "e": 5.466,
-     "speaker": "narrator"
-    },
-    {
-     "w": "beats",
-     "s": 5.466,
-     "e": 5.678,
-     "speaker": "narrator"
-    },
-    {
-     "w": "him",
-     "s": 5.678,
-     "e": 5.876,
+     "w": "This",
+     "s": 4.628,
+     "e": 4.831,
      "speaker": "narrator"
     },
     {
      "w": "is",
-     "s": 5.876,
-     "e": 6.068,
+     "s": 4.831,
+     "e": 5.021,
      "speaker": "narrator"
     },
     {
-     "w": "doing",
-     "s": 6.068,
-     "e": 6.28,
+     "w": "the",
+     "s": 5.021,
+     "e": 5.218,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Olympic",
+     "s": 5.218,
+     "e": 5.795,
+     "speaker": "narrator"
+    },
+    {
+     "w": "marathon,",
+     "s": 5.795,
+     "e": 6.485,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 6.485,
+     "e": 6.682,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 6.682,
+     "e": 6.878,
+     "speaker": "narrator"
+    },
+    {
+     "w": "man",
+     "s": 6.878,
+     "e": 7.075,
+     "speaker": "narrator"
+    },
+    {
+     "w": "who",
+     "s": 7.075,
+     "e": 7.272,
+     "speaker": "narrator"
+    },
+    {
+     "w": "got",
+     "s": 7.272,
+     "e": 7.469,
+     "speaker": "narrator"
+    },
+    {
+     "w": "his",
+     "s": 7.469,
+     "e": 7.665,
+     "speaker": "narrator"
+    },
+    {
+     "w": "gold",
+     "s": 7.665,
+     "e": 7.869,
+     "speaker": "narrator"
+    },
+    {
+     "w": "medal",
+     "s": 7.869,
+     "e": 8.256,
+     "speaker": "narrator"
+    },
+    {
+     "w": "did",
+     "s": 8.256,
+     "e": 8.452,
      "speaker": "narrator"
     },
     {
      "w": "something",
-     "s": 6.28,
-     "e": 6.875,
+     "s": 8.452,
+     "e": 9.043,
      "speaker": "narrator"
     },
     {
      "w": "far",
-     "s": 6.875,
-     "e": 7.073,
+     "s": 9.043,
+     "e": 9.239,
      "speaker": "narrator"
     },
     {
      "w": "worse.",
-     "s": 7.073,
-     "e": 7.285,
+     "s": 9.239,
+     "e": 9.449,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 2,
-   "start": 7.475,
-   "end": 12.797,
+   "start": 9.639,
+   "end": 15.175,
    "deathAt": null,
    "words": [
     {
-     "w": "This",
-     "s": 7.475,
-     "e": 7.784,
+     "w": "His",
+     "s": 9.639,
+     "e": 9.923,
      "speaker": "narrator"
     },
     {
-     "w": "is",
-     "s": 7.784,
-     "e": 8.073,
+     "w": "name's",
+     "s": 9.923,
+     "e": 10.482,
      "speaker": "narrator"
     },
     {
      "w": "Fred",
-     "s": 8.073,
-     "e": 8.382,
+     "s": 10.482,
+     "e": 10.775,
      "speaker": "narrator"
     },
     {
      "w": "Lorz.",
-     "s": 8.382,
-     "e": 8.691,
+     "s": 10.775,
+     "e": 11.069,
      "speaker": "narrator"
     },
     {
      "w": "Nine",
-     "s": 8.831,
-     "e": 9.059,
+     "s": 11.209,
+     "e": 11.437,
      "speaker": "narrator"
     },
     {
      "w": "miles",
-     "s": 9.059,
-     "e": 9.493,
+     "s": 11.437,
+     "e": 11.871,
      "speaker": "narrator"
     },
     {
      "w": "in,",
-     "s": 9.493,
-     "e": 9.826,
+     "s": 11.871,
+     "e": 12.203,
      "speaker": "narrator"
     },
     {
      "w": "he",
-     "s": 9.826,
-     "e": 10.039,
+     "s": 12.203,
+     "e": 12.416,
      "speaker": "narrator"
     },
     {
      "w": "gets",
-     "s": 10.039,
-     "e": 10.267,
+     "s": 12.416,
+     "e": 12.644,
      "speaker": "narrator"
     },
     {
      "w": "cramps,",
-     "s": 10.267,
-     "e": 10.629,
+     "s": 12.644,
+     "e": 13.006,
      "speaker": "narrator"
     },
     {
      "w": "so",
-     "s": 10.629,
-     "e": 10.842,
+     "s": 13.006,
+     "e": 13.219,
      "speaker": "narrator"
     },
     {
      "w": "he",
-     "s": 10.842,
-     "e": 11.055,
+     "s": 13.219,
+     "e": 13.433,
      "speaker": "narrator"
     },
     {
      "w": "quits",
-     "s": 11.055,
-     "e": 11.291,
+     "s": 13.433,
+     "e": 13.668,
      "speaker": "narrator"
     },
     {
      "w": "and",
-     "s": 11.291,
-     "e": 11.511,
+     "s": 13.668,
+     "e": 13.889,
      "speaker": "narrator"
     },
     {
      "w": "climbs",
-     "s": 11.511,
-     "e": 11.754,
+     "s": 13.889,
+     "e": 14.132,
      "speaker": "narrator"
     },
     {
      "w": "into",
-     "s": 11.754,
-     "e": 12.181,
+     "s": 14.132,
+     "e": 14.558,
      "speaker": "narrator"
     },
     {
      "w": "a",
-     "s": 12.181,
-     "e": 12.387,
+     "s": 14.558,
+     "e": 14.764,
      "speaker": "narrator"
     },
     {
      "w": "car.",
-     "s": 12.387,
-     "e": 12.607,
+     "s": 14.764,
+     "e": 14.985,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 3,
-   "start": 12.797,
-   "end": 20.487,
+   "start": 15.175,
+   "end": 22.865,
    "deathAt": null,
    "words": [
     {
      "w": "And",
-     "s": 12.797,
-     "e": 13.049,
+     "s": 15.175,
+     "e": 15.426,
      "speaker": "narrator"
     },
     {
      "w": "you",
-     "s": 13.049,
-     "e": 13.301,
+     "s": 15.426,
+     "e": 15.678,
      "speaker": "narrator"
     },
     {
      "w": "can",
-     "s": 13.301,
-     "e": 13.553,
+     "s": 15.678,
+     "e": 15.93,
      "speaker": "narrator"
     },
     {
      "w": "see",
-     "s": 13.553,
-     "e": 13.804,
+     "s": 15.93,
+     "e": 16.182,
      "speaker": "narrator"
     },
     {
      "w": "why.",
-     "s": 13.804,
-     "e": 14.056,
+     "s": 16.182,
+     "e": 16.433,
      "speaker": "narrator"
     },
     {
      "w": "It's",
-     "s": 14.196,
-     "e": 14.393,
+     "s": 16.573,
+     "e": 16.77,
      "speaker": "narrator"
     },
     {
      "w": "ninety",
-     "s": 14.393,
-     "e": 14.962,
+     "s": 16.77,
+     "e": 17.34,
      "speaker": "narrator"
     },
     {
      "w": "degrees,",
-     "s": 14.962,
-     "e": 15.468,
+     "s": 17.34,
+     "e": 17.845,
      "speaker": "narrator"
     },
     {
      "w": "the",
-     "s": 15.468,
-     "e": 15.664,
+     "s": 17.845,
+     "e": 18.042,
      "speaker": "narrator"
     },
     {
      "w": "road",
-     "s": 15.664,
-     "e": 15.868,
+     "s": 18.042,
+     "e": 18.245,
      "speaker": "narrator"
     },
     {
      "w": "is",
-     "s": 15.868,
-     "e": 16.058,
+     "s": 18.245,
+     "e": 18.435,
      "speaker": "narrator"
     },
     {
      "w": "inches",
-     "s": 16.058,
-     "e": 16.451,
+     "s": 18.435,
+     "e": 18.828,
      "speaker": "narrator"
     },
     {
      "w": "deep",
-     "s": 16.451,
-     "e": 16.654,
+     "s": 18.828,
+     "e": 19.031,
      "speaker": "narrator"
     },
     {
      "w": "in",
-     "s": 16.654,
-     "e": 16.844,
+     "s": 19.031,
+     "e": 19.221,
      "speaker": "narrator"
     },
     {
      "w": "dust,",
-     "s": 16.844,
-     "e": 17.153,
+     "s": 19.221,
+     "e": 19.53,
      "speaker": "narrator"
     },
     {
      "w": "and",
-     "s": 17.153,
-     "e": 17.349,
+     "s": 19.53,
+     "e": 19.727,
      "speaker": "narrator"
     },
     {
      "w": "there's",
-     "s": 17.349,
-     "e": 17.742,
+     "s": 19.727,
+     "e": 20.12,
      "speaker": "narrator"
     },
     {
      "w": "one",
-     "s": 17.742,
-     "e": 17.939,
+     "s": 20.12,
+     "e": 20.316,
      "speaker": "narrator"
     },
     {
      "w": "official",
-     "s": 17.939,
-     "e": 18.522,
+     "s": 20.316,
+     "e": 20.899,
      "speaker": "narrator"
     },
     {
      "w": "water",
-     "s": 18.522,
-     "e": 18.908,
+     "s": 20.899,
+     "e": 21.286,
      "speaker": "narrator"
     },
     {
      "w": "stop",
-     "s": 18.908,
-     "e": 19.112,
+     "s": 21.286,
+     "e": 21.489,
      "speaker": "narrator"
     },
     {
      "w": "for",
-     "s": 19.112,
-     "e": 19.308,
+     "s": 21.489,
+     "e": 21.685,
      "speaker": "narrator"
     },
     {
      "w": "thirty",
-     "s": 19.308,
-     "e": 19.701,
+     "s": 21.685,
+     "e": 22.078,
      "speaker": "narrator"
     },
     {
      "w": "two",
-     "s": 19.701,
-     "e": 19.898,
+     "s": 22.078,
+     "e": 22.275,
      "speaker": "narrator"
     },
     {
      "w": "runners.",
-     "s": 19.898,
-     "e": 20.297,
+     "s": 22.275,
+     "e": 22.675,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 4,
-   "start": 20.487,
-   "end": 24.88,
+   "start": 22.865,
+   "end": 27.257,
    "deathAt": null,
    "words": [
     {
      "w": "So",
-     "s": 20.487,
-     "e": 20.662,
+     "s": 22.865,
+     "e": 23.04,
      "speaker": "narrator"
     },
     {
      "w": "Fred",
-     "s": 20.662,
-     "e": 20.85,
+     "s": 23.04,
+     "e": 23.227,
      "speaker": "narrator"
     },
     {
      "w": "rides",
-     "s": 20.85,
-     "e": 21.206,
+     "s": 23.227,
+     "e": 23.583,
      "speaker": "narrator"
     },
     {
      "w": "along",
-     "s": 21.206,
-     "e": 21.562,
+     "s": 23.583,
+     "e": 23.939,
      "speaker": "narrator"
     },
     {
      "w": "for",
-     "s": 21.562,
-     "e": 21.743,
+     "s": 23.939,
+     "e": 24.12,
      "speaker": "narrator"
     },
     {
      "w": "about",
-     "s": 21.743,
-     "e": 22.099,
+     "s": 24.12,
+     "e": 24.477,
      "speaker": "narrator"
     },
     {
      "w": "eleven",
-     "s": 22.099,
-     "e": 22.624,
+     "s": 24.477,
+     "e": 25.002,
      "speaker": "narrator"
     },
     {
      "w": "miles,",
-     "s": 22.624,
-     "e": 23.078,
+     "s": 25.002,
+     "e": 25.455,
      "speaker": "narrator"
     },
     {
      "w": "waving",
-     "s": 23.078,
-     "e": 23.44,
+     "s": 25.455,
+     "e": 25.818,
      "speaker": "narrator"
     },
     {
      "w": "at",
-     "s": 23.44,
-     "e": 23.615,
+     "s": 25.818,
+     "e": 25.993,
      "speaker": "narrator"
     },
     {
      "w": "everyone",
-     "s": 23.615,
-     "e": 24.153,
+     "s": 25.993,
+     "e": 26.53,
      "speaker": "narrator"
     },
     {
      "w": "he",
-     "s": 24.153,
-     "e": 24.328,
+     "s": 26.53,
+     "e": 26.705,
      "speaker": "narrator"
     },
     {
      "w": "passes.",
-     "s": 24.328,
-     "e": 24.69,
+     "s": 26.705,
+     "e": 27.067,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 5,
-   "start": 24.88,
-   "end": 32.07,
+   "start": 27.257,
+   "end": 34.447,
    "deathAt": null,
    "words": [
     {
      "w": "They're",
-     "s": 24.88,
-     "e": 25.221,
+     "s": 27.257,
+     "e": 27.598,
      "speaker": "narrator"
     },
     {
      "w": "not",
-     "s": 25.221,
-     "e": 25.531,
+     "s": 27.598,
+     "e": 27.908,
      "speaker": "narrator"
     },
     {
      "w": "doing",
-     "s": 25.531,
-     "e": 25.861,
+     "s": 27.908,
+     "e": 28.239,
      "speaker": "narrator"
     },
     {
      "w": "well.",
-     "s": 25.861,
-     "e": 26.181,
+     "s": 28.239,
+     "e": 28.559,
      "speaker": "narrator"
     },
     {
      "w": "One",
-     "s": 26.321,
-     "e": 26.516,
+     "s": 28.699,
+     "e": 28.894,
      "speaker": "narrator"
     },
     {
      "w": "has",
-     "s": 26.516,
-     "e": 26.711,
+     "s": 28.894,
+     "e": 29.088,
      "speaker": "narrator"
     },
     {
      "w": "eaten",
-     "s": 26.711,
-     "e": 27.094,
+     "s": 29.088,
+     "e": 29.471,
      "speaker": "narrator"
     },
     {
      "w": "rotten",
-     "s": 27.094,
-     "e": 27.484,
+     "s": 29.471,
+     "e": 29.861,
      "speaker": "narrator"
     },
     {
      "w": "apples,",
-     "s": 27.484,
-     "e": 27.979,
+     "s": 29.861,
+     "e": 30.356,
      "speaker": "narrator"
     },
     {
      "w": "and",
-     "s": 27.979,
-     "e": 28.173,
+     "s": 30.356,
+     "e": 30.551,
      "speaker": "narrator"
     },
     {
      "w": "now",
-     "s": 28.173,
-     "e": 28.368,
+     "s": 30.551,
+     "e": 30.746,
      "speaker": "narrator"
     },
     {
      "w": "he's",
-     "s": 28.368,
-     "e": 28.563,
+     "s": 30.746,
+     "e": 30.94,
      "speaker": "narrator"
     },
     {
      "w": "having",
-     "s": 28.563,
-     "e": 28.953,
+     "s": 30.94,
+     "e": 31.33,
      "speaker": "narrator"
     },
     {
      "w": "a",
-     "s": 28.953,
-     "e": 29.134,
+     "s": 31.33,
+     "e": 31.512,
      "speaker": "narrator"
     },
     {
      "w": "nap.",
-     "s": 29.134,
-     "e": 29.329,
+     "s": 31.512,
+     "e": 31.707,
      "speaker": "narrator"
     },
     {
      "w": "Another",
-     "s": 29.469,
-     "e": 30.06,
+     "s": 31.847,
+     "e": 32.437,
      "speaker": "narrator"
     },
     {
      "w": "gets",
-     "s": 30.06,
-     "e": 30.268,
+     "s": 32.437,
+     "e": 32.646,
      "speaker": "narrator"
     },
     {
      "w": "chased",
-     "s": 30.268,
-     "e": 30.671,
+     "s": 32.646,
+     "e": 33.049,
      "speaker": "narrator"
     },
     {
      "w": "off",
-     "s": 30.671,
-     "e": 30.873,
+     "s": 33.049,
+     "e": 33.25,
      "speaker": "narrator"
     },
     {
      "w": "the",
-     "s": 30.873,
-     "e": 31.074,
+     "s": 33.25,
+     "e": 33.452,
      "speaker": "narrator"
     },
     {
      "w": "course",
-     "s": 31.074,
-     "e": 31.296,
+     "s": 33.452,
+     "e": 33.673,
      "speaker": "narrator"
     },
     {
      "w": "by",
-     "s": 31.296,
-     "e": 31.491,
+     "s": 33.673,
+     "e": 33.868,
      "speaker": "narrator"
     },
     {
      "w": "a",
-     "s": 31.491,
-     "e": 31.679,
+     "s": 33.868,
+     "e": 34.056,
      "speaker": "narrator"
     },
     {
      "w": "dog.",
-     "s": 31.679,
-     "e": 31.88,
+     "s": 34.056,
+     "e": 34.257,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 6,
-   "start": 32.07,
-   "end": 35.984,
+   "start": 34.447,
+   "end": 38.361,
    "deathAt": null,
    "words": [
     {
      "w": "Then",
-     "s": 32.07,
-     "e": 32.364,
+     "s": 34.447,
+     "e": 34.742,
      "speaker": "narrator"
     },
     {
      "w": "the",
-     "s": 32.364,
-     "e": 32.649,
+     "s": 34.742,
+     "e": 35.027,
      "speaker": "narrator"
     },
     {
      "w": "car",
-     "s": 32.649,
-     "e": 32.934,
+     "s": 35.027,
+     "e": 35.311,
      "speaker": "narrator"
     },
     {
      "w": "breaks",
-     "s": 32.934,
-     "e": 33.248,
+     "s": 35.311,
+     "e": 35.625,
      "speaker": "narrator"
     },
     {
      "w": "down.",
-     "s": 33.248,
-     "e": 33.542,
+     "s": 35.625,
+     "e": 35.919,
      "speaker": "narrator"
     },
     {
      "w": "So",
-     "s": 33.682,
-     "e": 33.918,
+     "s": 36.059,
+     "e": 36.296,
      "speaker": "narrator"
     },
     {
      "w": "Fred",
-     "s": 33.918,
-     "e": 34.171,
+     "s": 36.296,
+     "e": 36.548,
      "speaker": "narrator"
     },
     {
      "w": "hops",
-     "s": 34.171,
-     "e": 34.424,
+     "s": 36.548,
+     "e": 36.801,
      "speaker": "narrator"
     },
     {
      "w": "out,",
-     "s": 34.424,
-     "e": 34.8,
+     "s": 36.801,
+     "e": 37.177,
      "speaker": "narrator"
     },
     {
      "w": "and",
-     "s": 34.8,
-     "e": 35.044,
+     "s": 37.177,
+     "e": 37.422,
      "speaker": "narrator"
     },
     {
      "w": "jogs",
-     "s": 35.044,
-     "e": 35.297,
+     "s": 37.422,
+     "e": 37.674,
      "speaker": "narrator"
     },
     {
      "w": "the",
-     "s": 35.297,
-     "e": 35.541,
+     "s": 37.674,
+     "e": 37.919,
      "speaker": "narrator"
     },
     {
      "w": "rest.",
-     "s": 35.541,
-     "e": 35.794,
+     "s": 37.919,
+     "e": 38.171,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 7,
-   "start": 35.984,
-   "end": 40.73,
+   "start": 38.361,
+   "end": 43.107,
    "deathAt": null,
    "words": [
     {
      "w": "The",
-     "s": 35.984,
-     "e": 36.304,
+     "s": 38.361,
+     "e": 38.681,
      "speaker": "narrator"
     },
     {
      "w": "crowd",
-     "s": 36.304,
-     "e": 36.645,
+     "s": 38.681,
+     "e": 39.023,
      "speaker": "narrator"
     },
     {
      "w": "goes",
-     "s": 36.645,
-     "e": 36.976,
+     "s": 39.023,
+     "e": 39.353,
      "speaker": "narrator"
     },
     {
      "w": "wild.",
-     "s": 36.976,
-     "e": 37.307,
+     "s": 39.353,
+     "e": 39.684,
      "speaker": "narrator"
     },
     {
      "w": "He",
-     "s": 37.447,
-     "e": 37.637,
+     "s": 39.824,
+     "e": 40.014,
      "speaker": "narrator"
     },
     {
      "w": "breaks",
-     "s": 37.637,
-     "e": 37.853,
+     "s": 40.014,
+     "e": 40.23,
      "speaker": "narrator"
     },
     {
      "w": "the",
-     "s": 37.853,
-     "e": 38.049,
+     "s": 40.23,
+     "e": 40.427,
      "speaker": "narrator"
     },
     {
      "w": "tape,",
-     "s": 38.049,
-     "e": 38.359,
+     "s": 40.427,
+     "e": 40.736,
      "speaker": "narrator"
     },
     {
      "w": "and",
-     "s": 38.359,
-     "e": 38.555,
+     "s": 40.736,
+     "e": 40.932,
      "speaker": "narrator"
     },
     {
      "w": "they",
-     "s": 38.555,
-     "e": 38.758,
+     "s": 40.932,
+     "e": 41.136,
      "speaker": "narrator"
     },
     {
      "w": "get",
-     "s": 38.758,
-     "e": 38.955,
+     "s": 41.136,
+     "e": 41.332,
      "speaker": "narrator"
     },
     {
      "w": "ready",
-     "s": 38.955,
-     "e": 39.341,
+     "s": 41.332,
+     "e": 41.718,
      "speaker": "narrator"
     },
     {
      "w": "to",
-     "s": 39.341,
-     "e": 39.531,
+     "s": 41.718,
+     "e": 41.908,
      "speaker": "narrator"
     },
     {
      "w": "crown",
-     "s": 39.531,
-     "e": 39.741,
+     "s": 41.908,
+     "e": 42.118,
      "speaker": "narrator"
     },
     {
      "w": "him",
-     "s": 39.741,
-     "e": 39.937,
+     "s": 42.118,
+     "e": 42.315,
      "speaker": "narrator"
     },
     {
      "w": "the",
-     "s": 39.937,
-     "e": 40.134,
+     "s": 42.315,
+     "e": 42.511,
      "speaker": "narrator"
     },
     {
      "w": "champion.",
-     "s": 40.134,
-     "e": 40.54,
+     "s": 42.511,
+     "e": 42.917,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 8,
-   "start": 40.73,
-   "end": 45.476,
+   "start": 43.107,
+   "end": 49.575,
    "deathAt": null,
    "words": [
     {
      "w": "But",
-     "s": 40.73,
-     "e": 40.908,
+     "s": 43.107,
+     "e": 43.3,
      "speaker": "narrator"
     },
     {
      "w": "somebody",
-     "s": 40.908,
-     "e": 41.596,
+     "s": 43.3,
+     "e": 44.045,
      "speaker": "narrator"
     },
     {
      "w": "saw",
-     "s": 41.596,
-     "e": 41.774,
+     "s": 44.045,
+     "e": 44.237,
      "speaker": "narrator"
     },
     {
-     "w": "him",
-     "s": 41.774,
-     "e": 41.952,
+     "w": "him.",
+     "s": 44.237,
+     "e": 44.43,
      "speaker": "narrator"
     },
     {
-     "w": "in",
-     "s": 41.952,
-     "e": 42.123,
-     "speaker": "narrator"
-    },
-    {
-     "w": "the",
-     "s": 42.123,
-     "e": 42.301,
-     "speaker": "narrator"
-    },
-    {
-     "w": "car.",
-     "s": 42.301,
-     "e": 42.479,
-     "speaker": "narrator"
-    },
-    {
-     "w": "Fred",
-     "s": 42.619,
-     "e": 42.839,
-     "speaker": "narrator"
-    },
-    {
-     "w": "says",
-     "s": 42.839,
-     "e": 43.058,
-     "speaker": "narrator"
-    },
-    {
-     "w": "it",
-     "s": 43.058,
-     "e": 43.263,
-     "speaker": "narrator"
+     "w": "He",
+     "s": 44.57,
+     "e": 44.82,
+     "speaker": "fan"
     },
     {
      "w": "was",
-     "s": 43.263,
-     "e": 43.475,
-     "speaker": "narrator"
+     "s": 44.82,
+     "e": 45.079,
+     "speaker": "fan"
     },
     {
-     "w": "only",
-     "s": 43.475,
-     "e": 43.885,
-     "speaker": "narrator"
+     "w": "in",
+     "s": 45.079,
+     "e": 45.329,
+     "speaker": "fan"
     },
     {
      "w": "a",
-     "s": 43.885,
-     "e": 44.083,
+     "s": 45.329,
+     "e": 45.57,
+     "speaker": "fan"
+    },
+    {
+     "w": "car!",
+     "s": 45.57,
+     "e": 45.829,
+     "speaker": "fan"
+    },
+    {
+     "w": "Fred",
+     "s": 45.969,
+     "e": 46.434,
      "speaker": "narrator"
     },
     {
-     "w": "joke,",
-     "s": 44.083,
-     "e": 44.416,
+     "w": "shrugs.",
+     "s": 46.434,
+     "e": 46.929,
      "speaker": "narrator"
     },
     {
-     "w": "and",
-     "s": 44.416,
-     "e": 44.628,
+     "w": "It",
+     "s": 47.069,
+     "e": 47.23,
+     "speaker": "fred"
+    },
+    {
+     "w": "was",
+     "s": 47.23,
+     "e": 47.398,
+     "speaker": "fred"
+    },
+    {
+     "w": "only",
+     "s": 47.398,
+     "e": 47.721,
+     "speaker": "fred"
+    },
+    {
+     "w": "a",
+     "s": 47.721,
+     "e": 47.877,
+     "speaker": "fred"
+    },
+    {
+     "w": "joke!",
+     "s": 47.877,
+     "e": 48.05,
+     "speaker": "fred"
+    },
+    {
+     "w": "And",
+     "s": 48.19,
+     "e": 48.481,
      "speaker": "narrator"
     },
     {
      "w": "he's",
-     "s": 44.628,
-     "e": 44.84,
+     "s": 48.481,
+     "e": 48.773,
      "speaker": "narrator"
     },
     {
      "w": "thrown",
-     "s": 44.84,
-     "e": 45.074,
+     "s": 48.773,
+     "e": 49.093,
      "speaker": "narrator"
     },
     {
      "w": "out.",
-     "s": 45.074,
-     "e": 45.286,
+     "s": 49.093,
+     "e": 49.385,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 9,
-   "start": 45.476,
-   "end": 47.031,
+   "start": 49.575,
+   "end": 51.13,
    "deathAt": null,
    "words": [
     {
      "w": "So",
-     "s": 45.476,
-     "e": 45.698,
+     "s": 49.575,
+     "e": 49.797,
      "speaker": "narrator"
     },
     {
      "w": "who",
-     "s": 45.698,
-     "e": 45.929,
+     "s": 49.797,
+     "e": 50.027,
      "speaker": "narrator"
     },
     {
      "w": "actually",
-     "s": 45.929,
-     "e": 46.611,
+     "s": 50.027,
+     "e": 50.71,
      "speaker": "narrator"
     },
     {
      "w": "won?",
-     "s": 46.611,
-     "e": 46.841,
+     "s": 50.71,
+     "e": 50.94,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 10,
-   "start": 47.031,
-   "end": 53.356,
+   "start": 51.13,
+   "end": 57.455,
    "deathAt": null,
    "words": [
     {
      "w": "You",
-     "s": 47.031,
-     "e": 47.243,
+     "s": 51.13,
+     "e": 51.342,
      "speaker": "narrator"
     },
     {
      "w": "see,",
-     "s": 47.243,
-     "e": 47.569,
+     "s": 51.342,
+     "e": 51.668,
      "speaker": "narrator"
     },
     {
      "w": "the",
-     "s": 47.569,
-     "e": 47.781,
+     "s": 51.668,
+     "e": 51.88,
      "speaker": "narrator"
     },
     {
      "w": "next",
-     "s": 47.781,
-     "e": 48.0,
+     "s": 51.88,
+     "e": 52.099,
      "speaker": "narrator"
     },
     {
      "w": "man",
-     "s": 48.0,
-     "e": 48.212,
+     "s": 52.099,
+     "e": 52.311,
      "speaker": "narrator"
     },
     {
      "w": "in",
-     "s": 48.212,
-     "e": 48.417,
+     "s": 52.311,
+     "e": 52.515,
      "speaker": "narrator"
     },
     {
      "w": "is",
-     "s": 48.417,
-     "e": 48.621,
+     "s": 52.515,
+     "e": 52.72,
      "speaker": "narrator"
     },
     {
      "w": "Thomas",
-     "s": 48.621,
-     "e": 49.045,
+     "s": 52.72,
+     "e": 53.144,
      "speaker": "narrator"
     },
     {
      "w": "Hicks.",
-     "s": 49.045,
-     "e": 49.271,
+     "s": 53.144,
+     "e": 53.37,
      "speaker": "narrator"
     },
     {
      "w": "He's",
-     "s": 49.411,
-     "e": 49.607,
+     "s": 53.51,
+     "e": 53.706,
      "speaker": "narrator"
     },
     {
      "w": "seeing",
-     "s": 49.607,
-     "e": 49.823,
+     "s": 53.706,
+     "e": 53.921,
      "speaker": "narrator"
     },
     {
      "w": "things,",
-     "s": 49.823,
-     "e": 50.144,
+     "s": 53.921,
+     "e": 54.242,
      "speaker": "narrator"
     },
     {
      "w": "he",
-     "s": 50.144,
-     "e": 50.333,
+     "s": 54.242,
+     "e": 54.432,
      "speaker": "narrator"
     },
     {
      "w": "can",
-     "s": 50.333,
-     "e": 50.529,
+     "s": 54.432,
+     "e": 54.627,
      "speaker": "narrator"
     },
     {
      "w": "barely",
-     "s": 50.529,
-     "e": 51.096,
+     "s": 54.627,
+     "e": 55.195,
      "speaker": "narrator"
     },
     {
      "w": "walk,",
-     "s": 51.096,
-     "e": 51.404,
+     "s": 55.195,
+     "e": 55.503,
      "speaker": "narrator"
     },
     {
      "w": "and",
-     "s": 51.404,
-     "e": 51.6,
+     "s": 55.503,
+     "e": 55.699,
      "speaker": "narrator"
     },
     {
      "w": "his",
-     "s": 51.6,
-     "e": 51.796,
+     "s": 55.699,
+     "e": 55.894,
      "speaker": "narrator"
     },
     {
      "w": "own",
-     "s": 51.796,
-     "e": 51.991,
+     "s": 55.894,
+     "e": 56.09,
      "speaker": "narrator"
     },
     {
      "w": "team",
-     "s": 51.991,
-     "e": 52.194,
+     "s": 56.09,
+     "e": 56.292,
      "speaker": "narrator"
     },
     {
      "w": "is",
-     "s": 52.194,
-     "e": 52.383,
+     "s": 56.292,
+     "e": 56.482,
      "speaker": "narrator"
     },
     {
      "w": "holding",
-     "s": 52.383,
-     "e": 52.781,
+     "s": 56.482,
+     "e": 56.88,
      "speaker": "narrator"
     },
     {
      "w": "him",
-     "s": 52.781,
-     "e": 52.977,
+     "s": 56.88,
+     "e": 57.076,
      "speaker": "narrator"
     },
     {
      "w": "up.",
-     "s": 52.977,
-     "e": 53.166,
+     "s": 57.076,
+     "e": 57.265,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 11,
-   "start": 53.356,
-   "end": 58.849,
+   "start": 57.455,
+   "end": 62.947,
    "deathAt": null,
    "words": [
     {
      "w": "Because",
-     "s": 53.356,
-     "e": 53.742,
+     "s": 57.455,
+     "e": 57.841,
      "speaker": "narrator"
     },
     {
      "w": "to",
-     "s": 53.742,
-     "e": 53.925,
+     "s": 57.841,
+     "e": 58.024,
      "speaker": "narrator"
     },
     {
      "w": "keep",
-     "s": 53.925,
-     "e": 54.121,
+     "s": 58.024,
+     "e": 58.22,
      "speaker": "narrator"
     },
     {
      "w": "him",
-     "s": 54.121,
-     "e": 54.311,
+     "s": 58.22,
+     "e": 58.41,
      "speaker": "narrator"
     },
     {
      "w": "going,",
-     "s": 54.311,
-     "e": 54.616,
+     "s": 58.41,
+     "e": 58.715,
      "speaker": "narrator"
     },
     {
      "w": "they've",
-     "s": 54.616,
-     "e": 54.825,
+     "s": 58.715,
+     "e": 58.924,
      "speaker": "narrator"
     },
     {
      "w": "been",
-     "s": 54.825,
-     "e": 55.021,
+     "s": 58.924,
+     "e": 59.12,
      "speaker": "narrator"
     },
     {
      "w": "feeding",
-     "s": 55.021,
-     "e": 55.407,
+     "s": 59.12,
+     "e": 59.506,
      "speaker": "narrator"
     },
     {
      "w": "him",
-     "s": 55.407,
-     "e": 55.597,
+     "s": 59.506,
+     "e": 59.696,
      "speaker": "narrator"
     },
     {
      "w": "egg",
-     "s": 55.597,
-     "e": 55.787,
+     "s": 59.696,
+     "e": 59.885,
      "speaker": "narrator"
     },
     {
      "w": "whites,",
-     "s": 55.787,
-     "e": 56.269,
+     "s": 59.885,
+     "e": 60.367,
      "speaker": "narrator"
     },
     {
      "w": "brandy,",
-     "s": 56.269,
-     "e": 56.75,
+     "s": 60.367,
+     "e": 60.849,
      "speaker": "narrator"
     },
     {
      "w": "and",
-     "s": 56.75,
-     "e": 56.94,
+     "s": 60.849,
+     "e": 61.039,
      "speaker": "narrator"
     },
     {
      "w": "strychnine.",
-     "s": 56.94,
-     "e": 57.345,
+     "s": 61.039,
+     "e": 61.444,
      "speaker": "narrator"
     },
     {
      "w": "That's",
-     "s": 57.485,
-     "e": 57.793,
+     "s": 61.584,
+     "e": 61.892,
      "speaker": "narrator"
     },
     {
      "w": "rat",
-     "s": 57.793,
-     "e": 58.082,
+     "s": 61.892,
+     "e": 62.18,
      "speaker": "narrator"
     },
     {
      "w": "poison.",
-     "s": 58.082,
-     "e": 58.659,
+     "s": 62.18,
+     "e": 62.757,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 12,
-   "start": 58.849,
-   "end": 64.576,
+   "start": 62.947,
+   "end": 68.675,
    "deathAt": null,
    "words": [
     {
      "w": "Back",
-     "s": 58.849,
-     "e": 59.048,
+     "s": 62.947,
+     "e": 63.147,
      "speaker": "narrator"
     },
     {
      "w": "then,",
-     "s": 59.048,
-     "e": 59.352,
+     "s": 63.147,
+     "e": 63.45,
      "speaker": "narrator"
     },
     {
      "w": "a",
-     "s": 59.352,
-     "e": 59.532,
+     "s": 63.45,
+     "e": 63.63,
      "speaker": "narrator"
     },
     {
      "w": "tiny",
-     "s": 59.532,
-     "e": 59.905,
+     "s": 63.63,
+     "e": 64.003,
      "speaker": "narrator"
     },
     {
      "w": "dose",
-     "s": 59.905,
-     "e": 60.104,
+     "s": 64.003,
+     "e": 64.203,
      "speaker": "narrator"
     },
     {
      "w": "was",
-     "s": 60.104,
-     "e": 60.297,
+     "s": 64.203,
+     "e": 64.396,
      "speaker": "narrator"
     },
     {
      "w": "a",
-     "s": 60.297,
-     "e": 60.477,
+     "s": 64.396,
+     "e": 64.576,
      "speaker": "narrator"
     },
     {
      "w": "pick",
-     "s": 60.477,
-     "e": 60.676,
+     "s": 64.576,
+     "e": 64.775,
      "speaker": "narrator"
     },
     {
      "w": "me",
-     "s": 60.676,
-     "e": 60.863,
+     "s": 64.775,
+     "e": 64.961,
      "speaker": "narrator"
     },
     {
      "w": "up,",
-     "s": 60.863,
-     "e": 61.153,
+     "s": 64.961,
+     "e": 65.252,
      "speaker": "narrator"
     },
     {
      "w": "like",
-     "s": 61.153,
-     "e": 61.353,
+     "s": 65.252,
+     "e": 65.451,
      "speaker": "narrator"
     },
     {
      "w": "a",
-     "s": 61.353,
-     "e": 61.533,
+     "s": 65.451,
+     "e": 65.631,
      "speaker": "narrator"
     },
     {
      "w": "really",
-     "s": 61.533,
-     "e": 61.919,
+     "s": 65.631,
+     "e": 66.017,
      "speaker": "narrator"
     },
     {
      "w": "dangerous",
-     "s": 61.919,
-     "e": 62.498,
+     "s": 66.017,
+     "e": 66.596,
      "speaker": "narrator"
     },
     {
      "w": "coffee.",
-     "s": 62.498,
-     "e": 62.71,
+     "s": 66.596,
+     "e": 66.809,
      "speaker": "narrator"
     },
     {
      "w": "A",
-     "s": 62.85,
-     "e": 63.028,
+     "s": 66.949,
+     "e": 67.126,
      "speaker": "narrator"
     },
     {
      "w": "bit",
-     "s": 63.028,
-     "e": 63.218,
+     "s": 67.126,
+     "e": 67.317,
      "speaker": "narrator"
     },
     {
      "w": "more",
-     "s": 63.218,
-     "e": 63.415,
+     "s": 67.317,
+     "e": 67.513,
      "speaker": "narrator"
     },
     {
      "w": "could",
-     "s": 63.415,
-     "e": 63.618,
+     "s": 67.513,
+     "e": 67.717,
      "speaker": "narrator"
     },
     {
      "w": "have",
-     "s": 63.618,
-     "e": 63.815,
+     "s": 67.717,
+     "e": 67.913,
      "speaker": "narrator"
     },
     {
      "w": "killed",
-     "s": 63.815,
-     "e": 64.196,
+     "s": 67.913,
+     "e": 68.294,
      "speaker": "narrator"
     },
     {
      "w": "him.",
-     "s": 64.196,
-     "e": 64.386,
+     "s": 68.294,
+     "e": 68.485,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 13,
-   "start": 64.576,
-   "end": 70.239,
+   "start": 68.675,
+   "end": 74.338,
    "deathAt": null,
    "words": [
     {
      "w": "But",
-     "s": 64.576,
-     "e": 64.768,
+     "s": 68.675,
+     "e": 68.866,
      "speaker": "narrator"
     },
     {
      "w": "the",
-     "s": 64.768,
-     "e": 64.959,
+     "s": 68.866,
+     "e": 69.058,
      "speaker": "narrator"
     },
     {
      "w": "car",
-     "s": 64.959,
-     "e": 65.151,
+     "s": 69.058,
+     "e": 69.25,
      "speaker": "narrator"
     },
     {
      "w": "broke",
-     "s": 65.151,
-     "e": 65.356,
+     "s": 69.25,
+     "e": 69.454,
      "speaker": "narrator"
     },
     {
      "w": "the",
-     "s": 65.356,
-     "e": 65.547,
+     "s": 69.454,
+     "e": 69.646,
      "speaker": "narrator"
     },
     {
      "w": "rules,",
-     "s": 65.547,
-     "e": 66.028,
+     "s": 69.646,
+     "e": 70.126,
      "speaker": "narrator"
     },
     {
      "w": "and",
-     "s": 66.028,
-     "e": 66.219,
+     "s": 70.126,
+     "e": 70.318,
      "speaker": "narrator"
     },
     {
      "w": "nobody",
-     "s": 66.219,
-     "e": 66.775,
+     "s": 70.318,
+     "e": 70.874,
      "speaker": "narrator"
     },
     {
      "w": "had",
-     "s": 66.775,
-     "e": 66.967,
+     "s": 70.874,
+     "e": 71.065,
      "speaker": "narrator"
     },
     {
      "w": "banned",
-     "s": 66.967,
-     "e": 67.35,
+     "s": 71.065,
+     "e": 71.449,
      "speaker": "narrator"
     },
     {
      "w": "poison.",
-     "s": 67.35,
-     "e": 67.733,
+     "s": 71.449,
+     "e": 71.832,
      "speaker": "narrator"
     },
     {
      "w": "So",
-     "s": 67.873,
-     "e": 68.084,
+     "s": 71.972,
+     "e": 72.183,
      "speaker": "narrator"
     },
     {
      "w": "the",
-     "s": 68.084,
-     "e": 68.303,
+     "s": 72.183,
+     "e": 72.401,
      "speaker": "narrator"
     },
     {
      "w": "man",
-     "s": 68.303,
-     "e": 68.521,
+     "s": 72.401,
+     "e": 72.62,
      "speaker": "narrator"
     },
     {
      "w": "on",
-     "s": 68.521,
-     "e": 68.732,
+     "s": 72.62,
+     "e": 72.831,
      "speaker": "narrator"
     },
     {
      "w": "rat",
-     "s": 68.732,
-     "e": 68.95,
+     "s": 72.831,
+     "e": 73.049,
      "speaker": "narrator"
     },
     {
      "w": "poison",
-     "s": 68.95,
-     "e": 69.387,
+     "s": 73.049,
+     "e": 73.486,
      "speaker": "narrator"
     },
     {
      "w": "won",
-     "s": 69.387,
-     "e": 69.605,
+     "s": 73.486,
+     "e": 73.704,
      "speaker": "narrator"
     },
     {
      "w": "the",
-     "s": 69.605,
-     "e": 69.824,
+     "s": 73.704,
+     "e": 73.922,
      "speaker": "narrator"
     },
     {
      "w": "gold.",
-     "s": 69.824,
-     "e": 70.049,
+     "s": 73.922,
+     "e": 74.148,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 14,
-   "start": 70.239,
-   "end": 72.883,
+   "start": 74.338,
+   "end": 76.981,
    "deathAt": null,
    "words": [
     {
      "w": "So",
-     "s": 70.239,
-     "e": 70.445,
+     "s": 74.338,
+     "e": 74.543,
      "speaker": "narrator"
     },
     {
      "w": "who",
-     "s": 70.445,
-     "e": 70.657,
+     "s": 74.543,
+     "e": 74.756,
      "speaker": "narrator"
     },
     {
      "w": "cheated",
-     "s": 70.657,
-     "e": 71.09,
+     "s": 74.756,
+     "e": 75.188,
      "speaker": "narrator"
     },
     {
      "w": "more,",
-     "s": 71.09,
-     "e": 71.424,
+     "s": 75.188,
+     "e": 75.523,
      "speaker": "narrator"
     },
     {
      "w": "the",
-     "s": 71.424,
-     "e": 71.637,
+     "s": 75.523,
+     "e": 75.735,
      "speaker": "narrator"
     },
     {
      "w": "car",
-     "s": 71.637,
-     "e": 71.849,
+     "s": 75.735,
+     "e": 75.948,
      "speaker": "narrator"
     },
     {
      "w": "or",
-     "s": 71.849,
-     "e": 72.055,
+     "s": 75.948,
+     "e": 76.154,
      "speaker": "narrator"
     },
     {
      "w": "the",
-     "s": 72.055,
-     "e": 72.267,
+     "s": 76.154,
+     "e": 76.366,
      "speaker": "narrator"
     },
     {
      "w": "poison?",
-     "s": 72.267,
-     "e": 72.693,
+     "s": 76.366,
+     "e": 76.791,
      "speaker": "narrator"
     }
    ]

@@ -46,7 +46,16 @@ def deess(x, lo=4800.0, share=0.25, depth=0.65):   # dips the 5 kHz+ band only w
     X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR); hb = np.fft.irfft(X * np.clip((f - lo * 0.8) / (lo * 0.2), 0, 1), len(x))
     k = int(0.02 * SR); sm = lambda q: box(q, k)
     gn = 1 - (1 - depth) * np.clip((np.sqrt(sm(hb ** 2)) / (np.sqrt(sm(x ** 2)) + 1e-9) - share) / share, 0, 1); return (x - hb) + hb * sm(gn)
-voice = voice * 10 ** ((-22 - lufs(voice)) / 20); clean = voice; voice = deess(voice)
+def level(v):   # every speaker's line to the narrator's loudness (character lines come out louder or quieter), short ramps in the gaps
+    runs = []; W_ = [w for b in B for w in b['words']]
+    for w in W_:
+        sp = w.get('speaker', 'narrator')
+        if runs and runs[-1][0] == sp and w['s'] - runs[-1][2] < 0.09: runs[-1][2] = w['e']
+        else: runs.append([sp, w['s'], w['e']])
+    q = lambda r: lufs(np.pad(v[int(r[1] * SR):int(r[2] * SR)], SR // 4)); ref = np.median([q(r) for r in runs if r[0] == 'narrator']); g = np.ones(len(v))
+    for r in runs: g[max(0, int((r[1] - 0.04) * SR)):int((r[2] + 0.04) * SR)] = 10 ** (np.clip(ref + (0.5 if r[0] != 'narrator' else 0) - q(r), -8, 8) / 20)
+    return v * box(g, int(0.03 * SR))
+voice = level(voice); voice = voice * 10 ** ((-22 - lufs(voice)) / 20); clean = voice; voice = deess(voice)
 # ---- buses, slices
 bed = np.zeros(N + 8 * SR); hit = np.zeros(N + 8 * SR); CUES = []; MISSING = set(); SUBST = set()
 def cue(name, t): CUES.append((t, name))
@@ -221,7 +230,7 @@ every(rd7, cw7, 0.17, lambda t, k: rec('impact:708769', t, 0.2, 0.1, 150, 3000, 
 sb8, sa8, ca8, fr8, jo8, th8, ou8 = WT(8, 'somebody'), WT(8, 'saw') - 0.15, WT(8, 'car'), WT(8, 'fred') - 0.06, WT(8, 'joke') - 0.05, WT(8, 'thrown') - 0.1, WT(8, 'out')
 stand(S(8) - 0.1, fr8, 0.55, 9, happy=0.3); murmur(S(8), S(9) + 0.05, 0.05, 30); rec('scream:759458', S(8) + 0.02, 0.6, 0.45, 180, 3400, r=0.8, start=0.05, fi=0.02); rec('scream:759458', sb8 + 0.25, 0.45, 0.35, 180, 3400, r=0.72, start=0.05, fi=0.02); cue('a man shouts and points', S(8) + 0.02)
 pop(sa8 + 0.02, 0.5); putter(sa8 + 0.05, fr8 + 0.05, 0.085, 11, 11.5, 0.1, 0.15, seed=10); toot(ca8 + 0.02, 0.4); cue('thought bubble: engine and toot (saw, car)', sa8 + 0.02); gasp(ca8 + 0.1, 0.55); cue('crowd gasp', ca8 + 0.1)
-rec('tavern:467963', jo8 - 0.1, 0.45, 0.5, 200, 3400, start=0.0, fi=0.02, fo=0.12); cue('one awkward laugh (joke)', jo8 - 0.1)
+rec('tavern:467963', jo8 + 0.42, 0.45, 0.5, 200, 3400, start=0.0, fi=0.02, fo=0.12); cue('one awkward laugh (joke)', jo8 - 0.1)
 groan(jo8 + 0.42, 0.5, 1.2); whizz(th8 - 0.1, 0.6, 0.35, 1.0, 'whoosh:794818', 1); cue('crowd groans; thumbed out (thrown)', th8 - 0.1); thud(th8 + 0.45, 0.55, 2); rec('sheets:435293', th8 + 0.45, 0.35, 0.3, 200, 3500, 2); cue('laurel lands in the dust', th8 + 0.45); every(th8 + 0.15, S(9), 0.42, lambda t, k: step(t, 0.35, k, 0.95))
 # ==== 9 MYSTERY: near silence, a swinging medal, question mark
 wo9 = WT(9, 'won') - 0.35; beds('wind:844604', S(9) - 0.1, S(10) + 0.05, 0.045, 100, 1500, 30); murmur(S(9) - 0.1, S(10) + 0.1, 0.045, 50, 1300); beds('birds:402381', S(9) - 0.1, S(10), 0.015, 600, 4500, 12)
