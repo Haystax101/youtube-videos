@@ -1,4 +1,4 @@
-# Sports shortlist: the strangest things that ever happened in sports Americans love
+# Story queue: something everyone knows, undone by one strange rule, trick or loophole
 
 Theme set 28 Dec 2026 (george: "building off the success of the baseball idea", any source, no fixed length).
 Rule: a stranger gets the story from the title alone; the impossible moment shows in the first 3 s and is said in
@@ -19,3 +19,18 @@ under 10 words; one question is held to the end. Best first. Mark a row used (ep
 
 Reserves: Disco Demolition Night 1979 (Wikipedia; NYT 2009), the 1919 Stanley Cup with no winner (SI 2017; Boston Globe 2020).
 Used already: 040 longest baseball game, 043 baseball rubbing mud, 044 3,100-mile race, 045 Plante's goalie mask.
+
+## Status (28 Dec)
+Batch 046-055: 046 shortest baseball player (this thread), 047 the 19-18 game (this thread), 048 Italy no-ruck,
+049 Bloodgate, 050 1904 marathon, 051 Barbados v Grenada, 052 underarm ball, 053 Schumacher pit lane, 054 Hoover flights,
+055 pudding air miles (other threads). Dropped: Babe Ruth strikeout (george didn't know what "struck out" means).
+
+## Queue after 055 (researched 28 Dec; mixed subjects, best first). Opening = first line, act plus contradiction.
+| # | Story | Opening line (draft) | Question held | Sources |
+|---|---|---|---|---|
+| Q1 | Cricket's Timeless Test, Durban 1939 | "This cricket match had no time limit, and it ended because of a boat." | Who won? (nobody: England were 42 runs short when the ship left after 12 days) | Wikipedia "Timeless Test" citing Cricinfo scorecard and report; Lazenby, Edging Towards Darkness (2017) |
+| Q2 | Isner v Mahut, Wimbledon 2010 | "This tennis match lasted three days, and broke the scoreboard." | Why couldn't anyone stop it? (no final-set tiebreak; rule changed 2019) | Wikipedia "Isner-Mahut match" citing BBC Sport, Reuters, NYT, Wimbledon stats |
+| Q3 | Brawn GP 2009 | "A Formula One team nobody wanted won the world title with a hole in its car." | Why wasn't it banned? (double diffuser ruled legal by the FIA court, April 2009) | Wikipedia "Brawn BGP 001" citing BBC Sport 2009, Formula1.com |
+| Q4 | Graeme Obree's washing-machine bike | "This man broke a world record on a bike made from a washing machine." | What did the officials do? (banned his positions, twice) | Wikipedia "Graeme Obree" citing The Independent 1996, Telegraph 2007, Cycling Weekly |
+| Q5 | Daichi Suzuki's underwater backstroke, Seoul 1988 | "This swimmer won Olympic gold by staying underwater for half the race." | Why can't anyone do it now? (15 m underwater limit) | Wikipedia "Daichi Suzuki"; Swimming World "When backstroke went rogue"; ISHOF |
+| Q6 | Pepsi Points Harrier jet, 1996 | "This student sent Pepsi a cheque for a fighter jet." | Did he get it? (no: court ruled the ad was a joke; Pepsi raised it to 700 million points) | Leonard v. PepsiCo, 88 F. Supp. 2d 116 (S.D.N.Y. 1999); NYT 1996; Wired 2020 |
