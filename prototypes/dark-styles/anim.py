@@ -130,12 +130,12 @@ if which=='laptop':
         cr=out3(t,-.08,.3) if s==0 else 1;C.scale=(cr,cr,1);hide(C,cr<.02)
         G.location=(0,1.12,-.002+op*1.0);B.location=(0,1.12,.02+op*.48);hide(IN,op==0);hide(B,op==0);em(tr,1.6+3*op*(1-off))
         # the screen glass has no hole, so the lens leaves it first
-        for o,sx,sy in SC:q=out3(t,7.24,8.9) if s==3 else 0;hide(o,q==0);o.location=(sx*(1.5+.35*q),1.12+sy*(.98+.2*q),1.9*q);o.rotation_euler=(sy*q*1.1,sx*q*.9,q*14)
+        for o,sx,sy in SC:q=max(0,t-7.24)/1.1 if s==3 else 0;hide(o,q==0 or q>1.6);o.location=(sx*(1.5+.35*q),1.12+sy*(.98+.2*q),3.4*q-1.5*q*q);o.rotation_euler=(sy*q*1.1,sx*q*.9,q*14)
         for o,a,v,vz,r1,r2 in SH:
             q=t+.03;hide(o,not(s==0 and q<1.6));q=max(0,q);d=.42+v*q*.8;o.location=(.16+d*math.cos(a),1.1+d*math.sin(a)-2.2*q*q,.03+vz*q*.9);o.rotation_euler=(r1*q,r2*q,a)
         a=back(t,3.75,4.15) if s==1 else 0;b=back(t,4.7,5.1) if s==1 else 0;hide(S,a<=0);hide(Q,b<=0)
-        S.location=(-.86,-.32,mix(-.2,.72,a)+.02*math.sin(t*4));S.rotation_euler=(rad(80),0,rad(mix(-70,24,a)+4*math.sin(t*2)));S.scale=(max(a,.01),)*3
-        Q.location=(1.0,-.3,mix(-.2,.52,b)+.02*math.sin(t*4+1));Q.rotation_euler=(0,0,rad(mix(70,2,b)+4*math.sin(t*2)));Q.scale=(max(b,.01),)*3
+        S.location=(-.66,-.32,mix(-.2,.72,a)+.02*math.sin(t*4));S.rotation_euler=(rad(80),0,rad(mix(-70,24,a)+4*math.sin(t*2)));S.scale=(max(a,.01),)*3
+        Q.location=(.86,-.3,mix(-.2,.52,b)+.02*math.sin(t*4+1));Q.rotation_euler=(0,0,rad(mix(70,2,b)+4*math.sin(t*2)));Q.scale=(max(b,.01),)*3
         em(sm,7*ez(t,4.1,4.3)*(1 if t<4.95 else .5));em(rm,6*ez(t,5.0,5.15))
         for i,w in enumerate(rw):em(w,7*cl(ez(t,5.05+i*.12,5.15+i*.12)))
         n=0
@@ -145,7 +145,7 @@ if which=='laptop':
         SM.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=1.7
         FI.data.energy=0;L.rotation_euler=(rad(3) if s==3 else rad(76),0,0);L.location=(0,1.12,.16) if s==3 else (0,1.1,.13)
         if s==0:u=t/3.09;look(orbit((.05,.5,0),mix(7.0,6.3,u),mix(-22,-6,u),mix(3.1,2.6,u)),(.12,.4,mix(1.05,1.12,u)),58,2.2,(.2,.6,1.4))
-        elif s==1:u=(t-3.09)/2.63;look(orbit((.05,.4,0),5.9,mix(-26,-4,ez(u,0,1)),mix(2.5,2.2,u)),(mix(-.22,.28,ez(t,4.4,5.2)),.2,.98),58,3.2,(.0,.1,1.0))
+        elif s==1:u=(t-3.09)/2.63;look(orbit((.05,.4,0),5.9,mix(-26,-4,ez(u,0,1)),mix(2.5,2.2,u)),(mix(-.12,.16,ez(t,4.4,5.2)),.2,.98),58,3.2,(.0,.1,1.0))
         elif s==2:u=(t-5.72)/1.51;look((mix(-1.25,-.35,u),mix(-2.5,-2.3,u),mix(1.75,1.5,u)),(mix(-.05,.2,u),.45,.5),46,2.4,(.05,.25,.2))
         else:u=(t-7.23)/2.77;look(orbit((.9,2.0,0),mix(6.4,7.6,out3(t,7.23,8.8)),mix(-34,-2,u),mix(4.1,4.6,u)),(.86,1.85,mix(.35,.95,op)),56,4,(.9,1.7,1.5))
 else:
@@ -221,7 +221,7 @@ else:
             H.rotation_euler=(rad(keys(t,[(0,12),(.5,12),(.8,-2),(3.1,-8)])),rad(keys(t,[(0,0),(1.0,0),(1.3,-9),(1.9,-9),(2.2,8),(3.1,6)])),rad(keys(t,[(0,0),(.9,0),(1.2,22),(1.7,22),(2.05,-20),(2.5,-20),(2.8,-3),(3.1,-3)])))
             lk=keys(t,[(0,(0,-.4)),(.8,(0,0)),(1.1,(.9,0)),(1.7,(.9,0)),(1.95,(-.9,0)),(2.5,(-.9,0)),(2.75,(0,.1)),(3.1,(0,.1))]);on=cl(ez(t,-.05,.12)*(.3 if .2<t<.29 else 1));pu=keys(t,[(0,.4),(.9,.6),(1.2,1.2),(3,1.0)])
             up=ez(t,1.2,1.5);hd=mix((.72,-.35,.6),(.74,-.66,1.12),up);arm(1,hd,mix((.84,-.1,.76),(.88,-.24,.88),up));arm(0,(-.72,-.38,.62+.05*math.sin(t*5)),(-.82,-.1,.76))
-            aim(mix((1.1,-3,-.6),keys(t,[(1.2,(2.4,-4,1.2)),(1.75,(2.2,-4,1.5)),(2.2,(-1.6,-4,.7)),(3.1,(-1.9,-4,.9))]),up),hd,None);be1=.6*(t>1.42)
+            aim(mix((1.1,-3,-.6),keys(t,[(1.2,(2.4,-4,1.2)),(1.75,(2.2,-4,1.5)),(2.2,(-1.6,-4,.7)),(3.1,(-1.9,-4,.9))]),up),hd,None);be1=.38*(t>1.42)
             u=t/3.09;look(orbit((0,0,0),mix(8.8,6.9,u),mix(-9,7,u),mix(1.9,1.75,u)),(.0,0,mix(1.36,1.42,u)),58,3.2,(0,-.6,1.8))
         elif s==1:
             sw=ez(t,4.55,5.0);R.location=(mix(.85,1.0,sw),.1,0);R.rotation_euler=(0,0,rad(mix(-40,36,sw)))
@@ -230,7 +230,7 @@ else:
             lk=(.5*math.sin(t*6),-.35);hd=mix((.46,-.84,.98),(.72,-.7,1.02),sw);arm(1,hd,mix((.8,-.42,.82),(.88,-.28,.86),sw));arm(0,(-.62,-.55,.95+.08*math.sin(t*6)),(-.86,-.2,.8));aim(mix((-.6+.18*math.sin(t*5),-1.35,1.1+.12*math.cos(t*5)),(2.45+.15*math.sin(t*5),-1.25,.85),sw),hd,None)
             S.rotation_euler=(rad(90),0,rad(-8+10*math.sin(t*1.6)));S.location.z=1.15+.03*math.sin(t*3);Q.location.z=.68;em(sm,7*ez(t,3.9,4.1));em(rm,6*ez(t,4.95,5.1))
             for i,w in enumerate(rw):em(w,7*cl(ez(t,5.0+i*.12,5.1+i*.12)))
-            u=ez(t,4.35,5.25);x=mix(.2,1.62,u)+.05*(t-3.09);look((x+mix(.9,-.5,(t-3.09)/2.63),-8.3,2.0),(x,-.3,1.24),56,4,(x,-.8,1.4))
+            u=ez(t,4.35,5.25);x=mix(.08,1.62,u)+.05*(t-3.09);look((x+mix(.9,-.5,(t-3.09)/2.63),-8.3,2.0),(x,-.3,1.24),56,4,(x,-.8,1.4))
         elif s==2:
             R.location=(0,-.35,0);R.rotation_euler=(0,0,0);tap=0;ix=3
             for q,p in zip(PRESS,PT):

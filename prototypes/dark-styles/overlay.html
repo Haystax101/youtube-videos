@@ -1,10 +1,10 @@
 <!doctype html><meta charset=utf8><link rel=stylesheet href=base.css><style>html,body{background:transparent}
-#g{position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,rgba(5,6,7,.62) 74%,rgba(5,6,7,.9))}
-#c{bottom:350px;font-size:82px;height:180px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 .24em;text-shadow:0 2px 26px rgba(0,0,0,.9)}
-#k{position:absolute;left:0;right:0;top:170px;text-align:center}#k b{display:block;font-weight:700;font-size:190px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}#k i{font-style:normal;font-size:40px;font-weight:600;color:#C9CEC8}</style>
-<div id=g></div><div id=k><b></b><i>key presses counted</i></div><div id=c class=cap></div>
+#g{position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,rgba(5,6,7,.34) 72%,rgba(5,6,7,.7))}
+#c{bottom:350px;font-size:82px;height:180px;display:flex;align-content:flex-start;justify-content:center;flex-wrap:wrap;gap:0 .24em;text-shadow:0 2px 26px rgba(0,0,0,.9)}
+#k{position:absolute;left:0;right:0;bottom:290px;text-align:center}#k b{font-weight:700;font-size:52px;margin-right:14px;display:inline-block;width:70px;text-align:right;font-variant-numeric:tabular-nums}#k i{font-style:normal;font-size:44px;font-weight:600;color:#C9CEC8}</style>
+<div id=g></div><div id=k><b></b><i>counted</i></div><div id=c class=cap></div>
 <script>
-const C=[[0,4,'inspector'],[4,10,'hiding'],[10,15,'antivirus'],[15,17,'network'],[17,22,'key'],[22,28,'cracked']],HOT=['secret','inspector','antivirus','network','key','presses','cracked','open'],norm=s=>s.toLowerCase().replace(/[^a-z']/g,'');
+const C=[[0,4,'inspector'],[4,7,'inspector'],[7,10,'hiding'],[10,15,'antivirus'],[15,17,'network'],[17,22,'key'],[22,28,'cracked']],HOT=['secret','inspector','antivirus','network','key','presses','cracked','open'],norm=s=>s.toLowerCase().replace(/[^a-z']/g,'');
 const PT=[...Array(10)].map((_,i)=>5.78+.145*i);let W;window.load=async j=>{W=j.words};
 window.draw=t=>{let i=C.findIndex(([a,b],n)=>t<(C[n+1]?W[C[n+1][0]].s:99)&&t>=W[a].s-.02);const c=document.getElementById('c');c.innerHTML='';
  if(i>=0&&t<9.75){const [a,b]=C[i];for(let n=a;n<b;n++){const w=W[n],s=document.createElement('span');s.textContent=w.w.replace(/[.,]$/,'');const u=Math.min(1,Math.max(0,(t-w.s+.04)/.12)),e=1-(1-u)**3;s.style.cssText=`opacity:${e};transform:translateY(${(1-e)*16}px);${HOT.includes(norm(w.w))?'color:var(--a)':''}`;c.append(s)}}
