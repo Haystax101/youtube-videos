@@ -1,7 +1,7 @@
 name: Voice an episode
 
 # Voices an episode with Chatterbox cloning a Kokoro am_michael clip (tools/chatterbox_voice.py), or with tools/short_voice.py when
-# script.json says narrator_engine zonos (Thaddeus, Jett, Wyatt), and
+# script.json says narrator_engine zonos (Jett), and
 # publishes voice.wav + timeline.json to the pre-release cbvoice-<slug>-<run id>.
 # Start it by writing the episode folder into chatterbox-request.txt and pushing.
 on:

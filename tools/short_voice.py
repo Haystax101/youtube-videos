@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Voice a Short with a ZONOS3-Mini narrator (Thaddeus, Jett or Wyatt: george's picks, 29 Dec) and acted character voices.
+"""Voice a Short with Jett, the ZONOS3-Mini narrator (george's pick, 29 Dec), and acted character voices.
 
     python3 tools/short_voice.py EP            about 3 minutes, on 4 cores
     python3 tools/short_voice.py EP --plan     only list what would be recorded
@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HOME = Path(os.environ.get("SHORT_VOICE_HOME", Path.home() / ".cache/short-voice"))
-NARRATORS = ("Thaddeus", "Jett", "Wyatt")
+NARRATORS = ("Jett",)   # a narrator is a file in voices/zonos/; Thaddeus and Wyatt were dropped as monotone and low energy
 SR, GAP, TRIES, GOOD = 48000, 0.1, 3, 0.9
 TRANSFORMERS = "git+https://github.com/huggingface/transformers@312d00aad03056da5ae56c1302b5db594b92e711"
 PRESETS = ROOT / "voices/characters"
