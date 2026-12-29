@@ -1,1454 +1,1374 @@
 {
- "duration": 64.104,
+ "duration": 59.467,
  "beats": [
   {
    "i": 0,
    "start": 0.15,
-   "end": 5.271,
+   "end": 2.547,
    "deathAt": null,
    "words": [
     {
-     "w": "Hockey",
+     "w": "This",
      "s": 0.15,
-     "e": 0.527,
+     "e": 0.38,
      "speaker": "narrator"
     },
     {
-     "w": "goalies",
-     "s": 0.527,
-     "e": 0.911,
+     "w": "man's",
+     "s": 0.38,
+     "e": 0.61,
      "speaker": "narrator"
     },
     {
-     "w": "used",
-     "s": 0.911,
-     "e": 1.275,
+     "w": "job",
+     "s": 0.61,
+     "e": 0.832,
      "speaker": "narrator"
     },
     {
-     "w": "to",
-     "s": 1.275,
-     "e": 1.458,
+     "w": "was",
+     "s": 0.832,
+     "e": 1.055,
      "speaker": "narrator"
     },
     {
-     "w": "stop",
-     "s": 1.458,
-     "e": 1.653,
+     "w": "getting",
+     "s": 1.055,
+     "e": 1.507,
      "speaker": "narrator"
     },
     {
-     "w": "frozen",
-     "s": 1.653,
-     "e": 2.03,
+     "w": "hit",
+     "s": 1.507,
+     "e": 1.73,
      "speaker": "narrator"
     },
     {
-     "w": "pucks",
-     "s": 2.03,
-     "e": 2.231,
+     "w": "in",
+     "s": 1.73,
+     "e": 1.945,
      "speaker": "narrator"
     },
     {
-     "w": "with",
-     "s": 2.231,
-     "e": 2.426,
+     "w": "the",
+     "s": 1.945,
+     "e": 2.167,
      "speaker": "narrator"
     },
     {
-     "w": "their",
-     "s": 2.426,
-     "e": 2.628,
-     "speaker": "narrator"
-    },
-    {
-     "w": "bare",
-     "s": 2.628,
-     "e": 2.823,
-     "speaker": "narrator"
-    },
-    {
-     "w": "faces.",
-     "s": 2.823,
-     "e": 3.193,
-     "speaker": "narrator"
-    },
-    {
-     "w": "And",
-     "s": 3.293,
-     "e": 3.552,
-     "speaker": "narrator"
-    },
-    {
-     "w": "only",
-     "s": 3.552,
-     "e": 4.052,
-     "speaker": "narrator"
-    },
-    {
-     "w": "cowards",
-     "s": 4.052,
-     "e": 4.578,
-     "speaker": "narrator"
-    },
-    {
-     "w": "wore",
-     "s": 4.578,
-     "e": 4.845,
-     "speaker": "narrator"
-    },
-    {
-     "w": "masks.",
-     "s": 4.845,
-     "e": 5.121,
+     "w": "face.",
+     "s": 2.167,
+     "e": 2.397,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 1,
-   "start": 5.271,
-   "end": 10.776,
+   "start": 2.547,
+   "end": 4.761,
    "deathAt": null,
    "words": [
     {
-     "w": "It's",
-     "s": 5.271,
-     "e": 5.491,
+     "w": "And",
+     "s": 2.547,
+     "e": 2.772,
      "speaker": "narrator"
     },
     {
-     "w": "nineteen",
-     "s": 5.491,
-     "e": 6.142,
+     "w": "his",
+     "s": 2.772,
+     "e": 2.997,
      "speaker": "narrator"
     },
     {
-     "w": "fifty",
-     "s": 6.142,
-     "e": 6.574,
+     "w": "boss",
+     "s": 2.997,
+     "e": 3.23,
      "speaker": "narrator"
     },
     {
-     "w": "nine,",
-     "s": 6.574,
-     "e": 6.919,
+     "w": "wouldn't",
+     "s": 3.23,
+     "e": 3.486,
      "speaker": "narrator"
     },
     {
-     "w": "and",
-     "s": 6.919,
-     "e": 7.139,
+     "w": "let",
+     "s": 3.486,
+     "e": 3.711,
      "speaker": "narrator"
     },
     {
-     "w": "Jacques",
-     "s": 7.139,
-     "e": 7.586,
+     "w": "him",
+     "s": 3.711,
+     "e": 3.936,
      "speaker": "narrator"
     },
     {
-     "w": "Plante",
-     "s": 7.586,
-     "e": 7.828,
+     "w": "wear",
+     "s": 3.936,
+     "e": 4.168,
      "speaker": "narrator"
     },
     {
-     "w": "plays",
-     "s": 7.828,
-     "e": 8.062,
+     "w": "a",
+     "s": 4.168,
+     "e": 4.378,
      "speaker": "narrator"
     },
     {
-     "w": "in",
-     "s": 8.062,
-     "e": 8.274,
-     "speaker": "narrator"
-    },
-    {
-     "w": "goal",
-     "s": 8.274,
-     "e": 8.501,
-     "speaker": "narrator"
-    },
-    {
-     "w": "for",
-     "s": 8.501,
-     "e": 8.721,
-     "speaker": "narrator"
-    },
-    {
-     "w": "Montreal,",
-     "s": 8.721,
-     "e": 9.293,
-     "speaker": "narrator"
-    },
-    {
-     "w": "the",
-     "s": 9.293,
-     "e": 9.513,
-     "speaker": "narrator"
-    },
-    {
-     "w": "champions",
-     "s": 9.513,
-     "e": 9.974,
-     "speaker": "narrator"
-    },
-    {
-     "w": "of",
-     "s": 9.974,
-     "e": 10.187,
-     "speaker": "narrator"
-    },
-    {
-     "w": "hockey.",
-     "s": 10.187,
-     "e": 10.626,
+     "w": "mask.",
+     "s": 4.378,
+     "e": 4.611,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 2,
-   "start": 10.776,
-   "end": 15.859,
+   "start": 4.761,
+   "end": 9.103,
    "deathAt": null,
    "words": [
     {
-     "w": "He's",
-     "s": 10.776,
-     "e": 10.951,
+     "w": "Then",
+     "s": 4.761,
+     "e": 4.962,
      "speaker": "narrator"
     },
     {
-     "w": "already",
-     "s": 10.951,
-     "e": 11.464,
+     "w": "one",
+     "s": 4.962,
+     "e": 5.156,
      "speaker": "narrator"
     },
     {
-     "w": "broken",
-     "s": 11.464,
-     "e": 11.814,
-     "speaker": "narrator"
-    },
-    {
-     "w": "his",
-     "s": 11.814,
-     "e": 11.989,
-     "speaker": "narrator"
-    },
-    {
-     "w": "nose",
-     "s": 11.989,
-     "e": 12.17,
-     "speaker": "narrator"
-    },
-    {
-     "w": "twice,",
-     "s": 12.17,
-     "e": 12.451,
-     "speaker": "narrator"
-    },
-    {
-     "w": "cracked",
-     "s": 12.451,
-     "e": 12.807,
-     "speaker": "narrator"
-    },
-    {
-     "w": "both",
-     "s": 12.807,
-     "e": 12.988,
-     "speaker": "narrator"
-    },
-    {
-     "w": "cheekbones,",
-     "s": 12.988,
-     "e": 13.614,
-     "speaker": "narrator"
-    },
-    {
-     "w": "and",
-     "s": 13.614,
-     "e": 13.789,
-     "speaker": "narrator"
-    },
-    {
-     "w": "had",
-     "s": 13.789,
-     "e": 13.964,
-     "speaker": "narrator"
-    },
-    {
-     "w": "about",
-     "s": 13.964,
-     "e": 14.308,
+     "w": "night,",
+     "s": 5.156,
+     "e": 5.467,
      "speaker": "narrator"
     },
     {
      "w": "a",
-     "s": 14.308,
-     "e": 14.471,
+     "s": 5.467,
+     "e": 5.648,
      "speaker": "narrator"
     },
     {
-     "w": "hundred",
-     "s": 14.471,
-     "e": 14.827,
+     "w": "hockey",
+     "s": 5.648,
+     "e": 6.036,
      "speaker": "narrator"
     },
     {
-     "w": "and",
-     "s": 14.827,
-     "e": 15.002,
+     "w": "puck",
+     "s": 6.036,
+     "e": 6.237,
      "speaker": "narrator"
     },
     {
-     "w": "fifty",
-     "s": 15.002,
-     "e": 15.347,
+     "w": "split",
+     "s": 6.237,
+     "e": 6.444,
      "speaker": "narrator"
     },
     {
-     "w": "stitches.",
-     "s": 15.347,
-     "e": 15.709,
+     "w": "his",
+     "s": 6.444,
+     "e": 6.638,
+     "speaker": "narrator"
+    },
+    {
+     "w": "face",
+     "s": 6.638,
+     "e": 6.838,
+     "speaker": "narrator"
+    },
+    {
+     "w": "open.",
+     "s": 6.838,
+     "e": 7.213,
+     "speaker": "narrator"
+    },
+    {
+     "w": "And",
+     "s": 7.313,
+     "e": 7.516,
+     "speaker": "narrator"
+    },
+    {
+     "w": "his",
+     "s": 7.516,
+     "e": 7.719,
+     "speaker": "narrator"
+    },
+    {
+     "w": "team",
+     "s": 7.719,
+     "e": 7.93,
+     "speaker": "narrator"
+    },
+    {
+     "w": "had",
+     "s": 7.93,
+     "e": 8.133,
+     "speaker": "narrator"
+    },
+    {
+     "w": "no",
+     "s": 8.133,
+     "e": 8.329,
+     "speaker": "narrator"
+    },
+    {
+     "w": "other",
+     "s": 8.329,
+     "e": 8.729,
+     "speaker": "narrator"
+    },
+    {
+     "w": "goalie.",
+     "s": 8.729,
+     "e": 8.953,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 3,
-   "start": 15.859,
-   "end": 21.886,
+   "start": 9.103,
+   "end": 11.968,
    "deathAt": null,
    "words": [
     {
-     "w": "He",
-     "s": 15.859,
-     "e": 16.107,
+     "w": "So",
+     "s": 9.103,
+     "e": 9.315,
      "speaker": "narrator"
     },
     {
-     "w": "does",
-     "s": 16.107,
-     "e": 16.373,
+     "w": "he",
+     "s": 9.315,
+     "e": 9.527,
      "speaker": "narrator"
     },
     {
-     "w": "own",
-     "s": 16.373,
-     "e": 16.631,
-     "speaker": "narrator"
-    },
-    {
-     "w": "a",
-     "s": 16.631,
-     "e": 16.871,
-     "speaker": "narrator"
-    },
-    {
-     "w": "mask.",
-     "s": 16.871,
-     "e": 17.137,
-     "speaker": "narrator"
-    },
-    {
-     "w": "He",
-     "s": 17.237,
-     "e": 17.395,
-     "speaker": "narrator"
-    },
-    {
-     "w": "started",
-     "s": 17.395,
-     "e": 17.727,
-     "speaker": "narrator"
-    },
-    {
-     "w": "wearing",
-     "s": 17.727,
-     "e": 18.06,
-     "speaker": "narrator"
-    },
-    {
-     "w": "one",
-     "s": 18.06,
-     "e": 18.223,
-     "speaker": "narrator"
-    },
-    {
-     "w": "after",
-     "s": 18.223,
-     "e": 18.545,
-     "speaker": "narrator"
-    },
-    {
-     "w": "a",
-     "s": 18.545,
-     "e": 18.697,
-     "speaker": "narrator"
-    },
-    {
-     "w": "sinus",
-     "s": 18.697,
-     "e": 19.019,
-     "speaker": "narrator"
-    },
-    {
-     "w": "operation.",
-     "s": 19.019,
-     "e": 19.657,
-     "speaker": "narrator"
-    },
-    {
-     "w": "But",
-     "s": 19.757,
-     "e": 19.936,
+     "w": "told",
+     "s": 9.527,
+     "e": 9.754,
      "speaker": "narrator"
     },
     {
      "w": "his",
-     "s": 19.936,
-     "e": 20.116,
+     "s": 9.754,
+     "e": 9.973,
      "speaker": "narrator"
     },
     {
-     "w": "coach",
-     "s": 20.116,
-     "e": 20.309,
+     "w": "boss,",
+     "s": 9.973,
+     "e": 10.319,
      "speaker": "narrator"
     },
     {
-     "w": "only",
-     "s": 20.309,
-     "e": 20.656,
-     "speaker": "narrator"
+     "w": "No",
+     "s": 10.419,
+     "e": 10.717,
+     "speaker": "goalie"
     },
     {
-     "w": "allows",
-     "s": 20.656,
-     "e": 21.016,
-     "speaker": "narrator"
+     "w": "mask,",
+     "s": 10.717,
+     "e": 11.202,
+     "speaker": "goalie"
     },
     {
-     "w": "it",
-     "s": 21.016,
-     "e": 21.19,
-     "speaker": "narrator"
+     "w": "no",
+     "s": 11.202,
+     "e": 11.5,
+     "speaker": "goalie"
     },
     {
-     "w": "in",
-     "s": 21.19,
-     "e": 21.364,
-     "speaker": "narrator"
-    },
-    {
-     "w": "practice.",
-     "s": 21.364,
-     "e": 21.736,
-     "speaker": "narrator"
+     "w": "game!",
+     "s": 11.5,
+     "e": 11.818,
+     "speaker": "goalie"
     }
    ]
   },
   {
    "i": 4,
-   "start": 21.886,
-   "end": 23.65,
+   "start": 11.968,
+   "end": 18.609,
    "deathAt": null,
    "words": [
     {
-     "w": "Coach",
-     "s": 21.886,
-     "e": 22.122,
+     "w": "His",
+     "s": 11.968,
+     "e": 12.149,
      "speaker": "narrator"
     },
     {
-     "w": "Blake",
-     "s": 22.122,
-     "e": 22.358,
+     "w": "name",
+     "s": 12.149,
+     "e": 12.336,
      "speaker": "narrator"
     },
     {
-     "w": "says",
-     "s": 22.358,
-     "e": 22.586,
+     "w": "was",
+     "s": 12.336,
+     "e": 12.517,
      "speaker": "narrator"
     },
     {
-     "w": "it'll",
-     "s": 22.586,
-     "e": 22.815,
+     "w": "Jacques",
+     "s": 12.517,
+     "e": 12.885,
      "speaker": "narrator"
     },
     {
-     "w": "block",
-     "s": 22.815,
-     "e": 23.051,
+     "w": "Plante,",
+     "s": 12.885,
+     "e": 13.182,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 13.182,
+     "e": 13.362,
+     "speaker": "narrator"
+    },
+    {
+     "w": "he'd",
+     "s": 13.362,
+     "e": 13.543,
+     "speaker": "narrator"
+    },
+    {
+     "w": "already",
+     "s": 13.543,
+     "e": 14.074,
+     "speaker": "narrator"
+    },
+    {
+     "w": "broken",
+     "s": 14.074,
+     "e": 14.435,
      "speaker": "narrator"
     },
     {
      "w": "his",
-     "s": 23.051,
-     "e": 23.272,
+     "s": 14.435,
+     "e": 14.616,
      "speaker": "narrator"
     },
     {
-     "w": "view.",
-     "s": 23.272,
-     "e": 23.5,
+     "w": "nose",
+     "s": 14.616,
+     "e": 14.803,
+     "speaker": "narrator"
+    },
+    {
+     "w": "twice,",
+     "s": 14.803,
+     "e": 15.094,
+     "speaker": "narrator"
+    },
+    {
+     "w": "cracked",
+     "s": 15.094,
+     "e": 15.461,
+     "speaker": "narrator"
+    },
+    {
+     "w": "both",
+     "s": 15.461,
+     "e": 15.648,
+     "speaker": "narrator"
+    },
+    {
+     "w": "cheekbones,",
+     "s": 15.648,
+     "e": 16.295,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 16.295,
+     "e": 16.475,
+     "speaker": "narrator"
+    },
+    {
+     "w": "had",
+     "s": 16.475,
+     "e": 16.656,
+     "speaker": "narrator"
+    },
+    {
+     "w": "about",
+     "s": 16.656,
+     "e": 17.012,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 17.012,
+     "e": 17.181,
+     "speaker": "narrator"
+    },
+    {
+     "w": "hundred",
+     "s": 17.181,
+     "e": 17.548,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 17.548,
+     "e": 17.729,
+     "speaker": "narrator"
+    },
+    {
+     "w": "fifty",
+     "s": 17.729,
+     "e": 18.085,
+     "speaker": "narrator"
+    },
+    {
+     "w": "stitches.",
+     "s": 18.085,
+     "e": 18.459,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 5,
-   "start": 23.65,
-   "end": 28.315,
+   "start": 18.609,
+   "end": 26.621,
    "deathAt": null,
    "words": [
     {
-     "w": "Then,",
-     "s": 23.65,
-     "e": 23.986,
-     "speaker": "narrator"
-    },
-    {
-     "w": "three",
-     "s": 23.986,
-     "e": 24.215,
-     "speaker": "narrator"
-    },
-    {
-     "w": "minutes",
-     "s": 24.215,
-     "e": 24.842,
-     "speaker": "narrator"
-    },
-    {
-     "w": "into",
-     "s": 24.842,
-     "e": 25.255,
-     "speaker": "narrator"
-    },
-    {
-     "w": "a",
-     "s": 25.255,
-     "e": 25.454,
-     "speaker": "narrator"
-    },
-    {
-     "w": "game",
-     "s": 25.454,
-     "e": 25.675,
+     "w": "But",
+     "s": 18.609,
+     "e": 18.816,
      "speaker": "narrator"
     },
     {
      "w": "in",
-     "s": 25.675,
-     "e": 25.882,
+     "s": 18.816,
+     "e": 19.016,
      "speaker": "narrator"
     },
     {
-     "w": "New",
-     "s": 25.882,
-     "e": 26.096,
+     "w": "nineteen",
+     "s": 19.016,
+     "e": 19.631,
      "speaker": "narrator"
     },
     {
-     "w": "York,",
-     "s": 26.096,
-     "e": 26.432,
+     "w": "fifty",
+     "s": 19.631,
+     "e": 20.039,
      "speaker": "narrator"
     },
     {
-     "w": "a",
-     "s": 26.432,
-     "e": 26.632,
+     "w": "nine,",
+     "s": 20.039,
+     "e": 20.365,
      "speaker": "narrator"
     },
     {
-     "w": "shot",
-     "s": 26.632,
-     "e": 26.853,
+     "w": "people",
+     "s": 20.365,
+     "e": 20.593,
      "speaker": "narrator"
     },
     {
-     "w": "hits",
-     "s": 26.853,
-     "e": 27.074,
+     "w": "thought",
+     "s": 20.593,
+     "e": 20.828,
      "speaker": "narrator"
     },
     {
-     "w": "him",
-     "s": 27.074,
-     "e": 27.288,
+     "w": "masks",
+     "s": 20.828,
+     "e": 21.049,
      "speaker": "narrator"
     },
     {
-     "w": "square",
-     "s": 27.288,
-     "e": 27.523,
+     "w": "were",
+     "s": 21.049,
+     "e": 21.264,
      "speaker": "narrator"
     },
     {
-     "w": "in",
-     "s": 27.523,
-     "e": 27.73,
+     "w": "for",
+     "s": 21.264,
+     "e": 21.471,
      "speaker": "narrator"
     },
     {
-     "w": "the",
-     "s": 27.73,
-     "e": 27.944,
+     "w": "one",
+     "s": 21.471,
+     "e": 21.678,
      "speaker": "narrator"
     },
     {
-     "w": "face.",
-     "s": 27.944,
-     "e": 28.165,
+     "w": "kind",
+     "s": 21.678,
+     "e": 21.893,
      "speaker": "narrator"
+    },
+    {
+     "w": "of",
+     "s": 21.893,
+     "e": 22.093,
+     "speaker": "narrator"
+    },
+    {
+     "w": "player.",
+     "s": 22.093,
+     "e": 22.321,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Cowards!",
+     "s": 22.421,
+     "e": 23.073,
+     "speaker": "player"
+    },
+    {
+     "w": "And",
+     "s": 23.173,
+     "e": 23.363,
+     "speaker": "narrator"
+    },
+    {
+     "w": "his",
+     "s": 23.363,
+     "e": 23.552,
+     "speaker": "narrator"
+    },
+    {
+     "w": "boss,",
+     "s": 23.552,
+     "e": 23.85,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Coach",
+     "s": 23.85,
+     "e": 24.053,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Blake,",
+     "s": 24.053,
+     "e": 24.357,
+     "speaker": "narrator"
+    },
+    {
+     "w": "had",
+     "s": 24.357,
+     "e": 24.547,
+     "speaker": "narrator"
+    },
+    {
+     "w": "another",
+     "s": 24.547,
+     "e": 25.103,
+     "speaker": "narrator"
+    },
+    {
+     "w": "reason.",
+     "s": 25.103,
+     "e": 25.482,
+     "speaker": "narrator"
+    },
+    {
+     "w": "It'll",
+     "s": 25.582,
+     "e": 25.802,
+     "speaker": "coach"
+    },
+    {
+     "w": "block",
+     "s": 25.802,
+     "e": 26.03,
+     "speaker": "coach"
+    },
+    {
+     "w": "your",
+     "s": 26.03,
+     "e": 26.25,
+     "speaker": "coach"
+    },
+    {
+     "w": "view!",
+     "s": 26.25,
+     "e": 26.471,
+     "speaker": "coach"
     }
    ]
   },
   {
    "i": 6,
-   "start": 28.315,
-   "end": 31.905,
+   "start": 26.621,
+   "end": 32.058,
    "deathAt": null,
    "words": [
     {
-     "w": "He",
-     "s": 28.315,
-     "e": 28.462,
-     "speaker": "narrator"
-    },
-    {
-     "w": "gets",
-     "s": 28.462,
-     "e": 28.619,
-     "speaker": "narrator"
-    },
-    {
-     "w": "stitched",
-     "s": 28.619,
-     "e": 28.933,
-     "speaker": "narrator"
-    },
-    {
-     "w": "up",
-     "s": 28.933,
-     "e": 29.08,
-     "speaker": "narrator"
-    },
-    {
-     "w": "in",
-     "s": 29.08,
-     "e": 29.227,
+     "w": "But",
+     "s": 26.621,
+     "e": 26.817,
      "speaker": "narrator"
     },
     {
      "w": "the",
-     "s": 29.227,
-     "e": 29.379,
+     "s": 26.817,
+     "e": 27.013,
      "speaker": "narrator"
     },
     {
-     "w": "dressing",
-     "s": 29.379,
-     "e": 29.694,
+     "w": "whole",
+     "s": 27.013,
+     "e": 27.223,
      "speaker": "narrator"
     },
     {
-     "w": "room.",
-     "s": 29.694,
-     "e": 29.851,
+     "w": "crowd",
+     "s": 27.223,
+     "e": 27.433,
      "speaker": "narrator"
+    },
+    {
+     "w": "was",
+     "s": 27.433,
+     "e": 27.629,
+     "speaker": "narrator"
+    },
+    {
+     "w": "waiting.",
+     "s": 27.629,
+     "e": 28.029,
+     "speaker": "narrator"
+    },
+    {
+     "w": "So",
+     "s": 28.129,
+     "e": 28.374,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Blake",
+     "s": 28.374,
+     "e": 28.645,
+     "speaker": "narrator"
+    },
+    {
+     "w": "gave",
+     "s": 28.645,
+     "e": 28.907,
+     "speaker": "narrator"
+    },
+    {
+     "w": "in.",
+     "s": 28.907,
+     "e": 29.153,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Fine,",
+     "s": 29.253,
+     "e": 29.541,
+     "speaker": "coach"
+    },
+    {
+     "w": "you",
+     "s": 29.541,
+     "e": 29.724,
+     "speaker": "coach"
+    },
+    {
+     "w": "can",
+     "s": 29.724,
+     "e": 29.907,
+     "speaker": "coach"
+    },
+    {
+     "w": "wear",
+     "s": 29.907,
+     "e": 30.096,
+     "speaker": "coach"
+    },
+    {
+     "w": "it!",
+     "s": 30.096,
+     "e": 30.273,
+     "speaker": "coach"
     },
     {
      "w": "And",
-     "s": 29.951,
-     "e": 30.168,
+     "s": 30.373,
+     "e": 30.563,
      "speaker": "narrator"
     },
     {
-     "w": "Montreal",
-     "s": 30.168,
-     "e": 30.617,
+     "w": "Plante",
+     "s": 30.563,
+     "e": 30.771,
      "speaker": "narrator"
     },
     {
-     "w": "doesn't",
-     "s": 30.617,
-     "e": 30.857,
+     "w": "skated",
+     "s": 30.771,
+     "e": 31.15,
      "speaker": "narrator"
     },
     {
-     "w": "have",
-     "s": 30.857,
-     "e": 31.081,
+     "w": "out",
+     "s": 31.15,
+     "e": 31.34,
      "speaker": "narrator"
     },
     {
-     "w": "a",
-     "s": 31.081,
-     "e": 31.284,
+     "w": "in",
+     "s": 31.34,
+     "e": 31.523,
      "speaker": "narrator"
     },
     {
-     "w": "spare",
-     "s": 31.284,
-     "e": 31.516,
+     "w": "the",
+     "s": 31.523,
+     "e": 31.712,
      "speaker": "narrator"
     },
     {
-     "w": "goalie.",
-     "s": 31.516,
-     "e": 31.755,
+     "w": "mask.",
+     "s": 31.712,
+     "e": 31.908,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 7,
-   "start": 31.905,
-   "end": 34.812,
+   "start": 32.058,
+   "end": 34.787,
    "deathAt": null,
    "words": [
     {
-     "w": "So",
-     "s": 31.905,
-     "e": 32.163,
+     "w": "But",
+     "s": 32.058,
+     "e": 32.255,
      "speaker": "narrator"
     },
     {
-     "w": "Plante",
-     "s": 32.163,
-     "e": 32.456,
+     "w": "how",
+     "s": 32.255,
+     "e": 32.453,
      "speaker": "narrator"
     },
     {
-     "w": "tells",
-     "s": 32.456,
-     "e": 32.74,
+     "w": "can",
+     "s": 32.453,
+     "e": 32.65,
      "speaker": "narrator"
     },
     {
-     "w": "his",
-     "s": 32.74,
-     "e": 33.007,
+     "w": "something",
+     "s": 32.65,
+     "e": 33.242,
      "speaker": "narrator"
     },
     {
-     "w": "coach,",
-     "s": 33.007,
-     "e": 33.435,
+     "w": "that",
+     "s": 33.242,
+     "e": 33.446,
      "speaker": "narrator"
     },
     {
-     "w": "no",
-     "s": 33.435,
-     "e": 33.692,
+     "w": "thin",
+     "s": 33.446,
+     "e": 33.65,
      "speaker": "narrator"
     },
     {
-     "w": "mask,",
-     "s": 33.692,
-     "e": 34.111,
+     "w": "stop",
+     "s": 33.65,
+     "e": 33.854,
      "speaker": "narrator"
     },
     {
-     "w": "no",
-     "s": 34.111,
-     "e": 34.368,
+     "w": "a",
+     "s": 33.854,
+     "e": 34.039,
      "speaker": "narrator"
     },
     {
-     "w": "goalie.",
-     "s": 34.368,
-     "e": 34.662,
+     "w": "frozen",
+     "s": 34.039,
+     "e": 34.433,
+     "speaker": "narrator"
+    },
+    {
+     "w": "puck?",
+     "s": 34.433,
+     "e": 34.637,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 8,
-   "start": 34.812,
-   "end": 40.319,
+   "start": 34.787,
+   "end": 40.938,
    "deathAt": null,
    "words": [
     {
-     "w": "Blake",
-     "s": 34.812,
-     "e": 35.017,
+     "w": "You",
+     "s": 34.787,
+     "e": 35.012,
      "speaker": "narrator"
     },
     {
-     "w": "gives",
-     "s": 35.017,
-     "e": 35.394,
-     "speaker": "narrator"
-    },
-    {
-     "w": "in.",
-     "s": 35.394,
-     "e": 35.58,
-     "speaker": "narrator"
-    },
-    {
-     "w": "Plante",
-     "s": 35.68,
-     "e": 35.912,
-     "speaker": "narrator"
-    },
-    {
-     "w": "skates",
-     "s": 35.912,
-     "e": 36.335,
-     "speaker": "narrator"
-    },
-    {
-     "w": "out",
-     "s": 36.335,
-     "e": 36.546,
-     "speaker": "narrator"
-    },
-    {
-     "w": "in",
-     "s": 36.546,
-     "e": 36.75,
+     "w": "see,",
+     "s": 35.012,
+     "e": 35.358,
      "speaker": "narrator"
     },
     {
      "w": "the",
-     "s": 36.75,
-     "e": 36.962,
+     "s": 35.358,
+     "e": 35.583,
      "speaker": "narrator"
     },
     {
-     "w": "mask,",
-     "s": 36.962,
-     "e": 37.294,
+     "w": "puck",
+     "s": 35.583,
+     "e": 35.816,
      "speaker": "narrator"
     },
     {
-     "w": "Montreal",
-     "s": 37.294,
-     "e": 37.731,
+     "w": "hits",
+     "s": 35.816,
+     "e": 36.048,
      "speaker": "narrator"
     },
     {
-     "w": "wins,",
-     "s": 37.731,
-     "e": 38.063,
+     "w": "one",
+     "s": 36.048,
+     "e": 36.273,
      "speaker": "narrator"
     },
     {
-     "w": "and",
-     "s": 38.063,
-     "e": 38.275,
+     "w": "tiny",
+     "s": 36.273,
+     "e": 36.708,
      "speaker": "narrator"
     },
     {
-     "w": "they",
-     "s": 38.275,
-     "e": 38.493,
+     "w": "spot.",
+     "s": 36.708,
+     "e": 36.94,
      "speaker": "narrator"
     },
     {
-     "w": "don't",
-     "s": 38.493,
-     "e": 38.711,
+     "w": "But",
+     "s": 37.04,
+     "e": 37.24,
      "speaker": "narrator"
     },
     {
-     "w": "lose",
-     "s": 38.711,
-     "e": 38.93,
+     "w": "the",
+     "s": 37.24,
+     "e": 37.439,
      "speaker": "narrator"
     },
     {
-     "w": "for",
-     "s": 38.93,
-     "e": 39.141,
+     "w": "mask",
+     "s": 37.439,
+     "e": 37.645,
      "speaker": "narrator"
     },
     {
-     "w": "eleven",
-     "s": 39.141,
-     "e": 39.754,
+     "w": "is",
+     "s": 37.645,
+     "e": 37.837,
      "speaker": "narrator"
     },
     {
-     "w": "games.",
-     "s": 39.754,
-     "e": 40.169,
+     "w": "stiff",
+     "s": 37.837,
+     "e": 38.05,
+     "speaker": "narrator"
+    },
+    {
+     "w": "fiberglass,",
+     "s": 38.05,
+     "e": 38.762,
+     "speaker": "narrator"
+    },
+    {
+     "w": "so",
+     "s": 38.762,
+     "e": 38.954,
+     "speaker": "narrator"
+    },
+    {
+     "w": "it",
+     "s": 38.954,
+     "e": 39.147,
+     "speaker": "narrator"
+    },
+    {
+     "w": "spreads",
+     "s": 39.147,
+     "e": 39.373,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 39.373,
+     "e": 39.572,
+     "speaker": "narrator"
+    },
+    {
+     "w": "hit",
+     "s": 39.572,
+     "e": 39.771,
+     "speaker": "narrator"
+    },
+    {
+     "w": "across",
+     "s": 39.771,
+     "e": 40.17,
+     "speaker": "narrator"
+    },
+    {
+     "w": "his",
+     "s": 40.17,
+     "e": 40.369,
+     "speaker": "narrator"
+    },
+    {
+     "w": "whole",
+     "s": 40.369,
+     "e": 40.582,
+     "speaker": "narrator"
+    },
+    {
+     "w": "face.",
+     "s": 40.582,
+     "e": 40.788,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 9,
-   "start": 40.319,
-   "end": 43.006,
+   "start": 40.938,
+   "end": 44.572,
    "deathAt": null,
    "words": [
     {
-     "w": "So",
-     "s": 40.319,
-     "e": 40.523,
+     "w": "It's",
+     "s": 40.938,
+     "e": 41.158,
      "speaker": "narrator"
     },
     {
-     "w": "how",
-     "s": 40.523,
-     "e": 40.734,
+     "w": "like",
+     "s": 41.158,
+     "e": 41.385,
      "speaker": "narrator"
     },
     {
-     "w": "does",
-     "s": 40.734,
-     "e": 40.952,
+     "w": "wearing",
+     "s": 41.385,
+     "e": 41.833,
      "speaker": "narrator"
     },
     {
-     "w": "such",
-     "s": 40.952,
-     "e": 41.17,
+     "w": "snowshoes.",
+     "s": 41.833,
+     "e": 42.295,
      "speaker": "narrator"
     },
     {
-     "w": "a",
-     "s": 41.17,
-     "e": 41.366,
+     "w": "Same",
+     "s": 42.395,
+     "e": 42.667,
      "speaker": "narrator"
     },
     {
-     "w": "thin",
-     "s": 41.366,
-     "e": 41.584,
+     "w": "weight,",
+     "s": 42.667,
+     "e": 43.098,
      "speaker": "narrator"
     },
     {
-     "w": "mask",
-     "s": 41.584,
-     "e": 41.802,
+     "w": "but",
+     "s": 43.098,
+     "e": 43.361,
      "speaker": "narrator"
     },
     {
-     "w": "stop",
-     "s": 41.802,
-     "e": 42.02,
+     "w": "you",
+     "s": 43.361,
+     "e": 43.624,
      "speaker": "narrator"
     },
     {
-     "w": "a",
-     "s": 42.02,
-     "e": 42.217,
+     "w": "don't",
+     "s": 43.624,
+     "e": 43.896,
      "speaker": "narrator"
     },
     {
-     "w": "frozen",
-     "s": 42.217,
-     "e": 42.638,
+     "w": "sink",
+     "s": 43.896,
+     "e": 44.168,
      "speaker": "narrator"
     },
     {
-     "w": "puck?",
-     "s": 42.638,
-     "e": 42.856,
+     "w": "in.",
+     "s": 44.168,
+     "e": 44.422,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 10,
-   "start": 43.006,
-   "end": 49.638,
+   "start": 44.572,
+   "end": 47.784,
    "deathAt": null,
    "words": [
     {
-     "w": "You",
-     "s": 43.006,
-     "e": 43.244,
+     "w": "Montreal",
+     "s": 44.572,
+     "e": 45.271,
      "speaker": "narrator"
     },
     {
-     "w": "see,",
-     "s": 43.244,
-     "e": 43.609,
+     "w": "won.",
+     "s": 45.271,
+     "e": 45.609,
      "speaker": "narrator"
     },
     {
-     "w": "the",
-     "s": 43.609,
-     "e": 43.847,
+     "w": "And",
+     "s": 45.709,
+     "e": 45.902,
      "speaker": "narrator"
     },
     {
-     "w": "puck",
-     "s": 43.847,
-     "e": 44.093,
+     "w": "they",
+     "s": 45.902,
+     "e": 46.101,
      "speaker": "narrator"
     },
     {
-     "w": "hits",
-     "s": 44.093,
-     "e": 44.338,
+     "w": "didn't",
+     "s": 46.101,
+     "e": 46.306,
      "speaker": "narrator"
     },
     {
-     "w": "one",
-     "s": 44.338,
-     "e": 44.576,
+     "w": "lose",
+     "s": 46.306,
+     "e": 46.505,
      "speaker": "narrator"
     },
     {
-     "w": "tiny",
-     "s": 44.576,
-     "e": 45.035,
+     "w": "for",
+     "s": 46.505,
+     "e": 46.698,
      "speaker": "narrator"
     },
     {
-     "w": "spot.",
-     "s": 45.035,
-     "e": 45.28,
+     "w": "eleven",
+     "s": 46.698,
+     "e": 47.256,
      "speaker": "narrator"
     },
     {
-     "w": "But",
-     "s": 45.38,
-     "e": 45.599,
-     "speaker": "narrator"
-    },
-    {
-     "w": "the",
-     "s": 45.599,
-     "e": 45.817,
-     "speaker": "narrator"
-    },
-    {
-     "w": "mask",
-     "s": 45.817,
-     "e": 46.043,
-     "speaker": "narrator"
-    },
-    {
-     "w": "is",
-     "s": 46.043,
-     "e": 46.254,
-     "speaker": "narrator"
-    },
-    {
-     "w": "stiff",
-     "s": 46.254,
-     "e": 46.487,
-     "speaker": "narrator"
-    },
-    {
-     "w": "fiberglass,",
-     "s": 46.487,
-     "e": 47.267,
-     "speaker": "narrator"
-    },
-    {
-     "w": "so",
-     "s": 47.267,
-     "e": 47.478,
-     "speaker": "narrator"
-    },
-    {
-     "w": "it",
-     "s": 47.478,
-     "e": 47.689,
-     "speaker": "narrator"
-    },
-    {
-     "w": "spreads",
-     "s": 47.689,
-     "e": 47.937,
-     "speaker": "narrator"
-    },
-    {
-     "w": "the",
-     "s": 47.937,
-     "e": 48.156,
-     "speaker": "narrator"
-    },
-    {
-     "w": "hit",
-     "s": 48.156,
-     "e": 48.374,
-     "speaker": "narrator"
-    },
-    {
-     "w": "across",
-     "s": 48.374,
-     "e": 48.811,
-     "speaker": "narrator"
-    },
-    {
-     "w": "his",
-     "s": 48.811,
-     "e": 49.029,
-     "speaker": "narrator"
-    },
-    {
-     "w": "whole",
-     "s": 49.029,
-     "e": 49.262,
-     "speaker": "narrator"
-    },
-    {
-     "w": "face.",
-     "s": 49.262,
-     "e": 49.488,
+     "w": "games.",
+     "s": 47.256,
+     "e": 47.634,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 11,
-   "start": 49.638,
-   "end": 53.025,
+   "start": 47.784,
+   "end": 52.29,
    "deathAt": null,
    "words": [
     {
-     "w": "It's",
-     "s": 49.638,
-     "e": 49.866,
+     "w": "Months",
+     "s": 47.784,
+     "e": 48.024,
      "speaker": "narrator"
     },
     {
-     "w": "like",
-     "s": 49.866,
-     "e": 50.102,
+     "w": "later,",
+     "s": 48.024,
+     "e": 48.57,
      "speaker": "narrator"
     },
     {
-     "w": "wearing",
-     "s": 50.102,
-     "e": 50.566,
+     "w": "Blake",
+     "s": 48.57,
+     "e": 48.802,
      "speaker": "narrator"
     },
     {
-     "w": "snowshoes.",
-     "s": 50.566,
-     "e": 51.045,
+     "w": "tried",
+     "s": 48.802,
+     "e": 49.034,
      "speaker": "narrator"
     },
     {
-     "w": "Same",
-     "s": 51.145,
-     "e": 51.377,
+     "w": "again.",
+     "s": 49.034,
+     "e": 49.462,
      "speaker": "narrator"
     },
     {
-     "w": "weight,",
-     "s": 51.377,
-     "e": 51.745,
+     "w": "Just",
+     "s": 49.562,
+     "e": 49.738,
+     "speaker": "coach"
+    },
+    {
+     "w": "one",
+     "s": 49.738,
+     "e": 49.908,
+     "speaker": "coach"
+    },
+    {
+     "w": "game",
+     "s": 49.908,
+     "e": 50.085,
+     "speaker": "coach"
+    },
+    {
+     "w": "without",
+     "s": 50.085,
+     "e": 50.431,
+     "speaker": "coach"
+    },
+    {
+     "w": "it?",
+     "s": 50.431,
+     "e": 50.595,
+     "speaker": "coach"
+    },
+    {
+     "w": "They",
+     "s": 50.695,
+     "e": 50.957,
      "speaker": "narrator"
     },
     {
-     "w": "but",
-     "s": 51.745,
-     "e": 51.97,
+     "w": "lost,",
+     "s": 50.957,
+     "e": 51.355,
      "speaker": "narrator"
     },
     {
-     "w": "you",
-     "s": 51.97,
-     "e": 52.194,
+     "w": "three",
+     "s": 51.355,
+     "e": 51.625,
      "speaker": "narrator"
     },
     {
-     "w": "don't",
-     "s": 52.194,
-     "e": 52.426,
-     "speaker": "narrator"
-    },
-    {
-     "w": "sink",
-     "s": 52.426,
-     "e": 52.658,
-     "speaker": "narrator"
-    },
-    {
-     "w": "in.",
-     "s": 52.658,
-     "e": 52.875,
+     "w": "nothing.",
+     "s": 51.625,
+     "e": 52.14,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 12,
-   "start": 53.025,
-   "end": 57.375,
+   "start": 52.29,
+   "end": 56.929,
    "deathAt": null,
    "words": [
     {
-     "w": "Months",
-     "s": 53.025,
-     "e": 53.252,
+     "w": "The",
+     "s": 52.29,
+     "e": 52.508,
      "speaker": "narrator"
     },
     {
-     "w": "later,",
-     "s": 53.252,
-     "e": 53.77,
+     "w": "mask",
+     "s": 52.508,
+     "e": 52.734,
      "speaker": "narrator"
     },
     {
-     "w": "Blake",
-     "s": 53.77,
-     "e": 53.99,
+     "w": "went",
+     "s": 52.734,
+     "e": 52.959,
      "speaker": "narrator"
     },
     {
-     "w": "talks",
-     "s": 53.99,
-     "e": 54.211,
+     "w": "back",
+     "s": 52.959,
+     "e": 53.184,
      "speaker": "narrator"
     },
     {
-     "w": "him",
-     "s": 54.211,
-     "e": 54.417,
+     "w": "on",
+     "s": 53.184,
+     "e": 53.395,
      "speaker": "narrator"
     },
     {
-     "w": "into",
-     "s": 54.417,
-     "e": 54.816,
+     "w": "for",
+     "s": 53.395,
+     "e": 53.613,
+     "speaker": "narrator"
+    },
+    {
+     "w": "good.",
+     "s": 53.613,
+     "e": 53.839,
+     "speaker": "narrator"
+    },
+    {
+     "w": "And",
+     "s": 53.939,
+     "e": 54.149,
+     "speaker": "narrator"
+    },
+    {
+     "w": "today,",
+     "s": 54.149,
+     "e": 54.674,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 54.674,
+     "e": 54.884,
+     "speaker": "narrator"
+    },
+    {
+     "w": "crazy",
+     "s": 54.884,
+     "e": 55.297,
      "speaker": "narrator"
     },
     {
      "w": "one",
-     "s": 54.816,
-     "e": 55.023,
+     "s": 55.297,
+     "e": 55.506,
      "speaker": "narrator"
     },
     {
-     "w": "game",
-     "s": 55.023,
-     "e": 55.236,
+     "w": "is",
+     "s": 55.506,
+     "e": 55.709,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 55.709,
+     "e": 55.919,
+     "speaker": "narrator"
+    },
+    {
+     "w": "goalie",
+     "s": 55.919,
+     "e": 56.15,
      "speaker": "narrator"
     },
     {
      "w": "without",
-     "s": 55.236,
-     "e": 55.656,
+     "s": 56.15,
+     "e": 56.577,
      "speaker": "narrator"
     },
     {
      "w": "it.",
-     "s": 55.656,
-     "e": 55.856,
-     "speaker": "narrator"
-    },
-    {
-     "w": "They",
-     "s": 55.956,
-     "e": 56.186,
-     "speaker": "narrator"
-    },
-    {
-     "w": "lose,",
-     "s": 56.186,
-     "e": 56.536,
-     "speaker": "narrator"
-    },
-    {
-     "w": "three",
-     "s": 56.536,
-     "e": 56.773,
-     "speaker": "narrator"
-    },
-    {
-     "w": "nothing.",
-     "s": 56.773,
-     "e": 57.225,
+     "s": 56.577,
+     "e": 56.779,
      "speaker": "narrator"
     }
    ]
   },
   {
    "i": 13,
-   "start": 57.375,
-   "end": 61.86,
-   "deathAt": null,
-   "words": [
-    {
-     "w": "The",
-     "s": 57.375,
-     "e": 57.596,
-     "speaker": "narrator"
-    },
-    {
-     "w": "mask",
-     "s": 57.596,
-     "e": 57.824,
-     "speaker": "narrator"
-    },
-    {
-     "w": "goes",
-     "s": 57.824,
-     "e": 58.053,
-     "speaker": "narrator"
-    },
-    {
-     "w": "back",
-     "s": 58.053,
-     "e": 58.281,
-     "speaker": "narrator"
-    },
-    {
-     "w": "on",
-     "s": 58.281,
-     "e": 58.494,
-     "speaker": "narrator"
-    },
-    {
-     "w": "for",
-     "s": 58.494,
-     "e": 58.715,
-     "speaker": "narrator"
-    },
-    {
-     "w": "good.",
-     "s": 58.715,
-     "e": 58.943,
-     "speaker": "narrator"
-    },
-    {
-     "w": "And",
-     "s": 59.043,
-     "e": 59.24,
-     "speaker": "narrator"
-    },
-    {
-     "w": "today,",
-     "s": 59.24,
-     "e": 59.734,
-     "speaker": "narrator"
-    },
-    {
-     "w": "the",
-     "s": 59.734,
-     "e": 59.931,
-     "speaker": "narrator"
-    },
-    {
-     "w": "crazy",
-     "s": 59.931,
-     "e": 60.318,
-     "speaker": "narrator"
-    },
-    {
-     "w": "one",
-     "s": 60.318,
-     "e": 60.515,
-     "speaker": "narrator"
-    },
-    {
-     "w": "is",
-     "s": 60.515,
-     "e": 60.705,
-     "speaker": "narrator"
-    },
-    {
-     "w": "the",
-     "s": 60.705,
-     "e": 60.902,
-     "speaker": "narrator"
-    },
-    {
-     "w": "goalie",
-     "s": 60.902,
-     "e": 61.119,
-     "speaker": "narrator"
-    },
-    {
-     "w": "without",
-     "s": 61.119,
-     "e": 61.52,
-     "speaker": "narrator"
-    },
-    {
-     "w": "it.",
-     "s": 61.52,
-     "e": 61.71,
-     "speaker": "narrator"
-    }
-   ]
-  },
-  {
-   "i": 14,
-   "start": 61.86,
-   "end": 63.804,
+   "start": 56.929,
+   "end": 59.167,
    "deathAt": null,
    "words": [
     {
      "w": "Would",
-     "s": 61.86,
-     "e": 62.031,
+     "s": 56.929,
+     "e": 57.128,
      "speaker": "narrator"
     },
     {
      "w": "you",
-     "s": 62.031,
-     "e": 62.19,
+     "s": 57.128,
+     "e": 57.313,
      "speaker": "narrator"
     },
     {
      "w": "have",
-     "s": 62.19,
-     "e": 62.355,
+     "s": 57.313,
+     "e": 57.505,
      "speaker": "narrator"
     },
     {
      "w": "gone",
-     "s": 62.355,
-     "e": 62.52,
+     "s": 57.505,
+     "e": 57.698,
      "speaker": "narrator"
     },
     {
      "w": "back",
-     "s": 62.52,
-     "e": 62.685,
+     "s": 57.698,
+     "e": 57.89,
      "speaker": "narrator"
     },
     {
      "w": "out",
-     "s": 62.685,
-     "e": 62.845,
+     "s": 57.89,
+     "e": 58.075,
      "speaker": "narrator"
     },
     {
      "w": "there",
-     "s": 62.845,
-     "e": 63.015,
+     "s": 58.075,
+     "e": 58.274,
      "speaker": "narrator"
     },
     {
      "w": "without",
-     "s": 63.015,
-     "e": 63.34,
+     "s": 58.274,
+     "e": 58.652,
      "speaker": "narrator"
     },
     {
      "w": "a",
-     "s": 63.34,
-     "e": 63.489,
+     "s": 58.652,
+     "e": 58.825,
      "speaker": "narrator"
     },
     {
      "w": "mask?",
-     "s": 63.489,
-     "e": 63.654,
+     "s": 58.825,
+     "e": 59.017,
      "speaker": "narrator"
     }
    ]

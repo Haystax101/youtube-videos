@@ -24,7 +24,8 @@ const WORKERS = +opt('workers', 4), CH_DIR = path.join(EP, 'chunks'); fs.mkdirSy
 const cfile = i => path.join(CH_DIR, `c${String(i).padStart(3, '0')}.mp4`);
 const gfile = i => cfile(i).replace(/\.mp4$/, '.guard.json');   // frame guard log per chunk, merged into EP/frame_guard.json on join
 const range = s => { if (s === 'all') return [0, 1e9]; const [a, b] = String(s).split('-').map(Number); return [a, b ?? a]; };
-const ENC = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(FPS)];
+const ENC = ['-vf', 'scale=out_range=tv', '-color_range', 'tv',   // GitHub's ffmpeg keeps the JPEG frames' full range, ours does not: mixed chunks would change contrast at the join
+  '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(FPS)];
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const server = http.createServer((req, res) => { const p = path.join(REPO, decodeURIComponent(new URL(req.url, 'http://x').pathname));

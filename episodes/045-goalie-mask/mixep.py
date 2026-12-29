@@ -11,7 +11,7 @@ Signature sounds: the SLAPSHOT (wood crack + puck), the MASK KNOCK (stiff hollow
 import sys, os, json, numpy as np, soundfile as sf
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')); sys.path.insert(0, f'{REPO}/pipeline')
 from sfxlib import Sfx
-SR = 48000; TARGET = 8.4
+SR = 48000; TARGET = 9.3
 here = sys.argv[1]; lib = Sfx(SR, seed=44, root=os.environ.get('SFX_ROOT') or os.path.join(REPO, 'assets', 'sfx'))
 B = json.load(open(f'{here}/timeline.json'))['beats']
 def _w(s): return s.replace('’', "'").replace('-', '').strip('.,!?:;"“”').lower()
@@ -48,7 +48,16 @@ def deess(x, lo=4800.0, share=0.25, depth=0.65):   # dips the 5 kHz+ band only w
     X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR); hb = np.fft.irfft(X * np.clip((f - lo * 0.8) / (lo * 0.2), 0, 1), len(x))
     k = int(0.02 * SR); sm = lambda q: box(q, k)
     gn = 1 - (1 - depth) * np.clip((np.sqrt(sm(hb ** 2)) / (np.sqrt(sm(x ** 2)) + 1e-9) - share) / share, 0, 1); return (x - hb) + hb * sm(gn)
-voice = voice * 10 ** ((-22 - lufs(voice)) / 20); clean = voice; voice = deess(voice)
+def level(v):   # every speaker's line to the narrator's loudness (character lines come out louder or quieter), short ramps in the gaps
+    runs = []; W_ = [w for b in B for w in b['words']]
+    for w in W_:
+        sp = w.get('speaker', 'narrator')
+        if runs and runs[-1][0] == sp and w['s'] - runs[-1][2] < 0.09: runs[-1][2] = w['e']
+        else: runs.append([sp, w['s'], w['e']])
+    q = lambda r: lufs(np.pad(v[int(r[1] * SR):int(r[2] * SR)], SR // 4)); ref = np.median([q(r) for r in runs if r[0] == 'narrator']); g = np.ones(len(v))
+    for r in runs: g[max(0, int((r[1] - 0.04) * SR)):int((r[2] + 0.04) * SR)] = 10 ** (np.clip(ref + (0.5 if r[0] != 'narrator' else 0) - q(r), -8, 8) / 20)
+    return v * box(g, int(0.03 * SR))
+voice = level(voice); voice = voice * 10 ** ((-22 - lufs(voice)) / 20); clean = voice; voice = deess(voice)
 # ---- buses, slices
 bed = np.zeros(N + 8 * SR); hit = np.zeros(N + 8 * SR); CUES = []; MISSING = set(); SUBST = set()
 def cue(name, t): CUES.append((t, name))
@@ -173,86 +182,58 @@ def cricket(at, g, n=3):   # one lonely cricket
         for p in range(4): t = _t(0.02); place(np.sin(2 * np.pi * 4100 * t) * np.sin(np.pi * t / 0.02), at + k * 0.42 + p * 0.034, g)
 def step(at, g, k=0, r=1.0, dur=0.32): rec('footsteps_forest:452064', at, g, dur, 90, 4500, nth=k, r=r)   # snowshoes on deep snow
 
-# Event times follow the picture (shots.js) where it has its own: puck hits, stitches, the fall, the counter, the rings.
-# ==== 0 HOOK arena: pucks fly at a bare-faced goalie; then the masked man is laughed at
-st0, an0, co0 = WT(0, 'stop'), WT(0, 'and') - 0.06, WT(0, 'cowards')
-arena(0, S(1) + 0.1, 1.0, 5, 0, fi=0.02)
-for k, (t, n, f) in enumerate(((0.22, 'opening', 400), (WT(0, 'frozen'), 'frozen pucks', 470), (WT(0, 'bare'), 'bare', 520), (WT(0, 'faces'), 'faces', 350))):
-    slap(max(0.02, t - 0.28), 0.6, k); whizz(t - 0.22, 0.35, 0.24, 1.4); bonk(t, (0.8, 0.8, 0.75, 0.95)[k], f); cue(f'slapshot, bonk ({n})', t)
-gasp(WT(0, 'faces') + 0.08, 0.6); cue('crowd ooh', WT(0, 'faces') + 0.08); cheer(st0, 0.25, 1.0)
-rec('tavern:467963', an0 + 0.05, 0.42, S(1) - an0 - 0.05, 180, 3500, start=0.8, fi=0.06, fo=0.2); cue('team mates laugh', an0 + 0.05)
-for j, d in enumerate((-0.3, -0.06, 0.2, 0.44)): carve(co0 + d, 0.22, j, 0.22)
-place(squeak(820, 0.2, -0.3), co0 + 0.08, 0.13); maskknock(co0 + 0.34, 0.25); cue('masked man slinks (cowards)', co0)
-# ==== 1 ARENA: crowd, skates, stick taps; posts tapped on "goal"; the cup goes up on "champions"
-go1, ch1 = WT(1, 'goal'), WT(1, 'champions'); whizz(S(1) - 0.1, 0.25, 0.4)
-arena(S(1) - 0.1, S(2) + 0.1, 1.1, 30, 3); post(go1, 0.7); post(go1 + 0.3, 0.6); cue('posts tapped', go1)
-bs = WT(1, 'plays'); rec('impact:568816', bs, 0.3, 0.3, 80, 2500); cue('puck on boards', bs)
-cheer(ch1 - 0.45, 0.6, 2.2, 'cheer:678541', 2.0); cue('crowd cheer, cup up (champions)', ch1 - 0.45); place(clink(1750, 0.6), ch1 - 0.1, 0.2)
-# ==== 2 FOUR HITS (nose, twice, both cheekbones) then the stitches pop in
-no2, tw2, ck2, sa2, sb2 = WT(2, 'nose'), WT(2, 'twice'), WT(2, 'cheekbones'), WT(2, 'hundred') - 0.25, WT(2, 'stitches') + 0.25
-arena(S(2) - 0.1, S(3) + 0.05, 1.05, 50, 6, play=False)
+# Event times follow the picture (shots.js).
+# ==== 0 HOOK: pucks into a bare face
+arena(0, S(1) + 0.05, 1.0, 5, 0, play=False, fi=0.01, fo=0.12)
+place(thump(75, 0.4, 0.12), 0.0, 0.9); rec('impact:477413', 0.0, 0.8, 0.22, 100, 5000); bonk(0.0, 0.8, 330); cue('puck in the face (first frame)', 0.0); gasp(0.12, 0.4)
+for k, (t, n, f) in enumerate(((WT(0, 'job'), 'job', 470), (WT(0, 'hit'), 'hit', 400), (WT(0, 'face'), 'face', 340))):
+    slap(t - 0.28, 0.45, k); whizz(t - 0.22, 0.35, 0.24, 1.4); bonk(t, 0.85 + 0.08 * k, f); crunch(t, 0.35, k); cue(f'puck in the face ({n})', t)
+groan(WT(0, 'face') + 0.08, 0.45, 0, 0.8)
+# ==== 1 THE BOSS whips the mask off him
+w1, m1 = WT(1, "wouldn't"), WT(1, 'mask'); room(S(1) - 0.08, S(2) + 0.1, 1.2, 12, fi=0.08)
+for j in range(2): rec('footsteps_hard:813622', S(1) + j * 0.24, 0.5, 0.28, 80, 3000, j)
+whizz(w1 - 0.12, 0.7, 0.34, 1.2, 'whoosh:794818'); cloth(w1, 0.45, 0.25, 1); place(pop(500, 0.1), w1 + 0.02, 0.45); cue('mask whipped away', w1); maskknock(m1, 0.65, 780); maskknock(m1 + 0.17, 0.45, 780); cue('boss raps the mask (mask)', m1)
+# ==== 2 THE NIGHT: skates, a hush, the smack, the fall; then an empty net
+h2, f2, a2, n2, g2 = WT(2, 'face'), WT(2, 'face') + 0.6, WT(2, 'and') - 0.06, WT(2, 'no'), WT(2, 'goalie')
+arena(S(2) - 0.08, h2 - 0.62, 1.2, 60, 9, play=False, fi=0.08, fo=0.25); skates(S(2) + 0.1, h2 - 0.8, 0.26, 0.32, 1); beds('wind:844604', h2 - 0.75, h2, 0.007, 100, 1200, 4, 0.1, 0.03)
+slap(h2 - 0.7, 1.3, 1); cue('HUGE SLAPSHOT', h2 - 0.7); whizz(h2 - 0.6, 0.55, 0.58, 1.0)
+place(thump(75, 0.45, 0.13), h2, 1.0); rec('impact:162370', h2, 0.9, 0.35, 40, 4000); rec('impact:477413', h2, 0.8, 0.22, 100, 5000); place(wood(300), h2, 0.4); cue('SMACK (face)', h2)
+gasp(h2 + 0.14, 0.75); rec('fall:417994', f2, 0.85, 0.5, 40, 3000); tap(f2 + 0.13, 0.45, 2); tap(f2 + 0.26, 0.25, 4); cue('goalie falls, stick clatters', f2)
+beds('crowd:160423', h2 + 0.1, S(3) + 0.05, 0.05, 120, 2600, 70, 0.3, 0.2); whizz(n2 - 0.15, 0.3, 0.4); post(g2, 0.55); cricket(g2 + 0.2, 0.12, 1); cue('lonely post, empty net (goalie)', g2)
+# ==== 3 NO MASK, NO GAME (he says it himself)
+n3, m3, g3 = WT(3, 'no'), WT(3, 'mask'), WT(3, 'game'); room(S(3) - 0.08, S(4) + 0.1, 1.2, 50, fi=0.08)
+rec('footsteps_hard:813622', WT(3, 'told'), 0.45, 0.3, 80, 3000, 2); maskknock(n3 - 0.05, 0.6); cue('mask held up (No)', n3); rec('fall:667391', g3 + 0.1, 0.6, 0.35, 40, 3500); place(thump(85, 0.3, 0.08), g3 + 0.1, 0.7); place(wood(330), g3 + 0.1, 0.4); cue('foot stamp (game)', g3)
+# ==== 4 FOUR HITS (nose, twice, both cheekbones) then the stitches pop in
+no2, tw2, ck2, sa2, sb2 = WT(4, 'nose'), WT(4, 'twice'), WT(4, 'cheekbones'), WT(4, 'hundred') - 0.25, WT(4, 'stitches') + 0.25
+arena(S(4) - 0.05, S(5) + 0.05, 1.05, 50, 6, play=False); whizz(S(4) - 0.1, 0.25, 0.4); post(WT(4, 'plante'), 0.6); cue('stick on the post (Plante)', WT(4, 'plante'))
 for k, (t, n) in enumerate(((no2, 'nose'), (tw2, 'twice'), (ck2 - 0.1, 'cheekbone 1'), (ck2 + 0.25, 'cheekbone 2'))): whizz(t - 0.24, 0.3, 0.24, 1.5); crunch(t, 0.85 + 0.03 * k, k); cue(f'crunch-pop ({n})', t)
 thread(sa2 - 0.12, 0.35)
 for k in range(13): t = sa2 + (sb2 - sa2) * (k + 1) / 13; snip(t, 0.85 + 0.02 * k, k)
 cue('13 fast sewing snips', sa2 + (sb2 - sa2) / 13)
-# ==== 3 DRESSING ROOM: mask lifted on, sinus operation, the coach whips it away
-ma3, wr3, si3, op3, bu3, on3, pr3 = WT(3, 'mask'), WT(3, 'started'), WT(3, 'sinus'), WT(3, 'operation'), WT(3, 'but') - 0.06, WT(3, 'only'), WT(3, 'practice')
-room(S(3) - 0.1, si3 - 0.3, 1.15, 5); cloth(ma3 - 0.15, 0.4, 0.3); maskknock(ma3 + 0.05, 0.6); cue('mask lifted', ma3); cloth(wr3 + 0.1, 0.35, 0.35, 2); maskknock(wr3 + 0.45, 0.6, 800); cue('mask on his face', wr3 + 0.45)
-beds('hospital:201637', si3 - 0.35, bu3 + 0.1, 0.05, 120, 2500, 5); beds('hum:536529', si3 - 0.35, bu3 + 0.1, 0.02, 90, 1500, 3)
-rec('bed:251449', si3 - 0.1, 0.55, 0.5, 200, 4500); cue('hospital bed squeak', si3 - 0.1)
-for j in range(3): place(fade(modal([1040, 2080], [0.2, 0.05], [1, 0.12], 0.11), 0.004, 0.03), op3 + j * 0.36, 0.3)
-cue('heart monitor blips', op3); room(bu3 - 0.05, S(4) + 0.1, 1.15, 12)
-for j in range(3): rec('footsteps_hard:813622', bu3 + 0.08 + j * 0.25, 0.5, 0.28, 80, 3000, j)
-cue('coach strides in', bu3 + 0.08); whizz(on3 - 0.12, 0.7, 0.34, 1.2, 'whoosh:794818'); cloth(on3, 0.45, 0.25, 1); place(pop(500, 0.1), on3 + 0.02, 0.45); cue('mask whipped away', on3)
-place(squeak(900, 0.13, 0.5), on3 + 0.16, 0.12); maskknock(pr3 + 0.1, 0.5, 780); cue('mask tapped (practice)', pr3 + 0.1)
-# ==== 4 THE COACH tries it, sees nothing: hands waving past the eye holes
-room(S(4) - 0.1, S(5) + 0.05, 1.1, 20); bl4, vi4, sa4 = WT(4, 'block'), WT(4, 'view'), WT(4, 'says')
-for j, t in enumerate((sa4, bl4, (bl4 + vi4) / 2 + 0.05, vi4)): whizz(t - 0.12, 0.6, 0.3, 1.0 + 0.15 * (j % 2), 'whoosh:794818', (0, 2, 0, 1)[j]); cue(f'hand wave {j + 1}', t)
-place(squeak(1150, 0.15, 0.35), vi4 + 0.14, 0.25); cue('squeak', vi4 + 0.14)
-# ==== 5 NEW YORK: whistle, build-up, hush, the shot, the smack, the fall
-th5, mi5, sh5, hi5, sq5 = WT(5, 'then'), WT(5, 'minutes'), WT(5, 'shot') - 0.02, WT(5, 'hits'), WT(5, 'square'); fl5 = sq5 + 0.6
-place(pea(), th5 - 0.05, 0.3); cue('referee whistle', th5); hush = WT(5, 'york') + 0.12
-arena(S(5) - 0.05, hush + 0.12, 1.3, 60, 9, play=False, fi=0.1, fo=0.18); skates(th5 + 0.3, mi5 + 0.5, 0.24, 0.36, 1); skates(mi5 + 0.5, hush, 0.34, 0.24, 4); cue('skating builds', mi5)
-for j, t in enumerate((mi5, mi5 + 0.35, WT(5, 'game'))): tap(t, 0.4, j)
-beds('wind:844604', hush, sq5, 0.007, 100, 1200, 4, 0.1, 0.05); cue('hush', hush)
-slap(sh5, 1.35, 1); place(thump(62, 0.5, 0.14), sh5, 0.7); rec('crash:520720', sh5, 0.4, 0.2, 150, 4500); cue('HUGE SLAPSHOT (shot)', sh5)
-whizz(sh5 + 0.08, 0.55, max(0.25, sq5 - sh5 - 0.06), 1.0); cue('puck whizz', sh5 + 0.08)
-place(thump(75, 0.45, 0.13), sq5, 1.0); rec('impact:162370', sq5, 0.9, 0.35, 40, 4000); rec('impact:477413', sq5, 0.8, 0.22, 100, 5000); place(wood(300), sq5, 0.4); cue('SMACK (square)', sq5)
-gasp(sq5 + 0.16, 0.75); cue('crowd gasp', sq5 + 0.16); beds('crowd:160423', sq5 + 0.1, S(6) + 0.1, 0.03, 120, 2500, 70, 0.3, 0.3)
-rec('fall:417994', fl5, 0.85, 0.5, 40, 3000); place(thump(80, 0.3), fl5, 0.4); carve(fl5 + 0.05, 0.25, 1, 0.3); tap(fl5 + 0.13, 0.45, 2); tap(fl5 + 0.24, 0.25, 4); cue('goalie falls, stick clatters', fl5)
-# ==== 6 DRESSING ROOM: stitched up; SPARE GOALIE: a locker creaks, nobody, a cricket
-st6, up6, dr6, an6, sp6, gl6 = WT(6, 'stitched'), WT(6, 'up'), WT(6, 'dressing'), WT(6, 'and') - 0.06, WT(6, 'spare'), WT(6, 'goalie')
-room(S(6) - 0.1, sp6 + 0.1, 1.2, 30); room(sp6 - 0.1, S(7), 0.6, 40, 0)
-for j, t in enumerate((st6, up6 + 0.1, dr6)): thread(t, 0.6); snip(t + 0.24, 0.75, j); cue(f'thread pull, snip {j + 1}', t)
-for j in range(3): rec('footsteps_hard:813622', an6 + 0.1 + j * 0.36, 0.42, 0.28, 80, 3000, j)
-cue('coach paces', an6 + 0.1); place(wood(330), sp6 - 0.08, 0.6); place(pop(430), sp6 - 0.1, 0.4); cue('SPARE GOALIE sign pops up', sp6 - 0.1)
-rec('metal:426320', sp6 - 0.1, 0.4, 0.55, 250, 4200, fi=0.05, fo=0.2); place(clang(250, 0.6), sp6 + 0.42, 0.18); cue('empty locker creaks open', sp6 - 0.1)
-cricket(gl6 + 0.12, 0.15, 2); cue('cricket', gl6 + 0.12)
-# ==== 7 NO MASK, NO GOALIE
-ma7, gg7 = WT(7, 'mask'), WT(7, 'goalie') - 0.15; te7 = WT(7, 'tells')
-room(S(7) - 0.1, S(8) + 0.1, 1.15, 50); rec('footsteps_hard:813622', te7, 0.45, 0.3, 80, 3000, 2); cue('step up to the coach', te7)
-rec('fall:667391', ma7, 0.8, 0.35, 40, 3500); place(thump(85, 0.3, 0.08), ma7, 0.6); maskknock(ma7 + 0.02, 0.35); cue('foot stamp, mask held up (mask)', ma7)
-whizz(gg7, 0.45, 0.4, 1.1, 'whoosh:794818', 1); cue('gloves fly', gg7); t = gg7 + 0.43
-rec('fall:264879', t, 0.6, 0.3, 50, 3000); place(thump(110, 0.2, 0.05), t, 0.5); cloth(t, 0.4, 0.25, 3); cue('gloves land', t)
-# ==== 8 HE GIVES IN: a slap of defeat, the rink gate bursts open, surprise, roar, counter
-gi8, pl8, sk8, wm8, wi8 = WT(8, 'gives'), WT(8, 'plante') - 0.08, WT(8, 'skates'), WT(8, 'mask'), WT(8, 'wins'); n0, n1 = WT(8, 'lose') - 0.3, WT(8, 'games') + 0.05
-room(S(8) - 0.1, pl8 + 0.05, 1.15, 60); rec('impact:799644', gi8, 0.6, 0.3, 80, 2500); place(thump(95, 0.25), gi8, 0.6); cloth(gi8 + 0.12, 0.35, 0.4, 1); cue('coach gives in (thud, coat)', gi8)
-rec('crash:520720', pl8, 0.5, 0.3, 80, 4000); place(thump(80, 0.35), pl8, 0.65); rec('metal:508281', pl8 + 0.04, 0.22, 0.3, 200, 3800); cue('rink gate bursts open (Plante)', pl8)
-arena(pl8, S(9), 1.05, 10, 2, play=False, fi=0.08, fo=0.5); skates(sk8 - 0.1, wm8 + 0.2, 0.32, 0.3, 2); cue('skates out', sk8)
-gasp(wm8, 0.5, 1.05); cue('crowd surprise (mask)', wm8); cheer(wi8 - 0.08, 0.6, 2.0); cheer(wi8, 0.3, 1.8, 'crowd:691975', 24.0); cue('ROAR (wins)', wi8 - 0.08)
-rec('bell:353233', wi8 + 0.05, 0.25, 0.6, 300, 4500, start=0.12); cue('goal bell', wi8 + 0.05)
-for j in range(11): t = n0 + (n1 - n0) * j / 10; place(tick((1750, 1600)[j % 2]), t, 0.4); place(wood(700), t, 0.35)
-cue('counter ticks 1-11', n0); post(n1, 0.5); cue('counter lands on 11', n1)
-# ==== 9 MYSTERY: low hum, the mask turning edge-on, a fingernail on it, the puck
-th9, ma9, fr9, pu9 = WT(9, 'thin'), WT(9, 'mask'), WT(9, 'frozen') - 0.1, WT(9, 'puck'); room(S(9) - 0.05, S(10) + 0.1, 0.6, 8, 0); beds('hum:131143', S(9) - 0.15, S(10) + 0.1, 0.075, 90, 1200, 2)
-for j in range(3): whizz(S(9) + 0.15 + j * 0.42, 0.22, 0.45, 0.8)
-cue('mask turns edge-on', S(9) + 0.15); maskknock(th9 + 0.02, 0.6); maskknock(ma9, 0.75); cue('mask tapped twice (thin mask)', th9)
+# ==== 5 COWARDS: team mates laugh; the boss waves a hand past the eye holes
+y5, b5, v5, w5 = WT(5, 'cowards'), WT(5, 'and') - 0.06, WT(5, "it'll"), WT(5, 'view')
+arena(S(5) - 0.05, b5 + 0.05, 0.9, 15, 0, play=False, fo=0.15); rec('tavern:467963', y5 + 0.3, 0.5, b5 - y5 - 0.25, 180, 3500, start=0.8, fi=0.06, fo=0.15); cue('team mates laugh', y5 + 0.3)
+place(squeak(820, 0.2, -0.3), y5 + 0.1, 0.13); maskknock(y5 + 0.35, 0.25); room(b5, S(6) + 0.05, 1.15, 20, fi=0.08)
+for j in range(2): rec('footsteps_hard:813622', b5 + 0.1 + j * 0.3, 0.42, 0.28, 80, 3000, j)
+for j, t in enumerate((v5, (v5 + w5) / 2, w5)): whizz(t - 0.1, 0.55, 0.3, 1.0 + 0.15 * (j % 2), 'whoosh:794818', (0, 2, 1)[j]); cue(f'hand wave {j + 1}', t)
+# ==== 6 HE GIVES IN: a restless crowd, a slap of defeat, the rink gate, surprise
+g6, f6, p6, sk6, wm6 = WT(6, 'so') - 0.06, WT(6, 'fine'), WT(6, 'and') - 0.08, WT(6, 'skated'), WT(6, 'mask')
+arena(S(6) - 0.05, g6 + 0.05, 1.3, 35, 4, play=False, fi=0.08, fo=0.1); t = S(6) + 0.1; k = 0
+while t < g6 - 0.1: tap(t, 0.35, k); rec('stamp:339012', t, 0.4, 0.14, 80, 2500, k); t += 0.3; k += 1
+cue('crowd stamps, waiting', S(6) + 0.1); room(g6, p6 + 0.05, 1.15, 60, fi=0.08); cloth(WT(6, 'gave'), 0.35, 0.4, 1)
+rec('impact:799644', f6 - 0.04, 0.6, 0.3, 80, 2500); place(thump(95, 0.25), f6 - 0.04, 0.6); cue('coach gives in (Fine!)', f6)
+rec('crash:520720', p6, 0.5, 0.3, 80, 4000); place(thump(80, 0.35), p6, 0.65); rec('metal:508281', p6 + 0.04, 0.22, 0.3, 200, 3800); cue('rink gate bursts open', p6)
+arena(p6, S(7) + 0.05, 1.05, 10, 2, play=False, fi=0.08, fo=0.2); skates(sk6 - 0.1, wm6 + 0.2, 0.32, 0.3, 2); gasp(wm6 - 0.1, 0.5, 1.05); cue('crowd surprise (mask)', wm6)
+# ==== 7 MYSTERY: low hum, the mask turning edge-on, a fingernail on it, the puck
+th9, ma9, fr9, pu9 = WT(7, 'thin'), WT(7, 'stop'), WT(7, 'frozen') - 0.1, WT(7, 'puck'); room(S(7) - 0.05, S(8) + 0.1, 0.6, 8, 0); beds('hum:131143', S(7) - 0.15, S(8) + 0.1, 0.075, 90, 1200, 2)
+for j in range(3): whizz(S(7) + 0.15 + j * 0.42, 0.22, 0.45, 0.8)
+cue('mask turns edge-on', S(7) + 0.15); maskknock(th9 + 0.02, 0.6); maskknock(ma9, 0.75); cue('mask tapped twice (thin mask)', th9)
 place(thump(120, 0.15, 0.04), fr9, 0.4); place(wood(260), fr9, 0.4); cue('puck in his palm (frozen)', fr9)
 for j in range(3): whizz(fr9 + 0.12 + j * 0.24, 0.2, 0.26, 1.1)
 cue('puck spins', fr9 + 0.12)
-# ==== 10 DEMONSTRATION: one spot, then the spread
-ys, ti10, h1, bt10, st10, h2, wh10 = WT(10, 'see'), WT(10, 'tiny'), WT(10, 'hits') + 0.05, WT(10, 'but') - 0.05, WT(10, 'stiff'), WT(10, 'spreads'), WT(10, 'whole')
-arena(S(10) - 0.1, S(11) + 0.1, 0.5, 45, 0, play=False); beds('hum:131143', S(10) - 0.1, S(11) + 0.1, 0.05, 90, 1400, 6)
+# ==== 8 DEMONSTRATION: one spot, then the spread
+ys, ti10, h1, bt10, st10, h2, wh10 = WT(8, 'see'), WT(8, 'tiny'), WT(8, 'hits') + 0.05, WT(8, 'but') - 0.05, WT(8, 'stiff'), WT(8, 'spreads'), WT(8, 'whole')
+arena(S(8) - 0.1, S(9) + 0.1, 0.5, 45, 0, play=False); beds('hum:131143', S(8) - 0.1, S(9) + 0.1, 0.05, 90, 1400, 6)
 whizz(h1 - 0.75, 0.3, 0.75, 0.6); cue('slow-motion puck flies in', h1 - 0.75); place(thump(72, 0.35, 0.08), h1, 0.9); rec('fall:264879', h1, 0.7, 0.3, 40, 1500); cue('dull thud on bare skin (hits)', h1)
 for j in range(3): place(thump(95, 0.16, 0.04), h1 + 0.55 * (j + 1), 0.45 - 0.08 * j)
 place(tick(1700), ti10, 0.35); cue('ache pulses at one tiny spot', h1 + 0.55)
@@ -261,34 +242,40 @@ for j in range(3): maskknock(st10 + 0.35 * j, 0.7, 960)
 cue('three stiff knocks (stiff)', st10); whizz(h2 - 0.6, 0.4, 0.6, 0.7)
 place(wood(980), h2, 0.6); maskknock(h2, 0.85, 1050); rec('impact:708769', h2, 0.5, 0.14, 300, 5000, 1); cue('hard clack (spreads)', h2)
 place(crackle(max(0.9, wh10 - h2 + 0.4), 70, 900, 3800, 4, True), h2 + 0.03, 0.45); rec('ice:665084', h2 + 0.06, 0.4, 1.3, 400, 4800, start=0.4, fo=0.7); cue('crackle ripples across the face', h2 + 0.03)
-# ==== 11 SNOW: snowshoes padding across; a boot sinks
-sk11 = WT(11, 'sink'); a11 = S(11) - 0.05; e11 = a11 + 0.75 * (S(12) - a11)
-beds('wind:844604', S(11) - 0.15, S(12) + 0.05, 0.06, 150, 2200, 10, 0.25); beds('wind:433879', S(11) - 0.15, S(12) + 0.05, 0.03, 200, 2000, 30, 0.25)
+# ==== 9 SNOW: snowshoes padding across; a boot sinks
+sk11 = WT(9, 'sink'); a11 = S(9) - 0.05; e11 = a11 + 0.75 * (S(10) - a11)
+beds('wind:844604', S(9) - 0.15, S(10) + 0.05, 0.06, 150, 2200, 10, 0.25); beds('wind:433879', S(9) - 0.15, S(10) + 0.05, 0.03, 200, 2000, 30, 0.25)
 t = np.ceil(a11 * 7 / np.pi) * np.pi / 7; k = 0; t0 = t
 while t < e11: step(t, 0.55, k % 6, 1.15); t += np.pi / 7; k += 1
 cue(f'{k} snowshoe steps', t0)
 for d, k, r, g in ((0, 0, 0.62, 0.9), (0.16, 2, 0.55, 0.6)): step(sk11 + d, g, k, r, 0.5)
 place(thump(68, 0.35, 0.1), sk11 + 0.05, 0.5); rec('bones:655708', sk11 + 0.02, 0.35, 0.4, 150, 2800, r=0.6); cue('boot sinks deep (sink)', sk11)
-# ==== 12 1960: talked out of it; three goals, each lower
-ta12, wt12 = WT(12, 'talks'), WT(12, 'without') - 0.1; G3 = (WT(12, 'they'), WT(12, 'lose'), WT(12, 'three'))
-arena(S(12) - 0.1, S(13) + 0.05, 0.9, 40, 7, play=False, fo=0.6); skates(S(12) + 0.2, wt12, 0.13, 0.5, 3)
+# ==== 10 MONTREAL WIN: roar, then the counter
+wi, n0, n1 = WT(10, 'won'), WT(10, 'lose') - 0.3, WT(10, 'games') + 0.05
+arena(S(10) - 0.05, S(11) + 0.05, 1.05, 10, 2, play=False, fi=0.08, fo=0.4); cheer(wi - 0.12, 0.6, 2.0); cheer(wi, 0.3, 1.8, 'crowd:691975', 24.0); cue('ROAR (won)', wi - 0.12)
+rec('bell:353233', wi + 0.05, 0.25, 0.6, 300, 4500, start=0.12); cue('goal bell', wi + 0.05)
+for j in range(11): t = n0 + (n1 - n0) * j / 10; place(tick((1750, 1600)[j % 2]), t, 0.4); place(wood(700), t, 0.35)
+cue('counter ticks 1-11', n0); post(n1, 0.5); cue('counter lands on 11', n1)
+# ==== 11 1960: talked out of it; three goals, each lower
+ta12, wt12 = WT(11, 'tried'), WT(11, 'without') - 0.1; G3 = (WT(11, 'they'), WT(11, 'lost'), WT(11, 'three'))
+arena(S(11) - 0.1, S(12) + 0.05, 0.9, 40, 7, play=False, fo=0.6); skates(S(11) + 0.2, wt12, 0.13, 0.5, 3)
 rec('tavern:455732', ta12, 0.4, 0.9, 150, 2000, r=0.85, start=6, fi=0.1, fo=0.3); cue('coach murmurs', ta12); cloth(wt12, 0.35, 0.3, 1); maskknock(wt12 + 0.25, 0.5, 800); cue('mask taken off him (without)', wt12)
-for k, (t, n) in enumerate(zip(G3, ('They', 'lose', 'three nothing'))):
+for k, (t, n) in enumerate(zip(G3, ('They', 'lost', 'three nothing'))):
     slap(t - 0.24, 0.35, k); place(thump(92 - 14 * k, 0.35, 0.09), t, 0.8); rec('impact:568816', t, 0.4, 0.3, 60, 2200, k, 1 - 0.12 * k)
     groan(t + 0.08, 0.38 + 0.06 * k, k, (G3[k + 1] - t + 0.12) if k < 2 else 1.1); cue(f'goal {k + 1} thud, groan ({n})', t)
-# ==== 13 MASK BACK ON; today: a row of masked goalies, one bare face
-ba13, on13, td13, cr13, wo13 = WT(13, 'back') + 0.08, WT(13, 'on'), WT(13, 'and') - 0.06, WT(13, 'crazy'), WT(13, 'without')
-arena(S(13) - 0.1, td13 + 0.1, 0.95, 14, 0, play=False); cloth(ba13 - 0.3, 0.4, 0.3); maskknock(ba13, 0.65)
+# ==== 12 MASK BACK ON; today: a row of masked goalies, one bare face
+ba13, on13, td13, cr13, wo13 = WT(12, 'back') + 0.08, WT(12, 'on'), WT(12, 'and') - 0.06, WT(12, 'crazy'), WT(12, 'without')
+arena(S(12) - 0.1, td13 + 0.1, 0.95, 14, 0, play=False); cloth(ba13 - 0.3, 0.4, 0.3); maskknock(ba13, 0.65)
 for j, t in enumerate((ba13 + 0.1, ba13 + 0.28, ba13 + 0.5)): place(tick(2100 + 200 * j), t, 0.5); place(clink(2600, 0.2), t + 0.01, 0.2); rec('stamp:339012', t, 0.5, 0.12, 400, 5000, j)
 cue('mask on, three buckle clicks (back on)', ba13); whizz(td13 - 0.1, 0.35, 0.4)
-arena(td13 - 0.05, cr13 + 0.35, 1.45, 75, 5, play=False, fi=0.15, fo=0.4); arena(cr13 + 0.1, S(14) + 0.05, 0.85, 20, 5, play=False)
+arena(td13 - 0.05, cr13 + 0.35, 1.45, 75, 5, play=False, fi=0.15, fo=0.4); arena(cr13 + 0.1, S(13) + 0.05, 0.85, 20, 5, play=False)
 t = td13 + 0.15; k = 0
 while t < cr13 - 0.15: tap(t, 0.5, k); tap(t + 0.02, 0.35, k + 1); t += 0.27; k += 1
 cue('row of sticks tapping', td13 + 0.15); whizz(cr13 - 0.05, 0.6, 0.36, 1.05, 'whoosh:794818', 1); whizz(cr13 + 0.08, 0.4, 0.34, 0.9, 'whoosh:794818', 2); cue('heads turn (crazy one)', cr13)
 for d, f, g in ((0, 125, 0.4), (0.21, 108, 0.32)): place(voiced(0.16, (f, f + 3), 8, 1, ((560, 160), (1350, 260)), 0.05, 0.35, 0.3), wo13 + d, g); place(thump(150, 0.08, 0.02), wo13 + d, 0.15)
 cue('awkward cough', wo13)
-# ==== 14 CTA: the mask held out to you
-gb14, ma14 = WT(14, 'gone'), WT(14, 'mask'); room(S(14) - 0.05, D_ + 0.2, 1.3, 25, 1.2); rec('footsteps_hard:813622', S(14) + 0.05, 0.4, 0.3, 80, 3000, 1); cue('step towards you', S(14) + 0.05)
+# ==== 13 CTA: the mask held out to you
+gb14, ma14 = WT(13, 'gone'), WT(13, 'mask'); room(S(13) - 0.05, D_ + 0.2, 1.3, 25, 1.2); rec('footsteps_hard:813622', S(13) + 0.05, 0.4, 0.3, 80, 3000, 1); cue('step towards you', S(13) + 0.05)
 cloth(gb14, 0.4, 0.35, 2); cue('mask held out', gb14); maskknock(ma14 + 0.02, 0.65); maskknock(ma14 + 0.17, 0.45); cue('knock on the mask (last)', ma14 + 0.02)
 
 # ---- balance and mix
@@ -306,7 +293,7 @@ def qa(m):   # tools/qa.py's balance: fit voice.wav into the mix; whatever is le
 G = 0.2
 print(f'no effects at all: qa.py balance would be {qa(sum(limit(voice * out, 0 * voice))):.2f} LU (ceiling)')
 for _ in range(5):   # solve the effects gain so the FINISHED mix has the voice TARGET LU on top
-    vo, sfx = limit(voice * out, 0.26 * np.tanh(raw * G / 0.26) * out); d = qa(vo + sfx)
+    vo, sfx = limit(voice * out, 0.26 * np.tanh(raw * G / 0.26) * out); d = lufs(vo) - lufs(sfx)
     print(f'  gain {G:.3f}: qa.py balance {d:.2f} LU, true {lufs(vo) - lufs(sfx):.2f} LU')
     if abs(d - TARGET) < 0.05: break
     G *= 10 ** ((d - TARGET) / 20)

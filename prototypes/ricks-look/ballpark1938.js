@@ -206,10 +206,14 @@ export function ballpark(T, o = {}) {
   const D2R = Math.PI / 180, at = (th, rad, y = 0) => V(Math.sin(th * D2R) * rad, y, Math.cos(th * D2R) * rad);
   // ---- the field ----
   { const gt = grassTex(T), m = S({ map: cloneTex(gt.map, 90, 90), normalMap: cloneTex(gt.normalMap, 90, 90), normalScale: new T.Vector2(0.4, 0.4), roughness: 0.9 });
-    const f = k.mesh(new T.PlaneGeometry(600, 600), m, 0, 0, 0, { ink: 'none', rot: [-Math.PI / 2, 0, 0], cast: false, keep: true }); f.userData.inkClass = 'silhouette'; f.userData.noCheck = true;
+    let fg = new T.PlaneGeometry(600, 600); const HL = o.hole;   // o.hole { x0, x1, z0, z1 }: no ground there (another set fills it)
+    if (HL) { const sh = new T.Shape([[-300, -300], [300, -300], [300, 300], [-300, 300]].map(([a, b]) => new T.Vector2(a, b))); sh.holes.push(new T.Path([[HL.x0, -HL.z1], [HL.x0, -HL.z0], [HL.x1, -HL.z0], [HL.x1, -HL.z1]].map(([a, b]) => new T.Vector2(a, b))));
+      fg = new T.ShapeGeometry(sh); const uv = fg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 600 + 0.5, uv.getY(i) / 600 + 0.5); }
+    const f = k.mesh(fg, m, 0, 0, 0, { ink: 'none', rot: [-Math.PI / 2, 0, 0], cast: false, keep: true }); f.userData.inkClass = 'silhouette'; f.userData.noCheck = true;
     // mowing stripes (a translucent multiply-ish overlay)
-    const st = new T.Mesh(new T.PlaneGeometry(200, 200), new T.MeshBasicMaterial({ map: stripeTex(T), color: '#ffffff', transparent: true, opacity: 0.1, depthWrite: false }));
-    st.rotation.x = -Math.PI / 2; st.rotation.z = Math.PI / 4; st.position.set(0, 0.004, -60); hidden(st); root.add(st); skip.push(st); }
+    const st = new T.Mesh(new T.PlaneGeometry(200, 200, o.hole ? 100 : 1, o.hole ? 100 : 1), new T.MeshBasicMaterial({ map: stripeTex(T), color: '#ffffff', transparent: true, opacity: 0.1, depthWrite: false }));
+    st.rotation.x = -Math.PI / 2; st.rotation.z = Math.PI / 4; st.position.set(0, 0.004, -60); hidden(st); root.add(st); skip.push(st);
+    if (HL) { st.updateMatrixWorld(true); const g = st.geometry, ix = [...g.index.array], P3 = g.attributes.position, q = new T.Vector3(), out = []; for (let i = 0; i < ix.length; i += 3) { q.set(0, 0, 0); for (let j = 0; j < 3; j++) q.add(new T.Vector3().fromBufferAttribute(P3, ix[i + j])); q.divideScalar(3).applyMatrix4(st.matrixWorld); if (q.x < HL.x0 - 1 || q.x > HL.x1 + 1 || q.z < HL.z0 - 1 || q.z > HL.z1 + 1) out.push(ix[i], ix[i + 1], ix[i + 2]); } g.setIndex(out); } }
   const flat = (shape, mat, y, o2 = {}) => { const g = new T.ShapeGeometry(shape, 48); g.rotateX(-Math.PI / 2); const dt = mat.map ? null : null; const m = k.mesh(g, mat, 0, y, 0, { ink: 'none', cast: false, ...o2 }); m.userData.noCheck = true;
     const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 6, uv.getY(i) / 6); return m; };
   { // infield dirt: home -> along both foul lines -> an arc round the mound (r 29) behind second
@@ -386,19 +390,19 @@ function waterTex(T) { return cache(T, 'waterT', () => K.paint(T, 512, 512, (x, 
 function heightPlane(T, x0, x1, z0, z1, nx, nz, fy) { const g = new T.PlaneGeometry(x1 - x0, z1 - z0, nx, nz); g.rotateX(-Math.PI / 2); g.translate((x0 + x1) / 2, 0, (z0 + z1) / 2); const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) p.setY(i, fy(p.getX(i), p.getZ(i))); g.computeVertexNormals(); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 4, p.getZ(i) / 4); return g; }
 export function creek(T, o = {}) {
-  const M = mats(T), root = new T.Group(); root.name = 'creek'; const k = makeKit(T, root), V = (x, y, z) => new T.Vector3(x, y, z), r = K.rng(o.seed ?? 43), skip = [], upd = [], today = !!o.today;
+  const M = mats(T), root = new T.Group(); root.name = 'creek'; const k = makeKit(T, root), V = (x, y, z) => new T.Vector3(x, y, z), r = K.rng(o.seed ?? 43), skip = [], upd = [], today = !!o.today, X0 = o.x0 ?? -60, NZ = o.nearZ ?? 40, CF = o.clearFar;   // o.x0 / o.nearZ trim the left and near edges, o.clearFar [x0, x1] + o.houseX open a view of the farmhouse, o.clearNear keeps the near trees off |x| < clearNear (camera flights)
   const NS = new T.Vector2(0.6, 0.6);
   // ground: grass (near bank above the mud, far bank), the glossy mud band, the creek bed
   { const gt = grassTex(T), gm = S({ map: cloneTex(gt.map, 1, 1), normalMap: cloneTex(gt.normalMap, 1, 1), normalScale: NS, roughness: 0.9 });
-    const near = k.mesh(heightPlane(T, -60, 60, -0.4, 40, 240, 100, (x, z) => creekY(x, z) + (z > 0.45 + 0.35 * Math.sin(x * 0.55) + 0.2 * Math.sin(x * 1.37 + 1) ? 0.012 : -0.06)), gm, 0, 0, 0, { ink: 'none', cast: false, keep: true }); near.userData.inkClass = 'silhouette'; near.userData.noCheck = true;
-    const far = k.mesh(heightPlane(T, -60, 60, -60, -10.5, 120, 40, (x, z) => creekY(x, z) + 0.012 + (z < -14 ? 0.4 * sstep(-14, -30, z) : 0)), gm, 0, 0, 0, { ink: 'none', cast: false, keep: true }); far.userData.inkClass = 'silhouette'; far.userData.noCheck = true;
+    const near = k.mesh(heightPlane(T, X0, 60, -0.4, NZ, o.nearZ != null ? 420 : 240, o.nearZ != null ? 200 : 100, (x, z) => creekY(x, z) + (z > 0.45 + 0.35 * Math.sin(x * 0.55) + 0.2 * Math.sin(x * 1.37 + 1) ? 0.012 : -0.06)), gm, 0, 0, 0, { ink: 'none', cast: false, keep: true }); near.userData.inkClass = 'silhouette'; near.userData.noCheck = true;
+    const far = k.mesh(heightPlane(T, X0, 60, -60, -10.5, 120, 40, (x, z) => creekY(x, z) + 0.012 + (z < -14 ? 0.4 * sstep(-14, -30, z) : 0)), gm, 0, 0, 0, { ink: 'none', cast: false, keep: true }); far.userData.inkClass = 'silhouette'; far.userData.noCheck = true;
     const mt = mudTex(T), mm = S({ map: cloneTex(mt.map, 1, 1), normalMap: cloneTex(mt.normalMap, 1, 1), normalScale: new T.Vector2(1.2, 1.2), roughness: 0.18, metalness: 0.05, color: '#ffffff' });
-    const mud = k.mesh(heightPlane(T, -60, 60, -3.0, 2.0, 240, 40, (x, z) => creekY(x, z)), mm, 0, 0, 0, { ink: 'none', cast: false, keep: true }); mud.userData.noCheck = true;
-    const fmud = k.mesh(heightPlane(T, -60, 60, -12.5, -8.6, 240, 24, (x, z) => creekY(x, z) - 0.005), mm, 0, 0, 0, { ink: 'none', cast: false, keep: true }); fmud.userData.noCheck = true;
-    const bed = k.mesh(new T.PlaneGeometry(120, 12).rotateX(-Math.PI / 2), M.mudL, 0, -0.6, -5.8, { ink: 'none', cast: false, keep: true }); bed.userData.noCheck = true; }
+    const mud = k.mesh(heightPlane(T, X0, 60, -3.0, 2.0, 240, 40, (x, z) => creekY(x, z)), mm, 0, 0, 0, { ink: 'none', cast: false, keep: true }); mud.userData.noCheck = true;
+    const fmud = k.mesh(heightPlane(T, X0, 60, -12.5, -8.6, 240, 24, (x, z) => creekY(x, z) - 0.005), mm, 0, 0, 0, { ink: 'none', cast: false, keep: true }); fmud.userData.noCheck = true;
+    const bed = k.mesh(new T.PlaneGeometry(60 - X0, 12).rotateX(-Math.PI / 2), M.mudL, (60 + X0) / 2, -0.6, -5.8, { ink: 'none', cast: false, keep: true }); bed.userData.noCheck = true; }
   // the water: a gently moving sheet with ripples and glints
   const wt = waterTex(T), wm = S({ map: cloneTex(wt.map, 18, 2), normalMap: cloneTex(wt.normalMap, 18, 2), normalScale: new T.Vector2(0.7, 0.7), roughness: 0.08, metalness: 0.15, transparent: true, opacity: 0.88, color: '#ffffff', emissive: '#0c4a60', emissiveIntensity: 0.15 });
-  { const w = new T.Mesh(new T.PlaneGeometry(120, 11, 1, 1).rotateX(-Math.PI / 2), wm); w.position.set(0, WATER_Y, -5.8); w.userData.wade = true; w.receiveShadow = true; w.userData.keep = true; w.userData.noCheck = true; w.userData.noFit = true; w.userData.inkClass = 'hidden'; root.add(w);
+  { const w = new T.Mesh(new T.PlaneGeometry(60 - X0, 11, 1, 1).rotateX(-Math.PI / 2), wm); w.position.set((60 + X0) / 2, WATER_Y, -5.8); w.userData.wade = true; w.receiveShadow = true; w.userData.keep = true; w.userData.noCheck = true; w.userData.noFit = true; w.userData.inkClass = 'hidden'; root.add(w);
     upd.push((t) => { wm.map.offset.set(t * 0.012, Math.sin(t * 0.4) * 0.01); wm.normalMap.offset.set(-t * 0.02, t * 0.008); }); }
   // glints: little star sprites that twinkle on the water (pure in t)
   { const gt = cache(T, 'glint', () => canvasTex(T, 64, 64, (x, w, h) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 30); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,240,.6)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#ffffff'; x.fillRect(30, 4, 4, 56); x.fillRect(4, 30, 56, 4); }));
@@ -417,10 +421,10 @@ export function creek(T, o = {}) {
     for (let i = 0; i < 30; i++) { const x = -30 + i * 2 + (r() - 0.5) * 1.2; reedClump(x, -9.6 - r() * 0.8, 8 + Math.floor(r() * 5), 1.1 + r() * 0.4); }
     for (const [x, z] of [[-4.2, 0.4], [4.6, 0.9], [-6.5, 1.8]]) reedClump(x, z, 9, 0.9); }
   // trees: willows on both banks, oaks behind; a far tree line
-  { for (const [x, z, s, wl] of [[-9, -12.5, 1.5, true], [-2, -14, 1.7, false], [6, -12.8, 1.4, true], [13, -14.5, 1.8, false], [-15, -15, 1.9, false], [20, -13, 1.5, true], [-11, 5.5, 1.5, true], [12, 6, 1.6, false], [-22, 7, 1.8, false], [24, 4, 1.7, true]])
+  { for (const [x, z, s, wl] of [[-9, -12.5, 1.5, true], [-2, -14, 1.7, false], [6, -12.8, 1.4, true], [13, -14.5, 1.8, false], [-15, -15, 1.9, false], [20, -13, 1.5, true], [-11, 5.5, 1.5, true], [12, 6, 1.6, false], [-22, 7, 1.8, false], [24, 4, 1.7, true]]) if (x > X0 + 1 && !(z < 0 && CF && x > CF[0] && x < CF[1]) && !(z > 0 && Math.abs(x) < (o.clearNear ?? 0)))
       treeBlob(T, k, x, creekY(x, z), z, s, r, M, { willow: wl, n: 8, cast: true });
-    for (let i = 0; i < 40; i++) { const x = -70 + i * 3.5 + (r() - 0.5) * 2, z = -22 - r() * 14; treeBlob(T, k, x, creekY(x, z) + 0.4, z, 1.8 + r() * 1.2, r, M, { n: 5 }); }
-    for (let i = 0; i < 24; i++) { const x = -60 + i * 5 + (r() - 0.5) * 2, z = 16 + r() * 14; treeBlob(T, k, x, creekY(x, z), z, 1.8 + r(), r, M, { n: 5 }); }
+    for (let i = 0; i < 40; i++) { const x = -70 + i * 3.5 + (r() - 0.5) * 2, z = -22 - r() * 14; if (x < X0 - 12 || (CF && x > CF[0] && x < CF[1])) continue; treeBlob(T, k, x, creekY(x, z) + 0.4, z, 1.8 + r() * 1.2, r, M, { n: 5 }); }
+    for (let i = 0; i < 24; i++) { const x = -60 + i * 5 + (r() - 0.5) * 2, z = 16 + r() * 14; if (o.nearZ != null) continue; treeBlob(T, k, x, creekY(x, z), z, 1.8 + r(), r, M, { n: 5 }); }
     if (today) for (const [x, z] of [[-5.5, 3.5], [5.5, 3.2], [-3.8, -12], [3.2, -11.8], [8, 2.5]]) treeBlob(T, k, x, creekY(x, z), z, 1.5, r, M, { n: 9, cast: true }); }
   // grass tufts and wildflowers on the bank
   { const fm = [S({ color: '#ffd23a', roughness: 0.6 }), S({ color: '#ffffff', roughness: 0.6 }), S({ color: '#c87ae8', roughness: 0.6 })];
@@ -435,9 +439,9 @@ export function creek(T, o = {}) {
     k.cyl(0.03, 0.03, 2.4, M.woodD, 0.2, 0.42, 0.2, { p: g, seg: 6, rot: [0, 0, Math.PI / 2 - 0.1] }); }
   // a weathered fence post line and path behind (grass), an old bucket
   { for (let i = 0; i < 9; i++) { const x = -16 + i * 4, z = 10 + Math.sin(i) * 0.4; k.cyl(0.07, 0.08, 1.2, M.woodD, x, creekY(x, z) + 0.6, z, { seg: 7 }); if (i < 8) k.box(4, 0.08, 0.05, M.woodD, x + 2, creekY(x, z) + 0.95, z, { r: 0.01, rot: [0, -0.05, 0] }); }
-    const bk = k.group(2.4, creekY(2.4, 1.4), 1.4, 0); k.cyl(0.16, 0.12, 0.3, M.tin, 0, 0.15, 0, { p: bk, seg: 16, open: true }); k.cyl(0.13, 0.13, 0.02, M.mud, 0, 0.22, 0, { p: bk, seg: 16, ink: 'none' }); }
+    if (o.bucket !== false) { const bk = k.group(2.4, creekY(2.4, 1.4), 1.4, 0); k.cyl(0.16, 0.12, 0.3, M.tin, 0, 0.15, 0, { p: bk, seg: 16, open: true }); k.cyl(0.13, 0.13, 0.02, M.mud, 0, 0.22, 0, { p: bk, seg: 16, ink: 'none' }); } }
   // the childhood farmhouse on the far bank (white clapboard, red roof, porch), a red barn beside it
-  if (o.house !== false && !today) { const hx = 7.5, hz = -21, g = k.group(hx, creekY(hx, hz) + 0.35, hz, -0.25), wall = S({ map: cache(T, 'clap', () => canvasTex(T, 256, 256, (x, w, h) => { x.fillStyle = '#f6f2e6'; x.fillRect(0, 0, w, h); for (let v = 0; v < h; v += 16) { x.fillStyle = 'rgba(60,50,60,.25)'; x.fillRect(0, v, w, 3); } })), roughness: 0.7 });
+  if (o.house !== false && !today) { const hx = o.houseX ?? 7.5, hz = -21, g = k.group(hx, creekY(hx, hz) + 0.35, hz, -0.25), wall = S({ map: cache(T, 'clap', () => canvasTex(T, 256, 256, (x, w, h) => { x.fillStyle = '#f6f2e6'; x.fillRect(0, 0, w, h); for (let v = 0; v < h; v += 16) { x.fillStyle = 'rgba(60,50,60,.25)'; x.fillRect(0, v, w, 3); } })), roughness: 0.7 });
     k.box(6, 3.4, 4.5, wall, 0, 1.7, 0, { p: g, r: 0.02, uv: 2 }); const rf = new T.Shape(); rf.moveTo(-3.4, 0); rf.lineTo(0, 2.4); rf.lineTo(3.4, 0); rf.closePath(); k.ext(rf, 5.0, M.roofR, 0, 3.4, 0, { p: g, bevel: 0.04 });
     for (const x of [-1.8, 1.8]) for (const y of [1.3, 2.7]) { k.box(0.8, 0.9, 0.08, S({ color: '#5a8ad8', roughness: 0.1, emissive: '#2a4a8a', emissiveIntensity: 0.3 }), x, y, 2.27, { p: g, r: 0.01 }); for (const sd of [-1, 1]) k.box(0.3, 0.95, 0.06, M.green, x + sd * 0.58, y, 2.28, { p: g, r: 0.01 }); }
     k.box(1.0, 2.0, 0.1, S({ color: '#c8402e', roughness: 0.5 }), 0, 1.0, 2.27, { p: g, r: 0.02 }); k.box(6.4, 0.15, 1.6, M.woodL, 0, 0.1, 3.0, { p: g, r: 0.01 }); k.box(6.6, 0.12, 1.8, M.roofR, 0, 2.6, 3.0, { p: g, r: 0.01, rot: [0.12, 0, 0] }); for (const x of [-3, -1, 1, 3]) k.cyl(0.07, 0.07, 2.5, M.white, x, 1.3, 3.7, { p: g, seg: 8 });

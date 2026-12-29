@@ -5,7 +5,10 @@
  "noGary": true,
  "narrator_engine": "chatterbox",
  "voices": {
-  "narrator": "am_michael"
+  "narrator": "am_michael",
+  "goalie": "am_puck",
+  "coach": "am_onyx",
+  "player": "am_eric"
  },
  "speed": 1.28,
  "cb_speed": 1.2,
@@ -14,26 +17,50 @@
   "Jacques": "Zhahk",
   "Plante": "Plahnt"
  },
- "label": "ONLY *COWARDS* WORE MASKS",
+ "label": "HIS JOB: GET<br>*HIT* IN THE FACE",
  "beats": [
   {
    "id": "hook",
    "hold": 0.05,
    "hook": true,
-   "label": "ONLY *COWARDS* WORE MASKS",
+   "label": "HIS JOB: GET<br>*HIT* IN THE FACE",
    "lines": [
     {
-     "text": "Hockey goalies used to stop frozen pucks with their bare faces. And only cowards wore masks."
+     "text": "This man's job was getting hit in the face."
     }
    ]
   },
   {
-   "id": "setting",
+   "id": "boss",
    "hold": 0.05,
-   "label": "1959",
+   "label": "*NO MASKS*",
    "lines": [
     {
-     "text": "It's nineteen fifty nine, and Jacques Plante plays in goal for Montreal, the champions of hockey."
+     "text": "And his boss wouldn't let him wear a mask."
+    }
+   ]
+  },
+  {
+   "id": "night",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then one night, a hockey puck split his face open. And his team had no other goalie."
+    }
+   ]
+  },
+  {
+   "id": "deal",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So he told his boss,"
+    },
+    {
+     "speaker": "goalie",
+     "text": "No mask, no game!",
+     "cb_exaggeration": 0.7,
+     "speed": 0.92
     }
    ]
   },
@@ -43,63 +70,51 @@
    "label": "*150* STITCHES",
    "lines": [
     {
-     "text": "He's already broken his nose twice, cracked both cheekbones, and had about a hundred and fifty stitches."
+     "text": "His name was Jacques Plante, and he'd already broken his nose twice, cracked both cheekbones, and had about a hundred and fifty stitches."
+    }
+   ],
+   "labelAt": "hundred"
+  },
+  {
+   "id": "coward",
+   "hold": 0.05,
+   "label": "*1959*",
+   "lines": [
+    {
+     "text": "But in nineteen fifty nine, people thought masks were for one kind of player."
+    },
+    {
+     "speaker": "player",
+     "text": "Cowards!",
+     "cb_exaggeration": 0.7,
+     "speed": 0.92
+    },
+    {
+     "text": "And his boss, Coach Blake, had another reason."
+    },
+    {
+     "speaker": "coach",
+     "text": "It'll block your view!",
+     "cb_exaggeration": 0.7,
+     "speed": 0.92
     }
    ]
   },
   {
-   "id": "practice",
+   "id": "givesin",
    "hold": 0.05,
    "lines": [
     {
-     "text": "He does own a mask. He started wearing one after a sinus operation. But his coach only allows it in practice."
-    }
-   ]
-  },
-  {
-   "id": "view",
-   "hold": 0.05,
-   "lines": [
+     "text": "But the whole crowd was waiting. So Blake gave in."
+    },
     {
-     "text": "Coach Blake says it'll block his view."
-    }
-   ]
-  },
-  {
-   "id": "shot",
-   "hold": 0.05,
-   "label": "NEW YORK",
-   "lines": [
+     "speaker": "coach",
+     "text": "Fine, you can wear it!",
+     "cb_exaggeration": 0.7,
+     "speed": 0.92
+    },
     {
-     "text": "Then, three minutes into a game in New York, a shot hits him square in the face."
-    }
-   ]
-  },
-  {
-   "id": "stitch",
-   "hold": 0.05,
-   "lines": [
-    {
-     "text": "He gets stitched up in the dressing room. And Montreal doesn't have a spare goalie."
-    }
-   ]
-  },
-  {
-   "id": "deal",
-   "hold": 0.05,
-   "label": "*NO MASK, NO GOALIE*",
-   "lines": [
-    {
-     "text": "So Plante tells his coach, no mask, no goalie."
-    }
-   ]
-  },
-  {
-   "id": "streak",
-   "hold": 0.05,
-   "lines": [
-    {
-     "text": "Blake gives in. Plante skates out in the mask, Montreal wins, and they don't lose for eleven games."
+     "text": "And Plante skated out in the mask."
     }
    ]
   },
@@ -108,7 +123,7 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "So how does such a thin mask stop a frozen puck?"
+     "text": "But how can something that thin stop a frozen puck?"
     }
    ]
   },
@@ -131,12 +146,30 @@
    ]
   },
   {
+   "id": "win",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Montreal won. And they didn't lose for eleven games."
+    }
+   ]
+  },
+  {
    "id": "nomask",
    "hold": 0.05,
    "label": "1960",
    "lines": [
     {
-     "text": "Months later, Blake talks him into one game without it. They lose, three nothing."
+     "text": "Months later, Blake tried again."
+    },
+    {
+     "speaker": "coach",
+     "text": "Just one game without it?",
+     "cb_exaggeration": 0.55,
+     "speed": 0.92
+    },
+    {
+     "text": "They lost, three nothing."
     }
    ]
   },
@@ -145,7 +178,7 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "The mask goes back on for good. And today, the crazy one is the goalie without it."
+     "text": "The mask went back on for good. And today, the crazy one is the goalie without it."
     }
    ]
   },
@@ -164,7 +197,7 @@
    "music": "none",
    "ending_cta": "would_you",
    "speed": 1.2,
-   "hook_form": "statement",
+   "hook_form": "plain_job",
    "post_time": "18:00",
    "title_form": "story",
    "character": "flat",
@@ -179,9 +212,10 @@
    "structure": "ricks_spine",
    "camera": "ricks_glides",
    "style": "set3d",
-   "open_action": "action_0_5s"
+   "open_action": "action_0_5s",
+   "speakers": "narrator_plus_characters"
   },
-  "hypothesis": "First Short on Blender-baked sets (george approved the dressing room, 28 Dec). Sound effects only, no music, and flat cast, both at george's request, so music and character arms from assign were overridden.",
+  "hypothesis": "First Short on Blender-baked sets (george approved the dressing room, 28 Dec). Sound effects only, no music, and flat cast, both at george's request, so music and character arms from assign were overridden. Recut 28 Dec: george said the old opening (goalies used to stop pucks with bare faces) did not hook, and that a standoff opening was still too abstract. Now two plain lines a 10-year-old gets first time, over a puck hitting his bare face.",
   "scores": {
    "fact": 5,
    "arc": 5,
@@ -213,6 +247,10 @@
    {
     "claim": "The mask was form-fitting fibreglass, credited to salesman Bill Burchmore; a stiff shell spreads an impact over a larger area.",
     "source": "WBUR 2009; Canada's History 'Made in Canada: Games We Play'"
+   },
+   {
+    "claim": "Spoken lines by Plante, Blake and the player are short paraphrases of their reported positions (no mask, no return; it impairs his vision; only cowards wear masks; one game without it), not quotations. The ban applied to games: Blake allowed the mask in practice.",
+    "source": "as above"
    }
   ]
  }

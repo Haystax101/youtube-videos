@@ -106,7 +106,7 @@ X.P046.hook = { cam: hookCamB, act: hookAct, ctx: hookCtx, crowd: HOOK_CROWD,
   shot(t0) { const T1 = DUR; shot(t0, 'day', cf(t0, (t) => hookCamB(t - T1), 'ws'), (u, t) => hookAct(t - T1), S_('a_park', { focusOn: ED, dofType: 'ws', crowd: HOOK_CROWD })); } };
 
 // ---------------- key times ----------------
-const T = { too: wt(0, 'so', 0.55), small: wt(0, 'small', 0.62), pitch0: wt(0, 'throw', 0.6),
+const T = { nobody0: wt(0, 'nobody', 0.35), him: wt(0, 'him', 0.64), allowed: wt(0, 'allowed', 0.88),
   b1: TB(1), the1: wt(1, 'the', 0.15), pitcher1: wt(1, 'pitcher', 0.18), throw1: wt(1, 'throw', 0.28), box1: wt(1, 'box', 0.45), strike1: wt(1, 'strike', 0.6), zone1: wt(1, 'zone', 0.63), from1: wt(1, 'from', 0.67), knees: wt(1, 'knees', 0.8), chest: wt(1, 'chest', 0.95),
   b2: TB(2), miss: wt(2, 'Miss', 0.0), four2: wt(2, 'four', 0.15), and2: wt(2, 'and', 0.33), batter2: wt(2, 'batter', 0.42), walk2: wt(2, 'walk', 0.6), first2: wt(2, 'first', 0.7), free2: wt(2, 'free', 0.85),
   b3: TB(3), browns: wt(3, 'Browns', 0.36), worst: wt(3, 'worst', 0.5), and3: wt(3, 'and', 0.66), almost: wt(3, 'almost', 0.85), empty: wt(3, 'empty', 0.92),
@@ -115,23 +115,29 @@ const T = { too: wt(0, 'so', 0.55), small: wt(0, 'small', 0.62), pitch0: wt(0, '
   b6: TB(6), crouch: wt(6, 'crouch', 0.24), his6: wt(6, 'his', 0.4), strike6: wt(6, 'strike', 0.45), one6: wt(6, 'one', 0.6), zone6: wt(6, 'zone', 0.5), half6: wt(6, 'half', 0.75), inches: wt(6, 'inches', 0.82), b7: TB(7) };
 X.P046.T = T;
 
-// ================= BEAT 0: "Why was this baseball player too small to pitch to?" (TOO *SMALL*)
-// A1 (0 - 'pitch'): the hook. The long lens over the pitcher's shoulder; the ball released at 0.42 sails high over tiny Eddie into
-// the catcher's mitt; on "too" the lens zooms smoothly in on Eddie's determined face.
-{ const t0 = 0, t1 = T.pitch0 - 0.05;
-  shot(t0, 'day', cf(t0, (t) => { const b = hookCamB(t), z = ease(T.too - 0.1, T.small + 0.25, t), h = ED.head.getWorldPosition(V(0, 0, 0));
-      return { tg: b.tg.clone().lerp(h.add(V(0.0, -0.1, 0)), z), w: lerp(b.w, 1.0, z), yaw: lerp(b.yaw, 178.5, z), elev: b.elev, fov: b.fov }; }, 'ws'),
-  (u, t) => hookAct(t), S_('a_park', { focusOn: ED, dofType: 'ws', crowd: HOOK_CROWD }));
+// ================= BEAT 0: "This baseball player was so small, nobody could throw the ball to him. And it was totally allowed."
+// A1 (0 - 'nobody'): the hook. The long centre-field lens: tiny Eddie near the centre (bat up), the pitcher's back beside him (never
+// in front of him), the catcher and umpire towering behind; the ball released at 0.42 sails high over Eddie into the mitt. Slow push.
+{ const t0 = 0, t1 = T.nobody0 - 0.05;
+  shot(t0, 'day', cf(t0, (t) => hookCamB(t), 'ws'), (u, t) => hookAct(t), S_('a_park', { focusOn: ED, dofType: 'ws', crowd: HOOK_CROWD }));
   fx(SB.HOOK_CATCH + 0.01, 'impact', () => hw(CA, 'l').add(V(0, 0.08, -0.05)), 0.35); }
-// A1b ('pitch' - 'the'): low reverse from Eddie's height: the pitcher on the mound frowns and squints down at the tiny batter, leans in,
-// rolls the ball in his glove; the outfield wall, scoreboard and bleachers behind. A slow push.
-{ const t0 = T.pitch0 - 0.05, t1 = T.the1 - 0.05;
+// A1b ('nobody' - 'him'): low reverse from Eddie's height: the pitcher on the mound frowns and squints down at the tiny batter, leans in,
+// rolls the ball in his glove. A slow push.
+{ const t0 = T.nobody0 - 0.05, t1 = T.him - 0.2;
   shot(t0, 'day', cf(t0, (t) => { const k = ease(t0, t1 + 0.4, t); return { tg: KW(0.1, -18.3, lerp(1.5, 1.62, k)), w: lerp(2.1, 1.75, k), yaw: lerp(-8, -14, k), elev: -6, fov: 26 }; }, 'ms'),
   (u, t) => { props0(); const lean = ease(t0, t0 + 0.5, t);
-    PI.place(cam, KW(PM.mound.x - 0.05, PM.mound.z + 0.15, PM.mound.y), 0, 'idle', [[0, 'sceptical'], [t0 + 0.5, 'angry']], t, { still: true, k2cam: 0.45, hl: [-0.08, 1.12, 0.38], hr: [0.08 + 0.03 * Math.sin(t * 7), 1.1, 0.4], lean: 0.18 * lean });
+    PI.place(cam, KW(PM.mound.x - 0.05, PM.mound.z + 0.15, PM.mound.y), 0, 'idle', [[0, 'sceptical'], [t0 + 0.45, 'angry']], t, { still: true, k2cam: 0.45, hl: [-0.08, 1.12, 0.38], hr: [0.08 + 0.03 * Math.sin(t * 7), 1.1, 0.4], lean: 0.18 * lean });
     PI.head.rotation.x = 0.12 * lean; PI.head.rotation.z = 0.06 * Math.sin(t * 2.2); PI.root.updateMatrixWorld(true);
     BALL.userData.fly(hw(PI, 'r').add(V(0, 0.03, 0.03)), null, t * 4); },
   S_('a_park', { focusOn: PI, dofType: 'ms', crowd: { cheer: 0.5, stand: 0.3 } })); }
+// A1c ('him' - beat 1 'the'): behind and beside Eddie at his own height, long lens: his determined face (cheated round to us) and tiny bat
+// big in the frame, the pitcher towering on the mound behind him; a slow push and a small arc; a sly smile on "allowed".
+{ const t0 = T.him - 0.2, t1 = T.the1 - 0.05;
+  shot(t0, 'day', cf(t0, (t) => { const k = ease(t0, t1 + 0.3, t); return { tg: KW(PM.batter.x + 0.1, PM.batter.z, lerp(0.86, 0.9, k)), w: lerp(1.15, 0.98, k), yaw: lerp(-6.5, -5.5, k), elev: -2, fov: 8.2 }; }, 'ms'),
+  (u, t) => { props0(); hookAct(t); const ex = [[0, 'focus'], [T.allowed - 0.05, 'smug']]; ED.face(ex, t, 0, {}); look(ED, 0, -0.05);
+    PI.place(cam, KW(PM.mound.x - 0.05, PM.mound.z + 0.15, PM.mound.y), 0, 'idle', [[0, 'angry'], [T.allowed, 'sceptical']], t, { still: true, k2cam: 0.5, hl: [-0.08, 1.12, 0.38], hr: [0.1 + 0.03 * Math.sin(t * 7), 1.1, 0.4], lean: 0.15 });
+    BALL.userData.fly(hw(PI, 'r').add(V(0, 0.03, 0.03)), null, t * 4); },
+  S_('a_park', { focusOn: ED, dofType: 'ws', crowd: { cheer: 0.5, stand: 0.35 } })); }
 
 // ================= BEAT 1: "In baseball, the pitcher must throw the ball through a box called the strike zone, from the batter's knees up to his chest."
 // A2a ('the' - 'box'): a side truck along the third-base side: the pitcher throws on "throw", the camera tracks the ball to a normal
