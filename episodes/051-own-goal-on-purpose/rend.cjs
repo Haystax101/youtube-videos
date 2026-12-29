@@ -13,8 +13,8 @@ async function open() { const b = await chromium.launch({ args: ['--use-gl=angle
   if(process.env.INIT) await p.addInitScript(process.env.INIT); await p.goto(`http://localhost:${port}${PAGE}${process.env.HASH || ''}`); await p.waitForFunction('window.READY', null, { timeout: 180000 }); return { b, p, st: await p.$('#stage'), dur: await p.evaluate(() => window.DURATION) }; }
 (async () => {
   const [mode, a1, a2] = process.argv.slice(2);
-  if (mode === 'shots') { const w = await open(); const S = await w.p.evaluate(() => window.SHOTS); const D = await w.p.evaluate(() => window.DURATION); console.log(S.map((t, i) => ((t + (S[i + 1] ?? D)) / 2).toFixed(2)).join(',')); await w.b.close(); server.close(); return; }
-  if (mode === 'stills') { const w = await open(); const dir = path.join(__dirname, 'stills'); fs.mkdirSync(dir, { recursive: true });
+  if (mode === 'shots') { const w = await open(); const S = await w.p.evaluate(() => window.SHOTS); const D = await w.p.evaluate(() => window.DURATION); console.log('STARTS ' + S.map(t => t.toFixed(3)).join(',')); console.log(S.map((t, i) => ((t + (S[i + 1] ?? D)) / 2).toFixed(2)).join(',')); await w.b.close(); server.close(); return; }
+  if (mode === 'stills') { const w = await open(); const dir = path.join(__dirname, 'stills'); fs.mkdirSync(dir, { recursive: true }); console.log('STARTS ' + (await w.p.evaluate(() => window.SHOTS)).map(t => t.toFixed(3)).join(','));
     for (const s of a1.split(',')) { const t0 = Date.now(); await w.p.evaluate(t => window.renderFrame(t), +s); await w.st.screenshot({ path: path.join(dir, `s_${s}.jpg`), type: 'jpeg', quality: 85, timeout: 180000 }); console.log(s, Date.now() - t0, 'ms'); }
     await w.b.close(); server.close(); return; }
   const out = a1, N = +(a2 || 4); const probe = await open(); const T0 = Math.round(+(process.env.TMIN || 0) * FPS), total = (process.env.TMAX ? Math.round(+process.env.TMAX * FPS) : Math.round(probe.dur * FPS)) - T0; await probe.b.close(); const per = Math.ceil(total / N);

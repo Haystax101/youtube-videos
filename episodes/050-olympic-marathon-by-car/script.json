@@ -5,7 +5,9 @@
  "noGary": true,
  "narrator_engine": "chatterbox",
  "voices": {
-  "narrator": "am_michael"
+  "narrator": "am_michael",
+  "fan": "bm_george",
+  "fred": "am_puck"
  },
  "speed": 1.28,
  "cb_speed": 1.2,
@@ -25,7 +27,7 @@
    "label": "MARATHON *BY CAR*",
    "lines": [
     {
-     "text": "He's about to win a running race. In a car."
+     "text": "He crossed the Olympic finish line first, after riding eleven miles in a car."
     }
    ]
   },
@@ -34,7 +36,7 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "It's the Olympic marathon, and the man who beats him is doing something far worse."
+     "text": "This is the Olympic marathon, and the man who got his gold medal did something far worse."
     }
    ]
   },
@@ -44,7 +46,7 @@
    "label": "1904: *MILE 9*",
    "lines": [
     {
-     "text": "This is Fred Lorz. Nine miles in, he gets cramps, so he quits and climbs into a car."
+     "text": "His name's Fred Lorz. Nine miles in, he gets cramps, so he quits and climbs into a car."
     }
    ]
   },
@@ -100,7 +102,25 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "But somebody saw him in the car. Fred says it was only a joke, and he's thrown out."
+     "text": "But somebody saw him."
+    },
+    {
+     "speaker": "fan",
+     "text": "He was in a car!",
+     "cb_exaggeration": 0.6,
+     "speed": 0.95
+    },
+    {
+     "text": "Fred shrugs."
+    },
+    {
+     "speaker": "fred",
+     "text": "It was only a joke!",
+     "cb_exaggeration": 0.6,
+     "speed": 0.95
+    },
+    {
+     "text": "And he's thrown out."
     }
    ]
   },
@@ -125,7 +145,6 @@
   {
    "id": "poison",
    "hold": 0.05,
-   "label": "*RAT POISON*",
    "lines": [
     {
      "text": "Because to keep him going, they've been feeding him egg whites, brandy, and strychnine. That's rat poison."
@@ -144,7 +163,6 @@
   {
    "id": "payoff",
    "hold": 0.05,
-   "label": "*GOLD*",
    "lines": [
     {
      "text": "But the car broke the rules, and nobody had banned poison. So the man on rat poison won the gold."
@@ -181,13 +199,14 @@
    "title_form": "superlative",
    "ending": "better",
    "audience": "global",
-   "words": 249
+   "words": 257
   },
-  "openings_tried": [
+  "openings_considered": [
    "He came first in the Olympic marathon. By car.",
    "He's in the Olympic marathon. He's also in a car.",
    "He's about to win the Olympic marathon. In a car.",
-   "He's about to win a running race. In a car. (picked: simplest, nothing to work out)"
+   "He's about to win a running race. In a car. ",
+   "He crossed the Olympic finish line first, after riding eleven miles in a car. (picked: the whole contradiction in one plain sentence, and true)"
   ],
   "hypothesis": "Everyone knows you have to RUN a marathon; the first man home came by car, and the real winner was on legal poison. One question (who won?) held to the end.",
   "scores": {
@@ -198,6 +217,10 @@
    "craft": 4
   },
   "facts": [
+   {
+    "claim": "Spoken lines are short paraphrases, not quotations, except where the source quotes them (Lorz: for the sake of a joke; Clarkson: must be a candidate for a madhouse).",
+    "source": "as below"
+   },
    {
     "claim": "St Louis, 30 August 1904: 32 starters, 14 finishers, about 24.85 miles, heat into the low 90s F, roads inches deep in dust, one official water stop at about 12 miles.",
     "source": "Smithsonian Magazine, 'How the 1904 Marathon Became One of the Weirdest Olympic Events of All Time'; Wikipedia 'Athletics at the 1904 Summer Olympics - Men's marathon' citing Martin & Gynn, The Olympic Marathon (2000)"

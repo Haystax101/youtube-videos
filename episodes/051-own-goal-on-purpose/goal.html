@@ -33,7 +33,8 @@ import { makeFX } from '../../prototypes/ricks-look/fx.js';
 import * as TONE from '../../prototypes/ricks-look/tone.js';
 const TL = await (await fetch('./timeline.json')).json();
 const SCRIPT = await (await fetch('./script.json')).json();
-const W = 1080, H = 1920, DUR = TL.beats.at(-1).words.at(-1).e + 0.35;
+const LOW = window.LOW || 1, W = 1080 / LOW, H = 1920 / LOW, DUR = TL.beats.at(-1).words.at(-1).e + 0.35;
+if (LOW > 1) for (const id of ['gl', 'xf', 'ovl']) { const c = document.getElementById(id); c.width = W; c.height = H; c.style.width = '1080px'; c.style.height = '1920px'; }
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, k) => a + (b - a) * k;

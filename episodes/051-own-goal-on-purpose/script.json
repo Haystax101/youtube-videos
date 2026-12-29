@@ -5,7 +5,9 @@
  "noGary": true,
  "narrator_engine": "chatterbox",
  "voices": {
-  "narrator": "am_michael"
+  "narrator": "am_michael",
+  "coach": "bm_lewis",
+  "nine": "am_fenrir"
  },
  "speed": 1.28,
  "cb_speed": 1.12,
@@ -26,7 +28,7 @@
    "label": "OWN GOAL. *ON PURPOSE*",
    "lines": [
     {
-     "text": "He just scored against his own team. On purpose."
+     "text": "He's about to score against his own team. On purpose."
     }
    ]
   },
@@ -35,7 +37,7 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "And he did it to help them win."
+     "text": "And he's doing it to help them win."
     }
    ]
   },
@@ -93,7 +95,13 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "Two all. So why would he do that?"
+     "text": "Two all."
+    },
+    {
+     "speaker": "nine",
+     "text": "Wait. Why would he do that?",
+     "cb_exaggeration": 0.6,
+     "speed": 0.95
     }
    ]
   },
@@ -150,7 +158,16 @@
    "hold": 0.05,
    "lines": [
     {
-     "text": "Grenada's coach says whoever wrote that rule belongs in a madhouse. But nobody had broken it."
+     "text": "Grenada's coach is furious."
+    },
+    {
+     "speaker": "coach",
+     "text": "Whoever wrote these rules belongs in a madhouse!",
+     "cb_exaggeration": 0.6,
+     "speed": 0.95
+    },
+    {
+     "text": "But nobody had broken them."
     }
    ]
   },
@@ -193,13 +210,14 @@
    "title_form": "superlative",
    "ending": "better",
    "audience": "uk",
-   "words": 242
+   "words": 244
   },
-  "openings_tried": [
+  "openings_considered": [
    "They scored in their own goal, to win.",
    "This defender is about to beat his own goalkeeper.",
    "He just scored in his own goal. On purpose.",
-   "He just scored against his own team. On purpose. (picked: a child gets it first time)"
+   "He just scored against his own team. On purpose. ",
+   "He's about to score against his own team. On purpose. (picked: george preferred it, a child gets it first time)"
   ],
   "hypothesis": "Everyone knows you score in the other team's goal; one rule turned it round. Football for the UK audience george worries about.",
   "scores": {
@@ -210,6 +228,10 @@
    "craft": 4
   },
   "facts": [
+   {
+    "claim": "Spoken lines are short paraphrases, not quotations, except where the source quotes them (Lorz: for the sake of a joke; Clarkson: must be a candidate for a madhouse).",
+    "source": "as below"
+   },
    {
     "claim": "27 January 1994, National Stadium, Barbados: Caribbean Cup qualifier. Barbados had lost 1-0 to Puerto Rico, Grenada had beaten them 2-0 by a golden goal, so Barbados needed to win by two.",
     "source": "Wikipedia 'Barbados 4-2 Grenada' citing RSSSF and The Guardian; theghostgoal.com"
