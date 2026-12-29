@@ -1,0 +1,256 @@
+{
+ "title": "The strangest own goal in football history",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael",
+  "coach": "bm_lewis",
+  "nine": "am_fenrir"
+ },
+ "speed": 1.28,
+ "cb_speed": 1.12,
+ "music": {
+  "mood": "none"
+ },
+ "tail": 0.3,
+ "pronounce": {
+  "Grenada": "Grenayda",
+  "Grenada's": "Grenayda's",
+  "Sealy": "Seely"
+ },
+ "label": "OWN GOAL. *ON PURPOSE*",
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "hook": true,
+   "label": "OWN GOAL. *ON PURPOSE*",
+   "lines": [
+    {
+     "text": "He's about to score against his own team. On purpose."
+    }
+   ]
+  },
+  {
+   "id": "stakes",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "And he's doing it to help them win."
+    }
+   ]
+  },
+  {
+   "id": "need",
+   "hold": 0.05,
+   "label": "WIN *BY TWO*",
+   "lines": [
+    {
+     "text": "He plays for Barbados, and they were already beating Grenada. But to go through, they have to win by two goals."
+    }
+   ]
+  },
+  {
+   "id": "up",
+   "hold": 0.05,
+   "label": "1994",
+   "lines": [
+    {
+     "text": "And they were. Two nil up, with seven minutes left. Then Grenada score."
+    }
+   ]
+  },
+  {
+   "id": "trouble",
+   "hold": 0.05,
+   "label": "*7 MINUTES* LEFT",
+   "lines": [
+    {
+     "text": "Now Barbados are winning the match, and still getting knocked out."
+    }
+   ]
+  },
+  {
+   "id": "attack",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "They need one more goal. But Grenada pull everyone back, and nothing gets through."
+    }
+   ]
+  },
+  {
+   "id": "own",
+   "hold": 0.05,
+   "label": "*3 MINUTES* LEFT",
+   "lines": [
+    {
+     "text": "So a defender called Sealy plays a few passes with his own goalkeeper, turns around, and smashes it into his own net."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Two all."
+    },
+    {
+     "speaker": "nine",
+     "text": "Wait. Why would he do that?",
+     "cb_exaggeration": 0.6,
+     "speed": 0.95
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "label": "THE *STRANGE* RULE",
+   "lines": [
+    {
+     "text": "You see, this cup had a very strange rule. If it's a draw, you play extra time, and the next goal wins. But that goal counts as two."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like a quiz where the last question is worth double. So a draw was better than a win."
+    }
+   ]
+  },
+  {
+   "id": "realise",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then Grenada work it out. One more goal, in either net, and they go through."
+    }
+   ]
+  },
+  {
+   "id": "both",
+   "hold": 0.05,
+   "label": "DEFEND *BOTH* GOALS",
+   "lines": [
+    {
+     "text": "So now they try to score in their own goal too. And Barbados have to defend both ends of the pitch at once."
+    }
+   ]
+  },
+  {
+   "id": "extra",
+   "hold": 0.05,
+   "label": "EXTRA TIME",
+   "lines": [
+    {
+     "text": "They hold on. Extra time. Barbados score, it counts as two, and they go through."
+    }
+   ]
+  },
+  {
+   "id": "coach",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Grenada's coach is furious."
+    },
+    {
+     "speaker": "coach",
+     "text": "Whoever wrote these rules belongs in a madhouse!",
+     "cb_exaggeration": 0.6,
+     "speed": 0.95
+    },
+    {
+     "text": "But nobody had broken them."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So the goal that saved Barbados was the one in their own net."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Would you have dared to score it?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "none",
+   "character": "flat",
+   "narrator": "chatterbox_michael",
+   "format": "no_gary",
+   "premise": "true_history",
+   "look": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "open_action": "action_0_5s",
+   "theme": "rule_trick_loophole",
+   "ending_cta": "would_you",
+   "speed": 1.12,
+   "hook_form": "he_statement",
+   "post_time": "15:30",
+   "title_form": "superlative",
+   "ending": "better",
+   "audience": "uk",
+   "words": 244,
+   "length_s": 73.8,
+   "still_pct": 34
+  },
+  "openings_considered": [
+   "They scored in their own goal, to win.",
+   "This defender is about to beat his own goalkeeper.",
+   "He just scored in his own goal. On purpose.",
+   "He just scored against his own team. On purpose. ",
+   "He's about to score against his own team. On purpose. (picked: george preferred it, a child gets it first time)"
+  ],
+  "hypothesis": "Everyone knows you score in the other team's goal; one rule turned it round. Football for the UK audience george worries about.",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 5,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "Spoken lines are short paraphrases, not quotations, except where the source quotes them (Lorz: for the sake of a joke; Clarkson: must be a candidate for a madhouse).",
+    "source": "as below"
+   },
+   {
+    "claim": "27 January 1994, National Stadium, Barbados: Caribbean Cup qualifier. Barbados had lost 1-0 to Puerto Rico, Grenada had beaten them 2-0 by a golden goal, so Barbados needed to win by two.",
+    "source": "Wikipedia 'Barbados 4-2 Grenada' citing RSSSF and The Guardian; theghostgoal.com"
+   },
+   {
+    "claim": "Barbados led 2-0; Grenada scored in the 83rd minute; in the 87th defender Sealy (Sealey) and goalkeeper Horace Stoute exchanged passes and Sealy put it in his own net, 2-2.",
+    "source": "The Guardian 'The Knowledge'; Andrew Longmore, The Times, 1 Feb 1994; Wikipedia"
+   },
+   {
+    "claim": "The first goal in extra time won the match and counted double. Grenada could go through by scoring in either net and tried both for the last three minutes while Barbados defended both.",
+    "source": "Wikipedia citing Gardiner, Sports Law (2005) pp 73-74; Kendall & Lenten, European Journal of Operational Research"
+   },
+   {
+    "claim": "Trevor Thorne scored in extra time, 4-2. Coach James Clarkson: 'The person who came up with these rules must be a candidate for a madhouse.' FIFA took no action because no rule was broken.",
+    "source": "The Guardian; The Times; Wikipedia"
+   }
+  ]
+ }
+}

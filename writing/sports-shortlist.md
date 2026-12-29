@@ -18,7 +18,7 @@ under 10 words; one question is held to the end. Best first. Mark a row used (ep
 | 10 | The only golf shot ever hit on the moon | An astronaut swings a club on the moon. "Someone hit a golf ball on the moon." | How far did it really go? (he said miles; a 2021 photo study says about 40 yards) | Astronomy.com and USGA 2021 (Andy Saunders' analysis) |
 
 Reserves: Disco Demolition Night 1979 (Wikipedia; NYT 2009), the 1919 Stanley Cup with no winner (SI 2017; Boston Globe 2020).
-Used already: 040 longest baseball game, 043 baseball rubbing mud, 044 3,100-mile race, 045 Plante's goalie mask.
+Used already: 040 longest baseball game, 043 baseball rubbing mud, 044 3,100-mile race, 045 Plante's goalie mask, 050 the 1904 Olympic marathon, 051 Barbados v Grenada own goal.
 
 ## Status (28 Dec)
 Batch 046-055: 046 shortest baseball player (this thread), 047 the 19-18 game (this thread), 048 Italy no-ruck,
