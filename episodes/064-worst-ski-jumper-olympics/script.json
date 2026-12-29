@@ -1,0 +1,252 @@
+{
+ "title": "The Worst Ski Jumper At The Olympics",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael",
+  "eddie": "am_puck",
+  "official": "bm_george",
+  "king": "am_onyx"
+ },
+ "speed": 1.2,
+ "cb_speed": 1.2,
+ "tail": 0.3,
+ "music": {
+  "mood": "none"
+ },
+ "pronounce": {},
+ "label": "*LAST* PLACE",
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "hook": true,
+   "label": "*LAST* PLACE",
+   "lines": [
+    {
+     "text": "This man was the worst ski jumper at the Olympics. And the crowd went wild for him."
+    }
+   ]
+  },
+  {
+   "id": "who",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "His name's Eddie. He plasters walls in England, he's got almost no money, and he's decided he's going to the Olympics."
+    }
+   ]
+  },
+  {
+   "id": "train",
+   "hold": 0.05,
+   "label": "*6* PAIRS OF SOCKS",
+   "lines": [
+    {
+     "text": "He sleeps in his mum's car. His boots are borrowed, and so big that he has to wear six pairs of socks."
+    }
+   ]
+  },
+  {
+   "id": "glasses",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "He can't see without his thick glasses. And under his goggles, they steam up. So he's jumping off a mountain in the fog."
+    }
+   ]
+  },
+  {
+   "id": "news",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "When he hears he's in, he's sleeping in a spare bed at a Finnish hospital. He isn't ill. He just can't afford a hotel."
+    },
+    {
+     "speaker": "eddie",
+     "text": "I'm going to the Olympics!",
+     "cb_exaggeration": 0.7
+    }
+   ]
+  },
+  {
+   "id": "calgary",
+   "hold": 0.05,
+   "label": "CANADA, *1988*",
+   "lines": [
+    {
+     "text": "At the top, everyone else is built like a bird. Eddie's nine kilos heavier than any of them."
+    }
+   ]
+  },
+  {
+   "id": "jump",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "And off he goes."
+    }
+   ]
+  },
+  {
+   "id": "land",
+   "hold": 0.05,
+   "label": "*71* METRES",
+   "lines": [
+    {
+     "text": "He lands in one piece. He's also dead last, on both hills, by miles."
+    }
+   ]
+  },
+  {
+   "id": "love",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But everyone loves him. At the closing ceremony, the man in charge even gives him a mention."
+    },
+    {
+     "speaker": "king",
+     "text": "Some of you have even soared like an eagle!",
+     "cb_exaggeration": 0.6
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So how did the worst jumper there ever get in?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "label": "THE *LOOPHOLE*",
+   "lines": [
+    {
+     "text": "You see, each country picked its own jumpers. And in Britain, nobody else had even applied. So Britain's best ski jumper was also its worst."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like winning a race because nobody else turned up."
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "hold": 0.05,
+   "label": "*NEW RULE*",
+   "lines": [
+    {
+     "text": "The Olympics didn't want another one. So they made a rule. Now you have to finish near the top in big competitions before they'll let you in."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "People call it the Eddie the Eagle rule."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Eddie tried to get back three more times. He never made it."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So would you have let him jump?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "none",
+   "sound": "sfx_only",
+   "idea_format": "rule_twist",
+   "open_action": "action_0_5s",
+   "ending_form": "cta_question",
+   "narrator": "chatterbox_michael",
+   "format": "no_gary",
+   "premise": "true_history",
+   "look": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "length": "as_needed",
+   "words": 273,
+   "ending_cta": "would_you",
+   "speed": 1.2,
+   "hook_form": "statement",
+   "title_form": "superlative",
+   "character": "flat",
+   "flat_only": "helmets, goggles, ski suits and lying down are not built for 3D people",
+   "ending": "better",
+   "audience": "uk",
+   "transitions": "blur_flights"
+  },
+  "ending_cta": "would_you",
+  "openings_considered": [
+   "This man was the worst ski jumper at the Olympics. And the crowd went wild for him. (chosen: statement arm, act plus contradiction)",
+   "This man came last at the Olympics, twice, and went home a star.",
+   "He was the best ski jumper in Britain. He was also the worst."
+  ],
+  "hypothesis": "Queue Q11: everyone knows only the best reach the Olympics; one gap let the worst in. UK underdog, survives, warm.",
+  "dialogue": "Character lines are short paraphrases of reported exchanges unless a fact below gives the quote.",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 5,
+   "pace": 4,
+   "craft": 5
+  },
+  "facts": [
+   {
+    "claim": "Michael 'Eddie' Edwards, a plasterer from Cheltenham, was Britain's sole applicant for ski jumping at Calgary 1988; he had switched from downhill for cost and because there were no other British jumpers to compete with for a place.",
+    "source": "Wikipedia 'Eddie the Eagle'; NBC Sports"
+   },
+   {
+    "claim": "He slept in his mum's car; wore six pairs of socks to fill borrowed boots; his glasses steamed up under his goggles.",
+    "source": "Smithsonian Magazine 'Whatever happened to Eddie the Eagle'; Olympics.com; Wikipedia"
+   },
+   {
+    "claim": "He learned he had qualified while staying in a Finnish mental hospital for lack of money for other accommodation, not as a patient.",
+    "source": "Wikipedia; Press and Journal"
+   },
+   {
+    "claim": "About 82 kg, more than 9 kg heavier than the next heaviest competitor. Last on the 70 m hill (two jumps of 55 m, 69.2 points) and last of 55 on the 90 m hill (71 m and 67 m, 57.5 points; winner 224.0).",
+    "source": "Wikipedia 'Eddie the Eagle' and 'Large hill individual' 1988 results"
+   },
+   {
+    "claim": "Organising committee president Frank King at the closing ceremony: 'some of you have even soared like an eagle.'",
+    "source": "Wikipedia citing the Calgary 1988 closing speech"
+   },
+   {
+    "claim": "The 'Eddie the Eagle Rule' requires hopefuls to place in the top 30 per cent or top 50 in international events, whichever is fewer. He failed to qualify for 1992, 1994 and 1998.",
+    "source": "Wikipedia; Olympics.com"
+   }
+  ]
+ }
+}
