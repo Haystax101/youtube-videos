@@ -63,6 +63,7 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 - **Made-up stories are a test, on Moss Films only** (29 Dec; Moss Films only is Claude's choice): "we can do made up ones to see if they do better, as long as they
   don't claim to be true or act like they are". Script `"fiction": true` and `experiment.vars.story_truth` `"fiction"` (true stories: `"true"`).
   No "true story", no real dates, sources, people or companies; the description says it is a fictional story instead of "Sources:" *(check)*.
+  The description is where it says so: no "made-up story" tag on the video (george, 29 Dec: "i will put in description").
   Never copy another channel's plot. Every other rule still applies.
 - No toilet topics, no "times died" counter, never repeat a story. Say "Gary" only if he is in the video.
 
