@@ -1,8 +1,8 @@
-# Gary Tries It: video pipeline
+# Video pipeline
 
-Daily 25-45 s vertical Shorts. Gary changes one small thing about his life and the
-consequences escalate over days, months and years, sometimes until he dies, sometimes he survives or ends up better off (the
-no on-screen death counter: george removed it as clutter).
+The rules for every video are in **RULEBOOK.md**, the steps of each run in **CLAUDE.md**. Three channels: World of How, Moss Films and Sluth.
+Shorts are built as three.js set pages (`prototypes/ricks-look/`, `prototypes/blender-sets/`) and rendered by `pipeline/render_set.cjs`. Everything below is the
+reference for the older `web/` renderer and its styles, kept for the long-forms; its look, music and length settings are not current rules for Shorts.
 
 ## Pipeline
 
@@ -35,15 +35,6 @@ Preview stills: `node pipeline/render.mjs episodes/<slug> --stills 2,10,20`.
 - death: true on the beat where Gary dies; triggers the death animation after the last word
 
 New ideas usually need one or two new props, accessories or scenes added to scene.js.
-
-## Hook and voice rules (from george)
-
-- Narrate in second person: it's a simulation of the viewer ("you"), Gary is just the avatar.
-- Beat 1 is always a hook beat (`"hook": true`, label like `HOW LONG UNTIL YOU *DIE?*`, `*word*` turns red)
-  that asks a clickbait question in the first 2 seconds, e.g. "If you wore a face mask every single day,
-  how long would it take for you to die?"
-- Every video ends with "You died." or "You survived." plus the ending CTA under test (see CLAUDE.md).
-- Script method: `.claude/skills/write-short-script/SKILL.md`; ideas in `writing/idea-bank.md`; competitor notes in `writing/competitors.md`.
 
 ## Landscape / long-form
 

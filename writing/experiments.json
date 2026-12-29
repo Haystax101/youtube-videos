@@ -1,5 +1,5 @@
 {
- "_about": "Experiment registry for the daily Shorts. pipeline/experiments.py assigns arms (assign) and scores them from episodes/analytics.json (report). The daily run edits this file: it concludes tests, promotes winners to defaults, and starts new tests from the backlog. Keep 3-6 tests active.",
+ "_about": "Experiment registry for the daily Shorts. pipeline/experiments.py assigns arms (assign) and scores them from episodes/analytics.json (report). The daily run edits this file: it concludes tests, promotes winners to defaults, and starts new tests from the backlog. Keep 3-6 tests active. Rules that are not tests live in RULEBOOK.md.",
  "rules": {
   "min_per_arm": 6,
   "min_age_hours": 72,
@@ -18,7 +18,7 @@
     "would_you",
     "pick_side"
    ],
-   "set_by": "closing line (rules in CLAUDE.md): a question about THIS video's story",
+   "set_by": "closing line (RULEBOOK.md section 4): a question about THIS video's story",
    "since": "2026-12-08",
    "metric": "likes_per_1k",
    "why": "george 2026-12-08: CTAs must ask a question that gets people engaging with the video itself. would_you = puts the viewer in the story's choice ('Would you have drunk the brown water?'); pick_side = asks for a verdict or a side ('Genius or reckless? Tell me in the comments.'). | 2026-12-27: comments are 0 on every Short so far, so comments_per_1k can't separate the arms; judge on likes per 1k and engaged-view share instead until comments appear."
@@ -40,7 +40,7 @@
     "dare",
     "he_statement"
    ],
-   "set_by": "beat 1 wording",
+   "set_by": "wording of the first line; the opening rules in RULEBOOK.md section 3 win over the arm",
    "since": "2026-11-25",
    "why": "question 'What happens if you...?' / statement 'You just got struck by lightning.' / number first '1,000 bees. 30 seconds.' / dare 'Would you...?' / he_statement (george 27 Nov, RicksClips style, for told-straight stories) 'He got shot in the chest, then did a speech straight after.' | 2026-12-01: number_first dropped: george 27 Nov said hooks must be short and simple with no numbers (Deimos hook rejected).",
    "metric": "retention_3s"
@@ -54,7 +54,7 @@
    "set_by": "suggested upload time (London) in the delivery post; record the actual time george posted in experiment.vars.post_time once linked",
    "since": "2026-12-27",
    "metric": "views",
-   "why": "2026-12-27 baseball analysis: 040 (posted 15:37 London = 10:37 New York) was tested on a 76% US audience and reached 7.4k; every other recent Short got a GB/PH-led first audience and stopped at ~1.2k on day 1. Posting time is one possible cause (guess); test US-morning 15:30 vs UK-evening 18:00. | 2026-12-28: george posts about 3 World of How Shorts a day, so the arms are the three slots 12:00, 15:30 and 19:00 London (coordinator). Log the real posting time from youtube stats, not the suggestion."
+   "why": "2026-12-27 baseball analysis: 040 (posted 15:37 London = 10:37 New York) was tested on a 76% US audience and reached 7.4k; every other recent Short got a GB/PH-led first audience and stopped at ~1.2k on day 1. Posting time is one possible cause (guess); test US-morning against UK-evening. | 2026-12-28: george posts about 3 World of How Shorts a day, so the arms are the three slots 12:00, 15:30 and 19:00 London (coordinator). Log the real posting time from youtube stats, not the suggestion."
   },
   "title_form": {
    "arms": [
@@ -91,16 +91,14 @@
    "true_history"
   ],
   "style": [
-   "lowpoly"
+   "set3d"
   ],
   "look": [
-   "flat",
-   "cel",
-   "smol"
+   "ricks"
   ],
   "format": [
-   "gary_you",
-   "no_gary"
+   "no_gary",
+   "gary_you"
   ],
   "audience": [
    "us_mainstream",
@@ -139,7 +137,11 @@
     "055"
    ],
    "bar_views": 3600
-  }
+  },
+  "channel": [
+   "world_of_how",
+   "moss_films"
+  ]
  },
  "decided": {
   "length": {
@@ -151,9 +153,9 @@
    "since": "2026-11-29",
    "why": "george 2026-11-29 adopted the Ricks Clips viral script structure (paradox hook, You see pivot, payoff); Ricks Shorts run 55-65 s, ours 25-31 s. Our viewers watch 18-26 s regardless of length, so % viewed is biased against long: judge on averageViewDuration x views. | 2026-12-28 george: no target length at all; each Short runs as long as its story needs (record length_s).",
    "metric": "averageViewDuration",
-   "winner": "long",
-   "date": "2026-11-29",
-   "why_decided": "george 2026-11-29 23:18: 'just follow the data. our vids should basically just be ricks clips but based on our own unique fish facts'. Ricks Shorts run 55-65 s, so long (~190-215 words) is the default; short stays available as an explore arm (explore_share)."
+   "winner": "none: as long as the story needs",
+   "date": "2026-12-28",
+   "why_decided": "george 2026-12-28: \"it should just be however long it needs to be in order to convey the story\". This replaces the 29 Nov default of 55-60 s. Record length_s."
   },
   "music": {
    "arms": [
@@ -171,21 +173,29 @@
  },
  "backlog": [
   {
+   "var": "opening_label",
+   "arms": [
+    "no_label_first_3s",
+    "label"
+   ],
+   "why": "28 Dec: none of the 58 studied openings had a headline label over them and ours do. george was asked on 28 Dec 21:32 and has not answered; start it when an active test ends."
+  },
+  {
+   "var": "ending_form",
+   "arms": [
+    "cta_question",
+    "loop_to_open"
+   ],
+   "why": "george said yes on 28 Dec to ONE Short whose last shot returns to the opening shot; not made yet. Decide on a full test after that one."
+  },
+  {
    "var": "captions",
    "arms": [
     "word_pop",
     "karaoke_line",
     "big_keyword_only"
    ],
-   "needs": "caption modes in web/lowpoly.js"
-  },
-  {
-   "var": "length",
-   "arms": [
-    "22-25s",
-    "28-31s",
-    "35-40s"
-   ]
+   "needs": "caption modes in the Ricks-look page"
   },
   {
    "var": "cold_open",
@@ -204,29 +214,12 @@
    ]
   },
   {
-   "var": "title_form",
-   "arms": [
-    "what_happens_if",
-    "you_vs",
-    "statement_emoji"
-   ],
-   "needs": "george to use the suggested title exactly"
-  },
-  {
-   "var": "loop_ending",
-   "arms": [
-    "loop_to_hook",
-    "plain_end"
-   ]
-  },
-  {
    "var": "sfx_density",
    "arms": [
     "pop_per_beat",
     "heavy_foley",
     "none"
-   ],
-   "needs": "sfx modes in pipeline/mix.py"
+   ]
   },
   {
    "var": "camera_energy",
@@ -234,23 +227,6 @@
     "calm",
     "punchy_zooms"
    ]
-  },
-  {
-   "var": "upload_slot",
-   "arms": [
-    "12:00",
-    "17:00",
-    "20:00"
-   ],
-   "needs": "george to upload at the suggested time"
-  },
-  {
-   "var": "character_proportions",
-   "arms": [
-    "normal",
-    "chibi"
-   ],
-   "needs": "a proportions knob in makeHuman (web/lowpoly.js): bigger head, shorter limbs"
   }
  ],
  "paused": {
