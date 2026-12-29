@@ -297,8 +297,20 @@ Length is flexible, roughly 6-12 minutes; stop when the idea runs out, don't pad
 Sluth (YouTube channel UCJZDiv9Ym9TY-hrdy9yzTXg) is george's darknet true-story channel. Daily since
 george's go-ahead on 2026-12-02: **one Short a day, a second only if both clear the quality gate**; george uploads
 by hand. Quality over quantity: if the day's Short fails the bar, fix it or deliver nothing and say why. None of the
-World of How rules above apply here (Ricks look, Fish facts, experiments.json, Gary, CTA arms): Sluth keeps its own
-established style (george, 2026-12-02: "their style seems to work so i think we keep their existing style").
+World of How rules above apply here (Fish facts, experiments.json, Gary, CTA arms) except the new style below.
+
+**New style (george, 2026-12-28: "can we work on this new style but for sluth? with same adjustments of improved hooks
+and stuff. so basically same videos, just darknet related. needn't be limited to darknet diaries"):** every Sluth Short
+is built like World of How 045 goalie: template `episodes/dark/026-cheese-photo` (page copied from
+`episodes/045-goalie-mask/mask.html`, `shots.js` with `build(X)`, Sluth `score.py` + `mixep.py` + `audio.sh`); sets
+baked in Blender (`prototypes/blender-sets/`, bpy runs in the cloud; commit the baked `sets/<name>/`; reuse flat2020,
+copsroom, crowncourt, nycloft, uscourt, countyjail, hackerden); characters speak their own short lines in their own
+Chatterbox voices with moving mouths (dramatised, never presented as real quotes: say so in the description); the
+World of How opening rules apply (first frame ONE person close up already doing the strange thing, first line one
+plain sentence of about 8-17 words with no names, dates or jargon, the act on screen by 3 s); lots of motion, careful
+blurred flights allowed. Sluth keeps its music (george: leave it as it is for now). Stories: darknet and cybercrime
+from any source, mixed (not only casinos). Length is whatever the story needs. Never use the CC0 crowd recording
+160423 (a political rally) or 691975 (stadium music). The steps below still hold where they don't conflict.
 
 **A/B tests (george, 2026-12-27: "i expect you to a/b test going forward. sluth vids might need to switch to our
 enhanced graphical style from woh"):** every Sluth Short takes one arm of each active test in
@@ -340,7 +352,7 @@ and the LOG row, name them in each stats line, and judge tests by that file's ru
    no whips or shakes, shots of 1.5 s or more except deliberate bursts. Sound: 2-3 signature sounds from the
    story's world used as escalating motifs, a place bed under every scene, a themed cue per scene, near-silence
    before the turn (george agreed the SFX were "not intriguing"). Tone-built or recorded SFX, never filtered noise.
-5. Render on 8 GitHub runners via `render-set-request.txt` (make-set-video skill). Quality gate: `qa-video` skill,
+5. Render on 8 GitHub runners via `render-set-request.txt` (make-set-video skill), or locally with `RENDER_GL=swiftshader node pipeline/render_set.cjs EP --workers 4` when runners are scarce (~27 min per minute of video; to fix shots, delete only those 2 s chunks and rerun). Quality gate: `qa-video` skill,
    `python3 tools/qa.py EP --page EP/page.html --fix` with no FAIL (it includes the contact check: legs through seats, sheets or walls, and contents sticking out of
    containers; list those pairs in `window.QA.inside`), plus your review of `EP/qa/contact.jpg`, `legs.jpg` and `faults.jpg` against the
    bar (high fidelity, vibrant, nothing that looks unrealistic or cheap, readable maps and screens).
