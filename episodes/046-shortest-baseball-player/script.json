@@ -188,7 +188,10 @@
    "look": "ricks",
    "structure": "ricks_spine",
    "camera": "ricks_glides",
-   "style": "set3d"
+   "style": "set3d",
+   "still_pct": 40.4,
+   "length_s": 67.5,
+   "words": 262
   },
   "ending_cta": "pick_side",
   "hypothesis": "Loophole batch (george 28 Dec): something everyone knows (baseball) undone by one missing rule (no minimum height). First frame: a 3 ft 7 in man at a major league plate in a packed stadium, readable with sound off. Explains the strike zone for non-fans. character arm was model3d, but the batch uses flat characters (coordinator brief), so flat_only.",
