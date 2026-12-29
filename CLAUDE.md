@@ -44,6 +44,8 @@ A Short that is already being built finishes under the rules it started with; th
 ## Daily Short: Sluth (channel id UCJZDiv9Ym9TY-hrdy9yzTXg)
 
 The same steps, except:
+- **Branch:** Sluth from 022 on (its Shorts, baked sets, 027 template and `writing/sluth-experiments.json`) is on `claude/project-thread-248w73` until PR 39 merges.
+  Work there, and merge `origin/main` into it first, keeping main's CLAUDE.md. Delete this line once PR 39 is in.
 - **Numbers:** public only (`pipeline/youtube.py` `token()` + `get(API+'/channels'|'/playlistItems'|'/videos', ...)`). Append one dated line per video to
   `episodes/dark/stats.md`. When Claude in Chrome is available, add stayed-to-watch, average view, % viewed and still-watching at 0:30 from
   `studio.youtube.com/video/ID/analytics/hub_engagement`. Label guesses as guesses.
