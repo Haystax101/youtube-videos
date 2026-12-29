@@ -74,8 +74,11 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
   (flat cast, clean head edges, slow arc), `episodes/058-washing-machine-bike`
   (3D people) or `episodes/dark/027-jail-hack` (Sluth). Not 023, the old template, or dark/026, which lacks the head-edge fix.
 - **Sets as detailed as Ricks Clips:** baked in Blender (`prototypes/blender-sets/`), or built from the 166-model pack; reuse before you build.
-  Dense, angular, bright, layered at every distance. Very detailed models are fine; anything that looks wrong or unfinished is not. No real car
-  brands or company logos.
+  Dense, angular, bright, layered at every distance. Very detailed models are fine; anything that looks wrong or unfinished is not. Real car makes
+  and badges are fine: "don't care about logos" (29 Dec). For the car or plane a story is about, use the best-looking model online, with a real
+  interior and wheels, and keep its own materials (`prototypes/ricks-look/herocar.js`).
+- **Model licences** (29 Dec, "they aren't monetised rn"): CC0, CC BY, and non-commercial ones (CC BY-NC) while the channels aren't monetised, always
+  credited. Never models ripped from games. If a Short uses a non-commercial model, its upload note says so, so it can be left out of monetising later.
 - **Something visibly happens in every shot.** "clearly it's the lack of motion which is holding us back" (28 Dec). The check
   counts "characters and [props], not just camera" (29 Dec): quiet time, when no person or prop moves and the camera only drifts, aims for
   under 20% and is never over 30%, and a quiet stretch over 3 s needs a reason (ours) *(check)*. Parts of the frame may stand still. Holds still get a slow arc, push or

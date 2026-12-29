@@ -69,7 +69,7 @@ const reset = () => { for (const c of ALL) { CC.standUp(c); c.body.rotation.set(
 // a car on the ring: angle a, radius r, slip = extra yaw into the bend (a drift)
 const onRing = (c, a, r, t, o = {}) => { c.userData.set({ p: at(r, a, 0.02), ry: a + PI / 2 + (o.slip || 0), dist: a * r, steer: o.steer ?? 0.24, roll: o.roll ?? 0.03 * Math.sin(t * 7), pitch: 0.012 * Math.sin(t * 11), bounce: 0.012 * Math.sin(t * 23), dent: o.dent || 0 }); c.userData.head.forEach((h) => (h.visible = !o.dent)); };
 const beacon = (t) => COPS.forEach((c, i) => { const k = Math.max(0, Math.sin(t * 15 + i * 2)); c.userData.beacon[0].material.color.set(k > 0.3 ? '#a8c8ff' : '#2a52b8'); c.userData.beacon[1].material.opacity = 0.15 + 0.85 * k; c.userData.beacon[2].material.opacity = 0.75 * k; });
-const drive = (t, ex, o = {}) => POR.userData.sit(HERO, 'driver', ex, t, { dy: 0.2, pose: 'sitHold', ...o });
+const drive = (t, ex, o = {}) => POR.userData.sit(HERO, 'driver', ex, t, { dy: 0.29, pose: 'sitHold', ...o });
 const cops = (t, a, r, gap = 0.36) => { beacon(t); COPS.forEach((c, i) => { onRing(c, a - gap - i * 0.36, r[i], t); c.userData.sit(COP[i], 'driver', 'angry', t, { pose: 'sitHold' }); }); };
 const S_ = (o = {}) => ({ place: 'square', noFit: true, arc: 0, sunYaw: 1, ...o });
 const face = (p, off = 0) => Math.atan2(cam.position.x - p.x, cam.position.z - p.z) + off;
@@ -110,7 +110,7 @@ shot(S5, 'day', raw(S5, (t) => { const k = t - S5; return { p: at(17.2 + 0.1 * k
 // ---------- 6 "Um. That bus is new.": over the bonnet, his face drops
 const S7 = Math.min(T.cr - 0.08, T.umE + 0.42), HITT = Math.max(S7 + 0.22, T.cr + 0.12), AH = BA - (1.45 + 2.1) / 17.9, a6 = (t) => AH - 0.055 - 0.75 * (HITT - t);
 shot(S6, 'day', raw(S6, (t) => { const a = a6(t), k = t - S6; return { p: at(17.9 + 1.15, a + 0.185 - 0.012 * k, 1.72), l: at(17.9 - 0.2, a - 0.012, 1.3), fov: 40, dof: 8 }; }, 'ms'),
-  (u, t) => { reset(); cheer = 0.3; const a = a6(t); onRing(POR, a, 17.9, t, { steer: 0.1 * Math.sin(t * 9) }); const w = ease(T.umE + 0.1, T.umE + 0.35, t); drive(t, [[0, 'worried'], [T.umE + 0.1, 'shock']], w > 0 ? { pose: 'idle', dy: -0.1 + 0.08 * Math.sin(w * PI), hl: [-0.42, lerp(1.2, 1.8, w), 0.15], hr: [0.42, lerp(1.2, 1.8, w), 0.15] } : {}); HERO.setTalk((tt) => (tt > T.um && tt < T.umE + 0.3 ? 0.2 + 0.5 * Math.abs(Math.sin(tt * 14)) : 0)); }, S_({ focusOn: HERO }));
+  (u, t) => { reset(); cheer = 0.3; const a = a6(t); onRing(POR, a, 17.9, t, { steer: 0.1 * Math.sin(t * 9) }); const w = ease(T.umE + 0.1, T.umE + 0.35, t); drive(t, [[0, 'worried'], [T.umE + 0.1, 'shock']], w > 0 ? { pose: 'idle', dy: 0.0 + 0.08 * Math.sin(w * PI), hl: [-0.42, lerp(1.2, 1.8, w), 0.15], hr: [0.42, lerp(1.2, 1.8, w), 0.15] } : {}); HERO.setTalk((tt) => (tt > T.um && tt < T.umE + 0.3 ? 0.2 + 0.5 * Math.abs(Math.sin(tt * 14)) : 0)); }, S_({ focusOn: HERO }));
 // ---------- 7 "He crashed.": nose first into the side of the bus
 const S8 = T.and2 - 0.04;
 shot(S7, 'day', raw(S7, (t) => { const k = t - S7; return { p: at(RO + 1.0 - 0.35 * k, BA - 0.2, 2.0), l: at(17.9, BA - 0.155, 1.25), fov: 56, dof: 0 }; }),
