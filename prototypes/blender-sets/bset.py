@@ -15,6 +15,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PACK = os.path.join(HERE, '../ricks-look/models/pack')
 FD = '/System/Library/Fonts/Supplemental/'
 FONTS = {'din': FD + 'DIN Condensed Bold.ttf', 'chalk': FD + 'Chalkduster.ttf', 'slab': FD + 'Rockwell.ttc', 'impact': FD + 'Impact.ttf', 'brush': FD + 'Brush Script.ttf'}
+def _linux_fonts():   # no macOS fonts (Linux container): nearest bold faces fc-list finds, Mac paths stay first
+    import subprocess, glob
+    def find(*names):
+        for n in names:
+            try: out = subprocess.run(['fc-match', '-f', '%{file}', n], capture_output=True, text=True).stdout.strip()
+            except Exception: out = ''
+            if out and os.path.exists(out): return out
+        g = glob.glob('/usr/share/fonts/**/*Bold*.ttf', recursive=True); return g[0] if g else None
+    sans = find('Liberation Sans Narrow:bold', 'DejaVu Sans Condensed:bold', 'Liberation Sans:bold', 'DejaVu Sans:bold')
+    alt = {'din': sans, 'impact': sans, 'chalk': find('DejaVu Sans:bold') or sans, 'slab': find('DejaVu Serif:bold', 'Liberation Serif:bold') or sans, 'brush': find('DejaVu Serif:italic', 'Liberation Serif:italic') or sans}
+    for k, v in alt.items():
+        if not os.path.exists(FONTS[k]) and v: FONTS[k] = v
+if not os.path.isdir(FD): _linux_fonts()
 R = random.Random(7)
 
 def reset():
@@ -237,9 +250,11 @@ def area(loc, look, size, power, col='#ffffff', sy=None):
 def world(col, k):
     w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; b = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); b.inputs[0].default_value = lin(col); b.inputs[1].default_value = k
 def cycles(samples):
-    p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'METAL'; p.get_devices()
+    p = bpy.context.preferences.addons['cycles'].preferences; gpu = True
+    try: p.compute_device_type = 'METAL'; p.get_devices(); gpu = any(d.type == 'METAL' for d in p.devices)
+    except (TypeError, ValueError): gpu = False     # no Metal (Linux): Cycles on the CPU
     for d in p.devices: d.use = d.type == 'METAL'
-    s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.device = 'GPU'; s.cycles.samples = samples; s.cycles.use_denoising = True; s.cycles.max_bounces = 5; s.cycles.diffuse_bounces = 4; return s
+    s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.device = 'GPU' if gpu else 'CPU'; s.cycles.samples = samples; s.cycles.use_denoising = True; s.cycles.max_bounces = 5; s.cycles.diffuse_bounces = 4; return s
 def camera(loc, look, width_at_look, res=(1080, 1920)):
     c = bpy.data.cameras.new('c'); o = bpy.data.objects.new('c', c); o.location = loc; d = Vector(look) - Vector(loc); o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler(); c.sensor_fit = 'HORIZONTAL'; c.angle = 2 * math.atan(width_at_look / 2 / d.length); c.clip_start = .05
     s = bpy.context.scene; s.collection.objects.link(o); s.camera = o; s.render.resolution_x, s.render.resolution_y = res
@@ -321,7 +336,7 @@ def denoise(px):
     a = np.ones((h, w, 4), np.float32); a[..., :3] = px; img.pixels.foreach_set(a.ravel()); img.update(); tmp = os.path.join(bpy.app.tempdir, 'dn_in.exr'); img.filepath_raw = tmp; img.file_format = 'OPEN_EXR'; img.save(); bpy.data.images.remove(img)
     sc = bpy.data.scenes.new('dn'); g = bpy.data.node_groups.new('dn', 'CompositorNodeTree'); g.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor'); sc.compositing_node_group = g; sc.render.use_compositing = True
     im = g.nodes.new('CompositorNodeImage'); im.image = bpy.data.images.load(tmp); im.image.colorspace_settings.name = 'Non-Color'; dn = g.nodes.new('CompositorNodeDenoise'); out = g.nodes.new('NodeGroupOutput'); g.links.new(im.outputs[0], dn.inputs[0]); g.links.new(dn.outputs[0], out.inputs[0])
-    c = bpy.data.objects.new('dnc', bpy.data.cameras.new('dnc')); sc.collection.objects.link(c); sc.camera = c; sc.render.engine = 'BLENDER_EEVEE'; sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = w, h, 100
+    c = bpy.data.objects.new('dnc', bpy.data.cameras.new('dnc')); sc.collection.objects.link(c); sc.camera = c; sc.render.engine = 'BLENDER_EEVEE' if sys.platform == 'darwin' else 'CYCLES'; sc.cycles.samples = 1; sc.cycles.device = 'CPU'; sc.render.compositor_device = 'GPU' if sys.platform == 'darwin' else 'CPU'; sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = w, h, 100
     sc.render.image_settings.file_format = 'OPEN_EXR'; sc.view_settings.view_transform = 'Standard'; p = os.path.join(bpy.app.tempdir, 'dn_out.exr'); sc.render.filepath = p; bpy.ops.render.render(write_still=True, scene='dn')
     r = bpy.data.images.load(p, check_existing=False); r.colorspace_settings.name = 'Non-Color'; q = np.empty(w * h * r.channels, np.float32); r.pixels.foreach_get(q); q = q.reshape(h, w, -1)[..., :3]
     for i in (r, im.image): bpy.data.images.remove(i)

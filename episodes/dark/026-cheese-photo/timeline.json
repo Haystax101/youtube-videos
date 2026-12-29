@@ -1,0 +1,1422 @@
+{
+ "duration": 63.395,
+ "beats": [
+  {
+   "i": 0,
+   "start": 0.15,
+   "end": 3.603,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "This",
+     "s": 0.15,
+     "e": 0.357,
+     "speaker": "narrator"
+    },
+    {
+     "w": "drug",
+     "s": 0.357,
+     "e": 0.564,
+     "speaker": "narrator"
+    },
+    {
+     "w": "dealer",
+     "s": 0.564,
+     "e": 0.965,
+     "speaker": "narrator"
+    },
+    {
+     "w": "got",
+     "s": 0.965,
+     "e": 1.165,
+     "speaker": "narrator"
+    },
+    {
+     "w": "caught",
+     "s": 1.165,
+     "e": 1.386,
+     "speaker": "narrator"
+    },
+    {
+     "w": "because",
+     "s": 1.386,
+     "e": 1.794,
+     "speaker": "narrator"
+    },
+    {
+     "w": "he",
+     "s": 1.794,
+     "e": 1.987,
+     "speaker": "narrator"
+    },
+    {
+     "w": "showed",
+     "s": 1.987,
+     "e": 2.388,
+     "speaker": "narrator"
+    },
+    {
+     "w": "off",
+     "s": 2.388,
+     "e": 2.588,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 2.588,
+     "e": 2.775,
+     "speaker": "narrator"
+    },
+    {
+     "w": "block",
+     "s": 2.775,
+     "e": 2.989,
+     "speaker": "narrator"
+    },
+    {
+     "w": "of",
+     "s": 2.989,
+     "e": 3.183,
+     "speaker": "narrator"
+    },
+    {
+     "w": "cheese.",
+     "s": 3.183,
+     "e": 3.403,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "start": 3.603,
+   "end": 7.731,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "And",
+     "s": 3.603,
+     "e": 3.792,
+     "speaker": "narrator"
+    },
+    {
+     "w": "he",
+     "s": 3.792,
+     "e": 3.973,
+     "speaker": "narrator"
+    },
+    {
+     "w": "was",
+     "s": 3.973,
+     "e": 4.162,
+     "speaker": "narrator"
+    },
+    {
+     "w": "using",
+     "s": 4.162,
+     "e": 4.532,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 4.532,
+     "e": 4.707,
+     "speaker": "narrator"
+    },
+    {
+     "w": "phone",
+     "s": 4.707,
+     "e": 4.908,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 4.908,
+     "e": 5.096,
+     "speaker": "narrator"
+    },
+    {
+     "w": "police",
+     "s": 5.096,
+     "e": 5.473,
+     "speaker": "narrator"
+    },
+    {
+     "w": "were",
+     "s": 5.473,
+     "e": 5.667,
+     "speaker": "narrator"
+    },
+    {
+     "w": "never",
+     "s": 5.667,
+     "e": 6.038,
+     "speaker": "narrator"
+    },
+    {
+     "w": "supposed",
+     "s": 6.038,
+     "e": 6.596,
+     "speaker": "narrator"
+    },
+    {
+     "w": "to",
+     "s": 6.596,
+     "e": 6.778,
+     "speaker": "narrator"
+    },
+    {
+     "w": "be",
+     "s": 6.778,
+     "e": 6.96,
+     "speaker": "narrator"
+    },
+    {
+     "w": "able",
+     "s": 6.96,
+     "e": 7.154,
+     "speaker": "narrator"
+    },
+    {
+     "w": "to",
+     "s": 7.154,
+     "e": 7.336,
+     "speaker": "narrator"
+    },
+    {
+     "w": "read.",
+     "s": 7.336,
+     "e": 7.531,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "start": 7.731,
+   "end": 15.618,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "In",
+     "s": 7.731,
+     "e": 7.93,
+     "speaker": "narrator"
+    },
+    {
+     "w": "twenty",
+     "s": 7.93,
+     "e": 8.343,
+     "speaker": "narrator"
+    },
+    {
+     "w": "twenty,",
+     "s": 8.343,
+     "e": 8.866,
+     "speaker": "narrator"
+    },
+    {
+     "w": "gangs",
+     "s": 8.866,
+     "e": 9.087,
+     "speaker": "narrator"
+    },
+    {
+     "w": "all",
+     "s": 9.087,
+     "e": 9.293,
+     "speaker": "narrator"
+    },
+    {
+     "w": "over",
+     "s": 9.293,
+     "e": 9.692,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Britain",
+     "s": 9.692,
+     "e": 10.111,
+     "speaker": "narrator"
+    },
+    {
+     "w": "paid",
+     "s": 10.111,
+     "e": 10.324,
+     "speaker": "narrator"
+    },
+    {
+     "w": "thousands",
+     "s": 10.324,
+     "e": 10.758,
+     "speaker": "narrator"
+    },
+    {
+     "w": "for",
+     "s": 10.758,
+     "e": 10.964,
+     "speaker": "narrator"
+    },
+    {
+     "w": "secret",
+     "s": 10.964,
+     "e": 11.377,
+     "speaker": "narrator"
+    },
+    {
+     "w": "phones",
+     "s": 11.377,
+     "e": 11.789,
+     "speaker": "narrator"
+    },
+    {
+     "w": "called",
+     "s": 11.789,
+     "e": 12.202,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Encro",
+     "s": 12.202,
+     "e": 12.608,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Chat.",
+     "s": 12.608,
+     "e": 12.821,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Messages",
+     "s": 12.921,
+     "e": 13.401,
+     "speaker": "narrator"
+    },
+    {
+     "w": "vanished,",
+     "s": 13.401,
+     "e": 13.968,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 13.968,
+     "e": 14.129,
+     "speaker": "narrator"
+    },
+    {
+     "w": "nobody",
+     "s": 14.129,
+     "e": 14.598,
+     "speaker": "narrator"
+    },
+    {
+     "w": "used",
+     "s": 14.598,
+     "e": 14.911,
+     "speaker": "narrator"
+    },
+    {
+     "w": "their",
+     "s": 14.911,
+     "e": 15.084,
+     "speaker": "narrator"
+    },
+    {
+     "w": "real",
+     "s": 15.084,
+     "e": 15.251,
+     "speaker": "narrator"
+    },
+    {
+     "w": "name.",
+     "s": 15.251,
+     "e": 15.418,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "start": 15.618,
+   "end": 21.378,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "In",
+     "s": 15.618,
+     "e": 15.811,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Liverpool,",
+     "s": 15.811,
+     "e": 16.518,
+     "speaker": "narrator"
+    },
+    {
+     "w": "one",
+     "s": 16.518,
+     "e": 16.717,
+     "speaker": "narrator"
+    },
+    {
+     "w": "dealer",
+     "s": 16.717,
+     "e": 17.117,
+     "speaker": "narrator"
+    },
+    {
+     "w": "called",
+     "s": 17.117,
+     "e": 17.516,
+     "speaker": "narrator"
+    },
+    {
+     "w": "himself",
+     "s": 17.516,
+     "e": 17.922,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Toffee",
+     "s": 17.922,
+     "e": 18.142,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Force,",
+     "s": 18.142,
+     "e": 18.462,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 18.462,
+     "e": 18.662,
+     "speaker": "narrator"
+    },
+    {
+     "w": "sold",
+     "s": 18.662,
+     "e": 18.868,
+     "speaker": "narrator"
+    },
+    {
+     "w": "cocaine",
+     "s": 18.868,
+     "e": 19.274,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 19.274,
+     "e": 19.474,
+     "speaker": "narrator"
+    },
+    {
+     "w": "heroin.",
+     "s": 19.474,
+     "e": 19.873,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Nobody",
+     "s": 19.973,
+     "e": 20.398,
+     "speaker": "dealer"
+    },
+    {
+     "w": "can",
+     "s": 20.398,
+     "e": 20.611,
+     "speaker": "dealer"
+    },
+    {
+     "w": "touch",
+     "s": 20.611,
+     "e": 20.965,
+     "speaker": "dealer"
+    },
+    {
+     "w": "us!",
+     "s": 20.965,
+     "e": 21.178,
+     "speaker": "dealer"
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "start": 21.378,
+   "end": 26.861,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "But",
+     "s": 21.378,
+     "e": 21.562,
+     "speaker": "narrator"
+    },
+    {
+     "w": "French",
+     "s": 21.562,
+     "e": 21.765,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 21.765,
+     "e": 21.949,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Dutch",
+     "s": 21.949,
+     "e": 22.146,
+     "speaker": "narrator"
+    },
+    {
+     "w": "police",
+     "s": 22.146,
+     "e": 22.514,
+     "speaker": "narrator"
+    },
+    {
+     "w": "had",
+     "s": 22.514,
+     "e": 22.699,
+     "speaker": "narrator"
+    },
+    {
+     "w": "secretly",
+     "s": 22.699,
+     "e": 23.245,
+     "speaker": "narrator"
+    },
+    {
+     "w": "hacked",
+     "s": 23.245,
+     "e": 23.613,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Encro",
+     "s": 23.613,
+     "e": 23.976,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Chat,",
+     "s": 23.976,
+     "e": 24.265,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 24.265,
+     "e": 24.45,
+     "speaker": "narrator"
+    },
+    {
+     "w": "they",
+     "s": 24.45,
+     "e": 24.64,
+     "speaker": "narrator"
+    },
+    {
+     "w": "were",
+     "s": 24.64,
+     "e": 24.83,
+     "speaker": "narrator"
+    },
+    {
+     "w": "reading",
+     "s": 24.83,
+     "e": 25.205,
+     "speaker": "narrator"
+    },
+    {
+     "w": "every",
+     "s": 25.205,
+     "e": 25.733,
+     "speaker": "narrator"
+    },
+    {
+     "w": "message.",
+     "s": 25.733,
+     "e": 26.107,
+     "speaker": "narrator"
+    },
+    {
+     "w": "We're",
+     "s": 26.207,
+     "e": 26.442,
+     "speaker": "detective"
+    },
+    {
+     "w": "in.",
+     "s": 26.442,
+     "e": 26.661,
+     "speaker": "detective"
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "start": 26.861,
+   "end": 31.557,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "Still,",
+     "s": 26.861,
+     "e": 27.286,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Toffee",
+     "s": 27.286,
+     "e": 27.578,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Force",
+     "s": 27.578,
+     "e": 27.86,
+     "speaker": "narrator"
+    },
+    {
+     "w": "was",
+     "s": 27.86,
+     "e": 28.125,
+     "speaker": "narrator"
+    },
+    {
+     "w": "just",
+     "s": 28.125,
+     "e": 28.399,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 28.399,
+     "e": 28.646,
+     "speaker": "narrator"
+    },
+    {
+     "w": "nickname.",
+     "s": 28.646,
+     "e": 29.193,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Nobody",
+     "s": 29.293,
+     "e": 29.965,
+     "speaker": "narrator"
+    },
+    {
+     "w": "knew",
+     "s": 29.965,
+     "e": 30.205,
+     "speaker": "narrator"
+    },
+    {
+     "w": "who",
+     "s": 30.205,
+     "e": 30.437,
+     "speaker": "narrator"
+    },
+    {
+     "w": "he",
+     "s": 30.437,
+     "e": 30.661,
+     "speaker": "narrator"
+    },
+    {
+     "w": "really",
+     "s": 30.661,
+     "e": 31.125,
+     "speaker": "narrator"
+    },
+    {
+     "w": "was.",
+     "s": 31.125,
+     "e": 31.357,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "start": 31.557,
+   "end": 39.146,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "Then",
+     "s": 31.557,
+     "e": 31.782,
+     "speaker": "narrator"
+    },
+    {
+     "w": "he",
+     "s": 31.782,
+     "e": 31.991,
+     "speaker": "narrator"
+    },
+    {
+     "w": "sent",
+     "s": 31.991,
+     "e": 32.216,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 32.216,
+     "e": 32.418,
+     "speaker": "narrator"
+    },
+    {
+     "w": "photo",
+     "s": 32.418,
+     "e": 32.845,
+     "speaker": "narrator"
+    },
+    {
+     "w": "to",
+     "s": 32.845,
+     "e": 33.055,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 33.055,
+     "e": 33.257,
+     "speaker": "narrator"
+    },
+    {
+     "w": "chat.",
+     "s": 33.257,
+     "e": 33.482,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Look",
+     "s": 33.582,
+     "e": 33.838,
+     "speaker": "dealer"
+    },
+    {
+     "w": "at",
+     "s": 33.838,
+     "e": 34.077,
+     "speaker": "dealer"
+    },
+    {
+     "w": "this",
+     "s": 34.077,
+     "e": 34.334,
+     "speaker": "dealer"
+    },
+    {
+     "w": "beauty!",
+     "s": 34.334,
+     "e": 34.829,
+     "speaker": "dealer"
+    },
+    {
+     "w": "A",
+     "s": 34.929,
+     "e": 35.119,
+     "speaker": "narrator"
+    },
+    {
+     "w": "block",
+     "s": 35.119,
+     "e": 35.335,
+     "speaker": "narrator"
+    },
+    {
+     "w": "of",
+     "s": 35.335,
+     "e": 35.531,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Stilton",
+     "s": 35.531,
+     "e": 35.943,
+     "speaker": "narrator"
+    },
+    {
+     "w": "cheese",
+     "s": 35.943,
+     "e": 36.167,
+     "speaker": "narrator"
+    },
+    {
+     "w": "from",
+     "s": 36.167,
+     "e": 36.376,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Marks",
+     "s": 36.376,
+     "e": 36.593,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 36.593,
+     "e": 36.795,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Spencer,",
+     "s": 36.795,
+     "e": 37.317,
+     "speaker": "narrator"
+    },
+    {
+     "w": "sitting",
+     "s": 37.317,
+     "e": 37.729,
+     "speaker": "narrator"
+    },
+    {
+     "w": "in",
+     "s": 37.729,
+     "e": 37.925,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 37.925,
+     "e": 38.128,
+     "speaker": "narrator"
+    },
+    {
+     "w": "palm",
+     "s": 38.128,
+     "e": 38.338,
+     "speaker": "narrator"
+    },
+    {
+     "w": "of",
+     "s": 38.338,
+     "e": 38.534,
+     "speaker": "narrator"
+    },
+    {
+     "w": "his",
+     "s": 38.534,
+     "e": 38.736,
+     "speaker": "narrator"
+    },
+    {
+     "w": "hand.",
+     "s": 38.736,
+     "e": 38.946,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "start": 39.146,
+   "end": 42.283,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "So",
+     "s": 39.146,
+     "e": 39.349,
+     "speaker": "narrator"
+    },
+    {
+     "w": "how",
+     "s": 39.349,
+     "e": 39.559,
+     "speaker": "narrator"
+    },
+    {
+     "w": "can",
+     "s": 39.559,
+     "e": 39.77,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 39.77,
+     "e": 39.966,
+     "speaker": "narrator"
+    },
+    {
+     "w": "photo",
+     "s": 39.966,
+     "e": 40.379,
+     "speaker": "narrator"
+    },
+    {
+     "w": "of",
+     "s": 40.379,
+     "e": 40.583,
+     "speaker": "narrator"
+    },
+    {
+     "w": "cheese",
+     "s": 40.583,
+     "e": 40.814,
+     "speaker": "narrator"
+    },
+    {
+     "w": "tell",
+     "s": 40.814,
+     "e": 41.032,
+     "speaker": "narrator"
+    },
+    {
+     "w": "you",
+     "s": 41.032,
+     "e": 41.242,
+     "speaker": "narrator"
+    },
+    {
+     "w": "who",
+     "s": 41.242,
+     "e": 41.452,
+     "speaker": "narrator"
+    },
+    {
+     "w": "someone",
+     "s": 41.452,
+     "e": 41.88,
+     "speaker": "narrator"
+    },
+    {
+     "w": "is?",
+     "s": 41.88,
+     "e": 42.083,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "start": 42.283,
+   "end": 50.089,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "You",
+     "s": 42.283,
+     "e": 42.483,
+     "speaker": "narrator"
+    },
+    {
+     "w": "see,",
+     "s": 42.483,
+     "e": 42.791,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 42.791,
+     "e": 42.991,
+     "speaker": "narrator"
+    },
+    {
+     "w": "picture",
+     "s": 42.991,
+     "e": 43.398,
+     "speaker": "narrator"
+    },
+    {
+     "w": "was",
+     "s": 43.398,
+     "e": 43.598,
+     "speaker": "narrator"
+    },
+    {
+     "w": "so",
+     "s": 43.598,
+     "e": 43.791,
+     "speaker": "narrator"
+    },
+    {
+     "w": "sharp",
+     "s": 43.791,
+     "e": 44.005,
+     "speaker": "narrator"
+    },
+    {
+     "w": "that",
+     "s": 44.005,
+     "e": 44.211,
+     "speaker": "narrator"
+    },
+    {
+     "w": "experts",
+     "s": 44.211,
+     "e": 44.618,
+     "speaker": "narrator"
+    },
+    {
+     "w": "could",
+     "s": 44.618,
+     "e": 44.832,
+     "speaker": "narrator"
+    },
+    {
+     "w": "read",
+     "s": 44.832,
+     "e": 45.039,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 45.039,
+     "e": 45.239,
+     "speaker": "narrator"
+    },
+    {
+     "w": "lines",
+     "s": 45.239,
+     "e": 45.632,
+     "speaker": "narrator"
+    },
+    {
+     "w": "on",
+     "s": 45.632,
+     "e": 45.825,
+     "speaker": "narrator"
+    },
+    {
+     "w": "his",
+     "s": 45.825,
+     "e": 46.025,
+     "speaker": "narrator"
+    },
+    {
+     "w": "fingers",
+     "s": 46.025,
+     "e": 46.432,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 46.432,
+     "e": 46.632,
+     "speaker": "narrator"
+    },
+    {
+     "w": "palm.",
+     "s": 46.632,
+     "e": 46.839,
+     "speaker": "narrator"
+    },
+    {
+     "w": "That's",
+     "s": 46.939,
+     "e": 47.264,
+     "speaker": "detective"
+    },
+    {
+     "w": "our",
+     "s": 47.264,
+     "e": 47.427,
+     "speaker": "detective"
+    },
+    {
+     "w": "man.",
+     "s": 47.427,
+     "e": 47.644,
+     "speaker": "detective"
+    },
+    {
+     "w": "They",
+     "s": 47.744,
+     "e": 47.928,
+     "speaker": "narrator"
+    },
+    {
+     "w": "matched",
+     "s": 47.928,
+     "e": 48.289,
+     "speaker": "narrator"
+    },
+    {
+     "w": "them",
+     "s": 48.289,
+     "e": 48.473,
+     "speaker": "narrator"
+    },
+    {
+     "w": "to",
+     "s": 48.473,
+     "e": 48.645,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 48.645,
+     "e": 48.81,
+     "speaker": "narrator"
+    },
+    {
+     "w": "man",
+     "s": 48.81,
+     "e": 48.988,
+     "speaker": "narrator"
+    },
+    {
+     "w": "called",
+     "s": 48.988,
+     "e": 49.344,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Carl",
+     "s": 49.344,
+     "e": 49.527,
+     "speaker": "narrator"
+    },
+    {
+     "w": "Stewart.",
+     "s": 49.527,
+     "e": 49.889,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "start": 50.089,
+   "end": 53.489,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "It's",
+     "s": 50.089,
+     "e": 50.269,
+     "speaker": "narrator"
+    },
+    {
+     "w": "like",
+     "s": 50.269,
+     "e": 50.456,
+     "speaker": "narrator"
+    },
+    {
+     "w": "signing",
+     "s": 50.456,
+     "e": 50.824,
+     "speaker": "narrator"
+    },
+    {
+     "w": "your",
+     "s": 50.824,
+     "e": 51.01,
+     "speaker": "narrator"
+    },
+    {
+     "w": "name",
+     "s": 51.01,
+     "e": 51.197,
+     "speaker": "narrator"
+    },
+    {
+     "w": "on",
+     "s": 51.197,
+     "e": 51.372,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 51.372,
+     "e": 51.553,
+     "speaker": "narrator"
+    },
+    {
+     "w": "cheese,",
+     "s": 51.553,
+     "e": 51.849,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 51.849,
+     "e": 52.03,
+     "speaker": "narrator"
+    },
+    {
+     "w": "posting",
+     "s": 52.03,
+     "e": 52.397,
+     "speaker": "narrator"
+    },
+    {
+     "w": "it",
+     "s": 52.397,
+     "e": 52.572,
+     "speaker": "narrator"
+    },
+    {
+     "w": "to",
+     "s": 52.572,
+     "e": 52.746,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 52.746,
+     "e": 52.927,
+     "speaker": "narrator"
+    },
+    {
+     "w": "police.",
+     "s": 52.927,
+     "e": 53.289,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 10,
+   "start": 53.489,
+   "end": 60.68,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "He",
+     "s": 53.489,
+     "e": 53.648,
+     "speaker": "narrator"
+    },
+    {
+     "w": "got",
+     "s": 53.648,
+     "e": 53.813,
+     "speaker": "narrator"
+    },
+    {
+     "w": "thirteen",
+     "s": 53.813,
+     "e": 54.154,
+     "speaker": "narrator"
+    },
+    {
+     "w": "and",
+     "s": 54.154,
+     "e": 54.319,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 54.319,
+     "e": 54.473,
+     "speaker": "narrator"
+    },
+    {
+     "w": "half",
+     "s": 54.473,
+     "e": 54.644,
+     "speaker": "narrator"
+    },
+    {
+     "w": "years.",
+     "s": 54.644,
+     "e": 54.82,
+     "speaker": "narrator"
+    },
+    {
+     "w": "He",
+     "s": 54.92,
+     "e": 55.113,
+     "speaker": "narrator"
+    },
+    {
+     "w": "hid",
+     "s": 55.113,
+     "e": 55.313,
+     "speaker": "narrator"
+    },
+    {
+     "w": "behind",
+     "s": 55.313,
+     "e": 55.713,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 55.713,
+     "e": 55.913,
+     "speaker": "narrator"
+    },
+    {
+     "w": "most",
+     "s": 55.913,
+     "e": 56.119,
+     "speaker": "narrator"
+    },
+    {
+     "w": "secret",
+     "s": 56.119,
+     "e": 56.519,
+     "speaker": "narrator"
+    },
+    {
+     "w": "phone",
+     "s": 56.519,
+     "e": 56.733,
+     "speaker": "narrator"
+    },
+    {
+     "w": "money",
+     "s": 56.733,
+     "e": 57.126,
+     "speaker": "narrator"
+    },
+    {
+     "w": "could",
+     "s": 57.126,
+     "e": 57.339,
+     "speaker": "narrator"
+    },
+    {
+     "w": "buy,",
+     "s": 57.339,
+     "e": 57.647,
+     "speaker": "narrator"
+    },
+    {
+     "w": "then",
+     "s": 57.647,
+     "e": 57.854,
+     "speaker": "narrator"
+    },
+    {
+     "w": "handed",
+     "s": 57.854,
+     "e": 58.254,
+     "speaker": "narrator"
+    },
+    {
+     "w": "over",
+     "s": 58.254,
+     "e": 58.64,
+     "speaker": "narrator"
+    },
+    {
+     "w": "his",
+     "s": 58.64,
+     "e": 58.84,
+     "speaker": "narrator"
+    },
+    {
+     "w": "fingerprints",
+     "s": 58.84,
+     "e": 59.46,
+     "speaker": "narrator"
+    },
+    {
+     "w": "with",
+     "s": 59.46,
+     "e": 59.667,
+     "speaker": "narrator"
+    },
+    {
+     "w": "a",
+     "s": 59.667,
+     "e": 59.853,
+     "speaker": "narrator"
+    },
+    {
+     "w": "block",
+     "s": 59.853,
+     "e": 60.066,
+     "speaker": "narrator"
+    },
+    {
+     "w": "of",
+     "s": 60.066,
+     "e": 60.26,
+     "speaker": "narrator"
+    },
+    {
+     "w": "cheese.",
+     "s": 60.26,
+     "e": 60.48,
+     "speaker": "narrator"
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "start": 60.68,
+   "end": 63.095,
+   "deathAt": null,
+   "words": [
+    {
+     "w": "Would",
+     "s": 60.68,
+     "e": 60.859,
+     "speaker": "narrator"
+    },
+    {
+     "w": "you",
+     "s": 60.859,
+     "e": 61.027,
+     "speaker": "narrator"
+    },
+    {
+     "w": "have",
+     "s": 61.027,
+     "e": 61.2,
+     "speaker": "narrator"
+    },
+    {
+     "w": "spotted",
+     "s": 61.2,
+     "e": 61.541,
+     "speaker": "narrator"
+    },
+    {
+     "w": "the",
+     "s": 61.541,
+     "e": 61.709,
+     "speaker": "narrator"
+    },
+    {
+     "w": "fingerprints",
+     "s": 61.709,
+     "e": 62.23,
+     "speaker": "narrator"
+    },
+    {
+     "w": "in",
+     "s": 62.23,
+     "e": 62.392,
+     "speaker": "narrator"
+    },
+    {
+     "w": "that",
+     "s": 62.392,
+     "e": 62.565,
+     "speaker": "narrator"
+    },
+    {
+     "w": "photo?",
+     "s": 62.565,
+     "e": 62.895,
+     "speaker": "narrator"
+    }
+   ]
+  }
+ ],
+ "source": "chatterbox"
+}
