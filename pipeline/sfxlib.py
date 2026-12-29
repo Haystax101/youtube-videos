@@ -4,6 +4,7 @@
     clip = fx.get('whoosh')                    # a random file from the folder, peak-normalised, or None
     bed = fx.bed('forest', seconds=20)         # a looped, crossfaded ambience bed of that length
     steps = fx.segment('footsteps_forest', 3)  # a random 3 s slice of a longer recording
+Some recordings must not be reused (political chants, audible music): see "Sound recordings NOT TO REUSE" in prototypes/ricks-look/README.md.
 Every helper returns None when the folder is missing, so mixes can fall back to synthesised sound."""
 import glob, json, os
 import numpy as np, soundfile as sf
