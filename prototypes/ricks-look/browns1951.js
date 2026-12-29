@@ -465,10 +465,10 @@ export function zoneOf(c, crouch = 0) { const s = (c.userData && c.userData.sb &
 // Frame 1: a long-lens centre-field view over the pitcher's shoulder: the big pitcher (back three-quarter, mid wind-up) on the
 // right, tiny Eddie at the plate (front, bat up) left of centre, the crouched catcher and the standing umpire towering behind him,
 // the packed grandstand filling the background. The ball leaves the hand at HOOK_REL and sails high over Eddie at HOOK_CATCH.
-export const HOOK_CAM = { tg: [-0.6, 1.3, -0.6], w: 2.5, yaw: 176.2, elev: 2.2, fov: 3.6 };
+export const HOOK_CAM = { tg: [-0.82, 1.05, -0.6], w: 2.1, yaw: 176.2, elev: 2.2, fov: 3.6 };
 export const HOOK_REL = 0.42, HOOK_CATCH = 0.95;
 export function hookCam(G, tl) { const Vc = G.position.constructor, k = clamp(tl / 2.4, -1, 1);
-  return { tg: G.localToWorld(new Vc(HOOK_CAM.tg[0] + 0.05 * k, HOOK_CAM.tg[1] - 0.02 * k, HOOK_CAM.tg[2])), w: HOOK_CAM.w - 0.25 * k, yaw: HOOK_CAM.yaw - 0.6 * k, elev: HOOK_CAM.elev, fov: HOOK_CAM.fov }; }
+  return { tg: G.localToWorld(new Vc(HOOK_CAM.tg[0], HOOK_CAM.tg[1] - 0.03 * k, HOOK_CAM.tg[2])), w: HOOK_CAM.w - 0.15 * k, yaw: HOOK_CAM.yaw - 0.8 * k, elev: HOOK_CAM.elev, fov: HOOK_CAM.fov }; }
 // pitcher's wind-up and delivery: o.k-free, a pure function of tl (release at rel); returns place() options
 export function pitchPose(tl, rel = HOOK_REL) { const a = tl - rel; const wind = sstep(-0.9, -0.25, a) * (1 - sstep(-0.12, 0.0, a)), thr = sstep(-0.12, 0.06, a), fol = sstep(0.0, 0.35, a) * (1 - sstep(0.9, 1.4, a));
   const leg = sstep(-0.7, -0.3, a) * (1 - sstep(-0.15, 0.0, a));

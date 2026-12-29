@@ -56,6 +56,12 @@ all American). A 20:00 London scheduled task nudges george when a slot was misse
   scrolling for; record them in `experiment.openings_considered`.
 - Explain any sport rule a non-fan needs, in one plain line with an on-screen graphic (george worries about UK viewers).
 The "You see," spine is a baseline (it shows up in hits and flops alike), not what makes a winner.
+**Spoken lines (george, 2026-12-28):** when someone in the story says something ("No mask, no game"), the character
+says it on screen, with a moving mouth (sticky.js mouthTrack) and their own voice, separate from the narrator
+(`voices` per speaker; see README "Speaking characters"). Write such lines as dialogue beats, not narration.
+**Blurred camera flights (george, 2026-12-28: "looks really good, not dizzying. if careful, it can add dynamism"):**
+use a few per Short (~0.6 s motion-blurred flights) where they carry the viewer between places, then hold still on the
+action. Record `transitions: blur_flights`. Reusable code from thread "Try blurred camera flights clip".
 
 Each run repeats
 steps 2-7 once per Short: every one a different concept with its own episode number, its
@@ -185,6 +191,10 @@ in the 3 slots (12:00, 15:30, 19:00 London; the `post_time` arm picks which).
      Add it with `tools/model-pack/README.md`.
      **Anything worn on the head (mask, helmet, glasses, hat; george, 2026-12-28: "the masks just don't fit the face"):** fit it with
      `prototypes/ricks-look/fit.js`, never by hand, and check it at every head turn with `fit-test.js` ("Things people wear" in the README there).
+     **Characters speak their own lines (george, 2026-12-28: "if someone is saying something, we can have them actually say it"):** on screen, own voice,
+     moving mouth; the narrator only sets it up. How-to: "Characters who speak their own lines" in `prototypes/ricks-look/README.md`.
+     **Blender-baked sets (george liked the first ones, 2026-12-28):** ready sets and how to use or build one are in `prototypes/blender-sets/README.md`; copy
+     `episodes/045-goalie-mask`. Models baked into a set need their credit lines added to the description by hand.
      Rules george set while iterating it:
      - Characters MOVE ABOUT all the time: never stand like statues. Use `c.place()` (weight shift and look-around
        turn on standing poses) and `c.walkTo()` for walks and runs in most shots.

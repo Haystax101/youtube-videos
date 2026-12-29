@@ -1,21 +1,13 @@
-"""Voice + suspense score + recorded CC0 sound design for "This goalie refused to play without a mask" (045), at the
-template levels (023 / 030-043): effects 0.24*tanh(fx*0.15/0.24) under the narration, beds x0.4, music 0.033 ducked 55 %
-under the voice, CUE 0.6 (as 043). Recordings come from the runners' library (release sfx-v1 via EP/assets.txt; SFX_ROOT overrides
-assets/sfx), picked by duration rank (0 = longest: ambiences; -1 = shortest: single hits) and hits by their loudest moment,
-never by file name. A cue whose folders are empty is skipped (listed at the end), never a crash. Every cue is keyed to the
-narration's words (WT), so a new timeline.json (the Chatterbox voice) just needs a re-run; a word the voice spells
-differently falls back to a prefix match, then its beat's start, with a warning.
-No synthesised noise: built sounds are tonal (the slap shot's clack modes, the glove and pad thuds, the boards, stick taps,
-the referee's pea whistle (FM/AM sine), the scoreboard buzzer (harmonic tone), the soundfont arena organ, scoreboard flip
-ticks, the mask's shell knock, the door latch, a locker clang, crowd gasp / groan / laugh voices, a chicken "bawk", a
-slide whistle, the brick's thud). Recorded skate strokes, crowds, hums and site beds are band-limited under 4.5 kHz.
-Signature motifs: the SLAP SHOT (practice, New York, Detroit, the loop's last shot), the GLOVE SAVE (the hook at ~0.4 s,
-the return, the streak, every goalie, today) and SKATE strokes and stops with spray.
-LOOP (045 trial): the last shot launches the puck and its whoosh, with the rink bed, runs past the end and wraps onto the
-start (fx and music), and the end fade is a 10 ms anti-click only, so the Short loops seamlessly into the hook's glove save.
-Places: the packed 1950s rink (crowd, calls, a hum, skates, the organ under the stands), the empty practice rink, the
-dressing room (hum, the crowd muffled through the walls, a clock), the sunny building site, the bright modern arena.
-Also writes EP/mouth.json (per-frame voice level per speaker; narrator only here) and prints the effects level per beat.
+"""Voice + recorded CC0 sound design for "The most boring basketball game ever" (047, Pistons 19 Lakers 18, 1950). NO MUSIC
+(george 28 Dec): effects and ambience only, so a bed runs under every beat (the 1950 arena, Biasone's office, a quiz studio,
+a modern arena). Extra 047 recordings (dribble, squeak, swish, boo, ...) come from SFX_EXTRA (CC0 Freesound previews).
+Levels as 045: effects 0.24*tanh(fx*0.15/0.24) under the narration, beds x0.55, CUE 0.6; the music stem (score.py writes
+silence) is mixed at exactly 0. Recordings come from the runners' library (SFX_ROOT, release sfx-v1 via EP/assets.txt), picked
+by duration rank (0 = longest: ambiences; -1 = shortest: single hits) and hits by their loudest moment, never by file name; a
+cue whose folder is empty is skipped (listed at the end). Every cue is keyed to the narration's words (WT), so a new
+timeline.json (the Chatterbox voice) just needs a re-run. No synthesised noise: built sounds are tonal (glove pops, bat
+knocks, counter flips, pops, dings, voiced laughs/gasps, the soundfont ballpark organ sting); recorded beds are band-limited.
+Also writes EP/mouth.json and prints the effects level per beat.
 Usage: python3 mixep.py EP_DIR -> EP_DIR/audio.mix.wav, audio.sfx.wav, audio.voice.wav, mouth.json"""
 import sys, os, json, numpy as np, soundfile as sf
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')); sys.path.insert(0, f'{REPO}/pipeline')
@@ -50,10 +42,10 @@ def vlevel(x):   # the voice's gated mean level in dB (400 ms blocks, quiet bloc
     p = p[p > 1e-7]; p = p[p > p.mean() * 0.1] if len(p) else np.array([1e-4]); return 10 * np.log10(p.mean())
 # the Kokoro draft and the Chatterbox voice come at different levels (peak-normalised): set the voice to one reference
 # level (-22 dB, as 030's) so the template music and effect levels always sit the same distance under it
-voice = deess(voice, share=0.22, depth=0.4) * 10 ** ((-22.0 - vlevel(voice)) / 20)   # a firmer de-ess (as 036)
+voice = deess(voice, share=0.3, depth=0.6) * 10 ** ((-22.0 - vlevel(voice)) / 20)   # a firmer de-ess (as 036)
 def pad(x): return np.pad(x, (0, max(0, N - len(x))))[:N]
 fx = np.zeros(N + 12 * SR)
-CUE = 0.6  # all cue gains (as 043): tools/qa.py wants the voice >= 8 LU over music + effects (045: music 0.033 for ~9 LU)
+CUE = 0.75  # all cue gains (047: 0.75 for ~9 LU; 046: 0.7 for a ~9 LU (QA balance; ~13 LU on the stems) voice gap with no music): tools/qa.py wants the voice >= 8 LU over music + effects (045: music 0.033 for ~9 LU)
 def place(clip, at, g=1.0):
     if clip is None or at is None: return
     clip = np.asarray(clip)
@@ -73,7 +65,7 @@ def band(x, lo=0, hi=SR / 2):   # FFT band limit with soft edges (keeps beds out
 MISSING = set(); FELLBACK = set(); _rank = {}
 def ranked(folder):   # the folder's files, longest first (the same rule picks alike on any machine's library)
     if folder not in _rank:
-        fs = lib.files(folder)
+        fs = lib.files(folder) or (lib2.files(folder) if 'lib2' in globals() else [])
         def dur(f):
             try: i = sf.info(f); return i.frames / i.samplerate
             except Exception: return 0
@@ -84,7 +76,7 @@ def F(folder, which):   # one recording by duration rank, or None (cue skipped) 
         fs = ranked(fo)
         if fs:
             if i: FELLBACK.add(f'{folder.split("|")[0]} -> {fo}')
-            return lib.load(fs[which % len(fs)])
+            return (lib if fs[0].startswith(lib.root) else lib2).load(fs[which % len(fs)])
     MISSING.add(folder); return None
 def sl(folder, which, start, dur, fi=0.1, fo=0.2):   # a slice of one recording from `start` s (looped if short)
     x = F(folder, which)
@@ -336,130 +328,164 @@ def site(a, b, g, start=0.0):   # a sunny building site: far traffic and machine
     bedf('birds', 1, a, b, 0.35 * g, 800, 4500, start, 0.3); hammer(a, b, g)
 def modern(a, b, g, start=0.0):   # a bright modern arena: a big crowd and cheers
     bedf('crowd', 1, a, b, 0.85 * g, 120, 3500, start, 0.3); bedf('cheer', 0, a, b, 0.45 * g, 150, 3500, start + 2, 0.3)
-def _hook_save():   # the hook's glove save is staged in video time (rink1959.js HOOK_SAVE, frame 1 = 0), not on a word
-    import re as _re
-    try: return float(_re.search(r'HOOK_SAVE\s*=\s*([\d.]+)', open(f'{REPO}/prototypes/ricks-look/rink1959.js').read()).group(1))
-    except Exception: return 0.38
-T_SAVE = _hook_save()   # 0.38 s: frame 1 has the puck already flying at his bare face, the trapper snaps it out of the air
-T_PAD2 = 1.6            # shots_a.js A1: a pad save on a second puck (its 'impact' fx at 1.6 s)
-T_STICK = -0.75         # rink1959.js hookStage: the puck leaves the shooter's stick 0.75 s before frame 1 (the loop's last shot)
+# ======================= 047 "The most boring basketball game ever" (Pistons 19, Lakers 18, 22 Nov 1950) =======================
+# NO MUSIC (george 28 Dec): effects and ambience only, so a bed runs under every beat: the 1950 Minneapolis Auditorium (crowd
+# murmur that swells into BOOS, a roar at the last-second basket, long bored stretches with yawns and newspaper rustle, the big
+# game clock ticking), Biasone's office (room tone, a clock, pencil, adding machine), a quiz-show studio, a bright modern arena
+# (sneaker squeaks, dribbles, a big crowd). Every cue is keyed to a narrated word (WT), never seconds.
+EX = os.environ.get('SFX_EXTRA', '/tmp/sfx047')   # 047's extra CC0 Freesound recordings (dribble, squeak, swish, boo, ...)
+lib2 = Sfx(SR, seed=47, root=EX)
+def pageflip(at, g, nth=0): hitf('paper', -1, at, 0.45 * g, 0.35, 300, 4500, nth, pre=0.03)
+def scratch(at, g, dur=0.6, seed=5):   # a pen/pencil writing: dry tonal scratch strokes (crackle pings) and a paper slice under it
+    for j in range(3): place(crackle(dur / 3, 14, 1400, 4000, seed + j, 0.003), at + j * dur / 3, 0.4 * g)
+    hitf('paper', -2, at, 0.18 * g, dur, 500, 4000, 1)
+def ball(at, g, seed=0):   # one basketball BOUNCE on the wooden court: a recorded dribble hit (if any) on a tonal rubber-and-wood thump
+    rng = np.random.default_rng(seed + 600); f = rng.uniform(0.92, 1.08)
+    place(thump(120 * f, 0.12), at, 0.7 * g); place(modal([260 * f, 540 * f, 910 * f], [0.03, 0.016, 0.008], [1, 0.4, 0.2], 0.12), at, 0.35 * g)
+    hitf('dribble', seed % 4, at, 0.7 * g, 0.18, 60, 4000, nth=seed % 5, pre=0.01)
+def dribbles(a, b, g, per=0.42, seed=0):   # a player dribbling: steady bounces
+    t = a; j = 0
+    while t < b - 0.1: ball(t, g, seed + j); t += per; j += 1
+def sneak(at, g, seed=0):   # a SNEAKER SQUEAK on the hardwood: a recorded squeak, else a tonal rubber glide
+    if ranked('squeak'): hitf('squeak', seed % 3, at, 0.55 * g, 0.3, 400, 4500, nth=seed % 4, pre=0.02)
+    else: place(squeak(rng_f(seed, 1500, 2300), 0.16, 0.35), at, 0.25 * g)
+def rng_f(seed, lo, hi): return float(np.random.default_rng(seed + 700).uniform(lo, hi))
+def swish(at, g, seed=0):   # the ball dropping through the net: a recorded net swish (if any), a little rim tink
+    hitf('swish', seed % 3, at, 0.7 * g, 0.6, 200, 4500, nth=seed % 3, pre=0.03); place(clink(1650, 0.35), at - 0.03, 0.06 * g)
+def rim(at, g): place(clang(420, 0.6), at, 0.25 * g); place(thump(140, 0.12), at, 0.3 * g)   # the ball banging the iron rim
+def gclock(a, b, g, per=1.0):   # the big hanging game clock: a heavy mechanical tick-tock
+    t = a; j = 0
+    while t < b - 0.05: place(tick(1500.0 if j % 2 else 1800.0), t, g); place(knock(600, 0.04), t, 0.5 * g); t += per; j += 1
+def boo(at, g, dur=2.2, seed=0):   # a crowd BOOING: recorded boos (if any) plus many voiced low "oooo"s, pitch sagging
+    if ranked('boo'): hitf('boo', seed % 3, at, 0.9 * g, dur, 120, 3500, nth=seed % 2, pre=0.1)
+    place(voiced(dur, (110, 200), 50 + seed, 10, ((330, 120), (780, 220)), glide=0.04, fall=0.12, decay=0.7) / 10, at, 0.7 * g)
+def yawn(at, g, seed=0): place(voiced(1.1, (150, 180), 60 + seed, 1, ((750, 220), (1150, 260)), glide=0.25, fall=0.6, decay=0.5), at, g)
+def snore(at, g, n_=2, seed=0):
+    for j in range(n_): place(voiced(0.8, (70, 80), 70 + seed + j, 1, ((400, 150), (800, 200)), glide=0.1, fall=0.1, decay=0.6), at + j * 1.4, g)
+def rustles(at, g, n_=2, seed=0):   # newspapers opening and rustling
+    for j in range(n_):
+        if ranked('newspaper'): hitf('newspaper', (seed + j) % 3, at + j * 0.45, 0.6 * g, 0.5, 250, 4500, nth=j % 3, pre=0.03)
+        else: pageflip(at + j * 0.45, g, j % 3)
+def thrown(at, g, n_=5, dur=1.6, seed=0):   # paper cups and programmes landing on the court: little paper slaps and hollow cup knocks
+    rng = np.random.default_rng(seed + 800)
+    for j in range(n_):
+        tt = at + rng.uniform(0, dur)
+        if j % 2: place(modal([rng.uniform(700, 950), rng.uniform(1500, 1900)], [0.02, 0.01], [1, 0.4], 0.08), tt, 0.35 * g); place(knock(rng.uniform(500, 700), 0.05), tt + 0.07, 0.2 * g)
+        else: hitf('paper', -1 - j % 3, tt, 0.4 * g, 0.25, 300, 4500, j % 3, pre=0.02)
+def pencil(at, g, dur=0.6, seed=5):   # a pencil writing numbers: dry scratch strokes and a paper slice under it
+    if ranked('pencil'): hitf('pencil', seed % 3, at, 0.6 * g, dur, 400, 4500, nth=seed % 3, pre=0.02)
+    else: scratch(at, g, dur, seed)
+def adding(at, g, n_=5, seed=0):   # the ADDING MACHINE: keys clacking, then the crank-pull and a little bell
+    if ranked('adding'): hitf('adding', seed % 3, at, 0.7 * g, 0.9, 150, 4500, nth=seed % 3, pre=0.02); return
+    for j in range(n_): place(modal([1300, 2100, 3100], [0.01, 0.006, 0.004], [1, 0.5, 0.3], 0.05), at + j * 0.11, 0.35 * g); place(knock(420, 0.04), at + j * 0.11, 0.25 * g)
+    hitf('cash', -3, at + n_ * 0.11 + 0.05, 0.4 * g, 0.4, 200, 4500, pre=0.01)
+def bzzt(at, g, dur=0.7):   # the quiz-show WRONG buzzer: a recorded one if any, else a harsh low square-ish tone
+    if ranked('gameshow'): hitf('gameshow', 0, at, 0.8 * g, dur, 100, 4500, pre=0.02); return
+    t = _t(dur); f0 = 110.0; y = sum(np.sin(2 * np.pi * h * f0 * t) / h for h in range(1, 30, 2)) + 0.6 * sum(np.sin(2 * np.pi * h * f0 * 1.03 * t) / h for h in range(1, 30, 2))
+    y *= np.clip(t / 0.01, 0, 1) * np.clip((dur - t) / 0.04, 0, 1); place(band(norm(y, 0.25), 80, 3500), at, 0.8 * g)
+def shotbuzz(at, g, dur=0.8):   # the SHOT-CLOCK BUZZER: a recorded arena buzzer if any, on the reedy tonal buzzer
+    if ranked('buzzer'): hitf('buzzer', 0, at, 0.7 * g, dur, 100, 4500, pre=0.02)
+    buzzer(at, 0.6 * g, dur, 160.0)
+def flipb(at, g, n_=3):   # the hanging scoreboard's number cards flipping: tonal card ticks and a recorded flap slice
+    flips(at, g, n_, 0.07); hitf('flip', 0, at, 0.3 * g, 0.07 * n_ + 0.1, 300, 4500, nth=n_, pre=0.01)
+def chalk(at, g, n_=3, seed=0):   # chalk on a chalkboard: short dry tonal scrapes and taps
+    for j in range(n_): place(crackle(0.22, 18, 1800, 4200, seed + j, 0.002), at + j * 0.28, 0.35 * g); place(knock(1200, 0.03), at + j * 0.28, 0.2 * g)
+def train(a, b, g):   # a steam-era train pulling in: a recorded rumble (truck/street), a low chug drone, a bell
+    bedf('truck', 1, a, b, 0.6 * g, 60, 1500, 12.0, 0.3); drone_(a, b, 0.15 * g, 46.0, 8, 3.0, 30, 500)
+    place(ding(880, 0.4, 1.0), a + 0.3, 0.12 * g); place(ding(880, 0.4, 1.0), a + 0.9, 0.1 * g)
+def arena50(a, b, g=1.0, which=0, start=0.0, busy=1.0, seed=0, hum=True):   # the 1950 Minneapolis Auditorium: a big hall of
+    # ~7,000 in hats and coats: crowd murmur and calls (busy = how lively), a cheer bed rolling under it, the hall's hum
+    bedf('crowd', which, a, b, 0.85 * g * busy, 120, 3500, start, 0.4); bedf('cheer', (which + 3) % 6, a, b, 0.18 * g * busy, 150, 3500, start + 3, 0.4)
+    if hum: bedf('hum', 3, a, b, 0.22 * g, 60, 900, start, 0.4)
+    if ranked('arena'): bedf('arena', which % 3, a, b, 0.5 * g * busy, 120, 4000, start, 0.4)
+def bored(a, b, g=1.0, start=0.0, seed=0):   # the stalled hall: a low restless murmur, a shout now and then, coughs, the clock
+    arena50(a, b, 0.6 * g, 2, start, 0.7, seed)
+def office50(a, b, g=1.0, start=0.0):   # Biasone's office: room tone, street through the window, a wall clock
+    bedf('roomtone|hum', 0, a, b, 0.5 * g, 60, 1500, start, 0.35); bedf('street', 0, a, b, 0.25 * g, 100, 1500, start, 0.35)
+    clock(a + 0.3, b, 0.1 * g, 1.0)
+def studio(a, b, g=1.0, start=0.0):   # a quiz-show studio: a seated audience murmuring, a soft room hum
+    bedf('crowd', 3, a, b, 0.55 * g, 150, 3500, start, 0.3); bedf('hum', 1, a, b, 0.25 * g, 60, 900, start, 0.3)
+def modern_arena(a, b, g=1.0, start=0.0, seed=0):   # a bright modern arena: a big lively crowd, squeaks and bounces all over
+    bedf('crowd', 1, a, b, 0.85 * g, 120, 3500, start, 0.3); bedf('cheer', 0, a, b, 0.4 * g, 150, 3500, start + 2, 0.3)
+    if ranked('arena'): bedf('arena', 0, a, b, 0.6 * g, 120, 4000, start + 10, 0.3)
+    rng = np.random.default_rng(seed + 900); t = a + 0.3
+    while t < b - 0.3: sneak(t, 0.35 * g, seed + int(t * 5)); t += rng.uniform(0.5, 1.1)
 
-# ---- HOOK (frame 1: a puck already flying at a maskless goalie's bare face; a glove save at ~0.4 s, ice spray; "bare
-# face": push into his face): the packed rink; the puck's whoosh wraps in from the video's end (the loop); the GLOVE SAVE
-# and a crowd roar at the save, a skate stop with spray; a heartbeat thump under "bare face"
-hd0, pk0, br0, fc0 = WT(0, 'hard'), WT(0, 'puck'), WT(0, 'bare'), WT(0, 'face')
-arena(0.35, B_(1) + 0.1, 1.0, 0, 30.0, organ_=False, seed=0)   # 0-0.4 s: the end's rink bed wraps in (loop)
-save(T_SAVE, 1.0, 0); roar(T_SAVE + 0.1, 0.35, 0, 1.8); stop(T_SAVE + 0.15, 0.5, 0); padhit(T_PAD2, 0.6, 1); whp(T_PAD2 - 0.2, 0.2, 0.35, -2)
-place(thump(55, 0.25), br0, 0.4); place(thump(48, 0.22), br0 + 0.22, 0.28); place(thump(55, 0.25), fc0 + 0.3, 0.35)
-# ---- 1950s (a dolly along the boards past bare-faced goalies; "scared": teammates at the bench laugh at a mask on a hook,
-# one flaps his arms): the rink with the organ, skates and pad saves in the track-past, laughs and a "bawk" on "scared"
-ni1, ev1, gl1, ma1, sc1 = WT(1, 'nineteen'), WT(1, 'every'), WT(1, 'goalie'), WT(1, 'mask'), WT(1, 'scared')
-whp(B_(1) - 0.05, 0.25, 0.6, 0)
-arena(B_(1) - 0.1, B_(2) + 0.1, 1.0, 2, 5.0, seed=1)
-skates(ni1, ma1, 0.35, 0.45, 1); padhit(ni1 + 0.5, 0.45, 1); save(ev1 + 0.1, 0.5, 2); padhit(gl1 + 0.2, 0.45, 3)
-laughs(sc1 - 0.1, 0.35, 9); bawk(sc1 + 0.25, 0.28)
-# ---- PLANTE (Plante skating out of his net with the puck, the camera tracking; the Montreal crowd cheering; a trophy-shelf
-# flash on "best"; then the practice rink: the pale mask, pucks flying at him): skates and stick taps, a cheer on
-# "montreal", a glint on "best", then the empty practice rink (hum, echoing pucks off his pads and glove)
-ja2, pl2, mo2, be2, he2, wr2, ms2, on2, pr2 = (WT(2, 'jacques'), WT(2, 'plays'), WT(2, 'montreal'), WT(2, 'best'), WT(2, "he's"),
-                                               WT(2, 'wearing'), WT(2, 'mask'), WT(2, 'only'), WT(2, 'practice'))
-arena(B_(2) - 0.1, he2, 1.0, 3, 18.0, seed=2); skates(ja2, mo2 + 0.4, 0.45, 0.4, 3)
-for j in range(4): tap(pl2 + j * 0.19, 0.25, 950 + 40 * j)
-roar(mo2, 0.4, 2, 1.8); place(ding(2640, 0.3, 0.6), be2 + 0.1, 0.14)
-whp(he2 - 0.1, 0.25, 0.6, 1)
-bedf('hum', 2, he2 - 0.1, B_(3) + 0.1, 0.6, 60, 1200, 4.0, 0.3); skates(he2, wr2, 0.25, 0.45, 5)
-for j, t_ in enumerate((wr2, ms2 + 0.1, on2 + 0.05, pr2 + 0.1)):
-    slap(t_ - 0.3, 0.3, 10 + j); (save if j % 2 else padhit)(t_, 0.5, 10 + j); place(reverb(thump(90, 0.1), SR, 1.6, 0.4)[: SR], t_, 0.15)
-# ---- 1959 (New York: the clock reads 3:00 counting; the shooter winds up; the puck streaks; Plante's head snaps back): the
-# New York crowd and organ, the clock flipping on "three", skates in the wind-up, the SLAP on "slap", the puck's whoosh and a
-# DULL hard thud on "smashes" (not gory), the crowd's gasp
-no3, ny3, th3, mi3, sl3, sm3, fc3 = WT(3, 'november'), WT(3, 'new'), WT(3, 'three'), WT(3, 'minutes'), WT(3, 'slap'), WT(3, 'smashes'), WT(3, 'face')
-whp(B_(3) - 0.05, 0.3, 0.7, 2)
-arena(B_(3) - 0.1, B_(4) + 0.1, 1.0, 4, 40.0, seed=3); flips(th3, 0.6, 2); flips(mi3 + 0.2, 0.5, 2)
-skates(mi3, sl3 - 0.1, 0.45, 0.35, 7); slap(sl3, 1.0, 3)
-place(thump(105, 0.25), sm3 + 0.02, 0.8); place(knock(310, 0.15), sm3 + 0.02, 0.5); hitf('impact', 2, sm3 + 0.02, 0.35, 0.25, 60, 2500, pre=0.01)
-gasp(sm3 + 0.15, 0.6, 9, 5); padhit(fc3 + 0.2, 0.35, 8)   # he drops to the ice
-# ---- NOSE (Plante on the ice holding his face, a referee whistling, the crowd on its feet; the trainer helps him off down
-# the corridor; a stitch cutaway): the REFEREE WHISTLE on "nose", a murmuring crowd, skates helping him off on "rushed",
-# corridor footsteps, the needle's soft ticks on "stitched"
-no4, br4, ru4, of4, st4 = WT(4, 'nose'), WT(4, 'breaks'), WT(4, 'rushed'), WT(4, 'off'), WT(4, 'stitched')
-arena(B_(4) - 0.1, of4 + 0.3, 0.9, 5, 12.0, organ_=False, seed=4); bedf('crowd', 2, B_(4), of4 + 0.3, 0.45, 120, 3000, 50.0, 0.4)
-whistle(no4 - 0.05, 0.55, 0.45); whistle(no4 + 0.5, 0.5, 0.3, seed=1)
-skates(ru4, of4 + 0.3, 0.3, 0.5, 9); steps(of4, B_(5), 0.3, 0, 6.0, 1.2)
-bedf('hum', 0, of4, B_(5) + 0.1, 0.4, 60, 1200, 3.0, 0.3); stitch(st4 + 0.05, 0.6)
-# ---- NO BACKUP (the bench: an empty spot, a "?"; the dressing room: Plante, plaster on his nose, holds up the pale mask to
-# Blake): the bench by the rink (a "?" pop on "backup"), the DRESSING-ROOM DOOR on "so", the room, the MASK on "mask"
-ba5, so5, co5, bk5, ms5 = WT(5, 'backup'), WT(5, 'so'), WT(5, 'coach'), WT(5, 'back'), WT(5, 'mask')
-arena(B_(5) - 0.1, so5, 0.8, 0, 60.0, organ_=False, seed=5); place(pop(560, 0.12), ba5 + 0.15, 0.3)
-door(so5 - 0.15, 0.6); room(so5 + 0.1, B_(7) - 0.2, 1.3, 0.0)
-maskknock(ms5 - 0.05, 0.7)
-# ---- BLAKE (Blake furious, fedora, red face, arms waving; then he sighs and waves a hand "fine", a plaster): a LOCKER slam
-# and a grumble on "furious", a sigh on "gives in", the room's clock under "just until the cut heals"
-fu6, gv6, ju6 = WT(6, 'furious'), WT(6, 'gives'), WT(6, 'just')
-locker(fu6, 0.8); grumble(fu6 + 0.3, 0.35); sigh(gv6 - 0.1, 0.35)
-# ---- RETURN (Plante skates out of the tunnel in the mask, the camera tracking backwards ahead of him; the crowd stares;
-# a save; the scoreboard flips to 3-1; teammates mob him): the tunnel DOOR and skates on "skates", the crowd's murmur and a
-# hush on "stares", the SAVE on "montreal", the BUZZER on "wins", a roar, the ORGAN "charge!", stick taps
-pl7, sk7, ms7, cr7, st7, mo7, wi7 = WT(7, 'plante'), WT(7, 'skates'), WT(7, 'mask'), WT(7, 'crowd'), WT(7, 'stares'), WT(7, 'montreal'), WT(7, 'wins')
-door(B_(7) - 0.3, 0.5, slam=True)
-arena(sk7 - 0.2, cr7, 1.1, 1, 25.0, organ_=False, seed=7); skates(sk7, cr7, 0.5, 0.38, 11); stop(ms7 + 0.2, 0.45, 2)
-bedf('crowd', 3, cr7 - 0.1, mo7, 0.45, 150, 2500, 4.0, 0.3); gasp(st7, 0.4, 9, 12)   # the hush
-arena(mo7 - 0.2, B_(8) + 0.1, 1.0, 1, 34.0, organ_=False, seed=8); slap(mo7 - 0.35, 0.5, 4); save(mo7 + 0.1, 0.9, 4)
-flips(wi7, 0.6, 3); buzzer(wi7 + 0.05, 0.3); roar(wi7 + 0.1, 0.6, 1, 2.6); charge(wi7 + 0.5, 0.7); sticktaps(wi7 + 0.2, 0.4, 12, 1.0)
-# ---- STREAK (*18 GAMES*: a montage of wins, a counter climbing 1..18 as fast saves flash, the camera orbiting the masked
-# goalie): a roaring crowd and the organ, a SAVE / PAD hit on most words, the counter's flip ticks, a roar on "loss"
-th8, kp8, wn8, ei8, ga8, wo8, lo8 = WT(8, 'then'), WT(8, 'keep'), WT(8, 'winning'), WT(8, 'eighteen'), WT(8, 'games'), WT(8, 'without'), WT(8, 'loss')
-arena(B_(8) - 0.1, B_(9) + 0.1, 1.15, 0, 45.0, organ_=False, seed=9); bedf('cheer', 2, B_(8), B_(9) + 0.1, 0.4, 150, 3500, 3.0, 0.3)
-organ_phr(kp8, [62, 66, 69, 74, 0, 69, 74], 0.13, 0.5)
-for j, t_ in enumerate((th8, kp8, wn8, wn8 + 0.3, ei8, ga8, wo8)): (save if j % 2 == 0 else padhit)(t_ + 0.05, 0.55, 20 + j); whp(t_ - 0.1, 0.18, 0.3, -1 - j % 2)
-t = ei8; j = 0
-while t < lo8: flips(t, 0.35, 1); t += (lo8 - ei8) / 18; j += 1
-roar(lo8, 0.5, 4, 2.2)
-# ---- MYSTERY (Blake in the stands, arms folded, scowling while the crowd celebrates around him; a "?" pop): the crowd's
-# cheering, lower, a grumble on "coach", a "?" pop on "gone"
-co9, go9 = WT(9, 'coach'), WT(9, 'gone')
-arena(B_(9) - 0.1, E__(9) + 0.2, 0.7, 0, 52.0, organ_=False, seed=10); grumble(co9, 0.3, 17); place(pop(560, 0.12), go9 + 0.1, 0.3)
-# near-silence before "You see"
-# ---- SEE (Blake's POV: the puck at Plante's skates, the mask's chin edge, a dotted blind-spot cone; then one night in March:
-# Blake points, Plante takes off the mask and hands it over): a zoom whoosh on "see", the puck tapped on the ice on "puck",
-# soft cone beeps on "feet", then the March rink and the mask coming off on "off"
-ys, pk10, ft10, on10, mk10, of10 = WT(10, 'see'), WT(10, 'puck'), WT(10, 'feet'), WT(10, 'one'), WT(10, 'makes'), WT(10, 'off')
-whp(ys - 0.05, 0.3, 0.7, 1)
-bedf('crowd', 0, ys, on10, 0.35, 120, 2500, 70.0, 0.4); tap(pk10, 0.4, 1000); tap(pk10 + 0.25, 0.3, 980)
-for j in range(3): place(ding(1480 * (1 + 0.12 * (j == 2)), 0.2, 0.18), ft10 + j * 0.15, 0.12)
-whp(on10 - 0.1, 0.25, 0.6, 0); arena(on10 - 0.1, B_(11) + 0.05, 0.85, 2, 80.0, seed=11); skates(on10 + 0.2, mk10, 0.25, 0.5, 13)
-maskknock(of10, 0.7)
-# ---- ANALOGY (a sunny building site: a foreman tells a builder to take off his yellow hard hat; a brick drops nearby):
-# the site (traffic, machinery, birds, hammers), the plastic hard hat knocked on "hat", a slide whistle and a BRICK on "down"
-ha11, sl11, dn11 = WT(11, 'hat'), WT(11, 'slowing'), WT(11, 'down')
-whp(B_(11) - 0.05, 0.3, 0.7, 2)
-site(B_(11) - 0.1, B_(12) + 0.05, 1.0, 5.0); place(modal([780, 1650], [0.02, 0.012], [1, 0.4], 0.1), ha11, 0.35)
-slide(sl11 + 0.1, 1.0, max(0.25, dn11 - sl11 - 0.1)); brick(dn11 + 0.05, 0.9)
-# ---- LOSS (a Detroit-style team scores, the scoreboard flips to 0-3; Plante snaps the mask back on in the dressing room,
-# Blake sheepish): the rink, the SLAP on "montreal", the puck into the net and a soft BUZZER on "loses", a crowd GROAN, the
-# scoreboard flipping on "three" and "nil"; then the DOOR on "mask" and the mask snapped on on "back"
-mo12, lo12, th12, nl12, ms12, bk12, gd12 = WT(12, 'montreal'), WT(12, 'loses'), WT(12, 'three'), WT(12, 'nil'), WT(12, 'mask'), WT(12, 'back'), WT(12, 'good')
-whp(B_(12) - 0.05, 0.25, 0.6, 1)
-arena(B_(12) - 0.1, ms12, 0.9, 4, 90.0, organ_=False, seed=12); slap(mo12, 0.8, 5); net(mo12 + 0.4, 0.8)
-buzzer(lo12, 0.28, 0.8, 140.0); groan(lo12 + 0.1, 0.55); flips(th12, 0.55, 2); flips(nl12, 0.55, 2)
-door(ms12 - 0.2, 0.6, slam=True); room(ms12 + 0.25, B_(13) + 0.05, 1.2, 10.0); maskknock(bk12, 0.8); place(pop(700, 0.06), bk12 + 0.25, 0.3)
-# ---- EVERY GOALIE (a fast track along a line of goalies in many colours, all in masks, getting more modern): the crowd
-# growing into the modern arena, a whoosh and a SAVE per goalie on the words, a roar on "one"
-wi13, fi13, ye13, ne13, ev13, lg13, on13 = WT(13, 'within'), WT(13, 'fifteen'), WT(13, 'years'), WT(13, 'nearly'), WT(13, 'every'), WT(13, 'league'), WT(13, 'one')
-whp(B_(13) - 0.05, 0.3, 0.7, 0)
-arena(B_(13) - 0.1, ev13, 0.9, 3, 100.0, organ_=False, seed=13); modern(ev13 - 0.2, B_(14) + 0.1, 0.9, 10.0)
-for j, t_ in enumerate((wi13, fi13, ye13, ne13, ev13, lg13)): whp(t_ - 0.05, 0.2, 0.35, -1 - j % 2); (save if j % 2 else padhit)(t_ + 0.12, 0.5, 30 + j)
-roar(on13, 0.45, 5, 2.0)
-# ---- LOOP ("Today": a modern goalie in a modern mask in a bright arena, the camera orbiting; "Back then": back to the 1950s
-# rink, the final ~1.2 s = the hook's framing, the puck starting its flight at the bare-faced goalie): the modern arena and a
-# SAVE on "goal"; a whoosh into the 1950s rink on "back"; the SLAP just before the end and the puck's whoosh running across
-# the loop point into the hook (the end wraps onto the start below)
-to14, go14, bk14 = WT(14, 'today'), WT(14, 'goal'), WT(14, 'back')
-modern(B_(14) - 0.1, bk14 + 0.2, 1.0, 20.0); save(go14 + 0.1, 0.6, 40); slap(go14 - 0.25, 0.35, 41)
-whp(bk14 - 0.05, 0.3, 0.7, 1); arena(bk14 - 0.1, D_ + 0.8, 1.0, 0, 26.0, organ_=False, seed=14)
-SL_END = D_ + T_STICK; slap(SL_END, 0.5, 6); whp(D_ - 0.3, 0.35, 0.3 + T_SAVE + 0.05, 0)   # the shot; the puck's whoosh runs over the loop point into the save
-# ---- LOOP SEAM: everything placed past the video's end (beds, the whoosh, ring-outs) wraps onto the start, so the end flows into the hook
-_e0 = int(D_ * SR); _W = int(2.5 * SR); fx[:_W] += fx[_e0:_e0 + _W]; fx[_e0:] = 0
+# ---- [0] HOOK (a Pistons player frozen at centre court hugging the ball, Mikan lunging, the crowd booing behind; push to his
+# face on "refusing"): the hall booing from frame 1, Mikan's sneaker squeak as he lunges, the clock ticking, boos swell on "refusing"
+ba0, wo0, re0, sh0 = WT(0, 'basketball'), WT(0, 'won'), WT(0, 'refusing'), WT(0, 'shoot')
+arena50(0.0, B_(1) + 0.2, 1.0, 0, 30.0, 1.0, 0); boo(0.0, 0.55, 2.0, 0); sneak(0.12, 1.0, 1); sneak(wo0, 0.8, 2)
+gclock(0.4, B_(1), 0.14); boo(re0 - 0.15, 0.8, 2.2, 1); place(thump(70, 0.25), sh0, 0.25)
+# ---- [1] the normal-game montage (fast baskets, the board racing to 80): dribbles, squeaks, swishes, flips, cheers; then the
+# snap back on "This game": a whoosh and the frozen 1950 board "19 18" clunking in, the hall going quiet and restless
+no1, ei1, pt1, th1, ni1, en1 = WT(1, 'normally'), WT(1, 'eighty'), WT(1, 'points', end=True), WT(1, 'this'), WT(1, 'nineteen'), WT(1, 'eighteen')
+modern_arena(B_(1) - 0.1, th1, 1.0, 5.0, 1); dribbles(no1, pt1, 0.5, 0.25, 10)
+for j in range(4): tt = no1 + 0.3 + (pt1 - no1) * j / 4; swish(tt, 0.7, j); flipb(tt + 0.1, 0.5, 2); sneak(tt - 0.2, 0.6, 20 + j)
+cheer(ei1, 0.3, 2, 1.2); whoosh(th1, 0.4, -1, 0.6); bored(th1 - 0.1, B_(2) + 0.2, 1.0, 12.0, 1)
+flipb(ni1, 0.9, 3); place(knock(260, 0.2), ni1 + 0.25, 0.4); flipb(en1, 0.8, 2); gclock(th1 + 0.2, B_(2), 0.16)
+# ---- [2] 1950 (xf): Mikan hooks over everyone, glasses glinting; "29 IN A ROW": the hall cheering, dribbles, swishes, flips
+mi2, gi2, st2, tw2, ro2 = WT(2, 'mikan'), WT(2, 'giant'), WT(2, 'stop'), WT(2, 'twenty'), WT(2, 'row')
+whoosh(B_(2), 0.35, -1, 0.8); arena50(B_(2) - 0.15, B_(3) + 0.2, 1.1, 1, 8.0, 1.1, 2)
+dribbles(B_(2) + 0.2, mi2, 0.45, 0.45, 30); sneak(mi2, 0.8, 3); swish(gi2 + 0.2, 0.9, 1); cheer(gi2 + 0.3, 0.3, 0, 1.6)
+sneak(st2 - 0.2, 0.7, 4); swish(st2 + 0.1, 0.8, 2); flipb(tw2, 0.8, 3); claps(tw2, 1.4, 0.4, 3, 26); cheer(ro2, 0.35, 1, 1.8)
+# ---- [3] the little Pistons arrive by train and file into the hall; the coach's chalkboard: Mikan with a big X, "NO BALL = NO POINTS"
+li3, to3, pl3, if3, ne3, sc3 = WT(3, 'little'), WT(3, 'town'), WT(3, 'plan'), WT(3, 'if'), WT(3, 'never'), WT(3, 'score')
+whoosh(B_(3), 0.3, -1, 0.7); train(B_(3) - 0.1, to3 + 0.6, 1.0); steps(to3, pl3 + 0.2, 0.4, 0, 4.0, 1.2)
+arena50(to3 - 0.2, B_(4) + 0.2, 0.55, 3, 20.0, 0.6, 3); chalk(pl3, 0.8, 2, 1); chalk(if3, 0.9, 3, 4)
+place(crackle(0.5, 26, 1800, 4200, 9, 0.002), ne3, 0.4); place(knock(900, 0.08), sc3, 0.5); place(knock(900, 0.08), sc3 + 0.15, 0.4)
+# ---- [4] *NO RULE*: the rule book flipping, a blank page, a magnifying glass; the hall muffled behind
+ba4, ru4, sa4, sh4 = WT(4, 'back'), WT(4, 'rule'), WT(4, 'says'), WT(4, 'shoot')
+arena50(B_(4) - 0.1, B_(5) + 0.2, 0.7, 4, 40.0, 0.6, 4); pageflip(ba4, 0.7, 0); pageflip(ba4 + 0.25, 0.6, 1); pageflip(ru4, 0.8, 2)
+place(knock(220, 0.2), sa4, 0.35); place(pop(520, 0.1), sh4, 0.4); place(ding(1175, 0.3, 0.8), sh4 + 0.05, 0.15)
+# ---- [5] the stall: the ball held, players standing still, the clock spinning through minutes: heavy ticks, a restless murmur
+ho5, st5, mi5, mo5 = WT(5, 'hold'), WT(5, 'still'), WT(5, 'minutes'), WT(5, 'moving')
+bored(B_(5) - 0.1, B_(6) + 0.2, 1.0, 50.0, 5); ball(ho5 - 0.3, 0.6, 50); place(thump(100, 0.1), ho5, 0.4)
+gclock(ho5, mi5, 0.25, 1.0); gclock(mi5, B_(6), 0.3, 0.25); sneak(st5, 0.3, 6); yawn(mo5 - 0.2, 0.3, 1)
+# ---- [6] *BOOOO*: 7,000 fans booing, thumbs down, paper cups and programmes flying; then newspapers, one fan asleep
+se6, bo6, th6, so6, ne6 = WT(6, 'seven'), WT(6, 'boo'), WT(6, 'throw'), WT(6, 'some'), WT(6, 'newspapers')
+arena50(B_(6) - 0.1, so6 + 0.3, 1.2, 0, 60.0, 1.2, 6); boo(se6, 0.8, 2.0, 2); boo(bo6 - 0.1, 1.1, 2.6, 3)
+thrown(th6, 1.0, 7, 1.4, 6); bored(so6, B_(7) + 0.2, 0.9, 70.0, 6); rustles(so6, 0.8, 2, 0); rustles(ne6, 0.9, 2, 2)
+snore(ne6 + 0.3, 0.15, 1, 0); gclock(so6, B_(7), 0.12)
+# ---- [7] *6 SECONDS*: the clock hits 0:06, Foust cuts and lays it in over Mikan; the board flips to 19-18; the hall ROARS
+wi7, si7, sh7, wn7, ni7, lo7 = WT(7, 'with'), WT(7, 'six'), WT(7, 'shoots'), WT(7, 'wins'), WT(7, 'nineteen'), WT(7, 'lowest')
+arena50(B_(7) - 0.1, B_(8) + 0.2, 1.0, 1, 80.0, 0.9, 7); gclock(wi7, sh7, 0.35, 0.5)
+sneak(sh7 - 0.4, 1.0, 7); dribbles(sh7 - 0.35, sh7, 0.7, 0.18, 70); swish(sh7 + 0.3, 1.0, 0); shotbuzz(wn7 - 0.05, 0.6, 0.9)
+roar(wn7, 0.8, 0, 2.6); flipb(ni7, 0.9, 3); boo(lo7, 0.4, 1.8, 4)
+# ---- [8] "So how did the most boring game ever end up saving basketball?": the hall emptied: a lonely newspaper blowing across
+# the court ("BORING!"), wind through the open doors, far-off voices; a "?" pop on "basketball"
+so8, bo8, ba8 = WT(8, 'so'), WT(8, 'boring'), WT(8, 'basketball')
+whoosh(so8, 0.3, -1, 0.7); arena50(B_(8) - 0.1, B_(9) + 0.2, 0.35, 2, 90.0, 0.4, 8); bedf('wind', 5, B_(8), B_(9) + 0.2, 0.45, 80, 2500, 4.0, 0.4)
+hitf('paper', 0, bo8 - 0.3, 0.5, 1.0, 300, 4500, 1); hitf('paper', 2, bo8 + 0.6, 0.35, 0.6, 300, 4500, 2)
+place(pop(520, 0.1), ba8, 0.45); place(ding(1175, 0.3, 0.8), ba8 + 0.05, 0.18)
+# ---- [9] fans leaving: footsteps and seat creaks through a thinning stand; (xf) Biasone at his desk with box scores and a pencil
+dr9, aw9, ow9, sa9, ma9 = WT(9, 'driving'), WT(9, 'away'), WT(9, 'owner'), WT(9, 'sat'), WT(9, 'maths')
+arena50(B_(9) - 0.1, ow9 + 0.2, 0.45, 2, 100.0, 0.45, 9); steps(dr9, ow9, 0.4, 1, 8.0, 1.1)
+for j in range(3): hitf('creak', -1 - j % 2, dr9 + 0.4 + j * 0.6, 0.18, 0.4, 300, 3000)
+whoosh(ow9 - 0.1, 0.3, -1, 0.7); office50(ow9 - 0.2, B_(10) + 0.2, 1.0, 0.0); place(knock(260, 0.2), sa9, 0.35); pencil(ma9, 0.8, 0.6, 1)
+# ---- [10] *24 SECONDS*: the maths on paper: "48 min = 2,880 s", "/ 120 shots", "= 24 s", circled; the adding machine
+fo10, hu10, sh10, tw10 = WT(10, 'forty'), WT(10, 'hundred'), WT(10, 'shot'), WT(10, 'twenty')
+office50(B_(10) - 0.1, B_(11) + 0.2, 1.0, 12.0); pencil(fo10, 0.8, 0.6, 2); adding(fo10 + 0.9, 0.7, 4, 0)
+pencil(hu10, 0.8, 0.6, 3); adding(sh10, 0.8, 5, 1); place(ding(1568, 0.3, 0.8), tw10, 0.3); pencil(tw10 + 0.3, 0.7, 0.8, 4)
+# ---- [11] the red 24 shot clock over a backboard counting down; at 0 the buzzer, and the ball handed to the other team
+le11, cl11, wi11, lo11 = WT(11, 'league'), WT(11, 'clock'), WT(11, 'within'), WT(11, 'lose')
+whoosh(B_(11), 0.3, -1, 0.7); arena50(B_(11) - 0.1, B_(12) + 0.2, 0.8, 1, 110.0, 0.8, 11); place(ding(1318, 0.3, 0.6), cl11, 0.25)
+gclock(cl11 + 0.2, lo11, 0.3, 0.33); shotbuzz(lo11, 0.9, 0.8); whistle(lo11 + 0.6, 0.6, 0.5); ball(lo11 + 0.9, 0.6, 3)
+# ---- [12] the quiz show: a contestant hesitating, a countdown, BZZT, the host moves on
+qu12, bu12, an12, ov12 = WT(12, 'quiz'), WT(12, 'buzzer'), WT(12, 'answer'), WT(12, 'over')
+whoosh(B_(12), 0.3, -1, 0.7); studio(B_(12) - 0.15, B_(13) + 0.2, 1.0, 0.0); place(ding(1175, 0.3, 0.6), qu12, 0.25)
+gclock(bu12, ov12, 0.25, 0.33); bzzt(ov12 - 0.1, 0.8); laughs(ov12 + 0.4, 0.2, 31); hitf('studio', 0, ov12 + 0.5, 0.35, 1.6, 150, 4000, pre=0.1)
+# ---- [13] *+14 POINTS*: (xf) the 1954-55 scoreboard racing up, a bright modern game racing end to end under a glowing shot
+# clock; back to a hint of the 1950 frozen game, the clock ticking, on "night nobody played"
+ve13, fo13, ev13, cl13, ni13 = WT(13, 'very'), WT(13, 'fourteen'), WT(13, 'every'), WT(13, 'clock'), WT(13, 'night')
+whoosh(ve13 - 0.1, 0.35, -1, 0.8); arena50(B_(13) - 0.1, ev13, 0.9, 1, 120.0, 1.0, 13)
+for j in range(4): flipb(fo13 - 0.3 + j * 0.25, 0.6, 2)
+cheer(fo13 + 0.4, 0.3, 3, 1.6); modern_arena(ev13 - 0.2, ni13, 1.0, 30.0, 13); dribbles(ev13, cl13, 0.5, 0.28, 130)
+swish(cl13 + 0.1, 0.8, 1); roar(cl13 + 0.2, 0.4, 2, 1.8); whoosh(ni13 - 0.15, 0.3, -2, 0.6)
+bored(ni13 - 0.2, B_(14) + 0.2, 0.9, 130.0, 13); gclock(ni13, B_(14), 0.2)
+# ---- [14] CTA: the Pistons player from the hook shrugging to the lens; the crowd split into BOO and CHEER signs; held to the end
+bo14, ch14 = WT(14, 'booed'), WT(14, 'cheered')
+arena50(B_(14) - 0.1, D_ + 0.4, 1.0, 0, 140.0, 1.0, 14); boo(bo14 - 0.1, 0.6, 1.4, 5); cheer(ch14, 0.4, 1, 2.0); place(pop(520, 0.1), ch14 + 0.4, 0.3)
+fx[int(D_ * SR):] = 0
 
 # ---- mouth.json: per-frame voice level for each speaker that has a moving mouth (narrator only here: no speakers)
 FPS = 30; nfr = int(D_ * FPS) + 2; v = pad(voice); spk = {}
@@ -479,14 +505,15 @@ json.dump(mouth, open(f'{here}/mouth.json', 'w'))
 def lp(x, k): return np.convolve(x, np.ones(k) / k, 'same')
 venv = lp(np.abs(pad(voice)), 2400); duck = 1 - 0.55 * np.clip(venv / (venv.max() * 0.25), 0, 1)
 sfx = 0.24 * np.tanh(fx[:N] * 0.15 / 0.24)   # george 29 Nov: effects a little under the narration
-mix = pad(voice) + pad(m) * 0.0 * duck + sfx   # music dropped (george 28 Dec 17:42): effects and ambience only
-end = int(D_ * SR); k = int(0.01 * SR); mix[end - k:end] *= np.linspace(1, 0, k); mix[end:] = 0   # the video ends 0.3 s after the last word (10 ms anti-click only: the Short loops)
+mix = pad(voice) + sfx   # NO music (george 28 Dec): effects and ambience only
+end = int(D_ * SR); k = int(0.25 * SR); mix[end - k:end] *= np.linspace(1, 0, k) ** 2; mix[end:] = 0   # the video ends 0.3 s after the last word: the beds fade out under it
 mix[:int(0.005 * SR)] *= np.linspace(0, 1, int(0.005 * SR))   # and 5 ms in
 # a zero-latency peak limiter (on the few transient peaks, mostly voice plosives and hits) so loudnorm reaches -14 LUFS under -1.5 dBTP
 def tpk(x, k=4):   # per-sample true-peak magnitude (4x band-limited upsampling), so inter-sample overs get limited too
     X = np.fft.rfft(x); Y = np.zeros(len(x) * k // 2 + 1, complex); Y[:len(X)] = X
     return np.abs(np.fft.irfft(Y, len(x) * k) * k).reshape(-1, k).max(1)
-ab = tpk(mix); thr = 0.27 * ab.max(); W = int(0.004 * SR)
+ab = tpk(mix); thr = np.percentile(ab, 99.6)   # 047: 99.6 (99.9 left loudnorm at -14.6); 046: limit only the top 0.1 % (the Chatterbox take is denser than Kokoro: a fixed 0.27*max squashed every syllable)
+W = int(0.004 * SR)
 pk_ = np.lib.stride_tricks.sliding_window_view(np.pad(ab, (W, W), mode='edge'), 2 * W + 1).max(1)[:len(mix)]   # look 4 ms both ways
 gl_ = np.minimum(1, thr / (pk_ + 1e-9)); gl_ = np.minimum(gl_, np.convolve(gl_, np.ones(W) / W, 'same')); mix *= gl_
 g = 1 / (tpk(mix).max() * 1.05); mix *= g
