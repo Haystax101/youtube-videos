@@ -82,6 +82,9 @@ def beds(ref, a, b, g, lo=80, hi=3500, start=0.0, fi=0.35, fo=0.35, r=1.0):   # 
     if b - a < 0.1: return
     x = cut(ref, start, b - a, r)
     if x is not None: x = band(x, lo, hi); put(bed, fade(x / (np.sqrt(np.mean(x ** 2)) + 1e-9), fi, fo), a, g)
+def murmur(a, b, g, lo=120, hi=1500, start=0.0, fi=0.35, fo=0.35):   # people talking with no words to follow: pub chatter slowed, muffled, three layers
+    # (never crowd:160423, a real political rally, or tavern:178525, a pub with music playing)
+    for off, r in ((0, 0.86), (23, 0.78), (47, 0.92)): beds('tavern:651364', a, b, g / 3 ** 0.5, lo, min(hi, 1500), (start * 0.5 + off) % 60, fi, fo, r)
 _env = {}; _pk = {}
 def peakat(x, nth=0):   # index of the onset of the nth-loudest moment (cached per recording)
     if (id(x), nth) not in _pk: _pk[id(x), nth] = _peak(x, nth)
@@ -183,7 +186,7 @@ def phone(at, g, uk=True):   # an office phone: British double ring / American s
 def buzz(at, g, d=0.35): t = _t(d); place(pkn(sum(np.sin(2 * np.pi * 145 * h * t) / h for h in range(1, 10))) * np.clip(t / 0.01, 0, 1) * np.clip((d - t) / 0.05, 0, 1), at, g)
 # ---- place beds (crowds and streets are recordings kept under about 3 kHz)
 def shop(a, b, g=1.0, start=0.0, seed=0, tills=True, fi=0.3, fo=0.3):   # a busy shop: murmur, strip-light hum, far tills, trolleys and hangers
-    beds('crowd:160423', a, b, 0.055 * g, 120, 2800, start, fi, fo); beds('tavern:178525', a, b, 0.035 * g, 150, 2600, start + 7, fi, fo); beds('hum:536529', a, b, 0.014 * g, 80, 1200, start, fi, fo)
+    murmur(a, b, 0.055 * g, 120, 2800, start, fi, fo); murmur(a, b, 0.035 * g, 150, 2600, start + 7, fi, fo); beds('hum:536529', a, b, 0.014 * g, 80, 1200, start, fi, fo)
     if tills:
         rng = np.random.default_rng(seed + 11); t = a + 0.35
         while t < b - 0.2:
@@ -191,16 +194,16 @@ def shop(a, b, g=1.0, start=0.0, seed=0, tills=True, fi=0.3, fo=0.3):   # a busy
             else: place(clink(1500 + 100 * rng.integers(5), 0.3), t, 0.05 * g)
             t += rng.uniform(0.5, 1.0)
 def street(a, b, g=1.0, start=0.0, birds=0.5, people=1.0, fi=0.3, fo=0.3):
-    beds('street:839450', a, b, 0.05 * g, 80, 2600, start, fi, fo); beds('crowd:160423', a, b, 0.03 * g * people, 120, 2600, start + 30, fi, fo) if people else None
+    beds('street:839450', a, b, 0.05 * g, 80, 2600, start, fi, fo); murmur(a, b, 0.03 * g * people, 120, 2600, start + 30, fi, fo) if people else None
     if birds: beds('birds:188371', a, b, 0.02 * g * birds, 900, 4500, start, fi, fo)
 def office(a, b, g=1.0, start=0.0, keys=1.0, fi=0.3, fo=0.3):   # hum, typing, far voices
-    beds('hum:432712', a, b, 0.045 * g, 80, 1500, start, fi, fo); beds('tavern:178525', a, b, 0.022 * g, 150, 1500, start + 40, fi, fo)
+    beds('hum:432712', a, b, 0.045 * g, 80, 1500, start, fi, fo); murmur(a, b, 0.022 * g, 150, 1500, start + 40, fi, fo)
     if keys: beds('keyboard:450282', a, b, 0.022 * g * keys, 200, 3200, start, fi, fo)
 def homebed(a, b, g=1.0, start=0.0, birds=0.7, fi=0.3, fo=0.3):   # a kitchen or garage: fridge hum, garden birds, a far road
     beds('hum:536529', a, b, 0.04 * g, 70, 1300, start, fi, fo); beds('birds:188371', a, b, 0.022 * g * birds, 900, 4500, start + 20, fi, fo); beds('street:839450', a, b, 0.018 * g, 80, 1200, start + 11, fi, fo)
 def airport(a, b, g=1.0, start=0.0, fi=0.3, fo=0.3):   # a big echoing hall
-    beds('hospital:451883', a, b, 0.03 * g, 100, 2200, start + 5, fi, fo); beds('crowd:160423', a, b, 0.055 * g, 120, 2400, start + 10, fi, fo); beds('plane:420560', a, b, 0.02 * g, 60, 900, start, fi, fo)
-def cabin(a, b, g=1.0, start=0.0, fi=0.3, fo=0.3): beds('plane:420560', a, b, 0.07 * g, 60, 1300, start, fi, fo); beds('crowd:160423', a, b, 0.022 * g, 150, 2000, start + 50, fi, fo)
+    beds('hospital:451883', a, b, 0.03 * g, 100, 2200, start + 5, fi, fo); murmur(a, b, 0.055 * g, 120, 2400, start + 10, fi, fo); beds('plane:420560', a, b, 0.02 * g, 60, 900, start, fi, fo)
+def cabin(a, b, g=1.0, start=0.0, fi=0.3, fo=0.3): beds('plane:420560', a, b, 0.07 * g, 60, 1300, start, fi, fo); murmur(a, b, 0.022 * g, 150, 2000, start + 50, fi, fo)
 # ---- signature sounds: THE BARCODE BEEP (beep, above), THE PUDDING CUP POP, THE FOIL PEEL
 def cuptap(at, g, k=0): f = 640 + 70 * (k % 5); place(modal([f, f * 1.83, f * 3.1], [0.03, 0.018, 0.008], [1, 0.55, 0.3], 0.14), at, 0.8 * g); place(thump(150, 0.09, 0.025), at, 0.45 * g)   # a full little plastic cup set down
 def cuppop(at, g, k=0): place(pop(330 + 30 * (k % 3), 0.09), at, 0.9 * g); place(thump(170, 0.1, 0.03), at + 0.02, 0.5 * g); place(modal([1250, 2100], [0.03, 0.02], [1, 0.4], 0.1), at + 0.03, 0.3 * g)   # the lid lets go
@@ -301,7 +304,7 @@ for j in range(12): pageflip(c9 + 0.08 + (wk9 + 0.05 - c9) * j / 11, 0.5, j)
 cue('calendar pages tear off x12', c9 + 0.08); sigh(wk9 + 0.08, 0.38, 125); sigh(wk9 + 0.28, 0.28, 200); thud(wk9 + 0.38, 0.45, 100); cue('both sigh and slump', wk9 + 0.08)
 # ==== 10 THE SALVATION ARMY
 b10, he10, sa10, c10, ke10 = WT(10, 'deal') - 0.25, WT(10, 'help'), WT(10, 'salvation'), WT(10, 'help') - 0.05, WT(10, 'keep') - 0.25
-hl = lambda a, b, g, st: (beds('crowd:160423', a, b, 0.06 * g, 120, 2600, st), beds('hospital:451883', a, b, 0.018 * g, 100, 1500, st), beds('tavern:710082', a, b, 0.025 * g, 150, 2400, st + 10))
+hl = lambda a, b, g, st: (murmur(a, b, 0.06 * g, 120, 2600, st), beds('hospital:451883', a, b, 0.018 * g, 100, 1500, st), beds('tavern:710082', a, b, 0.025 * g, 150, 2400, st + 10))
 hl(S(10) - 0.1, S(11) + 0.1, 1.15, 20); door(S(10), 0.65); trolley(S(10) + 0.05, b10 + 0.15, 1.1, 4); cheer(S(10) + 0.3, 0.45, 1.3); cue('hall doors, trolley train, helpers cheer', S(10))
 cloth(b10 + 0.25, 0.45, 0.3); place(thump(120, 0.14, 0.04), b10 + 0.3, 0.55); sparkle(b10 + 0.32, 0.18)
 for j in range(9): place(wood(700 + 60 * (j % 3)), b10 + 0.45 + 0.19 * j, 0.14)
