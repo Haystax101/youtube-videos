@@ -16,6 +16,11 @@ def _resample(x, sr, SR):
     t = np.arange(int(len(x) * SR / sr)) * sr / SR
     return np.interp(t, np.arange(len(x)), x)
 
+# Freesound recordings never to use (29 Dec 2026): 160423 political rally crowd, 691975 baseball crowd with possible copyrighted
+# music, 178525 pub with indistinct music.
+BANNED = {'160423', '691975', '178525'}
+
+
 class Sfx:
     def __init__(self, SR, seed=0, root=ROOT):
         self.SR, self.root, self.rng, self.cache = SR, root, np.random.default_rng(seed), {}
@@ -26,9 +31,11 @@ class Sfx:
 
     def files(self, folder):
         fs = sorted(glob.glob(os.path.join(self.root, folder, '*.wav')))
-        return [f for f in fs if os.path.relpath(f, self.root) not in self.bad]
+        return [f for f in fs if os.path.relpath(f, self.root) not in self.bad and not os.path.basename(f).split('_')[0] in BANNED]
 
     def load(self, f):
+        if os.environ.get('SFX_LOG'):
+            open(os.environ['SFX_LOG'], 'a').write(os.path.basename(f) + '\n')
         if f not in self.cache:
             x, sr = sf.read(f, dtype='float32'); x = x.mean(1) if x.ndim > 1 else x
             x = _resample(x, sr, self.SR); x = x / (np.abs(x).max() + 1e-9)
