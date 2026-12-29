@@ -222,7 +222,7 @@ window.renderFrame = (t) => {
   const si = shotAt(t), xa = si > 0 && !window.NODRAW ? XF.alpha(S[si], t) : 0;
   if (xa > 0) { renderShot(si - 1, t); XF.grab(); }
   renderShot(si, t); XF.show(xa); if (window.DBGP) console.error('dbg', t, si, cam.position.toArray().map(v => v.toFixed(1)).join(','), cam.fov.toFixed(1));
-  caption(t > 38.9 ? 0 : t); labels(t);
+  caption(t > 38.88 ? 0 : t); labels(t);
 };
 window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, root: c.root, head: c.head, seat: SEAT.get(c) || null })).filter(a => a.root.visible), inside: () => INSIDE.map(f => f()).filter(Boolean) };
 window.DURATION = 41.9; window.SHOTS = S.map(s => s.t);

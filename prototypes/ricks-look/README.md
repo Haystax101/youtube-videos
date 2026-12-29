@@ -210,3 +210,15 @@ All are CC0 in `sfx-v1`, but what is audible in them is a problem (each one's Fr
 
 Use instead: `crowd:264377` (football-match extras) and `cheer:678541` / `cheer:480755` for cheering; `tavern:651364` for chatter, slowed, muffled and layered so no words come through (`murmur` in 045's
 `mixep.py`, `stadium` in 048's).
+
+## Studio finish (test, 29 Dec 2026: not a rule until george says yes)
+`studio.js` puts scanned textures, wear, window sun with real shadows, soft window light, beams, dust, contact shade and a glossy floor on a set that already
+exists; `face2.js` is the richer face (`makeSticky(THREE, { ..., rich: drawRichFace })`, 22 expressions that move through a blink). Both are off unless a page asks.
+- Working example: `prototypes/studio-finish/kitchen.html` (the "studio finish" block) and the kitchen dressing at the top of its `shots.js`. `faces.html` shows every expression.
+- Set per room: sun direction, windows (centre and size), dust box, which materials are wood / wall / marble / cloth / metal, which floor is the `mirror`.
+- Hand props: `ST.wrap(prop, { cls: 'paper' })`, or printed boxes look like stone.
+- Shell walls must not cast shadows (the window is worked out, there is no real hole). The outside view should be brighter than the room.
+- Lids on round eyes stay inside the eye, or they cross glasses.
+- Cost, software rendering with 3 browsers: 30 frames took 123 s against 55 s without, start-up included.
+- Not tested yet: open air, night, weather, crowds.
+Textures: ambientCG (CC0): Wood049, PaintedPlaster017, Concrete034, Asphalt012, Fabric030, Marble012, Ground048, SurfaceImperfections013, Scratches004.

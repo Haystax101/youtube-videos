@@ -5,7 +5,7 @@
 //   3 contact: soft darkening where things meet (from the ink pass's depth, no extra render)
 //   4 glossy floors and worktops: a blurred mirror of the room, and the window's shape in shiny things
 //   5 air: visible beams that people and props block, and drifting specks that light up inside them
-//   6 thin, softer world ink with bright worn edges in place of heavy black lines (characters keep their ink)
+//   (the page also softens the world ink: L.ink.set({ strength: 0.42, color: "#2a1420" }))
 // Everything is a pure function of time, so frames can be rendered in any order on any machine.
 //
 //   import { makeStudio } from '../../prototypes/ricks-look/studio.js';
