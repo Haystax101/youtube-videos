@@ -83,8 +83,10 @@ const W3 = (W, v) => W(v.x, v.y, v.z);
 const BOXC = P_(LB.ticketBox(THREE)), BOX1 = P_(LB.ticketBox(THREE)), BOX2 = P_(LB.ticketBox(THREE));
 const TICKET = P_(LB.ticket(THREE, 0)) /* seed 0 = the six drawn numbers */, BOOK = P_(LB.ruleBook(THREE)), STAMP = P_(LB.stamp(THREE)), CHEQUE = P_(LB.cheque(THREE));
 const BUCKET = P_(LB.bucket(THREE)), ARM = P_(LB.armful(THREE)), TEDDY = P_(LB.teddy(THREE));
-const TAG50 = P_(LB.label(THREE, '$50 PRIZE', { fill: '#ffffff', bg: '#2a8a4a', h: 0.12 })), TAG20 = P_(LB.label(THREE, 'ALL TICKETS $20', { fill: '#ffffff', bg: '#d8261c', h: 0.1 }));
-const tagAt = (s, k01, p) => { s.visible = k01 > 0.01; if (!s.visible) return; s.position.copy(p); s.scale.copy(s.userData.base).multiplyScalar(Math.max(0.001, k01)); };
+// the raffle tags are camera-facing card meshes, not sprites: sprites write no depth, so the focus blur and the people layer cut them up
+const card = (spr) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: spr.material.map, transparent: true, alphaTest: 0.4, toneMapped: false, fog: false, depthTest: false })); m.userData.base = spr.userData.base.clone(); m.userData.card = true; m.userData.inkClass = 'hidden'; m.renderOrder = 9; return m; };
+const TAG50 = P_(card(LB.label(THREE, '$50 PRIZE', { fill: '#ffffff', bg: '#2a8a4a', h: 0.1 }))), TAG20 = P_(card(LB.label(THREE, 'ALL TICKETS $20', { fill: '#ffffff', bg: '#d8261c', h: 0.085 })));
+const tagAt = (s, k01, p) => { s.visible = k01 > 0.01; if (!s.visible) return; s.position.copy(p); s.scale.copy(s.userData.base).multiplyScalar(Math.max(0.001, k01)); if (s.userData.card) { s.scale.z = 1; s.quaternion.copy(cam.quaternion); } s.updateMatrixWorld(true); };
 // a box held in both hands: centred between the palms, turned with the person (box local x across the hands)
 const holdBox = (B, c, yaw, dy = -0.16) => { const m = mid(c); showAt(B, m.add(V(0, dy, 0)), 0, yaw, 0); };
 
@@ -220,7 +222,7 @@ const chequeAt = (t) => { const s = smooth(Tand10 - 0.1, Tpay - 0.2, t); return 
 
 // [11] "It's like buying every ticket in a raffle. You can't lose, as long as the prize is worth more than all the tickets."
 const Tbuy11 = wt(11, 'buying', 0.06), Traffle = wt(11, 'raffle', 0.3), TYou11 = wt(11, 'You', 0.36), Tlose = wt(11, 'lose', 0.42), Tprize = wt(11, 'prize', 0.63), Tworth = wt(11, 'worth', 0.71), Ttick11 = wt(11, 'tickets', 0.88), T12 = TB(12);
-const KP = W3(EW, EM.kid), KY = EM.kidYaw, SP = W3(EW, EM.seller), SY = 0.75, BKT = W3(EW, EM.bucket);
+const KP = W3(EW, EM.kid), KY = EM.kidYaw, SP = W3(EW, EM.seller).add(V(0.08, 0, 0.12)), SY = 0.75, BKT = W3(EW, EM.bucket);
 const scoop = (t) => smooth(Tbuy11 - 0.1, Traffle + 0.15, t);
 // three scoops: the hands dip into the bucket and come back to the chest
 const armAt = (t) => { const k = scoop(t), chest = KP.clone().addScaledVector(FWD(KY), 0.28).add(V(0, 0.96, 0)), dip = BKT.clone().add(V(0, 0.33, 0)), ph = k * 3, f = ph - Math.floor(ph), dk = k >= 1 ? 0 : Math.sin(PI * f) ** 2;
@@ -230,8 +232,8 @@ const kidAct = (t, o = {}) => { const a = armAt(t), c = a.k >= 1 ? a.chest : a.h
   showAt(BUCKET, BKT, 0, 0, 0); BUCKET.userData.set({ fill: 1 - a.k });
   showAt(ARM, mid(KID).add(V(0, 0.02, 0)), 0, KY, 0, Math.max(0.05, Math.min(1, a.k * 1.2))); };
 const sellerAct = (t, o = {}) => { P0(SELLER); const g = o.push ?? 0, tp = o.teddy;
-  SELLER.place(cam, SP, SY, 'idle', o.ex || [[0, 'kind']], t, { k2cam: 0, look3d: o.look ?? 0.5, grip: 0.4, ...(tp && g > 0.01 ? { hl: loc(SP, SY, lerpV(SP.clone().addScaledVector(RIGHT(SY), 0.22).add(V(0, 0.9, 0.12)), tp.clone().add(V(0.16, 0.45, -0.02)), g)), hr: loc(SP, SY, lerpV(SP.clone().addScaledVector(RIGHT(SY), -0.22).add(V(0, 0.9, 0.12)), tp.clone().add(V(0.05, 0.42, -0.17)), g)) } : {}) }); };
-const teddyAt = (t) => { const s = smooth(Tworth - 0.2, Tworth + 0.35, t); return W3(EW, EM.prize).add(V(lerp(0, -0.45, s), 0, lerp(0, 0.16, s))); };
+  SELLER.place(cam, SP, SY, 'idle', o.ex || [[0, 'kind']], t, { k2cam: 0, look3d: o.look ?? 0.5, grip: 0.4, ...(tp && g > 0.01 ? { hl: loc(SP, SY, lerpV(SP.clone().addScaledVector(RIGHT(SY), 0.22).add(V(0, 0.9, 0.12)), tp.clone().add(V(0.16, 0.4, -0.06)), g)), hr: loc(SP, SY, lerpV(SP.clone().addScaledVector(RIGHT(SY), -0.22).add(V(0, 0.9, 0.12)), tp.clone().add(V(0.02, 0.4, -0.16)), g)) } : {}) }); };
+const teddyAt = (t) => { const s = smooth(Tworth - 0.2, Tworth + 0.35, t); return W3(EW, EM.prize).add(V(lerp(0, -0.25, s), 0, lerp(0, 0.12, s))); };
 // B5a: along the raffle table: the kid scoops the bucket empty
 { const t0 = T11 - 0.05, t1 = TYou11 - 0.06, L = [-0.7, 1.0, -0.15];
   shot(t0, 'day', camT(t0, (t) => arcC(EW, t, t0 - 0.2, t1 + 0.2, L, [1.0, 1.95, 2.9], 0.5, 0.3, { fov: 42 }), 'ms'),
@@ -243,13 +245,13 @@ const teddyAt = (t) => { const s = smooth(Tworth - 0.2, Tworth + 0.35, t); retur
     (u, t) => { kidAct(t, { hug: 1, ex: [[0, 'happy'], [Tlose, 'grin']], look: 0.7 }); sellerAct(t, { ex: [[0, 'surprised'], [Tlose, 'shock']], look: 0.3 }); showAt(TEDDY, teddyAt(t), 0, 0.6, 0); },
     O({ place: 'b_fete', focusOn: KID, dofType: 'cu', sunYaw: -1, sunEl: 40 })); }
 // B5c: the seller pushes the teddy over; $50 PRIZE pops on 'prize', ALL TICKETS $20 on 'tickets'
-{ const t0 = Tprize - 0.12, t1 = T12, L = [-0.75, 1.1, -0.15];
-  shot(t0, 'day', camT(t0, (t) => arcC(EW, t, t0 - 0.2, t1 + 0.2, L, [0.9, 1.9, 2.75], 0.45, -0.42, { fov: 42 }), 'ms'),
+{ const t0 = Tprize - 0.12, t1 = T12, L = [-0.62, 1.1, -0.15];
+  shot(t0, 'day', camT(t0, (t) => arcC(EW, t, t0 - 0.2, t1 + 0.2, L, [1.0, 1.9, 2.75], 0.45, -0.42, { fov: 50 }), 'ms', 0),   // no focus blur: the price tags stay crisp
     (u, t) => { kidAct(t, { hug: 1, ex: [[0, 'grin'], [Tworth + 0.3, 'happy']], look: 0.5 }); const tp = teddyAt(t); showAt(TEDDY, tp, 0, 0.6, 0);
-      sellerAct(t, { push: smooth(Tworth - 0.35, Tworth - 0.1, t) * (1 - smooth(Tworth + 0.45, Tworth + 0.8, t)), teddy: tp, ex: [[0, 'worried'], [Tworth, 'kind']], look: 0.4 });
-      tagAt(TAG50, pop(Tprize, t), tp.clone().add(V(0, 0.88, 0))); tagAt(TAG20, pop(Ttick11, t), W3(EW, EM.prize).add(V(-0.5, 0.16, 0.42))); },
+      sellerAct(t, { push: smooth(Tworth - 0.4, Tworth - 0.15, t) * (1 - smooth(Tworth - 0.02, Tworth + 0.3, t)), teddy: tp, ex: [[0, 'worried'], [Tworth, 'kind']], look: 0.4 });
+      tagAt(TAG50, pop(Tprize, t), W3(EW, EM.prize).add(V(-0.22, 0.3, 0.42))); tagAt(TAG20, pop(Ttick11, t), W3(EW, EM.prize).add(V(-0.4, 0.1, 0.42))); },
     O({ place: 'b_fete', focusOn: KID, sunYaw: -1, sunEl: 40 }));
-  fx(Tprize + 0.05, 'sparkle', () => teddyAt(Tprize).add(V(0, 0.9, 0)), 0.5); }
+  fx(Tprize + 0.05, 'sparkle', () => W3(EW, EM.prize).add(V(-0.22, 0.3, 0.42)), 0.5); }
 
 // [12] "Lotteries changed their rules so nobody could do it again. And Mandel retired to a tropical island."
 const Trules12 = wt(12, 'rules', 0.2), Tnobody = wt(12, 'nobody', 0.28), TAnd12 = wt(12, 'And', 0.55), Tretired = wt(12, 'retired', 0.65), Tisland = wt(12, 'island', 0.9), T13 = TB(13);

@@ -207,9 +207,9 @@ const mandelFlat = (t, o = {}) => { const m = FW(0.02, TOP, -0.2), h = o.hands |
   sitAt(MANDEL, FW(FC.x, 0, FC.z), 0, t, { expr: o.expr || 'focus', look: o.look ?? 0.15, k2cam: o.k2cam ?? 0, obj: FM.chairObj, hands: h, grip: 0.5 }); if (o.pen !== false) penIn(PEN_R, MANDEL, 'l', 0); };
 // his wife wipes the table beside him with a cloth (hand sweeping to and fro)
 const CLOTH = P(L.cloth(THREE));
-const wifeCook = (t) => { const p = FW(1.0, 0, -0.62), yaw = -1.75, st = FW(0.5 + 0.09 * Math.sin(t * 3.4), TOP + 0.02, -0.18 + 0.06 * Math.cos(t * 3.4));
+const wifeCook = (t) => { const p = FW(0.84, 0, -0.5), yaw = -1.75, st = FW(0.47 + 0.07 * Math.sin(t * 3.4), TOP + 0.02, -0.22 + 0.05 * Math.cos(t * 3.4));   // close enough that the wiping hand really reaches (QA steady)
   WIFE.place(cam, p, yaw, 'idle', 'kind', t, { k2cam: 0.1, look3d: 0.15, hl: loc(p, yaw, st), grip: 0.4 }); CLOTH.visible = true; CLOTH.position.copy(WIFE.handWorld('l')).setY(TOP + 0.004); CLOTH.rotation.set(0, t * 0.5, 0); };
-const childPlay = (t) => { const p = FW(FM.child.x, 0, FM.child.z), yaw = -2.4, blk = FW(FM.child.x - 0.2, 0.06 + 0.12 * Math.max(0, Math.sin(t * 3.0)), FM.child.z - 0.18);
+const childPlay = (t) => { const p = FW(FM.child.x, 0, FM.child.z), yaw = -2.4, blk = FW(FM.child.x - 0.17, 0.22 + 0.06 * Math.max(0, Math.sin(t * 3.0)), FM.child.z - 0.16);   // a kneeling child's hand reaches down to ~0.19 m only (QA steady)
   CHILD.place(cam, p, yaw, 'kneel', 'happy', t, { k2cam: 0.1, look3d: 0.2, hl: loc(p, yaw, blk), grip: 0.6 }); };
 // A2a (beat 2 - 'economist', 1960s): the flat, wide: Mandel scribbling at the kitchen table under the bulb, his wife stirring a pot, the
 // child playing with blocks; the camera trucks slowly right
@@ -270,7 +270,7 @@ const FRS = [{ p: FW(-0.58, 0, -0.62), yaw: 0.75, drop: () => T.friends4 + 0.1 }
   shot(t0, 'in', raw(t0, (t) => aim(FW, t, t0 - 0.2, t1 + 0.2, [0.5, 1.8, 2.25], [-0.35, 1.62, 1.75], [0.0, 1.02, -0.05], [0.0, 1.02, -0.05], 56, DOF.ms), 'ms'),
     (u, t) => { props0(); FL.userData.papers.userData.slide(1.6); TIN.visible = true; TIN.position.copy(TINP);
       mandelFlat(t, { hands: { l: FW(-0.2, TOP + 0.02, -0.2), r: FW(0.2, TOP + 0.02, -0.2) }, pen: false, expr: 'happy', look: 0.3 });
-      FRS.forEach((f, i) => { const c = FRIENDS[i], td = f.drop(), hk = ease(td - 0.45, td - 0.1, t), over = TINP.clone().add(V(i === 0 ? -0.06 : 0.06, 0.32, 0.02)), rest = f.p.clone().addScaledVector(fwdOf(f.yaw), 0.25).add(V(0, 0.95, 0));
+      FRS.forEach((f, i) => { const c = FRIENDS[i], td = f.drop(), hk = ease(td - 0.45, td - 0.1, t), over = TINP.clone().add(V(i === 0 ? -0.13 : 0.13, 0.26, -0.02)), rest = f.p.clone().addScaledVector(fwdOf(f.yaw), 0.25).add(V(0, 0.95, 0));
         const hw = i < 2 ? rest.clone().lerp(over, hk * (1 - ease(td + 0.15, td + 0.5, t))) : f.p.clone().addScaledVector(fwdOf(f.yaw), 0.3).add(V(0, 1.15 + 0.03 * Math.sin(t * 5), 0));
         c.place(cam, f.p, f.yaw, 'idle', i === 2 ? 'grin' : 'happy', t, { k2cam: 0.1, look3d: 0.3, hl: loc(f.p, f.yaw, hw), grip: 0.6 });
         const cn = COINS[i], fall = clamp((t - td) / 0.22); cn.visible = true; if (t < td || i === 2) { cn.position.copy(c.handWorld('l')).add(V(0, -0.015, 0)); } else { const a = over.clone().add(V(0, -0.04, 0)); cn.position.copy(a).lerp(TINP.clone().add(V(0, 0.09, 0)), fall * fall); if (fall >= 1) cn.visible = false; } cn.rotation.set(t * 9 + i, 0, t * 5); }); },
