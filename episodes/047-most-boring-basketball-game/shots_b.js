@@ -57,7 +57,7 @@ const AW = (x, y, z) => wp(AR, V(x, y, z)), MW = (x, y, z) => wp(MOD, V(x, y, z)
 const clocks = (G, on) => (G.userData.clocks || []).forEach(c => (c.visible = on));
 const RIMX = CB.RIM_X, RIMY = CB.RIM_Y, SEAT = CB.SEAT_H, FZ0 = CB.STAND_Z + 0.3;   // my front-row bench: seat centre z (+z stand), seat top y
 // front-row fans: on my bench (b_court), or on the first step of A's +z stand (seat 1.25, legs tucked behind its front wall)
-const FROW = (G) => (PA && G === G1 ? { y: 0.8, z: 10.8, tuck: true } : { y: 0, z: FZ0, tuck: false });
+const FROW = (G) => (PA && G === G1 ? { y: 0.8, z: 10.66, tuck: true } : { y: 0, z: FZ0, tuck: false });
 const FZ = FROW(G1).z, FY = FROW(G1).y;
 // scoreboard: mine (split-flap, hanging) or A's end-wall board
 const score1 = (q) => { if (!PA) return AR.userData.score(q); const cur = { l: 'FT WAYNE', r: 'MINNEAPOLIS', ls: q.h, rs: q.a, clock: q.clock, text: (q.banner || 0) > 0.4 ? 'LOWEST SCORE EVER' : q.final ? 'FINAL' : '4TH QTR' };
@@ -253,6 +253,11 @@ const BOW = (v) => wp(BOG, v), BOM = BOG.userData.marks;
 const BSTAND = AOFF ? BOW(V(BOM.desk.x + 1.45, 0, BOM.desk.z - 0.35)) : OW(OFF.userData.marks.official.x - 0.15, 0, OFF.userData.marks.official.z);
 const DESK = AOFF ? BOW(BOM.desk) : OW(OFF.userData.marks.deskTop.x, OFF.userData.marks.deskTop.y, OFF.userData.marks.deskTop.z);
 const SEATP = AOFF ? BOW(V(BOM.seat.x, 0, BOM.seat.z - 0.1)) : null, SEATH = AOFF ? BOM.seat.y : 0.48, SHEETP = AOFF ? BOW(BOM.sheet) : DESK.clone().add(V(0.05, 0.012, 0.18));
+// A's office merges its chair into the static mesh, so the overlap check can't treat it as Biasone's seat: mark the small
+// merged pieces around the chair (seat, back, legs) noCheck. Only pieces under 1.2 m whose centre is within 0.8 m of the seat.
+if (AOFF) { AOFF.updateMatrixWorld(true); const cw = BOW(V(BOM.seat.x, BOM.seat.y, BOM.seat.z)), bb = new THREE.Box3(), c = V(0, 0, 0), sz = V(0, 0, 0);
+  AOFF.traverse(o => { if (!o.isMesh) return; bb.setFromObject(o); if (bb.isEmpty()) return; bb.getCenter(c); bb.getSize(sz);
+    if (Math.max(sz.x, sz.y, sz.z) < 1.2 && c.distanceTo(cw) < 0.8) o.traverse(m => { m.userData.noCheck = true; }); }); }
 const SHEET = P_(BB.paper(THREE, { title: 'BOX SCORE', club: 'FT WAYNE 19  MINNEAPOLIS 18', name: 'FINAL' })), PENCIL = P_((() => { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.17, 8), new THREE.MeshStandardMaterial({ color: '#ffc81c', roughness: 0.5 })); m.rotation.x = Math.PI / 2; g.add(m); return g; })());
 const bias = (t, mode) => { const look = smooth(TBias - 0.25, TBias + 0.1, t), wr = mode === 'write' ? Math.sin(t * 14) * 0.03 : 0;
   if (mode === 'read') { place(BIAS, BSTAND, -0.4, 'idle', [[t - 9, 'focus'], [TBias, 'smug']], t, { k2cam: lerp(0.4, 0.7, look), still: true, hl: [-0.16, 1.3, 0.36], hr: [0.16, 1.3, 0.36] }); BIAS.root.updateMatrixWorld(true);
