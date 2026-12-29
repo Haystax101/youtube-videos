@@ -25,6 +25,7 @@
 //     helpers { talkOn (re-arms the three speakers' mouth tracks), wt, lin, raw, arcC, S_, GW (ground-local -> world), hud, batIn, stroke, ballIn, ballAt, inHand, facing, reset, pop,
 //       groundState, bowl(c, t, tRel, o), runBetween(c, t, t0, t1, dir, o), dayAt }, T (key times), bounds }
 import * as DB from '../../prototypes/ricks-look/durban1939.js';
+import * as DBb from '../../prototypes/ricks-look/durban1939b.js';
 
 export async function build(X) {
 const { THREE, V, clamp, lerp, ease, WT, TB, wp, shot, cam, DUR, fx, makeSticky } = X;
@@ -59,7 +60,10 @@ Object.assign(X.P061, { cast: { BAT_E, RUN_E, BAT_SA, RUN_SA, BOWLER, CAP_E, CAP
 
 // ---------------- props ----------------
 const P = (o) => X.addProp(o);
-const BAT = [0, 1, 2].map(() => P(DB.bat(X))), BALL = P(DB.ball(X, 0.07)), CAL = P(DB.calendar(THREE)), LINER = P(DB.liner(THREE)), WATCH = P(DB.pocketWatch(THREE)), TABLE = P(DB.docTable(THREE));
+// the hook liner is agent B's procedural SS GOLDEN CAPE (DBb.linerSet's ship group, built here as our own copy so the two
+// shots never share an object); funnel tops are ship-local. Falls back to the simpler DB.liner if B's module changes.
+const bLiner = () => { try { const S = DBb.linerSet(THREE), sh = S.userData.ship; sh.removeFromParent(); sh.position.set(0, 0, 0); sh.userData.funnels = S.userData.marks.funnels.map(v => v.clone()); sh.userData.bLiner = true; return sh; } catch (e) { console.warn('bLiner fallback', e); return DB.liner(THREE); } };
+const BAT = [0, 1, 2].map(() => P(DB.bat(X))), BALL = P(DB.ball(X, 0.07)), CAL = P(DB.calendar(THREE)), LINER = P(bLiner()), WATCH = P(DB.pocketWatch(THREE)), TABLE = P(DB.docTable(THREE));
 const CARD = P(DB.scorecard(THREE)), STAMP = P(DB.stamp(THREE)), ROLLER = P(DB.roller(THREE)), PLATE = P((() => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.7), new THREE.MeshStandardMaterial({ color: '#f6f2e6', roughness: 0.7, side: THREE.DoubleSide })); g.add(m); g.traverse(q => (q.userData.noCheck = true)); return g; })());
 const SWEAT = [0, 1, 2].map(() => P((() => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.05, 0.42), new THREE.MeshStandardMaterial({ color: '#f2efe6', roughness: 0.9 })); g.add(m); g.traverse(q => (q.userData.noCheck = true)); return g; })()));
 Object.assign(X.P061, { props: { BAT, BALL, CAL, LINER, WATCH, TABLE, CARD, STAMP, ROLLER, PLATE } });
@@ -167,10 +171,10 @@ const calDay = (i) => ['MARCH', String(3 + i)];
   fx(T.twelve0 + 0.05, 'sparkle', () => GW(CALP[0], 2.2, CALP[2] + 0.2), 0.5); }
 // A0d ('and' - beat 1): from the field the batter looks round over his shoulder; behind the pavilion an ocean liner glides past and
 // sounds its horn (steam from the funnel) on 'boat'; he gapes. Craning up slowly so the funnels rise over the pavilion roof
-const LINER_X = -300, LINER_S = 3.0, linerAt = (t) => { LINER.visible = true; LINER.scale.setScalar(LINER_S); LINER.position.copy(GW(LINER_X, -2, lerp(60, -30, clamp((t - T.and0 + 0.4) / 2.8)))); LINER.rotation.set(0, PI / 2, 0); LINER.updateMatrixWorld(true); };
+const LINER_X = -300, LINER_S = 3.0, linerAt = (t) => { LINER.visible = true; LINER.scale.setScalar(LINER.userData.bLiner ? 2.4 : LINER_S); LINER.position.copy(GW(LINER_X, LINER.userData.bLiner ? 3 : -2, lerp(60, -30, clamp((t - T.and0 + 0.4) / 2.8)))); LINER.rotation.set(0, PI / 2, 0); LINER.updateMatrixWorld(true); };
 const funnel = (i) => LINER.localToWorld(LINER.userData.funnels[i].clone());
 { const t0 = B0[3], t1 = B0[4], BP = [BATP.x, 0, BATP.z];
-  shot(t0, 'day', raw(t0, (t) => { const k = lin(t0, t1, t); return { p: GW(BP[0] + lerp(2.9, 2.5, k), lerp(1.35, 1.6, k), BP[2] + lerp(0.35, 0.65, k)), l: GW(-60, lerp(5.5, 8.0, k), BP[2] + lerp(-0.5, -8.0, k)), fov: 44, dof: 0 }; }, 'ws'),
+  shot(t0, 'day', raw(t0, (t) => { const k = lin(t0, t1, t); return { p: GW(BP[0] + lerp(2.9, 2.5, k), lerp(1.35, 1.6, k), BP[2] + lerp(0.35, 0.65, k)), l: GW(-60, lerp(5.5, 8.0, k), BP[2] + lerp(-5, -11, k)), fov: 44, dof: 0 }; }, 'ws'),
     (u, t) => { reset(); linerAt(t); const p = batW(), look = ease(T.and0 - 0.1, T.and0 + 0.3, t);
       BAT_E.place(cam, p, facing(p, lerp(0.2, -0.55, look)), 'idle', [[0, 'focus'], [T.boat0 + 0.05, 'shock']], t, { still: true, k2cam: 0.6, hr: [0.14, 0.95, 0.3], hl: [0.06, 1.05, 0.28] }); BAT_E.head.rotation.z = 0.08 * look; DB.trackPads(BAT_E, cam); batIn(BAT[0], BAT_E, 'r', lerp(STANCE, 0.1, look)); keeper(t, { expr: 'surprised' }); },
     S_('kingsmead', { focusOn: BAT_E, dofType: 'ws', ...gs({ board: BOARD0, clock: clock0, crowd: 0.8, mood: 'stand' }) }));
@@ -181,8 +185,8 @@ const funnel = (i) => LINER.localToWorld(LINER.userData.funnels[i].clone());
 const CAL1 = [6.8, 0, 4.4], calNum = (i) => ['DAY', String(i + 1)];
 const BOARD1 = (t) => ({ title: 'SOUTH AFRICA v ENGLAND', total: cdn(lerp(160, 410, lin(T.b1, T.days1 + 0.3, t))), wkts: 3, ...dayAt(t, T.stops1 - 0.1, T.days1 + 0.25, 1, 5) });
 { const t0 = B1[0], t1 = B1[1], tR = t0 + 1.05, tH = tR + 0.72;
-  shot(t0, 'day', raw(t0, (t) => arcC(GW, t, t0, t1, [3.2, 1.7, -1.5], [10.5, 2.2, 8.5], 0.26, 0.12, { fov: 44, dof: 0, dl: [0, 0.2, 0] }), 'ws'),
-    (u, t) => { reset(); const x = 4 * clamp((t - T.stops1 + 0.1) / (T.days1 + 0.25 - T.stops1 + 0.1)), i = Math.floor(x), f = x - i; CAL.visible = true; CAL.position.copy(GW(...CAL1)); CAL.scale.setScalar(0.75); CAL.rotation.set(0, facing(CAL.position, 0.1), 0); CAL.userData.show(calNum, Math.min(4, i + (f > 0.02 ? 1 : 0)), i >= 4 ? 1 : f < 0.02 ? 1 : f * 1.4); CAL.updateMatrixWorld(true);
+  shot(t0, 'day', raw(t0, (t) => arcC(GW, t, t0, t1, [3.2, 1.7, -1.5], [10.5, 2.2, 8.5], -0.14, 0.12, { fov: 44, dof: 0, dl: [0, 0.2, 0] }), 'ws'),
+    (u, t) => { reset(); const x = 4 * clamp((t - T.stops1 + 0.1) / (T.five1 + 0.08 - T.stops1 + 0.1)), i = Math.floor(x), f = x - i; CAL.visible = true; CAL.position.copy(GW(...CAL1)); CAL.scale.setScalar(0.75); CAL.rotation.set(0, facing(CAL.position, 0.1), 0); CAL.userData.show(calNum, Math.min(4, i + (f > 0.02 ? 1 : 0)), i >= 4 ? 1 : f < 0.02 ? 1 : f * 1.4); CAL.updateMatrixWorld(true);
       bowl(BOWLER, t, tR); const p = batW(); stroke(BAT_SA, BAT[1], p, 0, t, [tH], 'focus', { back: 1.2, thru: -0.3 }); keeper(t); umpireAt(UMP[0], GW(GM.umpire.x, 0, GM.umpire.z), t, 'idle', 'neutral');
       const q = ballFor(t, tH, p, V(0.2, 0, 1).normalize(), { up: 1, out: 6 }); if (q) ballAt(q, t * 30); fielder(FE[0], 1, t); fielder(FE[1], 0, t); },
     S_('kingsmead', { dofType: 'ws', xf: true, ...gs({ board: BOARD1, crowd: 0.5 }) })); }
@@ -210,7 +214,7 @@ const CPX = TBX - 0.75, capE0 = GW(CPX, BY, TBZ + 0.46), capS0 = GW(CPX, BY, TBZ
 const docRest = () => { const d = TABLE.userData.doc; d.position.set(0, 0.794, 0.05); d.rotation.set(-PI / 2, 0, 0); d.scale.setScalar(1); };
 // A2b ('England' - 'agreed'): the two captains stride in from either side to the table
 { const t0 = B2[1], t1 = B2[2];
-  shot(t0, 'day', raw(t0, (t) => arcC(GW, t, t0, t1, [CPX + 0.3, BY + 1.15, TBZ], [TBX + 4.6, BY + 2.9, TBZ + 0.2], 0.16, 0.12, { fov: 48, dof: 0 }), 'ms'),
+  shot(t0, 'day', raw(t0, (t) => arcC(GW, t, t0, t1, [CPX + 0.3, BY + 1.15, TBZ], [TBX + 4.6, BY + 2.9, TBZ + 0.2], 0.09, 0.07, { fov: 48, dof: 0 }), 'ms'),
     (u, t) => { reset(); tableOn(); docRest();
       CAP_E.walkTo(cam, GW(CPX, BY, TBZ + 2.0), capE0, t, t0 - 0.25, t1 - 0.15, PI / 2 + 0.5, 'idle', [[0, 'neutral'], [t1 - 0.3, 'happy']], t, { k2cam: 0.7, step: 0.6 });
       CAP_SA.walkTo(cam, GW(CPX, BY, TBZ - 2.0), capS0, t, t0 - 0.15, t1 - 0.1, PI / 2 - 0.5, 'idle', [[0, 'neutral'], [t1 - 0.3, 'happy']], t, { k2cam: 0.7, step: 0.6 }); },
@@ -244,7 +248,7 @@ const watchFly = (t) => { const u = TH(t), r0 = GW(U3[0] - 0.05, 1.95, U3[2] - 0
 // A3b ('Days' - beat 4): three fielders in a row on the grass sit down one by one on 'Days', 'weeks', 'whatever'; the last lies back
 const SIT3 = [[5.55, 0, 2.1], [6.6, 0, 2.6], [7.65, 0, 3.1]], SITT = [T.Days3, T.weeks3, T.whatever3];
 { const t0 = B3[1], t1 = B3[2];
-  shot(t0, 'day', raw(t0, (t) => { const k = lin(t0, t1, t); return { p: GW(lerp(6.0, 7.1, k), lerp(1.05, 0.9, k), lerp(8.9, 8.5, k)), l: GW(lerp(6.3, 6.9, k), 0.8, 2.6), fov: 44, dof: 0 }; }, 'ws'),
+  shot(t0, 'day', raw(t0, (t) => { const k = lin(t0, t1, t); return { p: GW(lerp(5.7, 7.4, k), lerp(1.05, 0.9, k), lerp(8.9, 8.4, k)), l: GW(lerp(6.1, 7.1, k), 0.8, 2.6), fov: 44, dof: 0 }; }, 'ws'),
     (u, t) => { reset(); FSA.forEach((c, i) => { const p = GW(...SIT3[i]), k = ease(SITT[i] - 0.05, SITT[i] + 0.3, t), ry = facing(p, 0.35 - 0.25 * i);
       if (k <= 0) c.place(cam, p, ry, 'idle', [[0, 'bored']], t, { k2cam: 0.7 });
       else { const lie = i === 2 ? ease(T.whatever3 + 0.55, T.whatever3 + 0.95, t) : 0; c.place(cam, p, ry, lie > 0 ? 'lie' : 'sit', [[0, 'bored'], [SITT[i] + 0.3, i === 2 ? 'sleepy' : 'bored']], t, lie > 0 ? { lie: lerp(0.2, 1.35, lie), seat: 0.2, chin: 0.2, k2cam: 0.6 } : { seat: lerp(0.9, 0.22, k), edge: 0.2, k2cam: 0.7, hl: [-0.24, lerp(0.8, 0.5, k), 0.36], hr: [0.24, lerp(0.8, 0.5, k), 0.36] }); } });

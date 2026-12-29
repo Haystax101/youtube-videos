@@ -170,10 +170,12 @@ const EDR = (t) => Math.round(lerp(132, 219, smooth(Ttwo - 0.2, Tnineteen + 0.25
 // B2c: the two batters run between the wickets, the board total climbing behind
 const TOT = (t) => bd(Math.round(lerp(612, 640, smooth(Tcrept - 0.2, Tcloser2 + 0.3, t))), 4);
 { const t0 = Tand8 - 0.1, L = [BS.x, 1.2, Bz(10)], runT = (t) => clamp((t - t0) / (T9 - t0 + 0.1));
-  shot(t0, 'day', camT(t0, (t) => arcC(GW, t, t0 - 0.2, T9 + 0.2, L, orbit(L, 11, PZ > 0 ? 60 : 240, 5), 0.25, 0.1, { fov: 40 }), 'ws'),
+  shot(t0, 'day', camT(t0, (t) => arcC(GW, t, t0 - 0.2, T9 + 0.2, L, orbit(L, 17, PZ > 0 ? 12 : 192, 8), 0.22, 0.2, { fov: 40 }), "ws"),
     (u, t) => { reset(); const k = runT(t), za = lerp(Bz(1.5), Bz(18), k), zb = lerp(Bz(18), Bz(1.5), k), d = k * 16.5;
-      BATTER.place(cam, GW(BS.x - 0.6, 0, za), bry, 'run', [[0, 'focus']], t, { run: true, dist: d, dir: 0, still: true, k2cam: 0.4 }); batIn(BAT, BATTER, 'r', 0.6);
-      PARTNER.place(cam, GW(BS.x + 0.6, 0, zb), bry + PI, 'run', [[0, 'grin']], t, { run: true, dist: d, dir: 0, still: true, k2cam: 0.4 }); batIn(BAT2, PARTNER, 'r', -0.6);
+      const RB = PA.helpers && PA.helpers.runBetween;
+      if (RB) { RB(BATTER, BAT, t, t0 - 0.05, T9 + 0.05, 0, { x: -0.95, expr: 'focus' }); RB(PARTNER, BAT2, t, t0 - 0.05, T9 + 0.05, 1, { x: 0.95, expr: 'grin' }); }
+      else { BATTER.place(cam, GW(BS.x - 0.95, 0, za), bry, 'run', [[0, 'focus']], t, { run: true, dist: d, dir: 0, still: true, k2cam: 0.4 }); batIn(BAT, BATTER, 'r', 0.6);
+        PARTNER.place(cam, GW(BS.x + 0.95, 0, zb), bry + PI, 'run', [[0, 'grin']], t, { run: true, dist: d, dir: 0, still: true, k2cam: 0.4 }); batIn(BAT2, PARTNER, 'r', -0.6); }
       setBoard(TOT(t)); pads(); },
     O({ place: GPLACE, focusOn: BATTER, dofType: 'ws', ...G({ board: TOT, crowd: 0.8, mood: 'cheer' }) })); }
 
@@ -199,19 +201,13 @@ const B42 = bd(654, 5, { rows: [['EDRICH', 219], ['TO WIN', 42]] });
 // B3c: the captain's pocket watch comes out of his blazer, close-up: the second hand ticks
 const capRy = STANDIN ? Math.atan2(-BALC.x, -BALC.z) : PI / 2, capAt = () => GW(BALC.x + (STANDIN ? 0 : 0.5), BALC.y, BALC.z + (STANDIN ? 0 : -1.7));   // A's balcony faces +x; the doc table (hidden here) stands at z +1
 const balc = () => {};
+// B3d (from 'captain'; the separate watch close-up is gone on the final timing): the captain on the balcony in the rain lifts his pocket watch on 'checked',
+//     looks, then thumbs over his shoulder: "Lads, we've got a boat to catch."
 { const t0 = Tcapt - 0.1;
-  shot(t0, 'rain', camT(t0, (t) => { const c = capAt(), f = V(Math.sin(capRy), 0, Math.cos(capRy)), rt = V(Math.cos(capRy), 0, -Math.sin(capRy)), u = clamp((t - t0) / (TLads - t0)); const l = c.clone().add(V(0, 1.12, 0)).addScaledVector(f, 0.32).addScaledVector(rt, -0.12);
-      return { p: l.clone().addScaledVector(f, lerp(0.75, 0.6, u)).addScaledVector(rt, lerp(-0.1, 0.12, u)).add(V(0, 0.08, 0)), l, fov: 36 }; }, 'cu'),
-    (u, t) => { reset(); balc(); const up = smooth(t0, Tchecked + 0.15, t), op = smooth(Twatch - 0.1, Twatch + 0.15, t);
-      CAPT.place(cam, capAt(), capRy, 'idle', [[0, 'worried'], [Twatch, 'shock']], t, { still: true, k2cam: 0.2, hl: [-0.12, lerp(0.95, 1.13, up), lerp(0.22, 0.34, up)], hr: [0.3, 0.7, 0.1] });
-      const h = CAPT.handWorld('l'); showAt(WATCH, h.add(V(0, 0.04, 0)), -0.25, capRy + 0.1 + 0.15 * (1 - up), 0.05 * Math.sin(t * 2), 2.4); WATCH.userData.set(t * 3, { hours: 4.3 + op * 0.05 }); },
-    O({ place: GPLACE, focusOn: CAPT, dofType: 'cu', ...G({ board: B42, rain: 1, wet: 1, umb: 1, crowd: 0.5 }) })); }
-// B3d: the captain on the balcony in the rain, watch in hand, thumb over his shoulder: "Lads, we've got a boat to catch."
-{ const t0 = TLads - 0.12;
   shot(t0, 'rain', camT(t0, (t) => { const c = capAt(), L = [0, 1.45, 0], W = (x, y, z) => { const cs = Math.cos(capRy), sn = Math.sin(capRy); return c.clone().add(V(x * cs + z * sn, y, -x * sn + z * cs)); }; return arcC(W, t, t0 - 0.2, T10 + 0.2, L, orbit(L, 2.9, -25, 4), 0.38, 0.24, { fov: 38 }); }, 'ms'),
     (u, t) => { reset(); balc(); talkOn(CAPT, 'captain'); const th = smooth(Tboat9 - 0.4, Tboat9 - 0.1, t);
-      CAPT.place(cam, capAt(), capRy, 'idle', [[0, 'stern'], [Tboat9, 'grin']], t, { still: true, k2cam: 0.8, hl: [-0.2, 1.1, 0.32], hr: th > 0 ? [lerp(0.3, 0.22, th), lerp(0.9, 1.62, th), lerp(0.2, -0.12, th)] : [0.3, 0.9 + 0.05 * Math.sin(t * 6), 0.25] });
-      CAPT.body.rotation.z = 0.03 * Math.sin(t * 3.1); const h = CAPT.handWorld('l'); showAt(WATCH, h.add(V(0, 0.03, 0.02)), -0.2, capRy, 0.1 * Math.sin(t * 2.4), 1.8); WATCH.userData.set(t * 3); },
+      const up = smooth(Tchecked - 0.2, Tchecked + 0.15, t) * (1 - 0.6 * smooth(TLads - 0.2, TLads + 0.1, t)); CAPT.place(cam, capAt(), capRy, 'idle', [[0, 'worried'], [Twatch, 'shock'], [TLads, 'stern'], [Tboat9, 'grin']], t, { still: true, k2cam: 0.8, hl: [lerp(-0.2, -0.05, up), lerp(0.8, 1.42, up), lerp(0.15, 0.42, up)], hr: th > 0 ? [lerp(0.3, 0.22, th), lerp(0.9, 1.62, th), lerp(0.2, -0.12, th)] : [0.3, 0.9 + 0.05 * Math.sin(t * 6), 0.25] });
+      CAPT.body.rotation.z = 0.03 * Math.sin(t * 3.1); const h = CAPT.handWorld('l'); showAt(WATCH, h.add(V(0, 0.03, 0.02)), -0.2, capRy, 0.1 * Math.sin(t * 2.4), lerp(1.4, 2.0, up)); WATCH.userData.set(t * 3); },
     O({ place: GPLACE, focusOn: CAPT, ...G({ board: B42, rain: 1, wet: 1, umb: 1, crowd: 0.5 }) })); }
 
 // ================================================================ [10] "You see, the team's ship home left from Cape Town. And Cape Town was a thousand miles away by train."
@@ -223,35 +219,28 @@ const Dm = MM.durban, Cm = MM.cape;
   const camB = (t) => { const c = arcC(MW, t, f0, g1, LB, orbit(LB, 9.4, -8, 52), -0.3, 0.2, { fov: 40 }); return { p: c.p, l: c.l, fov: 40, dof: 0 }; };
   const camC = (t) => { const c = arcC(MW, t, g0, Taway + 0.3, LC, orbit(LC, 17, 90, 62), 0.22, 0.12, { fov: 40 }); return { p: c.p, l: c.l, fov: 40, dof: 0 }; };
   const PATH = FLY.flightPath({ holds: [camA, camB, camC], flights: [{ t0: f0, t1: f1, lift: 1.2, shape: 'arc' }, { t0: g0, t1: g1, lift: 1.5, shape: 'arc' }] });
-  shot(T10 - 0.05, 'in', camT(T10 - 0.05, (t) => PATH.camAt(t), 'ws'), (u, t) => { const dr = smooth(Tthou - 0.3, Taway + 0.15, t);
+  shot(T10 - 0.05, 'in', camT(T10 - 0.05, (t) => PATH.camAt(t), 'ws'), (u, t) => { const dr = smooth(Tthou - 0.3, Taway + 0.05, t);
       MAP.userData.set({ t, route: dr, train: dr > 0.02 ? dr * 0.98 : -1, lab: pop(Tthou, t), ship: pop(Tship + 0.1, t), pd: 1 - smooth(TCape - 0.5, TCape, t) * 0.7, pc: smooth(TCape - 0.3, TCape, t), names: pop(T10 + 0.1, t) }); },
     O({ place: 'b_map', xf: true, fly: PATH, focusOn: null, dofType: 'ws' }));
   fx(TCape + 0.05, 'sparkle', () => MW(Cm.x, 1.2, Cm.z), 0.9); fx(Tthou + 0.05, 'sparkle', () => MW(MM.mid.x, 1.6, MM.mid.z), 1.0); }
-// B4d: crossfade to the platform: the steam train puffs, the guard lifts his whistle
 const PLY = SM.platformY;
-{ const t0 = Taway - 0.05, L = [8, 2.0, 2.2];
-  shot(t0, 'day', camT(t0, (t) => arcC(SW, t, t0 - 0.2, T11 + 0.2, L, [L[0] + 9, 2.5, 2.2], 0.16, 0.14, { fov: 42 }), 'ws'),
-    (u, t) => { reset(); const ch = SW(...STN.userData.train(14).toArray()); LOCOSM.at.copy(ch); LOCOSM.update(t, true); const w = smooth(Tby - 0.1, Tby + 0.15, t);
-      GUARD.place(cam, SW(SM.guard.x + 4, PLY, SM.guard.z + 0.8), PI / 2 + 0.5, 'idle', [[0, 'stern']], t, { still: true, k2cam: 0.6, hl: [-0.25, 0.95, 0.15], hr: [0.15, lerp(1.0, 1.5, w), lerp(0.25, 0.3, w)] });
-      const hh = GUARD.handWorld('r'); showAt(WHISTLE, hh.add(V(0, 0.03, 0.02)), 0, 0, 0, 1.2); },
-    O({ place: 'b_station', xf: true, focusOn: GUARD, dofType: 'ws' }));
-  fx(Tby + 0.2, 'steam', () => GUARD.head.getWorldPosition(V(0, 0, 0)).add(V(0.2, 0.1, 0.2)), 0.35); }
 
 // ================================================================ [11] "Miss that train, and they'd miss the boat. So the two captains shook hands and called it a draw. / Twelve days, and nobody won?"
 const TMiss = wt(11, 'Miss', 0.0), Ttrain11 = wt(11, 'train', 0.07), Tboat = wt(11, 'boat', 0.27), Tshook = wt(11, 'shook', 0.44), Tdraw = wt(11, 'draw', 0.75), TTwelve = wt(11, 'Twelve', 0.8), Tnobody = wt(11, 'nobody', 0.9), Twon = wt(11, 'won', 0.96), T12 = TB(12);
-// B5a: the team runs along the platform with suitcases; the train begins to pull away
-{ const t0 = TMiss - 0.05, t1 = Tboat - 0.3, L = [-6, 1.3, 2.2];
+// B5a (crossfade from the map on 'by'): the guard blows his whistle; the team runs along the platform with suitcases; the train begins to pull away
+{ const t0 = Tby - 0.05, t1 = Tboat - 0.45, L = [-6, 1.3, 2.2];
   shot(t0, 'day', camT(t0, (t) => arcC(SW, t, t0 - 0.2, t1 + 0.2, L, [3.2, 1.7, 2.3], -0.34, 0.36, { fov: 42, dl: [2.5, 0, 0] }), 'ws'),
     (u, t) => { reset(); const mvx = 14 + 4.5 * Math.pow(smooth(Ttrain11 - 0.1, t1 + 1.0, t), 1.6); const ch = SW(...STN.userData.train(mvx).toArray()); LOCOSM.at.copy(ch); LOCOSM.update(t, true);
-      const k = clamp((t - t0) / (t1 - t0 + 0.2)), runners = [CAPT, BATTER, BOWLER, TEAM[0], TEAM[1]];
+      const k = clamp((t - t0 + 0.25) / (t1 - t0 + 0.45)), runners = [CAPT, BATTER, BOWLER, TEAM[0], TEAM[1]];
       runners.forEach((c, i) => { const a = SW(-12 - i * 1.6, PLY, 1.8 + (i % 2) * 0.9), b = a.clone().add(V(9.5, 0, -0.1)); c.place(cam, a.clone().lerp(b, k), PI / 2, 'run', [[0, i % 2 ? 'shock' : 'worried']], t, { run: true, dist: k * 9.5 + i * 0.37, dir: 0, still: true, k2cam: 0.55, hr: [0.46, 0.66, 0.0] });
         const hc = c.handWorld('r'); showAt(CASES[i], hc.add(V(0, 0.02, 0)), 0, 0.1 * Math.sin(t * 9 + i), 0.08 * Math.sin(t * 10 + i * 2), 1); });
       BAT.visible = false; pads();
-      GUARD.place(cam, SW(SM.guard.x - 4.2, PLY, SM.guard.z - 0.45), -PI / 2 + 0.7, 'idle', [[0, 'stern']], t, { still: true, k2cam: 0.6, hr: [0.15, 1.5, 0.3], hl: [-0.5, 1.6 + 0.1 * Math.sin(t * 8), 0.2] }); showAt(WHISTLE, GUARD.handWorld('r').add(V(0, 0.03, 0.02)), 0, 0, 0, 1.2); },
-    O({ place: 'b_station', focusOn: BATTER, dofType: 'ws' })); }
+      GUARD.place(cam, SW(-3.0, PLY, 0.75), PI / 2 - 0.5, 'idle', [[0, 'stern']], t, { still: true, k2cam: 0.6, hr: [0.15, 1.5, 0.3], hl: [-0.5, 1.6 + 0.1 * Math.sin(t * 8), 0.2] }); showAt(WHISTLE, GUARD.handWorld('r').add(V(0, 0.03, 0.02)), 0, 0, 0, 1.2); },
+    O({ place: 'b_station', xf: true, focusOn: BATTER, dofType: 'ws' }));
+  fx(Tby + 0.25, 'steam', () => GUARD.head.getWorldPosition(V(0, 0, 0)).add(V(0.2, 0.1, 0.2)), 0.35); }
 // B5b: crossfade to the liner at the Cape Town quay: the horn blows a jet of steam on 'boat', smoke from both funnels
-{ const t0 = Tboat - 0.3, L = [20, 18, 0];
-  shot(t0, 'day', camT(t0, (t) => arcC(LW, t, t0 - 0.2, Tshook - 0.1, L, [95, 9, 105], 0.2, 0.16, { fov: 40, rise: 3 }), 'ws'),
+{ const t0 = Tboat - 0.45, L = [20, 18, 0];
+  shot(t0, 'day', camT(t0, (t) => arcC(LW, t, t0 - 0.2, Tshook - 0.1, L, [95, 9, 105], 0.5, 0.4, { fov: 40, rise: 5 }), 'ws'),
     (u, t) => { reset(); LIN.userData.shore(0); LM.funnels.forEach((f, i) => { FUNSM[i].at.copy(LW(f.x, f.y, f.z)); FUNSM[i].update(t + i * 1.7, true); }); const hk = t > Tboat - 0.08 && t < Tboat + 0.9; HORN.at.copy(LW(LM.horn.x, LM.horn.y, LM.horn.z)); HORN.update(t - Tboat, hk); },
     O({ place: 'b_liner', xf: true, focusOn: null, dofType: 'ws' })); }
 // B5c: back at the ground in the rain: the two captains shake hands; DRAW slams onto the frame on 'draw'
@@ -267,7 +256,7 @@ const TMiss = wt(11, 'Miss', 0.0), Ttrain11 = wt(11, 'train', 0.07), Tboat = wt(
     O({ place: GPLACE, focusOn: CAPT, ...G({ board: B42, rain: 1, wet: 1, umb: 1, crowd: 0.5 }) }));
   fx(Tdraw + 0.04, 'impact', () => lensAt(540, 520, 1.6), 0.4); }
 // B5d: the batter, pads on, arms out in the rain: "Twelve days, and nobody won?"
-{ const t0 = TTwelve - 0.12, L = [BS.x - 1.2, 1.5, Bz(6)];
+{ const t0 = TTwelve - 0.02, L = [BS.x - 1.2, 1.5, Bz(6)];
   shot(t0, 'rain', camT(t0, (t) => arcC(GW, t, t0 - 0.2, T12 + 0.2, L, orbit(L, 2.8, PZ > 0 ? 25 : 205, 3), -0.38, 0.28, { fov: 38 }), 'ms'),
     (u, t) => { reset(); talkOn(BATTER, 'batter'); const o = smooth(TTwelve - 0.1, TTwelve + 0.25, t), sh = smooth(Tnobody - 0.1, Twon, t);
       BATTER.place(cam, GW(L[0], 0, L[2]), bry + 0.2, 'idle', [[0, 'surprised'], [Tnobody, 'shock']], t, { still: true, k2cam: 0.85, hl: [lerp(-0.28, -0.62, o), lerp(0.85, 1.35 + 0.1 * sh, o), 0.25], hr: [lerp(0.28, 0.62, o), lerp(0.85, 1.35 + 0.1 * sh, o), 0.25] });
@@ -284,12 +273,12 @@ const kidsPose = (t, o = {}) => { const fl = o.flop || 0;
   KIDS[2].place(cam, NW(KP[2].x, 0, KP[2].z), 0.1, 'sit', [[0, 'sleepy']], t, { seat: NM.sofaSeat, edge: 0.2, still: true, k2cam: 0.7, hl: [-0.25, 0.75, 0.25], hr: [0.25, 0.75, 0.25] }); KIDS[2].head.rotation.z = 0.25 + 0.06 * Math.sin(t * 1.4); KIDS[2].seat = LNG; };
 // B6a: the board game marathon: a kid rolls the dice on 'game'; on 'lasted all weekend' the clock hands race and the calendar flips FRI SAT SUN
 { const t0 = T12 - 0.05, L = [0.1, 0.75, 0.6];
-  shot(t0, 'in', camT(t0, (t) => arcC(NW, t, t0 - 0.2, Tand12 + 0.2, L, orbit(L, 3.4, 18, 22), 0.34, 0.22, { fov: 42, dl: [0.3, 0.2, -0.5] }), 'ms'),
-    (u, t) => { reset(); const cl = smooth(Tlasted - 0.1, Tweekend + 0.4, t); LNG.userData.set({ t, clock: 9 + 50 * cl, cal: 2 * smooth(Tlasted, Tweekend + 0.3, t), roll: clamp((t - Tgame + 0.1) / 0.5) }); kidsPose(t, { roll: Tgame - 0.1 }); },
+  shot(t0, 'in', camT(t0, (t) => arcC(NW, t, t0 - 0.2, Tweekend + 0.1, L, orbit(L, 3.4, 18, 22), 0.34, 0.22, { fov: 42, dl: [0.3, 0.2, -0.5] }), 'ms'),
+    (u, t) => { reset(); const cl = smooth(Tlasted - 0.25, Tweekend + 0.02, t); LNG.userData.set({ t, clock: 9 + 50 * cl, cal: 2 * smooth(Tlasted - 0.15, Tweekend, t), roll: clamp((t - Tgame + 0.1) / 0.5) }); kidsPose(t, { roll: Tgame - 0.1 }); },
     O({ place: 'b_lounge', xf: true, focusOn: KIDS[0] }));
   fx(Tgame + 0.35, 'sparkle', () => NW(0.24, TT + 0.1, 0.42), 0.3); }
 // B6b: mum in the doorway, hands on hips, then points at the clock on 'says'
-{ const t0 = Tand12 - 0.1, L = [NM.mum.x - 0.2, 1.55, NM.mum.z + 0.4];
+{ const t0 = Tweekend - 0.05, L = [NM.mum.x - 0.2, 1.55, NM.mum.z + 0.4];
   shot(t0, 'in', camT(t0, (t) => arcC(NW, t, t0 - 0.2, Tits + 0.2, L, orbit(L, 3.3, -12, 0), -0.36, 0.24, { fov: 40 }), 'ms'),
     (u, t) => { reset(); LNG.userData.set({ t, clock: 11.5 + 0.02 * (t - t0), cal: 2 }); kidsPose(t); const pt = smooth(Tsays - 0.25, Tsays, t);
       MUM.place(cam, NW(NM.mum.x, 0, NM.mum.z + 0.42), 0.2, pt > 0 ? 'idle' : 'hips', [[0, 'stern'], [Tsays, 'angry']], t, pt > 0 ? { still: true, k2cam: 0.75, hr: [lerp(0.3, 0.6, pt), lerp(0.9, 1.55, pt), lerp(0.1, 0.35, pt)], hl: [-0.3, 0.95, 0.05] } : { k2cam: 0.75 });
@@ -308,9 +297,9 @@ const gry = Math.atan2(-GATE.x, -GATE.z), gf = V(Math.sin(gry), 0, Math.cos(gry)
 const GTW = (x, y, z) => GW(GATE.x + x * gr.x + z * gf.x, GATE.y + y, GATE.z + x * gr.z + z * gf.z);
 const gateOn = (q) => { showAt(GATEP, GW(GATE.x, GATE.y, GATE.z), 0, gry, 0, 1); GATEP.userData.set(q); };
 // B7a: the empty ground at dusk; the groundsman walks out through the gates and swings them shut
-{ const t0 = T13 - 0.05, L = [0, 1.8, 0];
+{ const t0 = wt(13, 'after', 0.05) + 0.1, L = [0, 1.8, 0];
   shot(t0, 'dusk', camT(t0, (t) => arcC(GTW, t, t0 - 0.2, Tplay + 0.2, L, [3.5, 2.4, 11.5], 0.6, 0.5, { fov: 42 }), 'ws'),
-    (u, t) => { reset(); const k = clamp((t - t0) / (Tnobody13 - t0 + 0.3)), cl = smooth(Tnobody13, Tdared + 0.2, t); gateOn({ open: 1 - cl, sign: 0, lock: 0 });
+    (u, t) => { reset(); const k = clamp((t - t0 + 0.6) / (Tnobody13 - t0 + 0.9)), cl = smooth(Tnobody13, Tdared + 0.2, t); gateOn({ open: 1 - cl, sign: 0, lock: 0 });
       if (k < 1) GMAN.place(cam, GTW(0, 0, -3).lerp(GTW(0.2, 0, 1.6), k), gry, 'walk', [[0, 'neutral']], t, { dist: k * 4.6, dir: 0, still: true, k2cam: 0.6 });
       else GMAN.place(cam, GTW(0.2 + 0.5 * cl, 0, 1.6), gry + PI - 0.4, 'idle', [[0, 'neutral'], [Tdared, 'sad']], t, { still: true, k2cam: 0.6, hr: [0.45, 1.05, 0.4], hl: [-0.3, 0.9, 0.2] });
       setBoard(B42); },
