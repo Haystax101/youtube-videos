@@ -219,6 +219,8 @@ function renderShot(si, t) {
     lightCast([ch], lk, d, { shadow: true, blob: 0.12, rimK: 0.95 }); }
   scene.updateMatrixWorld(true);
   if (window.NODRAW) return;
+  // the back-of-head card is not drawn from the front, so keep it out of the blur mask too (it left a sharp strip beside the face)
+  for (const h of HEADBACK) { h.getWorldDirection(HN); h.userData.noDepth = HN.dot(HP.copy(cam.position).sub(h.getWorldPosition(HQ))) < 0; }
   ST.frame(t, G, P, { focus: L.lensPass.get().focus });
   L.render();
 }
@@ -230,6 +232,9 @@ window.renderFrame = (t) => {
 };
 window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, root: c.root, head: c.head, seat: SEAT.get(c) || null })).filter(a => a.root.visible), inside: () => INSIDE.map(f => f()).filter(Boolean) };
 window.DURATION = DUR; window.SHOTS = S.map(s => s.t);
+CAST.forEach(c => c.head.traverse(o => { const m = o.material; if (m && m.map && m.alphaTest > 0) m.userData.preCut = 0.5; }));
+const HEADBACK = CAST.flatMap(c => { const out = []; c.head.traverse(o => { if (o.isMesh && o.material && o.material.alphaTest > 0 && Math.abs(o.rotation.y - Math.PI) < 1e-6) out.push(o); }); return out; }), HN = V(0, 0, 0), HP = V(0, 0, 0), HQ = V(0, 0, 0);
+if (HEADBACK.length !== CAST.length) throw new Error('head back cards ' + HEADBACK.length + ' for ' + CAST.length);
 // ---------- studio finish ----------
 const FLC = new THREE.Color('#e8f0ff'); let cur_ = null;
 const ST = await makeStudio(THREE, { L, scene, cam, sun, Pass, FullScreenQuad }), lightCast = castLight(THREE, { width: 0.009, taper: true });

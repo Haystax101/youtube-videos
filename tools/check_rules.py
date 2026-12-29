@@ -14,6 +14,7 @@ from pathlib import Path
 BANNED = set(re.findall(r'\d+', re.search(r'^BANNED = \{(.*?)\}', (Path(__file__).resolve().parent.parent / 'pipeline' / 'sfxlib.py').read_text(), re.M | re.S).group(1)))
 CHANNELS = ('world_of_how', 'moss_films', 'sluth')
 FROM = {'episodes': 65, 'dark': 31}
+STUDIO_FROM = {'episodes': 70, 'dark': 31}   # studio finish on every new Short (george, 29 Dec 2026); 065 and 069 were already being built
 MONTHS = 'january|february|march|april|june|july|august|september|october|november|december'
 YEAR = r'\b(?:(?:sixteen|seventeen|eighteen|nineteen) (?:hundred|oh|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b|twenty (?:oh|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b|two thousand (?:and )?\w+)'
 DATE = re.compile(rf'\b(?:{MONTHS})\b|{YEAR}|\b1[5-9]\d\d\b|\b20[0-3]\d\b', re.I)
@@ -101,6 +102,10 @@ def file_problems(ep, s):
             out.append(('FAIL', 'characters speak but nothing on the page moves their mouths (c.setTalk, see "Characters who speak their own lines")'))
         if 'makeSticky(' in src and not re.search(r'castLight\(|sceneLight\(', src):
             out.append(('FAIL', 'flat characters are not lit by their scene: use castLight from prototypes/ricks-look/scenelight.js (RULEBOOK.md section 6)'))
+        if 'makeSticky(' in src:
+            w = where(ep); lvl = 'FAIL' if w and w[1] >= STUDIO_FROM[w[0]] else 'WARN'
+            if not re.search(r'makeStudio\(', src): out.append((lvl, 'the sets have no studio finish (textures, shaped light, air): use makeStudio from prototypes/ricks-look/studio.js (RULEBOOK.md section 6)'))
+            if 'drawRichFace' not in src and 'people3d.js' not in src: out.append((lvl, 'plain faces: give makeSticky rich: drawRichFace from prototypes/ricks-look/face2.js (RULEBOOK.md section 6)'))
         if 'inside' not in src: out.append(('WARN', 'window.QA.inside is missing: list everything the story puts into something, so the contact check can test it'))
     return out
 

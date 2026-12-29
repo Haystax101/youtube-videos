@@ -211,14 +211,19 @@ All are CC0 in `sfx-v1`, but what is audible in them is a problem (each one's Fr
 Use instead: `crowd:264377` (football-match extras) and `cheer:678541` / `cheer:480755` for cheering; `tavern:651364` for chatter, slowed, muffled and layered so no words come through (`murmur` in 045's
 `mixep.py`, `stadium` in 048's).
 
-## Studio finish (test, 29 Dec 2026: not a rule until george says yes)
+## Studio finish (every new Short since 29 Dec 2026)
 `studio.js` puts scanned textures, wear, window sun with real shadows, soft window light, beams, dust, contact shade and a glossy floor on a set that already
-exists; `face2.js` is the richer face (`makeSticky(THREE, { ..., rich: drawRichFace })`, 22 expressions that move through a blink). Both are off unless a page asks.
-- Working example: `prototypes/studio-finish/kitchen.html` (the "studio finish" block) and the kitchen dressing at the top of its `shots.js`. `faces.html` shows every expression.
+exists; `face2.js` is the richer face (`makeSticky(THREE, { ..., rich: drawRichFace })`, 22 expressions that move through a blink). Both are off unless a page asks, and `tools/check_rules.py` fails a new Short whose page doesn't.
+- **Template: `episodes/067-struck-by-lightning-seven-times/storm.html`** with its `shots.js`. `LOOK` holds nine kinds of light (dawn, storm, night, dusk, day, stage, room, cabin, gallery): each shot names one, and the sky, sun, fog, windows and character light follow.
+- `blueridge.js`: open-air sets with grass, trees, rocks and puddles, a wooden room, a museum, and `weather(X)` (bolts, sparks, rain, burning hair).
+- One room only: `prototypes/studio-finish/kitchen.html` (an existing baked set dressed up). `prototypes/studio-finish/faces.html` shows every expression.
 - Set per room: sun direction, windows (centre and size), dust box, which materials are wood / wall / marble / cloth / metal, which floor is the `mirror`.
 - Hand props: `ST.wrap(prop, { cls: 'paper' })`, or printed boxes look like stone.
 - Shell walls must not cast shadows (the window is worked out, there is no real hole). The outside view should be brighter than the room.
 - Lids on round eyes stay inside the eye, or they cross glasses.
 - Cost, software rendering with 3 browsers: 30 frames took 123 s against 55 s without, start-up included.
-- Not tested yet: open air, night, weather, crowds.
+- A full 62 s Short takes about 20 minutes on 8 GitHub runners.
+- Outdoors keep `haze: 0`, or the whole picture washes out. Damp lightning flashes on bright looks.
+- Grass and bolts need `userData.noContact`, or the leg check counts them.
+- A `guard` WARN from `tools/qa.py` can mean ground and faces turned black for a second or more (one GitHub runner did it in 067, and nothing failed): look at those frames, delete that chunk and render it again.
 Textures: ambientCG (CC0): Wood049, PaintedPlaster017, Concrete034, Asphalt012, Fabric030, Marble012, Ground048, SurfaceImperfections013, Scratches004.
