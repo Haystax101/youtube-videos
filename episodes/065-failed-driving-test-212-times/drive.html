@@ -37,7 +37,7 @@ import * as K from '../../prototypes/ricks-look/kit.js';
 import * as CAM from '../../prototypes/ricks-look/cam.js';
 import { makeFX } from '../../prototypes/ricks-look/fx.js';
 import * as TONE from '../../prototypes/ricks-look/tone.js';
-import { sceneLight } from '../../prototypes/scene-light/scenelight.js';
+import { castLight } from '../../prototypes/ricks-look/scenelight.js';
 import * as P3 from '../../prototypes/ricks-look/people3d.js';
 import * as FLY from '../../prototypes/ricks-look/flights.js';
 import * as A from '../../prototypes/ricks-look/assets.js';
@@ -177,7 +177,7 @@ function labels(t) { const b1 = TL.beats[1];
 
 // ---------- per frame ----------
 // sun on the street, and the softer, cooler light under a car roof
-const SCL = new Map(), CH_DAY = { tint: [1.0, 0.975, 0.93], amb: '#a9a6d2', rim: '#fff0c4', lit: [1.45, 1.36, 1.2], shade: [0.6, 0.55, 0.8], side: 0.24, form: 0.9, rimK: 1 }, CH_CAR = { tint: [0.9, 0.9, 0.95], amb: '#9a98c8', rim: '#fff0c4', lit: [1.2, 1.16, 1.14], shade: [0.52, 0.5, 0.74], side: 0.26, form: 0.95, rimK: 0.7 };
+const lightCast = castLight(THREE), CH_CAR = { tint: [0.9, 0.9, 0.95], amb: '#9a98c8', rim: '#fff0c4', lit: [1.2, 1.16, 1.14], shade: [0.52, 0.5, 0.74], side: 0.26, form: 0.95, rimK: 0.7 };
 const shotAt = (t) => { let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k].t) i = k; return i; };
 S.forEach((s, i) => { s.len = (S[i + 1] ? S[i + 1].t : DUR) - s.t; if (s.camf.sec) { const f = s.camf; s.secCam = true; s.dofType = s.dofType || f.type; s.camf = (un) => f(un * s.len); } });
 CAM.limitWhips(S, 0);
@@ -219,8 +219,8 @@ function poseShot(si, t) {
   if (IG) { indoorEnv(IG, s.place); sdir = IG.userData.sunDir.clone(); headT = IG.userData.light.head || 'interior'; TONE.applyShadow(sun, TP, 9);
     const rc = IG.position.clone(); sun.target.position.copy(rc); sun.position.copy(rc).add(sdir.clone().multiplyScalar(60)); }
   renderer.toneMappingExposure = (IG ? (IG.userData.light.env.exp ?? (TONE.PRESETS.interior && TONE.PRESETS.interior.env.exp) ?? 1) : ENV[envName].exp) * (1 + (flash || 0)) * (s.expMul || 1);
-  if (!window.OLDLIGHT) CAST.forEach(ch => { if (!ch.root.visible) return; let S = SCL.get(ch); if (!S) SCL.set(ch, S = sceneLight(THREE, ch)); const car = ch.seat && /^car_(?!car_concept)/.test(ch.seat.name); S.set({ ...(car ? CH_CAR : CH_DAY), dir: sdir.clone() }); });   // lit by the scene (george 29 Dec: yes, on all new Shorts)
-  else CAST.forEach(ch => { if (ch.root.visible) ch.setLight(headT, { sun: sdir, cardShadow: !!(s.cardShadow ?? G.userData.cardShadow) }); });
+  const inCar = (ch) => ch.seat && /^car_(?!car_concept)/.test(ch.seat.name), LO = { shadow: true, blob: 0.12 };
+  lightCast(CAST.filter(ch => !inCar(ch)), IG ? 'interior' : envName, sdir, LO); lightCast(CAST.filter(inCar), CH_CAR, sdir, LO);   // lit by the scene (george 29 Dec: yes, on all new Shorts)
 }
 let shotNow = 0;
 const MB = FLY.motionBlur({ THREE, gl: document.getElementById('gl'), camAt: (t) => S[shotNow].fly.camAt(t), shutter: (t) => (S[shotNow].fly ? S[shotNow].fly.shutter(t) : 0), renderAt: (t) => renderShot(shotNow, t) });
