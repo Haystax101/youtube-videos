@@ -23,7 +23,7 @@ recorded shutter (camera/478191):
 Place beds (SCENES table below): FLAT (his night-time flat: room tone office/750799 low, a fridge hum (tones), the TV
 football match: cheer/400589 through a TV speaker (band-limited, softened), a far referee's whistle (tone-built), a far
 ship's horn on "Liverpool"), COPS (the cyber unit: office/750799 room tone, equipment hum and fan (tones), sparse
-keyboards, quiet chatter (crowd/160423 softened), mouse clicks, a far desk-phone trill), COURT (Crown Court: a low
+keyboards, a second office room recording (crowd/160423 dropped 29 Dec: it is a political rally), mouse clicks, a far desk-phone trill), COURT (Crown Court: a low
 murmur, room tone, paper rustles, far steps, a bench creak).
 NEAR-SILENCE from "can" in "Nobody can touch us!" (~20.4 s) to "But French and Dutch police" (21.38 s): music silent,
 beds and effects at HUSH, then the HARD boom on "But" (ungated).
@@ -462,7 +462,7 @@ def beds():
             if not hushed(t, 1.0): place(far(whistle(rng.uniform(0.3, 0.7)), 3), t, 0.012)
             t += rng.uniform(5.0, 9.0)
     for a, b in PLACES['cops']:   # the cyber unit: room tone, hum + fan, sparse keyboards, quiet chatter, clicks, a far phone
-        bedrec('office', '750799', a, b, 0.18); bedrec('crowd', '160423', a, b, 0.07, soft=6)
+        bedrec('office', '750799', a, b, 0.18); bedrec('office', '865566', a, b, 0.06, soft=4)
         place(fade(hum(b - a + 0.3, 50, 150, wob=0.007), 0.25), a, 0.4 * 0.1)
         t = a + rng.uniform(0.4, 1.0)
         while t < b - 0.6:
@@ -473,7 +473,7 @@ def beds():
             else: place(far(deskphone(0.6), 6), t, 0.012)
             t += rng.uniform(1.0, 2.2)
     for a, b in PLACES['court']:   # Crown Court: low murmur, room tone, papers, steps, a creak
-        bedrec('crowd', '160423', a, b, 0.06, soft=8); bedrec('office', '750799', a, b, 0.14)
+        bedrec('office', '750799', a, b, 0.14)
         t = a + rng.uniform(0.6, 1.4)
         while t < b - 0.8:
             r_ = rng.random()
