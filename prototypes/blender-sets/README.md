@@ -28,3 +28,11 @@ Sets ready to use: `dressing1959` (dressing room), `rink1959` (ice rink with a p
 3. Things that must move or change (scoreboard digits, crowd bob, red lamps) stay separate objects or live planes on the page: see `PLATES`, `CROWD` and `reds` in 045's `shots.js`.
 4. **Credits:** models baked into a set are NOT listed by `A.creditLines()`. Add their CC BY lines to the video description by hand. For `dressing1959`: both lines in
    `clip/CREDITS.txt`. For any other set, look up each `S.model('name')` in `../ricks-look/models/catalog.js`.
+
+## Sets from episodes 050 and 051 (all original geometry, no credits owed)
+Made in the cloud with the official Blender 5.3.1 Linux build and `bset_cloud.py` (fonts in `fonts/`, Cycles CPU denoise patched inside each set script).
+- `road1904` (street1904.py) and `country1904`: seamless 40 m tiles of a dusty 1904 main street and an orchard lane; the road runs along x, so they chain end to end.
+- `chemist1904`: chemist's shop counter. `stadium1904`: 1904 Olympic finish, packed grandstand, podium area.
+- `car1904` + `car1904wheel` + `car1904bonnet`: open touring car, put together by `car1904.js` (wheels turn, bonnet opens).
+- `barbados1994` (`barbados1994.js` adds grass, goals, nets, digits, flags): small Caribbean football ground with a full stand.
+- `quiz1994` (`quiz1994.js` adds lamps and scores): TV quiz stage.

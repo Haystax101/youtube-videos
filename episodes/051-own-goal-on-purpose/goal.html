@@ -162,6 +162,10 @@ function labels(t) { const b1 = TL.beats[1];
 // ---------- per frame ----------
 const shotAt = (t) => { let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k].t) i = k; return i; };
 S.forEach((s, i) => { s.len = (S[i + 1] ? S[i + 1].t : DUR) - s.t; if (s.camf.sec) { const f = s.camf; s.secCam = true; s.dofType = s.dofType || f.type; s.camf = (un) => f(un * s.len); } });
+// slow arc round the subject on held shots (george, 28 Dec: more motion), so the background slides past; tracking shots already move. s.arc = degrees a second (0 = none)
+S.forEach((s, i) => { const f = s.camf, A = f(0.45).l, B = f(0.55).l, v = Math.hypot(B.x - A.x, B.z - A.z) / (0.1 * s.len); if (s.arc === 0 || (s.arc == null && v > 0.45)) return;
+  const rate = Math.sign(s.arc || (i % 2 ? 1 : -1)) * Math.min(Math.abs(s.arc || 6), 16 / s.len) * D2R, UP = new THREE.Vector3(0, 1, 0);
+  s.camf = (un) => { const c = f(un); c.p.sub(c.l).applyAxisAngle(UP, rate * (un - 0.5) * s.len).add(c.l); return c; }; });
 CAM.limitWhips(S, 0);
 const KICKS = S.flatMap(s => s.kicks || []);
 const XF = CAM.crossfader(document.getElementById('xf'), document.getElementById('gl'));
