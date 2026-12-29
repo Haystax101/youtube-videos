@@ -181,3 +181,13 @@ the flat cast).
 - `rugby.js`: rugby players, referee, coaches and doctors in the sticky style, ball, rule book, scoreboard cards, and actions (`run`, `tackle`, `pile`, `dive`, `tug`, `slump`). API in its header.
 - **Slow arc** (`ARC` in 048's `ruck.html` and 049's `blood.html`): every held shot also drifts round its subject at about 5 deg/s, so near and far slide past each other. It took 048 from
   56% nearly still frames to 29%. Per shot: `noArc: true` where a wall or prop is close to the lens (049's doorway), `arcLim: 4` where the framing is tight. After changing it, look at the last frame of every shot.
+
+## Sound recordings NOT TO REUSE (29 Dec 2026)
+All are CC0 in `sfx-v1`, but what is audible in them is a problem (each one's Freesound page says so). Read a recording's page (`https://freesound.org/s/ID/`) before using it as a bed.
+- `crowd:160423`: a 2012 Mexico City election crowd shouting political slogans.
+- `crowd:691975`: a baseball stadium; the recordist warns that copyrighted music is audible.
+- `tavern:178525`: a London pub with music in the background.
+- `cheer:400589`: a chanted word.
+
+Use instead: `crowd:264377` (football-match extras) and `cheer:678541` / `cheer:480755` for cheering; `tavern:651364` for chatter, slowed, muffled and layered so no words come through (`murmur` in 045's
+`mixep.py`, `stadium` in 048's).

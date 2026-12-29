@@ -177,8 +177,8 @@ def curve(a, b, base, lifts):   # level over time: base = [(t, level), ...] ease
 def stadium(a, b, g=1.0, base=None, lifts=(), fi=0.3, fo=0.4, hi=1.0, start=0.0):   # 80,000 people: a wide steady roar + chatter; each lift brings in a second, louder, brighter crowd with single voices in it
     a = max(0.0, a); lv, up = curve(a, b, base or [(a, 1)], lifts); n = len(lv); rms = lambda x, l, h: (lambda y: y / (np.sqrt(np.mean(y ** 2)) + 1e-9))(band(x[:n], l, h * hi))
     # base = two offsets of a packed room's chatter plus distant cheering; lifts = several cheering crowds slowed to sound bigger, and a deep slow one under them.
-    # Not used on purpose: crowd:160423 (a real political chant), crowd:691975 (stadium organ), cheer:400589 (a chanted word)
-    for ref, st, r, l, h, k0, k1 in (('tavern:178525', 5 + start, 0.86, 110, 1800, 0.034, 0.010), ('tavern:178525', 47 + start, 0.74, 100, 1500, 0.030, 0.006), ('crowd:264377', 1 + start, 0.7, 140, 1500, 0.018, 0.022),
+    # Not used on purpose: see NOT TO REUSE in prototypes/ricks-look/README.md (crowd:160423, crowd:691975, tavern:178525, cheer:400589)
+    for ref, st, r, l, h, k0, k1 in (('tavern:651364', 5 + start, 0.86, 110, 1800, 0.034, 0.010), ('tavern:651364', 47 + start, 0.74, 100, 1500, 0.030, 0.006), ('crowd:264377', 1 + start, 0.7, 140, 1500, 0.018, 0.022),
                                  ('crowd:264377', 9, 0.82, 170, 3000, 0.0, 0.045), ('cheer:678541', 1 + start, 0.8, 180, 3000, 0.003, 0.05), ('cheer:480755', 0.3, 0.78, 160, 2600, 0.0, 0.03), ('cheer:678541', 12, 0.66, 110, 1900, 0.0, 0.04)):
         x = loop(ref, st, b - a, r)
         if x is not None: x = taps(x, 1.1, 0.5, 14, int(st * 10), 1800)[:n]; put(bed, fade(rms(np.pad(x, (0, max(0, n - len(x)))), l, h) * (k0 * lv + k1 * up), fi, fo), a, g)
@@ -248,7 +248,7 @@ def rattle(at, g): [place(clink(2300 + 300 * j, 0.12), at + 0.05 * j, 0.2 * g) f
 def crackcomic(at, g): rec('bones:763612', at, 0.6 * g, 0.1, 200, 4000, r=0.6); place(wood(380), at, 0.5 * g)
 def room(a, b, g=1.0, start=0.0, crowd=1.0, fi=0.2, fo=0.2):   # the dressing room: a low lamp hum, room air, the stadium through the wall
     beds('hum:432712', a, b, 0.045 * g, 90, 1200, start, fi, fo); beds('hospital:451883', a, b, 0.03 * g, 100, 1400, start + 8, fi, fo)
-    if crowd: beds('tavern:178525', a, b, 0.04 * g * crowd, 80, 600, start, fi, fo, 0.8); beds('crowd:264377', a, b, 0.03 * g * crowd, 80, 700, (start * 0.7) % 15, fi, fo, 0.7)
+    if crowd: beds('tavern:651364', a, b, 0.04 * g * crowd, 80, 600, start, fi, fo, 0.8); beds('crowd:264377', a, b, 0.03 * g * crowd, 80, 700, (start * 0.7) % 15, fi, fo, 0.7)
 def drip(at, g, f=900): place(pop(f, 0.05), at, g)
 
 # ==== HOOK: knocks on the door, begging, the cutter
