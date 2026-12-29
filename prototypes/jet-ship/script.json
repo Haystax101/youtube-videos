@@ -1,0 +1,18 @@
+{
+  "title": "Test clip: this pilot landed his fighter jet on a cargo ship",
+  "style": "set3d", "look": "ricks", "noGary": true,
+  "narrator_engine": "chatterbox",
+  "voices": { "narrator": "am_michael", "pilot": "bm_lewis" },
+  "speed": 1.2, "cb_speed": 1.2, "tail": 0.5,
+  "music": { "mood": "none" },
+  "beats": [
+    { "id": "hook", "hold": 0.05, "hook": true, "lines": [ { "text": "This pilot landed his fighter jet on a cargo ship, because he couldn't find his own." } ] },
+    { "id": "lost", "hold": 0.05, "lines": [ { "text": "His radio was dead, and he had minutes of fuel left." } ] },
+    { "id": "spot", "hold": 0.05, "lines": [ { "text": "Then he spotted a ship, stacked with flat metal boxes." } ] },
+    { "id": "skid", "hold": 0.05, "lines": [ { "text": "He made it. But the jet slid backwards, straight into a florist's van." } ] },
+    { "id": "sorry", "hold": 0.05, "lines": [ { "text": "Um. Sorry about the van!", "speaker": "pilot", "cb_exaggeration": 0.5 } ] }
+  ],
+  "experiment": { "facts": [
+    { "claim": "6 June 1983: Sub-Lieutenant Ian Watson, low on fuel with a dead radio, could not find HMS Illustrious and landed his Sea Harrier on containers aboard the Spanish ship Alraigo", "source": "Wikipedia, Alraigo incident" },
+    { "claim": "The jet slid backwards on the slick containers and hit a delivery van bound for a florist in Tenerife", "source": "Smithsonian Air & Space, Oldies & Oddities: The Alraigo Incident" } ] }
+}

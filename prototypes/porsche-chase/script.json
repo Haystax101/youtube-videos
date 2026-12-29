@@ -1,0 +1,20 @@
+{
+  "title": "Test clip: this man stole a Porsche, then told the police where to find him",
+  "style": "set3d", "look": "ricks", "noGary": true,
+  "narrator_engine": "chatterbox",
+  "voices": { "narrator": "am_michael", "driver": "bm_daniel" },
+  "speed": 1.2, "cb_speed": 1.2, "tail": 0.5,
+  "music": { "mood": "none" },
+  "beats": [
+    { "id": "hook", "hold": 0.05, "hook": true, "lines": [ { "text": "This man stole a white Porsche, then told the police where he'd be driving it." } ] },
+    { "id": "laps", "hold": 0.05, "lines": [ { "text": "Every night he raced around the same square, and their little cars couldn't catch him." } ] },
+    { "id": "crowd", "hold": 0.05, "lines": [ { "text": "Thousands came out to cheer." } ] },
+    { "id": "buses", "hold": 0.05, "lines": [ { "text": "So the police blocked the road with buses." } ] },
+    { "id": "uhoh", "hold": 0.5, "lines": [ { "text": "Um. That bus is new.", "speaker": "driver", "cb_exaggeration": 0.5 } ] },
+    { "id": "hid", "hold": 0.05, "lines": [ { "text": "He crashed. But the crowd helped him escape." } ] }
+  ],
+  "experiment": { "facts": [
+    { "claim": "Belgrade, September 1979: Vlada Vasiljevic stole a white Porsche 911 Targa belonging to tennis player Ivko Plecevic and raced round Slavija square for about ten nights", "source": "Serbian Wikipedia, Beogradski Fantom; Motorpasion" },
+    { "claim": "He announced on the radio when he would pass, and crowds gathered to watch him get away", "source": "Motorpasion; stil.kurir.rs (some accounts only)" },
+    { "claim": "Police blocked the exits with buses, he hit one, and got away into the crowd; he was arrested later after a tip-off", "source": "Motorpasion; Serbian press accounts. Crowd size varies by source" } ] }
+}
