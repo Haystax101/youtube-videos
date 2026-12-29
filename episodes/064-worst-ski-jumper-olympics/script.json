@@ -43,6 +43,7 @@
    "id": "train",
    "hold": 0.05,
    "label": "*6* PAIRS OF SOCKS",
+   "labelAt": "six",
    "lines": [
     {
      "text": "He sleeps in his mum's car. His boots are borrowed, and so big that he has to wear six pairs of socks."
@@ -147,6 +148,7 @@
    "id": "rule",
    "hold": 0.05,
    "label": "*NEW RULE*",
+   "labelAt": "rule",
    "lines": [
     {
      "text": "The Olympics didn't want another one. So they made a rule. Now you have to finish near the top in big competitions before they'll let you in."

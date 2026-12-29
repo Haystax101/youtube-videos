@@ -18,7 +18,8 @@ canvas{position:absolute;inset:0}
 <script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
 </head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><canvas id="xf" width="1080" height="1920"></canvas><canvas id="ovl" width="1080" height="1920"></canvas><div id="lab"></div><div id="chip"><span></span></div><div id="cap"><span></span></div></div>
 <script type="module">
-// 052 The most hated ball in cricket: Ricks look on the Blender-baked MCG (prototypes/ricks-look/mcg1981.js). Page plumbing of 045/053, one fixed sun per set.
+// 063 He brought a metal bat to a cricket match: Ricks look on the baked stadium (prototypes/ricks-look/mcg1981.js) with the metal bat and cast of metalbat.js.
+// shots_a.js = beats 0-7, shots_b.js = beats 8-14. Page plumbing of 052.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -110,21 +111,22 @@ function fromCam(g, c, fov = 40, wMul = 1) { const p = wp(g, c.p), l = wp(g, c.l
   return { tg: l, w: 2 * D * Math.tan(hf / 2) * wMul, yaw: Math.atan2(d.x, d.z) / D2R, elev: Math.asin(d.y / D) / D2R, fov }; }
 const B2 = 2 / 30;
 const FX = makeFX(THREE, scene);
-const fx = (T, type, atf, size = 1) => FX.add({ T, type, at: atf, size, shot: S.length - 1 });
+const fx = (T, type, atf, size = 1) => FX.add({ T, type, at: atf, size, shot: S[S.length - 1] });
 const yawTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 const headOf = (c) => () => c.head.getWorldPosition(V(0, 0, 0));
 const shinOf = (c) => () => c.root.localToWorld(V(0.1, 0.35, 0.1));
 
 // ================= SHOTS =================
-// shots.js: all 15 beats.
+// shots_a.js: beats 0-7, shots_b.js: beats 8-14. window.ONLY = 'a' | 'b' loads one of them.
 // Each exports async build(X) and pushes its shots with X.shot() in time order. Sets are placed 4 km apart by X.addSet.
 const X = { THREE, scene, cam, W, H, DUR, TL, SCRIPT, WORDS, V, clamp, lerp, ease, clean, WT, TB, D2R, RY, K, CAM, TONE, makeSticky, inkClass, at,
-  SETS, M_, wp, mk, mki, BEASTS, PROPS, CAST, std, frame, place, walkTo, S, shot, HEADUP, hold, fromCam, B2, FX, fx, yawTo, headOf,
+  INSIDE: [], LABELAT: {}, SETS, M_, wp, mk, mki, BEASTS, PROPS, CAST, std, frame, place, walkTo, S, shot, HEADUP, hold, fromCam, B2, FX, fx, yawTo, headOf,
   addSet(name, g) { g.position.set(SETX, 0, 0); SETX += 4000; SETS[name] = g; scene.add(g); g.updateMatrixWorld(true); return g; },
   addCast(c) { inkClass(c.root, 'occluder'); scene.add(c.root); c.root.visible = false; CAST.push(c); return c; },
   addBeast(b) { b.traverse(o => (o.userData.noCheck = true)); scene.add(b); b.visible = false; BEASTS.push(b); return b; },
   addProp(o) { scene.add(o); o.visible = false; PROPS.push(o); return o; } };
-for (const m of ['./shots.js']) await (await import(m + '?v=' + Date.now())).build(X);
+for (const m of ['./shots_a.js', './shots_b.js'].filter(m => !window.ONLY || m === `./shots_${window.ONLY}.js`)) await (await import(m)).build(X);
+S.sort((a, b) => a.t - b.t);
 for (let i = 1; i < S.length; i++) if (S[i].t < S[i - 1].t) throw new Error(`shots out of order at ${i}: ${S[i].t} < ${S[i - 1].t}`);
 
 // ---------- camera fit (pull in front of occluders) ----------
@@ -154,7 +156,7 @@ function caption(t) { let ci = -1; WORDS.forEach((w, i) => { if (t >= w.s - 0.08
 const HOOKL = (SCRIPT.beats[0].label || '').replace(/\*(.+?)\*/g, '<b>$1</b>');
 function labels(t) { const b1 = TL.beats[1];
   if (t < b1.start - 0.1) { if (labEl.innerHTML !== HOOKL) labEl.innerHTML = HOOKL; const k = clamp(t / 0.18); labEl.style.opacity = 1; labEl.style.transform = `scale(${0.94 + 0.06 * k})`; } else labEl.style.opacity = 0;
-  let txt = '', k = 0; TL.beats.forEach((b, i) => { const lb = SCRIPT.beats[i] && SCRIPT.beats[i].label, st = b.start, ln = 1.9;
+  let txt = '', k = 0; TL.beats.forEach((b, i) => { const lb = SCRIPT.beats[i] && SCRIPT.beats[i].label, st = X.LABELAT[i] ?? b.start, ln = 1.9;
     if (i > 0 && lb && t >= st - 0.05 && t < st + ln) { txt = lb; k = clamp((t - st + 0.05) / 0.15) * clamp((st + ln - t) / 0.2); } });
   const html = txt.replace(/\*(.+?)\*/g, '<b>$1</b>'); if (chipEl.innerHTML !== html) chipEl.innerHTML = html; chipEl.style.opacity = txt ? 1 : 0; chipEl.style.transform = `scale(${0.6 + 0.4 * k})`; }
 
@@ -181,7 +183,7 @@ function renderShot(si, t) {
   CAM.applyKick(cam, CAM.kickAt(t, KICKS));
   cam.updateMatrixWorld(true); if (G.userData.update) G.userData.update(t, s);   // after the camera is set: sets that cull by camera distance must see THIS frame's camera (frames render out of order)
   s.act(un, t);
-  const { flash } = FX.update(t, si) || { flash: 0 };
+  const { flash } = FX.update(t, S[si]) || { flash: 0 };
   L.whip(0, 0);
   const fwd = cam.getWorldDirection(V(0, 0, 0)), who = s.focusOn, eye = who && who.root.visible ? who.head.getWorldPosition(V(0, 0, 0)) : c.l;
   let dofT = s.dofType; if (s.dofSeq) for (const [tt, ty] of s.dofSeq) if (t >= tt) dofT = ty;
@@ -196,16 +198,18 @@ function renderShot(si, t) {
   renderer.toneMappingExposure = (IG ? (IG.userData.light.env.exp ?? (TONE.PRESETS.interior && TONE.PRESETS.interior.env.exp) ?? 1) : ENV[envName].exp) * (1 + (flash || 0)) * (s.expMul || 1);
   CAST.forEach(ch => { if (ch.root.visible) ch.setLight(headT, { sun: sdir, cardShadow: !!G.userData.baked, blob: G.userData.baked ? 0.12 : undefined }); });
   scene.updateMatrixWorld(true);
+  for (const h of HEADBACK) { h.getWorldDirection(HN); h.userData.noDepth = HN.dot(HP.copy(cam.position).sub(h.getWorldPosition(HQ))) < 0; }
   if (window.NODRAW) return;
   L.render();
 }
+const HEADBACK = CAST.flatMap(c => { const out = []; c.head.traverse(o => { if (o.isMesh && o.material && o.material.alphaTest > 0 && Math.abs(o.rotation.y - Math.PI) < 1e-6) out.push(o); }); return out; }), HN = V(0, 0, 0), HP = V(0, 0, 0), HQ = V(0, 0, 0);
 window.renderFrame = (t) => {
   const si = shotAt(t), xa = si > 0 && !window.NODRAW ? XF.alpha(S[si], t) : 0;
   if (xa > 0) { renderShot(si - 1, t); XF.grab(); }
   renderShot(si, t); XF.show(xa); if (window.DBGP) console.error('dbg', t, si, cam.position.toArray().map(v => v.toFixed(1)).join(','), cam.fov.toFixed(1));
   caption(t); labels(t);
 };
-window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: c.name || 'c' + i, root: c.root, head: c.head, seat: c.seatOf || null })).filter(a => a.root.visible), inside: () => X.inside ? X.inside() : [] };
+window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: c.name || 'c' + i, root: c.root, head: c.head, seat: c.seatOf || null })).filter(a => a.root.visible), inside: () => [...X.INSIDE.map(f => f()).filter(Boolean), ...(X.inside ? X.inside() : [])] };
 window.DURATION = DUR; window.SHOTS = S.map(s => s.t);
 const SKIP = [SKY, CLOUDS, ...CAST.map(c => c.root), ...Object.values(SETS).flatMap(g => g.userData.skipTone || [])];
 window.TONE_WRAPPED = TN.wrapScene(scene, { skip: SKIP });

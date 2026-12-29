@@ -18,10 +18,10 @@ canvas{position:absolute;inset:0}
 <script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
 </head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><canvas id="xf" width="1080" height="1920"></canvas><canvas id="ovl" width="1080" height="1920"></canvas><div id="lab"></div><div id="chip"><span></span></div><div id="cap"><span></span></div></div>
 <script type="module">
-// "This man broke a world record on a washing machine bike" (Graeme Obree, 1993-96). Ep 058 on the Ricks-look template
-// (episodes/023-borrowed-ammo via 057): sRGB chain, world ink, lens DOF, two-tone light, rigged 3D people (generic, not likenesses),
+// "The best plane ticket ever sold" (a lifetime first-class pass, 1987-2008). Ep 062 on the Ricks-look template
+// (episodes/023-borrowed-ammo via 058): sRGB chain, world ink, lens DOF, two-tone light, rigged 3D people (generic, not likenesses),
 // held shots with linear camera moves, 5 f crossfades on place / time changes, a few blur flights, no whips. Sets and cast: built by
-// shots_a.js (beats 0-6) / shots_b.js (beats 7-14); reusable sets in prototypes/ricks-look/obree1993.js and obree1993b.js.
+// shots_a.js (beats 0-5) / shots_b.js (beats 6-14), which share X.P062; sets in prototypes/ricks-look/airpass1987.js and airpass1987b.js.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -121,7 +121,7 @@ const FX = makeFX(THREE, scene);
 const fx = (T, type, atf, size = 1) => FX.add({ T, type, at: atf, size, shot: S.length - 1 });
 const yawTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 const headOf = (c) => () => c.head.getWorldPosition(V(0, 0, 0));
-// shots_a.js beats 0-6 (hook, the hour record, rich teams, 1993 flat, washing-machine bearings, the tuck, Norway record)   shots_b.js beats 7-14 (rival, bans, Superman, rule book, toaster cake, museum, CTA)
+// shots_a.js beats 0-5 (hook, 1987 deal, price, sandwich, strangers, 10,000 flights)   shots_b.js beats 6-14 (cost, forever, the catch, Mr Bag, letter, buffet, court, payoff, CTA)
 
 // ================= SHOTS =================
 // Each exports async build(X) and pushes its shots with X.shot() in time order. Sets are placed 4 km apart by X.addSet.
@@ -161,7 +161,7 @@ function caption(t) { let ci = -1; WORDS.forEach((w, i) => { if (t >= w.s - 0.08
 const HOOKL = (SCRIPT.beats[0].label || '').replace(/\*(.+?)\*/g, '<b>$1</b>');
 function labels(t) { const b1 = TL.beats[1];
   if (t < b1.start - 0.1) { if (labEl.innerHTML !== HOOKL) labEl.innerHTML = HOOKL; const k = clamp(t / 0.18); labEl.style.opacity = 1; labEl.style.transform = `scale(${0.7 + 0.3 * k})`; } else labEl.style.opacity = 0;
-  let txt = '', k = 0; TL.beats.forEach((b, i) => { const lb = SCRIPT.beats[i] && SCRIPT.beats[i].label, st = b.start, ln = 1.9;
+  let txt = '', k = 0; TL.beats.forEach((b, i) => { const lb = SCRIPT.beats[i] && SCRIPT.beats[i].label, st = (X.LABELAT && X.LABELAT[i]) || b.start, ln = 1.9;
     if (i > 0 && lb && t >= st - 0.05 && t < st + ln) { txt = lb; k = clamp((t - st + 0.05) / 0.15) * clamp((st + ln - t) / 0.2); } });
   const html = txt.replace(/\*(.+?)\*/g, '<b>$1</b>'); if (chipEl.innerHTML !== html) chipEl.innerHTML = html; chipEl.style.opacity = txt ? 1 : 0; chipEl.style.transform = `scale(${0.6 + 0.4 * k})`; }
 

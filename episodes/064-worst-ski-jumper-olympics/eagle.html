@@ -18,10 +18,11 @@ canvas{position:absolute;inset:0}
 <script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
 </head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><canvas id="xf" width="1080" height="1920"></canvas><canvas id="ovl" width="1080" height="1920"></canvas><div id="lab"></div><div id="chip"><span></span></div><div id="cap"><span></span></div></div>
 <script type="module">
-// "This man broke a world record on a washing machine bike" (Graeme Obree, 1993-96). Ep 058 on the Ricks-look template
-// (episodes/023-borrowed-ammo via 057): sRGB chain, world ink, lens DOF, two-tone light, rigged 3D people (generic, not likenesses),
-// held shots with linear camera moves, 5 f crossfades on place / time changes, a few blur flights, no whips. Sets and cast: built by
-// shots_a.js (beats 0-6) / shots_b.js (beats 7-14); reusable sets in prototypes/ricks-look/obree1993.js and obree1993b.js.
+// "This man was the worst ski jumper at the Olympics" (Calgary 1988). Ep 064 on the Ricks-look template
+// (episodes/023-borrowed-ammo via 058): sRGB chain, world ink, lens DOF, two-tone light, flat cast (makeSticky, generic, no likenesses),
+// held shots with linear camera moves, 5 f crossfades on place / time changes, no whips. Sets and cast: shots_a.js (beats 0-6) and
+// shots_b.js (beats 7-15); reusable sets in prototypes/ricks-look/skijump1988.js and skijump1988b.js. Shared things live on X.P064.
+// Per shot (o): shadowHalf (m, wider sun shadow), sunDir (fixed V3), sunYaw / toneYaw / sunEl, noFit, focusOn, dofType, xf, fly, expMul.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -54,7 +55,7 @@ const D2R = Math.PI / 180, RY = (d) => d * D2R;
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 6000);
 const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass }, exposure: 1.0, sat: 1.08, warm: 0.0, bloom: 0.32, srgb: true, ink: true, lens: true, grade: window.GRADE ?? 'neutral' });
-const renderer = L.renderer; L.bloomPass.threshold = 0.96; L.bloomPass.strength = 0.28;
+const renderer = L.renderer; L.bloomPass.threshold = 1.3; L.bloomPass.strength = 0.22;
 const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#ffe3b8', 3.2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025;
 { const sc = sun.shadow.camera; sc.left = sc.bottom = -12; sc.right = sc.top = 12; sc.near = 1; sc.far = 200; } scene.add(sun, sun.target);
@@ -66,10 +67,13 @@ scene.fog = new THREE.Fog('#d4e2f0', 120, 2600);
 { const g = JSON.parse(JSON.stringify(TONE.PRESETS.golden)); Object.assign(g.env, { fog: ['#e8c89a', 60, 900], exp: 1.0 }); TONE.PRESETS.dust = g; }
 const PE = (n) => { const P = TONE.PRESETS[n], e = P.env; return { top: e.top, mid: e.mid, horizon: e.horizon, glow: e.glow, fog: e.fog, hemi: e.hemi, sun: e.sun, fill: e.fill, exp: e.exp, env: e.envI, lamps: e.lamps, tone: n }; };
 { const g = JSON.parse(JSON.stringify(TONE.PRESETS.day)); Object.assign(g.env, { top: '#2a66d0', mid: '#5f9cec', horizon: '#cfe2f6', fog: ['#b8d4f0', 220, 3600], hemi: ['#cfe4ff', '#5a86c8', 1.25], sun: ['#fff1d6', 2.6], exp: 0.74 }); TONE.PRESETS.snow = g; }
+{ const g = JSON.parse(JSON.stringify(TONE.PRESETS.day)); Object.assign(g.env, { top: '#3b86ea', mid: '#7dbcf8', horizon: '#ffeccf', glow: '#ffd79a', fog: ['#bcd6f6', 160, 3200], hemi: ['#cfe4ff', '#7fa0d8', 1.25], sun: ['#ffeccb', 2.6], exp: 0.86 });
+  g.tone = { ...g.tone, lit: [1.5, 1.4, 1.24], shade: [0.46, 0.56, 0.86], term: 0.16, lambert: 0.42, sideK: 0.9, spec: 0.3 }; g.sunEl = 24; TONE.PRESETS.ski = g; }
 // 'gloom' (late dusk) and 'night' presets kept for outdoor shots; X.ENV exposes them to the shot modules
 { const g = JSON.parse(JSON.stringify(TONE.PRESETS.golden)); Object.assign(g.env, { top: '#232a6a', mid: '#5a4f8f', horizon: '#c98a86', glow: '#ff9a66', fog: ['#6f6492', 40, 900], hemi: ['#a9a6dc', '#3a3456', 1.15], sun: ['#ffa47a', 1.1], fill: 0.35, exp: 0.95, lamps: 0.8 });
   g.tone = { lit: [0.98, 0.72, 0.7], shade: [0.2, 0.2, 0.5], lift: [0.03, 0.025, 0.06], term: 0.1, lambert: 0.35, sideK: 0.82 }; g.head = [0.92, 0.82, 0.86]; g.sunEl = 5; TONE.PRESETS.gloom = g; }
-const ENV = { day: PE('day'), golden: PE('golden'), dust: PE('dust'), snow: PE('snow'), gloom: PE('gloom'), night: PE('night') };
+{ const g = JSON.parse(JSON.stringify(TONE.PRESETS.night)); Object.assign(g.env, { top: '#141a5c', mid: '#2c3f9c', horizon: '#6f7fd0', glow: '#ffc07a', fog: ['#4a5ab8', 40, 420], hemi: ['#b9c6ff', '#6a6ac0', 1.5], sun: ['#ffd9a0', 2.4], fill: 0.6, exp: 1.02, lamps: 1 }); g.tone = { lit: [1.42, 1.22, 0.98], shade: [0.42, 0.46, 0.92], lift: [0.03, 0.03, 0.07], term: 0.12, lambert: 0.3, sideK: 0.88, spec: 0.35 }; g.head = [1, 0.96, 0.92]; g.sunEl = 38; TONE.PRESETS.lampnight = g; }
+const ENV = { lampnight: PE('lampnight'), day: PE('day'), golden: PE('golden'), dust: PE('dust'), snow: PE('snow'), ski: PE('ski'), gloom: PE('gloom'), night: PE('night') };
 const ENVMAPS = {};
 function envMapFor(name) { if (!ENVMAPS[name]) { SKY.material.userData.set(ENV[name]); ENVMAPS[name] = K.envFrom(THREE, renderer, SKY); } return ENVMAPS[name]; }
 const LZ = V(0, 0, 1), LX = V(1, 0, 0), LY = V(0, 1, 0);
@@ -121,11 +125,11 @@ const FX = makeFX(THREE, scene);
 const fx = (T, type, atf, size = 1) => FX.add({ T, type, at: atf, size, shot: S.length - 1 });
 const yawTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 const headOf = (c) => () => c.head.getWorldPosition(V(0, 0, 0));
-// shots_a.js beats 0-6 (hook, the hour record, rich teams, 1993 flat, washing-machine bearings, the tuck, Norway record)   shots_b.js beats 7-14 (rival, bans, Superman, rule book, toaster cake, museum, CTA)
+// shots_a.js beats 0-6 (hook, plasterer, car and socks, glasses, hospital, tower, jump)   shots_b.js beats 7-15 (landing, love, mystery, loophole, race, rule, payoff, CTA)
 
 // ================= SHOTS =================
 // Each exports async build(X) and pushes its shots with X.shot() in time order. Sets are placed 4 km apart by X.addSet.
-const X = { ENV, P3, FLY, A, THREE, scene, cam, W, H, DUR, TL, SCRIPT, WORDS, V, clamp, lerp, ease, clean, WT, TB, D2R, RY, K, CAM, TONE, makeSticky, inkClass, at,
+const X = { ENV, P3, FLY, A, THREE, scene, cam, W, H, DUR, TL, SCRIPT, WORDS, V, clamp, lerp, ease, clean, WT, TB, D2R, RY, K, CAM, TONE, makeSticky, wordsTrack, inkClass, at,
   SETS, M_, wp, mk, mki, BEASTS, PROPS, CAST, std, frame, place, walkTo, S, shot, HEADUP, hold, fromCam, B2, FX, fx, yawTo, headOf,
   addSet(name, g) { g.position.set(SETX, 0, 0); SETX += 4000; SETS[name] = g; scene.add(g); g.updateMatrixWorld(true); return g; },
   addCast(c) { inkClass(c.root, c.is3d ? 'silhouette' : 'occluder'); scene.add(c.root); c.root.visible = false; CAST.push(c); return c; },
@@ -161,7 +165,7 @@ function caption(t) { let ci = -1; WORDS.forEach((w, i) => { if (t >= w.s - 0.08
 const HOOKL = (SCRIPT.beats[0].label || '').replace(/\*(.+?)\*/g, '<b>$1</b>');
 function labels(t) { const b1 = TL.beats[1];
   if (t < b1.start - 0.1) { if (labEl.innerHTML !== HOOKL) labEl.innerHTML = HOOKL; const k = clamp(t / 0.18); labEl.style.opacity = 1; labEl.style.transform = `scale(${0.7 + 0.3 * k})`; } else labEl.style.opacity = 0;
-  let txt = '', k = 0; TL.beats.forEach((b, i) => { const lb = SCRIPT.beats[i] && SCRIPT.beats[i].label, st = b.start, ln = 1.9;
+  let txt = '', k = 0; TL.beats.forEach((b, i) => { const sb = SCRIPT.beats[i] || {}, lb = sb.label, st = sb.labelAt ? WT(i, sb.labelAt) : b.start, ln = sb.labelAt && TL.beats[i + 1] ? Math.min(1.9, TL.beats[i + 1].start - st) : 1.9;   // labelAt: the word the chip pops on
     if (i > 0 && lb && t >= st - 0.05 && t < st + ln) { txt = lb; k = clamp((t - st + 0.05) / 0.15) * clamp((st + ln - t) / 0.2); } });
   const html = txt.replace(/\*(.+?)\*/g, '<b>$1</b>'); if (chipEl.innerHTML !== html) chipEl.innerHTML = html; chipEl.style.opacity = txt ? 1 : 0; chipEl.style.transform = `scale(${0.6 + 0.4 * k})`; }
 
@@ -175,7 +179,9 @@ const XF = CAM.crossfader(document.getElementById('xf'), document.getElementById
 // Flights (flights.js): a shot with s.fly = FLY.flightPath(...) and camf (sec) -> path.camAt(s.t + sec) renders through MB (real motion blur).
 function renderShot(si, t) {
   P3.steady(CAST, t, S[si].t, (tt) => poseShot(si, tt)); poseShot(si, t); P3.settle(CAST); scene.updateMatrixWorld(true);
-  if (!window.NODRAW) L.render();
+  // the back-of-head card is not drawn from the front: keep it out of the blur mask too (it left a sharp strip beside faces)
+  for (const h of HEADBACK) { h.getWorldDirection(HN); h.userData.noDepth = HN.dot(HP.copy(cam.position).sub(h.getWorldPosition(HQ))) < 0; }
+  if (!window.NODRAW) { const f = S[si].inkFade ? S[si].inkFade(t) : [120, 400]; L.ink.set({ fadeNear: f[0], fadeFar: f[1] }); L.render(); }
 }
 function poseShot(si, t) {
   const s = S[si], u = t - s.t, len = s.len, un = clamp(u / len);
@@ -197,15 +203,15 @@ function poseShot(si, t) {
   const fwd = cam.getWorldDirection(V(0, 0, 0)), who = s.focusOn, eye = who && who.root.visible ? who.head.getWorldPosition(V(0, 0, 0)) : c.l;
   let dofT = s.dofType; if (s.dofSeq) for (const [tt, ty] of s.dofSeq) if (t >= tt) dofT = ty;
   CAM.dofCall(L, Math.max(0.3, eye.clone().sub(cam.position).dot(fwd)), c.dof ?? CAM.DOFPX[dofT] ?? 0, 0);
-  SKY.position.copy(cam.position); CLOUDS.position.set(cam.position.x * 0.9, 0, cam.position.z * 0.9); CLOUDS.visible = !IG && !G.userData.noClouds;
-  const TP = TONE.PRESETS[ENV[envName].tone]; const half = TONE.applyShadow(sun, TP, c.far ? 34 : c.p.distanceTo(c.l) > 20 ? 26 : 9), sc = s.fly ? s.fly.camAt(s.sunT ?? s.t) : c;   // one sun for a whole flight stretch
-  const dir = TONE.sunDir(THREE, sc.p, sc.l, TP, { side: Math.sign(s.sunYaw ?? 1) || 1, yaw: s.toneYaw, el: s.sunEl }); CLOUDS.children[0] && CLOUDS.children[0].userData.mat && CLOUDS.children[0].userData.mat.userData.set({ sunDir: dir });
-  SKY.material.uniforms.sd && SKY.material.uniforms.sd.value.copy(dir); const f = snapFocus(c.l.clone(), dir, half); sun.target.position.copy(f); sun.position.copy(f).add(dir.clone().normalize().multiplyScalar(80));
-  let headT = envName === 'dust' ? [1, 0.92, 0.8] : 'day', sdir = dir;
+  SKY.position.copy(cam.position); CLOUDS.position.set(cam.position.x * 0.9, G.userData.cloudY || 0, cam.position.z * 0.9); CLOUDS.visible = !IG && !G.userData.noClouds;
+  const TP = TONE.PRESETS[ENV[envName].tone]; const half = TONE.applyShadow(sun, TP, s.shadowHalf ?? (c.far ? 34 : c.p.distanceTo(c.l) > 20 ? 26 : 9)), sc = s.fly ? s.fly.camAt(s.sunT ?? s.t) : c;   // one sun for a whole flight stretch
+  const dir = s.sunDir ? s.sunDir.clone() : TONE.sunDir(THREE, sc.p, sc.l, TP, { side: Math.sign(s.sunYaw ?? 1) || 1, yaw: s.toneYaw, el: s.sunEl }); CLOUDS.children[0] && CLOUDS.children[0].userData.mat && CLOUDS.children[0].userData.mat.userData.set({ sunDir: dir });
+  SKY.material.uniforms.sd && SKY.material.uniforms.sd.value.copy(dir); const f = snapFocus(c.l.clone(), dir, half); sun.target.position.copy(f); sun.position.copy(f).add(dir.clone().normalize().multiplyScalar(80 + half)); { const sc_ = sun.shadow.camera, fr = 200 + 3 * half; if (sc_.far !== fr) { sc_.far = fr; sc_.updateProjectionMatrix(); } }
+  let headT = envName === 'dust' ? [1, 0.92, 0.8] : envName === 'lampnight' ? [1, 0.96, 0.92] : 'day', sdir = dir;
   if (IG) { indoorEnv(IG, s.place); sdir = IG.userData.sunDir.clone(); headT = IG.userData.light.head || 'interior'; TONE.applyShadow(sun, TP, 9);
     const rc = IG.position.clone(); sun.target.position.copy(rc); sun.position.copy(rc).add(sdir.clone().multiplyScalar(60)); }
   renderer.toneMappingExposure = (IG ? (IG.userData.light.env.exp ?? (TONE.PRESETS.interior && TONE.PRESETS.interior.env.exp) ?? 1) : ENV[envName].exp) * (1 + (flash || 0)) * (s.expMul || 1);
-  CAST.forEach(ch => { if (ch.root.visible) ch.setLight(headT, { sun: sdir }); });
+  CAST.forEach(ch => { if (ch.root.visible) ch.setLight(headT, { sun: sdir, cardShadow: !!(s.cardShadow ?? G.userData.cardShadow) }); });
 }
 let shotNow = 0;
 const MB = FLY.motionBlur({ THREE, gl: document.getElementById('gl'), camAt: (t) => S[shotNow].fly.camAt(t), shutter: (t) => (S[shotNow].fly ? S[shotNow].fly.shutter(t) : 0), renderAt: (t) => renderShot(shotNow, t) });
@@ -219,6 +225,8 @@ window.renderFrame = (t) => {
 window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: c.qaName || 'c' + i, miss: c.is3d ? c.reachMiss() : 0, root: c.root, head: c.head, seat: c.seat || null, touch: c.touch || undefined })).filter(a => a.root.visible),
   inside: () => (X.INSIDE || []).flatMap(f => f()) };   // c.seat: the bike / chair a person sits on now (set by the shot); X.INSIDE: fns -> [{ item, container }]
 window.DURATION = DUR; window.SHOTS = S.map(s => s.t); window.CREDITS = A.creditLines();
+CAST.forEach(c => { if (!c.is3d) c.head.traverse(o => { const m = o.material; if (m && m.map && m.alphaTest > 0) m.userData.preCut = 0.5; }); });
+const HEADBACK = CAST.filter(c => !c.is3d).flatMap(c => { const out = []; c.head.traverse(o => { if (o.isMesh && o.material && o.material.alphaTest > 0 && Math.abs(o.rotation.y - Math.PI) < 1e-6) out.push(o); }); return out; }), HN = V(0, 0, 0), HP = V(0, 0, 0), HQ = V(0, 0, 0);
 const SKIP = [SKY, CLOUDS, ...CAST.filter(c => !c.is3d).map(c => c.root), ...Object.values(SETS).flatMap(g => g.userData.skipTone || [])];
 window.TONE_WRAPPED = TN.wrapScene(scene, { skip: SKIP });
 console.error('fx per minute', FX.perMinute(DUR).toFixed(1), 'shots', S.length);
