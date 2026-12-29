@@ -25,6 +25,10 @@ const wt = (b, w, frac, n = 1) => { try { return WT(b, w, n); } catch (e) { cons
 const smooth = (a, b, t) => { const x = clamp((t - a) / (b - a)); return x * x * x * (x * (6 * x - 15) + 10); };
 const pop = (T, t, d = 0.18) => { const k = ease(T - 0.04, T + d, t); return k * (1 + 0.22 * Math.exp(-Math.max(0, t - T - d) * 7) * (k >= 1 ? 1 : 0)); };
 const camT = (t0, fn, type = 'ms') => { const f = (s) => { const c = fn(t0 + s); c.fov = c.fov ?? 40; return c; }; f.sec = true; f.type = type; return f; };
+// steady arc + push about a look point (set-local coords): constant speed from ta to tb, centred (k = 0.5) on the old framing P.
+// dAz radians of orbit round the vertical through L, push = fraction of the distance closed over the move, dl = look-point drift
+const arcC = (W, t, ta, tb, L, P, dAz, push, o = {}) => { const k = clamp((t - ta) / (tb - ta)), u = k - 0.5, a = u * dAz, s = 1 - push * u, c = Math.cos(a), sn = Math.sin(a), rx = P[0] - L[0], rz = P[2] - L[2], dl = o.dl || [0, 0, 0];
+  return { p: W(L[0] + s * (rx * c + rz * sn), L[1] + s * (P[1] - L[1]) + (o.rise || 0) * u, L[2] + s * (-rx * sn + rz * c)), l: W(L[0] + dl[0] * u, L[1] + dl[1] * u, L[2] + dl[2] * u), fov: o.fov }; };
 const O = (o = {}) => ({ dofType: 'ms', noDutch: true, noFit: true, ...o });
 const P_ = (o) => { o.traverse(q => (q.userData.noCheck = true)); return X.addProp(o); };
 const loc = (p, yaw, w) => { const d = w.clone().sub(p), c = Math.cos(yaw), s = Math.sin(yaw); return [d.x * c - d.z * s, d.y, d.x * s + d.z * c]; };
@@ -102,7 +106,7 @@ const T7 = TB(7), Tfifty = wt(7, 'fifty', 0.05), Tnine = wt(7, 'nine', 0.15), Td
 const plateWorld = (i, k) => { const s = MAN.userData.slots[i], PH = MAN.userData.plateH, a = -(1 - k) * Math.PI * 0.35; return MAN.localToWorld(V(s.x, s.y + PH / 2 - PH / 2 * Math.cos(a), s.z + 0.02 - PH / 2 * Math.sin(a))); };
 const GP = CW(8.32, 0, -6.85), GPY = -2.05, Thang0 = Tnine - 0.45, Thang1 = Tnine + 0.05;
 { const t0 = T7, t1 = TThe - 0.03;
-  shot(t0, 'gloom', camT(t0, (t) => { const k = smooth(t0, t1 + 0.3, t); return { p: CW(lerp(4.7, 5.0, k), lerp(1.75, 1.72, k), lerp(-4.1, -4.4, k)), l: CW(8.6, lerp(1.6, 1.62, k), lerp(-7.45, -7.35, k)) }; }, 'ms'),
+  shot(t0, 'gloom', camT(t0, (t) => arcC(CW, t, t0 - 0.2, t1 + 0.2, [8.6, 1.61, -7.4], [4.85, 1.73, -4.25], 0.38, 0.3, { dl: [0, 0, 0.4] }), 'ms'),
     (u, t) => { MAN.visible = true; const kb = smooth(Thang0, Thang1, t); MAN.userData.set({ a: 59, b: 59, aPrev: 59, bPrev: 58, ka: 1, kb: t < Thang0 ? 0.001 : kb });
       const reach = t > Thang0 - 0.2 && t < Thang1 + 0.25, plate = plateWorld(3, Math.max(0.001, kb)), hand = plate.clone().add(V(-0.05, -0.05, 0.13));
       P0(GRND); const GP2 = GP.clone().add(V(-0.15, 0, 0.75)), Ts0 = Thang1 + 0.3, Ts1 = Ts0 + 0.7, ex1 = [[0, 'focus'], [Tnine + 0.2, 'smug'], [Tdark, 'worried']], o1 = { k2cam: 0, look3d: reach ? 0.15 : 0.65, ...(reach ? { hl: loc(GP, GPY, hand) } : {}) };
@@ -153,7 +157,7 @@ const OPPN = CW(-0.8, 0, -2.9), OPPL = CW(-1.75, 0, -3.05), Tl0 = Twins - 0.42, 
 // B2c: the tall player drops to his knees, arms up; '70' pops on 'seventy', '- 68' on 'sixty eight'; a ball kid sprints behind
 const TK = CW(1.4, 0, 10.6), TKY = Math.PI + 0.25, Tdrop = Tseventy - 0.05;
 { const t0 = Tseventy - 0.05, t1 = T9;
-  shot(t0, 'day', camT(t0, (t) => { const k = smooth(t0, t1 + 0.3, t); return { p: CW(lerp(0.05, 0.2, k), lerp(1.25, 1.15, k), lerp(7.35, 7.6, k)), l: CW(1.35, lerp(1.0, 0.95, k), 10.6) }; }, 'ms'),
+  shot(t0, 'day', camT(t0, (t) => arcC(CW, t, t0 - 0.2, t1 + 0.2, [1.35, 0.98, 10.6], [0.0, 1.2, 7.2], 0.4, 0.22, { rise: -0.1 }), 'ms'),
     (u, t) => { P0(TALL); const up = smooth(Tdrop + 0.1, Tdrop + 0.5, t), S0 = TK.clone().add(V(0, 1.1, 0));
       const hl = S0.clone().addScaledVector(RIGHT(TKY), 0.38).add(V(0, lerp(0.0, 0.5, up), 0)).addScaledVector(FWD(TKY), 0.15), hr = S0.clone().addScaledVector(RIGHT(TKY), -0.38).add(V(0, lerp(0.0, 0.5, up), 0)).addScaledVector(FWD(TKY), 0.15);
       TALL.place(cam, TK, TKY, t < Tdrop ? 'idle' : 'kneel', [[0, 'surprised'], [Tdrop + 0.15, 'laugh']], t, { k2cam: 0, look3d: 0.7, hl: loc(TK, TKY, hl), hr: loc(TK, TKY, hr) });
@@ -167,14 +171,14 @@ const TK = CW(1.4, 0, 10.6), TKY = Math.PI + 0.25, Tdrop = Tseventy - 0.05;
 const T10 = TB(10), Thours = wt(9, 'hours', 0.15), TSo9 = wt(9, 'So', 0.38), Twhy = wt(9, 'why', 0.44), Tnobody = wt(9, 'nobody', 0.55), Trule = wt(9, 'rule', 0.9);
 // B3a: the courtside clock: the hands race round to eleven hours, the counter landing on 11 HRS 05 MIN
 { const t0 = T9, t1 = Twhy - 0.1;
-  shot(t0, 'day', camT(t0, (t) => { const k = smooth(t0, t1 + 0.3, t); return { p: CW(lerp(4.6, 4.85, k), lerp(2.45, 2.5, k), lerp(6.7, 6.95, k)), l: CW(8.85, 2.2, 8.5) }; }, 'ms'),
+  shot(t0, 'day', camT(t0, (t) => arcC(CW, t, t0 - 0.2, t1 + 0.2, [8.85, 2.2, 8.5], [4.72, 2.47, 6.82], 0.36, 0.32), 'ms'),
     (u, t) => { CLOCK.visible = true; const k = smooth(t0 + 0.05, Thours + 0.15, t); CLOCK.userData.set({ hours: 11.0833 * k }); },
     O({ place: 'a_court', xf: true, dofType: 'ms', focusOn: null, sunYaw: 1, crowd: { cheer: 0.2 } }));
   fx(Thours + 0.35, 'sparkle', () => CW(8.8, 3.0, 8.5), 0.6); }
 // B3b: low on the umpire's high chair: he scratches his head on 'nobody', a '?' pops on 'why' and grows on 'rule'
 const UMPP = wp(G, GM.umpire).add(V(0.2, 0, 0)), UMPY = Math.PI / 2;
 { const t0 = Twhy - 0.1, t1 = T10;
-  shot(t0, 'day', camT(t0, (t) => { const k = smooth(t0, t1 + 0.3, t); return { p: CW(lerp(-4.55, -4.75, k), lerp(2.15, 2.2, k), lerp(-1.6, -1.8, k)), l: CW(-7.2, lerp(2.5, 2.55, k), 0) }; }, 'ms'),
+  shot(t0, 'day', camT(t0, (t) => arcC(CW, t, t0 - 0.2, t1 + 0.2, [-7.2, 2.52, 0], [-4.65, 2.17, -1.7], -0.5, 0.2, { dl: [0, 0.15, 0] }), 'ms'),
     (u, t) => { P0(UMP); const sc = smooth(Tnobody - 0.3, Tnobody, t) * (1 - smooth(Trule + 0.1, Trule + 0.4, t)), hp = UMPP.clone().add(V(0.05, 1.3, 0));
       const lift = 0.04 * Math.sin((t - Tnobody) * 9), hr = sc > 0.02 ? { hl: fz([-lerp(0.2, 0.42, sc), lerp(0.85, 1.12, sc) + lift, lerp(0.3, 0.36, sc)]), hr: fz([lerp(0.2, 0.42, sc), lerp(0.85, 1.12, sc) - lift, lerp(0.3, 0.36, sc)]) } : {};   // palms up: why?
       UMP.place(cam, UMPP, UMPY, 'sit', [[0, 'focus'], [Twhy, 'sceptical'], [Tnobody, 'surprised'], [Trule, 'worried']], t, { seat: 0.5, k2cam: 0, look3d: lerp(0.2, 0.75, smooth(Twhy - 0.2, Twhy + 0.2, t)), ...hr });
@@ -187,7 +191,7 @@ const T11 = TB(11), Tloved = wt(10, 'loved', 0.15), Ttrad = wt(10, 'tradition', 
 // B4a: the official hugs the TRADITION book on 'loved', holds it out on 'tradition' and shakes his head
 const OFP = KW(0.55, 0, 0.55), OFY = 0.2;
 { const t0 = T10, t1 = TIt - 0.04;
-  shot(t0, 'in', camT(t0, (t) => { const k = smooth(t0, t1 + 0.3, t); return { p: KW(lerp(0.05, 0.15, k), lerp(1.58, 1.55, k), lerp(3.2, 2.85, k)), l: KW(0.5, lerp(1.38, 1.4, k), 0.55) }; }, 'ms'),
+  shot(t0, 'in', camT(t0, (t) => arcC(KW, t, t0 - 0.2, t1 + 0.2, [0.5, 1.39, 0.55], [0.15, 1.56, 3.0], 0.45, 0.3), 'ms'),
     (u, t) => { P0(OFF); const hug = smooth(Tloved - 0.3, Tloved + 0.1, t) * (1 - smooth(Ttrad - 0.25, Ttrad + 0.05, t)), out = smooth(Ttrad - 0.25, Ttrad + 0.1, t);
       const bp = OFP.clone().add(V(0, lerp(1.12, 1.3, hug) + 0.12 * out, 0)).addScaledVector(FWD(OFY), lerp(0.36, 0.22, hug) + 0.14 * out);
       Y_(BOOK, bp.x, bp.y, bp.z, OFY); BOOK.rotation.x = lerp(-0.2, 0.05, out) + 0.15 * hug;
@@ -199,7 +203,7 @@ const Tc0 = Ttook - 0.02, Tc1 = Math.min(Tyears + 0.6, Tendless - 0.35), FLIP = 
 const calAt = (t) => { const n = clamp(Math.floor((t - Tc0) / FLIP), 0, 8), f = n >= 8 ? 0 : clamp(((t - Tc0) - n * FLIP) / FLIP); return { year: 2010 + n, flip: t < Tc0 ? 0 : f }; };
 const CALW = CAL.position.clone().add(CLUB.position);
 { const t0 = TIt - 0.04, t1 = Tendless - 0.05;
-  shot(t0, 'in', camT(t0, (t) => { const k = smooth(t0, t1 + 0.3, t); return { p: KW(lerp(0.0, -0.1, k), lerp(1.86, 1.88, k), lerp(1.2, 0.95, k)), l: KW(-0.2, 1.9, -2.56) }; }, 'ms'),
+  shot(t0, 'in', camT(t0, (t) => arcC(KW, t, t0 - 0.2, t1 + 0.2, [-0.2, 1.9, -2.56], [-0.05, 1.87, 1.3], 0.42, 0.28, { dl: [0.35, 0.1, 0] }), 'ms'),
     (u, t) => { const c = calAt(t); CAL.userData.set(c);
       PAGES.forEach((pg, j) => { // page n (year 2010 + n) leaves when flip n ends, flies forward and spins; four props cycle
         let best = -1; for (let n = j; n < 8; n += 4) { const T = Tc0 + (n + 1) * FLIP; if (t >= T - 0.02 && t < T + 0.75) best = n; } pg.visible = best >= 0; if (best < 0) return;
@@ -213,7 +217,7 @@ const tvPaint = (t) => TV.userData.paint('m' + Math.floor(t * 8), (x, w, h) => {
   x.fillStyle = '#ffd23a'; x.fillText('2018', w / 2, 220); x.fillStyle = '#ffffff'; x.font = '800 230px Poppins, sans-serif'; x.fillText('26-24', w / 2, 420); x.font = '800 64px Poppins, sans-serif'; x.fillStyle = '#ff6a5a';
   x.fillText((Math.floor(t * 8) % 2 ? 'STILL ' : 'STILL ') + 'GOING...', w / 2, 580); x.fillStyle = 'rgba(0,0,0,.08)'; for (let y = 0; y < h; y += 4) x.fillRect(0, y, w, 2); });
 { const t0 = Tendless - 0.05, t1 = T11;
-  shot(t0, 'in', camT(t0, (t) => { const k = smooth(t0, t1 + 0.3, t); return { p: KW(lerp(-0.55, -0.4, k), lerp(1.5, 1.48, k), lerp(1.45, 1.2, k)), l: KW(lerp(1.05, 1.0, k), 1.25, -1.9) }; }, 'ms'),
+  shot(t0, 'in', camT(t0, (t) => arcC(KW, t, t0 - 0.2, t1 + 0.2, [1.02, 1.25, -1.9], [-0.47, 1.49, 1.32], 0.34, 0.3), 'ms'),
     (u, t) => { TV.visible = true; TV.position.copy(TVP); TV.rotation.set(0, 0.0, 0); tvPaint(t);
       P0(OFF); const down = smooth(Tfinally - 0.35, Tfinally + 0.05, t), rest = KW(1.05, 0.935, -2.25), held = OFP2.clone().add(V(0, 1.12, 0)).addScaledVector(FWD(OFY2), 0.36), bp = held.clone().lerp(rest, down);
       Y_(BOOK, bp.x, bp.y, bp.z, OFY2); BOOK.rotation.x = lerp(-0.2, -Math.PI / 2, down);
@@ -234,14 +238,14 @@ const homeProps = (t) => { GAME.visible = true; GAME.position.copy(TC).add(V(0, 
     b.position.copy(STACK).add(V(0.015 * Math.sin(i * 2.3), y, 0.015 * Math.cos(i * 1.7))); b.rotation.set(0, 0.12 * Math.sin(i * 1.9), 0); }); };
 // B5a: wide: dad (back to the wall), mum and the kid round the table; dice roll on 'board game', the clock racing, boxes piling
 { const t0 = T11, t1 = Tand11 - 0.03;
-  shot(t0, 'in', camT(t0, (t) => { const k = smooth(t0, t1 + 0.3, t); return { p: HW(lerp(0.45, 0.3, k), lerp(2.0, 1.95, k), lerp(3.7, 3.4, k)), l: HW(lerp(0.1, 0.05, k), 0.92, -0.25), fov: 48 }; }, 'fs'),
+  shot(t0, 'in', camT(t0, (t) => arcC(HW, t, t0 - 0.2, t1 + 0.2, [0.07, 0.92, -0.25], [0.37, 1.97, 3.5], 0.42, 0.28, { fov: 48, rise: -0.15 }), 'fs'),
     (u, t) => { homeProps(t); const roll = smooth(Tboard - 0.35, Tboard, t) * (1 - smooth(Tboard + 0.05, Tboard + 0.3, t));
       sitAt(DAD, 0, t, [[0, 'kind'], [Tfinish, 'bored']], { look: 0.55 }); sitAt(MUM, 1, t, [[0, 'kind'], [Tfinish, 'sleepy']], { look: 0.35 });
       sitAt(KID, 2, t, [[0, 'happy'], [Tboard + 0.4, 'grin'], [Tfinish, 'bored']], { look: 0.4, hl: roll > 0.02 ? loc(HS[2].p.clone().add(HOME.position), HS[2].yaw, TC.clone().add(V(0.22, 0.12 + 0.08 * roll, -0.05))) : null }); },
     O({ place: 'b_home', xf: true, dofType: 'fs', focusOn: DAD })); }
 // B5b: closer on dad and mum: polite smiles, heavy eyelids, dad's head nodding off on 'polite'
 { const t0 = Tand11 - 0.03, t1 = T12;
-  shot(t0, 'in', camT(t0, (t) => { const k = smooth(t0, t1 + 0.3, t); return { p: HW(lerp(0.75, 0.65, k), lerp(1.5, 1.46, k), lerp(2.25, 2.0, k)), l: HW(-0.3, 1.12, -0.62) }; }, 'ms'),
+  shot(t0, 'in', camT(t0, (t) => arcC(HW, t, t0 - 0.2, t1 + 0.2, [-0.4, 1.12, -0.62], [0.7, 1.5, 2.3], -0.36, 0.25), 'ms'),
     (u, t) => { homeProps(t); const nod = smooth(Tpolite - 0.2, Tpolite + 0.2, t) * (1 - smooth(Tstop, Tstop + 0.25, t));
       sitAt(DAD, 0, t, [[0, 'kind'], [Tpolite - 0.2, 'sleepy'], [Tstop, 'kind']], { look: 0.85 }); DAD.puppet.head.rotation.x = 0.2 * nod;
       sitAt(MUM, 1, t, [[0, 'sleepy'], [Tpolite, 'kind']], { look: 0.85 }); sitAt(KID, 2, t, 'bored', { look: 0.2 }); },
@@ -252,7 +256,7 @@ const T13 = TB(13), Ttie = wt(12, 'tie', 0.33), TSo12 = wt(12, 'So', 0.42), Tnev
 // B6: crossfade into today's stadium, high and wide, then a blur flight in to the big screen; TIE BREAK slams in on 'tie break'
 const Tg0 = T12 + 0.4, Tg1 = Math.min(Tg0 + 0.65, Ttie - 0.45);
 const camC = (t) => { const k = smooth(T12, Tg0 + 0.3, t); return { p: SW(lerp(-3, -2.5, k), 17, lerp(34, 33, k)), l: SW(0, 3, -6), fov: 42 }; };
-const camD = (t) => { const k = smooth(Tg1, TSo12, t); return { p: SW(lerp(0.6, 0.4, k), lerp(6.6, 6.8, k), lerp(-1.0, -2.0, k)), l: SW(0, 8.4, -27.5), fov: 40, dof: 0 }; };
+const camD = (t) => { const k = smooth(Tg1 - 0.6, TSo12 + 1.0, t); return { p: SW(lerp(1.6, -1.4, k), lerp(6.3, 7.4, k), lerp(1.5, -6.0, k)), l: SW(lerp(0.4, -0.4, k), 8.4, -27.5), fov: 40, dof: 0 }; };
 const PATH2 = FLY.flightPath({ holds: [camC, camD], flights: [{ t0: Tg0, t1: Tg1, lift: 2.5, shape: 'arc' }] });
 { const t0 = T12;
   shot(t0, 'day', (() => { const f = (s) => PATH2.camAt(t0 + s); f.sec = true; f.type = 'ws'; return f; })(),
@@ -261,13 +265,13 @@ const PATH2 = FLY.flightPath({ holds: [camC, camD], flights: [{ t0: Tg0, t1: Tg1
   fx(Ttie + 0.05, 'flash', () => SW(0, 8.6, -27), 1.6); }
 // B7a: back on the old court: the bronze plaque for the record; UNBREAKABLE stamps on 'never'
 { const t0 = TSo12 - 0.03, t1 = TBut - 0.12;
-  shot(t0, 'day', camT(t0, (t) => { const k = smooth(t0, t1 + 0.3, t); return { p: CW(lerp(6.6, 6.85, k), lerp(1.4, 1.35, k), lerp(3.3, 3.45, k)), l: CW(9.5, 1.22, 4.0) }; }, 'ms'),
-    (u, t) => { PLAQ.visible = true; const k = pop(Tnever, t, 0.12); UNBR.visible = k > 0.01; if (UNBR.visible) { UNBR.position.copy(lensAt(540, 1100, 1.6)); UNBR.scale.copy(UNBR.userData.base).multiplyScalar(Math.max(1e-3, k * (1 + 0.6 * (1 - ease(Tnever, Tnever + 0.12, t))))); UNBR.material.rotation = -0.1; } },
+  shot(t0, 'day', camT(t0, (t) => arcC(CW, t, t0 - 0.2, t1 + 0.2, [9.5, 1.22, 4.0], [6.72, 1.37, 3.37], 0.42, 0.3), 'ms'),
+    (u, t) => { PLAQ.visible = true; const k = pop(Tnever, t, 0.12); UNBR.visible = k > 0.01; if (UNBR.visible) { UNBR.position.copy(lensAt(540, 1100, 1.6)); UNBR.scale.copy(UNBR.userData.base).multiplyScalar(Math.max(1e-3, 0.5 * k * (1 + 0.6 * (1 - ease(Tnever, Tnever + 0.12, t))))); UNBR.material.rotation = -0.1; } },
     O({ place: 'a_court', xf: true, dofType: 'ms', focusOn: null, sunYaw: -1, crowd: { cheer: 0.3 } }));
   fx(Tnever, 'sparkle', () => CW(9.4, 1.4, 3.7), 0.4); }
 // B7b: the old scoreboard flickers 47-47, glitches on 'scoreboard', sparks and goes dark on 'can'
 { const t0 = TBut - 0.12, t1 = T13;
-  shot(t0, 'day', camT(t0, (t) => { const k = smooth(t0, t1 + 0.2, t), sh = 0.03 * Math.sin(t * 60) * smooth(Tsb, Tsb + 0.1, t) * (1 - smooth(Tcan + 0.2, Tcan + 0.4, t)); return { p: CW(lerp(-3.9, -4.0, k), 3.1 + sh, lerp(-4.3, -4.8, k)), l: CW(-4.3, 3.7 + sh, -18.85) }; }, 'ws'),
+  shot(t0, 'day', camT(t0, (t) => { const k = clamp((t - t0 + 0.2) / (t1 - t0 + 0.4)); return { p: CW(lerp(-2.9, -4.9, k), lerp(2.95, 3.25, k), lerp(-2.4, -5.6, k)), l: CW(lerp(-4.0, -4.5, k), 3.7, -18.85) }; }, 'ws'),
     (u, t) => { G.userData.board.set({ names: ['ISNER', 'MAHUT'], sets: [2, 2], games: [47, 47], t, glitch: smooth(Tsb - 0.1, Tsb + 0.15, t) * (1 - smooth(Tcan, Tcan + 0.08, t)), dark: smooth(Tcan, Tcan + 0.1, t) }); },
     O({ place: 'a_court', dofType: 'ws', focusOn: null, sunYaw: 1, crowd: { cheer: 0.2 } }));
   fx(Tsb + 0.05, 'sparkle', () => CW(-3.0, 4.8, -18.5), 0.8); fx(Tcan, 'smoke', () => CW(-4.0, 5.0, -18.6), 1.0); fx(Tcan, 'flash', () => CW(-4.3, 3.9, -18.6), 1.0); }
@@ -276,8 +280,8 @@ const PATH2 = FLY.flightPath({ holds: [camC, camD], flights: [{ t0: Tg0, t1: Tg1
 const Tor = wt(13, 'or', 0.45), Tsilly = wt(13, 'silly', 0.65);
 const HT = CW(-0.25, 0, 0.5), HTY = Math.PI - 0.55, HO = CW(0.25, 0, -0.5), HOY = 0.55, SHAKE = CW(0.0, 1.08, 0.0);
 { const t0 = T13;
-  shot(t0, 'day', camT(t0, (t) => { const k = smooth(t0, t0 + 2.6, t); return { p: CW(lerp(4.1, 3.75, k), lerp(1.5, 1.48, k), lerp(1.35, 1.2, k)), l: CW(0, lerp(1.35, 1.38, k), 0.0) }; }, 'ms'),
-    (u, t) => { const turn = smooth(t0 + 0.35, t0 + 0.85, t), pump = 0.035 * Math.sin((t - t0) * 13) * (1 - smooth(Tor, Tor + 0.2, t)), sh = SHAKE.clone().add(V(0, pump, 0));
+  shot(t0, 'day', camT(t0, (t) => arcC(CW, t, t0 - 0.1, DUR + 0.3, [0, 1.36, 0], [4.25, 1.5, 1.35], 0.62, 0.22, { dl: [0, 0, -0.45] }), 'ms'),
+    (u, t) => { const turn = smooth(t0 + 0.55, t0 + 1.05, t), pump = 0.035 * Math.sin((t - t0) * 13) * (1 - smooth(Tor, Tor + 0.2, t)), sh = SHAKE.clone().add(V(0, pump, 0));
       P0(TALL); TALL.place(cam, HT, HTY, 'idle', [[0, 'kind'], [t0 + 0.5, 'happy'], [Tsilly, 'grin']], t, { k2cam: 0.3 * turn, look3d: lerp(0.1, 0.85, turn), hl: loc(HT, HTY, sh.clone().add(V(0.0, 0, 0.04))) });
       P0(OPP); OPP.place(cam, HO, HOY, 'idle', [[0, 'kind'], [t0 + 0.55, 'happy'], [Tor, 'smug']], t, { k2cam: 0.3 * turn, look3d: lerp(0.1, 0.85, turn), hl: loc(HO, HOY, sh.clone().add(V(0.0, 0, -0.04))) });
       RK1.visible = false; RK2.visible = false; },

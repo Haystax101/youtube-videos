@@ -47,6 +47,8 @@ Object.assign(X.P057, { props: { RK1, RK2, BALL, TRAIL, TALLY, BOTTLE } });
 
 // ---------------- helpers ----------------
 const props0 = (t) => { G.userData.cover(0); if (t !== undefined) board(...boardAt(t)); for (const c of ALL) { c.head.rotation.set(0, 0, 0); c.root.rotation.set(0, 0, 0); c.body.rotation.set(0, 0, 0); if (c.puppet && c.puppet.head) c.puppet.head.rotation.set(0, 0, 0); if (c.setTalk) c.setTalk(null); } };
+// linear 0..1 between a and b: constant-speed camera moves (no slow ends that read as still)
+const lin = (a, b, t) => clamp((t - a) / (b - a));
 const cf = (t0, fn, type = 'ms') => { const f = (sec) => { const b = fn(t0 + sec); const r = X.frame(b.tg, b.w, b.yaw, b.elev ?? 4, b.fov ?? 40); if (b.dof !== undefined) r.dof = b.dof; return r; }; f.sec = true; f.type = type; return f; };
 const raw = (t0, fn, type = 'ws') => { const f = (sec) => fn(t0 + sec); f.sec = true; f.type = type; return f; };   // fn(t) -> { p, l, fov, dof? }
 const S_ = (o = {}) => ({ place: 'a_court', noFit: true, ...o });
@@ -120,9 +122,12 @@ const tallyAt = (t) => { const P = (tt, d = 0.22) => pop(tt, t, d);
 // what the courtside board shows by default (shots override it): beats 1-2 mirror the tally, 3 a fresh match, 4 after four sets
 const boardAt = (t) => { if (t < T.b1) return [[59, 59]]; if (t < T.b3) { const q = tallyAt(t); return [[q.a, q.b], { sets: [0, 0] }]; } if (t < T.b4) return [[0, 0], { sets: [0, 0] }]; if (t < T.b5) return [[3, 3]]; return [[10, 10]]; };
 
+// the hook camera: frame 1 exactly WB.HOOK_CAM, then a steady pull-back with a slight orbit (keeps the 59-59 and the server in frame) (motion from the first frame on)
+const hookCamA = (t) => { const H = WB.HOOK_CAM, k = clamp(t / 1.42), e = k * (0.8 + 0.4 * k);
+  return { tg: CW(H.tg[0] + 0.12 * e, H.tg[1] + 0.05 * e, H.tg[2]), w: H.w + 1.1 * e, yaw: H.yaw + 7 * e, elev: H.elev + 1 * e, fov: H.fov }; };
 // ================= BEAT 0: "Try playing one tennis match for three days straight. These two men had to, because the rules wouldn't let it end."
 // A1 (0 - 'for'): frame 1. The tall server mid-toss on the worn baseline, the 59-59 board over his shoulder; the ball goes at 0.5 s.
-{ const t0 = 0; shot(t0, 'golden', cf(t0, (t) => WB.hookCam(G, t), 'ms'), (u, t) => { hookAct(t); kidsAt(t); }, S_({ focusOn: TALL, dofType: 'fs', crowd: { cheer: 0.25, fill: 1 } })); }
+{ const t0 = 0; shot(t0, 'golden', cf(t0, hookCamA, 'ms'), (u, t) => { hookAct(t); kidsAt(t); }, S_({ focusOn: TALL, dofType: 'fs', crowd: { cheer: 0.25, fill: 1 } })); }
 // A1b ('for' - 'These'): time-lapse: high over the court from behind the +z end; the light steps day / dusk / night / day, shadows
 // sweep round, the crowd flickers, the board's games roll up; the players are blurs of a rally.
 { const t0 = B0[1], t1 = B0[2], seq = ['golden', 'gloom', 'night', 'night', 'day', 'day', 'golden', 'gloom', 'night', 'day', 'day', 'golden'], step = (t1 - t0) / seq.length;
@@ -151,17 +156,17 @@ const P2SEAT = (t, o = {}) => { const up = o.up ?? 0; P2.place(cam, wp(G, GM.cha
 // while a rally's ball arcs through the frame below it.
 { const t0 = B0[3], t1 = B0[4];
   const RA = { a: { c: TALL, R: RK1, path: [[t0 - 2, -2.2, -12.4], [t0 + 0.7, -3.4, -12.6], [t1 + 1, -2.6, -12.4]], hits: [[t0 + 0.1, 'fore'], [t0 + 1.05, 'back']] }, b: { path: [[t0 - 2, -1.0, 12.0]], hits: [[t0 - 0.4, 'fore'], [t0 + 0.6, 'back'], [t0 + 1.5, 'fore']] }, h: 3.2 };
-  shot(t0, 'golden', cf(t0, (t) => { const k = ease(t0, t1 + 0.3, t); return { tg: CW(-4.0, lerp(3.2, 3.35, k), -18.6), w: lerp(7.6, 6.4, k), yaw: lerp(12, 6, k), elev: -9, fov: 38, dof: 0 }; }, 'ws'),
+  shot(t0, 'golden', cf(t0, (t) => { const k = lin(t0 - 0.5, t1 + 0.4, t); return { tg: CW(-4.0, lerp(3.2, 3.35, k), -18.6), w: lerp(7.7, 5.0, k), yaw: lerp(14, -8, k), elev: -9, fov: 38, dof: 0 }; }, 'ws'),
     (u, t) => { props0(t); rally(t, RA); const g = [[0, 59, 59], [T.wouldnt0, 60, 59], [T.let0, 60, 60], [T.it0, 61, 60], [T.end0, 61, 61]].filter(q => t >= q[0]).at(-1); board([g[1], g[2]], { serve: g[1] > g[2] ? 1 : 0 }); },
     S_({ dofType: 'ws', crowd: (t) => ({ cheer: 0.35 + 0.3 * Math.sin(t * 3), fill: 1 }) })); }
 
 // ================= BEAT 1: "In tennis, you win a set by winning six games, but you have to win by two clear games."
 // A2a (beat 1 - 'six'): the high TV angle from behind the -z end: a full rally; the tally graphic fills a chip per game.
-const TV = (k, o = {}) => ({ p: CW(lerp(1.4, 0.6, k), lerp(9.6, 9.0, k), -27.5 + (o.dz || 0)), l: CW(0, 0, lerp(-1.5, -0.5, k)), fov: 38, dof: 0 });
+const TV = (k, o = {}) => ({ p: CW(lerp(2.5, -0.5, k), lerp(10.0, 9.2, k), lerp(-28.5, -26.0, k) + (o.dz || 0)), l: CW(lerp(2.2, -2.2, k), 0, lerp(-1.5, -0.5, k)), fov: 38, dof: 0 });   // trucks across with the rally
 { const t0 = B1[0], t1 = B1[1];
   const RA = { a: { c: TALL, R: RK1, path: [[t0 - 1, -0.5, -12.3], [t0 + 0.5, 2.2, -12.0], [t0 + 1.2, -1.8, -12.2], [t1 + 1, 0.5, -12.1]], hits: [[t0 + 0.1, 'fore'], [t0 + 0.95, 'back'], [t0 + 1.75, 'fore']] },
     b: { c: P2, R: RK2, path: [[t0 - 1, 0.4, 12.3], [t0 + 0.6, -1.9, 12.1], [t0 + 1.4, 2.0, 12.0], [t1 + 1, 0, 12.2]], hits: [[t0 + 0.52, 'fore'], [t0 + 1.35, 'back']] }, h: 1.4 };
-  shot(t0, 'day', raw(t0, (t) => TV(ease(t0, t1 + 0.3, t)), 'ws'),
+  shot(t0, 'day', raw(t0, (t) => TV(lin(t0 - 0.5, t1 + 0.4, t)), 'ws'),
     (u, t) => { props0(t); rally(t, RA); crew(t); board([3, 3], { sets: [0, 0] }); tally(tallyAt(t)); },
     S_({ xf: true, dofType: 'ws', crowd: { cheer: 0.15, fill: 1 } })); }
 // A2b ('six' - 'to'): the tall player's fist pump at his baseline: 6-4, a green tick; on 'but' the tally swaps to 6-5 and NOT YET.
@@ -188,7 +193,7 @@ const TV = (k, o = {}) => ({ p: CW(lerp(1.4, 0.6, k), lerp(9.6, 9.0, k), -27.5 +
     S_({ focusOn: TALL, dofType: 'fs', crowd: { cheer: 0.2, fill: 1 } })); }
 // A3b ('tie' - 'But'): the umpire in his chair calls it (mouth moving); TIE BREAK pops on 'tie'; 7-6 and a tick on 'settles'.
 { const t0 = B2[1], t1 = B2[2];
-  shot(t0, 'day', cf(t0, (t) => { const k = ease(t0, t1 + 0.3, t); return { tg: CW(-7.3, 2.15, 0.05), w: lerp(1.55, 1.35, k), yaw: lerp(70, 78, k), elev: -10, fov: 38, dof: 0 }; }, 'ms'),
+  shot(t0, 'day', cf(t0, (t) => { const k = lin(t0 - 0.5, t1 + 0.4, t); return { tg: CW(-7.1, 2.15, 0.05), w: lerp(1.85, 1.15, k), yaw: lerp(54, 88, k), elev: -10, fov: 38, dof: 0 }; }, 'ms'),
     (u, t) => { props0(t); UMP.setTalk((tt) => (tt > T.tie2 - 0.05 && tt < T.settles2 + 0.3 ? 0.5 + 0.4 * Math.abs(Math.sin(tt * 17)) : 0)); umpire(t, { expr: [[0, 'neutral'], [T.settles2, 'kind']], look3d: 0.55, k2cam: 0.2 });
       tally(tallyAt(t), 0, -0.7, 0.18); },
     S_({ focusOn: UMP, dofType: 'ms', crowd: { cheer: 0.1, fill: 1 } })); }
@@ -228,10 +233,11 @@ const carry = (c, R) => { const st = { hl: [-0.32, 0.82, 0.12], head: [-0.15, -0
 // A4c ('small' - 'nobody'): a crane down from high over the +z end: a small court, a scatter of fans, the players heading for their
 // chairs, two ball kids running to the net posts.
 { const t0 = B3[2], t1 = B3[3];
-  shot(t0, 'golden', raw(t0, (t) => { const k = ease(t0, t1 + 0.4, t); return { p: CW(lerp(5.5, 4.0, k), lerp(14, 9.5, k), lerp(25.0, 22.5, k)), l: CW(-3.0, 0.4, lerp(-3.0, -4.5, k)), fov: 40, dof: 0 }; }, 'ws'),
+  shot(t0, 'golden', raw(t0, (t) => { const k = lin(t0 - 0.5, t1 + 0.4, t); return { p: CW(lerp(7.5, 2.0, k), lerp(17, 6.5, k), lerp(27.0, 18.5, k)), l: CW(lerp(-0.4, -5.2, k), 0.4, lerp(-1.5, -5.0, k)), fov: 40, dof: 0 }; }, 'ws'),
     (u, t) => { props0(t); TALL.walkTo(cam, gate(1.6, 3.2), CW(-7.4, 0, -2.0), t, t0 - 0.5, t1 + 0.4, Math.PI * 0.9, 'idle', 'focus', t, { k2cam: 0, look3d: 0.1, hl: [-0.32, 0.82, 0.12], grip: 0.6 }); carry(TALL, RK1);
-      P2.walkTo(cam, gate(1.2, 1.0), CW(-7.1, 0, 0.9), t, t0 - 0.3, t1 + 0.8, 0.4, 'idle', 'neutral', t, { k2cam: 0, look3d: 0.1, hl: [-0.32, 0.82, 0.12], grip: 0.6 }); carry(P2, RK2);
-      KIDS.forEach((c, i) => { const m = GM.kids[i], from = CW(i ? 8.6 : -8.8, 0, i ? -14 : 14); c.walkTo(cam, from, wp(G, m), t, t0 - 0.2, t0 + 1.5 + 0.2 * i, i ? -Math.PI / 2 : Math.PI / 2, 'idle', 'happy', t, { k2cam: 0, look3d: 0, run: true }); });
+      P2.walkTo(cam, CW(-4.4, 0, 7.5), CW(-5.9, 0, 1.9), t, t0 - 0.3, t1 + 0.8, Math.PI * 1.08,   // stays on his own (+z) side: no net, no umpire's platform
+        'idle', 'neutral', t, { k2cam: 0, look3d: 0.1, hl: [-0.32, 0.82, 0.12], grip: 0.6 }); carry(P2, RK2);
+      KIDS.forEach((c, i) => { const m = GM.kids[i], from = i ? CW(8.6, 0, -14) : CW(-3.6, 0, 6.5); c.walkTo(cam, from, wp(G, m), t, t0 - 0.2, t0 + 1.5 + 0.2 * i, i ? -Math.PI / 2 : Math.PI / 2, 'idle', 'happy', t, { k2cam: 0, look3d: 0, run: true }); });
       umpire(t); board([0, 0], { sets: [0, 0] }); },
     S_({ dofType: 'ws', crowd: { cheer: 0.0, bored: 0.3, fill: 0.2 } })); }
 // A4d ('nobody' - beat 4): two fans in the +x stand: one yawns, the other checks her watch; a slow lateral glide.
@@ -260,7 +266,7 @@ if (A5A) { const t0 = B4[0], t1 = B4[1], TH = t0 + Math.min(1.05, (t1 - t0) * 0.
     S_({ xf: !A5A, focusOn: UMP, dofType: 'ms', crowd: { cheer: 0, fill: 0.3 } })); }
 // A5c ("They'll" - beat 5): night: wide from the +z end: two groundstaff run the covers out over the court; the players walk off.
 { const t0 = B4[iB + 1], t1 = B4[iB + 2], cov = (t) => lerp(0.29, 0.43, ease(t0 - 0.8, t1 + 0.8, t));   // the staff stop short of the net
-  shot(t0, 'night', raw(t0, (t) => { const k = ease(t0, t1 + 0.3, t); return { p: CW(lerp(1.4, 0.9, k), lerp(4.3, 4.0, k), lerp(11.0, 10.4, k)), l: CW(-0.2, 0.4, -1.5), fov: 40, dof: 0 }; }, 'ws'),
+  shot(t0, 'night', raw(t0, (t) => { const k = lin(t0 - 0.5, t1 + 0.4, t); return { p: CW(lerp(1.4, 0.0, k), lerp(4.6, 3.5, k), lerp(11.8, 8.0, k)), l: CW(lerp(-0.4, 0.1, k), 0.4, lerp(-1.5, -3.0, k)), fov: 40, dof: 0 }; }, 'ws'),
     (u, t) => { props0(t); const k = cov(t), ez = G.userData.coverEdge(k); G.userData.cover(k, t);
       GROUND.forEach((c, i) => { const x = i ? 1.9 : -1.9, a = CW(x, 0, G.userData.coverEdge(cov(t0 - 0.8)) + 0.6), b = CW(x, 0, G.userData.coverEdge(cov(t1 + 0.8)) + 0.6);
         c.walkTo(cam, a, b, t, t0 - 0.8, t1 + 0.8, 0, 'idle', 'focus', t, { k2cam: 0.1, look3d: 0.2, hl: [-0.24, 0.8, -0.27], hr: [0.24, 0.8, -0.27], grip: 0.8 }); c.body.rotation.x = -0.18; });
@@ -271,20 +277,21 @@ if (A5A) { const t0 = B4[0], t1 = B4[1], TH = t0 + Math.min(1.05, (t1 - t0) * 0.
 
 // ================= BEAT 5: "On day two, neither man can break the other. Ten all. Twenty all. Thirty all."
 // A6 (xf, beat 5 - 'Twenty'): DAY 2, bright: the high TV angle on a fast rally, then a blur flight down to the board: 10-10 on 'Ten'.
-const boardCam = (k, o = {}) => ({ p: CW(lerp(-3.3, -3.7, k), lerp(3.5, 3.65, k), lerp(-5.6, -6.6, k) + (o.dz || 0)), l: CW(-4.3, 3.75, -18.85), fov: 38, dof: 0 });
+const boardCam = (k, o = {}) => ({ p: CW(lerp(-1.6, -5.2, k), lerp(3.3, 3.8, k), lerp(-5.4, -6.8, k) + (o.dz || 0)), l: CW(lerp(-3.8, -4.5, k), 3.75, -18.85), fov: 38, dof: 0 });   // trucks across the board as the digits flip
 { const t0 = B5[0], t1 = B5[1], Tf0 = clamp(T.Ten5 - 0.85, t0 + 0.9, t1 - 1.5), Tf1 = Tf0 + 0.62;
   const RA = { a: { c: TALL, R: RK1, path: [[t0 - 1, 0.5, -12.2], [t0 + 0.9, -1.4, -12.0], [t0 + 1.9, 0.6, -11.9], [t1 + 1, 0, -12.1]], hits: [[t0 + 0.1, 'fore'], [t0 + 1.0, 'back'], [t0 + 1.9, 'fore']], k2cam: 0, look3d: 0 },
     b: { c: P2, R: RK2, path: [[t0 - 1, -0.5, 12.2], [t0 + 1.0, 1.3, 12.0], [t0 + 2.3, -0.6, 12.1], [t1 + 1, 0, 12.1]], hits: [[t0 + 0.55, 'fore'], [t0 + 1.45, 'back']], k2cam: 0, look3d: 0 }, h: 1.2 };
-  const PATH = FLY.flightPath({ holds: [(t) => TV(ease(t0, Tf0 + 0.3, t), { dz: 1.5 }), (t) => boardCam(ease(Tf1 - 0.2, t1 + 0.3, t))], flights: [{ t0: Tf0, t1: Tf1, lift: 1.2, shape: 'arc' }] });
+  const PATH = FLY.flightPath({ holds: [(t) => TV(lin(t0 - 0.5, Tf0 + 0.5, t), { dz: 1.5 }), (t) => boardCam(lin(Tf1 - 0.5, t1 + 0.4, t))], flights: [{ t0: Tf0, t1: Tf1, lift: 1.2, shape: 'arc' }] });
   shot(t0, 'day', (() => { const f = (s) => PATH.camAt(t0 + s); f.sec = true; f.type = 'ws'; return f; })(),
     (u, t) => { props0(t); rally(t, RA); crew(t); const g = t >= T.Ten5 ? 10 : 9; board([g, g === 10 ? 10 : 9], { sets: [2, 2], serve: 1 }); },
     S_({ xf: true, fly: PATH, sunT: t0, dofType: 'ws', crowd: (t) => ({ cheer: 0.3 + 0.3 * Math.sin(t * 4), fill: 1 }) })); }
 // A6b ('Twenty' - beat 6): long lens from the far end, low, past nothing to the tall player rallying under the board: 20-20 on
 // 'Twenty', 30-30 on 'Thirty' (the digits roll through the games between).
 { const t0 = B5[1], t1 = B5[2];
-  const RA = { a: { c: TALL, R: RK1, path: [[t0 - 1, -0.6, -12.1], [t0 + 0.5, -2.6, -12.0], [t0 + 1.3, -0.2, -12.2], [t1 + 1, -1.2, -12.1]], hits: [[t0 + 0.3, 'fore'], [t0 + 1.1, 'back'], [t0 + 1.9, 'fore']] },
+  const RA = { a: { c: TALL, R: RK1, path: [[t0 - 1, -2.0, -12.1], [t0 + 0.5, -3.4, -12.0], [t0 + 1.3, -1.6, -12.2], [t1 + 1, -2.4, -12.1]], hits: [[t0 + 0.3, 'fore'], [t0 + 1.1, 'back'], [t0 + 1.9, 'fore']] },
     b: { path: [[t0 - 1, 0.5, 12.0]], hits: [[t0 - 0.1, 'fore'], [t0 + 0.7, 'back'], [t0 + 1.5, 'fore']] }, h: 1.2 };
-  shot(t0, 'day', raw(t0, (t) => { const k = ease(t0, t1 + 0.3, t); return { p: CW(lerp(0.6, 0.2, k), 2.9, 13.5), l: CW(lerp(-3.3, -3.6, k), 2.3, -14.5), fov: 14.5, dof: 0 }; }, 'ws'),
+  shot(t0, 'day', raw(t0, (t) => { const k = lin(t0 - 0.5, t1 + 0.4, t); const P = RA.a.path, px = (pathAt(P, t - 0.3)[0] + pathAt(P, t)[0] + pathAt(P, t + 0.3)[0]) / 3 + 2.4;   // the long lens follows the tall player (smoothed)
+    return { p: CW(lerp(0.7, -0.7, k) + 0.6 * px, 2.9, 13.5), l: CW(lerp(-2.95, -3.95, k) + 0.6 * px, lerp(2.4, 2.2, k), -14.5), fov: 14.5, dof: 0 }; }, 'ws'),
     (u, t) => { props0(t); rally(t, RA); kidsAt(t); const g = t >= T.Thirty5 ? 30 : t >= T.Twenty5 ? Math.min(29, 20 + Math.floor((t - T.Twenty5) / ((T.Thirty5 - T.Twenty5) / 10))) : 19; board([g, g], { sets: [2, 2], serve: g % 2 }); },
     S_({ dofType: 'ws', crowd: (t) => ({ cheer: 0.2 + 0.25 * Math.sin(t * 5), fill: 1 }) })); }
 
@@ -293,8 +300,8 @@ const boardCam = (k, o = {}) => ({ p: CW(lerp(-3.3, -3.7, k), lerp(3.5, 3.65, k)
 // up over it and down behind to the technician's platform: the monitors scramble and go black on 'never'; he scratches his head,
 // then shrugs on 'high'.
 { const t0 = T.b6, Tf0 = Math.min(T.freezes6 + 0.3, T.never6 - 0.95), Tf1 = Tf0 + 0.66, t1 = T.b7, TM = GM.tech;
-  const techCam = (t) => { const k = ease(Tf1 - 0.2, t1 + 0.3, t); return { p: CW(TM.x + lerp(1.1, 0.8, k), lerp(1.7, 1.65, k), TM.z - lerp(4.6, 3.9, k)), l: CW(TM.x + 0.05, 1.3, TM.z + 0.3), fov: 38, dof: X.CAM.DOFPX.fs, focus: TECH }; };
-  const PATH = FLY.flightPath({ holds: [(t) => boardCam(ease(t0 - 0.3, Tf0 + 0.3, t), { dz: -1.0 }), techCam], flights: [{ t0: Tf0, t1: Tf1, lift: 3.2, shape: 'over' }] });
+  const techCam = (t) => { const k = lin(Tf1 - 0.6, t1 + 0.3, t); return { p: CW(TM.x + lerp(2.2, 0.0, k), lerp(1.85, 1.6, k), TM.z - lerp(5.2, 3.4, k)), l: CW(TM.x + lerp(0.35, -0.25, k), 1.3, TM.z + 0.3), fov: 38, dof: X.CAM.DOFPX.fs, focus: TECH }; };
+  const PATH = FLY.flightPath({ holds: [(t) => { const k = lin(t0 - 0.5, Tf0 + 0.5, t); return boardCam(k, { dz: lerp(1.2, -0.7, k) }); }, techCam], flights: [{ t0: Tf0, t1: Tf1, lift: 3.2, shape: 'over' }] });
   shot(t0, 'day', (() => { const f = (s) => PATH.camAt(t0 + s); f.sec = true; f.type = 'ws'; return f; })(),
     (u, t) => { props0(t); const g = t >= T.seven6 ? 47 : t >= t0 + 0.2 ? 46 : 45, gl = ease(T.freezes6 - 0.05, T.freezes6 + 0.4, t) * (1 - 0.2 * ease(T.never6, T.never6 + 0.3, t)), dk = ease(T.never6 + 0.05, T.never6 + 0.45, t);
       board([g, g], { sets: [2, 2], serve: 0, glitch: gl, dark: dk, t });
