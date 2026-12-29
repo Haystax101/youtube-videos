@@ -1,0 +1,259 @@
+{
+ "title": "The goalie who refused to play without a mask",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "zonos",
+ "voices": {
+  "narrator": "Jett",
+  "goalie": "angry_goalie",
+  "coach": "furious_coach",
+  "player": {
+   "design": "A sneering old hockey player with a deep raspy voice, mocking and laughing, shouting across the ice"
+  }
+ },
+ "speed": 1.28,
+ "cb_speed": 1.2,
+ "tail": 0.3,
+ "pronounce": {
+  "Jacques": "Zhahk",
+  "Plante": "Plahnt"
+ },
+ "label": "HIS JOB: GET<br>*HIT* IN THE FACE",
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "hook": true,
+   "label": "HIS JOB: GET<br>*HIT* IN THE FACE",
+   "lines": [
+    {
+     "text": "This man's job was getting hit in the face."
+    }
+   ]
+  },
+  {
+   "id": "boss",
+   "hold": 0.05,
+   "label": "*NO MASKS*",
+   "lines": [
+    {
+     "text": "And his boss wouldn't let him wear a mask."
+    }
+   ]
+  },
+  {
+   "id": "night",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then one night, a hockey puck split his face open. And his team had no other goalie."
+    }
+   ]
+  },
+  {
+   "id": "deal",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So he told his boss,"
+    },
+    {
+     "speaker": "goalie",
+     "text": "No mask, no game!",
+     "cb_exaggeration": 0.7,
+     "speed": 0.92
+    }
+   ]
+  },
+  {
+   "id": "damage",
+   "hold": 0.05,
+   "label": "*150* STITCHES",
+   "lines": [
+    {
+     "text": "His name was Jacques Plante, and he'd already broken his nose twice, cracked both cheekbones, and had about a hundred and fifty stitches."
+    }
+   ],
+   "labelAt": "hundred"
+  },
+  {
+   "id": "coward",
+   "hold": 0.05,
+   "label": "*1959*",
+   "lines": [
+    {
+     "text": "But in nineteen fifty nine, people thought masks were for one kind of player."
+    },
+    {
+     "speaker": "player",
+     "text": "Cowards!",
+     "cb_exaggeration": 0.7,
+     "speed": 0.92
+    },
+    {
+     "text": "And his boss, Coach Blake, had another reason."
+    },
+    {
+     "speaker": "coach",
+     "text": "It'll block your view!",
+     "cb_exaggeration": 0.7,
+     "speed": 0.92
+    }
+   ]
+  },
+  {
+   "id": "givesin",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But the whole crowd was waiting. So Blake gave in."
+    },
+    {
+     "speaker": "coach",
+     "text": "Fine, you can wear it!",
+     "cb_exaggeration": 0.7,
+     "speed": 0.92
+    },
+    {
+     "text": "And Plante skated out in the mask."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But how can something that thin stop a frozen puck?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, the puck hits one tiny spot. But the mask is stiff fiberglass, so it spreads the hit across his whole face."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like wearing snowshoes. Same weight, but you don't sink in."
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Montreal won. And they didn't lose for eleven games."
+    }
+   ]
+  },
+  {
+   "id": "nomask",
+   "hold": 0.05,
+   "label": "1960",
+   "lines": [
+    {
+     "text": "Months later, Blake tried again."
+    },
+    {
+     "speaker": "coach",
+     "text": "Just one game without it?",
+     "cb_exaggeration": 0.55,
+     "speed": 0.92
+    },
+    {
+     "text": "They lost, three nothing."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The mask went back on for good. And today, the crazy one is the goalie without it."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Would you have gone back out there without a mask?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "none",
+   "ending_cta": "would_you",
+   "speed": 1.2,
+   "hook_form": "plain_job",
+   "post_time": "18:00",
+   "title_form": "story",
+   "character": "flat",
+   "narrator": "chatterbox_michael",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "better",
+   "audience": "us_canada_mainstream",
+   "look": "ricks",
+   "sets": "blender_baked",
+   "length": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "open_action": "action_0_5s",
+   "speakers": "narrator_plus_characters"
+  },
+  "hypothesis": "First Short on Blender-baked sets (george approved the dressing room, 28 Dec). Sound effects only, no music, and flat cast, both at george's request, so music and character arms from assign were overridden. Recut 28 Dec: george said the old opening (goalies used to stop pucks with bare faces) did not hook, and that a standoff opening was still too abstract. Now two plain lines a 10-year-old gets first time, over a puck hitting his bare face.",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 4,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "Before 1959-60 Plante had fractured both cheekbones, broken his nose twice and had about 150 stitches; masks were seen as something 'cowards' wore.",
+    "source": "WBUR 2009 'Hockey's Safest Invention Was Born Of Painful Necessity', quoting historian Fred Addis"
+   },
+   {
+    "claim": "He wore a mask in practice from 1956 after a sinusitis operation; coach Toe Blake feared it would impair his vision and did not allow it in games.",
+    "source": "Wikipedia 'Jacques Plante'; Fish #525"
+   },
+   {
+    "claim": "1 Nov 1959, New York: Andy Bathgate's shot hit him in the face at 3:06 of the first period; Blake had no other goalie; Plante refused to return without the mask; Montreal won 3-1.",
+    "source": "NHL.com 'Nov. 1: Plante debuts mask in NHL game'; Wikipedia 'Jacques Plante', '1959-60 Montreal Canadiens season'"
+   },
+   {
+    "claim": "Montreal were unbeaten in 11 games from 1 to 29 November 1959, then lost 1-0 at Toronto on 2 December. (Some pages say an 18-game streak; the game log shows 11 from the mask's first game.)",
+    "source": "Wikipedia '1959-60 Montreal Canadiens season' game log"
+   },
+   {
+    "claim": "Plante played without the mask at Blake's request on 8 March 1960 and lost 3-0 to Detroit; the mask returned the next game for good.",
+    "source": "Wikipedia '1959-60 Montreal Canadiens season'; Canadian Stamp News"
+   },
+   {
+    "claim": "The mask was form-fitting fibreglass, credited to salesman Bill Burchmore; a stiff shell spreads an impact over a larger area.",
+    "source": "WBUR 2009; Canada's History 'Made in Canada: Games We Play'"
+   },
+   {
+    "claim": "Spoken lines by Plante, Blake and the player are short paraphrases of their reported positions (no mask, no return; it impairs his vision; only cowards wear masks; one game without it), not quotations. The ban applied to games: Blake allowed the mask in practice.",
+    "source": "as above"
+   }
+  ]
+ }
+}

@@ -66,7 +66,11 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 - No toilet topics, no "times died" counter, never repeat a story. Say "Gary" only if he is in the video.
 
 ## 5. Voices
-- **Narrator: Chatterbox "michael"** *(check)*: `"narrator_engine": "chatterbox"`, `voices.narrator` `"am_michael"`. Kokoro is only a draft voice.
+- **Narrator on World of How and Moss Films: Jett** *(check)* (george, 29 Dec: "jett is probably best for now. others are too monotone and low energy"):
+  `"narrator_engine": "zonos"`, `voices.narrator` `"Jett"`. Shorts already voiced by Michael finish as they are. Any new voice has to have energy and varied pitch.
+- **Narrator on Sluth: Chatterbox "michael"** *(check)*: `"narrator_engine": "chatterbox"`, `voices.narrator` `"am_michael"`. Kokoro is only a draft voice.
+- **Characters contrast with the narrator and each other** (george, 29 Dec: "contrasting voices for characters are nice"): big, acted, different in age and
+  tone. He liked `furious_coach` and `angry_goalie`; the mildly baffled cashier was "a bit lame". Describe a strong emotion, never a mild one. With Jett, use a saved voice or `{"design": "..."}` *(check)*. Never copy a real person's voice.
 - **When someone in the story says something, they say it**, on screen, in their own voice, with a moving mouth; the narrator only sets it up.
   *(check: own voice, moving mouth)* The description says those lines are dramatised, not real quotes. *(check)*
 - **Write exactly what is spoken** *(check)*: no digits, symbols or dotted abbreviations. Try a name's plain spelling first and respell it only if
@@ -143,7 +147,7 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 
 ## 12. Retired: don't bring these back
 Second person and Gary as the default; "at least one survives" and "one absurd, one life change a day"; HOW LONG UNTIL YOU DIE hooks; rewinds; "You
-survived / You died"; length targets of 25-31 s, 55-60 s or 1:50-2:10; music on World of How; Kokoro or Qwen narration; the lowpoly, cel, storybook, paper,
+survived / You died"; length targets of 25-31 s, 55-60 s or 1:50-2:10; music on World of How; Kokoro or Qwen narration; Thaddeus and Wyatt as narrators, and Michael on new World of How and Moss Films Shorts; the lowpoly, cel, storybook, paper,
 noir, news, smol, vivid-card, plain sticky and noir-toon looks for Shorts; the Fish list as the only source; US-mainstream sport first; the pause at 5 (or 3)
 unposted; "up to 3 a day"; evenly lit characters; flat untextured sets and plain faces (since 29 Dec); generic calls to action; generated thumbnails.
 
