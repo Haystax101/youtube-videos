@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Soundtrack for 059 "The worst Premier League player ever got in with one phone call" (NO music, george 28 Dec): voice -> silent music stem ->
+# Soundtrack for 060 "He declared his own country on an old sea fort" (Sealand; NO music, george 28 Dec): voice -> silent music stem ->
 # recorded sfx + ambience mix (runner library, release sfx-v1 via EP/assets.txt; SFX_ROOT overrides assets/sfx) -> two-pass loudnorm.
 set -euo pipefail
 export SFX_ROOT="${SFX_ROOT:-/tmp/sfxrun/assets/sfx}"   # the runners' CC0 library copy
-export SFX_EXTRA="${SFX_EXTRA:-/tmp/sfx059:/tmp/sfx058:/tmp/sfx057:/tmp/sfx056:/tmp/sfx047}"   # extras, colon-separated: 059 CC0 Freesound previews
-# (folders f9_*: stadium crowd, crowd groans/sighs/laughs, kicks, referee whistle, studs on grass, UK double ring, receiver, rain on
-# glass, signature, paper tear, bin, calendar, cockpit alarms/buttons/drone, TV studio tone, pain grunts; /tmp/sfx059/sources.txt)
-# + 058 (banknotes, swish) + 057 (applause) + 056 + 047 (studio, room tone)
+export SFX_EXTRA="${SFX_EXTRA:-/tmp/sfx060:/tmp/sfx059:/tmp/sfx058:/tmp/sfx057:/tmp/sfx056:/tmp/sfx047}"   # extras, colon-separated: 060 CC0 Freesound
+# previews (folders f0_*: waves on concrete walls/piers, flag + mast cable, mooring rope / winch ratchet, footsteps on metal, vinyl
+# crackle, console turntable, switches, small boat engine, bell buoy, small pistol, birds taking off, coins, paper
+# slides, hammer, wood knock, mouse click, printer, gavel; /tmp/sfx060/sources.txt) + 058 (kitchen at night) + 057 (cardboard)
+# + 056 (courtroom murmur, gavel) + 047 (room tone)
 EP="$1"; HERE="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$HERE/../.." && pwd)"
 # Chatterbox narration (george 28 Nov): voice.wav + timeline.json come from the cbvoice-* release named in voice-release.txt.
 # Until that file exists (or if the download fails while a voice.wav is already here), the local voice.wav is used:
