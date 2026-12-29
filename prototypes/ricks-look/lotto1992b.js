@@ -414,7 +414,7 @@ export async function office92(T, A) { const M = MATS(T), root = new T.Group(); 
   for (let i = 0; i < 3; i++) { const x = 1.6 + i * 0.55; k.box(0.5, 1.32, 0.62, S(T, '#7a8a7a', { roughness: 0.45, metalness: 0.3 }), x, 0.66, Z0 + 0.35, { r: 0.015 }); for (let j = 0; j < 4; j++) { k.box(0.44, 0.012, 0.01, M.greyD, x, 0.3 + j * 0.31, Z0 + 0.67, { r: 0 }); k.box(0.1, 0.03, 0.03, M.chrome, x, 0.24 + j * 0.31, Z0 + 0.68, { r: 0.008 }); } }
   for (let i = 0; i < 5; i++) k.box(0.3, 0.06, 0.24, S(T, ['#e8d8a8', '#f4f0e0', '#c8d8e8'][i % 3]), 1.6 + (i % 3) * 0.55, 1.35 + Math.floor(i / 3) * 0.06, Z0 + 0.35, { r: 0.006 });
   // the desk: a big wooden desk, chair behind it, papers, a lamp, a phone
-  const DZ = -0.7; const desk = await A.loadModel('office_desk'); if (desk) { desk.position.set(-0.6, 0, DZ); root.add(desk); } else { k.box(2.0, 0.06, 0.95, M.oakD, -0.6, 0.76, DZ, { r: 0.01 }); for (const s of [-1, 1]) k.box(0.5, 0.73, 0.9, M.oakD, -0.6 + s * 0.72, 0.365, DZ, { r: 0.01 }); }
+  const DZ = -0.7; { const dm = S(T, '#6e5440', { roughness: 0.9 }); k.box(2.0, 0.06, 0.95, dm, -0.6, 0.76, DZ, { r: 0.01 }); for (const s of [-1, 1]) k.box(0.5, 0.73, 0.9, dm, -0.6 + s * 0.72, 0.365, DZ, { r: 0.01 }); }   // plain matte desk (the scanned metal desk's speckled top shimmered out of focus)
   const lampM = await A.loadModel('desk_lamp'); if (lampM) { lampM.position.set(-1.35, 0.79, DZ - 0.25); lampM.rotation.y = 0.6; root.add(lampM); }
   for (let i = 0; i < 4; i++) k.box(0.22, 0.01, 0.3, S(T, ['#f4efe0', '#e8dcc0', '#dfe6ee', '#f0e6d0'][i]), -1.25 + i * 0.03, 0.795 + i * 0.011, DZ + 0.15 - i * 0.02, { r: 0.002, rot: [0, 0.2 * i - 0.3, 0] });
   // the RULES board on the right of the back wall (canvas; set.rule5 stamps on the last line)
