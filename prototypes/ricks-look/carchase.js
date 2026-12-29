@@ -28,7 +28,7 @@ export async function carRig(X, name, o = {}) {
   const T = X.THREE, V = (x, y, z) => new T.Vector3(x, y, z), src = o.model || await X.A.loadModel(name, o.color ? { color: o.color } : {});
   const rig = new T.Group(), body = new T.Group(); rig.name = 'car_' + name; rig.add(body); src.updateMatrixWorld(true);
   const inv = src.matrixWorld.clone().invert(), mir = o.mirror === false ? 1 : -1, wheelTris = [[], [], [], []], mats = new Map(), box = new T.Box3();
-  const drop = o.hide || (name === 'car_concept' ? /RoofPanel|License|Gasket|Rearwindow|WindowsRearSides|RearHatch/i : /Numberplate|_np_/i);
+  const drop = o.hide || (name === 'car_concept' ? /RoofPanel|License|Gasket|Wipers|Rearwindow|WindowsRearSides|RearHatch/i : /Numberplate|_np_/i);
   const mat = (m) => { if (mats.has(m)) return mats.get(m); const q = m.clone(); if (m.transparent || /glass$/i.test(m.name) && m.name === 'Glass') { q.opacity = o.glass ?? 0.2; q.depthWrite = false; q.color.set('#8fb0cc'); } mats.set(m, q); return q; };
   const flip = (g) => { if (mir > 0) return; for (const k of ['position', 'normal']) { const a = g.attributes[k]; if (a) for (let i = 0; i < a.count; i++) a.setZ(i, -a.getZ(i)); }
     for (const a of Object.values(g.attributes)) for (let i = 0; i < a.count; i += 3) for (let c = 0; c < a.itemSize; c++) { const j = (i + 1) * a.itemSize + c, k = (i + 2) * a.itemSize + c, q = a.array[j]; a.array[j] = a.array[k]; a.array[k] = q; } };
@@ -36,13 +36,15 @@ export async function carRig(X, name, o = {}) {
   for (const m of meshes) { if (drop.test(m.name)) continue; let g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); g.morphAttributes = {};
     for (const k of Object.keys(g.attributes)) { if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); else if (!(g.attributes[k].array instanceof Float32Array) || g.attributes[k].isInterleavedBufferAttribute) { const a = g.attributes[k], f = new Float32Array(a.count * a.itemSize); for (let i = 0; i < a.count; i++) for (let c = 0; c < a.itemSize; c++) f[i * a.itemSize + c] = a.getComponent(i, c); g.setAttribute(k, new T.BufferAttribute(f, a.itemSize)); } }
     g.applyMatrix4(inv.clone().multiply(m.matrixWorld)); if (!g.attributes.normal) g.computeVertexNormals(); flip(g);
-    if (/tire|wheel/i.test(m.name + (m.material.name || '')) && !/steer/i.test(m.name)) { // split the four wheels
+    if ((/tire|wheel/i.test(m.name + (m.material.name || '')) || /^(rim\d*|disc)$/i.test(m.material.name || '')) && !/steer/i.test(m.name)) { // split the four wheels
       const P = g.attributes.position; for (let i = 0; i < P.count; i += 3) { const cx = P.getX(i) + P.getX(i + 1) + P.getX(i + 2), cz = P.getZ(i) + P.getZ(i + 1) + P.getZ(i + 2); wheelTris[(cx > 0 ? 0 : 2) + (cz > 0 ? 1 : 0)].push([g, i, m.material]); } continue; }
     const me = new T.Mesh(g, mat(m.material)); me.name = m.name; me.castShadow = !me.material.transparent; me.receiveShadow = true; body.add(me); if (me.castShadow) box.expandByObject(me); }
   // wheels: spin about the axle, the front pair also steers
   const wheels = wheelTris.map((list, wi) => { const st = new T.Group(), sp = new T.Group(), by = new Map(); st.add(sp); rig.add(st); const bb = new T.Box3();
     for (const [g, i] of list) for (let j = 0; j < 3; j++) bb.expandByPoint(V().fromBufferAttribute(g.attributes.position, i + j)); const c = bb.getCenter(V()); st.position.copy(c);
     for (const [g, i, m] of list) { if (!by.has(m)) by.set(m, { p: [], n: [], u: [] }); const b = by.get(m), A = g.attributes; for (let j = i; j < i + 3; j++) { b.p.push(A.position.getX(j) - c.x, A.position.getY(j) - c.y, A.position.getZ(j) - c.z); b.n.push(A.normal.getX(j), A.normal.getY(j), A.normal.getZ(j)); b.u.push(A.uv ? A.uv.getX(j) : 0, A.uv ? A.uv.getY(j) : 0); } }
+    let yaw0 = 0, best = 1e9; if (wi < 2) for (let y = -0.8; y <= 0.8; y += 0.01) { let lo = 1e9, hi = -1e9; for (const [m, b] of by) if (/tire/i.test(m.name)) for (let j = 0; j < b.p.length; j += 9) { const z = b.p[j + 2] * Math.cos(y) - b.p[j] * Math.sin(y); lo = Math.min(lo, z); hi = Math.max(hi, z); } if (hi - lo < best - 1e-4) { best = hi - lo; yaw0 = y; } }   // some models have their front wheels turned: straighten them
+    if (Math.abs(yaw0) > 0.03 && best < 1e8) { const cs = Math.cos(yaw0), sn = Math.sin(yaw0); for (const b of by.values()) for (const A of [b.p, b.n]) for (let j = 0; j < A.length; j += 3) { const x = A[j], z = A[j + 2]; A[j] = x * cs + z * sn; A[j + 2] = z * cs - x * sn; } }
     for (const [m, b] of by) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(b.n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(b.u, 2)); const me = new T.Mesh(g, mat(m)); me.castShadow = me.receiveShadow = true; sp.add(me); }
     return { st, sp, front: wi < 2, r: Math.max(0.2, c.y) }; });
   // dents: a relative morph that shoves the front in and buckles the bonnet
@@ -53,7 +55,7 @@ export async function carRig(X, name, o = {}) {
   const dents = body.children.filter(m => m.morphTargetInfluences);
   const S = SEATS[name] || SEATS.sedan_green, k = makeKit(T, body), TOPY = box.max.y;
   // our own steering wheel, in front of the driver's hands
-  const SW = k.group(S.driver[0] + 0.4, S.driver[1] + 0.52, S.driver[2]); { const dk = new T.MeshStandardMaterial({ color: '#26222c', roughness: 0.6 }); const ring = new T.Group(); SW.add(ring); SW.rotation.z = -0.35; SW.rotation.y = 0; ring.rotation.y = Math.PI / 2; k.mesh(new T.TorusGeometry(0.17, 0.02, 8, 28), dk, 0, 0, 0, { p: ring, ink: 'none' }); k.box(0.32, 0.035, 0.02, dk, 0, 0, 0, { p: ring, r: 0.005 }); k.box(0.035, 0.16, 0.02, dk, 0, -0.08, 0, { p: ring, r: 0.005 }); SW.userData.ring = ring; }
+  const SW = k.group(S.driver[0] + 0.4, S.driver[1] + 0.42, S.driver[2]); { const dk = new T.MeshStandardMaterial({ color: '#26222c', roughness: 0.6 }); const ring = new T.Group(); SW.add(ring); SW.rotation.z = -0.35; SW.rotation.y = 0; ring.rotation.y = Math.PI / 2; k.mesh(new T.TorusGeometry(0.155, 0.019, 8, 28), dk, 0, 0, 0, { p: ring, ink: 'none' }); k.box(0.29, 0.035, 0.02, dk, 0, 0, 0, { p: ring, r: 0.005 }); k.box(0.035, 0.16, 0.02, dk, 0, -0.08, 0, { p: ring, r: 0.005 }); SW.userData.ring = ring; }
   let sign = null; if (o.learner) { const L = canvas(T, 256, 256, (x) => { x.fillStyle = '#fbfaf4'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#e0241e'; x.fillRect(66, 40, 52, 176); x.fillRect(66, 166, 128, 50); x.strokeStyle = '#17121c'; x.lineWidth = 10; x.strokeRect(5, 5, 246, 246); }), LM = new T.MeshStandardMaterial({ map: L, roughness: 0.6 }), W = new T.MeshStandardMaterial({ color: '#fbfaf4', roughness: 0.5 });
     const lp = (x, y, z, ry, s = 0.36) => { const m = k.mesh(new T.BoxGeometry(s, s, 0.02), [W, W, W, W, LM, W], x, y, z, { rot: [0, ry, 0] }); m.name = 'Lplate'; return m; };
     const ft = lp(nose + 0.0, 0.52, 0.52, Math.PI / 2); lp(box.min.x - 0.01, 0.6, -0.5, -Math.PI / 2); ft.userData.front = true;
@@ -63,13 +65,12 @@ export async function carRig(X, name, o = {}) {
     set(q) { const { p, ry = 0, dist = 0, steer = 0, pitch = 0, roll = 0, bounce = 0, dent = 0 } = q; rig.visible = true; rig.position.copy(p); rig.rotation.set(0, ry, 0); body.position.y = bounce; body.rotation.set(roll, 0, pitch);
       for (const w of wheels) { w.sp.rotation.z = -dist / w.r * 0.35; w.st.rotation.y = w.front ? steer : 0; } SW.userData.ring.rotation.z = -steer * 2.2; dents.forEach(m => (m.morphTargetInfluences[0] = dent)); body.children.forEach(m => { if (m.userData.front) m.position.x = nose - 0.28 * dent; }); rig.updateMatrixWorld(true); },
     sign: (n) => sign && sign.draw(String(n)),
-    sit(c, seat, expr, t, q = {}) { const s = S[seat], sc = q.sc ?? S.sc; c.root.scale.setScalar(sc); const p = body.localToWorld(V(s[0] + (q.dx || 0), s[1] + (q.dy || 0) - 0.45 * sc, s[2] + (q.dz || 0))); c.place(X.cam, p, rig.rotation.y + Math.PI / 2, q.pose || (seat === 'driver' ? 'sitHold' : 'sit'), expr, t, { seat: 0.45, k2cam: 1, still: true, ...q }); if (q.lean) c.body.rotation.z += q.lean;
-      c.legs.forEach(l => { l.tube.visible = l.shoe.visible = false; if (l.boot) l.boot.visible = false; }); c.seat = rig; c.legsOff = true; },
+    sit(c, seat, expr, t, q = {}) { const s = S[seat], sc = q.sc ?? S.sc; c.root.scale.setScalar(sc); const p = body.localToWorld(V(s[0] + (q.dx || 0), s[1] + (q.dy || 0) - 0.45 * sc, s[2] + (q.dz || 0))); c.place(X.cam, p, rig.rotation.y + Math.PI / 2, q.pose || (seat === 'driver' ? 'sitHold' : 'sit'), expr, t, { seat: 0.45, k2cam: 1, still: true, tuck: true, ...q }); if (q.lean) c.body.rotation.z += q.lean; c.seat = rig; c.satIn = true; },
   };
   rig.traverse(m => { m.userData.inkClass ??= 'world'; }); return rig;
 }
-// call for every character at the start of a frame: gives back the legs that sit() hid
-export const standUp = (c) => { if (!c.legsOff) return; c.legsOff = false; c.legs.forEach(l => { l.tube.visible = l.shoe.visible = true; if (l.boot) l.boot.visible = true; }); c.root.scale.setScalar(1); };
+// call for every character at the start of a frame: undoes the seated size
+export const standUp = (c) => { if (!c.satIn) return; c.satIn = false; c.root.scale.setScalar(1); };
 
 export function path(T, pts) { const c = new T.CatmullRomCurve3(pts.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal'); c.arcLengthDivisions = 600; const len = c.getLength(), yaw = (u) => { const d = c.getTangentAt(Math.max(0, Math.min(1, u))); return Math.atan2(-d.z, d.x); };
   return { len, at(s) { const u = Math.max(0, Math.min(1, s / len)), p = c.getPointAt(u), ry = yaw(u); let d = yaw(u + 2.4 / len) - ry; d = Math.atan2(Math.sin(d), Math.cos(d)); return { p: [p.x, p.z], ry, steer: Math.max(-0.6, Math.min(0.6, d * 1.3)) }; } }; }
