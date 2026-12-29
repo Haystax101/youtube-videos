@@ -1,0 +1,222 @@
+{
+ "title": "She Failed Her Driving Test 212 Times On Purpose",
+ "channel": "moss_films",
+ "fiction": true,
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael",
+  "examiner": "bm_george",
+  "boss": "am_onyx"
+ },
+ "speed": 1.28,
+ "cb_speed": 1.28,
+ "tail": 0.1,
+ "music": {
+  "mood": "none"
+ },
+ "pronounce": {},
+ "label": "TEST *212*",
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "label": "TEST *212*",
+   "hook": true,
+   "lines": [
+    {
+     "text": "This woman has failed her driving test two hundred and twelve times."
+    },
+    {
+     "text": "And she's doing it on purpose."
+    }
+   ]
+  },
+  {
+   "id": "street",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Every test goes down the same street. And every time, she smashes into something new."
+    }
+   ]
+  },
+  {
+   "id": "crashes",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "She's hit the fruit stall. She's hit the fountain. She's even hit the driving school."
+    }
+   ]
+  },
+  {
+   "id": "examiner",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Her poor examiner now turns up in a crash helmet."
+    },
+    {
+     "speaker": "examiner",
+     "text": "Please, not her again!",
+     "cb_exaggeration": 0.65
+    }
+   ]
+  },
+  {
+   "id": "town",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The whole town comes out to watch. They bring deckchairs, and they bet on what she'll hit next."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So why would anybody want to fail that many times?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "label": "THE *GATE*",
+   "lines": [
+    {
+     "text": "You see, there's a gate at the end of that street. Behind it, a gang of thieves is hiding the red sports car they stole from her dad."
+    }
+   ]
+  },
+  {
+   "id": "way",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The guard won't open up for anyone. But the test route runs straight through that yard, so he has to let the learner in."
+    }
+   ]
+  },
+  {
+   "id": "jobs",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So every crash had a job. One broke the camera. One flattened the spikes. And one showed her what time the guard has lunch."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like losing a game two hundred times, just to learn every move the other side makes."
+    }
+   ]
+  },
+  {
+   "id": "test213",
+   "hold": 0.05,
+   "label": "TEST *213*",
+   "lines": [
+    {
+     "text": "Then comes test two hundred and thirteen. She doesn't hit a thing. She rolls through the gate, and swaps cars, examiner and all."
+    }
+   ]
+  },
+  {
+   "id": "chase",
+   "hold": 0.05,
+   "lines": [
+    {
+     "speaker": "boss",
+     "text": "Get that car back!",
+     "cb_exaggeration": 0.7
+    },
+    {
+     "text": "The whole gang chases her across town. But she checks her mirrors. She signals at every turn."
+    }
+   ]
+  },
+  {
+   "id": "ducks",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "She even stops to let some ducks cross the road. The gang doesn't. They swerve, and go straight into the fountain."
+    }
+   ]
+  },
+  {
+   "id": "pass",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "She parks perfectly outside her dad's house. And the examiner, still sitting beside her, looks down at his clipboard."
+    },
+    {
+     "speaker": "examiner",
+     "text": "Well, that's a pass.",
+     "cb_exaggeration": 0.55
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So would you have passed her, or failed her?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "none",
+   "sound": "sfx_only",
+   "idea_format": "counted_absurd_act",
+   "story_truth": "fiction",
+   "title_number": "counted_act",
+   "open_action": "action_0_5s",
+   "ending_form": "cta_question",
+   "narrator": "chatterbox_michael",
+   "format": "no_gary",
+   "premise": "made_up",
+   "look": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "length": "as_needed",
+   "ending_cta": "pick_side",
+   "speed": 1.28,
+   "hook_form": "statement",
+   "title_form": "story",
+   "character": "flat",
+   "channel": "moss_films",
+   "words": 277
+  },
+  "ending_cta": "pick_side",
+  "openings_considered": [
+   "This woman has failed her driving test two hundred and twelve times. And she's doing it on purpose. (chosen: george picked this story and opening, 29 Dec)",
+   "This woman crashes the same car, into the same street, every single day.",
+   "Nobody has ever failed a driving test like this woman. And that's her plan."
+  ],
+  "hypothesis": "george 29 Dec: made-up stories may do better, because viewers come for the excitement. One absurd act with a clear count, a reason hidden until the middle, a car chase, a twist.",
+  "scores": {
+   "fact": 4,
+   "arc": 5,
+   "hook": 5,
+   "pace": 5,
+   "craft": 4
+  },
+  "facts": []
+ }
+}
