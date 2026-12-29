@@ -66,12 +66,12 @@ def stage_narrator(jobs, d, cfg):
     m = "Zyphra/ZONOS3-Mini"
     proc = AutoProcessor.from_pretrained(m); model = Zonos3MiniForConditionalGeneration.from_pretrained(m, torch_dtype=torch.float32).eval()
     codes = load_file(str(ROOT / f"voices/zonos/{cfg['voice']}.safetensors"))["codes"]
-    for p in sorted({j["passage"] for j in jobs}):
-        js = [j for j in cfg["all"] if j.get("passage") == p]; t = jobs[0]["try"]; text = " ".join(w for j in js for w in j["spoken"])
+    for p, t in sorted({(j["passage"], j["try"]) for j in jobs}):
+        js = [j for j in cfg["all"] if j.get("passage") == p]; rate = cfg["rates"][t] if "rates" in cfg else cfg["rate"]; text = " ".join(w for j in js for w in j["spoken"])
         torch.manual_seed(7 + sum(j["seed"] for j in js) * 101 + t * 1009)
         conv = [{"role": "user", "content": [{"type": "audio"}, {"type": "text", "text": text}]}]
         x = proc.apply_chat_template(conv, tokenize=True, return_dict=True, processor_kwargs={
-            "language": "en", "speaker_audio_codes": [codes], "condition_values": {"speaking_rate": float(cfg["rate"]), "fmax": 20000.0}})
+            "language": "en", "speaker_audio_codes": [codes], "condition_values": {"speaking_rate": float(rate), "fmax": 20000.0}})
         with torch.no_grad(): o = model.generate(**x, return_dict_in_generate=True)
         proc.save_audio(proc.decode(o.audio_sequences, o.sequences), f"{d}/p{p}_{t}.wav")
         print(f"  {cfg['voice']}: {text}", flush=True)
@@ -124,20 +124,23 @@ def stage_check(jobs, d, cfg):
         if b - a < 3 * h: return (a + b) // 2
         q = [float((x[i:i + h] ** 2).mean()) for i in range(a, b - h, h)]; lo = min(q); near = [i for i, v in enumerate(q) if v <= lo * 4 + 1e-9]
         return a + near[len(near) // 2] * h + h // 2
-    for p in {j["passage"] for j in jobs if "passage" in j}:
-        js = [j for j in cfg["all"] if j.get("passage") == p]; t = jobs[0]["try"]; x = load(f"{d}/p{p}_{t}.wav")
-        times = align(x, [w for j in js for w in j["spoken"]])[0]; k, a = 0, 0
+    for p, t in {(j["passage"], j["try"]) for j in jobs if "passage" in j}:
+        js = [j for j in cfg["all"] if j.get("passage") == p]; x = load(f"{d}/p{p}_{t}.wav")
+        try: times = align(x, [w for j in js for w in j["spoken"]])[0]; k, a = 0, 0
+        except RuntimeError: continue   # the take broke off early: too short to hold the words, so its lines score 0 below
         for j in js:
             k += len(j["spoken"]); b = cut(x, times[k - 1][1], times[k][0]) if k < len(times) else len(x)
             sf.write(f"{d}/{j['id']}_{t}.wav", x[a:b], SR); a = b
-    res = {}
+    res = {}; key = lambda j: f"{j['id']}_{j['try']}" if cfg.get("each") else j["id"]
     for j in jobs:
+        if not os.path.exists(f"{d}/{j['id']}_{j['try']}.wav"): sf.write(f"{d}/{j['id']}_{j['try']}.wav", np.zeros(SR // 10, np.float32), SR)
         x = C.trim(load(f"{d}/{j['id']}_{j['try']}.wav"), max_pause=0.3); f = f"{d}/{j['id']}_{j['try']}_t.wav"; sf.write(f, x, SR)
-        times, want, e = align(x, j["spoken"])
+        try: times, want, e = align(x, j["spoken"])
+        except RuntimeError: res[key(j)] = {"times": [(0, 0)] * len(j["words"]), "score": 0.0, "heard": "", "file": f}; continue
         said = "".join(want).lower()
         ctc = "".join(inv[int(i)] for i in torch.unique_consecutive(e[0].argmax(-1)) if int(i)).replace("|", "").lower()
         seg, _ = asr.transcribe(f, beam_size=5); heard = " ".join(s.text.strip() for s in seg)
-        res[j["id"]] = {"times": times, "score": round(max(sim(said, ctc), sim(said, letters(heard))), 3), "heard": heard, "file": f}
+        res[key(j)] = {"times": times, "score": round(max(sim(said, ctc), sim(said, letters(heard))), 3), "heard": heard, "file": f}
     json.dump(res, open(f"{d}/check.json", "w"))
 
 
