@@ -1,5 +1,7 @@
 # Competitor context: what successful faceless "what happens if" Shorts do
 
+**Background from November. The newer measured findings (28-29 Dec: openings, breakouts, spine) are in RULEBOOK.md sections 3, 4 and 11 and win where they differ.**
+
 Researched 2026-11-25. Evidence is mixed: a few numbers are public (Tubefilter charts), most
 "formula" claims come from creator blogs and tool vendors, and some are our own viewing notes.
 Each point says which. Update this file when the analytics tell us something new.

@@ -17,8 +17,8 @@ def _resample(x, sr, SR):
     return np.interp(t, np.arange(len(x)), x)
 
 # Freesound recordings never to use (29 Dec 2026): 160423 political rally crowd, 691975 baseball crowd with possible copyrighted
-# music, 178525 pub with indistinct music.
-BANNED = {'160423', '691975', '178525', '400589'}   # 400589: a chanted word (cheer)
+# music, 178525 pub with indistinct music, 400589 a chanted word. tools/check_rules.py fails a new Short whose mix names one of them.
+BANNED = {'160423', '691975', '178525', '400589'}
 
 
 class Sfx:

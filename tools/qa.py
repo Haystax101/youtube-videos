@@ -21,9 +21,13 @@ Checks (each one PASS / WARN / FAIL):
              (also when it alternates every other frame); strip in EP/qa/vanish.jpg
   silence    ffmpeg silencedetect: dead air of 1.2 s+ inside the video
   balance    if EP/voice.wav exists: narration vs everything else under it (want >= 8 LU louder)
-  length     portrait videos: warn outside 20-180 s
+  length     portrait videos: warn outside 20-180 s (no target: as long as the story needs, george 28 Dec)
+  motion     tools/check_still.py on Shorts: share of nearly still frames (george, 28 Dec: "lack of motion ... is holding us back");
+             aim under 25 %, WARN above it, FAIL above 40 % on Shorts from the rulebook on (thresholds are Claude's)
+  rules      tools/check_rules.py: the RULEBOOK.md rules a script, page or mix can break (opening, sources, ending, voices, music,
+             banned recordings, moving mouths); FAIL from episodes/065 and episodes/dark/031 on, WARN before
   continuity tools/set_check.cjs on the page (--page, or the one .html in EP_DIR; needs window.SETCHECK)
-  look       episode 026+: the page uses the Ricks look (prototypes/ricks-look/README.md) = FAIL if a piece is missing
+  look       episodes/026+ and episodes/dark/026+: the page uses the Ricks look (prototypes/ricks-look/README.md) = FAIL if a piece is missing
   steady     tools/check_steady.cjs on pages with rigged 3D people: joints that jump in a frame, whirring legs, hands that
              miss their prop (george, 28 Dec: the first 3D people clip glitched)
   overlap    tools/check_overlap.cjs on the same page (needs window.QA): characters through each other, heads
@@ -188,7 +192,21 @@ elif rng_: add('vanish', 'WARN', f'{len(rng_)} small blink(s) at ' + ', '.join(f
 else: add('vanish', 'PASS', 'nothing blinks out for a frame')
 
 # ---- length (Shorts)
-if H > W and dur < 180: add('length', 'PASS' if 20 <= dur <= 180 else 'WARN', f'{dur:.1f} s (daily Shorts aim for 25-31 s; set videos up to 3 min)')
+if H > W and dur < 180: add('length', 'PASS' if 20 <= dur <= 180 else 'WARN', f'{dur:.1f} s (no target length: as long as the story needs)')
+
+# ---- motion and rulebook (Shorts)
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import check_rules  # noqa: E402
+new_short = bool(ep) and check_rules.enforced(ep)
+if ep and H > W and check_rules.where(ep):
+    try:
+        import check_still
+        pct, runs = check_still.still_share(video_for_rest)
+        long_runs = ', '.join(f'{a_}-{b_}s' for a_, b_ in sorted(runs, key=lambda r_: r_[0] - r_[1])[:6])
+        add('motion', 'PASS' if pct <= 25 else ('FAIL' if pct > 40 and new_short else 'WARN'), f'{pct}% nearly still frames (aim under 25, at most 40): record as experiment.vars.still_pct' + (f'; longest still stretches {long_runs}: give those holds a slow arc, push or track' if pct > 25 and long_runs else ''))
+    except ImportError: add('motion', 'FAIL' if new_short else 'WARN', 'not measured: pip install opencv-python-headless (setup.sh does it)')
+    broken = check_rules.check(ep)
+    add('rules', 'FAIL' if any(l_ == 'FAIL' for l_, _ in broken or []) else ('WARN' if broken else 'PASS'), ' | '.join(t_ for _, t_ in broken) if broken else 'follows every RULEBOOK.md rule the script, page and mix can be checked for')
 
 def close_ups(items, name):
     """Zoomed squares from the video, 5 a row: (time, x, y in -1..1 screen units, size as a share of the width, label, ring the spot?)."""
@@ -241,10 +259,10 @@ if page:
         add('steady', 'PASS' if g.returncode == 0 else 'FAIL', tail(g.stdout or g.stderr, 12))
 
 # ---- look: every new Short is built on the measured Ricks look (george 2 Dec: the daily Shorts must carry the research
-# upgrades). Applies to vertical World of How episodes from 026 on; see prototypes/ricks-look/README.md.
+# upgrades). Applies to vertical Shorts from 026 on, on every channel; see prototypes/ricks-look/README.md.
 if page and ep and H > W:
-    m_ep = re.match(r'(\d{3})-', os.path.basename(os.path.normpath(ep)))
-    if m_ep and int(m_ep.group(1)) >= 26 and os.path.basename(os.path.dirname(os.path.normpath(ep))) == 'episodes':
+    w_ep = check_rules.where(ep)
+    if w_ep and w_ep[1] >= 26:   # Sluth took the same look on 28 Dec 2026, from episodes/dark/026 on
         src = open(page).read(); miss = []
         need = {'ricks-look/look.js': 'prototypes/ricks-look/look.js', 'ricks-look/sticky.js': 'Ricks characters (prototypes/ricks-look/sticky.js)',
                 'ricks-look/tone.js': 'two-tone light (tone.js)', 'ricks-look/cam.js': 'camera grammar (cam.js)', 'ricks-look/fx.js': 'effect sprites (fx.js)',
@@ -255,7 +273,7 @@ if page and ep and H > W:
         else: miss += [f'makeLook {o}' for o in ('srgb: true', 'ink: true', 'lens: true') if o not in mk.group(1)]
         old = [x for x in ('sticky-look/sticky.js', 'web/lowpoly.js', 'smol-look/look.js', 'smol-look/smol.js') if x in src]
         if old: miss.append('drop the old look: ' + ', '.join(old))
-        add('look', 'FAIL' if miss else 'PASS', ('missing Ricks-look pieces: ' + '; '.join(miss) + ' -> copy episodes/023-borrowed-ammo (prototypes/ricks-look/README.md)') if miss else 'Ricks look chain, characters, light, camera, focus and FX all present')
+        add('look', 'FAIL' if miss else 'PASS', ('missing Ricks-look pieces: ' + '; '.join(miss) + ' -> copy the template named in RULEBOOK.md (prototypes/ricks-look/README.md)') if miss else 'Ricks look chain, characters, light, camera, focus and FX all present')
 
 # ---- contact sheet for the Claude review
 times = []

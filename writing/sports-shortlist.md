@@ -2,7 +2,7 @@
 
 Theme set 28 Dec 2026 (george: "building off the success of the baseball idea", any source, no fixed length).
 Rule: a stranger gets the story from the title alone; the impossible moment shows in the first 3 s and is said in
-under 10 words; one question is held to the end. Best first. Mark a row used (episode number) when built.
+one plain sentence (RULEBOOK.md section 3); one question is held to the end. Best first. Mark a row used (episode number) when built.
 
 | # | Title | First 3 seconds (see / hear) | Question held to the end | Sources |
 |---|---|---|---|---|
