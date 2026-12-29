@@ -1,7 +1,8 @@
 # rugby_stadium: page coordinates (x right, y up, camera looks toward -z)
 
 Source `../../rugby_stadium.py` (+ `../../cpubake.py`). Load with `loadBakedSet(THREE, './sets/rugby_stadium/')`; it also reads `crowd.json`.
-No pack models: no credit lines needed. All sponsors, signs and the ground's name (MAULFIELD) are invented.
+No pack models: no credit lines needed. All sponsors, signs are invented; the ground has no name, only RUGBY with ball icons (drawn live by `bakedset.js` from `signs` in `crowd.json`, see `../../rugby_stadium_paint.py`).
+Club match (no St George or Italian flags in the crowd): `loadBakedSet(THREE, './sets/rugby_stadium/', { albedo: { e: 'club_e', f: 'club_f' } })`.
 
 ## Page settings (tested)
 - `userData`: `{ indoor: true, baked: true, noClouds: false, noSky: false, skipTone: [G], sunDir: V(-0.5, 0.95, 0.62).normalize(), fog: ['#cfe3f7', 60, 420] }`
@@ -17,7 +18,7 @@ No pack models: no credit lines needed. All sponsors, signs and the ground's nam
 ## Pitch (grass y = 0; blades up to 4 cm around x -17..21, z -10..13; own atlas `n`, ink class occluder)
 - Touchlines z = -9 and z = 9. Try lines x = 16 and x = -30; dead ball lines x = 20.5 and -34.5.
 - Solid lines across at x = 6.5 (22), -7 (halfway), -20.5 (22); dashed ten metre lines x = -1 and -13; short dashes along x at z = +-6.4.
-- Mown bands 3 m wide, edges at x = ... -7.5, -4.5, -1.5, 1.5, 4.5, 7.5 ... "MAUL FIELD" painted in both in-goals, readable from the camera side.
+- Mown bands 3 m wide, edges at x = ... -7.5, -4.5, -1.5, 1.5, 4.5, 7.5 ... RUGBY painted in both in-goals, readable from the camera side.
 - Ground ends at z = 22 behind the camera.
 - Posts: x = 16 (and x = -30), uprights at z = -2.8 and 2.8, bar centre y = 3.0, tops y = 9. Eight-sided blue pads, radius 0.31, y 0..1.95.
 - Corner flags at x 16 / -30, z +-9.12.

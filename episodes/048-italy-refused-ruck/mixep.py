@@ -1,16 +1,17 @@
 """Voice + sound design for the Italy "no ruck" Short (048). NO MUSIC AT ALL (george, 28 Dec): one living stadium crowd, the
 game's own sounds and small comic touches. Toolbox (loudness, buses, recorded cues) copied from 045-goalie-mask.
+Every cue sits on the picture's own event time from shots_a.js / shots_b.js. Characters' lines are levelled to the narrator and effects duck under them.
 Recordings come from release sfx-v1 (EP/assets.txt; SFX_ROOT overrides assets/sfx); a cue names its recording by freesound id.
 Every cue is keyed to a word by beat id (WT), so a new voice only needs a re-run. If the script is reworded, WT tries the
 listed alternatives, then a word at the same place in the beat, and says so on stderr.
 Buses: BED (crowd) and HIT (effects). One gain, solved so the voice sits TARGET LU over the effects, then a soft limit and a
 zero-latency peak limiter. No synthesised noise: built sounds are struck tones, glides and voiced vowels; all under ~4.5 kHz.
 Signature sounds: the WHISTLE and TACKLE, and the invisible LINE (a glowing tone; a power-down when it vanishes).
-Also writes EP/mouth.json (per-frame level of the "referee" line, for mouthTrack in ruck.html)."""
+Also writes EP/mouth.json (per-frame level of each spoken line)."""
 import sys, os, json, numpy as np, soundfile as sf
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')); sys.path.insert(0, f'{REPO}/pipeline')
 from sfxlib import Sfx
-SR = 48000; TARGET = 8.6
+SR = 48000; TARGET = 8.15
 here = sys.argv[1]; lib = Sfx(SR, seed=44, root=os.environ.get('SFX_ROOT') or os.path.join(REPO, 'assets', 'sfx'))
 B = json.load(open(f'{here}/timeline.json'))['beats']; IDS = [b['id'] for b in json.load(open(f'{here}/script.json'))['beats']]
 assert len(IDS) == len(B), f'script.json has {len(IDS)} beats, timeline.json {len(B)}: re-run the voice'
@@ -35,6 +36,13 @@ NX = lambda b: B[I(b) + 1]['start'] if I(b) + 1 < len(B) else D_ + 0.2   # where
 voice, vsr = sf.read(f'{here}/voice.wav', dtype='float32', always_2d=True); voice = voice.mean(1)
 if vsr != SR: voice = np.interp(np.arange(int(len(voice) * SR / vsr)) * vsr / SR, np.arange(len(voice)), voice)
 N = max(len(voice), int((D_ + 0.5) * SR)); N = next(q for q in sorted(2 ** a * 3 ** b * 5 ** c for a in range(6, 24) for b in range(6) for c in range(6)) if q >= N); voice = np.pad(voice, (0, N - len(voice)))
+SPOKEN = []   # lines spoken by a character: (start, end, speaker)
+for b_ in B:
+    for w_ in b_['words']:
+        sp_ = w_.get('speaker') or 'narrator'
+        if sp_ == 'narrator': continue
+        if SPOKEN and SPOKEN[-1][2] == sp_ and w_['s'] - SPOKEN[-1][1] < 0.5: SPOKEN[-1][1] = w_['e']
+        else: SPOKEN.append([w_['s'], w_['e'], sp_])
 def box(x, k):   # centred moving average (cumulative sum: fast on long recordings)
     c = np.cumsum(np.concatenate([np.zeros(k // 2 + 1), x, np.zeros(k - k // 2 - 1)]), dtype=float); return np.maximum(0, c[k:] - c[:-k])[:len(x)] / k
 # ---- loudness (BS.1770: K weighting done in the frequency domain, two-stage gating), used for the voice/effects balance
@@ -51,7 +59,13 @@ def deess(x, lo=4800.0, share=0.25, depth=0.65):   # dips the 5 kHz+ band only w
     X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR); hb = np.fft.irfft(X * np.clip((f - lo * 0.8) / (lo * 0.2), 0, 1), len(x))
     k = int(0.02 * SR); sm = lambda q: box(q, k)
     gn = 1 - (1 - depth) * np.clip((np.sqrt(sm(hb ** 2)) / (np.sqrt(sm(x ** 2)) + 1e-9) - share) / share, 0, 1); return (x - hb) + hb * sm(gn)
-voice = voice * 10 ** ((-22 - lufs(voice)) / 20); clean = voice; voice = deess(voice)
+voice = voice * 10 ** ((-22 - lufs(voice)) / 20); clean = voice
+def level_speakers(x):   # each character's line is brought to the narrator's loudness (the cloned voices come out up to 8 LU apart)
+    nar = lufs(np.concatenate([x[int(w['s'] * SR):int(w['e'] * SR)] for b in B for w in b['words'] if (w.get('speaker') or 'narrator') == 'narrator'])); g = np.ones(N)
+    for a, b, who in SPOKEN:
+        d = float(np.clip(nar - lufs(x[int(a * SR):int(b * SR)]), -9, 9)); g[max(0, int((a - 0.05) * SR)):int((b + 0.06) * SR)] = 10 ** (d / 20); print(f'{who}: line at {a:.2f} s levelled by {d:+.1f} dB to the narrator')
+    return x * box(g, int(0.03 * SR)) if SPOKEN else x
+voice = deess(level_speakers(voice))
 # ---- buses, slices
 bed = np.zeros(N + 8 * SR); hit = np.zeros(N + 8 * SR); CUES = []; MISSING = set(); SUBST = set()
 def cue(name, t): CUES.append((t, name))
@@ -162,10 +176,10 @@ def curve(a, b, base, lifts):   # level over time: base = [(t, level), ...] ease
     u = np.arange(int((b - a) * SR) + 1) / SR + a; return np.interp(u, t, y * h), np.interp(u, t, r * h)
 def stadium(a, b, g=1.0, base=None, lifts=(), fi=0.3, fo=0.4, hi=1.0, start=0.0):   # 80,000 people: a wide steady roar + chatter; each lift brings in a second, louder, brighter crowd with single voices in it
     a = max(0.0, a); lv, up = curve(a, b, base or [(a, 1)], lifts); n = len(lv); rms = lambda x, l, h: (lambda y: y / (np.sqrt(np.mean(y ** 2)) + 1e-9))(band(x[:n], l, h * hi))
-    # base = two offsets of a packed room's chatter plus distant cheering; lifts = several cheering crowds slowed to sound bigger, and a massed roar under them.
+    # base = two offsets of a packed room's chatter plus distant cheering; lifts = several cheering crowds slowed to sound bigger, and a deep slow one under them.
     # Not used on purpose: crowd:160423 (a real political chant), crowd:691975 (stadium organ), cheer:400589 (a chanted word)
     for ref, st, r, l, h, k0, k1 in (('tavern:178525', 5 + start, 0.86, 110, 1800, 0.034, 0.010), ('tavern:178525', 47 + start, 0.74, 100, 1500, 0.030, 0.006), ('crowd:264377', 1 + start, 0.7, 140, 1500, 0.018, 0.022),
-                                 ('crowd:264377', 9, 0.82, 170, 3000, 0.0, 0.045), ('cheer:678541', 1 + start, 0.8, 180, 3000, 0.003, 0.05), ('cheer:480755', 0.3, 0.78, 160, 2600, 0.0, 0.03), ('cheer:563011', 2, 0.72, 110, 1800, 0.0, 0.04)):
+                                 ('crowd:264377', 9, 0.82, 170, 3000, 0.0, 0.045), ('cheer:678541', 1 + start, 0.8, 180, 3000, 0.003, 0.05), ('cheer:480755', 0.3, 0.78, 160, 2600, 0.0, 0.03), ('cheer:678541', 12, 0.66, 110, 1900, 0.0, 0.04)):
         x = loop(ref, st, b - a, r)
         if x is not None: x = taps(x, 1.1, 0.5, 14, int(st * 10), 1800)[:n]; put(bed, fade(rms(np.pad(x, (0, max(0, n - len(x)))), l, h) * (k0 * lv + k1 * up), fi, fo), a, g)
 def group(at, g, dur, f=(105, 240), n=12, vowel=((650, 180), (1050, 240)), glide=0.08, fall=0.1, seed=1, spread=0.12, decay=0.8):   # many voices at once on one vowel, each a little early or late
@@ -193,7 +207,7 @@ def run(a, b, g, per=0.17, r=1.0):   # studs on turf
     while t < b: grass(t, g * (1 if k % 2 else 0.8), k, r); place(thump(78 + 9 * (k % 2), 0.12, 0.03), t, 0.45 * g); t += per * (1 + 0.05 * (k % 3 - 1)); k += 1
 def body(at, g, k=0): rec('fall:417994', at, 0.8 * g, 0.4, 40, 2600, start=0.24, r=1 + 0.08 * k); place(thump(68 + 6 * k, 0.35, 0.09), at, 0.6 * g); grass(at + 0.02, 0.5 * g, k, 0.8)   # a big man landing on turf
 def smack(at, g, k=0): rec('impact:162370', at, 0.7 * g, 0.25, 50, 3500, r=1 + 0.1 * k); rec('impact:477413', at, 0.4 * g, 0.16, 120, 3600, nth=k % 2); place(thump(90, 0.25, 0.06), at, 0.5 * g); rec('impact:799644', at, 0.3 * g, 0.2, 80, 2500, nth=k)
-def tackle(at, g, k=0): smack(at, g, k); grunt(at + 0.03, 0.4 * g, 112 + 14 * (k % 3), 0.26, 3 + k); body(at + 0.26, 0.85 * g, k)
+def tackle(at, g, k=0, fall=0.56): smack(at, g, k); grunt(at + 0.03, 0.4 * g, 112 + 14 * (k % 3), 0.26, 3 + k); cloth(at + 0.12, 0.3 * g, 0.3, k); body(at + fall, 0.95 * g, k); grunt(at + fall + 0.03, 0.25 * g, 100 + 12 * k, 0.24, 7 + k)   # the hit, then both men land (the page's dust puff)
 def ball(at, g, f=150): place(modal([f, f * 1.9, f * 3.1], [0.06, 0.03, 0.015], [1, 0.45, 0.2], 0.25), at, 0.6 * g); rec('fall:264879', at, 0.45 * g, 0.16, 60, 2200, r=1.3)   # an inflated leather ball: hollow and round
 def bounce(at, g, n=3, gap=0.26):
     t = at
@@ -243,12 +257,13 @@ ask0, how0, rug0 = WT('hook', 'ask|asks|asked|asking', 0.3), WT('hook', 'how', 0
 react('ohh?', 0.0, 0.55, 0.03, 0.2, 0.6); whistle(0.0, 0.4, 0.24); cue('ref whistle', 0.0); slapcloth(0.1, 0.45, 1); huh(0.2, 0.3, 125); cue('shrug, "eh?"', 0.1)
 whizz(ask0 - 0.1, 0.4, 0.26, 1.2); ball(ask0 + 0.1, 0.8); cue('jab at the ball (ask)', ask0); slapcloth(how0 + 0.02, 0.5, 2); huh(how0 + 0.12, 0.28, 165); cue('palms up (how)', how0)
 whizz(rug0 - 0.2, 0.35, 0.3); boing(rug0 + 0.05, 0.4); laugh(rug0 + 0.12, 0.4, 0.8); cue('snap to his face, laugh (rugby)', rug0)
-# ==== SETTING: crane down the roaring stand; Italy jog in; England bump and drop the ball
-eig, wat, tea, las, eng, beg = WT('setting', 'eighty', 0), WT('setting', 'watching', 0.25), WT('setting', 'team', 0.35), WT('setting', 'last', 0.55), WT('setting', 'england', 0.75), WT('setting', 'beginners', 1)
-base(S('setting'), 1.25); react('80,000 ROAR', eig - 0.25, 1.0, 0.4, wat - eig, 0.9); whizz(eig - 0.15, 0.4, 0.7, 0.7); cheer(eig, 0.3, 1.8)
-run(tea, las, 0.42, 0.2); cue('Italy jog in (team)', tea); place(wood(620), las + 0.05, 0.5); zoop(las, 0.35); cue('wooden spoon up (last)', las)
-smack(eng + 0.1, 0.6, 1); grunt(eng + 0.13, 0.3, 125); grunt(eng + 0.2, 0.28, 150, 0.2, 6); cue('England bump (England)', eng + 0.1); slapcloth(beg - 0.12, 0.4, 3); bounce(beg, 0.75, 4); cue('ball dropped, bounces (beginners)', beg)
-react('groan', beg + 0.02, 0.35, 0.15, 0.2, 0.6); groan(beg + 0.05, 0.22, 0.8, 0.85)
+# ==== SETTING: crane down the roaring stand; Italy jog in, spoon up; two England players chase one high ball, bang heads, sit down
+eig, wat, tea, las, mak, beg = WT('setting', 'eighty', 0), WT('setting', 'watching', 0.25), WT('setting', 'and', 0.33), WT('setting', 'last', 0.55), WT('setting', 'making', 0.68), WT('setting', 'beginners', 1)
+base(S('setting'), 1.25); react('80,000 ROAR', eig - 0.25, 1.0, 0.4, wat - eig, 0.9); whizz(eig - 0.15, 0.4, 0.7, 0.7); cheer(eig, 0.3, 1.6); run(eig, tea - 0.1, 0.3, 0.16)
+run(tea, mak - 0.1, 0.42, 0.2); cue('Italy jog in (the team)', tea); place(wood(620), las + 0.03, 0.5); zoop(las, 0.35); ding(las + 0.05, 0.25, 1560); cue('wooden spoon (last)', las)
+run(mak - 0.08, beg - 0.1, 0.5, 0.15); whizz(beg - 0.75, 0.35, 0.7, 0.8); cue('both chase the high ball (making)', mak); smack(beg - 0.02, 0.85, 1); place(modal([430, 654, 1160], [0.07, 0.04, 0.015], [1, 0.5, 0.3], 0.3), beg - 0.02, 0.5); grunt(beg, 0.3, 125); grunt(beg + 0.05, 0.28, 160, 0.22, 6); cue('heads BONK (beginners)', beg)
+body(beg + 0.45, 0.7, 0); body(beg + 0.52, 0.6, 2); bounce(beg + 0.73, 0.6, 3); cue('both sit down, ball bounces off', beg + 0.45)
+react('ooh, laughter', beg + 0.02, 0.45, 0.12, 0.3, 0.6); gasp(beg + 0.03, 0.35); laugh(beg + 0.25, 0.35, 0.7)
 # ==== SECRET: the rulebook, a finger clean through it
 coa, fou, hol, rul = WT('secret', 'coaches', 0.35), WT('secret', 'found', 0.5), WT('secret', 'hole', 0.7), WT('secret', 'rules', 1)
 base(S('secret'), 0.7); page(S('secret') + 0.1, 0.5, 0); page(coa, 0.55, 1); page(fou - 0.05, 0.5, 2); cue('pages turn', S('secret') + 0.1); react('hush', hol - 0.3, -0.5, 0.2, 0.3, 0.4)
@@ -256,87 +271,97 @@ rec('stamp:362624', hol, 0.35, 0.1, 200, 4000); place(pop(480, 0.11), hol + 0.02
 # ==== NORMAL: run, tackle, ball laid back, thumbs up
 wat3, pla, tak, put3, dow, tot, nor = WT('normal', 'watch', 0), WT('normal', 'player', 0.2), WT('normal', 'tackled', 0.35), WT('normal', 'puts', 0.45), WT('normal', 'down', 0.6), WT('normal', 'totally', 0.85), WT('normal', 'normal', 1)
 base(S('normal'), 1.0); whistle(wat3 - 0.04, 0.26, 0.22); run(wat3 + 0.35, tak - 0.05, 0.6, 0.155); react('builds', pla - 0.3, 0.6, 0.6, 0.4, 0.8); cue('England runner pounds in', wat3 + 0.35)
-tackle(tak, 1.0, 0); cue('TACKLE (tackled)', tak); cloth(put3, 0.35); ball(dow - 0.06, 0.8, 140); cue('ball set down (down)', dow); run(dow + 0.25, tot - 0.05, 0.3, 0.18)
-slapcloth(tot + 0.05, 0.45, 1); ding(nor + 0.03, 0.3, 1320); cue('thumbs up (normal)', nor)
+tackle(tak + 0.06, 1.0, 0); cue('TACKLE (tackled)', tak); cloth(put3, 0.35); ball(dow - 0.06, 0.8, 140); cue('ball set down (down)', dow); run(dow + 0.25, tot - 0.05, 0.3, 0.18)
+slapcloth(tot + 0.05, 0.35, 1); zoop(tot + 0.2, 0.35, 420); ding(tot + 0.3, 0.35, 1320); cue('ref: thumbs up (totally)', tot + 0.3)
 # ==== WRONG SIDE: the passer turns into an Italian
-pas, ita, way, sid, bal = WT('wrongside', 'pass', 0.25), WT('wrongside', 'italian', 0.45), WT('wrongside', 'way', 0.65), WT('wrongside', 'side', 0.85), WT('wrongside', 'ball', 1)
+pas, ita, way, on4, sid, bal = WT('wrongside', 'pass', 0.25), WT('wrongside', 'italian', 0.45), WT('wrongside', 'way', 0.65), WT('wrongside', 'on', 0.72), WT('wrongside', 'side', 0.85), WT('wrongside', 'ball', 1)
 base(S('wrongside'), 0.9); cloth(pas - 0.25, 0.4, 0.3, 1); whizz(pas - 0.05, 0.4, 0.3, 1.2); slapcloth(pas, 0.4, 2); cue('scrum half swings to pass', pas); react('hush', ita - 0.4, -0.45, 0.25, 0.1, 0.2)
 boing(ita, 0.6, 240); zoop(ita - 0.03, 0.4); huh(ita + 0.16, 0.35, 190); cue('Italian pops up (Italian)', ita); gasp(ita + 0.12, 0.45); react('ooh', ita + 0.1, 0.5, 0.2, 0.3, 0.9); run(way, way + 0.35, 0.35, 0.12)
-whizz(sid - 0.35, 0.35, 0.5, 0.8); ding(sid, 0.3, 990); ding(sid + 0.14, 0.25, 990); cue('arrow lands on him (side)', sid)
+whizz(on4 - 0.1, 0.4, 0.4, 0.8); boing(on4 + 0.22, 0.3, 300); ding(on4 + 0.22, 0.32, 990); ding(on4 + 0.36, 0.25, 990); cue('red arrow drops on him (On)', on4 + 0.22)
+for j in range(3): slapcloth(sid + 0.17 * j, 0.25, j)
+cue('England point, protest (side)', sid)
 # ==== AGAIN: second tackle, then strolling, whistling, waving
 tk5, ag5, blu, stl, beh, los = WT('again', 'tackle', 0.1), WT('again', 'again', 0.3), WT('again', 'blue|shirts', 0.4), WT('again', 'strolling', 0.55), WT('again', 'behind', 0.7), WT('again', 'lost', 1)
-base(S('again'), 1.0); run(S('again') - 0.15, tk5, 0.45, 0.14); tackle(tk5 + 0.02, 0.95, 1); cue('second TACKLE (tackle)', tk5); react('boos start', ag5, 0.45, 0.4, 1.2, 1.4); boo(ag5 + 0.1, 0.3, 1.4, 3)
+base(S('again'), 1.0); run(S('again') - 0.15, tk5 + 0.24, 0.45, 0.14); tackle(tk5 + 0.3, 0.95, 1); cue('second TACKLE (just after tackle)', tk5 + 0.3); ding(ag5, 0.3, 990); boing(ag5, 0.3, 240); cue('arrow on the Italian (again)', ag5); react('boos start', ag5, 0.45, 0.4, 1.2, 1.4); boo(ag5 + 0.1, 0.3, 1.4, 3)
 for j in range(int((los - blu) / 0.36) + 1): grass(blu + 0.36 * j, 0.42, j, 0.95)
 cue('three Italians stroll', blu)
-for k, (d, f0, f1) in enumerate(((0.0, 900, 1250), (0.42, 1250, 1050), (0.84, 1050, 1400))): slide(stl + d, 0.12, f0, f1, 0.26)
+for k, (d, f0, f1) in enumerate(((-0.4, 900, 1250), (0.02, 1250, 1050), (0.46, 1050, 1400), (1.0, 1400, 1150), (1.45, 950, 1300))): slide(stl + d, 0.12, f0, f1, 0.26)
 cue('one whistles innocently (strolling)', stl); huh(beh + 0.1, 0.3, 120); huh(los + 0.12, 0.3, 160); cue('England heads turn, "eh?"', beh + 0.1)
 # ==== OFFSIDE: the stand screams; the ref waves play on
 cro, scr, off6, ref6, pl6, on6 = WT('offside', 'crowd', 0.2), WT('offside', 'screaming', 0.4), WT('offside', 'offside', 0.5), WT('offside', 'referee', 0.7), WT('offside', 'play', 0.9), WT('offside', 'on', 1)
 base(S('offside'), 1.3); react('SCREAMS', S('offside') - 0.15, 1.25, 0.4, off6 + 0.35 - S('offside'), 0.45); boo(cro, 0.4, 1.2, 4)
 for j, (t, g) in enumerate(((scr - 0.2, 0.55), (scr + 0.28, 0.5), (off6 + 0.05, 0.8), (off6 + 0.42, 0.45))): offside(t, g, 3 + 5 * j); yell(t + 0.05, 0.3 * g, 0.85 + 0.12 * j)
 cue('shouts of "offside" (screaming, offside)', scr); base(ref6, 0.7); whistle(ref6 - 0.05, 0.3, 0.2); run(ref6 + 0.1, pl6, 0.4, 0.18); whizz(pl6 - 0.1, 0.6, 0.32, 1.0); whizz(on6 - 0.08, 0.6, 0.34, 0.85); slapcloth(on6 + 0.04, 0.4, 2); cue('ref sweeps his arms (play on)', pl6); boo(on6 + 0.1, 0.4, 0.9, 6)
-# ==== ASK: they walk up counting; hush; "I'm a referee, not a coach."
-pl7, as7, wh7, do7 = WT('ask', 'players', 0.15), WT('ask', 'ask', 0.3), WT('ask', "what", 0.4), WT('ask', 'do', 0.65); rw = [w for w in B[I('ask')]['words'] if (w.get('speaker') or 'narrator') != 'narrator']; ri = rw[0]['s'] if rw else WT('ask', "i'm", 0.7); ro = rw[-1]['e'] if rw else E('ask')
-base(S('ask') + 0.1, 0.75); 
-for j in range(int((as7 - S('ask')) / 0.15)): grass(S('ask') + 0.1 + 0.15 * j, 0.45, j, 0.9)
-cue('three players walk up', S('ask') + 0.1)
-for j in range(3): place(pop(380 + 70 * j, 0.06), wh7 + 0.26 * j, 0.35)
-cue('counting on fingers', wh7); react('HUSH', do7 - 0.25, -0.8, 0.45, ro - do7 - 0.05, 0.25); slapcloth((ri + ro) / 2 + 0.1, 0.22, 2); cue('near silence, ref shrugs (I\'m a referee)', ri); boing(ro + 0.02, 0.45, 180, 0.35); laugh(ro + 0.03, 0.5, 0.9); groan(ro + 0.05, 0.25, 0.9); react('groan and laugh', ro, 0.5, 0.15, 0.2, 0.7); cue('jaw drop (coach)', ro)
-# ==== HALF TIME: the big screen flips
+# ==== ASK: they walk up; the player asks, the ref answers: both lines nearly bare; then the jaw drop
+pl7, as7 = WT('ask', 'players', 0.12), WT('ask', 'ask', 0.28); pq = next((q for q in SPOKEN if q[2] == 'player'), None); rq = next((q for q in SPOKEN if q[2] == 'referee'), None)
+rq = rq or [WT('ask', "i'm|i", 0.7), E('ask'), '']; pq = pq or [rq[0] - 0.4, rq[0], '']
+base(S('ask') + 0.1, 0.8)
+for j in range(int(1.05 / 0.17)): grass(S('ask') + 0.17 * j, 0.5, j, 0.9)
+cue('three players walk up to him', S('ask'))
+for j in range(2): slapcloth(as7 + 0.1 + 0.21 * j, 0.35, j)
+huh(as7 + 0.18, 0.22, 125); cue('hands spread (ask)', as7); react('HUSH', pq[0] - 0.5, -0.5, 0.4, rq[1] - pq[0] - 0.02, 0.2); cue('player: "What do we need to do?" (no effects)', pq[0]); cue('referee: "I\'m a referee, not a coach." (no effects)', rq[0])
+ro = rq[1]; boing(ro + 0.03, 0.5, 180, 0.35); laugh(ro + 0.05, 0.5, 0.9); groan(ro + 0.07, 0.25, 0.9); react('groan and laugh', ro, 0.5, 0.15, 0.2, 0.7); cue('jaw drop, crowd laughs (after coach)', ro)
+# ==== HALF TIME: the screen flips to 10; England trudge off
 hal, en8, lo8 = WT('half', 'half', 0.2), WT('half', 'england', 0.6), WT('half', 'losing', 1)
-base(S('half') + 0.1, 0.75); whistle(hal - 0.05, 0.36, 0.22); whistle(hal + 0.25, 0.36, 0.42); cue('half time whistle', hal)
-for j in range(6): board(en8 - 0.35 + 0.075 * j, 0.55, j)
-board(en8 + 0.15, 0.9, 1); board(lo8 - 0.02, 1.0, 2); place(thump(70, 0.4, 0.1), lo8, 0.6); cue('digits flip, ENGLAND 5 ITALY 10', en8 - 0.35); groan(lo8 + 0.08, 0.5, 1.1, 0.74); react('groan', lo8, 0.5, 0.2, 0.2, 0.9); cue('groan (losing)', lo8)
-for j in range(4): grass(lo8 + 0.05 + 0.24 * j, 0.35, j, 0.75)
+base(S('half') + 0.1, 0.8); whistle(S('half') + 0.06, 0.32, 0.16); cue('half time whistle', S('half'))
+for j in range(3): board(hal - 0.06 + 0.07 * j, 0.6, j)
+board(hal + 0.16, 1.0, 2); place(thump(70, 0.4, 0.1), hal + 0.16, 0.6); cue('screen: ITALY 7 -> 10 (half)', hal + 0.16)
+for j in range(int((NX('half') - en8) / 0.27)): grass(en8 + 0.27 * j, 0.5, j, 0.75); grass(en8 + 0.1 + 0.27 * j, 0.3, j + 2, 0.7)
+cue('England trudge off (England)', en8); groan(lo8, 0.5, 1.1, 0.74); react('groan', lo8 - 0.05, 0.5, 0.2, 0.2, 0.9); cue('groan (losing)', lo8)
 # ==== MYSTERY: point, innocent hands, rulebook, thin crowd
 how9, thi, che = WT('mystery', 'how', 0.2), WT('mystery', 'this', 0.6), WT('mystery', 'cheating', 1)
 base(S('mystery') + 0.15, 0.45); whizz(how9 - 0.1, 0.5, 0.26, 1.2); cue('finger points (how)', how9); page(thi - 0.05, 0.45, 1); slapcloth(che - 0.12, 0.35, 1); ding(che + 0.1, 0.28, 1560); cue('innocent grin (cheating)', che)
-# ==== THE RUCK: pile in, heave, the LINE, an Italian bounces off it
-tk10, pi10, pu10, ov10, ruk, inv, li10, all10, cr10 = WT('see', 'tackle', 0.2), WT('see', 'pile', 0.32), WT('see', 'push', 0.4), WT('see', 'over', 0.45), WT('see', 'ruck', 0.6), WT('see', 'invisible', 0.75), WT('see', 'line', 0.8), WT('see', 'allowed', 0.92), WT('see', 'cross', 1)
-base(S('see'), 0.6); body(tk10, 0.8, 0); smack(tk10 - 0.03, 0.6, 2); cue('body lands (tackle)', tk10); run(tk10 + 0.45, pi10 - 0.05, 0.45, 0.1); pile(pi10 - 0.02, 0.85); cue('8 players SLAM together (pile)', pi10); react('surge', pi10, 0.55, 0.3, 1.2, 0.9)
-for k, t in enumerate((pu10, ov10 + 0.12, ov10 + 0.62, ruk + 0.02)): heave(t, 0.6 - 0.05 * k, k)
-cue('heave, heave (push over)', pu10); react('hush', inv - 0.4, -0.55, 0.4, cr10 - inv, 0.5); glow(inv, cr10 + 0.5, 0.36); whizz(inv - 0.05, 0.35, li10 - inv + 0.2, 0.7); ding(li10, 0.25, 990); cue('the LINE glows across the grass (invisible line)', inv)
-for j in range(4): grass(li10 + 0.15 + 0.16 * j, 0.4, j)
-linehit(all10, 0.8); huh(all10 + 0.1, 0.3, 175); cue('Italian bounces off it (allowed)', all10); whistle(cr10 + 0.02, 0.34, 0.3); cue('whistle (cross)', cr10)
-# ==== THE LOOPHOLE: Italy step back, no pile, the line dies, a stroll round the back
-bo11, it11, did, npi, nli, wal, rou, bak = WT('loophole', 'both', 0.2), WT('loophole', 'italy', 0.35), WT('loophole', "didn't", 0.42), WT('loophole', 'pile', 0.55), WT('loophole', 'line', 0.65), WT('loophole', 'walk', 0.78), WT('loophole', 'round', 0.88), WT('loophole', 'back', 1); pl11 = WT('loophole', 'players', 0.15)
-base(S('loophole') + 0.3, 0.6)
-glow(cr10 + 0.4, nli, 0.13); place(pop(420, 0.09), pl11, 0.6); place(pop(560, 0.09), bo11, 0.6); cue('white, blue pop up (players, both)', pl11)
-for j in range(4): grass(did - 0.1 + 0.13 * j, 0.5, j, 0.85); slapcloth(did - 0.1 + 0.13 * j, 0.22, j)
-cue("Italy step back, hands up (didn't)", did); whizz(npi - 0.12, 0.45, 0.34, 0.9); zoop(npi + 0.05, 0.4, 340); cue('pile gone (pile)', npi)
-react('hush', npi - 0.1, -0.75, 0.3, wal - npi - 0.1, 0.5); unglow(nli, 0.6); cue('the LINE powers down (line)', nli)
-for j in range(int((bak + 0.4 - wal) / 0.27) + 1): grass(wal + 0.27 * j, 0.55, j, 0.95)
-cue('Italian strolls round (walk)', wal); slide(rou, 0.14, 900, 1300, 0.3); slide(rou + 0.36, 0.14, 1300, 1000, 0.26); cue('whistling as he goes (round)', rou)
-# ==== TUG OF WAR: rope creaks, nobody on the other end, England fall over
-tug, war, oth, pik, rop = WT('analogy', 'tug', 0.2), WT('analogy', 'war', 0.35), WT('analogy', 'other', 0.5), WT('analogy', 'picks|pick', 0.75), WT('analogy', 'rope', 1)
-base(S('analogy') + 0.2, 0.55)
-for k, t in enumerate((tug, war, oth - 0.1)): rec('rope:862996', t, 0.5, 0.45, 200, 3000, nth=k, r=0.8 - 0.06 * k, fi=0.05); heave(t, 0.6, k + 3)
-cue('rope creaks, heave (tug, war)', tug); huh(oth + 0.15, 0.25, 140); react('hush', oth, -0.6, 0.3, pik - oth, 0.2); whizz(rop - 0.25, 0.5, 0.4, 0.9); slide(rop - 0.22, 0.2, 1200, 500, 0.3)
-for k in range(4): body(rop + 0.1 + 0.09 * k, 0.8 - 0.1 * k, k); grunt(rop + 0.12 + 0.09 * k, 0.25, 110 + 20 * k, 0.2, 30 + k)
-cue('England topple backwards (rope)', rop + 0.1); laugh(rop + 0.3, 0.35, 0.7); react('laugh', rop + 0.2, 0.4, 0.2, 0.2, 0.7)
-# ==== THE FIX: lightbulb, burst through the middle, try, win
-sh, wo13, ju13, ru13, st13, mid, wi13, ea13 = WT('fix', 'second', 0.1), WT('fix', 'work', 0.35), WT('fix', 'just', 0.6), WT('fix', 'run', 0.65), WT('fix', 'straight', 0.7), WT('fix', 'middle', 0.8), WT('fix', 'win', 0.9), WT('fix', 'easily', 1)
-base(S('fix') + 0.2, 0.85); whistle(sh - 0.05, 0.36, 0.4); cue('second half whistle', sh); place(tick(1700), wo13 - 0.02, 0.4); ding(wo13, 0.6, 1480); cue('lightbulb (work)', wo13)
-run(ju13 - 0.05, mid + 0.1, 0.7, 0.14); react('RISES', ru13 - 0.5, 0.9, 0.9, 0.4, 0.5); whizz(ru13 - 0.05, 0.45, 0.4, 1.1); whizz(st13 + 0.1, 0.45, 0.4, 1.2); cue('white bursts through (run)', ru13)
-body(mid + 0.22, 1.0, 1); ball(mid + 0.24, 0.7); cue('dives over the line (middle)', mid + 0.22); react('ROAR', mid + 0.2, 1.4, 0.25, ea13 + 0.2 - mid, 1.0); cheer(mid + 0.3, 0.55, 2.0); whistle(wi13 - 0.12, 0.3, 0.35)
-for j in range(4): board(wi13 + 0.06 * j, 0.5, j)
-board(ea13, 0.95, 2); cue('screen lands on 36-15 (easily)', ea13)
-# ==== PAYOFF: heads down; the rulebook in two; the red pen; the line is back
-los14, bro, rug14, mon, rule, rew, nob, evr, aga = WT('payoff', 'lost', 0.05), WT('payoff', 'broken', 0.25), WT('payoff', 'rugby', 0.32), WT('payoff', 'months', 0.4), WT('payoff', 'rule', 0.52), WT('payoff', 'rewritten', 0.6), WT('payoff', 'nobody', 0.75), WT('payoff', 'ever', 0.87), WT('payoff', 'again', 1)
-base(S('payoff') + 0.4, 0.6); groan(los14, 0.35, 1.0, 0.74); cue('Italy: heads down (lost)', los14); react('hush', bro - 0.35, -0.6, 0.3, 0.2, 0.4)
-rec('paper:731484', bro - 0.02, 0.6, 0.35, 250, 3800, nth=0, r=1.3); rec('crash:669457', bro, 0.4, 0.2, 200, 3800); place(wood(340), bro + 0.02, 0.4); cue('rulebook tears in two (broken)', bro); boing(rug14 + 0.1, 0.35)
-base(mon + 0.1, 0.32); page(mon, 0.55, 0); page(mon + 0.35, 0.45, 1); cue('pages (months later)', mon)
-for j in range(3): rec('paper:332112', rule + 0.17 * j, 0.5, 0.17, 250, 3800, nth=j, r=1.5, fi=0.02); place(squeak(760 + 90 * j, 0.12, 0.4), rule + 0.17 * j, 0.1)
-cue('red pen strokes (rule)', rule); stamp(rew + 0.12, 0.9); cue('ONE PLAYER, stamped (rewritten)', rew + 0.12)
-base(nob, 0.65)
-for j in range(max(2, int((evr - nob) / 0.24))): grass(nob + 0.24 * j, 0.5, j)
-cue('Italian strolls again (nobody)', nob); glow(evr - 0.05, NX('payoff') + 0.05, 0.4); linehit(evr + 0.05, 0.8); cue('the LINE snaps on (ever)', evr); whistle(aga + 0.02, 0.42, 0.32); huh(aga + 0.36, 0.25, 170); cue('whistle, he freezes (again)', aga); react('cheer', aga, 0.5, 0.2, 0.2, 0.7)
+# ==== THE RUCK: tackle, pile in, heave, the LINE, an Italian bounces off it
+bo10, pi10, pu10, ov10, ruk, drw, li10, nob10, cr10 = WT('see', 'both', 0.28), WT('see', 'pile', 0.38), WT('see', 'push', 0.45), WT('see', 'over', 0.5), WT('see', 'ruck', 0.62), WT('see', 'draws', 0.72), WT('see', 'line', 0.8), WT('see', "nobody's|nobody", 0.86), WT('see', 'cross', 1)
+base(S('see'), 0.7); hit10 = S('see') + 0.49; run(S('see') - 0.05, hit10 - 0.05, 0.5, 0.14); tackle(hit10, 0.85, 2, 0.5); cue('tackle (You see)', hit10); react('ooh', hit10, 0.35, 0.2, 0.3, 0.7)
+run(bo10 - 0.05, pi10, 0.5, 0.1); pile(pi10 + 0.05, 0.9); cue('two packs SLAM together (pile)', pi10 + 0.05); react('surge', pi10, 0.55, 0.3, 1.2, 0.9)
+for k, t in enumerate((pu10 + 0.15, ov10 + 0.35, ov10 + 0.95, ruk + 0.05)): heave(t, 0.62 - 0.05 * k, k)
+cue('heave, heave (push over)', pu10); react('hush', drw - 0.4, -0.5, 0.4, cr10 - drw, 0.5); glow(drw - 0.05, NX('see') + 0.02, 0.36); whizz(drw - 0.1, 0.4, li10 - drw + 0.25, 0.7); ding(li10 + 0.08, 0.28, 990); cue('the LINE sweeps across the grass (draws ... line)', drw)
+for j in range(int((cr10 - 0.4 - nob10 + 0.5) / 0.15)): grass(nob10 - 0.5 + 0.15 * j, 0.45, j)
+linehit(cr10 - 0.35, 0.9); huh(cr10 - 0.25, 0.3, 175); cue('Italian runs into it, bounces off (to cross)', cr10 - 0.35); whistle(cr10 + 0.08, 0.32, 0.28); cue('red cross, whistle (cross)', cr10)
+# ==== THE LOOPHOLE: both teams lean in, the line lights; Italy step back; the line dies; a stroll round the back
+bo11, te11, it11, did, n1, npi, n2, nli, wal, rou, bak = WT('loophole', 'both', 0.2), WT('loophole', 'teams', 0.24), WT('loophole', 'italy', 0.35), WT('loophole', "didn't", 0.42), WT('loophole', 'no', 0.52), WT('loophole', 'pile', 0.55), WT('loophole', 'no', 0.6, 2), WT('loophole', 'line', 0.65), WT('loophole', 'walk', 0.78), WT('loophole', 'round', 0.88), WT('loophole', 'back', 1)
+base(S('loophole') + 0.3, 0.7); smack(bo11 + 0.1, 0.5, 1); heave(bo11 + 0.14, 0.5, 2); cue('both sides lean in (both)', bo11 + 0.1); glow(te11 - 0.05, nli + 0.1, 0.17); ding(te11, 0.25, 990); cue('the LINE lights again (teams)', te11)
+for j in range(6): grass(it11 + 0.12 + 0.15 * j, 0.5, j, 0.85)
+for j in range(2): slapcloth(did + 0.1 + 0.16 * j, 0.3, j)
+cue('Italy step back (Italy ... join)', it11); whizz(n1 - 0.05, 0.45, 0.4, 0.9); zoop(npi, 0.4, 340); cue('England lurch forward, nobody there (No pile)', npi); react('hush', npi - 0.1, -0.7, 0.3, max(0.1, wal - npi - 0.1), 0.5)
+for j in range(4): place(tick(1300 - 100 * j), n2 + 0.1 * j, 0.3)
+unglow(nli + 0.08, 0.6); cue('the LINE flickers, powers down (no line)', nli + 0.08)
+for j in range(int((bak + 0.1 - wal + 0.4) / 0.26) + 1): grass(wal - 0.4 + 0.26 * j, 0.58, j, 0.95)
+cue('Italian strolls round (They could walk)', wal - 0.4); slide(rou - 0.05, 0.14, 900, 1300, 0.28); slide(rou + 0.3, 0.14, 1300, 1000, 0.24); ding(bak + 0.12, 0.35, 1760); cue('whistling; arrives with a wave (back)', bak + 0.12)
+# ==== TUG OF WAR: heaving at a rope nobody holds; England fall over on "never"; Italy laugh
+tug, war, oth, nev, rop = WT('analogy', 'tug', 0.2), WT('analogy', 'war', 0.35), WT('analogy', 'other', 0.5), WT('analogy', 'never', 0.68), WT('analogy', 'rope', 1)
+base(S('analogy') + 0.2, 0.65)
+for k, t in enumerate((S('analogy') + 0.1, tug + 0.08, war + 0.1, oth)): rec('rope:862996', t, 0.5, 0.45, 200, 3000, nth=k, r=0.8 - 0.05 * k, fi=0.05); heave(t, 0.6, k + 3)
+cue('rope creaks, heave (tug of war)', tug); react('hush', oth, -0.5, 0.3, 0.15, 0.2); whizz(nev + 0.05, 0.5, 0.5, 0.9); slide(nev + 0.12, 0.2, 1200, 480, 0.42); cue('they topple (never)', nev + 0.1)
+for k in range(2): body(nev + 0.62 + 0.13 * k, 0.9 - 0.1 * k, k); grunt(nev + 0.64 + 0.13 * k, 0.28, 110 + 25 * k, 0.22, 30 + k)
+rec('rope:391946', nev + 0.7, 0.3, 0.3, 200, 3000, r=0.7); cue('both land on their backs', nev + 0.62); laugh(nev + 0.78, 0.45, max(0.6, rop - nev)); react('laugh', nev + 0.7, 0.4, 0.2, 0.3, 0.7); cue('Italians laugh (picks up the rope)', nev + 0.78)
+# ==== THE FIX: lightbulb, a look, burst through the middle, dive, 36-15
+sh, wo13, nob13, pi13, ru13, st13, mid, wi13, ea13 = WT('fix', 'second', 0.1), WT('fix', 'work', 0.35), WT('fix', "nobody's|nobody", 0.5), WT('fix', 'pile', 0.57), WT('fix', 'run', 0.65), WT('fix', 'straight', 0.7), WT('fix', 'middle', 0.8), WT('fix', 'win', 0.9), WT('fix', 'easily', 1)
+base(S('fix') + 0.2, 0.85); whistle(sh - 0.05, 0.32, 0.36); cue('second half whistle', sh); huh(sh + 0.65, 0.2, 118, 0.3); place(tick(1700), wo13 - 0.02, 0.4); ding(wo13, 0.6, 1480); cheer(wo13 + 0.12, 0.25, 1.0); cue('lightbulb, team cheer (work)', wo13)
+whizz(nob13 - 0.05, 0.35, max(0.4, pi13 - nob13), 0.7); ding(pi13 + 0.08, 0.25, 1180); cue('green arrow through the gap (nobody\'s in the pile)', nob13)
+dv = mid - 0.12; smack(ru13 - 0.03, 0.4, 0); run(ru13 - 0.05, dv - 0.02, 0.75, 0.14); react('RISES', ru13 - 0.5, 0.95, 0.9, 0.3, 0.5); whizz(ru13 - 0.05, 0.45, 0.4, 1.1); whizz(st13 + 0.1, 0.45, 0.4, 1.2); cue('white bursts through (run)', ru13)
+whizz(dv, 0.4, 0.4, 1.0); body(dv + 0.4, 1.0, 1); ball(dv + 0.42, 0.8); grunt(dv + 0.42, 0.3, 120); cue('DIVES over the line (middle)', dv + 0.4); react('ROAR', dv + 0.35, 1.4, 0.25, max(0.3, ea13 + 0.2 - mid), 1.0); cheer(dv + 0.45, 0.55, 2.0)
+whistle(wi13 - 0.08, 0.26, 0.28); board(wi13 - 0.04, 0.95, 2); place(thump(70, 0.35, 0.1), wi13 - 0.04, 0.5); cue('FULL TIME 36-15 (win)', wi13)
+for j in range(3): grass(ea13 + 0.1 + 0.2 * j, 0.4, j); slapcloth(ea13 + 0.02 + 0.2 * j, 0.3, j)
+cue('team jumps (easily)', ea13)
+# ==== PAYOFF: heads down; the rulebook torn in two; the red pen; the line is back
+los14, but14, bro, rug14, mon, rule, rew, so14, nob, evr, aga = WT('payoff', 'lost', 0.05), WT('payoff', 'but', 0.18), WT('payoff', 'broken', 0.25), WT('payoff', 'rugby', 0.32), WT('payoff', 'months', 0.4), WT('payoff', 'rule', 0.52), WT('payoff', 'rewritten', 0.6), WT('payoff', 'so', 0.7), WT('payoff', 'nobody', 0.75), WT('payoff', 'ever', 0.87), WT('payoff', 'again', 1)
+base(S('payoff') + 0.4, 0.7); groan(los14, 0.35, 0.8, 0.74); cue('Italy: heads down (lost)', los14); page(but14 + 0.08, 0.5, 0); cue('rulebook comes up (But)', but14); react('hush', bro - 0.4, -0.6, 0.3, 0.1, 0.3)
+rec('paper:731484', bro - 0.04, 0.7, 0.35, 250, 3800, nth=0, r=1.3); rec('crash:669457', bro, 0.45, 0.2, 200, 3800); place(wood(340), bro + 0.02, 0.45); cue('rulebook TEARS in two (broken)', bro); react('cheeky cheer', bro + 0.1, 0.45, 0.2, 0.3, 0.6); cheer(bro + 0.12, 0.4, 1.0); boing(rug14 + 0.1, 0.3)
+base(mon + 0.1, 0.4); page(mon - 0.05, 0.5, 0); beds('hospital:451883', mon - 0.1, so14, 0.03, 100, 1400, 20, 0.2, 0.2); cue('the rule card (months later)', mon)
+def scrawl(a, b, n, g):   # a fat pen squeaking over card
+    for j in range(n): t = a + (b - a) * j / n; rec('paper:332112', t, g, (b - a) / n + 0.05, 250, 3600, nth=j, r=1.5, fi=0.02); place(squeak(700 + 80 * (j % 3), 0.7 * (b - a) / n, 0.3 * (-1) ** j), t, 0.22 * g)
+scrawl(rule - 0.05, rule + 0.2, 1, 0.75); cue('red pen: BOTH TEAMS struck out (rule)', rule); scrawl(rew, rew + 0.5, 5, 0.6); cue('red pen writes ONE PLAYER (rewritten)', rew); ding(rew + 0.54, 0.3, 1320)
+base(so14, 0.75); hz = nob + 0.28
+for j in range(int((hz - so14) / 0.2)): grass(so14 + 0.2 * j, 0.5, j)
+cue('Italian strolls in again (so nobody)', so14); glow(nob - 0.1, NX('payoff') + 0.05, 0.4); linehit(hz, 0.95); huh(hz + 0.08, 0.3, 170); cue('the LINE is on: he bounces off (nobody)', hz); run(nob, evr, 0.4, 0.16); whistle(evr - 0.02, 0.42, 0.34); cue('whistle, ref points (ever)', evr); react('cheer', evr, 0.5, 0.2, 0.3, 0.7); slapcloth(aga, 0.3, 1)
 # ==== CTA: grin v fury
 gen, ch15 = WT('cta', 'genius', 0.3), WT('cta', 'cheating', 1)
 base(S('cta') + 0.1, 0.6); ding(gen, 0.45, 1480); cue('coach grins (genius)', gen); boo(ch15 - 0.05, 0.42, 1.0, 9); offside(ch15 + 0.12, 0.35, 41); cue('angry fan (cheating)', ch15); react('last swell', ch15 - 0.1, 0.8, 0.3, 0.6, 0.3); whistle(ch15 + 0.3, 0.3, 0.25)
 stadium(0, D_ + 0.2, 1.25, BASE, LIFT, fi=0.01, fo=0.1)
 
-# ---- mouth.json: per-frame voice level for each speaker with a moving mouth (the page reads it with mouthTrack)
+# ---- mouth.json: per-frame voice level for each speaker with a moving mouth (for mouthTrack; the page currently uses wordsTrack)
 FPS = 30; nfr = int(D_ * FPS) + 2; spk = {}
 for b_ in B:
     for w in b_['words']:
@@ -347,11 +372,13 @@ for b_ in B:
             seg = clean[int(fr_ / FPS * SR):int((fr_ + 1) / FPS * SR)]; arr[fr_] = float(np.sqrt(np.mean(seg ** 2))) if len(seg) else 0
 json.dump({'fps': FPS, 'speakers': {s_: [round(float(min(1, x / (np.percentile(a_[a_ > 0], 95) if (a_ > 0).any() else 1))), 3) for x in a_] for s_, a_ in spk.items()}}, open(f'{here}/mouth.json', 'w'))
 # ---- balance and mix
-raw = (bed + hit)[:N]; end = int(D_ * SR); k = int(0.12 * SR); out = np.ones(N); out[end - k:end] = np.linspace(1, 0, k); out[end:] = 0   # ends 0.3 s after the last word
+dk = np.zeros(N)   # duck under the characters' spoken lines: the place stays, softer; anything struck nearly disappears
+for a, b, _ in SPOKEN: dk[max(0, int((a - 0.12) * SR)):int((b + 0.02) * SR)] = 1
+dk = box(dk, int(0.12 * SR)); raw = bed[:N] * (1 - 0.35 * dk) + hit[:N] * (1 - 0.7 * dk); end = int(D_ * SR); k = int(0.12 * SR); out = np.ones(N); out[end - k:end] = np.linspace(1, 0, k); out[end:] = 0   # ends 0.3 s after the last word
 def tpk(x, k=4):   # per-sample true-peak magnitude (4x band-limited upsampling)
     Y = np.zeros(len(x) * k // 2 + 1, complex); X = np.fft.rfft(x); Y[:len(X)] = X; return np.abs(np.fft.irfft(Y, len(x) * k) * k).reshape(-1, k).max(1)
 def limit(vo, sfx):   # zero-latency limiter: holds what would pass about -1.8 dBTP once the mix is at audio.sh's -14.5 LUFS (so loudnorm is one linear gain)
-    W = int(0.004 * SR)
+    W = int(0.0015 * SR)
     hold = lambda x: np.lib.stride_tricks.sliding_window_view(np.pad(tpk(x), W, mode='edge'), 2 * W + 1).max(1)[:N]
     if np.abs(sfx).max() > 1e-6:   # the effects give way first where they land on a loud syllable, so the voice is not dented
         gs = np.clip((10 ** ((lufs(vo + sfx) + 14.5 - 1.8) / 20) - hold(vo)) / (hold(sfx) + 1e-9), 0.4, 1); sfx = sfx * np.minimum(gs, box(gs, W))
@@ -370,8 +397,10 @@ for _ in range(9):   # solve the effects gain so the FINISHED mix has the voice 
     G *= 10 ** ((d - TARGET) / 14)
 mix = vo + sfx
 g = 10 ** ((-16 - lufs(mix)) / 20); mix, vo, sfx = mix * g, vo * g, sfx * g
+db = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)
 for n, x in (('mix', mix), ('sfx', sfx), ('voice', vo)): sf.write(f'{here}/audio.{n}.wav', x[:end].astype(np.float32), SR, subtype='FLOAT')
 db = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9); pdb = lambda x: 20 * np.log10(np.abs(x).max() + 1e-9)
+for a, b, who in SPOKEN: q = slice(int(a * SR), int(b * SR)); print(f'{who}: {lufs(vo[q]):.1f} LUFS in the mix (whole voice {lufs(vo):.1f}), {db(vo[q]) - db(sfx[q]):.1f} dB over the effects there')
 print(f'audio {D_:.2f} s, effects gain {G:.3f}, voice {lufs(vo) - lufs(sfx):.1f} LU over effects')
 S = lambda i: B[i]['start']
 Gb = lambda i: slice(int(S(i) * SR), int((S(i + 1) if i + 1 < len(B) else D_) * SR))

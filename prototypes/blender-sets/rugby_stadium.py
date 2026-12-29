@@ -96,7 +96,7 @@ for x in (-34.5, 20.5): line(x, -9, x, 9)
 for y in (-9, 9): line(-34.5, y, 20.5, y)
 for x in (-1.0, -13.0): [line(x, y, x, y + .9) for y in [-8.5 + 1.8 * k for k in range(10)]]           # ten metre lines, dashed
 for y in (-6.4, 6.4): [line(x, y, x + .9, y) for x in [-29 + 2.8 * k for k in range(16)]]
-for x in (18.25, -32.25): S.text('MAUL\nFIELD', 2.15, (x, -.2, .0075), PAINT, rot=(0, 0, 0), line=.86)
+for x in (18.25, -32.25): S.text('RUGBY', 1.2, (x, -.2, .0075), PAINT, rot=(0, 0, 0), line=.86)
 # =============================================================== POSTS, flags
 S.group('posts')
 def hposts(x, sgn):
@@ -146,7 +146,7 @@ for i in range(6):
     with S.at(22.7, 9.2 - i * W_, 0, rz=-pi / 2): adboard(i * 3 + 2, W_)
     with S.at(-36.7, -11.05 + i * W_, 0, rz=pi / 2): adboard(i * 3 + 1, W_)
 for x, y, a, q in ((21.7, 11.0, -pi / 4, 1), (-35.7, 11.0, pi / 4, 7)):
-    with S.at(x, y, 0, rz=a): adboard(q, 2.7) if False else S.box((2.2, .1, .95), (0, 0, .57), NAVY, bev=.012); S.text('MAULFIELD', .5, (0, -.056, .57), WHITE)
+    with S.at(x, y, 0, rz=a): adboard(q, 2.7) if False else S.box((2.2, .1, .95), (0, 0, .57), NAVY, bev=.012); S.text('RUGBY', .5, (0, -.056, .57), WHITE)
 # =============================================================== DUGOUTS (bench edge y 10.35, seat z .46)
 S.group('dugout')
 def dugout(x, main, dk, word):
@@ -223,7 +223,7 @@ CORN = [LOW[1], LOW[3]]
 sweep(CORN, [(DE + 1.05, ZT + 1.1), (DE + 1.05, ZT)], NAVY); sweep(CORN, [(DE + 1.1, ZT + 1.2), (DE + .98, ZT + 1.2), (DE + .98, ZT + 1.08)], WHITE)
 # fascia of the upper tier: ribbon board
 sweep(UP, [(U0 - .16, V0 + .55), (U0 - .16, V0 - .42)], NAVYD); sweep(UP, [(U0 + .02, V0 + .66), (U0 - .2, V0 + .66), (U0 - .2, V0 + .54), (U0 - .16, V0 + .54)], WHITE); sweep(UP, [(U0 - .16, V0 - .36), (U0 - .22, V0 - .36), (U0 - .22, V0 - .5), (U0 + .1, V0 - .5)], RED)
-S.group('signs'); RIB = [('MAULFIELD', WHITE), ('SCRUMPTIOUS PIES', YEL), ('MAKE SOME NOISE', WHITE), ('ZOOMFIZZ', LIME), ('MIND YOUR EARS', SKYB), ('MUDDY BOOT TEA', YEL)]
+S.group('signs'); RIB = [('RUGBY', WHITE), ('SCRUMPTIOUS PIES', YEL), ('MAKE SOME NOISE', WHITE), ('ZOOMFIZZ', LIME), ('MIND YOUR EARS', SKYB), ('MUDDY BOOT TEA', YEL)]
 for sg in UP:
     L_ = flen(sg); n = round(L_ / 5.6)
     for i in range(n):
@@ -303,7 +303,7 @@ for sg in UP:
     for d in (RC_, (RC_ + RB) / 2, RB - 1.5):
         with at(sg, 0, d): [bar((L_ * i / n, 0, rz_(d) - .16), (L_ * (i + 1) / n, 0, rz_(d) - .16), .16, STEEL) for i in range(n)]
 S.group('signs')
-for sg, ws in ((UP[1], ['MAULFIELD STADIUM', 'HOME OF THE BIG SHOVE', 'MAULFIELD STADIUM']), (UP[0], ['WEST STAND']), (UP[2], ['EAST STAND'])):
+for sg, ws in ((UP[1], ['RUGBY', 'HOME OF THE BIG SHOVE', 'RUGBY']), (UP[0], ['WEST STAND']), (UP[2], ['EAST STAND'])):
     for i, t in enumerate(ws):
         with at(sg, flen(sg) * (i + .5) / len(ws), RF - .012): S.text(t, .86, (0, -.004, rz_(RF) - .02), WHITE, sp=1.18)
 for sg in UP:       # flags along the roof
@@ -328,7 +328,7 @@ for sg in CORN:
         for k in range(6): a = -3.6 + k * 1.2; bar((a, .55, SCZ + 3.4 + .8 * (k % 2)), (a + 1.2, .55, SCZ + 3.4 + .8 * ((k + 1) % 2)), .11, WHITE)
         [bar((-3.6, .55, z), (3.6, .55, z), .2, WHITE) for z in (SCZ - 3.3, SCZ + 3.4, SCZ + 4.2)]
         S.box((SCW + .5, .5, SCH + .5), (0, .1, SCZ), NAVYD, bev=.06); [S.box((SCW + .56, .56, .14), (0, .1, SCZ + q * (SCH / 2 + .2)), WHITE, bev=.03) for q in (-1, 1)]; [S.box((.14, .56, SCH + .5), (q * (SCW / 2 + .2), .1, SCZ), WHITE, bev=.03) for q in (-1, 1)]; S.box((SCW, .02, SCH), (0, -.155, SCZ), SCR, bev=0)
-        S.box((SCW + .56, .3, .95), (0, -.02, SCZ - SCH / 2 - .85), RED, bev=.03); S.text('MAULFIELD', .8, (0, -.175, SCZ - SCH / 2 - .85), WHITE, sp=1.3); S.box((4.6, .3, .95), (0, .2, SCZ + SCH / 2 + .85), YEL, bev=.03) if False else None
+        S.box((SCW + .56, .3, .95), (0, -.02, SCZ - SCH / 2 - .85), RED, bev=.03); S.text('RUGBY', .8, (0, -.175, SCZ - SCH / 2 - .85), WHITE, sp=1.3); S.box((4.6, .3, .95), (0, .2, SCZ + SCH / 2 + .85), YEL, bev=.03) if False else None
         with S.at(0, .3, SCZ + 4.3):     # floodlight mast head
             S.box((6.4, .3, 1.5), (0, 0, .75), DGREY, bev=.04); [S.cyl(.24, .05, (-2.75 + a * .61, -.17, .42 + b * .66), BULB, 'y', 14, bev=0) for a in range(10) for b in range(2)]
 # trees and town roofs seen through the corner gaps

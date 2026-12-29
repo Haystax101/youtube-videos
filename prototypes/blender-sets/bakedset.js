@@ -2,7 +2,7 @@
 //   const G = await loadBakedSet(THREE, '../sets/dressing1959/');  scene.add(G);      // Group, three axes (y up, front +z)
 // Paint, soft shadows and bounced light are in the textures, so a frame costs one texture lookup per pixel. The page's sun only adds
 // the live shadows of characters and moving props (the set itself never casts). G.userData.lit.value scales the whole set's light
-// (dim the room), G.userData.tint.value (Color) colours it.
+// (dim the room), G.userData.tint.value (Color) colours it. o.albedo swaps the paint of single atlases: { albedo: { e: 'club_e' } } reads club_e_albedo.webp.
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const GLOW = { bulb: ['#fff0c4', 2.6], bulbc: ['#eaf4ff', 2.4], redl: ['#ff4a32', 1.7] };
@@ -10,7 +10,7 @@ export async function loadBakedSet(T, dir, o = {}) {
   const base = new URL(dir, import.meta.url).href, tl = new T.TextureLoader(), lit = { value: o.lit ?? 1 }, tint = { value: new T.Color(o.tint ?? '#ffffff') }, shade = { value: new T.Color(o.shade ?? '#6c6480') };
   const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(base + 'set.glb'), root = new T.Group(), mats = {};
   const tex = async (n, srgb) => { const t = await tl.loadAsync(base + n + '.webp'); t.flipY = false; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.anisotropy = 8; return t; };
-  const mat = async (k) => { const [map, light] = await Promise.all([tex(k + '_albedo', true), tex(k + '_light', false)]);
+  const mat = async (k) => { const [map, light] = await Promise.all([tex((o.albedo?.[k] ?? k) + '_albedo', true), tex(k + '_light', false)]);
     const m = new T.MeshStandardMaterial({ map, roughness: 1, metalness: 0, side: T.DoubleSide }); m.name = 'baked_' + k; m.envMapIntensity = 0;
     m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, { tLight: { value: light }, uLit: lit, uTint: tint, uShade: shade });
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tLight; uniform float uLit; uniform vec3 uTint; uniform vec3 uShade;')
@@ -25,6 +25,7 @@ export async function loadBakedSet(T, dir, o = {}) {
     else { const k = n.replace('atlas_', ''); mats[k] = await mat(k); c.traverse(q => { if (q.isMesh) { q.material = mats[k]; q.receiveShadow = true; } }); }
     c.traverse(q => { q.castShadow = false; q.userData.inkClass = 'world'; q.userData.noCheck = true; }); root.add(c); }
   if (seats) await seatCrowd(T, root, vars, seats, mat, mats);
+  if (seats?.signs) await hangSigns(T, root, seats.signs);
   Object.assign(root.userData, { lit, tint, shade, mats }); return root; }
 // Sets with 'var_<atlas>_<nnn>' meshes + crowd.json (cpubake.py): each person / grass tuft is baked once and repeated here. Everybody of one
 // atlas ends up under one Group called 'atlas_<k>' (move it to bob half the crowd, as in episode 045); inside it four 'bob' groups can move
@@ -44,4 +45,13 @@ async function seatCrowd(T, root, vars, seats, mat, mats) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(n, 3, true)); g.setAttribute('uv', new T.BufferAttribute(u, 2)); g.setAttribute('color', new T.BufferAttribute(c, 3, true)); g.setIndex(new T.BufferAttribute(ix, 1));
     const m = new T.Mesh(g, mats[k]); m.name = 'people_' + key; m.receiveShadow = k === 'n'; m.castShadow = false; m.userData.inkClass = k === 'n' ? 'occluder' : 'world'; m.userData.noCheck = m.userData.noFit = true; (k === 'n' ? G[k] : G[k].children[b]).add(m); }
   root.userData.crowd = (t, wild = 0.2) => bobs.forEach((g, i) => { g.position.y = 0.09 * (0.25 + 0.75 * wild) * Math.abs(Math.sin(t * (2.6 + 3.6 * wild) + g.userData.ph)); g.position.x = 0.02 * Math.sin(t * 1.9 + i * 1.7); });
+}
+// RUGBY signs (crowd.json 'signs'): sharp lettering with a ball on each side, a few mm in front of the baked panel; lit = the bake's light there.
+async function hangSigns(T, root, L) {
+  await document.fonts?.load('800 100px Poppins').catch(() => 0);
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.font = '800 400px Poppins, sans-serif'; const m = x.measureText('RUGBY'), up = m.actualBoundingBoxAscent, dn = m.actualBoundingBoxDescent; x.fillText('RUGBY', 1024, 256 + (up - dn) / 2, 1130);
+  for (const q of [-1, 1]) { x.save(); x.translate(1024 + q * 800, 256); x.rotate(-0.42); x.beginPath(); x.ellipse(0, 0, 205, 124, 0, 0, 7); x.fill(); x.clip(); x.globalCompositeOperation = 'destination-out'; x.lineWidth = 17; x.beginPath(); x.moveTo(-105, 0); x.lineTo(105, 0); for (const k of [-66, -22, 22, 66]) { x.moveTo(k, -27); x.lineTo(k, 27); } x.stroke(); x.lineWidth = 20; for (const k of [-1, 1]) { x.beginPath(); x.ellipse(k * 262, 0, 118, 150, 0, 0, 7); x.stroke(); } x.restore(); }
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 16; const cap = (up + dn) / 512;
+  for (const s of L) { const h = s.flat ? s.h : s.h / cap, w = s.flat ? s.w : h * 4, g = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, color: new T.Color().setRGB(...s.lit.map(v => v * 0.95)) }));
+    g.position.set(...s.at); g.rotation.set(s.flat ? -Math.PI / 2 : 0, s.flat ? 0 : s.ry, 0); g.name = 'sign'; g.castShadow = false; Object.assign(g.userData, { noInk: true, noDepth: true, noCheck: true, noFit: true, inkClass: 'hidden' }); root.add(g); }
 }

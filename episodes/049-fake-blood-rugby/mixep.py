@@ -1,16 +1,17 @@
 """Voice + sound design for the fake blood Short (049). NO MUSIC AT ALL (george, 28 Dec): the dressing room, the stadium and
 comic touches. Toolbox (loudness, buses, recorded cues) copied from 045-goalie-mask; rugby sounds shared with 048.
+Every cue sits on the picture's own event time from shots_a.js / shots_b.js. Characters' lines are levelled to the narrator and effects duck under them.
 Recordings come from release sfx-v1 (EP/assets.txt; SFX_ROOT overrides assets/sfx); a cue names its recording by freesound id.
 Every cue is keyed to a word by beat id (WT), so a new voice only needs a re-run. If the script is reworded, WT tries the
 listed alternatives, then a word at the same place in the beat, and says so on stderr.
 Buses: BED (places) and HIT (effects). One gain, solved so the voice sits TARGET LU over the effects, then a soft limit and a
 zero-latency peak limiter. No synthesised noise: built sounds are struck tones, glides and voiced vowels; all under ~4.5 kHz.
-Signature sound: the DOOR (bang): two knocks in the hook, harder in the stakes, the slam, the fastest banging before the
-question, then sudden quiet for the cut. Second: the CAPSULE (pop, crunch, squish)."""
+Signature sound: the DOOR (bang): two knocks in the hook, six rising bangs until it bursts open, the slam, the loudest banging
+before the question, then quiet for the cut. Second: the CAPSULE (pop, crunch, squish)."""
 import sys, os, json, numpy as np, soundfile as sf
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')); sys.path.insert(0, f'{REPO}/pipeline')
 from sfxlib import Sfx
-SR = 48000; TARGET = 8.6
+SR = 48000; TARGET = 8.15
 here = sys.argv[1]; lib = Sfx(SR, seed=44, root=os.environ.get('SFX_ROOT') or os.path.join(REPO, 'assets', 'sfx'))
 B = json.load(open(f'{here}/timeline.json'))['beats']; IDS = [b['id'] for b in json.load(open(f'{here}/script.json'))['beats']]
 assert len(IDS) == len(B), f'script.json has {len(IDS)} beats, timeline.json {len(B)}: re-run the voice'
@@ -35,6 +36,13 @@ NX = lambda b: B[I(b) + 1]['start'] if I(b) + 1 < len(B) else D_ + 0.2   # where
 voice, vsr = sf.read(f'{here}/voice.wav', dtype='float32', always_2d=True); voice = voice.mean(1)
 if vsr != SR: voice = np.interp(np.arange(int(len(voice) * SR / vsr)) * vsr / SR, np.arange(len(voice)), voice)
 N = max(len(voice), int((D_ + 0.5) * SR)); N = next(q for q in sorted(2 ** a * 3 ** b * 5 ** c for a in range(6, 24) for b in range(6) for c in range(6)) if q >= N); voice = np.pad(voice, (0, N - len(voice)))
+SPOKEN = []   # lines spoken by a character: (start, end, speaker)
+for b_ in B:
+    for w_ in b_['words']:
+        sp_ = w_.get('speaker') or 'narrator'
+        if sp_ == 'narrator': continue
+        if SPOKEN and SPOKEN[-1][2] == sp_ and w_['s'] - SPOKEN[-1][1] < 0.5: SPOKEN[-1][1] = w_['e']
+        else: SPOKEN.append([w_['s'], w_['e'], sp_])
 def box(x, k):   # centred moving average (cumulative sum: fast on long recordings)
     c = np.cumsum(np.concatenate([np.zeros(k // 2 + 1), x, np.zeros(k - k // 2 - 1)]), dtype=float); return np.maximum(0, c[k:] - c[:-k])[:len(x)] / k
 # ---- loudness (BS.1770: K weighting done in the frequency domain, two-stage gating), used for the voice/effects balance
@@ -51,7 +59,13 @@ def deess(x, lo=4800.0, share=0.25, depth=0.65):   # dips the 5 kHz+ band only w
     X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR); hb = np.fft.irfft(X * np.clip((f - lo * 0.8) / (lo * 0.2), 0, 1), len(x))
     k = int(0.02 * SR); sm = lambda q: box(q, k)
     gn = 1 - (1 - depth) * np.clip((np.sqrt(sm(hb ** 2)) / (np.sqrt(sm(x ** 2)) + 1e-9) - share) / share, 0, 1); return (x - hb) + hb * sm(gn)
-voice = voice * 10 ** ((-22 - lufs(voice)) / 20); clean = voice; voice = deess(voice)
+voice = voice * 10 ** ((-22 - lufs(voice)) / 20); clean = voice
+def level_speakers(x):   # each character's line is brought to the narrator's loudness (the cloned voices come out up to 8 LU apart)
+    nar = lufs(np.concatenate([x[int(w['s'] * SR):int(w['e'] * SR)] for b in B for w in b['words'] if (w.get('speaker') or 'narrator') == 'narrator'])); g = np.ones(N)
+    for a, b, who in SPOKEN:
+        d = float(np.clip(nar - lufs(x[int(a * SR):int(b * SR)]), -9, 9)); g[max(0, int((a - 0.05) * SR)):int((b + 0.06) * SR)] = 10 ** (d / 20); print(f'{who}: line at {a:.2f} s levelled by {d:+.1f} dB to the narrator')
+    return x * box(g, int(0.03 * SR)) if SPOKEN else x
+voice = deess(level_speakers(voice))
 # ---- buses, slices
 bed = np.zeros(N + 8 * SR); hit = np.zeros(N + 8 * SR); CUES = []; MISSING = set(); SUBST = set()
 def cue(name, t): CUES.append((t, name))
@@ -162,10 +176,10 @@ def curve(a, b, base, lifts):   # level over time: base = [(t, level), ...] ease
     u = np.arange(int((b - a) * SR) + 1) / SR + a; return np.interp(u, t, y * h), np.interp(u, t, r * h)
 def stadium(a, b, g=1.0, base=None, lifts=(), fi=0.3, fo=0.4, hi=1.0, start=0.0):   # 80,000 people: a wide steady roar + chatter; each lift brings in a second, louder, brighter crowd with single voices in it
     a = max(0.0, a); lv, up = curve(a, b, base or [(a, 1)], lifts); n = len(lv); rms = lambda x, l, h: (lambda y: y / (np.sqrt(np.mean(y ** 2)) + 1e-9))(band(x[:n], l, h * hi))
-    # base = two offsets of a packed room's chatter plus distant cheering; lifts = several cheering crowds slowed to sound bigger, and a massed roar under them.
+    # base = two offsets of a packed room's chatter plus distant cheering; lifts = several cheering crowds slowed to sound bigger, and a deep slow one under them.
     # Not used on purpose: crowd:160423 (a real political chant), crowd:691975 (stadium organ), cheer:400589 (a chanted word)
     for ref, st, r, l, h, k0, k1 in (('tavern:178525', 5 + start, 0.86, 110, 1800, 0.034, 0.010), ('tavern:178525', 47 + start, 0.74, 100, 1500, 0.030, 0.006), ('crowd:264377', 1 + start, 0.7, 140, 1500, 0.018, 0.022),
-                                 ('crowd:264377', 9, 0.82, 170, 3000, 0.0, 0.045), ('cheer:678541', 1 + start, 0.8, 180, 3000, 0.003, 0.05), ('cheer:480755', 0.3, 0.78, 160, 2600, 0.0, 0.03), ('cheer:563011', 2, 0.72, 110, 1800, 0.0, 0.04)):
+                                 ('crowd:264377', 9, 0.82, 170, 3000, 0.0, 0.045), ('cheer:678541', 1 + start, 0.8, 180, 3000, 0.003, 0.05), ('cheer:480755', 0.3, 0.78, 160, 2600, 0.0, 0.03), ('cheer:678541', 12, 0.66, 110, 1900, 0.0, 0.04)):
         x = loop(ref, st, b - a, r)
         if x is not None: x = taps(x, 1.1, 0.5, 14, int(st * 10), 1800)[:n]; put(bed, fade(rms(np.pad(x, (0, max(0, n - len(x)))), l, h) * (k0 * lv + k1 * up), fi, fo), a, g)
 def group(at, g, dur, f=(105, 240), n=12, vowel=((650, 180), (1050, 240)), glide=0.08, fall=0.1, seed=1, spread=0.12, decay=0.8):   # many voices at once on one vowel, each a little early or late
@@ -193,7 +207,7 @@ def run(a, b, g, per=0.17, r=1.0):   # studs on turf
     while t < b: grass(t, g * (1 if k % 2 else 0.8), k, r); place(thump(78 + 9 * (k % 2), 0.12, 0.03), t, 0.45 * g); t += per * (1 + 0.05 * (k % 3 - 1)); k += 1
 def body(at, g, k=0): rec('fall:417994', at, 0.8 * g, 0.4, 40, 2600, start=0.24, r=1 + 0.08 * k); place(thump(68 + 6 * k, 0.35, 0.09), at, 0.6 * g); grass(at + 0.02, 0.5 * g, k, 0.8)   # a big man landing on turf
 def smack(at, g, k=0): rec('impact:162370', at, 0.7 * g, 0.25, 50, 3500, r=1 + 0.1 * k); rec('impact:477413', at, 0.4 * g, 0.16, 120, 3600, nth=k % 2); place(thump(90, 0.25, 0.06), at, 0.5 * g); rec('impact:799644', at, 0.3 * g, 0.2, 80, 2500, nth=k)
-def tackle(at, g, k=0): smack(at, g, k); grunt(at + 0.03, 0.4 * g, 112 + 14 * (k % 3), 0.26, 3 + k); body(at + 0.26, 0.85 * g, k)
+def tackle(at, g, k=0, fall=0.56): smack(at, g, k); grunt(at + 0.03, 0.4 * g, 112 + 14 * (k % 3), 0.26, 3 + k); cloth(at + 0.12, 0.3 * g, 0.3, k); body(at + fall, 0.95 * g, k); grunt(at + fall + 0.03, 0.25 * g, 100 + 12 * k, 0.24, 7 + k)   # the hit, then both men land (the page's dust puff)
 def ball(at, g, f=150): place(modal([f, f * 1.9, f * 3.1], [0.06, 0.03, 0.015], [1, 0.45, 0.2], 0.25), at, 0.6 * g); rec('fall:264879', at, 0.45 * g, 0.16, 60, 2200, r=1.3)   # an inflated leather ball: hollow and round
 def bounce(at, g, n=3, gap=0.26):
     t = at
@@ -237,109 +251,133 @@ def room(a, b, g=1.0, start=0.0, crowd=1.0, fi=0.2, fo=0.2):   # the dressing ro
     if crowd: beds('tavern:178525', a, b, 0.04 * g * crowd, 80, 600, start, fi, fo, 0.8); beds('crowd:264377', a, b, 0.03 * g * crowd, 80, 700, (start * 0.7) % 15, fi, fo, 0.7)
 def drip(at, g, f=900): place(pop(f, 0.05), at, g)
 
-# ==== HOOK: bangs on the door, begging, the cutter
+# ==== HOOK: knocks on the door, begging, the cutter
 beg0, doc0, cut0 = WT('hook', 'begging|begs|beg', 0.35), WT('hook', 'doctor', 0.6), WT('hook', 'cut|cuts', 0.85); end0 = E('hook')
-room(0, NX('hook') + 0.1, 1.5, 3, fi=0.01); bang(0.0, 0.85, 0.35, 2, 0.2); cue('DOOR 1: two knocks (first frame)', 0.0); cloth(0.12, 0.35); grunt(beg0 - 0.06, 0.3, 175, 0.22, 4, EH); grunt(beg0 + 0.2, 0.25, 160, 0.2, 5, EH); cloth(beg0 + 0.05, 0.5, 0.35, 1); cue('pulls his sleeve, pleading (begging)', beg0)
-bang(doc0 - 0.05, 0.75, 0.55, 2, 0.19); cue('DOOR 1: two more (doctor)', doc0); snip(cut0 + 0.03, 0.9); cue('cutter glints (cut)', cut0 + 0.03); gulp(end0 - 0.12, 0.45); cue('doctor gulps', end0 - 0.12)
-# ==== STAKES: wiped, fake; the door jumps
-blo, mou, fak, ban, doo, see, cu1 = WT('stakes', 'blood', 0.12), WT('stakes', 'mouth', 0.28), WT('stakes', 'fake', 0.4), WT('stakes', 'banging', 0.58), WT('stakes', 'door', 0.72), WT('stakes', 'see', 0.86), WT('stakes', 'cut', 1)
-room(S('stakes'), NX('stakes') + 0.05, 1.5, 12); rec('sheets:435293', blo, 0.4, 0.3, 200, 3400, 1, 1.2); place(squeak(620, 0.18, 0.5), mou, 0.2); cue('wipes his mouth (blood)', blo); rattle(fak + 0.03, 0.9); place(squeak(1150, 0.16, 0.4), fak + 0.22, 0.14); cue('joke capsule, squeak (fake)', fak)
-bang(ban - 0.02, 0.95, 0.55, 2, 0.2); bang(doo + 0.02, 1.0, 0.75, 3, 0.17); cue('DOOR 2: two bangs (banging)', ban); cue('DOOR 2: three harder (door)', doo)
-for j, t in enumerate((ban + 0.1, doo + 0.15, see - 0.05)): grunt(t, 0.24, 105 + 22 * j, 0.3, 21 + j)
-cue('muffled shouting outside', ban + 0.1); bang(cu1 + 0.05, 0.9, 0.7); cue('DOOR 2: one more (cut)', cu1)
-# ==== the match: one continuous crowd from SETTING to the walk-off; levels and reactions keyed to the words
+room(0, NX('hook') + 0.1, 1.7, 3, fi=0.01); bang(0.0, 0.8, 0.35, 2, 0.2); cue('DOOR 1: two knocks (first frame)', 0.0); grunt(beg0 - 0.06, 0.3, 175, 0.22, 4, EH); grunt(beg0 + 0.2, 0.25, 160, 0.2, 5, EH)
+for j in range(int((cut0 - 0.1) / 0.37)): cloth(0.15 + 0.37 * j, 0.42, 0.26, j)
+cue('tugs the doctor\'s sleeve, pleading (begging)', beg0); bang(doc0 - 0.02, 0.65, 0.5, 2, 0.19); cue('DOOR 1: two more (doctor)', doc0)
+snip(cut0 + 0.02, 0.95); gasp(cut0 + 0.1, 0.22, 1.25); cue('cutter glints, doctor shocked (cut)', cut0 + 0.02); gulp(end0 - 0.08, 0.45); cue('doctor gulps', end0 - 0.08)
+# ==== STAKES: wiped, fake; the door jumps six times (the page's own beats), then bursts open
+blo, fak, an1, ban, doo, wan, see, cu1 = WT('stakes', 'blood', 0.12), WT('stakes', 'fake', 0.4), WT('stakes', 'and', 0.45), WT('stakes', 'banging', 0.58), WT('stakes', 'door', 0.72), WT('stakes', 'want', 0.76), WT('stakes', 'see', 0.86), WT('stakes', 'cut', 1)
+room(S('stakes'), wan - 0.05, 1.7, 12); rec('sheets:435293', blo - 0.05, 0.45, 0.45, 200, 3400, 1, 1.2); place(squeak(620, 0.18, 0.5), blo + 0.12, 0.2); cue('wipes his mouth (blood)', blo); place(pop(520, 0.08), fak - 0.06, 0.5); rattle(fak - 0.02, 0.9); place(squeak(1150, 0.16, 0.4), fak + 0.18, 0.14); cue('joke capsule packet pops up (fake)', fak)
+BG1 = [an1 + 0.04, an1 + 0.34, ban, ban + 0.3, doo - 0.15, doo + 0.12]
+for j, t in enumerate(BG1): bang(t, 0.8 + 0.05 * j, 0.4 + 0.11 * j); cue(f'DOOR 2: bang {j + 1}', t)
+for j, t in enumerate((an1 + 0.15, ban + 0.1, doo - 0.05)): grunt(t, 0.24, 105 + 22 * j, 0.3, 21 + j)
+bu = wan - 0.1; rec('crash:520720', bu, 0.8, 0.35, 70, 3400); place(thump(64, 0.5, 0.13), bu, 0.9); rec('metal:508281', bu + 0.03, 0.35, 0.25, 200, 3400, start=2.04); cue('DOOR 2: BURSTS open (want)', bu)
+room(wan - 0.08, NX('stakes') + 0.05, 1.9, 17, 1.4, fi=0.05); step(wan + 0.03, 0.5, 1); step(wan + 0.16, 0.45, 2)
+for j, t in enumerate((wan + 0.06, see - 0.12, see + 0.12)): grunt(t, 0.28, 118 + 24 * j, 0.24, 25 + j, (AH, EH, OH)[j])
+whizz(see - 0.2, 0.35, 0.3); ding(see, 0.25, 1480); cue('they crowd in, magnifier up (see)', see); step(cu1, 0.35, 3)
+# ==== the match: one continuous crowd from SETTING until the dressing room door; levels and reactions keyed to the words
 LIFT = []; BASE = []
 def base(t, v, ease=0.25): BASE.extend([(t - ease, BASE[-1][1] if BASE else v), (t, v)])
 def react(name, *a, **k): LIFT.append(lift(*a, **k)); cue('crowd: ' + name, a[0])
-ear, har, lo2, qua, on2, poi, ki2, wi2 = WT('setting', 'earlier', 0.05), WT('setting', 'harlequins', 0.25), WT('setting', 'losing', 0.4), WT('setting', 'quarter', 0.5), WT('setting', 'one', 0.65), WT('setting', 'point', 0.72), WT('setting', 'kick', 0.85), WT('setting', 'win', 0.95)
-base(S('setting') - 0.1, 1.2); whizz(S('setting') - 0.12, 0.5, 0.6, 0.7); react('ROAR, back outside', S('setting') - 0.1, 1.0, 0.3, 0.7, 1.0); cheer(S('setting') + 0.05, 0.3, 1.6); whistle(ear, 0.28, 0.25); run(har - 0.3, lo2, 0.4, 0.17); cue('players run (his team)', har - 0.3)
-for j in range(6): board(lo2 - 0.05 + 0.08 * j, 0.5, j)
-smack(qua, 0.55, 1); grunt(qua + 0.02, 0.25, 118); cue('screen digits spin (losing), a hit (quarter)', lo2); board(on2 + 0.02, 0.8, 1); board(poi - 0.02, 1.0, 2); place(thump(74, 0.35, 0.1), poi, 0.5); cue('5 - 6 lands (one point)', poi); groan(poi + 0.08, 0.3, 0.8)
-kick(ki2, 0.9); whizz(ki2 + 0.02, 0.5, wi2 - ki2 + 0.15, 0.8); cue('imagined KICK (kick)', ki2); ding(wi2 + 0.04, 0.45, 1320); react('rises', ki2 - 0.2, 0.7, 0.5, 0.4, 0.6); cue('through the posts (win)', wi2)
-# ==== KICKER: stuck on the bench; up, a palm, down again
-stu, ben, swa, off3, jus, bk3, on3 = WT('kicker', 'stuck', 0.25), WT('kicker', 'bench', 0.4), WT('kicker', 'swapped', 0.65), WT('kicker', 'off', 0.7), WT('kicker', 'just', 0.85), WT('kicker', 'come', 0.9), WT('kicker', 'on', 1, 2)
-base(S('kicker') + 0.1, 0.9)
-for j in range(5): place(wood(230 + 12 * (j % 2)), S('kicker') + 0.3 + 0.17 * j, 0.22); step(S('kicker') + 0.3 + 0.17 * j, 0.22, j)
-cue('foot drumming on the bench', S('kicker') + 0.3); rec('creak:590171', stu, 0.4, 0.45, 200, 3200); cue('bench creaks (stuck)', stu); ball(ben + 0.05, 0.6); slapcloth(ben + 0.1, 0.4, 1); cue('ball patted (bench)', ben); board(swa, 0.7, 0); board(off3 - 0.02, 0.85, 1); whistle(off3 + 0.02, 0.24, 0.2); cue('substitution board (swapped off)', swa)
-rec('creak:590171', jus - 0.1, 0.3, 0.25, 200, 3200, nth=1); whizz(jus, 0.4, 0.28, 1.2); smack(bk3 + 0.08, 0.45, 0); boing(bk3 + 0.1, 0.4, 230); cue('jumps up, official\'s palm (come back)', bk3); body(on3 + 0.02, 0.55, 2); rec('creak:590171', on3 + 0.04, 0.4, 0.4, 200, 3200); cue('sits down again (on)', on3)
-# ==== LOOPHOLE: bleeding man off, fresh man on
-exc, one4, loo, tem, ble, smb, com, cov, him = WT('loophole', 'except', 0), WT('loophole', 'one', 0.1), WT('loophole', 'loophole', 0.18), WT('loophole', 'teammate', 0.35), WT('loophole', 'bleeding', 0.5), WT('loophole', 'somebody', 0.6), WT('loophole', 'come', 0.75), WT('loophole', 'cover', 0.88), WT('loophole', 'him', 1)
-base(S('loophole') + 0.1, 0.95); page(exc + 0.05, 0.5, 0); page(one4, 0.45, 1); ding(loo, 0.5, 1480); cue('LOOPHOLE ding', loo); smack(tem, 0.6, 2); grunt(tem + 0.04, 0.35, 150, 0.25, 8); cue('bonk on the nose (teammate)', tem)
+ear, har, lo2, on2, poi, one2, ki2, wi2 = WT('setting', 'earlier', 0.05), WT('setting', 'harlequins', 0.25), WT('setting', 'losing', 0.4), WT('setting', 'one', 0.65), WT('setting', 'point', 0.72), WT('setting', 'one', 0.78, 2), WT('setting', 'kick', 0.85), WT('setting', 'win', 0.95)
+base(S('setting') - 0.1, 1.2); whizz(S('setting') - 0.12, 0.5, 0.6, 0.7); react('ROAR, back outside', S('setting') - 0.1, 1.0, 0.3, 0.7, 1.0); cheer(S('setting') + 0.05, 0.3, 1.6); whistle(ear, 0.26, 0.22); run(S('setting') + 0.1, lo2 - 0.2, 0.42, 0.17); grunt(har + 0.1, 0.2, 118); cue('the team charges on (his team, Harlequins)', S('setting') + 0.1)
+whizz(lo2 - 0.2, 0.4, 0.4)
+for j in range(5): board(lo2 - 0.08 + 0.09 * j, 0.5, j)
+cue('big screen 5 - 6 (losing)', lo2); board(on2 - 0.05, 1.0, 2); place(thump(74, 0.35, 0.1), on2 - 0.05, 0.6); cue('"1 POINT BEHIND" (one)', on2); groan(poi, 0.35, 0.8); react('groan', poi - 0.05, 0.4, 0.15, 0.2, 0.6)
+kick(ki2 - 0.04, 1.0); whizz(ki2, 0.5, wi2 - ki2 + 0.2, 0.8); cue('imagined KICK (kick)', ki2); ding(wi2 + 0.2, 0.5, 1320); react('rises', ki2 - 0.2, 0.7, 0.5, 0.4, 0.6); cheer(wi2 + 0.12, 0.35, 1.0); cue('through the posts (win)', wi2 + 0.2)
+# ==== KICKER: jiggling on the bench; he jogs up, the board, a big palm, his head drops
+stu, ben, an3, swa, can3, bk3, on3 = WT('kicker', 'stuck', 0.25), WT('kicker', 'bench', 0.4), WT('kicker', 'and', 0.45), WT('kicker', 'swapped', 0.65), WT('kicker', "can't", 0.78), WT('kicker', 'back', 0.94), WT('kicker', 'on', 1, 2)
+base(S('kicker') + 0.1, 0.95)
+for j in range(int((an3 - S('kicker') - 0.2) / 0.19)): place(wood(230 + 12 * (j % 2)), S('kicker') + 0.1 + 0.19 * j, 0.22); step(S('kicker') + 0.1 + 0.19 * j, 0.24, j)
+cue('foot drumming on the bench', S('kicker') + 0.1); rec('creak:590171', stu, 0.4, 0.45, 200, 3200); rec('snack:860365', stu + 0.05, 0.35, 0.2, 300, 3600, start=0.8, r=0.7); cue('ice pack on the knee, bench creaks (stuck)', stu); slapcloth(ben, 0.35, 1); ball(ben + 0.08, 0.5)
+run(an3 - 0.1, swa - 0.35, 0.5, 0.17); cue('he jogs to the touchline (And in rugby)', an3); board(swa - 0.1, 0.9, 1); ding(swa - 0.02, 0.25, 880); cue('board: 10 OFF (swapped)', swa - 0.1); react('oohs', swa, 0.35, 0.3, 0.5, 0.8)
+smack(can3 - 0.02, 0.75, 0); slapcloth(can3 - 0.02, 0.5, 2); boing(can3, 0.45, 230); grunt(can3 + 0.04, 0.3, 150, 0.22, 8); cue('PALM stops him (can\'t)', can3); huh(bk3 + 0.1, 0.25, 130, 0.35); slide(bk3 + 0.02, 0.14, 700, 380, 0.4); cue('his face drops (back)', bk3); slapcloth(on3 + 0.1, 0.35, 3)
+# ==== LOOPHOLE: the coach's board; bleeding man off, fresh man on, HIGH FIVE
+loo, if4, ble, smb, com, cov = WT('loophole', 'loophole', 0.18), WT('loophole', 'if', 0.25), WT('loophole', 'bleeding', 0.5), WT('loophole', 'somebody', 0.6), WT('loophole', 'come', 0.75), WT('loophole', 'cover', 0.88)
+base(S('loophole') + 0.1, 0.95); whizz(S('loophole') + 0.1, 0.4, 0.3, 1.1); slapcloth(S('loophole') + 0.25, 0.5, 0); place(wood(480), S('loophole') + 0.25, 0.4); cue('coach flips up his board (Except)', S('loophole') + 0.25); place(wood(620), loo, 0.4); ding(loo, 0.5, 1480); cue('LOOPHOLE ding', loo)
+for j in range(int((com - 0.15 - if4) / 0.29)): grass(if4 + 0.29 * j, 0.4, j, 0.85)
+grunt(ble - 0.1, 0.28, 150, 0.3, 8)
 for j, d in enumerate((0, 0.14, 0.28)): drip(ble + d, 0.35, 700 + 130 * j)
-cue('cartoon drips (bleeding)', ble); run(smb, cov, 0.5, 0.17); cue('sub runs on (somebody)', smb); react('cheers him on', com - 0.2, 0.55, 0.4, 0.6, 0.8); smack(cov + 0.05, 0.5, 1); rec('impact:477413', cov + 0.05, 0.45, 0.15, 300, 3800); cue('high five (cover)', cov)
+cue('cartoon drips (bleeding)', ble); board(smb - 0.18, 0.65, 0); run(smb - 0.4, com - 0.05, 0.5, 0.16); cue('sub runs on, board up (somebody)', smb); react('cheers him on', com - 0.3, 0.6, 0.4, 0.6, 0.8)
+hf = com + 0.08; rec('impact:477413', hf, 0.9, 0.16, 250, 3800); smack(hf, 0.45, 1); place(clink(1500, 0.3), hf, 0.15); cue('HIGH FIVE (come)', hf); run(cov, NX('loophole'), 0.35, 0.2)
 # ==== NOBODY'S BLEEDING: pats, hush, facepalm
 pr5, nb5, bl5 = WT('nobody', 'problem', 0.3), WT('nobody', "nobody's|nobody", 0.6), WT('nobody', 'bleeding', 1); e5 = E('nobody')
 base(S('nobody') + 0.1, 0.85)
-for j in range(5): slapcloth(pr5 - 0.1 + 0.17 * j, 0.42, j)
-cue('healthy players pat themselves down (problem)', pr5); react('HUSH', nb5 - 0.7, -0.8, 0.45, e5 - nb5 + 0.15, 0.35); cue("near silence (nobody's bleeding)", nb5); rec('impact:477413', e5 - 0.02, 0.6, 0.14, 200, 3600); slapcloth(e5 - 0.02, 0.6, 2); grunt(e5 + 0.06, 0.25, 100, 0.3, 14); cue('coach facepalms (after bleeding)', e5)
-# ==== CAPSULE: physio's run, the hand-over, a joke shop
-phy, r6, sl6, pl6, fk6, cap, jok, sho = WT('capsule', 'physio', 0.1), WT('capsule', 'runs', 0.18), WT('capsule', 'slips', 0.3), WT('capsule', 'players', 0.48), WT('capsule', 'fake', 0.6), WT('capsule', 'capsule', 0.75), WT('capsule', 'joke', 0.92), WT('capsule', 'shop', 1)
-base(S('capsule') + 0.3, 0.95); run(phy - 0.1, sl6 - 0.1, 0.55, 0.15)
-for j in range(5): rattle(phy + 0.02 + 0.2 * j, 0.32)
-cue('physio runs, bag rattling (runs)', r6); react('dips', sl6 - 0.2, -0.55, 0.3, sho - sl6 - 0.3, 0.5); cloth(sl6, 0.45); rec('sheets:435293', pl6, 0.35, 0.3, 200, 3400, 3); cue('hand to hand (slips)', sl6); place(pop(560, 0.08), fk6, 0.5); rattle(cap, 0.8); cue('capsule revealed (capsule)', cap)
-ding(jok - 0.02, 0.35, 2100); ding(jok + 0.1, 0.3, 1680); cue('shop doorbell (joke)', jok); place(squeak(420, 0.12, 0.6), sho + 0.02, 0.45); place(squeak(640, 0.16, -0.35), sho + 0.17, 0.45); cue('clown nose honk (shop)', sho)
-# ==== BITE: sock, pop, crunch, splat
+for j in range(5): slapcloth(pr5 - 0.1 + 0.17 * j, 0.45, j)
+cue('healthy players pat themselves down (problem)', pr5); react('HUSH', nb5 - 0.7, -0.8, 0.45, e5 - nb5 + 0.15, 0.35); cue("near silence (nobody's bleeding)", nb5); rec('impact:477413', bl5 - 0.03, 0.45, 0.14, 200, 3400); slapcloth(bl5 - 0.03, 0.4, 2); cue('coach facepalms (bleeding)', bl5); grunt(e5 + 0.03, 0.25, 100, 0.3, 14)
+# ==== CAPSULE: physio's run, shifty looks, the hand-over, a joke shop
+phy, sl6, pl6, fk6, cap, fr6, jok, sho = WT('capsule', 'physio', 0.1), WT('capsule', 'slips', 0.3), WT('capsule', 'players', 0.48), WT('capsule', 'fake', 0.6), WT('capsule', 'capsule', 0.75), WT('capsule', 'from', 0.82), WT('capsule', 'joke', 0.92), WT('capsule', 'shop', 1)
+base(S('capsule') + 0.3, 0.95); run(S('capsule') + 0.02, sl6 - 0.2, 0.6, 0.15)
+for j in range(int((sl6 - 0.2 - phy) / 0.2)): rattle(phy + 0.02 + 0.2 * j, 0.36)
+cue('physio runs, bag rattling (physio runs on)', phy); react('dips', sl6 - 0.2, -0.45, 0.3, max(0.2, sho - sl6 - 0.3), 0.5)
+for j in range(3): whizz(sl6 - 0.1 + 0.3 * j, 0.28, 0.24, 1.2)
+cue('shifty looks left and right (slips)', sl6); cloth(pl6 - 0.35, 0.4, 0.3, 1); slapcloth(pl6, 0.4, 3); place(pop(420, 0.07), pl6 + 0.04, 0.45); cue('capsule passed hand to hand (players)', pl6); place(pop(600, 0.08), fk6 - 0.02, 0.6); ding(fk6 + 0.02, 0.3, 1760); cue('held up: the capsule (fake)', fk6); rattle(cap, 0.5)
+place(pop(480, 0.1), fr6 - 0.12, 0.6); rec('snack:850557', fr6 - 0.1, 0.4, 0.4, 300, 3600, start=0.5); cue('packet out (From)', fr6 - 0.12); ding(jok - 0.06, 0.35, 2100); ding(jok + 0.05, 0.3, 1680); cue('shop doorbell (joke)', jok); place(squeak(420, 0.12, 0.6), sho + 0.02, 0.5); place(squeak(640, 0.16, -0.35), sho + 0.17, 0.5); cue('clown nose honk (shop)', sho)
+# ==== BITE: sock, up, pop, chew, CRUNCH, two splats
 hid, soc, pop7, mo7, bit, red, eve = WT('bite', 'hides', 0.08), WT('bite', 'sock', 0.3), WT('bite', 'pops', 0.4), WT('bite', 'mouth', 0.6), WT('bite', 'bites', 0.72), WT('bite', 'red', 0.8), WT('bite', 'everywhere', 1)
-base(S('bite') + 0.1, 0.6); cloth(hid, 0.5, 0.4, 1); place(squeak(500, 0.16, 0.5), soc, 0.25); slapcloth(soc + 0.12, 0.35, 1); cue('tucked in his sock (sock)', soc); place(pop(480, 0.1), pop7, 0.75); gulp(mo7, 0.4, 1); cue('POPS it in (pops)', pop7); react('hush', mo7 - 0.1, -0.7, 0.3, bit - mo7, 0.15)
-fake(bit + 0.03, 1.15, 0); cue('CRUNCH (bites)', bit); splat(red + 0.02, 1.0); cue('SPLAT (red)', red)
-for j in range(6): drip(eve + 0.07 * j, 0.4 - 0.04 * j, 520 + 110 * ((j * 3) % 5))
-cue('red pops everywhere (everywhere)', eve); gasp(red + 0.12, 0.55); react('ooh', red + 0.1, 0.6, 0.2, 0.4, 0.8)
-# ==== WINK: he jogs on, the other walks off, wink ding, LIVE
-ki8, jog, on8, wa8, wn8, tm8, liv, tv8 = WT('wink', 'kicker', 0.06), WT('wink', 'jogs', 0.12), WT('wink', 'on', 0.24), WT('wink', 'walks', 0.45), WT('wink', 'winks', 0.62), WT('wink', 'teammate', 0.8), WT('wink', 'live', 0.93), WT('wink', 'tv|tee-vee|teevee|tee', 1)
-base(S('wink') + 0.1, 0.95); run(ki8 - 0.1, on8 + 0.25, 0.55, 0.18); react('CHEER, he is back', jog - 0.1, 0.9, 0.4, on8 - jog, 0.8); cheer(jog, 0.35, 1.5); cue('kicker jogs on (jogs)', jog)
-for j in range(4): grass(wa8 + 0.24 * j, 0.42, j, 0.85)
-grunt(wa8 + 0.1, 0.25, 120, 0.4, 16, OO); cue('hams up a limp (walks off)', wa8); react('hush', wn8 - 0.35, -0.7, 0.3, 0.35, 0.5); wink(wn8 + 0.08, 0.95); cue('WINK ding (winks)', wn8 + 0.08); slapcloth(tm8, 0.3, 1)
-for j, t in enumerate((liv - 0.03, liv + 0.24, tv8 + 0.12)): shutter(t, 0.75, j)
-place(fade(modal([1000, 2000], [0.3, 0.05], [1, 0.1], 0.16), 0.004, 0.03), liv, 0.3); wink(tv8 + 0.05, 0.5); cue('LIVE beep, camera shutters (live TV)', liv)
-# ==== DOOR: the other doctor, the chase, the slam
-doc9, buy, cha, dre, bu9, do9, sla, shu = WT('door', 'doctor', 0.2), WT('door', 'buying', 0.3), WT('door', 'chases', 0.45), WT('door', 'dressing', 0.65), WT('door', 'but', 0.78), WT('door', 'door', 0.85), WT('door', 'slams', 0.93), WT('door', 'shut', 1)
-base(S('door') + 0.1, 0.7); whizz(doc9 - 0.1, 0.35, 0.3); slapcloth(doc9 + 0.05, 0.45, 2); cue('arms fold (doctor)', doc9); huh(buy + 0.05, 0.35, 118, 0.3); ding(buy + 0.3, 0.2, 990); cue('"hmm" (buying)', buy)
-base(dre, 0.18, 0.7); beds('hum:432712', cha, sla + 0.05, 0.05, 90, 1200, 30, 0.5, 0.05); t = cha - 0.05; k = 0
-while t < sla - 0.06: step(t, 0.6, k); step(t + 0.09, 0.36, k + 1); t += 0.2; k += 1
-cue('chase down the corridor (chases)', cha); grunt(dre + 0.1, 0.25, 120, 0.25, 17, EH); rec('metal:426320', do9 - 0.12, 0.35, 0.32, 250, 3400, r=1.2, fi=0.04); cue('hinges (door)', do9)
-bang(sla + 0.06, 1.15, 1.0); rec('crash:520720', sla + 0.06, 0.45, 0.3, 70, 3200); place(thump(58, 0.6, 0.16), sla + 0.06, 0.9); cue('DOOR 3: the SLAM (slams)', sla + 0.06)
-stadium(S('setting') - 0.12, sla + 0.12, 1.35, BASE, LIFT, fi=0.12, fo=0.06, start=6); room(sla, NX('door') + 0.05, 1.1, 20, fi=0.03); bang(shu + 0.22, 0.85, 0.7, 2, 0.17); cue('DOOR 3: fists on it (shut)', shu + 0.22)
-# ==== MYSTERY: the loudest banging, then nothing
-do10, his10, rea, cu10, hm10 = WT('mystery', 'does|will|would', 0.15), WT('mystery', 'doctor', 0.55), WT('mystery', 'really', 0.7), WT('mystery', 'cut', 0.85), WT('mystery', 'him', 1); e10 = E('mystery')
-room(S('mystery') - 0.05, cu10 - 0.05, 1.2, 25, 1.0, fo=0.25); bang(S('mystery') + 0.02, 0.8, 0.9, 3, 0.16); bang((do10 + his10) / 2 + 0.05, 0.88, 1.0, 4, 0.14); cue('DOOR 4: three (So)', S('mystery')); cue('DOOR 4: four, fastest (his own doctor)', (do10 + his10) / 2 + 0.05)
-beds('hum:432712', cu10 - 0.3, NX('mystery') + 0.1, 0.02, 90, 900, 40, 0.2, 0.1); place(thump(56, 0.3, 0.08), rea + 0.1, 0.5); place(thump(56, 0.3, 0.08), rea + 0.33, 0.35); cue('banging stops: a heartbeat (really)', rea); place(clink(2300, 0.5), cu10 + 0.05, 0.18); gulp(e10 + 0.02, 0.5); cue('cutter glint, gulp (cut him)', cu10)
-# ==== SEE: the torch, no cut, it falls apart; asks again; the cut, for real
-wou, tri, fal, apa, ask, aga, dc11, cu11, lip, rea11 = WT('see', 'wound', 0.18), WT('see', 'trick', 0.3), WT('see', 'falls', 0.35), WT('see', 'apart', 0.42), WT('see', 'asks', 0.52), WT('see', 'again', 0.6), WT('see', 'doctor', 0.72), WT('see', 'cuts|cut', 0.8), WT('see', 'lip', 0.88), WT('see', 'real', 1); e11 = E('see')
-room(S('see') - 0.05, dc11 + 0.1, 1.2, 33, fo=0.45); place(tick(1500), wou - 0.25, 0.5); place(wood(700), wou - 0.24, 0.3); whizz(wou - 0.2, 0.3, 0.4, 0.9); cue('torch clicks on, clean lip (no wound)', wou - 0.25); boing(wou + 0.1, 0.35, 170); 
-for j in range(6): place(wood(620 - 60 * j), fal + 0.085 * j, 0.42); place(clink(1700 - 120 * j, 0.15), fal + 0.085 * j, 0.12)
-rec('crash:520720', apa, 0.45, 0.3, 80, 3200, nth=1); cue('the trick clatters apart (falls apart)', fal); cloth(ask, 0.5, 0.35, 2); grunt(ask + 0.08, 0.32, 170, 0.24, 4, EH); bang(aga - 0.02, 0.7, 0.8, 2, 0.17); cue('begs again (asks), DOOR (again)', ask)
-beds('hum:432712', dc11 - 0.3, NX('see') + 0.1, 0.022, 90, 900, 50, 0.3, 0.15); cloth(dc11 + 0.05, 0.22, 0.3, 1); cue('near silence (the doctor)', dc11); snip(cu11 + 0.04, 1.25); cue('SNIP (cuts)', cu11 + 0.04)
-place(voiced(0.34, (330, 345), 6, 1, EH, 0.35, 0.15, 0.7), lip + 0.12, 0.6); cue('"ow!" (lip)', lip + 0.12); place(pop(900, 0.05), rea11 + 0.02, 0.45); ding(rea11 + 0.08, 0.35, 1320); cue('plaster on, thumbs up (real)', rea11)
-# ==== ANALOGY: school: birds, bell, toilet-roll cast, gulp
-fk12, arm, ski, sch, thn, act, bre = WT('analogy', 'faking|fake', 0.12), WT('analogy', 'arm', 0.3), WT('analogy', 'skip', 0.4), WT('analogy', 'school', 0.5), WT('analogy', 'then', 0.6), WT('analogy', 'actually', 0.8), WT('analogy', 'break', 0.93)
-beds('birds:188371', S('analogy') - 0.1, NX('analogy') + 0.05, 0.03, 400, 3500, 12); beds('street:608157', S('analogy') - 0.1, NX('analogy') + 0.05, 0.03, 100, 1500, 20)
-for j, d in enumerate((-0.05, 0.12, 0.29)): rec('paper:414555', fk12 + d, 0.35, 0.18, 250, 3400, nth=j, r=1.3)
-cue('toilet-roll cast wrapped (faking)', fk12); place(wood(480), arm, 0.5); place(wood(480), arm + 0.13, 0.4); cue('knocks on the cast (arm)', arm); zoop(ski, 0.35, 420); rec('bell:353233', sch - 0.02, 0.32, 0.7, 300, 4000, start=0.1); cue('school bell (school)', sch)
-place(tick(1500), thn + 0.05, 0.4); place(wood(560), thn + 0.05, 0.4); place(wood(560), thn + 0.25, 0.4); cue('teacher taps the clipboard (then)', thn); slide(act - 0.05, 0.22, 500, 1300, bre - act - 0.05); cue('he looks up, and up (actually)', act); rec('creak:590171', bre, 0.35, 0.35, 200, 3000); gulp(bre + 0.28, 0.7, 1); cue('gulp (break it)', bre + 0.28)
-# ==== MISS: catch, drop, kick, silence, groan
-LIFT = []; BASE = []; ki13, get, sho13, win, gam, mis = WT('miss', 'kicker', 0.12), WT('miss', 'gets', 0.45), WT('miss', 'shot', 0.55), WT('miss', 'win', 0.65), WT('miss', 'game', 0.8), WT('miss', 'misses', 1); he13 = WT('miss', 'and', 0.85, 2)
-base(S('miss') - 0.05, 0.85); run(ki13, get, 0.4, 0.19); smack(get + 0.02, 0.35, 0); ball(get + 0.02, 0.7); cue('catches the ball (gets)', get); react('RISES', ki13, 0.95, max(0.8, win - ki13 - 0.1), 0.0, 0.15); ball(win - 0.13, 0.5, 130); kick(win + 0.03, 1.25); cue('DROP KICK (win)', win + 0.03)
-react('holds its breath', win + 0.05, -0.8, 0.25, mis - win - 0.45, 0.2); whizz(win + 0.06, 0.4, max(0.5, he13 - win), 0.7); cue('ball in the air, crowd silent', win + 0.1); whizz(mis - 0.35, 0.45, 0.4, 1.0); cue('sails past the post', mis - 0.35)
-groan(mis + 0.06, 0.85, 1.5, 0.76); groan(mis + 0.14, 0.4, 1.4, 0.66); react('GROAN', mis + 0.05, 0.75, 0.2, 0.3, 1.0); cue('80 minutes, one GROAN (misses)', mis + 0.06); body(mis + 0.5, 0.45, 1)
-# ==== CAUGHT: 5-6 full time; the panel; four photos
-ls14, on14, po14, inv, fak14, fou, bef = WT('caught', 'lose', 0.06), WT('caught', 'one', 0.16), WT('caught', 'point', 0.25), WT('caught', 'investigators', 0.38), WT('caught', 'faked', 0.72), WT('caught', 'four', 0.85), WT('caught', 'before', 1); th14 = WT('caught', 'then', 0.32)
-base(ls14, 0.6); whistle(ls14 - 0.05, 0.32, 0.18); whistle(ls14 + 0.18, 0.36, 0.42); board(on14 + 0.02, 0.8, 1); board(po14, 1.0, 2); place(thump(70, 0.4, 0.1), po14, 0.5); cue('full time whistle, 5 - 6 (lose, point)', ls14); react('dies', po14 - 0.1, -0.4, 0.4, 1.0, 0.3)
-stadium(S('miss') - 0.12, th14 + 0.15, 1.3, BASE, LIFT, fi=0.15, fo=0.4, start=3); beds('hospital:451883', th14 - 0.1, NX('caught') + 0.05, 0.05, 90, 1300, 40, 0.3); beds('hum:432712', th14 - 0.1, NX('caught') + 0.05, 0.04, 90, 1200, 60, 0.3)
-rec('creak:590171', th14 + 0.05, 0.3, 0.4, 200, 3000, nth=1)
-for j in range(3): page(inv + 0.3 * j, 0.5, j)
-cue('files opened (investigators)', inv); f0, f1 = fak14, max(fak14 + 0.6, bef - 0.02)
-for j in range(4): t = f0 + (f1 - f0) * j / 3; page(t - 0.05, 0.35, j); slapcloth(t, 0.45, j); place(thump(120 - 9 * j, 0.22, 0.05), t, 0.55 + 0.1 * j); place(wood(300 - 18 * j), t, 0.4 + 0.06 * j); shutter(t + 0.03, 0.4, j); cue(f'photo {j + 1} slapped down', t)
-# ==== PAYOFF: BANNED, the gate; then the plaster
-coa, bnd, thr, yea, onl, rel, cu15, sty, cov15, fk15 = WT('payoff', 'coach', 0.05), WT('payoff', 'banned', 0.12), WT('payoff', 'three', 0.2), WT('payoff', 'years', 0.25), WT('payoff', 'only', 0.35), WT('payoff', 'real', 0.42), WT('payoff', 'cut', 0.47), WT('payoff', 'story', 0.65), WT('payoff', 'covering', 0.82), WT('payoff', 'fake', 1); an15 = WT('payoff', 'and', 0.3)
-beds('wind:844604', S('payoff') - 0.1, an15 + 0.1, 0.045, 120, 1400, 12, 0.2, 0.3); beds('crowd:264377', S('payoff') - 0.1, an15 + 0.1, 0.03, 80, 700, 3, 0.2, 0.3, 0.7); step(coa, 0.4, 1); step(coa + 0.24, 0.4, 2); stamp(bnd + 0.03, 1.2); cue('BANNED stamp (banned)', bnd + 0.03)
-place(clang(190, 1.0), thr + 0.05, 0.4); rec('metal:508281', thr + 0.03, 0.35, 0.3, 120, 3000, start=2.04, r=0.7); cue('stadium gate clangs (three)', thr + 0.05); place(clink(900, 0.3), yea + 0.12, 0.25); place(wood(420), yea + 0.12, 0.3); cue('padlock (years)', yea + 0.12)
-room(an15 - 0.05, NX('payoff') + 0.05, 1.1, 44, 0.8, 0.3); whizz(onl - 0.1, 0.25, 0.4, 0.8); snip(cu15 - 0.02, 0.55); cue('a small snip (real cut)', cu15); cloth(sty, 0.35, 0.3, 1); cue('touches the plaster (story)', sty); cloth(cov15, 0.3, 0.3, 2)
-place(squeak(1150, 0.16, 0.4), fk15 + 0.08, 0.2); rattle(fk15 + 0.02, 0.6); cue('the joke capsule again (fake)', fk15)
-# ==== CTA: the capsule held out to you
-bi16, ca16 = WT('cta', 'bitten|bite', 0.5), WT('cta', 'capsule', 1); e16 = E('cta')
-room(S('cta') - 0.05, D_ + 0.2, 1.4, 52, 1.1); whizz(S('cta') - 0.02, 0.35, 0.35, 0.9); cloth(S('cta') + 0.05, 0.4); cue('hand held out', S('cta')); bang(bi16 - 0.05, 0.75, 0.6, 2, 0.18); cue('DOOR 5: still knocking (bitten)', bi16); rattle(ca16, 0.8); place(pop(560, 0.09), ca16 + 0.02, 0.5); cue('capsule in the palm (capsule)', ca16); fake(e16 + 0.06, 0.8, 1); cue('CRUNCH, last sound', e16 + 0.06)
+base(S('bite') + 0.1, 0.75); cloth(hid, 0.5, 0.4, 1); cloth(soc - 0.4, 0.45, 0.35, 2); place(squeak(500, 0.16, 0.5), soc - 0.05, 0.28); slapcloth(soc + 0.05, 0.4, 1); cue('tucked in his sock (sock)', soc); whizz(pop7 - 0.1, 0.4, 0.3, 1.2); cue('stands up with it (pops)', pop7)
+slide(mo7 - 0.3, 0.16, 500, 1100, 0.28); place(pop(480, 0.1), mo7 + 0.02, 0.85); cue('tossed in, POP (mouth)', mo7 + 0.02); react('hush', mo7 - 0.1, -0.6, 0.3, max(0.05, bit - mo7), 0.15)
+fake(bit + 0.0, 1.2, 0); cue('CRUNCH (bites)', bit); splat(red - 0.08, 1.05); cue('SPLAT (Red)', red - 0.08); splat(eve - 0.05, 0.85); cue('SPLAT 2 (everywhere)', eve - 0.05)
+for j in range(7): drip(eve + 0.08 + 0.07 * j, 0.42 - 0.04 * j, 520 + 110 * ((j * 3) % 5))
+gasp(red + 0.05, 0.55); react('ooh', red + 0.02, 0.6, 0.2, 0.5, 0.8); laugh(eve + 0.15, 0.25, 0.6)
+# ==== WINK: he jogs on, the other limps off, the wink, LIVE on the big screen
+ki8, jog, bl8, wa8, wn8, tm8, on8, liv = WT('wink', 'kicker', 0.06), WT('wink', 'jogs', 0.12), WT('wink', 'bleeding', 0.32), WT('wink', 'walks', 0.45), WT('wink', 'winks', 0.62), WT('wink', 'teammate', 0.8), WT('wink', 'on', 0.88, 2), WT('wink', 'live', 0.93)
+base(S('wink') + 0.1, 1.0); run(S('wink') + 0.02, bl8 - 0.15, 0.55, 0.17); react('CHEER, he is back', ki8, 0.95, 0.4, max(0.2, bl8 - ki8 - 0.5), 0.8); cheer(jog - 0.1, 0.4, 1.4); cue('kicker jogs on (jogs)', jog)
+for j in range(int((wn8 - 0.45 - bl8) / 0.27)): grass(bl8 + 0.27 * j, 0.5, j, 0.85)
+grunt(wa8, 0.28, 120, 0.4, 16, OO); cue('hams up a limp (walks off)', wa8); react('hush', wn8 - 0.45, -0.65, 0.3, 0.35, 0.5); wink(wn8 + 0.06, 1.0); cue('WINK ding (winks)', wn8 + 0.06); place(pop(560, 0.07), tm8 - 0.12, 0.45); slapcloth(tm8 - 0.1, 0.3, 1); cue('team mate\'s thumbs up (teammate)', tm8 - 0.12)
+whizz(on8 - 0.15, 0.4, 0.35); place(fade(modal([1000, 2000], [0.3, 0.05], [1, 0.1], 0.16), 0.004, 0.03), on8 + 0.02, 0.3); wink(on8 + 0.1, 0.7); cue('same wink on the big screen, LIVE beep (On live)', on8 + 0.06)
+for j, t in enumerate((liv, liv + 0.22, liv + 0.52)): shutter(t, 0.8, j)
+gasp(liv + 0.06, 0.45); react('ooh', liv, 0.55, 0.2, 0.3, 0.7); cue('camera shutters, gasp (live TV)', liv)
+# ==== DOOR: the rival doctor, the chase, his line at the door, the SLAM
+oth9, isn, buy, he9, c9, but9, sla, shu = WT('door', 'other', 0.08), WT('door', "isn't", 0.18), WT('door', 'buying', 0.24), WT('door', 'he', 0.32), WT('door', 'let', 0.6), WT('door', 'but', 0.8), WT('door', 'slams', 0.93), WT('door', 'shut', 1)
+rv = next((q for q in SPOKEN if q[2] == 'rival'), [c9, but9 - 0.1, '']); base(S('door') + 0.1, 0.8); slapcloth(oth9, 0.4, 2); whizz(isn - 0.12, 0.3, 0.3); cue('stern, shakes his head (isn\'t)', isn); huh(buy - 0.05, 0.3, 118, 0.3); whizz(buy - 0.28, 0.35, 0.3); ding(buy + 0.02, 0.3, 1480); cue('magnifier up (buying)', buy)
+run(he9 - 0.05, c9 - 0.12, 0.65, 0.135); run(he9 + 0.02, c9 - 0.12, 0.45, 0.15, 0.9); react('laughs, jeers', he9, 0.55, 0.3, max(0.3, c9 - he9 - 0.5), 0.3); laugh(he9 + 0.2, 0.25, 1.0); cue('CHASE (He chases them)', he9)
+stadium(S('setting') - 0.12, c9 - 0.02, 1.35, BASE, LIFT, fi=0.12, fo=0.12, start=6); room(c9 - 0.12, NX('door') + 0.05, 1.5, 20, 1.2, fi=0.08); step(c9 - 0.1, 0.45, 1); cue('rival: "Let me see that cut!" (nearly bare)', rv[0])
+sl9 = sla + 0.12; step(but9, 0.5, 0); step(but9 + 0.14, 0.5, 2); step(but9 + 0.28, 0.5, 1); rec('metal:426320', sl9 - 0.28, 0.35, 0.28, 250, 3400, r=1.2, fi=0.04); whizz(sl9 - 0.24, 0.45, 0.3, 1.0); cue('hinges, door swinging (door)', sl9 - 0.28)
+bang(sl9, 1.3, 1.0); rec('crash:520720', sl9, 0.5, 0.3, 70, 3200); place(thump(58, 0.6, 0.16), sl9, 1.0); cue('DOOR 3: the SLAM (slams)', sl9); grunt(sl9 + 0.12, 0.25, 130, 0.25, 9)
+# ==== MYSTERY: the banging builds, then drops away under "cut him"
+own, rea, cu10 = WT('mystery', 'own', 0.45), WT('mystery', 'really', 0.7), WT('mystery', 'cut', 0.85); e10 = E('mystery'); a10 = S('mystery') - 0.05
+bang(shu + 0.12, 0.85, 0.7); bang(shu + 0.42, 0.95, 0.75); cue('DOOR 3: fists on it (shut)', shu + 0.12)
+room(S('mystery') - 0.05, NX('mystery') + 0.05, 1.6, 25, 1.0); bang(a10 + 0.1, 1.0, 0.85); bang(a10 + 0.4, 1.0, 0.9); bang(own, 1.1, 1.0); bang(own + 0.3, 1.1, 1.0); cue('DOOR 4: two (So)', a10 + 0.1); cue('DOOR 4: two, loudest (own)', own)
+bang(rea + 0.35, 0.4, 0.2); bang(rea + 0.65, 0.3, 0.1); cue('DOOR 4: fades to a thud (cut him)', rea + 0.35)
+for j in range(4): cloth(a10 + 0.2 + 0.5 * j, 0.35, 0.26, j)
+place(clink(2300, 0.5), rea - 0.05, 0.25); gulp(e10, 0.5); cue('cutter shakes (really), gulp', rea)
+# ==== SEE: the magnifier, NO CUT, it falls apart; he asks again, begs aloud; the doctor does it, for real
+no11, wou, fal, so11, ask, doc, doe, rea11 = WT('see', 'no', 0.1), WT('see', 'wound', 0.15), WT('see', 'falls', 0.33), WT('see', 'so', 0.42), WT('see', 'asks', 0.47), WT('see', 'doctor', 0.82), WT('see', 'does|cuts', 0.86), WT('see', 'real', 1); e11 = E('see'); pv = next((q for q in SPOKEN if q[2] == 'player'), [so11 + 1, doc - 0.3, ''])
+room(S('see') - 0.05, doc, 1.6, 33, fo=0.35); whizz(no11 - 0.3, 0.4, 0.4, 0.9); place(tick(1500), no11, 0.4); cue('magnifier on a clean lip (no wound)', no11); place(thump(110, 0.18, 0.05), wou, 0.5); place(wood(420), wou, 0.45); place(pop(400, 0.08), wou, 0.4); boing(wou + 0.12, 0.3, 170); cue('NO CUT sign (wound)', wou)
+for j in range(6): place(wood(620 - 60 * j), fal + 0.085 * j, 0.45); place(clink(1700 - 120 * j, 0.15), fal + 0.085 * j, 0.12)
+rec('crash:520720', fal + 0.35, 0.45, 0.3, 80, 3200, nth=1); slide(fal + 0.1, 0.12, 900, 350, 0.45); cue('the trick clatters apart (falls apart)', fal); cloth(so11, 0.45, 0.35, 2); grunt(ask - 0.05, 0.3, 170, 0.24, 4, EH); bang(ask + 0.1, 0.75, 0.75); bang(ask + 0.4, 0.75, 0.8); cue('DOOR 5: two (asks again)', ask + 0.1); cue('player: "Please, just cut my lip!" (nearly bare)', pv[0])
+beds('hum:432712', doc - 0.25, NX('see') + 0.1, 0.035, 90, 900, 50, 0.3, 0.15); cloth(doc - 0.1, 0.25, 0.3, 1); cue('near silence (the doctor)', doc); snip(doe + 0.04, 1.2); place(voiced(0.34, (330, 345), 6, 1, EH, 0.35, 0.15, 0.7), doe + 0.14, 0.55); slapcloth(doe + 0.12, 0.3, 1); cue('SNIP, "ow!" (does it)', doe + 0.04)
+rec('sheets:435293', rea11 - 0.16, 0.35, 0.14, 300, 3600, 2, 1.4); place(pop(900, 0.05), rea11, 0.45); ding(rea11 + 0.08, 0.38, 1320); cue('plaster on, thumbs up (real)', rea11)
+# ==== ANALOGY: a classroom: cardboard cast, bell, NOT BROKEN, gulp
+fk12, bro, arm, sch, thn, act, bre = WT('analogy', 'faking|fake', 0.12), WT('analogy', 'broken', 0.25), WT('analogy', 'arm', 0.3), WT('analogy', 'school', 0.5), WT('analogy', 'then', 0.6), WT('analogy', 'actually', 0.8), WT('analogy', 'break', 0.93)
+beds('birds:188371', S('analogy') - 0.1, NX('analogy') + 0.05, 0.02, 400, 3500, 12); beds('tavern:651364', S('analogy') - 0.1, NX('analogy') + 0.05, 0.04, 180, 2400, 20, r=1.3); beds('street:608157', S('analogy') - 0.1, NX('analogy') + 0.05, 0.025, 100, 1200, 20)
+rec('paper:414555', fk12 - 0.05, 0.4, 0.3, 250, 3400, r=1.2); place(pop(460, 0.08), fk12, 0.5); cue('cardboard cast held up (faking)', fk12); place(wood(480), bro, 0.5); place(wood(480), bro + 0.13, 0.4); place(wood(520), arm, 0.4); cue('knocks on the cast (broken arm)', bro); rec('bell:353233', sch - 0.02, 0.35, 0.7, 300, 4000, start=0.1); cue('school bell (school)', sch)
+page(thn - 0.08, 0.5, 1); place(thump(110, 0.18, 0.05), thn + 0.05, 0.4); place(wood(440), thn + 0.05, 0.45); cue('teacher shows the X-ray: NOT BROKEN (then)', thn); rec('tavern:467963', thn + 0.2, 0.35, 0.8, 250, 3400, start=1.6, r=1.3, fi=0.05); cue('class giggles', thn + 0.2)
+for j in range(max(2, int((bre - act - 0.1) / 0.2))): place(tick(1500), act + 0.1 + 0.2 * j, 0.4); place(wood(560), act + 0.1 + 0.2 * j, 0.42)
+cue('pen taps on the clipboard (actually)', act); slide(bre - 0.1, 0.18, 1000, 420, 0.3); gulp(bre + 0.12, 0.8, 1); cue('GULP (break)', bre + 0.12)
+# ==== MISS: catch, drop, KICK on "game", silence, groan on "misses"
+LIFT = []; BASE = []; ki13, all13, he13, win, gam, mis = WT('miss', 'kicker', 0.12), WT('miss', 'all', 0.32), WT('miss', 'he', 0.42), WT('miss', 'win', 0.65), WT('miss', 'the', 0.7, 2), WT('miss', 'misses', 1)
+tc = gam + 0.04   # boot on ball in shots_b.js
+base(S('miss') - 0.05, 0.95); cheer(ki13, 0.25, 1.0)
+for j in range(3): slapcloth(ki13 + 0.3 * j, 0.4, j)
+cue('team mates pat his back (the kicker)', ki13); place(pop(560, 0.07), all13 - 0.05, 0.4); cue('thumbs up (all)', all13); whizz(tc - 1.15, 0.35, 0.4); smack(tc - 0.86, 0.45, 0); ball(tc - 0.86, 0.8); cue('catches the ball', tc - 0.86); run(he13, tc - 0.1, 0.32, 0.16); react('RISES', he13 - 0.3, 1.0, max(0.5, tc - he13 - 0.05), 0.0, 0.15)
+ball(tc - 0.12, 0.55, 130); kick(tc, 1.35); grunt(tc - 0.02, 0.25, 130); cue('DROP KICK (the game)', tc)
+react('holds its breath', tc + 0.05, -0.8, 0.2, max(0.05, mis - tc - 0.45), 0.2); whizz(tc + 0.05, 0.45, max(0.5, mis - tc - 0.15), 0.7); cue('ball in the air, crowd silent', tc + 0.1); whizz(mis - 0.32, 0.45, 0.35, 1.0)
+place(thump(95, 0.25, 0.07), mis, 0.5); place(wood(240), mis, 0.45); cue('red cross (misses)', mis); groan(mis + 0.04, 0.85, 1.5, 0.76); groan(mis + 0.12, 0.4, 1.4, 0.66); react('GROAN', mis + 0.02, 0.75, 0.2, 0.3, 1.0); cue('the whole stand GROANS (misses)', mis + 0.04)
+# ==== CAUGHT: 5-6 full time; the panel; four photo cards on club, faked, blood, times
+on14, th14, inv, fin, bef = WT('caught', 'one', 0.16), WT('caught', 'then', 0.32), WT('caught', 'investigators', 0.38), WT('caught', 'find', 0.45), WT('caught', 'before', 1); PC = [WT('caught', 'club', 0.65), WT('caught', 'faked', 0.72), WT('caught', 'blood', 0.78), WT('caught', 'times', 0.92)]
+base(S('caught') + 0.1, 0.8); whistle(S('caught') + 0.1, 0.3, 0.18); whistle(S('caught') + 0.34, 0.32, 0.34); cue('full time whistle (They lose)', S('caught') + 0.1); board(on14 - 0.05, 1.0, 2); place(thump(70, 0.4, 0.1), on14 - 0.05, 0.6); cue('5 - 6 (one point)', on14)
+for j in range(3): slapcloth(S('caught') + 0.3 + 0.1 * j, 0.3, j)
+stadium(S('miss') - 0.12, th14, 1.3, BASE, LIFT, fi=0.15, fo=0.3, start=3); beds('hospital:451883', th14 - 0.2, NX('caught') + 0.05, 0.06, 90, 1500, 40, 0.3); beds('hum:432712', th14 - 0.2, NX('caught') + 0.05, 0.045, 90, 1200, 60, 0.3)
+rec('creak:590171', th14, 0.35, 0.4, 200, 3000, nth=1); whizz(inv - 0.1, 0.3, 0.4); ding(inv + 0.1, 0.25, 1480); cue('investigator peers through a magnifier (investigators)', inv); page(inv + 0.4, 0.5, 1); page(fin, 0.5, 2); cue('papers shuffled (find)', fin)
+for j, t in enumerate(PC): whizz(t - 0.14, 0.25, 0.2, 1.4); slapcloth(t, 0.5, j); place(thump(120 - 9 * j, 0.22, 0.05), t, 0.6 + 0.08 * j); place(wood(300 - 18 * j), t, 0.42 + 0.06 * j); page(t, 0.35, j); cue(f'photo card {j + 1} slapped down', t)
+for j in range(4): place(pop(420 + 70 * j, 0.05), bef - 0.3 + 0.07 * j, 0.35)
+huh(PC[1] + 0.1, 0.25, 125); grunt(PC[3] + 0.15, 0.25, 110, 0.3, 12, OH); cue('cards hop, the panel mutters (before)', bef - 0.3)
+# ==== PAYOFF: VERDICT, BANNED, 3 YEARS; then the plaster and the joke packet
+bnd, thr, an15, rel, cu15, was, cov15, fk15 = WT('payoff', 'banned', 0.12), WT('payoff', 'three', 0.2), WT('payoff', 'and', 0.3), WT('payoff', 'real', 0.42), WT('payoff', 'cut', 0.47), WT('payoff', 'was', 0.7), WT('payoff', 'covering', 0.82), WT('payoff', 'fake', 1)
+beds('hospital:451883', S('payoff') - 0.1, an15, 0.06, 90, 1500, 48, 0.2, 0.2); beds('hum:432712', S('payoff') - 0.1, an15, 0.045, 90, 1200, 70, 0.2, 0.2); step(S('payoff') + 0.08, 0.45, 1); step(S('payoff') + 0.3, 0.4, 2)
+stamp(bnd + 0.05, 1.3); cue('BANNED stamp (banned)', bnd + 0.05); groan(bnd + 0.15, 0.18, 0.8, 0.9); stamp(thr - 0.01, 1.0); cue('3 YEARS (three)', thr); huh(thr + 0.25, 0.2, 105, 0.35); cloth(thr + 0.1, 0.35, 0.4, 1)
+room(an15 - 0.08, NX('payoff') + 0.05, 1.6, 44, 0.9, 0.2); cloth(rel - 0.4, 0.35, 0.3, 1); place(squeak(900, 0.12, -0.3), rel - 0.08, 0.2); grunt(rel - 0.05, 0.28, 250, 0.16, 15, EH); cue('touches the plaster, "ow" (real)', rel); snip(cu15 + 0.02, 0.55); cue('a small snip (cut)', cu15)
+cloth(was - 0.1, 0.35, 0.35, 2); place(pop(520, 0.09), cov15 - 0.1, 0.6); rattle(cov15 - 0.06, 0.6); rec('snack:850557', cov15 - 0.05, 0.35, 0.35, 300, 3600, start=0.5); cue('the joke packet again (covering)', cov15 - 0.1); place(squeak(420, 0.12, 0.6), fk15 + 0.05, 0.4); place(squeak(640, 0.16, -0.35), fk15 + 0.2, 0.4); cue('honk (fake)', fk15)
+# ==== CTA: on the pitch, the capsule held out to you, everybody leaning in
+yo16, bi16, ca16 = WT('cta', 'you', 0.2), WT('cta', 'bitten|bite', 0.5), WT('cta', 'capsule', 1); e16 = E('cta')
+stadium(S('cta') - 0.1, D_ + 0.2, 1.3, [(S('cta'), 0.9)], [lift(yo16, 0.4, 0.4, 0.5, 0.5), lift(e16 - 0.1, 0.5, 0.15, 0.4, 0.1)], fi=0.12, fo=0.05, start=9); whizz(S('cta') - 0.02, 0.45, 0.4, 0.9); place(pop(480, 0.09), yo16 + 0.1, 0.5); ding(yo16 + 0.12, 0.35, 1760); cue('capsule held out (you)', yo16)
+place(tick(1400), bi16, 0.4); rattle(bi16, 0.6); cue('capsule jumps (bitten)', bi16); gulp(ca16 - 0.05, 0.35); rattle(ca16 + 0.1, 0.8); cue('capsule jumps (capsule)', ca16 + 0.1); fake(e16 + 0.06, 0.9, 1); cue('CRUNCH, last sound', e16 + 0.06)
 
-# ---- mouth.json: per-frame voice level for each speaker with a moving mouth (the page reads it with mouthTrack)
+# ---- mouth.json: per-frame voice level for each speaker with a moving mouth (for mouthTrack; the page currently uses wordsTrack)
 FPS = 30; nfr = int(D_ * FPS) + 2; spk = {}
 for b_ in B:
     for w in b_['words']:
@@ -350,11 +388,13 @@ for b_ in B:
             seg = clean[int(fr_ / FPS * SR):int((fr_ + 1) / FPS * SR)]; arr[fr_] = float(np.sqrt(np.mean(seg ** 2))) if len(seg) else 0
 json.dump({'fps': FPS, 'speakers': {s_: [round(float(min(1, x / (np.percentile(a_[a_ > 0], 95) if (a_ > 0).any() else 1))), 3) for x in a_] for s_, a_ in spk.items()}}, open(f'{here}/mouth.json', 'w'))
 # ---- balance and mix
-raw = (bed + hit)[:N]; end = int(D_ * SR); k = int(0.12 * SR); out = np.ones(N); out[end - k:end] = np.linspace(1, 0, k); out[end:] = 0   # ends 0.3 s after the last word
+dk = np.zeros(N)   # duck under the characters' spoken lines: the place stays, softer; anything struck nearly disappears
+for a, b, _ in SPOKEN: dk[max(0, int((a - 0.12) * SR)):int((b + 0.02) * SR)] = 1
+dk = box(dk, int(0.12 * SR)); raw = bed[:N] * (1 - 0.35 * dk) + hit[:N] * (1 - 0.7 * dk); end = int(D_ * SR); k = int(0.12 * SR); out = np.ones(N); out[end - k:end] = np.linspace(1, 0, k); out[end:] = 0   # ends 0.3 s after the last word
 def tpk(x, k=4):   # per-sample true-peak magnitude (4x band-limited upsampling)
     Y = np.zeros(len(x) * k // 2 + 1, complex); X = np.fft.rfft(x); Y[:len(X)] = X; return np.abs(np.fft.irfft(Y, len(x) * k) * k).reshape(-1, k).max(1)
 def limit(vo, sfx):   # zero-latency limiter: holds what would pass about -1.8 dBTP once the mix is at audio.sh's -14.5 LUFS (so loudnorm is one linear gain)
-    W = int(0.004 * SR)
+    W = int(0.0015 * SR)
     hold = lambda x: np.lib.stride_tricks.sliding_window_view(np.pad(tpk(x), W, mode='edge'), 2 * W + 1).max(1)[:N]
     if np.abs(sfx).max() > 1e-6:   # the effects give way first where they land on a loud syllable, so the voice is not dented
         gs = np.clip((10 ** ((lufs(vo + sfx) + 14.5 - 1.8) / 20) - hold(vo)) / (hold(sfx) + 1e-9), 0.4, 1); sfx = sfx * np.minimum(gs, box(gs, W))
@@ -373,8 +413,10 @@ for _ in range(9):   # solve the effects gain so the FINISHED mix has the voice 
     G *= 10 ** ((d - TARGET) / 14)
 mix = vo + sfx
 g = 10 ** ((-16 - lufs(mix)) / 20); mix, vo, sfx = mix * g, vo * g, sfx * g
+db = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)
 for n, x in (('mix', mix), ('sfx', sfx), ('voice', vo)): sf.write(f'{here}/audio.{n}.wav', x[:end].astype(np.float32), SR, subtype='FLOAT')
 db = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9); pdb = lambda x: 20 * np.log10(np.abs(x).max() + 1e-9)
+for a, b, who in SPOKEN: q = slice(int(a * SR), int(b * SR)); print(f'{who}: {lufs(vo[q]):.1f} LUFS in the mix (whole voice {lufs(vo):.1f}), {db(vo[q]) - db(sfx[q]):.1f} dB over the effects there')
 print(f'audio {D_:.2f} s, effects gain {G:.3f}, voice {lufs(vo) - lufs(sfx):.1f} LU over effects')
 S = lambda i: B[i]['start']
 Gb = lambda i: slice(int(S(i) * SR), int((S(i + 1) if i + 1 < len(B) else D_) * SR))
