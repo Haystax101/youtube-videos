@@ -56,5 +56,7 @@ with tempfile.TemporaryDirectory() as d:
     ok('long-forms skipped', R.check(ep('episodes/long/070-d', 'x', '')) is None)
     note = Path(d, 'n.md'); note.write_text('# Title\nThe Goalie #shorts\n\nHello'); got = fails(R.check(good, note))
     for want in ('Sources', 'dramatised', 'likenesses', 'hashtags'): ok('note ' + want, any(want in t for t in got), got)
+    flat = json.loads(json.dumps(GOOD)); flat['experiment']['vars']['character'] = 'flat'; (good / 'script.json').write_text(json.dumps(flat))
+    got = fails(R.check(good, note)); ok('flat cast needs no likeness line', not any('likenesses' in t for t in got), got); (good / 'script.json').write_text(json.dumps(GOOD))
     note.write_text("# Title\nThe Goalie\n\nLines are dramatised. The characters in this video are 3D illustrations and aren't accurate likenesses of the real people involved.\nSources: a.\nCar by B, CC BY 4.0"); ok('good note', R.check(good, note) == [], R.check(good, note))
 print(f'{n} rule tests passed')

@@ -122,7 +122,8 @@ def notes_problems(ep, s, text, dark=False):
     elif not re.search(r'\bSources?:', text): out.append(('FAIL', 'the description has no "Sources:" line'))
     speaks = any(ln.get('speaker') not in (None, 'narrator') for b in s.get('beats', []) for ln in b.get('lines', []))
     if speaks and not re.search(r'dramati[sz]ed|paraphras|not (?:real|exact) quot', text, re.I): out.append(('FAIL', 'characters speak: say in the description that their lines are dramatised, not real quotes'))
-    if 'people3d.js' in src and not re.search(r"accurate likeness", text, re.I): out.append(('FAIL', '3D people: the description needs the "aren\'t accurate likenesses" line (RULEBOOK.md)'))
+    # a flat-cast page may import people3d.js just for its motion smoothing: then nobody is a 3D person
+    if 'people3d.js' in src and (s.get('experiment') or {}).get('vars', {}).get('character') != 'flat' and not re.search(r"accurate likeness", text, re.I): out.append(('FAIL', '3D people: the description needs the "aren\'t accurate likenesses" line (RULEBOOK.md)'))
     if 'loadModel(' in src and not re.search(r'CC.?BY|Creative Commons', text, re.I): out.append(('WARN', 'the page loads models: paste A.creditLines() into the description unless every one is CC0'))
     m = re.search(r'^#+\s*(?:Suggested )?title[^\n]*\n+([^\n]+)', text, re.I | re.M) or re.search(r'^\W*(?:Suggested )?title\W*[:：]\W*([^\n]+)', text, re.I | re.M)
     if not m: out.append(('WARN', 'no title found in the note'))
