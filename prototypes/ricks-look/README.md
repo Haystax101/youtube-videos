@@ -49,6 +49,7 @@ keep the renderer, light, camera, focus, FX, caption and render plumbing exactly
 ## Modules
 - `look.js` renderer and post stack; `ink.js` world line art; `lensdof.js` depth of field; `tone.js` two-tone light.
 - `cam.js` camera grammar (camPath, snap, truck, crane, crossfader, autoDutch, dofCall, limitWhips).
+- `flights.js` camera flights with real motion blur between connected places ("Camera flights" below).
 - `fx.js` 2D effect sprites and smoke columns.
 - `sticky.js` Ricks characters; `hats.js` (tricorn, captain, bandana, knit, straw, bicorn, beanie, flatcap, bowler, chef).
 - `kit.js` painted textures, sky dome, clouds, sea; `nature.js` palms, islands, rocks, grass; `props.js` deck, court
@@ -64,6 +65,55 @@ keep the renderer, light, camera, focus, FX, caption and render plumbing exactly
 - Animals: `prototypes/sticky-look/animals.js` (pig, dog) imports into a ricks page; check stills, since it was
   built for the older chain.
 - Test pages: `assets-test/`, `sets-test/` (contact sheets).
+
+## Camera flights (approved 28 Dec 2026)
+george, 28 Dec 2026, on the test clip `prototypes/blur-flights`: "looks really good, not dizzying. if careful, it can add dynamism to
+the vids". Instead of cutting, the camera flies to the next framing with real motion blur, then holds while something happens.
+Module: `flights.js`. Working example: `prototypes/blur-flights` (`flights.js` there holds the path, `flights.html` the renderer).
+
+**Being careful means:**
+- Fly only between places that stand in one scene, and lay them out so the camera keeps facing the same way. In the clip no flight
+  turned more than 29 degrees; a spin is what makes a whip pan dizzying. Time jumps and places that aren't connected keep their crossfade.
+- Every flight ends in a crisp hold on a visible action. The clip held 0.85-2.15 s between flights.
+- On a big flight, give the eye one sharp thing to follow (`rideAlong`: the baseball rides 4.6 m in front of the lens).
+- The clip had 5 flights in 12.7 s, 2 of them big. Nobody has seen that density over a whole Short yet, so start lower.
+- No whip cuts still stands: a flight is at least half a second and arrives somewhere.
+
+**Settings that worked** (the defaults of `flightPath`, except times and lift):
+
+| | big flight (over the grandstand and back) | small hop (along the creek, into a close-up) |
+|---|---|---|
+| length | 0.9 s | 0.52-0.64 s |
+| lift | 15.5 m | 0-1.1 m |
+| `shape` | `'over'` going out, `'back'` returning | `'arc'` |
+| widens by / looks down | 14 degrees / 0.42 | 4 degrees / 0.05 |
+| `shutter` (frames) | 0.6 | 0.45 |
+
+`path.report()` logs length, distance, turn and hold for each flight and warns when one leaves the range of the approved clip.
+
+**In a template page** (tried on a copy of 043): make the whole connected stretch one entry in `S`, with every person in it posed by one `act`.
+```js
+const path = FLY.flightPath({ holds: [camA, camB], flights: [{ t0, t1, lift: 1 }] });      // camA(t) -> { p, l, fov, dof: CAM.DOFPX.ms }, absolute seconds
+const f = (u) => path.camAt(t + u); f.sec = true;                                          // t: start of the stretch
+S.push({ t, env: 'day', place: 'park', camf: f, fly: path, noFit: true, act });
+// renderShot: focus and sun. One sun for the whole stretch, or the light swings with the camera
+CAM.dofCall(L, dist, c.dof ?? CAM.DOFPX[dofT] ?? 0, 0);      const sc = s.fly ? s.fly.camAt(s.t) : c;   // then TONE.sunDir(THREE, sc.p, sc.l, ...)
+// renderFrame: MB.render(t) in place of renderShot(si, t)
+let shotNow = 0; const MB = FLY.motionBlur({ THREE, gl: document.getElementById('gl'), camAt: (t) => S[shotNow].fly.camAt(t),
+  shutter: (t) => (S[shotNow].fly ? S[shotNow].fly.shutter(t) : 0), renderAt: (t) => renderShot(shotNow, t) });
+shotNow = si; MB.render(t);
+```
+When `c.far` is true, widen the shadow area (`TONE.applyShadow(sun, preset, 34)`). Sound: one soft recorded whoosh per flight, peaking mid-flight.
+
+**Render cost:** a hold frame is one render, a blurred frame 10-26 of them. Here that was 1.5-3 s against 18-60 s a frame. On the GitHub
+runners a 2 s chunk took 3-10 minutes, and the one with the pull-back over the full stadium about 28. Use all 8 runners, draft with
+`window.NOBLUR = true`, and don't render stills next to a local render (it ran out of memory).
+
+**Pitfalls, all hit in the test clip:**
+- *First frame of a render chunk:* the body was twisted for one frame at 8.0 s and 10.0 s, where chunks begin, because part of the pose follows
+  the frame before. `motionBlur` renders the frame once and throws it away after any jump in time. Pages that don't use it don't have this fix.
+- *Local and GitHub chunks in one video:* contrast stepped at the joins (full-range against TV-range colour). Fixed in `pipeline/render_set.cjs`.
+- *Pose changes during a flight* show as a ghost. Start the new move from the last pose (the boy's take-off in the example).
 
 ## Things people wear: masks, helmets, glasses, hats (george, 28 Dec 2026: "the masks just don't fit the face")
 Our heads are wide flat ovals, and on a turn the face slides while the outline stays. A model made for a human head never fits by scaling it, so
@@ -83,6 +133,22 @@ wear(c, mask);
   item at six head turns in close-up. Pass = no bare face at the edges, both eyes in their holes at every turn, nothing cut or ragged.
 - Painted things (a mask, goggles, face paint) look best drawn straight in head coordinates with `maskEdge()` and `warpX()`: see `makeMask` in
   `hockey1959.js`, the 045 goalie mask. The hats in `hats.js` already fit.
+
+## Characters who speak their own lines (george, 28 Dec 2026)
+"if someone is saying something, we can have them actually say it": when the story quotes or paraphrases a person, the character says it on screen, in their own voice with a
+moving mouth, and the narrator only sets it up ("So he told his boss," then the goalie: "No mask, no game!"). Template: `episodes/045-goalie-mask`.
+1. **Script:** split the beat into `lines` and give the character's line a `speaker`; name each voice in `voices`:
+   ```json
+   "voices": { "narrator": "am_michael", "goalie": "am_puck", "coach": "am_onyx" },
+   "lines": [ { "text": "So he told his boss," },
+              { "speaker": "goalie", "text": "No mask, no game!", "cb_exaggeration": 0.7, "speed": 0.92 } ]
+   ```
+   `cb_exaggeration` 0.55 to 0.7 gives a character more life than the narrator's 0.3. Keep lines short (3 to 6 words) and true to what the person argued; note in `experiment.facts` that they
+   are paraphrases, and tell george so.
+2. **Mouth:** `import { wordsTrack } from '../../prototypes/ricks-look/sticky.js'`, then once per character `c.setTalk(wordsTrack(X.TL.beats.flatMap(b => b.words), 'goalie'))`. It follows the word times.
+3. **Shot:** snap the camera to the speaker about 0.1 s before their first word (`WT(beat, 'No') - 0.1`), face visible (not behind a mask or a hand), and give them a gesture.
+4. **Check the voice before building on it:** transcribe it. One-word shouts can come out garbled ("Fine!" did; "Fine, you can wear it!" was clean). Reword and voice again.
+5. **Mix:** character lines come out louder or quieter than the narrator. `level()` in 045's `mixep.py` matches every speaker.
 
 ## Build and render (fast path, 30 Nov)
 - Push the script for the Chatterbox voice first (about 20 minutes on GitHub) and build while it runs.
