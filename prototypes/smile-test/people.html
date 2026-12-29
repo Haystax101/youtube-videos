@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><body style="margin:0;background:#777"><canvas id="stage" width="1080" height="1920" style="width:1080px;height:1920px;display:block"></canvas>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+// Close-ups of the 3D people's faces: one row per person, one column per expression. renderFrame(0) quiet mouth, renderFrame(1..) talking.
+import * as THREE from 'three';
+import * as P3 from '../ricks-look/people3d.js'; import { makeSticky } from '../ricks-look/sticky.js';
+const PEOPLE = window.PEOPLE || ['Business_Male_01', 'Business_Female_01', 'Male_Adult_09', 'Business_Male_03'], EX = window.EXPR || ['neutral', 'kind', 'happy', 'grin', 'laugh', 'smug'];
+Object.assign(P3.FACES, window.MORE || {});
+await P3.load(THREE, PEOPLE);
+const R = new THREE.WebGLRenderer({ canvas: document.getElementById('stage'), antialias: true, preserveDrawingBuffer: true }); R.setSize(1080, 1920, false); R.outputColorSpace = THREE.SRGBColorSpace; R.setScissorTest(true);
+const sc = new THREE.Scene(); sc.background = new THREE.Color('#9fb0c4'); sc.add(new THREE.HemisphereLight('#dfe8ff', '#8a7466', 1.6)); const k = new THREE.DirectionalLight('#fff0dc', 2.2); k.position.set(1.5, 2.5, 3); sc.add(k);
+const cam = new THREE.PerspectiveCamera(16, 1, 0.1, 50), C = PEOPLE.map(n => { const c = P3.person(THREE, makeSticky(THREE, {}), n); sc.add(c.root); return c; });
+window.MORPHS = () => { const s = []; C[0].root.traverse(o => { if (o.morphTargetDictionary) s.push(o.material.name + ': ' + Object.keys(o.morphTargetDictionary).join(' ')); }); return s.join('\n'); };
+window.renderFrame = (t) => { const cols = EX.length, rows = C.length, w = 1080 / cols, h = Math.min(1920 / rows, w * 1.5); R.setClearColor('#777'); C.forEach((c, r) => EX.forEach((e, i) => {
+  C.forEach(o => (o.root.visible = false)); cam.position.set(0, 1.62, 3); const o = { look3d: 0.9, talk: t > 0 ? [0, 0.35, 0.7, 1][t % 4 | 0] : 0 }; c.place(cam, new THREE.Vector3(0, 0, 0), 0, 'idle', e, 2.0 + t * 0.13, o); c.setLight();
+  const p = c.head.getWorldPosition(new THREE.Vector3()); cam.aspect = w / h; cam.position.set(p.x, p.y - (window.DY ?? 0.02), p.z + (window.DIST || 1.75)); cam.lookAt(p.x, p.y - (window.DY ?? 0.02), p.z); cam.updateProjectionMatrix();
+  R.setViewport(i * w, 1920 - (r + 1) * h, w, h); R.setScissor(i * w, 1920 - (r + 1) * h, w, h); R.render(sc, cam); })); };
+window.DURATION = 1; renderFrame(0); window.READY = true;
+</script></body></html>

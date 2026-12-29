@@ -91,6 +91,8 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
   like a studio made it". Real textures on floors, walls and ground; one shaped light with hard shadows and darker corners; air that fits the place (dust in a
   sunbeam, rain, mist), not everywhere; small set dressing. Faces are the richer ones: real eyelids, brows, teeth, and a new expression every 0.3-0.5 s in a
   reaction, then a hold. How: "Studio finish" in `prototypes/ricks-look/README.md`. It doubles render time. A Short already being built may finish without it.
+- **Rich contrast, never pale** (george, 29 Dec: "lighting is too bright / faded") *(check: WARN)*: real darks and full colour, also in bright daylight and in white
+  or cream rooms. At most 30% of the seconds may be pale. **Smiles** lift the corners of the mouth; look at every smile in close-up before the render.
 - **Characters are lit by their scene** (george chose it for all new Shorts, 29 Dec) *(check)*: tinted by the place, one darker side, a thin bright edge on
   the light's side only, a real cast shadow, never pure white. Replace the template's `setLight` line with `castLight` ("Scene light" in
   `prototypes/ricks-look/README.md`). A Short already being built keeps its light.

@@ -4,4 +4,5 @@ await document.fonts.load('900 40px Poppins').catch(()=>0);
 const add=(n,f)=>{const c=document.createElement('canvas');c.width=c.height=512;f(c.getContext('2d'));const o=document.createElement('canvas');o.width=o.height=250;const x=o.getContext('2d');x.fillStyle='#fbfbf8';x.strokeStyle='#17131a';x.lineWidth=5;x.beginPath();x.ellipse(125,130,100,92,0,0,7);x.fill();x.stroke();x.drawImage(c,0,0,250,250);x.fillStyle='#000';x.font='15px sans-serif';x.fillText(n,6,16);stage.append(o)};
 for(const n of Object.keys(RICH))add(n,x=>drawRichFace(x,512,{glasses:n==='realise'||n==='scheme'},n,1,0,{}));
 for(const l of [.1,.3,.6,.9])add('talk '+l,x=>drawRichFace(x,512,{},'neutral',1,l,{}));
+for(const e of ['kind','happy','grin','smug'])for(const l of [.1,.6,.9])add(e+' talking '+l,x=>drawRichFace(x,512,{},e,1,l,{}));
 window.DURATION=1;window.renderFrame=()=>{};window.READY=1;</script>
