@@ -186,7 +186,7 @@
    "speed": 1.12,
    "character": "flat",
    "ending_form": "cta_question",
-   "transitions": "glides_xf",
+   "transitions": "glides_xf_living_camera",
    "open_action": "action_0_5s",
    "narrator": "chatterbox_michael",
    "format": "no_gary",
@@ -203,7 +203,9 @@
    "post_time": "15:30",
    "title_form": "story",
    "ending": "better",
-   "audience": "global"
+   "audience": "global",
+   "length_s": 75,
+   "still_pct": 42
   },
   "ending_cta": "would_you",
   "hypothesis": "Batch of 10: something everyone knows, undone by one loophole. Opens on one man in one absurd situation (a till buried in pudding, george 28 Dec on 045); question held until beat 6: how does pudding buy a flight?",

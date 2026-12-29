@@ -183,7 +183,7 @@
    "speed": 1.28,
    "character": "flat",
    "ending_form": "cta_question",
-   "transitions": "glides_xf",
+   "transitions": "glides_xf_living_camera",
    "open_action": "action_0_5s",
    "narrator": "chatterbox_michael",
    "format": "no_gary",
@@ -197,10 +197,12 @@
    "words": 283,
    "ending_cta": "pick_side",
    "hook_form": "statement",
-   "post_time": "18:00",
+   "post_time": "19:00",
    "title_form": "story",
    "ending": "better",
-   "audience": "uk"
+   "audience": "uk",
+   "length_s": 75,
+   "still_pct": 42
   },
   "ending_cta": "pick_side",
   "hypothesis": "Batch of 10: something everyone knows, undone by one loophole. Opens on the deal in words a 10-year-old gets first time, then the van hostage (george 28 Dec on 045: simple, one person); question held until the 'You see' beat: how could Hoover afford it?",
