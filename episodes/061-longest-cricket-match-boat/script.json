@@ -5,56 +5,207 @@
   "look": "ricks",
   "noGary": true,
   "narrator_engine": "chatterbox",
-  "voices": {"narrator": "am_michael", "bowler": "bm_george", "captain": "bm_lewis", "batter": "am_puck"},
+  "voices": {
+    "narrator": "am_michael",
+    "bowler": "bm_george",
+    "captain": "bm_lewis",
+    "batter": "am_puck"
+  },
   "speed": 1.28,
   "cb_speed": 1.28,
   "tail": 0.1,
-  "music": {"mood": "none"},
-  "pronounce": {"Durban": "Durban"},
+  "music": {
+    "mood": "none"
+  },
+  "pronounce": {
+    "Durban": "Durban"
+  },
   "label": "*NO TIME LIMIT*",
   "beats": [
-    {"id": "hook", "hold": 0.05, "label": "*NO TIME LIMIT*", "hook": true, "lines": [
-      {"text": "Try playing one cricket match until somebody wins, however long it takes."},
-      {"text": "These players kept going for twelve days, and then a boat got in the way."}]},
-    {"id": "rule", "hold": 0.05, "lines": [
-      {"text": "Normally a big cricket match stops after five days. If nobody has won by then, it's a draw."}]},
-    {"id": "deal", "hold": 0.05, "label": "1939", "lines": [
-      {"text": "But in nineteen thirty-nine, England and South Africa agreed their final match would have no time limit at all."}]},
-    {"id": "until", "hold": 0.05, "lines": [
-      {"text": "It would carry on until one team won. Days, weeks, whatever it took."}]},
-    {"id": "batted", "hold": 0.05, "label": "DAY 4", "lines": [
-      {"text": "South Africa batted for days. Then England batted. Then South Africa batted all over again."}]},
-    {"id": "rain", "hold": 0.05, "lines": [
-      {"text": "Rain kept falling, and the heavy roller kept flattening the pitch. So it stayed perfect for batting."}]},
-    {"id": "target", "hold": 0.05, "label": "DAY 7", "lines": [
-      {"text": "England were set six hundred and ninety-six runs to win. No team had ever scored that many in a last innings."}]},
-    {"id": "bowler", "hold": 0.05, "lines": [
-      {"text": "One English bowler sent down seven hundred and sixty-six balls in this one match."},
-      {"speaker": "bowler", "text": "I can't feel my arm."}]},
-    {"id": "close", "hold": 0.05, "label": "DAY 12", "lines": [
-      {"text": "But England kept scoring. One batter made two hundred and nineteen, and they crept closer and closer."}]},
-    {"id": "fortytwo", "hold": 0.05, "lines": [
-      {"text": "They were just forty-two runs from winning. Then it rained again, and the captain checked his watch."},
-      {"speaker": "captain", "text": "Lads, we've got a boat to catch."}]},
-    {"id": "yousee", "hold": 0.05, "lines": [
-      {"text": "You see, the team's ship home left from Cape Town. And Cape Town was a thousand miles away by train."}]},
-    {"id": "shake", "hold": 0.05, "label": "*DRAW*", "lines": [
-      {"text": "Miss that train, and they'd miss the boat. So the two captains shook hands and called it a draw."},
-      {"speaker": "batter", "text": "Twelve days, and nobody won?"}]},
-    {"id": "analogy", "hold": 0.05, "lines": [
-      {"text": "It's like a board game that's lasted all weekend, and then your mum says it's bedtime."}]},
-    {"id": "payoff", "hold": 0.05, "lines": [
-      {"text": "And after that, nobody ever dared to play a match with no time limit again."}]},
-    {"id": "cta", "hold": 0.05, "lines": [
-      {"text": "Would you have missed the boat to finish it?"}]}
+    {
+      "id": "hook",
+      "hold": 0.05,
+      "label": "*NO TIME LIMIT*",
+      "hook": true,
+      "lines": [
+        {
+          "text": "Try playing one cricket match until somebody wins, however long it takes."
+        },
+        {
+          "text": "These players kept going for twelve days, and then a boat got in the way."
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Normally a big cricket match stops after five days. If nobody has won by then, it's a draw."
+        }
+      ]
+    },
+    {
+      "id": "deal",
+      "hold": 0.05,
+      "label": "1939",
+      "lines": [
+        {
+          "text": "But in nineteen thirty-nine, England and South Africa agreed their final match would have no time limit at all."
+        }
+      ]
+    },
+    {
+      "id": "until",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "It would carry on until one team won. Days, weeks, whatever it took."
+        }
+      ]
+    },
+    {
+      "id": "batted",
+      "hold": 0.05,
+      "label": "DAY 4",
+      "lines": [
+        {
+          "text": "South Africa batted for days. Then England batted. Then South Africa batted all over again."
+        }
+      ]
+    },
+    {
+      "id": "rain",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Rain kept falling, and the heavy roller kept flattening the pitch. So it stayed perfect for batting."
+        }
+      ]
+    },
+    {
+      "id": "target",
+      "hold": 0.05,
+      "label": "DAY 7",
+      "lines": [
+        {
+          "text": "England were set six hundred and ninety-six runs to win. No team had ever scored that many in a last innings."
+        }
+      ]
+    },
+    {
+      "id": "bowler",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "One English bowler sent down seven hundred and sixty-six balls in this one match."
+        },
+        {
+          "speaker": "bowler",
+          "text": "I can't feel my arm."
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "hold": 0.05,
+      "label": "DAY 12",
+      "lines": [
+        {
+          "text": "But England kept scoring. One batter made two hundred and nineteen, and they crept closer and closer."
+        }
+      ]
+    },
+    {
+      "id": "fortytwo",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "They were just forty-two runs from winning. Then it rained again, and the captain checked his watch."
+        },
+        {
+          "speaker": "captain",
+          "text": "Lads, we've got a boat to catch."
+        }
+      ]
+    },
+    {
+      "id": "yousee",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "You see, the team's ship home left from Cape Town. And Cape Town was a thousand miles away by train."
+        }
+      ]
+    },
+    {
+      "id": "shake",
+      "hold": 0.05,
+      "label": "*DRAW*",
+      "lines": [
+        {
+          "text": "Miss that train, and they'd miss the boat. So the two captains shook hands and called it a draw."
+        },
+        {
+          "speaker": "batter",
+          "text": "Twelve days, and nobody won?"
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "It's like a board game that's lasted all weekend, and then your mum says it's bedtime."
+        }
+      ]
+    },
+    {
+      "id": "payoff",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "And after that, nobody ever dared to play a match with no time limit again."
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Would you have missed the boat to finish it?"
+        }
+      ]
+    }
   ],
   "experiment": {
     "vars": {
-      "ending_cta": "would_you", "speed": 1.28, "hook_form": "dare", "post_time": "12:00", "title_form": "superlative",
-      "character": "flat_only", "music": "none", "sound": "sfx_only", "idea_format": "rule_twist", "audience": "uk",
-      "open_action": "action_0_5s", "transitions": "blur_flights", "ending_form": "cta_question", "narrator": "chatterbox_michael",
-      "format": "no_gary", "premise": "true_history", "ending": "better", "look": "ricks", "structure": "ricks_spine",
-      "camera": "ricks_glides", "style": "set3d", "channel": "world_of_how"
+      "ending_cta": "would_you",
+      "speed": 1.28,
+      "hook_form": "dare",
+      "post_time": "12:00",
+      "title_form": "superlative",
+      "character": "flat_only",
+      "music": "none",
+      "sound": "sfx_only",
+      "idea_format": "rule_twist",
+      "audience": "uk",
+      "open_action": "action_0_5s",
+      "transitions": "blur_flights",
+      "ending_form": "cta_question",
+      "narrator": "chatterbox_michael",
+      "format": "no_gary",
+      "premise": "true_history",
+      "ending": "better",
+      "look": "ricks",
+      "structure": "ricks_spine",
+      "camera": "ricks_glides",
+      "style": "set3d",
+      "channel": "world_of_how",
+      "quiet_pct": 1.1,
+      "length_s": 73.7
     },
     "ending_cta": "would_you",
     "openings_considered": [
@@ -63,15 +214,42 @@
       "These cricketers played for twelve days, and still nobody won."
     ],
     "hypothesis": "Queue Q1. UK and South Africa cricket story told for non-fans: the five-day rule explained in one line, the twist is a match with no end that a boat ends. character arm was model3d but 1939 cricket whites and caps need the flat cast, so flat_only. Every hold moving, quiet time under 20%.",
-    "scores": {"fact": 5, "arc": 5, "hook": 4, "pace": 4, "craft": 4},
+    "scores": {
+      "fact": 5,
+      "arc": 5,
+      "hook": 4,
+      "pace": 4,
+      "craft": 4
+    },
     "facts": [
-      {"claim": "The fifth Test between South Africa and England at Kingsmead, Durban, began on 3 March 1939 and was played with no time limit (a 'timeless' Test, used when the series result depended on the final match).", "source": "Wikipedia 'Timeless Test'; ESPNcricinfo 'When 10 days were not enough' (story 393923)"},
-      {"claim": "Test matches today are scheduled for at most five days; an unfinished one is a draw.", "source": "MCC Laws of Cricket / ICC playing conditions"},
-      {"claim": "South Africa made 530 and 481; England made 316 and were set 696 to win, and reached 654 for 5, the highest fourth-innings score in first-class cricket, 42 short.", "source": "ESPNcricinfo scorecard (match 62657); Wikipedia 'Timeless Test'"},
-      {"claim": "Rain and rolling rejuvenated the pitch three times during the match.", "source": "Wikipedia 'Timeless Test'; ESPNcricinfo 393923 (uncovered pitch revived by heavy rain)"},
-      {"claim": "Hedley Verity bowled 766 balls in the match; Bill Edrich scored 219.", "source": "ESPNcricinfo 393923 and scorecard 62657"},
-      {"claim": "The match ended in rain on 14 March 1939, twelve days after it began, and was abandoned as a draw because England had to catch the train to Cape Town, about a thousand miles away, for their ship home.", "source": "ESPNcricinfo 393923; Wikipedia 'Timeless Test' (would otherwise have missed the boat home)"},
-      {"claim": "It was the last timeless Test ever played.", "source": "Wikipedia 'Timeless Test'"}
+      {
+        "claim": "The fifth Test between South Africa and England at Kingsmead, Durban, began on 3 March 1939 and was played with no time limit (a 'timeless' Test, used when the series result depended on the final match).",
+        "source": "Wikipedia 'Timeless Test'; ESPNcricinfo 'When 10 days were not enough' (story 393923)"
+      },
+      {
+        "claim": "Test matches today are scheduled for at most five days; an unfinished one is a draw.",
+        "source": "MCC Laws of Cricket / ICC playing conditions"
+      },
+      {
+        "claim": "South Africa made 530 and 481; England made 316 and were set 696 to win, and reached 654 for 5, the highest fourth-innings score in first-class cricket, 42 short.",
+        "source": "ESPNcricinfo scorecard (match 62657); Wikipedia 'Timeless Test'"
+      },
+      {
+        "claim": "Rain and rolling rejuvenated the pitch three times during the match.",
+        "source": "Wikipedia 'Timeless Test'; ESPNcricinfo 393923 (uncovered pitch revived by heavy rain)"
+      },
+      {
+        "claim": "Hedley Verity bowled 766 balls in the match; Bill Edrich scored 219.",
+        "source": "ESPNcricinfo 393923 and scorecard 62657"
+      },
+      {
+        "claim": "The match ended in rain on 14 March 1939, twelve days after it began, and was abandoned as a draw because England had to catch the train to Cape Town, about a thousand miles away, for their ship home.",
+        "source": "ESPNcricinfo 393923; Wikipedia 'Timeless Test' (would otherwise have missed the boat home)"
+      },
+      {
+        "claim": "It was the last timeless Test ever played.",
+        "source": "Wikipedia 'Timeless Test'"
+      }
     ],
     "dramatised": "The bowler's, captain's and batter's lines are dramatised, not real quotes."
   }
