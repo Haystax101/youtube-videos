@@ -128,7 +128,7 @@ if which=='laptop':
         pu=keys(t,[(0,.5),(1.0,.6),(1.3,1.25),(1.8,1.25),(2.0,.8)]) if s==0 else 1+.12*math.sin(t*5) if s<3 else keys(t,[(7.2,1),(7.5,1.7),(9.0,1.6),(9.35,.45)])
         st((lk[0],lk[1]),pu,boot*fk if s==3 or s==0 else 1)
         cr=out3(t,-.08,.3) if s==0 else 1;C.scale=(cr,cr,1);hide(C,cr<.02)
-        G.location=(0,1.12,-.002+op*1.0);B.location=(0,1.12,.02+op*.48);hide(IN,op==0);hide(B,op==0);em(tr,1.6+3*op*(1-off))
+        G.location=(0,1.12,-.002+op*1.0);B.location=(0,1.12,min(.02+op*.48,op-.085));hide(IN,op<.05);hide(B,op==0);em(tr,1.6+3*op*(1-off))
         # the screen glass has no hole, so the lens leaves it first
         for o,sx,sy in SC:q=max(0,t-7.24)/1.1 if s==3 else 0;hide(o,q==0 or q>1.6);o.location=(sx*(1.5+.35*q),1.12+sy*(.98+.2*q),3.4*q-1.5*q*q);o.rotation_euler=(sy*q*1.1,sx*q*.9,q*14)
         for o,a,v,vz,r1,r2 in SH:
