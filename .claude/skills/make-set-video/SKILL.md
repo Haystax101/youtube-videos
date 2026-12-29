@@ -14,13 +14,14 @@ What it must look, move and sound like: `RULEBOOK.md` sections 5-8. How each pie
    No action without a shot, no shot without movement.
 3. Find sets, models and characters that already exist (`prototypes/`, `models/catalog.js`, the last ten episodes) before making new ones.
 4. Look at stills at the start, middle and LAST frame of every shot: the slow arc can end with a wall in the lens or a person cropped.
-5. Render one 2 s clip of a held shot and run `python3 tools/check_still.py CLIP.mp4` before the full render: fixing motion afterwards costs a whole render.
+5. Render one 2 s clip of a held shot and run `python3 tools/check_still.py CLIP.mp4` before the full render: fixing motion afterwards costs a whole render. `--sheet OUT.jpg` shows the quiet moments.
 6. Overlap and contact checks at 0, full render, `qa-video` skill.
 
 ## Motion that counts
-The measure follows the whole picture, so a locked or barely creeping camera scores as still however much people move.
-- Slow arc round the subject at about 5 degrees a second on every hold (`ARC` in 048 and 051, `arcC` in 057, `arcing()` in 052). It took 057 from 63% still to 14%
-  and 052 from 54% to 10%. Use `noArc` or a small limit where a wall is close.
+The check takes the camera move out and looks for people and props moving. The rest of the frame may stand still, but a slow drift past people who hold a
+pose is quiet time. One waving arm, a turn of the body or a prop being used is enough; blinks, captions and shimmer are not.
+- In every hold someone gestures, turns, leans, reaches or uses a prop, with a new action before 3 s are up. Idle breathing is too small to see.
+- On top of that, a slow arc round the subject at about 5 degrees a second on every hold (`ARC` in 048 and 051, `arcC` in 057, `arcing()` in 052). Use `noArc` or a small limit where a wall is close.
 - Track alongside anyone walking, running or riding. Props appear, move or change on the word that names them.
 - Don't shake or whip the camera to raise the number.
 
