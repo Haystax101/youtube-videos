@@ -1,0 +1,234 @@
+{
+ "title": "The Best Plane Ticket Ever Sold",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael",
+  "clerk": "bm_lewis"
+ },
+ "speed": 1.28,
+ "cb_speed": 1.28,
+ "tail": 0.3,
+ "music": {
+  "mood": "none"
+ },
+ "pronounce": {},
+ "label": "*1* TICKET",
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "hook": true,
+   "label": "*1* TICKET",
+   "lines": [
+    {
+     "text": "Try flying first class for twenty-one years on a single ticket."
+    },
+    {
+     "text": "This man did, until the airline wanted it back."
+    }
+   ]
+  },
+  {
+   "id": "deal",
+   "hold": 0.05,
+   "label": "1987",
+   "lines": [
+    {
+     "text": "He's a businessman from Chicago, and American Airlines is selling something crazy. Pay once, and fly first class anywhere, forever."
+    }
+   ]
+  },
+  {
+   "id": "price",
+   "hold": 0.05,
+   "label": "*$250,000*",
+   "lines": [
+    {
+     "text": "It costs a quarter of a million dollars. So he buys it. Then he pays even more, so he can always bring a friend."
+    }
+   ]
+  },
+  {
+   "id": "sandwich",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "And he uses it like a bus pass. He flies to Canada just to pick up a sandwich."
+    }
+   ]
+  },
+  {
+   "id": "strangers",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "He gives his spare seat to strangers at the airport. One of them was trying to get to his father's funeral."
+    }
+   ]
+  },
+  {
+   "id": "count",
+   "hold": 0.05,
+   "label": "*10,000* FLIGHTS",
+   "lines": [
+    {
+     "text": "After twenty-one years, he's taken around ten thousand flights. That's more than one every single day."
+    }
+   ]
+  },
+  {
+   "id": "cost",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then somebody at the airline does the maths. He's costing them a million dollars a year."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But they sold him forever. So how do you take forever back?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "label": "THE *CATCH*",
+   "lines": [
+    {
+     "text": "You see, the contract had one way out. Fraud. So the airline digs through his bookings, and says he's been saving the seat next to him for people who don't exist."
+    }
+   ]
+  },
+  {
+   "id": "bag",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "One passenger's first name was Bag."
+    }
+   ]
+  },
+  {
+   "id": "letter",
+   "hold": 0.05,
+   "label": "*2008*",
+   "lines": [
+    {
+     "text": "So one day he turns up to fly, and they hand him a letter."
+    },
+    {
+     "speaker": "clerk",
+     "text": "Sorry, sir. Your ticket's been cancelled.",
+     "cb_exaggeration": 0.5
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like an all you can eat buffet throwing you out, for eating all you can."
+    }
+   ]
+  },
+  {
+   "id": "court",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "He says they'd known for years and never minded. He takes them to court, and they settle it in private."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But he wasn't the only one who bought that ticket. And the others still work today."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So would you have bought it? And where would you fly first?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "none",
+   "sound": "sfx_only",
+   "idea_format": "rule_twist",
+   "open_action": "action_0_5s",
+   "ending_form": "cta_question",
+   "narrator": "chatterbox_michael",
+   "format": "no_gary",
+   "premise": "true_history",
+   "look": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "length": "as_needed",
+   "words": 268,
+   "ending_cta": "would_you",
+   "speed": 1.28,
+   "hook_form": "dare",
+   "title_form": "superlative",
+   "character": "model3d",
+   "ending": "better",
+   "audience": "us_mainstream",
+   "transitions": "blur_flights"
+  },
+  "ending_cta": "would_you",
+  "openings_considered": [
+   "Try flying first class for twenty-one years on a single ticket. (chosen: dare arm, act plus contradiction)",
+   "This man paid one bill, then flew first class for twenty-one years.",
+   "Try using a plane like a bus for twenty-one years."
+  ],
+  "hypothesis": "Queue Q9: everyone knows a ticket is one trip; one contract broke that. Everyday consumer loophole.",
+  "dialogue": "Character lines are short paraphrases of reported exchanges unless a fact below gives the quote.",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 4,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "Steven Rothstein bought an unlimited lifetime first-class AAirpass on 1 Oct 1987 for about $250,000 ($233,509.93 after credit) and added a $150,000 companion pass two years later. Passes were first sold in 1981, when the airline needed cash.",
+    "source": "Wikipedia 'AAirpass' citing the contract; LA Times, Ken Bensinger, 5 May 2012 'The frequent fliers who flew too much'; The Hustle 'The rise and demise of the AAirpass'"
+   },
+   {
+    "claim": "About 10,000 flights from 1987 to 2008; flew from Chicago to Ontario for a sandwich; gave companion seats to strangers, including a man going to his father's funeral (his own account).",
+    "source": "AeroTime 'How one man cost American Airlines...'; The Hustle"
+   },
+   {
+    "claim": "An airline investigator calculated he cost over $1 million a year.",
+    "source": "LA Times 2012, as summarised by Live and Let's Fly and Wikipedia"
+   },
+   {
+    "claim": "The contract let the airline revoke a pass it determined had been fraudulently used. It alleged he booked empty companion seats under made-up names such as 'Bag Rothstein'. The pass was ended by letter at O'Hare on 13 Dec 2008. He argued the airline had waived the point by not acting sooner; the parties settled out of court in late 2012 and nothing was proven either way.",
+    "source": "Rothstein v. American Airlines, N.D. Ill. 09-cv-2770 (Justia); AeroTime; Wikipedia"
+   },
+   {
+    "claim": "Other existing unlimited passes remain valid.",
+    "source": "Wikipedia 'AAirpass' citing the airline's AirPass FAQ"
+   }
+  ]
+ }
+}
