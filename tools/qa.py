@@ -195,6 +195,15 @@ else: add('vanish', 'PASS', 'nothing blinks out for a frame')
 # ---- length (Shorts)
 if H > W and dur < 180: add('length', 'PASS' if 20 <= dur <= 180 else 'WARN', f'{dur:.1f} s (no target length: as long as the story needs)')
 
+# ---- faded pictures (george, 29 Dec 2026: "lighting is too bright / faded"): how many seconds have a middle grey brighter than 0.62.
+# The Shorts he liked score 0-15%; 062, 063 and 064 score 45-58%.
+if H > W:
+    import numpy as np
+    raw_ = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', video_for_rest, '-vf', 'fps=1,scale=108:192:flags=area', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
+    y_ = np.frombuffer(raw_, np.uint8).reshape(-1, 108 * 192, 3) @ np.array([.2126, .7152, .0722]) / 255; med_ = np.median(y_, 1); pale_ = [i_ for i_, m_ in enumerate(med_) if m_ > 0.62]
+    share_ = 100 * len(pale_) / max(1, len(med_))
+    add('faded', 'WARN' if share_ > 30 else 'PASS', f'{share_:.0f}% of the seconds are pale (at most 30)' + (': lower the exposure and the soft light at ' + ', '.join(f'{i_}s' for i_ in pale_[:12]) if share_ > 30 else ''))
+
 # ---- motion and rulebook (Shorts)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import check_rules  # noqa: E402
@@ -258,8 +267,7 @@ if page:
 
     if 'people3d.js' in open(page).read():
         g = run(['node', os.path.join(ROOT, 'tools', 'check_steady.cjs'), os.path.abspath(page)], env=nenv)
-        # exit 2 = the page loads people3d.js (for its helpers) but no rigged person is ever on screen: nothing to check
-        add('steady', 'PASS' if g.returncode in (0, 2) else 'FAIL', tail(g.stdout or g.stderr, 12))
+        add('steady', 'PASS' if g.returncode == 0 else 'FAIL', tail(g.stdout or g.stderr, 12))
 
 # ---- look: every new Short is built on the measured Ricks look (george 2 Dec: the daily Shorts must carry the research
 # upgrades). Applies to vertical Shorts from 026 on, on every channel; see prototypes/ricks-look/README.md.
