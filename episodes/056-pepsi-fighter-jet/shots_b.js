@@ -271,25 +271,23 @@ const EAS = TW(1.25, 0.35, -42.25), EXP2 = TW(0.62, 0.35, -41.95), EXY2 = 0.75;
       P0(EXEC, t); EXEC.place(cam, EXP2, EXY2 - 0.3, 'idle', [[0, 'worried'], [Tchan, 'focus']], t, { k2cam: 0, look3d: lerp(0.75, 0.3, smooth(Tchan - 0.3, Tchan, t)), hr: t > Tchan - 0.3 ? loc(EXP2, EXY2 - 0.3, mpos) : loc(EXP2, EXY2 - 0.3, TW(0.62, 1.3, -41.75)) });
       ENV.visible = true; ENV.scale.setScalar(1); ENV_FLAT(ENV, TW(-0.3, DESK + 0.02, -43.0), 0.3); ENV.userData.set({ sticker: 1, returned: 1, open: 0 }); },
     O({ place: 'b_town', dofType: 'ms', focusOn: EXEC, sunYaw: 1 })); }
-// B9b: the kitchen: the kid eating cereal, the TV still showing the advert
+// B9b: the HQ office: the exec beside a TV that still plays the advert (beat 11 stays with the advert; the kitchen is beat 10 only)
+const HQTV = P_(PB.tv(THREE, { w: 0.6 })), HQTVP = TW(-0.75, DESK, -43.1);
+const hqTV = (t, price, o = {}) => { HQTV.visible = true; HQTV.position.copy(HQTVP); HQTV.rotation.set(0, 0.25, 0); adPaint(HQTV, t - Tkept + 2, { price, ...o }); };
+const hqRest = (t, o = {}) => { EASEL.visible = true; EASEL.position.copy(EAS); EASEL.rotation.set(0, -0.55, 0); EASEL.userData.set({ zeros: 1 }); P0(EXEC, t); EXEC.place(cam, EXP, 0.15, 'idle', o.ex || 'smug', t, { k2cam: 0, look3d: 0.6, hl: loc(EXP, 0.15, HQTV.localToWorld(V(0.33, 0.25, 0.05))) }); };
 { const t0 = Tkept - 0.04, t1 = Tchg - 0.03;
-  shot(t0, 'in', camT(t0, (t) => { const k = smooth(t0, t1 + 0.3, t); return { p: KW(lerp(0.45, 0.55, k), lerp(1.12, 1.08, k), lerp(-0.75, -1.0, k)), l: KW(0.68, 0.86, -2.45) }; }, 'ms'),
-    (u, t) => { kitchenProps(t, { tv: (tv) => adPaint(tv, t - Tkept + 2, { price: '7,000,000 POINTS' }) }); const sp = KW(0.22, 0.86 + 0.12 * Math.max(0, Math.sin((t - t0) * 6)), 0.75 + 0.1 * Math.max(0, Math.sin((t - t0) * 6)));
-      SPOON.visible = true; SPOON.position.copy(sp); SPOON.rotation.set(0.3, Math.PI, 0); kidSit(t, 'happy', { look: 0.25, hl: loc(KCH, KYAW, sp.clone().add(V(0, 0.01, 0.04))) }); },
-    O({ place: 'b_kitchen', xf: true, dofType: 'fs', focusOn: null })); }
-// B9c: the TV screen: the price climbs from 7,000,000 to 700,000,000, landing on 'points'
-const priceAt = (t) => { const k = smooth(Tchg + 0.2, Tpts, t), v = Math.round(7e6 * Math.pow(100, k) / 1e6) * 1e6; return v.toLocaleString('en-US') + ' POINTS'; };
-{ const t0 = Tchg - 0.03, t1 = Tseven - 0.1;
-  shot(t0, 'in', camT(t0, (t) => { const k = smooth(t0, t1 + 0.4, t), sc = KTV.userData.screen.getWorldPosition(V(0, 0, 0)), f = V(Math.sin(-0.15), 0, Math.cos(-0.15)); return { p: sc.clone().addScaledVector(f, lerp(1.3, 1.05, k)).add(V(0.04, 0.02, 0)), l: sc.clone().add(V(0, lerp(0.0, 0.06, k), 0)) }; }, 'cu'),
-    (u, t) => { kitchenProps(t, { tv: (tv) => adPaint(tv, t - Tkept + 2, { price: priceAt(t), pk: 0, red: t > Tchg + 0.25 }) }); },
-    O({ place: 'b_kitchen', dofType: 'ws', focusOn: null })); }
-// B9c2: the kid's jaw drops, the spoon falls; the TV in the foreground lands on 700,000,000 on 'points'
-{ const t0 = Tseven - 0.1, t1 = T12;
-  shot(t0, 'in', camT(t0, (t) => { const k = smooth(t0, t1, t); return { p: KW(lerp(0.85, 0.8, k), lerp(1.12, 1.15, k), lerp(-1.8, -1.55, k)), l: KW(lerp(0.45, 0.3, k), 0.98, 0.6) }; }, 'ms'),
-    (u, t) => { const land = pop(Tpts, t, 0.12); kitchenProps(t, { tv: (tv) => adPaint(tv, t - Tkept + 2, { price: priceAt(t), pk: land - (t > Tpts + 0.12 ? 1 : 0) * 0 + 0, red: true }) });
-      const drop = smooth(Thun, Thun + 0.3, t), sp = KW(0.22, lerp(0.95, 0.755, drop), lerp(0.85, 0.7, drop)); SPOON.visible = true; SPOON.position.copy(sp); SPOON.rotation.set(lerp(0.3, -1.4, drop), Math.PI, lerp(0, 0.6, drop));
-      kidSit(t, [[0, 'surprised'], [Thun, 'shock']], { look: 0.45, hl: drop < 0.3 ? loc(KCH, KYAW, sp.clone().add(V(0, 0.01, 0.04))) : [-0.2, 0.95, 0.26], hr: [0.2, 0.93, 0.26] }); },
-    O({ place: 'b_kitchen', dofType: 'ms', focusOn: KID })); fx(Tpts, 'sparkle', () => KTV.userData.screen.getWorldPosition(V(0, 0, 0)).add(V(0, 0.2, 0.1)), 0.6); }
+  shot(t0, 'day', camT(t0, (t) => { const k = smooth(t0, t1 + 0.3, t); return { p: TW(lerp(-0.1, -0.25, k), lerp(1.62, 1.58, k), lerp(-40.3, -40.7, k)), l: TW(-0.4, 1.38, -43.3) }; }, 'ms'),
+    (u, t) => { hqTV(t, '7,000,000 POINTS'); hqRest(t, { ex: [[0, 'neutral'], [t0 + 0.4, 'smug']] }); },
+    O({ place: 'b_town', dofType: 'ms', focusOn: EXEC, sunYaw: 1 })); }
+// B9c: the TV screen: the price climbs from 7,000,000 to 700,000,000, landing on 'million' and holding
+const priceAt = (t) => { const k = smooth(Tchg + 0.2, Tmil, t), v = Math.round(7e6 * Math.pow(100, k) / 1e6) * 1e6; return v.toLocaleString('en-US') + ' POINTS'; };
+const scrCam = (t0, d0, d1, T1) => camT(t0, (t) => { const k = smooth(t0, T1, t), sc = HQTV.userData.screen.getWorldPosition(V(0, 0, 0)), f = V(Math.sin(0.25), 0, Math.cos(0.25)); return { p: sc.clone().addScaledVector(f, lerp(d0, d1, k)).add(V(0.03, 0.02, 0)), l: sc.clone().add(V(0, 0.02, 0)) }; }, 'cu');
+const Tc2 = Math.max(Tchg + 1.3, Tseven - 0.1);
+{ const t0 = Tchg - 0.03;
+  shot(t0, 'day', scrCam(t0, 1.55, 1.38, Tc2 + 0.3), (u, t) => { hqTV(t, priceAt(t), { red: t > Tchg + 0.25 }); hqRest(t); }, O({ place: 'b_town', dofType: 'ws', focusOn: null })); }
+{ const t0 = Tc2;
+  shot(t0, 'day', scrCam(t0, 1.3, 1.18, T12), (u, t) => { const land = pop(Tmil, t, 0.12) * (1 - smooth(Tmil + 0.3, Tmil + 0.6, t)); hqTV(t, priceAt(t), { red: true, pk: land }); hqRest(t); },
+    O({ place: 'b_town', dofType: 'ws', focusOn: null })); fx(Tmil, 'sparkle', () => HQTV.userData.screen.getWorldPosition(V(0, 0, 0)).add(V(0, 0.2, 0.1)), 0.6); }
 
 // [12] "Fair ruling, or should he have got the jet?"  B10: John on the courthouse steps, a jet roars over; he turns to the lens and shrugs
 const Tgot = wt(12, 'got', 0.7), Tfair = wt(12, 'Fair', 0.02);

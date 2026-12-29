@@ -105,12 +105,9 @@ export const MATS = mats;
 
 // ================================================================= THE COLA LOGO =====================================
 // an invented badge: a red-white-blue circle with a wave, the word POINTS under it
-export function logo(x, cx, cy, R, o = {}) { x.save(); x.translate(cx, cy);
-  x.fillStyle = '#ffffff'; x.beginPath(); x.arc(0, 0, R, 0, TAU); x.fill();
-  x.save(); x.beginPath(); x.arc(0, 0, R * 0.9, 0, TAU); x.clip();
-  x.fillStyle = '#e0242a'; x.fillRect(-R, -R, 2 * R, R * 0.92); x.fillStyle = '#1f4ad0'; x.fillRect(-R, R * 0.08, 2 * R, R);
-  x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(-R, -R * 0.02); x.bezierCurveTo(-R * 0.3, -R * 0.5, R * 0.3, R * 0.45, R, -R * 0.08); x.lineTo(R, R * 0.22); x.bezierCurveTo(R * 0.3, R * 0.75, -R * 0.3, -R * 0.2, -R, R * 0.28); x.closePath(); x.fill(); x.restore();
-  x.strokeStyle = o.ring || '#0a1a5a'; x.lineWidth = R * 0.1; x.beginPath(); x.arc(0, 0, R * 0.95, 0, TAU); x.stroke();
+export function logo(x, cx, cy, R, o = {}) { x.save(); x.translate(cx, cy);   // concentric red / white / blue rings (agent A's can design), no wave
+  for (const [rr, c] of [[1, '#d8282a'], [0.72, '#ffffff'], [0.46, '#1f4ab0']]) { x.fillStyle = c; x.beginPath(); x.arc(0, 0, R * rr, 0, TAU); x.fill(); }
+  x.strokeStyle = o.ring || INKC; x.lineWidth = R * 0.08; x.beginPath(); x.arc(0, 0, R, 0, TAU); x.stroke();
   if (o.word !== false) stencil(x, o.word || 'POINTS', 0, R * 1.42, R * 0.62, o.wordC || '#ffffff', { stroke: o.wordS || '#0a1a5a', sw: R * 0.12 });
   x.restore(); }
 

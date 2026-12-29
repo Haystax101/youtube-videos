@@ -176,3 +176,8 @@ the flat cast).
 - Real heads are about a third as wide as the flat ones: frame medium shots about 0.7x as wide (`hold3` in the example).
 - Props sized for flat hands (a drawn finger, for instance) need a real gesture instead (`o.gesture: 'shh'`).
 - Not built: lying down, period clothes, hats. Pack more people or motion clips with `tools/people-pack/pack.mjs`.
+
+## Rugby pieces and the slow arc (048, 049)
+- `rugby.js`: rugby players, referee, coaches and doctors in the sticky style, ball, rule book, scoreboard cards, and actions (`run`, `tackle`, `pile`, `dive`, `tug`, `slump`). API in its header.
+- **Slow arc** (`ARC` in 048's `ruck.html` and 049's `blood.html`): every held shot also drifts round its subject at about 5 deg/s, so near and far slide past each other. It took 048 from
+  56% nearly still frames to 29%. Per shot: `noArc: true` where a wall or prop is close to the lens (049's doorway), `arcLim: 4` where the framing is tight. After changing it, look at the last frame of every shot.
