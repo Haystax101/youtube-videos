@@ -175,6 +175,11 @@ function labels(t) { const b1 = TL.beats[1];
 const shotAt = (t) => { let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k].t) i = k; return i; };
 S.forEach((s, i) => { s.len = (S[i + 1] ? S[i + 1].t : DUR) - s.t; if (s.camf.sec) { const f = s.camf; s.secCam = true; s.dofType = s.dofType || f.type; s.camf = (un) => f(un * s.len); } });
 CAM.limitWhips(S, 0);
+// slow arc: every held shot also drifts round its subject (about 5.5 deg/s, never past 13 deg either side), so near and far slide past each other.
+// Each shot starts at the angle the last one ended on and swings the other way: no jump on a cut, no turn-round inside a shot. noArc: true opts out.
+const ARC = { rate: 5.5, lim: 13, push: 0.0003 }, UPY = V(0, 1, 0);
+{ let a = -2.5; S.forEach((s) => { if (s.noArc) return; const d = a > 0 ? -1 : 1, r = Math.min(ARC.rate, ((s.arcLim ?? ARC.lim) - d * a) / s.len), a0 = a, f = s.camf; a += d * r * s.len;
+  s.camf = (un) => { const c = f(un), u = clamp(un) * s.len, g = c.p.clone().sub(c.l); if (window.ARC0) return c; g.applyAxisAngle(UPY, (a0 + d * r * u) * D2R).multiplyScalar(Math.pow(1 - ARC.push, u * 30)); c.p.copy(c.l).add(g); return c; }; }); }
 const KICKS = S.flatMap(s => s.kicks || []);
 const XF = CAM.crossfader(document.getElementById('xf'), document.getElementById('gl'));
 function renderShot(si, t) {

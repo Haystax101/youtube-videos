@@ -67,7 +67,7 @@ export async function build(X) {
       if (t > nb - 0.8) { const run = k01(nb - 0.6, cr - 0.35, t), hitL = cr - 0.35, c = ITA[4];
         if (t < hitL) RB.runTo(c, S(3.7, 0, zf), S(0.62, 0, zf), run, 'grin', t, {});
         else { const q = t - hitL, w = Math.exp(-q * 1.3), bk = ease(0, 0.55, q); pl(c, S(0.62 + 0.42 * bk, 0.14 * sin(clamp(q / 0.3) * PI), zf), -0.5, 'idle', 'shock', t, { still: true, hl: [-0.55, 1.4 + 0.35 * sin(q * 22) * w + 0.1, 0.15], hr: [0.55, 1.4 - 0.35 * sin(q * 22) * w + 0.1, 0.15] }); c.body.rotation.z = -0.28 * (1 - ease(0, 0.4, q)) * -1 + 0.08 * sin(q * 18) * w; c.root.updateMatrixWorld(true); } }
-      at(CROSS, S(0, 0.95, zf + 0.15), 0.5 * pop(cr - 0.05, t)); }, S_({ focusOn: ENG[0], dofType: 'fs', xf: 1 }));
+      at(CROSS, S(0, 0.95, zf + 0.15), 0.5 * pop(cr - 0.05, t)); }, S_({ focusOn: ENG[0], dofType: 'fs', xf: 1, arcLim: 4 }));
     fx(j + 0.12, 'impact', () => S(0, 1.0, 0.5), 0.9); fx(T(10, 'push') + 0.2, 'dust', () => S(-1.2, 0.1, 0.4), 0.7); fx(cr - 0.35, 'impact', () => S(0.12, 1.1, zf + 0.1), 0.6); }
   // ================================================================ 11 no pile, no line: they walk round the back
   { const a = TB(11) - 0.05, np = T(11, 'needs'), bo = T(11, 'both'), tm = T(11, 'teams'), so = T(11, 'Italy'), dj = T(11, "didn't"), n1 = T(11, 'No', 1), n2 = T(11, 'No', 2), of = T(11, 'line'), b = T(11, 'They') - 0.08;
