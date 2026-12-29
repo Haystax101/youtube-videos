@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Soundtrack for 056 "The biggest prize Pepsi ever offered was a fighter jet" (NO music, george 28 Dec): voice -> silent music stem ->
+# Soundtrack for 057 "This tennis match lasted three days and broke the scoreboard" (NO music, george 28 Dec): voice -> silent music stem ->
 # recorded sfx + ambience mix (runner library, release sfx-v1 via EP/assets.txt; SFX_ROOT overrides assets/sfx) -> two-pass loudnorm.
 set -euo pipefail
 export SFX_ROOT="${SFX_ROOT:-/tmp/sfxrun/assets/sfx}"   # the runners' CC0 library copy
-export SFX_EXTRA="${SFX_EXTRA:-/tmp/sfx056:/tmp/sfx047}"   # extras, colon-separated: 056 CC0 Freesound previews (can, gavel, jet, calculator,
-# envelope, register, laugh, courtroom, post office, school, kitchen; /tmp/sfx056/sources.txt) + 047 (adding machine, pencil, room tone)
+export SFX_EXTRA="${SFX_EXTRA:-/tmp/sfx057:/tmp/sfx056:/tmp/sfx047}"   # extras, colon-separated: 057 CC0 Freesound previews (tennis hits,
+# bounces, grunts, applause, ooh, roar, chant surge, stadium, evening birds, tarp, dice, cardboard, ticking, flap; /tmp/sfx057/sources.txt)
+# + 056 (calculator, register, ...) + 047 (adding machine, pencil, room tone, flip)
 EP="$1"; HERE="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$HERE/../.." && pwd)"
 # Chatterbox narration (george 28 Nov): voice.wav + timeline.json come from the cbvoice-* release named in voice-release.txt.
 # Until that file exists (or if the download fails while a voice.wav is already here), the local voice.wav is used:

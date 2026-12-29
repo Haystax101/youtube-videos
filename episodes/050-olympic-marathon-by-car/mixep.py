@@ -135,7 +135,10 @@ def roar(at, g, dur=2.0, hold=0.45, fi=0.05):   # the whole stand up at once
     rec('cheer:678541', at, g, dur, 150, 3600, start=0.0, fi=fi, fo=dur * hold); rec('crowd:264377', at, 0.7 * g, dur, 150, 3600, start=5.8, fi=fi * 2, fo=dur * hold)
     rec('crowd:478414', at + 0.1, 0.35 * g, dur, 200, 3600, start=5.6, fi=0.2, fo=dur * hold)
 def clap(at, g, dur): rec('crowd:478414', at, g, dur, 200, 3600, start=5.6, fi=0.15, fo=dur * 0.4)
-def murmur(a, b, g, start=8.0, hi=1500, fi=0.3, fo=0.3): beds('tavern:178525', a, b, g, 140, hi, start, fi, fo)   # many voices, no words
+def murmur(a, b, g, start=8.0, hi=1500, fi=0.3, fo=0.3):   # many voices, no words: one bar-room recording twice, slowed and offset (NOT tavern/178525: music in it)
+    beds('tavern:651364', a, b, 0.75 * g, 140, hi, start % 50, fi, fo, 0.9); beds('tavern:651364', a, b, 0.65 * g, 140, hi, (start + 23) % 50, fi, fo, 0.8)
+def big(a, b, g, lo=120, hi=3000, start=0.0, fi=0.3, fo=0.3):   # a large generic crowd, two recordings deep (NOT crowd/160423: a political rally)
+    beds('cheer:678541', a, b, 0.85 * g, lo, hi, start % 16, fi, fo, 0.88); beds('cheer:480755', a, b, 0.5 * g, lo, hi, start % 4, fi, fo, 0.85)
 def pant(at, g, r=1.5): rec('scream:583594', at, g, 0.52 / r, 200, 3600, r=r, start=74.55, fi=0.05, fo=0.1)   # one breath out
 def grunt(at, g, dur=0.45, start=26.1, r=1.0): rec('scream:583594', at, g, dur, 120, 3200, r=r, start=start, fi=0.03, fo=0.15)
 def heart_(at, g): rec('heart:784658', at, g, 0.2, 40, 900, r=2.2, start=0.0); thud(at, 0.5 * g, 2)
@@ -168,11 +171,11 @@ def glass(at, g, k=0, r=1.0): rec('sizzle:151457', at, 0.8 * g, 0.4, 500, 6000, 
 def rattle(at, g, k=0): rec('sizzle:151457', at, g, 0.11, 500, 5500, r=(1.2, 1.35, 1.1)[k % 3], start=(9.0, 10.5, 15.0)[k % 3], fo=0.05)
 def cork(at, g): rec('impact:477413', at, g, 0.12, 200, 5000, 0, 0.8); rec('gulp:795472', at + 0.01, 0.8 * g, 0.16, 150, 4000, r=1.25)
 def road(a, b, g=1.0, start=0.0, fi=0.3, fo=0.3, folk=1.0):   # a 1904 main street: spectators on the boardwalk, sparrows, warm wind
-    beds('street:727877', a, b, 0.035 * g * folk, 140, 1500, 6 + start, fi, fo); beds('birds:188371', a, b, 0.022 * g, 900, 4500, start, fi, fo); beds('wind:844604', a, b, 0.014 * g, 100, 1200, start, fi, fo)
+    murmur(a, b, 0.035 * g * folk, 6 + start, 1500, fi, fo); beds('birds:188371', a, b, 0.022 * g, 900, 4500, start, fi, fo); beds('wind:844604', a, b, 0.014 * g, 100, 1200, start, fi, fo)
 def country(a, b, g=1.0, start=0.0, fi=0.3, fo=0.3):   # orchard: birdsong, wind in leaves, a far insect hum
     beds('birds:402381', a, b, 0.04 * g, 600, 5000, 8 + start, fi, fo); beds('birds:188371', a, b, 0.02 * g, 900, 4500, 20 + start, fi, fo); beds('wind:844604', a, b, 0.022 * g, 100, 1500, 8 + start, fi, fo); beds('farm:488048', a, b, 0.006 * g, 400, 3200, 1, fi, fo)
 def stand(a, b, g=1.0, start=0.0, fi=0.3, fo=0.3, happy=1.0):   # the packed grandstand
-    beds('crowd:264377', a, b, 0.05 * g * happy, 120, 3000, start % 14, fi, fo); beds('crowd:160423', a, b, 0.045 * g, 120, 2800, 12 + start, fi, fo); beds('wind:844604', a, b, 0.008, 100, 1200, start, fi, fo)
+    beds('crowd:264377', a, b, 0.05 * g * happy, 120, 3000, start % 14, fi, fo); big(a, b, 0.045 * g, 120, 2800, 12 + start, fi, fo); beds('wind:844604', a, b, 0.008, 100, 1200, start, fi, fo)
 
 # Event times follow the picture (shots.js) where it has its own.
 # ==== 0 HOOK road: the car engine from the very first frame, two runners puffing beside it, horn on "car"
@@ -238,7 +241,7 @@ every(S(9) + 0.1, wo9, 0.37, lambda t, k: rec('sword:364531', t, 0.2, 0.25, 800,
 # ==== 10 HICKS: dragging feet, a pounding heart, things that are not there, two men catch him
 to10, he10, th10, b10, wa10, tm10 = WT(10, 'thomas'), WT(10, "he's") - 0.05, WT(10, 'things'), WT(10, 'he') - 0.05, WT(10, 'walk'), WT(10, 'team') - 0.3
 stand(S(10) - 0.05, he10 + 0.1, 0.8, 2, happy=0.5); drag(S(10) + 0.05, he10, 0.58, 0.65); pants(S(10) + 0.3, he10, 0.66, 0.45, 1.0); cue('Hicks drags himself in', S(10) + 0.05)
-beds('crowd:160423', he10 - 0.05, b10 + 0.1, 0.035, 80, 480, 40); every(he10 + 0.05, b10, 0.4, lambda t, k: (heart_(t, 0.7), heart_(t + 0.14, 0.45))); cue('crowd goes under water, heartbeat (seeing things)', he10 + 0.05)
+big(he10 - 0.05, b10 + 0.1, 0.035, 80, 480, 40); every(he10 + 0.05, b10, 0.4, lambda t, k: (heart_(t, 0.7), heart_(t + 0.14, 0.45))); cue('crowd goes under water, heartbeat (seeing things)', he10 + 0.05)
 for j, t in enumerate((he10 + 0.12, he10 + 0.42, th10 + 0.05)): glass(t, 0.42, j, 0.65)
 cue('floating glasses chime', he10 + 0.12); every(he10 + 0.2, b10, 0.075, lambda t, k: rec('impact:708769', t, 0.2, 0.06, 300, 4500, 3 + k % 5, 1.5)); cue('finish line runs away: tiny feet', he10 + 0.2)
 stand(b10 - 0.05, S(11) + 0.05, 0.75, 8, happy=0.5); drag(b10 + 0.05, S(11), 0.52, 0.65); pants(b10 + 0.2, S(11), 0.6, 0.42, 1.05); steps(tm10 - 0.1, S(11), 0.3, 0.35, 4); cloth(tm10 + 0.2, 0.55, 0.35); grunt(tm10 + 0.25, 0.5, 0.45); cue('two men grab him (team)', tm10 + 0.2)
@@ -251,7 +254,7 @@ glass(an11 + 0.08, 0.65, 1); every(sy11, tt11, 0.27, lambda t, k: rec('water:506
 rec('metal:426320', ra11 + 0.02, 0.4, 0.22, 900, 5000, r=1.15, start=6.05, fi=0.02); cue('rat squeaks (rat)', ra11 + 0.02); rec('metal:426320', po11 + 0.05, 0.38, 0.3, 700, 4800, r=0.85, start=6.05, fi=0.02); thud(po11 + 0.33, 0.6, 1); cue('rat faints, thud (poison)', po11 + 0.33)
 # ==== 12 CHEMIST: one drop, wide awake, rattling cup, too much
 ti12, dz12, pk12, dg12, co12, bi12, mo12, ki12 = WT(12, 'tiny') - 0.1, WT(12, 'dose') + 0.02, WT(12, 'pick') - 0.12, WT(12, 'dangerous') - 0.1, WT(12, 'coffee'), WT(12, 'bit') - 0.22, WT(12, 'more') - 0.1, WT(12, 'killed') - 0.25
-beds('hum:131143', S(12) - 0.08, S(13) + 0.05, 0.045, 80, 900, 2, 0.15); beds('street:727877', S(12) - 0.08, S(13) + 0.05, 0.055, 100, 900, 20, 0.15); beds('water:852478', S(12) - 0.08, S(13) + 0.05, 0.02, 200, 2800, 12, 0.15); cue('shop: street through the door, a bubbling flask', S(12))
+beds('hum:131143', S(12) - 0.08, S(13) + 0.05, 0.045, 80, 900, 2, 0.15); murmur(S(12) - 0.08, S(13) + 0.05, 0.055, 20, 900, 0.15); beds('water:852478', S(12) - 0.08, S(13) + 0.05, 0.02, 200, 2800, 12, 0.15); cue('shop: street through the door, a bubbling flask', S(12))
 rec('bell:353233', S(12) + 0.05, 0.28, 0.6, 500, 5500, r=1.6); glass(ti12, 0.4, 0); rec('water:50623', dz12 + 0.26, 0.85, 0.35, 200, 4500, 1); cue('ONE DROP (dose)', dz12 + 0.26)
 rec('cartoon:517634', pk12 + 0.05, 0.3, 0.3, 300, 4500, r=3.0, start=3.2, fi=0.02, fo=0.04); pop(pk12 + 0.14, 0.7, 1.2); gasp(pk12 + 0.16, 0.3, 1.5); cue('PING: wide awake (pick me up)', pk12 + 0.14)
 every(pk12 + 0.35, bi12, 0.085, lambda t, k: rattle(t, (0.36, 0.26, 0.31)[k % 3], k)); cue('cup rattles with his jitters', pk12 + 0.35); rec('gulp:568043', co12 + 0.1, 0.5, 0.45, 120, 3500, start=0.55); cue('slurp (coffee)', co12 + 0.1)

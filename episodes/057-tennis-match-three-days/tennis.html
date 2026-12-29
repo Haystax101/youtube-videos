@@ -66,7 +66,10 @@ scene.fog = new THREE.Fog('#d4e2f0', 120, 2600);
 { const g = JSON.parse(JSON.stringify(TONE.PRESETS.golden)); Object.assign(g.env, { fog: ['#e8c89a', 60, 900], exp: 1.0 }); TONE.PRESETS.dust = g; }
 const PE = (n) => { const P = TONE.PRESETS[n], e = P.env; return { top: e.top, mid: e.mid, horizon: e.horizon, glow: e.glow, fog: e.fog, hemi: e.hemi, sun: e.sun, fill: e.fill, exp: e.exp, env: e.envI, lamps: e.lamps, tone: n }; };
 { const g = JSON.parse(JSON.stringify(TONE.PRESETS.day)); Object.assign(g.env, { top: '#2a66d0', mid: '#5f9cec', horizon: '#cfe2f6', fog: ['#b8d4f0', 220, 3600], hemi: ['#cfe4ff', '#5a86c8', 1.25], sun: ['#fff1d6', 2.6], exp: 0.74 }); TONE.PRESETS.snow = g; }
-const ENV = { day: PE('day'), golden: PE('golden'), dust: PE('dust'), snow: PE('snow') };
+// 057: 'gloom' (late dusk, the ball hard to see) and 'night' (darkness stops play) for the court; X.ENV exposes them to the shot modules
+{ const g = JSON.parse(JSON.stringify(TONE.PRESETS.golden)); Object.assign(g.env, { top: '#232a6a', mid: '#5a4f8f', horizon: '#c98a86', glow: '#ff9a66', fog: ['#6f6492', 40, 900], hemi: ['#a9a6dc', '#3a3456', 1.15], sun: ['#ffa47a', 1.1], fill: 0.35, exp: 0.95, lamps: 0.8 });
+  g.tone = { lit: [0.98, 0.72, 0.7], shade: [0.2, 0.2, 0.5], lift: [0.03, 0.025, 0.06], term: 0.1, lambert: 0.35, sideK: 0.82 }; g.head = [0.92, 0.82, 0.86]; g.sunEl = 5; TONE.PRESETS.gloom = g; }
+const ENV = { day: PE('day'), golden: PE('golden'), dust: PE('dust'), snow: PE('snow'), gloom: PE('gloom'), night: PE('night') };
 const ENVMAPS = {};
 function envMapFor(name) { if (!ENVMAPS[name]) { SKY.material.userData.set(ENV[name]); ENVMAPS[name] = K.envFrom(THREE, renderer, SKY); } return ENVMAPS[name]; }
 const LZ = V(0, 0, 1), LX = V(1, 0, 0), LY = V(0, 1, 0);
@@ -121,9 +124,8 @@ const headOf = (c) => () => c.head.getWorldPosition(V(0, 0, 0));
 // shots_a.js beats 0-6 (hook endless rally, the two-clear-games rule, no tie break, Tuesday on Court 18, darkness, day two, frozen scoreboard)   shots_b.js beats 7-13 (59-59 dark, day three 70-68, mystery, tradition, board game, tie break today, CTA)
 
 // ================= SHOTS =================
-// shots_a.js beats 0-6 (hook giant cheque and jet, the advert, jet at school, John reads, small print, maths, the cheque)   shots_b.js beats 7-12 (Pepsi says no, court, mystery, judge, cereal tiger, 700 million, CTA)
 // Each exports async build(X) and pushes its shots with X.shot() in time order. Sets are placed 4 km apart by X.addSet.
-const X = { P3, FLY, A, THREE, scene, cam, W, H, DUR, TL, SCRIPT, WORDS, V, clamp, lerp, ease, clean, WT, TB, D2R, RY, K, CAM, TONE, makeSticky, inkClass, at,
+const X = { ENV, P3, FLY, A, THREE, scene, cam, W, H, DUR, TL, SCRIPT, WORDS, V, clamp, lerp, ease, clean, WT, TB, D2R, RY, K, CAM, TONE, makeSticky, inkClass, at,
   SETS, M_, wp, mk, mki, BEASTS, PROPS, CAST, std, frame, place, walkTo, S, shot, HEADUP, hold, fromCam, B2, FX, fx, yawTo, headOf,
   addSet(name, g) { g.position.set(SETX, 0, 0); SETX += 4000; SETS[name] = g; scene.add(g); g.updateMatrixWorld(true); return g; },
   addCast(c) { inkClass(c.root, c.is3d ? 'silhouette' : 'occluder'); scene.add(c.root); c.root.visible = false; CAST.push(c); return c; },
@@ -177,7 +179,7 @@ function renderShot(si, t) {
 function poseShot(si, t) {
   const s = S[si], u = t - s.t, len = s.len, un = clamp(u / len);
   CAST.forEach(c => { c.root.visible = false; }); BEASTS.forEach(b => (b.visible = false)); PROPS.forEach(o => (o.visible = false));
-  const IG = SETS[s.place].userData.indoor ? SETS[s.place] : null, envName = s.env === 'in' ? 'day' : s.env;
+  const IG = SETS[s.place].userData.indoor ? SETS[s.place] : null, envName = s.envAt ? s.envAt(t) : s.env === 'in' ? 'day' : s.env;   // s.envAt(t): a time-lapse shot steps through envs
   if (!IG) setEnv(envName); else if (curEnv !== 'in:' + s.place) { curEnv = ''; setEnv('day'); curEnv = 'in:' + s.place; indoorOn = ''; }
   for (const [k, g] of Object.entries(SETS)) g.visible = k === s.place;
   if (!IG) { const F = SETS[s.place].userData.fog || ENV[envName].fog; scene.fog.color.set(F[0]); scene.fog.near = F[1]; scene.fog.far = F[2]; }

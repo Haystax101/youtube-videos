@@ -137,7 +137,10 @@ def roar(at, g, dur=2.0, hold=0.45, fi=0.05):   # the whole stand up at once
     rec('cheer:678541', at, g, dur, 150, 3600, start=0.0, fi=fi, fo=dur * hold); rec('crowd:264377', at, 0.7 * g, dur, 150, 3600, start=5.8, fi=fi * 2, fo=dur * hold)
     rec('crowd:478414', at + 0.1, 0.35 * g, dur, 200, 3600, start=5.6, fi=0.2, fo=dur * hold)
 def clap(at, g, dur): rec('crowd:478414', at, g, dur, 200, 3600, start=5.6, fi=0.15, fo=dur * 0.4)
-def murmur(a, b, g, start=8.0, hi=1500, fi=0.3, fo=0.3): beds('tavern:178525', a, b, g, 140, hi, start, fi, fo)   # many voices, no words
+def murmur(a, b, g, start=8.0, hi=1500, fi=0.3, fo=0.3):   # many voices, no words: one bar-room recording twice, slowed and offset (NOT tavern/178525: music in it)
+    beds('tavern:651364', a, b, 0.75 * g, 140, hi, start % 50, fi, fo, 0.9); beds('tavern:651364', a, b, 0.65 * g, 140, hi, (start + 23) % 50, fi, fo, 0.8)
+def big(a, b, g, lo=120, hi=3000, start=0.0, fi=0.3, fo=0.3):   # a large generic crowd, two recordings deep (NOT crowd/160423: a political rally)
+    beds('cheer:678541', a, b, 0.85 * g, lo, hi, start % 16, fi, fo, 0.88); beds('cheer:480755', a, b, 0.5 * g, lo, hi, start % 4, fi, fo, 0.85)
 def pant(at, g, r=1.5): rec('scream:583594', at, g, 0.52 / r, 200, 3600, r=r, start=74.55, fi=0.05, fo=0.1)   # one breath out
 def grunt(at, g, dur=0.45, start=26.1, r=1.0): rec('scream:583594', at, g, dur, 120, 3200, r=r, start=start, fi=0.03, fo=0.15)
 def heart_(at, g): rec('heart:784658', at, g, 0.2, 40, 900, r=2.2, start=0.0); thud(at, 0.5 * g, 2)
@@ -167,7 +170,7 @@ def flap(at, g): rec('stamp:470710', at, 0.8 * g, 0.2, 80, 4000, start=0.5); rec
 def tick(at, g): ding(at, g); ding(at + 0.09, 0.8 * g, 1.26)
 def sea(a, b, g=1.0, start=0.0, fi=0.4, fo=0.4): beds('sea:648860', a, b, 0.03 * g, 80, 1600, start, fi, fo); beds('gulls:587956', a, b, 0.012 * g, 700, 4200, 20 + start % 20, fi, fo); beds('palms:667188', a, b, 0.006 * g, 200, 2500, 5 + start, fi, fo)
 def crowd(a, b, g=1.0, start=0.0, fi=0.3, fo=0.3, happy=0.5, salt=0.6):   # the ground: chants, calls, and the sea behind
-    beds('crowd:160423', a, b, 0.058 * g, 120, 3000, 12 + start, fi, fo); beds('crowd:264377', a, b, 0.05 * g * happy, 150, 3000, start % 14, fi, fo); beds('cheer:563011', a, b, 0.03 * g, 150, 2800, start % 9, fi, fo); sea(a, b, salt, start, fi, fo)
+    big(a, b, 0.052 * g, 120, 3000, 12 + start, fi, fo); beds('crowd:264377', a, b, 0.046 * g * happy, 150, 3000, start % 14, fi, fo); beds('cheer:480755', a, b, 0.03 * g, 150, 2800, (start + 2) % 5, fi, fo); sea(a, b, salt, start, fi, fo)
 def goal(at, g, k=0, big=1.0, dur=2.0): net(at, 0.8 * g); roar(at + 0.06, 0.9 * g * big, dur)
 def laughs(at, g, dur=0.8, start=0.3): rec('tavern:467963', at, g, dur, 180, 3400, start=start, fi=0.04, fo=dur * 0.4)
 
@@ -224,7 +227,7 @@ whistle(ex8 + 0.12, 0.35, (0.3,)); net(wi8, 0.45); clap(wi8, 0.3, 0.8); cue('sma
 thud(cn8 + 0.02, 0.7); tick(cn8 + 0.04, 0.6); tick(tw8 + 0.02, 0.6); cue('x2: DING DING (counts, two)', cn8 + 0.04)
 # ==== 9 QUIZ: studio, buzzer, double lamp; then draw = tick, win = cross
 bz9, db9, so9, dr9, tn9 = WT(9, 'question') - 0.05, WT(9, 'double'), WT(9, 'so') - 0.06, WT(9, 'draw') - 0.05, WT(9, 'than') - 0.02
-beds('tavern:178525', S(9) - 0.08, so9 + 0.05, 0.07, 140, 1600, 50, 0.1, 0.1); beds('lab:438501', S(9) - 0.08, so9 + 0.05, 0.03, 80, 700, 8, 0.1, 0.1); clap(S(9) - 0.03, 0.75, 1.4); cue('studio audience', S(9))
+murmur(S(9) - 0.08, so9 + 0.05, 0.07, 48, 1600, 0.1, 0.1); beds('lab:438501', S(9) - 0.08, so9 + 0.05, 0.03, 80, 700, 8, 0.1, 0.1); clap(S(9) - 0.03, 0.75, 1.4); cue('studio audience', S(9))
 every(WT(9, 'where'), bz9 - 0.2, 0.24, lambda t, k: rec('ding:333694', t, 0.3, 0.15, 200, 3500, start=0.0)); cue('quiz tension knocks (where the last)', WT(9, 'where')); thud(bz9, 0.7, 1); rec('alarm:874698', bz9 + 0.02, 0.6, 0.45, 200, 4000, r=0.55, start=1.0, fo=0.06); cue('BUZZER (question)', bz9)
 tick(db9 + 0.02, 0.65); roar(db9 + 0.1, 0.65, max(0.9, so9 - db9 + 0.3)); clap(db9 + 0.1, 0.5, 1.0); cue('x2 lamps: ding, audience cheers (double)', db9 + 0.02)
 crowd(so9 - 0.05, S(10) + 0.05, 1.2, 22, 0.1); tick(dr9 + 0.05, 0.6); cue('2-2 tick (draw)', dr9 + 0.05); wrong(tn9 + 0.05, 0.55); cue('2-1 cross (than a win)', tn9 + 0.05)
