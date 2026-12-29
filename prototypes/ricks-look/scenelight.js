@@ -6,7 +6,7 @@
 //   4 real cast shadows from head, body and limbs, at the same angle as the set's shadows, plus the small foot contacts
 //   5 local lights (fire, headlights, lightning) that move the tint, the rim and the shade direction frame by frame
 // Most pages only need castLight() at the bottom of this file. By hand: const SL = sceneLight(THREE, c); every frame after place(): SL.set({ dir, tint, amb, rim, rimK, lit, shade, side, form, shadow })
-export function sceneLight(THREE, c, { width = 0.012 } = {}) {
+export function sceneLight(THREE, c, { width = 0.012, taper = false } = {}) {
   const U = { uDir: { value: new THREE.Vector3(0, 1, 0) }, uRim: { value: new THREE.Color('#ffffff') }, uK: { value: 1 } };
   const FU = { uForm: { value: 0.3 }, uAmb: { value: new THREE.Color('#8890c0') }, uSD: { value: new THREE.Vector2(1, 0.4) }, uHR: { value: c.R } };
   const rims = [];
@@ -31,7 +31,7 @@ export function sceneLight(THREE, c, { width = 0.012 } = {}) {
   // --- 1b. rim on the painted head layers: the same silhouette, a little bigger, behind, lit side only
   const heads = []; c.head.traverse(o => { if (o.isMesh && o.customDepthMaterial) heads.push(o); });
   const HM = new THREE.ShaderMaterial({ uniforms: { ...U, uSD: FU.uSD }, side: THREE.DoubleSide, toneMapped: false,
-    vertexShader: '#include <common>\n#include <logdepthbuf_pars_vertex>\nvarying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n#include <logdepthbuf_vertex>\n vFragDepth *= 1.012; }',
+    vertexShader: '#include <common>\n#include <logdepthbuf_pars_vertex>\nuniform vec2 uSD; varying vec2 vP; void main(){ vP = position.xy; vec3 rp = position;' + (taper ? ' rp.xy *= mix(1.0 / ' + (1 + (width * 0.75) / c.R).toFixed(5) + ', 1.0, smoothstep(0.1, 0.85, dot(normalize(position.xy + 1e-5), normalize(uSD))));' : '') + ' gl_Position = projectionMatrix * modelViewMatrix * vec4(rp, 1.0);\n#include <logdepthbuf_vertex>\n vFragDepth *= 1.012; }',
     fragmentShader: '#include <common>\n#include <logdepthbuf_pars_fragment>\nuniform vec3 uRim; uniform float uK; uniform vec2 uSD; varying vec2 vP; void main(){\n#include <logdepthbuf_fragment>\n if (uK < 0.02 || dot(normalize(vP), normalize(uSD)) < 0.25) discard; gl_FragColor = vec4(uRim * uK, 1.0); }' });
   for (const m of heads) { const k = 1 + (width * 0.75) / c.R, h = new THREE.Mesh(m.geometry, HM); h.scale.set(k, k, 1);  h.userData.noInk = h.userData.noCheck = true; h.userData.inkClass = 'occluder'; h.userData.edge = { w: 0, px: 0, th: 0.25, dir: FU.uSD.value, flat: true }; m.add(h); rims.push(h); }
   // --- 2. form shading on the painted head (every layer that takes the head light)
@@ -64,8 +64,9 @@ export const LIGHTS = {
 // One call for a whole cast, in place of the page's CAST.forEach(c => c.setLight(...)) line:
 //   const lightCast = castLight(THREE);  ...every frame, after posing:  lightCast(CAST, 'day', sunDir, { shadow: true, blob: 0.12 })
 // name: a key of LIGHTS or your own { tint, amb, rim, lit, shade, side, form }.
-export function castLight(THREE) {
+// castLight(THREE, { width: 0.008, taper: true }): a finer edge that thins out to nothing at both ends (studio finish)
+export function castLight(THREE, opts = {}) {
   const made = new WeakMap();
   return (cast, name, sun, o = {}) => { const P = typeof name === 'string' ? (LIGHTS[name] || LIGHTS.day) : name;
-    for (const c of cast) { if (!c.root.visible || c.is3d) continue; if (!made.has(c)) made.set(c, sceneLight(THREE, c)); made.get(c).set({ ...P, dir: sun, ...o }); } };
+    for (const c of cast) { if (!c.root.visible || c.is3d) continue; if (!made.has(c)) made.set(c, sceneLight(THREE, c, opts)); made.get(c).set({ ...P, dir: sun, ...o }); } };
 }
