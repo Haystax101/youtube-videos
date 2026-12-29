@@ -258,7 +258,8 @@ if page:
 
     if 'people3d.js' in open(page).read():
         g = run(['node', os.path.join(ROOT, 'tools', 'check_steady.cjs'), os.path.abspath(page)], env=nenv)
-        add('steady', 'PASS' if g.returncode == 0 else 'FAIL', tail(g.stdout or g.stderr, 12))
+        # exit 2 = the page loads people3d.js (for its helpers) but no rigged person is ever on screen: nothing to check
+        add('steady', 'PASS' if g.returncode in (0, 2) else 'FAIL', tail(g.stdout or g.stderr, 12))
 
 # ---- look: every new Short is built on the measured Ricks look (george 2 Dec: the daily Shorts must carry the research
 # upgrades). Applies to vertical Shorts from 026 on, on every channel; see prototypes/ricks-look/README.md.
