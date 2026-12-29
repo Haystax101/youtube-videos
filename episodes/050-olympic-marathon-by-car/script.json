@@ -1,0 +1,248 @@
+{
+ "title": "The worst marathon in Olympic history",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael",
+  "fan": "bm_george",
+  "fred": "am_puck"
+ },
+ "speed": 1.28,
+ "cb_speed": 1.2,
+ "music": {
+  "mood": "none"
+ },
+ "tail": 0.3,
+ "pronounce": {
+  "Lorz": "Lorts"
+ },
+ "label": "MARATHON *BY CAR*",
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "hook": true,
+   "label": "MARATHON *BY CAR*",
+   "lines": [
+    {
+     "text": "He crossed the Olympic finish line first, after riding eleven miles in a car."
+    }
+   ]
+  },
+  {
+   "id": "stakes",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "This is the Olympic marathon, and the man who got his gold medal did something far worse."
+    }
+   ]
+  },
+  {
+   "id": "quit",
+   "hold": 0.05,
+   "label": "1904: *MILE 9*",
+   "lines": [
+    {
+     "text": "His name's Fred Lorz. Nine miles in, he gets cramps, so he quits and climbs into a car."
+    }
+   ]
+  },
+  {
+   "id": "dust",
+   "hold": 0.05,
+   "label": "90°F / *32°C*",
+   "lines": [
+    {
+     "text": "And you can see why. It's ninety degrees, the road is inches deep in dust, and there's one official water stop for thirty two runners."
+    }
+   ]
+  },
+  {
+   "id": "ride",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So Fred rides along for about eleven miles, waving at everyone he passes."
+    }
+   ]
+  },
+  {
+   "id": "others",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "They're not doing well. One has eaten rotten apples, and now he's having a nap. Another gets chased off the course by a dog."
+    }
+   ]
+  },
+  {
+   "id": "breakdown",
+   "hold": 0.05,
+   "label": "*5 MILES* TO GO",
+   "lines": [
+    {
+     "text": "Then the car breaks down. So Fred hops out, and jogs the rest."
+    }
+   ]
+  },
+  {
+   "id": "tape",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The crowd goes wild. He breaks the tape, and they get ready to crown him the champion."
+    }
+   ]
+  },
+  {
+   "id": "caught",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But somebody saw him."
+    },
+    {
+     "speaker": "fan",
+     "text": "He was in a car!",
+     "cb_exaggeration": 0.6,
+     "speed": 0.95
+    },
+    {
+     "text": "Fred shrugs."
+    },
+    {
+     "speaker": "fred",
+     "text": "It was only a joke!",
+     "cb_exaggeration": 0.6,
+     "speed": 0.95
+    },
+    {
+     "text": "And he's thrown out."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So who actually won?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, the next man in is Thomas Hicks. He's seeing things, he can barely walk, and his own team is holding him up."
+    }
+   ]
+  },
+  {
+   "id": "poison",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Because to keep him going, they've been feeding him egg whites, brandy, and strychnine. That's rat poison."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Back then, a tiny dose was a pick me up, like a really dangerous coffee. A bit more could have killed him."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But the car broke the rules, and nobody had banned poison. So the man on rat poison won the gold."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So who cheated more, the car or the poison?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "none",
+   "character": "flat",
+   "narrator": "chatterbox_michael",
+   "format": "no_gary",
+   "premise": "true_history",
+   "look": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "open_action": "action_0_5s",
+   "theme": "rule_trick_loophole",
+   "ending_cta": "pick_side",
+   "speed": 1.2,
+   "hook_form": "he_statement",
+   "post_time": "18:00",
+   "title_form": "superlative",
+   "ending": "better",
+   "audience": "global",
+   "words": 257,
+   "length_s": 72.3,
+   "still_pct": 20
+  },
+  "openings_considered": [
+   "He came first in the Olympic marathon. By car.",
+   "He's in the Olympic marathon. He's also in a car.",
+   "He's about to win the Olympic marathon. In a car.",
+   "He's about to win a running race. In a car. ",
+   "He crossed the Olympic finish line first, after riding eleven miles in a car. (picked: the whole contradiction in one plain sentence, and true)"
+  ],
+  "hypothesis": "Everyone knows you have to RUN a marathon; the first man home came by car, and the real winner was on legal poison. One question (who won?) held to the end.",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 5,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "Spoken lines are short paraphrases, not quotations, except where the source quotes them (Lorz: for the sake of a joke; Clarkson: must be a candidate for a madhouse).",
+    "source": "as below"
+   },
+   {
+    "claim": "St Louis, 30 August 1904: 32 starters, 14 finishers, about 24.85 miles, heat into the low 90s F, roads inches deep in dust, one official water stop at about 12 miles.",
+    "source": "Smithsonian Magazine, 'How the 1904 Marathon Became One of the Weirdest Olympic Events of All Time'; Wikipedia 'Athletics at the 1904 Summer Olympics - Men's marathon' citing Martin & Gynn, The Olympic Marathon (2000)"
+   },
+   {
+    "claim": "Fred Lorz got cramps at about nine miles, rode in a car for about eleven miles waving at runners and spectators, and jogged in after it broke down near mile 19-20. First over the line in 3:13, about to be honoured, then accused, admitted it, called it a joke, disqualified.",
+    "source": "Smithsonian; Wikipedia 'Frederick Lorz' citing Olympedia"
+   },
+   {
+    "claim": "Andarin Carvajal ate rotten apples from an orchard and took a nap (still finished fourth); Len Taunyane was chased about a mile off course by a dog (finished ninth).",
+    "source": "Smithsonian; Wikipedia as above citing van der Merwe, Journal of Olympic History (1999)"
+   },
+   {
+    "claim": "Thomas Hicks was given strychnine with egg white, and later brandy, hallucinated, and was held up by his handlers at the finish; time 3:28:53; official winner.",
+    "source": "Smithsonian; Wikipedia citing Lucas, The Olympic Games 1904 (1905)"
+   },
+   {
+    "claim": "Strychnine is a poison used against rats; small doses were then used as a stimulant. No sports federation banned doping until the IAAF in 1928.",
+    "source": "CDC strychnine fact sheet; World Athletics, IAAF Handbook 1927-28; sportintegrity.gov.au The History of Anti-Doping"
+   }
+  ]
+ }
+}
