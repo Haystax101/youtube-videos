@@ -176,3 +176,9 @@ the flat cast).
 - Real heads are about a third as wide as the flat ones: frame medium shots about 0.7x as wide (`hold3` in the example).
 - Props sized for flat hands (a drawn finger, for instance) need a real gesture instead (`o.gesture: 'shh'`).
 - Not built: lying down, period clothes, hats. Pack more people or motion clips with `tools/people-pack/pack.mjs`.
+
+## Held shots: slow arc and clean head edges (29 Dec 2026, episodes 050 and 051)
+Both are in `episodes/051-own-goal-on-purpose/goal.html`; copy them into new pages.
+- **Slow arc:** held shots circle the subject at up to 6 degrees a second (16 degrees at most per shot, alternating sides), so the background slides past. Tracking shots are left alone; `arc: 0` on a shot turns it off. Nearly still frames went from 71% to 34% (051) and 43% to 20% (050).
+- **HEADBACK:** the back-of-head card is not drawn from the front but still counted in the blur mask, which left a thin strip of sharp crowd beside faces on blurred backgrounds. The page now hides it from the mask.
+- Crowd bounce uses `sin ** 2`, not `abs(sin)`: the hard turnaround made the whole stand jerk for a frame (qa.py `vanish` FAIL).

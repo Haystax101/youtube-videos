@@ -9,7 +9,7 @@ Stand-ins: no dog, no panting, no bulb horn and no cork in the library (see bark
 import sys, os, json, numpy as np, soundfile as sf
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')); sys.path.insert(0, f'{REPO}/pipeline')
 from sfxlib import Sfx
-SR = 48000; TARGET = 8.4
+SR = 48000; TARGET = 9.4
 here = sys.argv[1]; lib = Sfx(SR, seed=50, root=os.environ.get('SFX_ROOT') or os.path.join(REPO, 'assets', 'sfx'))
 B = json.load(open(f'{here}/timeline.json'))['beats']
 def _w(s): return s.replace('’', "'").replace('-', '').strip('.,!?:;"“”').lower()
