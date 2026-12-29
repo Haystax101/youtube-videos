@@ -225,6 +225,10 @@ exists; `face2.js` is the richer face (`makeSticky(THREE, { ..., rich: drawRichF
 - Cost, software rendering with 3 browsers: 30 frames took 123 s against 55 s without, start-up included.
 - A full 62 s Short takes about 20 minutes on 8 GitHub runners.
 - Outdoors keep `haze: 0`, or the whole picture washes out. Damp lightning flashes on bright looks.
+- **3D people work in it** (checked in stills on 29 Dec, outdoors and in rooms): the page lifts the soft light on them indoors (`hemi` line), or they turn black. Still wrap poses in `P3.steady` / `P3.settle`.
+- **Smiles:** after touching `face2.js` or `FACES` in `people3d.js`, look at `prototypes/studio-finish/faces.html` and `prototypes/smile-test/people.html` (every smile, quiet and talking; a sheet renders in a second:
+  `PAGE=people.html node rend.cjs stills 0,2`). On the 3D people only `MouthPress` and a negative `MouthFrown` lift the corners.
+- **Faded picture:** lower `exp` and `amb` of the light first, then the grade. `tools/qa.py` warns as `faded`.
 - Grass and bolts need `userData.noContact`, or the leg check counts them.
 - A `guard` WARN from `tools/qa.py` can mean ground and faces turned black for a second or more (one GitHub runner did it in 067, and nothing failed): look at those frames, delete that chunk and render it again.
 Textures: ambientCG (CC0): Wood049, PaintedPlaster017, Concrete034, Asphalt012, Fabric030, Marble012, Ground048, SurfaceImperfections013, Scratches004.

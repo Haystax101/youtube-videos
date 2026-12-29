@@ -14,11 +14,11 @@ export const RICH = {
   smug: { lid: [0.5, 0.44], slope: [0.12, 0.02], low: [0.12, 0.16], look: [0.02, 0.01], brow: [[0.05, 0.01, 0], [-0.06, -0.13, -0.05]], w: 0.15, l: 0.02, r: -0.075, top: 0.03, bot: 0.03, x: 0.02, fold: 0.7 },
   bored: { lid: [0.58, 0.54], brow: [[0.03, 0.02, 0.05], [0.02, 0.0, 0.04]], w: 0.09, l: 0.02, r: 0.01, top: 0.01, bot: 0.01, look: [0, 0.02] },
   sceptical: { lid: [0.56, 0.16], slope: [0.2, -0.05], low: [0.14, 0], look: [0.035, 0], brow: [[0.08, 0.04, 0.02], [-0.07, -0.17, -0.07]], w: 0.13, l: 0.025, r: -0.02, top: 0.0, bot: 0.0, x: 0.05, crease: 0.8, frown: 0.4 },
-  happy: { arc: 1, brow: [[-0.05, -0.1, -0.02], [-0.05, -0.1, -0.02]], w: 0.19, l: -0.05, r: -0.055, top: 0.0, bot: 0.14, teeth: 1, tongue: 0.6, fold: 0.6 },
+  happy: { arc: 1, brow: [[-0.05, -0.1, -0.02], [-0.05, -0.1, -0.02]], w: 0.21, l: -0.065, r: -0.07, top: 0.012, bot: 0.15, teeth: 1, tongue: 0.6, fold: 0.6 },
   kind: { arc: 1, brow: [[-0.09, -0.08, 0.01], [-0.09, -0.08, 0.01]], w: 0.15, l: -0.035, r: -0.035, top: 0.05, bot: 0.05, fold: 0.5 },
-  grin: { lid: [0.12, 0.06], low: [0.24, 0.24], brow: [[-0.06, -0.12, -0.03], [-0.08, -0.15, -0.04]], w: 0.27, l: -0.085, r: -0.095, top: -0.005, bot: 0.17, teeth: 1, clench: 0.75, fold: 1 },
+  grin: { lid: [0.12, 0.06], low: [0.24, 0.24], brow: [[-0.06, -0.12, -0.03], [-0.08, -0.15, -0.04]], w: 0.27, l: -0.085, r: -0.095, top: 0.02, bot: 0.15, teeth: 1, clench: 0.75, fold: 1 },
   scheme: { lid: [0.42, 0.3], slope: [0.42, 0.32], low: [0.3, 0.26], look: [0.03, 0.02], brow: [[0.13, 0.02, -0.06], [0.05, -0.09, -0.1]], w: 0.25, l: -0.03, r: -0.13, top: 0.0, bot: 0.115, x: 0.015, teeth: 1, clench: 1, fold: 1, frown: 0.5 },
-  laugh: { arc: 1, brow: [[-0.07, -0.14, -0.03], [-0.07, -0.14, -0.03]], w: 0.22, l: -0.07, r: -0.07, top: -0.02, bot: 0.24, teeth: 1, tongue: 1, fold: 1 },
+  laugh: { arc: 1, brow: [[-0.07, -0.14, -0.03], [-0.07, -0.14, -0.03]], w: 0.24, l: -0.08, r: -0.08, top: -0.005, bot: 0.235, teeth: 1, tongue: 1, fold: 1 },
   worried: { lid: [0.2, 0.2], slope: [-0.45, -0.45], brow: [[-0.14, -0.07, 0.05], [-0.14, -0.07, 0.05]], w: 0.13, l: 0.03, r: 0.025, top: 0.01, bot: 0.01, wave: 1, crease: 1, sweat: 1 },
   sad: { lid: [0.32, 0.32], slope: [-0.5, -0.5], look: [0, 0.03], brow: [[-0.13, -0.06, 0.06], [-0.13, -0.06, 0.06]], w: 0.11, l: 0.06, r: 0.06, top: -0.005, bot: -0.005, crease: 0.7 },
   shock: { size: 1, pupil: 0.8, brow: [[-0.1, -0.17, -0.07], [-0.1, -0.17, -0.07]], w: 0.075, l: 0.05, r: 0.05, top: -0.045, bot: 0.16, tongue: 0.5, crease: 1 },
@@ -31,7 +31,7 @@ export const RICH = {
   sleepy: { lid: [0.8, 0.76], brow: [[0, 0, 0.03], [0, 0, 0.03]], w: 0.08, l: 0.01, r: 0.01, top: 0.01, bot: 0.01 },
   resigned: { lid: [1, 1], brow: [[-0.05, 0, 0.05], [-0.05, 0, 0.05]], w: 0.12, l: 0.04, r: 0.04, top: 0, bot: 0 },
   pain: { lid: [0.97, 0.97], slope: [0.7, 0.7], low: [0.3, 0.3], brow: [[0.12, 0.04, -0.03], [0.12, 0.04, -0.03]], w: 0.17, l: 0.04, r: 0.04, top: -0.04, bot: 0.08, teeth: 1, clench: 1, frown: 1, sweat: 1 },
-  greedy: { size: 1, coin: 1, brow: [[-0.05, -0.13, -0.04], [-0.05, -0.13, -0.04]], w: 0.25, l: -0.1, r: -0.1, top: -0.01, bot: 0.17, teeth: 1, clench: 0.6, fold: 1 },
+  greedy: { size: 1, coin: 1, brow: [[-0.05, -0.13, -0.04], [-0.05, -0.13, -0.04]], w: 0.25, l: -0.1, r: -0.1, top: 0.01, bot: 0.15, teeth: 1, clench: 0.6, fold: 1 },
 };
 RICH.fever = { ...RICH.worried, lid: [0.55, 0.55] };
 export const addRich = (name, e) => { RICH[name] = e; };
@@ -47,7 +47,7 @@ export function drawRichFace(x, S, spec, expr, t = 0, talk = 0, lv = {}) {
   const fr = lv.from ? Math.min(CHANGE - 1, Math.max(0, lv.frames ?? 99)) : CHANGE - 1, k = SPRING[fr], A = lv.from ? full(lv.from) : null, Z = full(expr), F = {};
   for (const n in B0) F[n] = A ? mix(A[n], Z[n], ['size', 'arc', 'coin', 'teeth', 'clench', 'tongue'].includes(n) ? (k > 0.5 ? 1 : 0) : k) : Z[n];
   const shut = Math.max(lv.blink || 0, A && fr < SHUT.length ? SHUT[fr] : 0), u = S / SPAN, skin = spec.skin || '#fbfbf8', FL = 0.042;
-  if (talk > 0.05) { const m = TALK[talk < 0.2 ? 0 : talk < 0.45 ? 1 : talk < 0.7 ? 2 : 3]; Object.assign(F, { w: m.w, top: m.top, bot: m.bot, teeth: m.teeth, tongue: m.tongue || 0, clench: 0, wave: 0, l: F.l * 0.5, r: F.r * 0.5 }); }
+  if (talk > 0.05) { const m = TALK[talk < 0.2 ? 0 : talk < 0.45 ? 1 : talk < 0.7 ? 2 : 3]; Object.assign(F, { w: m.w, top: m.top, bot: m.bot, teeth: m.teeth, tongue: m.tongue || 0, clench: 0, wave: 0, l: F.l * (F.l + F.r < -0.06 ? 0.85 : 0.5), r: F.r * (F.l + F.r < -0.06 ? 0.85 : 0.5), ...(F.l + F.r < -0.06 ? { w: Math.max(m.w, 0.13 + 0.06 * talk), top: Math.max(m.top, 0) } : {}) }); }
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, S, S); x.setTransform(u, 0, 0, u, S / 2, S / 2); x.lineCap = 'round'; x.lineJoin = 'round';
   const line = (f, w, c = INK) => { x.beginPath(); f(); x.lineWidth = w; x.strokeStyle = c; x.stroke(); }, fill = (f, c) => { x.beginPath(); f(); x.fillStyle = c; x.fill(); };
   // soft form: cheeks that lift with a smile, eye sockets
@@ -84,15 +84,16 @@ export function drawRichFace(x, S, spec, expr, t = 0, talk = 0, lv = {}) {
   { const mx = F.x, w = F.w * (lv.mw || 1), yl = MY + F.l, yr = MY + F.r, yt = MY + F.top, yb = MY + F.bot, open = yb - yt > 0.02;
     if (F.fold > 0.05) for (const [d, y] of [[-1, yl], [1, yr]]) line(() => { const q = mx + d * (w + 0.045); x.moveTo(q - d * 0.012, y - 0.06); x.quadraticCurveTo(q + d * 0.035, y, q - d * 0.008, y + 0.05); }, 0.02, `rgba(50,34,58,${0.8 * c01(F.fold)})`);
     const T = 2 * yt - (yl + yr) / 2, Bm = 2 * yb - (yl + yr) / 2;
-    const p = () => { if (w < 0.1 && F.teeth < 0.5 && open) { x.ellipse(mx, (yt + yb) / 2, w, Math.max(0.03, (yb - yt) / 2 + 0.012), 0, 0, 7); return; } x.moveTo(mx - w, yl); x.quadraticCurveTo(mx, T, mx + w, yr); x.bezierCurveTo(mx + w * 0.92, yr + (yb - yr) * 1.02, mx + w * 0.55, yb + 0.012, mx, yb + 0.012); x.bezierCurveTo(mx - w * 0.55, yb + 0.012, mx - w * 0.92, yl + (yb - yl) * 1.02, mx - w, yl); x.closePath(); };
+    const p = () => { if (w < 0.1 && F.teeth < 0.5 && open) { x.ellipse(mx, (yt + yb) / 2, w, Math.max(0.03, (yb - yt) / 2 + 0.012), 0, 0, 7); return; } x.moveTo(mx - w, yl); x.quadraticCurveTo(mx, T, mx + w, yr); const sm = yb > (yl + yr) / 2 + 0.08 && F.l + F.r < -0.03, K = sm ? [0.86, 0.62, 0.5] : [0.92, 1.02, 0.55];   // a smile narrows from its corners to a round chin side: square sides looked like a bucket (george, 29 Dec 2026)
+      x.bezierCurveTo(mx + w * K[0], yr + (yb - yr) * K[1], mx + w * K[2], yb + 0.012, mx, yb + 0.012); x.bezierCurveTo(mx - w * K[2], yb + 0.012, mx - w * K[0], yl + (yb - yl) * K[1], mx - w, yl); x.closePath(); };
     if (F.wave > 0.4) line(() => { x.moveTo(mx - w, yl); for (let i = 1; i <= 24; i++) { const q = i / 24; x.lineTo(mx - w + 2 * w * q, yl + (yr - yl) * q + Math.sin(q * 15.7 + t * 9) * 0.018 - 0.02 * Math.sin(q * 3.14)); } }, FL * 0.85);
     else if (!open) line(() => { x.moveTo(mx - w, yl); x.quadraticCurveTo(mx, T, mx + w, yr); }, FL * 0.95);
     else { fill(p, MOUTH); x.save(); x.beginPath(); p(); x.clip();
       if (F.tongue > 0.05) { fill(() => x.ellipse(mx, yb + 0.03, w * 0.62, 0.085 * F.tongue + 0.03, 0, 0, 7), TONGUE); line(() => { x.moveTo(mx, yb - 0.02); x.lineTo(mx, yb + 0.02); }, 0.01, 'rgba(150,50,60,.6)'); }
       if (F.teeth > 0.05) { const H = yb - Math.min(yl, yr, yt), th = F.clench > 0.4 ? H * 1.2 : Math.min(0.062, H * 0.45) * F.teeth, q = (o) => { x.moveTo(mx - w * 1.1, yl - 0.1); x.lineTo(mx - w * 1.1, yl + o); x.quadraticCurveTo(mx, T + o, mx + w * 1.1, yr + o); x.lineTo(mx + w * 1.1, yr - 0.1); };
         fill(() => q(th), TEETH); if (F.clench <= 0.4) line(() => { x.moveTo(mx - w * 1.1, yl + th); x.quadraticCurveTo(mx, T + th, mx + w * 1.1, yr + th); }, 0.012);
-        const n = Math.max(4, Math.round(w / 0.036)); for (let i = 1; i < n; i++) { const xx = mx - w + 2 * w * i / n; line(() => { x.moveTo(xx, yt - 0.14); x.lineTo(xx + (xx - mx) * -0.05, F.clench > 0.4 ? yb + 0.05 : yt + th + (Math.abs(xx - mx) / w) * 0.02); }, 0.01, 'rgba(60,40,60,.62)'); }
-        if (F.clench > 0.4) { const m = 0.5; line(() => { x.moveTo(mx - w, yl); x.quadraticCurveTo(mx, T + (Bm - T) * m, mx + w, yr); }, 0.014, 'rgba(50,30,50,.85)'); } 
+        const n = Math.max(4, Math.round(w / 0.045)); for (let i = 1; i < n; i++) { const xx = mx - w + 2 * w * i / n; line(() => { x.moveTo(xx, yt - 0.14); x.lineTo(xx + (xx - mx) * -0.05, F.clench > 0.4 ? yb + 0.05 : yt + th + (Math.abs(xx - mx) / w) * 0.02); }, 0.009, 'rgba(60,40,60,.38)'); }
+        if (F.clench > 0.4) { const m = 0.5; line(() => { x.moveTo(mx - w, yl); x.quadraticCurveTo(mx, T + (Bm - T) * m, mx + w, yr); }, 0.012, 'rgba(50,30,50,.6)'); } 
         blob(mx, yt - 0.0, w * 1.05, 0.05, '90,60,100,.35'); }
       x.restore(); line(p, FL * 0.85);
       line(() => { x.moveTo(mx - 0.05, yb + 0.062); x.quadraticCurveTo(mx, yb + 0.076, mx + 0.05, yb + 0.062); }, 0.014, 'rgba(70,50,80,.45)'); } }

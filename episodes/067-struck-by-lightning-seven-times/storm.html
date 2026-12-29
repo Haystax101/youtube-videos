@@ -53,7 +53,7 @@ const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 6000);
 const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass }, exposure: 1.0, sat: 1.08, warm: 0.0, bloom: 0.32, srgb: true, ink: true, lens: true, grade: window.GRADE ?? 'neutral' });
 const renderer = L.renderer; L.bloomPass.threshold = 0.96; L.bloomPass.strength = 0.28;
-const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9); scene.add(hemi);
+let E0 = null; const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#ffe3b8', 3.2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025;
 { const sc = sun.shadow.camera; sc.left = sc.bottom = -12; sc.right = sc.top = 12; sc.near = 1; sc.far = 200; } scene.add(sun, sun.target);
 const fill = new THREE.DirectionalLight('#9cc0ff', 0.5); fill.position.set(30, 20, 40); scene.add(fill);
@@ -68,7 +68,7 @@ const LOOK = {
   storm: { sky: ['#2c3a56', '#53678a', '#93a6bc', '#c0ccd8'], fog: ['#8093aa', 16, 210], exp: 0.98, dir: vn(-0.55, 0.62, 0.35), sun: [1.25, 1.42, 1.75], amb: [[0.52, 0.60, 0.78], [0.22, 0.24, 0.29]], haze: 0, cast: { tint: [0.80, 0.86, 0.97], amb: '#7880a4', rim: '#e4f0ff', lit: [1.12, 1.18, 1.3], shade: [0.50, 0.52, 0.72], side: 0.27, form: 0.95 }, clouds: 'storm', mist: '#9fb0c6' },
   night: { sky: ['#0c1430', '#1c2c5c', '#38508a', '#5a78b0'], fog: ['#263c6c', 14, 170], exp: 1.05, dir: vn(0.6, 0.6, 0.15), sun: [0.85, 1.15, 2.0], amb: [[0.24, 0.31, 0.58], [0.10, 0.12, 0.22]], haze: 0, cast: { tint: [0.68, 0.74, 0.99], amb: '#7a80cc', rim: '#b8d0ff', lit: [0.9, 1.0, 1.5], shade: [0.32, 0.33, 0.66], side: 0.3, form: 0.95 }, clouds: 'night', mist: '#4c68a4' },
   dusk: { sky: ['#3a3a78', '#a4648c', '#f0a070', '#ffd090'], fog: ['#c08898', 20, 260], exp: 0.98, dir: vn(-0.8, 0.30, -0.30), sun: [3.7, 1.95, 1.35], amb: [[0.48, 0.42, 0.72], [0.28, 0.20, 0.30]], haze: 0.0, cast: { tint: [0.96, 0.78, 0.82], amb: '#9478c0', rim: '#ffb888', lit: [1.42, 0.98, 0.95], shade: [0.46, 0.35, 0.68], side: 0.3, form: 0.95 }, clouds: 'golden', mist: '#e0a0a0' },
-  day: { sky: ['#2f6fd0', '#6fa8ec', '#cfe4f6', '#ffffff'], fog: ['#bcd4ea', 60, 480], exp: 0.92, dir: vn(0.62, 0.72, 0.16), sun: [3.5, 3.15, 2.5], amb: [[0.52, 0.60, 0.80], [0.30, 0.29, 0.24]], haze: 0.0, cast: { tint: [0.99, 0.96, 0.90], amb: '#a4a0cc', rim: '#fff2cc', lit: [1.5, 1.4, 1.22], shade: [0.58, 0.53, 0.76], side: 0.24, form: 0.9 }, clouds: 'day', dust: 0.3, mist: '#ffffff' },
+  day: { sky: ['#2f6fd0', '#6fa8ec', '#cfe4f6', '#ffffff'], fog: ['#bcd4ea', 60, 480], exp: 0.80, dir: vn(0.62, 0.72, 0.16), sun: [3.4, 2.95, 2.2], amb: [[0.38, 0.46, 0.68], [0.20, 0.19, 0.17]], haze: 0.0, cast: { tint: [0.99, 0.96, 0.90], amb: '#a4a0cc', rim: '#fff2cc', lit: [1.5, 1.4, 1.22], shade: [0.58, 0.53, 0.76], side: 0.24, form: 0.9 }, clouds: 'day', dust: 0.3, mist: '#ffffff' },
   stage: { base: 'night', exp: 1.0, dir: vn(0.5, 0.9, 0.35), sun: [2.7, 2.6, 2.5], amb: [[0.34, 0.40, 0.72], [0.12, 0.13, 0.26]], haze: 0, cast: { tint: [0.68, 0.74, 0.99], amb: '#7a80cc', rim: '#b8d0ff', lit: [0.9, 1.0, 1.5], shade: [0.32, 0.33, 0.66], side: 0.3, form: 0.95 } },
   room: { base: 'storm', exp: 1.02, dir: vn(0.25, 0.55, -1), sun: [0.9, 1.05, 1.35], amb: [[0.40, 0.33, 0.33], [0.24, 0.17, 0.15]], haze: 0.045, windows: [{ c: [1.3, 1.85, -2.26], w: 1.5, h: 1.2, col: [0.95, 1.15, 1.55] }], bounce: { p: [-1.5, 2.1, -0.7], col: [2.6, 1.6, 0.8] }, cast: { tint: [0.96, 0.87, 0.80], amb: '#8c7eac', rim: '#ffd9a0', lit: [1.42, 1.15, 0.92], shade: [0.52, 0.44, 0.64], side: 0.30, form: 0.95 }, dust: 0.4 },
   cabin: { base: 'storm', exp: 1.0, dir: vn(0.35, 0.5, -0.8), sun: [1.0, 1.2, 1.55], amb: [[0.46, 0.48, 0.58], [0.26, 0.23, 0.24]], haze: 0, windows: [{ c: [0, 10.6, -1.72], w: 3.2, h: 1.3, col: [1.1, 1.3, 1.65] }], bounce: { p: [-0.8, 10.1, -1.2], col: [0.75, 0.46, 0.22] }, cast: { tint: [0.90, 0.88, 0.90], amb: '#8480ac', rim: '#e4f0ff', lit: [1.25, 1.16, 1.1], shade: [0.50, 0.47, 0.68], side: 0.28, form: 0.95 }, dust: 0.2 },
@@ -102,7 +102,7 @@ const NAVY_BG = new THREE.Color('#0c1533');
 let curEnv = '';
 function setEnv(name) { if (name === curEnv) return; curEnv = name; const E = ENV[name];
   SKY.material.userData.set(E); scene.environment = envMapFor(name); SKY.material.userData.set(E);
-  hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+  E0 = E;  hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
   const TP = TONE.PRESETS[E.tone]; TN.set(TP); CLOUDS.children.forEach(c => c.userData.mat && c.userData.mat.userData.set(TP.env.clouds));
   scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) o.material.envMapIntensity = E.env; }); }
 // ---------- camera helpers ----------
@@ -217,6 +217,8 @@ function renderShot(si, t) {
     if (hot) { const w = hot * (0.8 + 0.2 * Math.sin(t * 19)); lk.tint = mixA(lk.tint, [1.0, 0.80, 0.58], 0.5 * w); lk.lit = mixA(lk.lit, [1.55, 0.98, 0.6], 0.6 * w); lk.rim = '#ffa648'; d.lerp(V(0.1, 1, 0.35), 0.5 * w).normalize(); }
     if (fl > 0.05) { lk.rim = '#ffffff'; d.lerp(V(0.2, 1, 0.3), 0.6 * fl).normalize(); }
     lightCast([ch], lk, d, { shadow: true, blob: 0.12, rimK: 0.95 }); }
+  // 3D people take the page's lights, not the set's: indoors, where the sun is the window's, lift the soft light or they turn black (the sets ignore this light)
+  hemi.intensity = E0.hemi[2] * (inside && CAST.some(ch => ch.is3d && ch.root.visible) ? 4 : 1);
   scene.updateMatrixWorld(true);
   if (window.NODRAW) return;
   // the back-of-head card is not drawn from the front, so keep it out of the blur mask too (it left a sharp strip beside the face)
@@ -234,11 +236,11 @@ window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ nam
 window.DURATION = DUR; window.SHOTS = S.map(s => s.t);
 CAST.forEach(c => c.head.traverse(o => { const m = o.material; if (m && m.map && m.alphaTest > 0) m.userData.preCut = 0.5; }));
 const HEADBACK = CAST.flatMap(c => { const out = []; c.head.traverse(o => { if (o.isMesh && o.material && o.material.alphaTest > 0 && Math.abs(o.rotation.y - Math.PI) < 1e-6) out.push(o); }); return out; }), HN = V(0, 0, 0), HP = V(0, 0, 0), HQ = V(0, 0, 0);
-if (HEADBACK.length !== CAST.length) throw new Error('head back cards ' + HEADBACK.length + ' for ' + CAST.length);
+if (HEADBACK.length !== CAST.filter(c => !c.is3d).length) throw new Error('head back cards ' + HEADBACK.length + ' for ' + CAST.length);
 // ---------- studio finish ----------
 const FLC = new THREE.Color('#e8f0ff'); let cur_ = null;
 const ST = await makeStudio(THREE, { L, scene, cam, sun, Pass, FullScreenQuad }), lightCast = castLight(THREE, { width: 0.009, taper: true });
-L.setGrade({ lift: [0.010, 0.006, 0.020], gain: 1.02, gamma: 1.0, satS: 1.0, satM: 1.08, satH: 1.0, tintS: [0.004, -0.002, 0.012], tintH: [0.010, 0.004, -0.010], vig: 0.34 });
+L.setGrade(window.GRADE || { lift: [-0.012, -0.014, 0.0], gain: 1.02, gamma: 1.0, satS: 1.14, satM: 1.24, satH: 1.10, tintS: [0.004, -0.002, 0.012], tintH: [0.010, 0.004, -0.010], vig: 0.34 });
 L.ink.set({ strength: 0.42, color: '#1e1824', widthNear: 1.7, widthFar: 1.0 });
 for (const g of Object.values(SETS)) ST.wrap(g, { skip: g.userData.skipTone, classes: g.userData.classes, mirror: g.userData.mirror });
 PROPS.forEach(o => ST.wrap(o, { cls: 'paper' })); BEASTS.forEach(o => ST.wrap(o, { cls: 'cloth' }));
