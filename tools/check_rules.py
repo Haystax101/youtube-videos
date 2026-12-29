@@ -16,6 +16,9 @@ CHANNELS = ('world_of_how', 'moss_films', 'sluth')
 FROM = {'episodes': 65, 'dark': 31}
 MONTHS = 'january|february|march|april|june|july|august|september|october|november|december'
 YEAR = r'\b(?:(?:sixteen|seventeen|eighteen|nineteen) (?:hundred|oh|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b|twenty (?:oh|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b|two thousand (?:and )?\w+)'
+TRUE_CLAIM = re.compile(r'\b(?:true story|real story|really happened|actually happened|based on (?:a )?(?:true|real))\b', re.I)
+def claims_true(t): return bool(TRUE_CLAIM.search(re.sub(r"(?:\b(?:not|none|never|nothing|no)\b|n't)[^.!?\n]*", ' ', t, flags=re.I)))   # 'none of this really happened' is fine
+
 DATE = re.compile(rf'\b(?:{MONTHS})\b|{YEAR}|\b1[5-9]\d\d\b|\b20[0-3]\d\b', re.I)
 GENERIC_CTA = re.compile(r"\b(?:follow|subscribe|shenanigans|(?:want|like) to (?:know|see|learn) next|try next|what should (?:we|i) )\b", re.I)
 SOFT_HOOK = re.compile(r'^\s*(?:did you know|have you ever|imagine\b|little did)', re.I)
@@ -57,7 +60,14 @@ def script_problems(s, dark=False):
 
     # sources
     facts = x.get('facts') or []
-    if len(facts) < 2 or any(not (isinstance(f, dict) and str(f.get('source') or '').strip()) for f in facts):
+    if s.get('fiction'):   # made-up stories (george 29 Dec): never claim to be true or act as if they are
+        if channel != 'moss_films': bad('made-up stories are a test on Moss Films only: "channel": "moss_films"')
+        if v.get('story_truth') != 'fiction': bad('a made-up story needs experiment.vars.story_truth "fiction", so its views can be compared')
+        if facts: bad('a made-up story has no experiment.facts: it must not act as if it were true')
+        said = ' '.join([str(s.get('title') or '')] + [ln['text'] for _, ln in lines])
+        if claims_true(said) or DATE.search(said): bad('a made-up story must not claim to be true or give real dates')
+    elif v.get('story_truth') == 'fiction': bad('story_truth is "fiction" but the script does not say "fiction": true')
+    elif len(facts) < 2 or any(not (isinstance(f, dict) and str(f.get('source') or '').strip()) for f in facts):
         bad('experiment.facts needs at least 2 claims, each with its source')
 
     # ending: a question about this story
@@ -106,7 +116,10 @@ def file_problems(ep, s):
 def notes_problems(ep, s, text, dark=False):
     """[(level, text)] for the upload note that goes to george with the file"""
     out = []; ep = Path(ep); src = '\n'.join(f.read_text(errors='ignore') for f in [*ep.glob('*.html'), *ep.glob('*.js')])
-    if not re.search(r'\bSources?:', text): out.append(('FAIL', 'the description has no "Sources:" line'))
+    if s.get('fiction'):
+        if not re.search(r'fictional story|made-up story|story is (?:fictional|made up)', text, re.I): out.append(('FAIL', 'made-up story: the description must say it is a fictional story'))
+        if re.search(r'\bSources?:', text) or claims_true(text): out.append(('FAIL', 'made-up story: no "Sources:" line and no claim that it is true'))
+    elif not re.search(r'\bSources?:', text): out.append(('FAIL', 'the description has no "Sources:" line'))
     speaks = any(ln.get('speaker') not in (None, 'narrator') for b in s.get('beats', []) for ln in b.get('lines', []))
     if speaks and not re.search(r'dramati[sz]ed|paraphras|not (?:real|exact) quot', text, re.I): out.append(('FAIL', 'characters speak: say in the description that their lines are dramatised, not real quotes'))
     if 'people3d.js' in src and not re.search(r"accurate likeness", text, re.I): out.append(('FAIL', '3D people: the description needs the "aren\'t accurate likenesses" line (RULEBOOK.md)'))

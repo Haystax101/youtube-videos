@@ -202,6 +202,7 @@ function renderShot(si, t) {
   if (window.NODRAW) return;
   L.render();
 }
+CAST.forEach(c => { c.softBob = 0.5; });   // rounder footfalls: the sharp ones read as one-frame jolts (qa.py flicker)
 const HEADBACK = CAST.flatMap(c => { const out = []; c.head.traverse(o => { if (o.isMesh && o.material && o.material.alphaTest > 0 && Math.abs(o.rotation.y - Math.PI) < 1e-6) out.push(o); }); return out; }), HN = V(0, 0, 0), HP = V(0, 0, 0), HQ = V(0, 0, 0);
 window.renderFrame = (t) => {
   const si = shotAt(t), xa = si > 0 && !window.NODRAW ? XF.alpha(S[si], t) : 0;
