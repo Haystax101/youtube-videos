@@ -1,0 +1,75 @@
+{
+ "video": "prototypes/scene-light/video.mp4",
+ "duration": 9.7,
+ "result": "PASS",
+ "checks": [
+  {
+   "check": "black",
+   "status": "PASS",
+   "detail": "no dark patches or black tiles"
+  },
+  {
+   "check": "guard",
+   "status": "PASS",
+   "detail": "0 glitch frame(s) re-rendered clean"
+  },
+  {
+   "check": "freeze",
+   "status": "PASS",
+   "detail": "picture keeps moving"
+  },
+  {
+   "check": "loudness",
+   "status": "PASS",
+   "detail": "-15.2 LUFS, true peak -4.7 dBTP (want -14 +/- 1.5, <= -1)"
+  },
+  {
+   "check": "clipping",
+   "status": "PASS",
+   "detail": "AUDIO OK"
+  },
+  {
+   "check": "hiss",
+   "status": "PASS",
+   "detail": "no broadband static"
+  },
+  {
+   "check": "silence",
+   "status": "PASS",
+   "detail": "no dead air"
+  },
+  {
+   "check": "balance",
+   "status": "PASS",
+   "detail": "narration -18.5 LUFS, music+SFX -26.5 LUFS: voice 8.0 LU on top (want >= 8)"
+  },
+  {
+   "check": "flicker",
+   "status": "WARN",
+   "detail": "5 one-frame pop(s), worst at 1.80s, 3.13s, 0.67s, 4.30s, 4.53s -> look at qa/flicker.jpg (before / pop / after): a flashing facade, vanishing ground or swimming shadow is a FAIL; snow, sparks or a cut are fine"
+  },
+  {
+   "check": "vanish",
+   "status": "PASS",
+   "detail": "nothing blinks out for a frame"
+  },
+  {
+   "check": "length",
+   "status": "WARN",
+   "detail": "9.7 s (no target length: as long as the story needs)"
+  },
+  {
+   "check": "overlap",
+   "status": "PASS",
+   "detail": "0 on-screen overlap(s)"
+  },
+  {
+   "check": "contact",
+   "status": "PASS",
+   "detail": "legs and arms stay out of things, and things stay inside their containers"
+  }
+ ],
+ "contact_sheet": "prototypes/scene-light/qa/contact.jpg",
+ "review": null,
+ "review_mtime": 1798563281.6535068
+}

@@ -39,8 +39,8 @@ fx = fx[:N]; v = librosa.load(H + '/voice.wav', sr=SR, mono=True)[0]; v = np.pad
 # duck the effects under the voice, not in the gaps
 env = np.convolve(np.abs(v), np.ones(4800) / 4800, 'same'); duck = 1 - 0.5 * np.clip(env / (env.max() * 0.35), 0, 1)
 import pyloudnorm as pl
-M = pl.Meter(SR); vl = M.integrated_loudness(v); talk = env > env.max() * 0.12; f2 = fx * duck; fl = M.integrated_loudness(np.where(talk, f2, 0)); f2 *= 10**((vl - 9 - fl) / 20)
+M = pl.Meter(SR); vl = M.integrated_loudness(v); talk = env > env.max() * 0.12; f2 = fx * duck; fl = M.integrated_loudness(np.where(talk, f2, 0)); f2 *= 10**((vl - 16 - fl) / 20)
 mix = v + f2; mix *= 10**((-14 - M.integrated_loudness(mix)) / 20); lim = 10**(-2.2 / 20)
 pk = np.abs(mix); from scipy.ndimage import maximum_filter1d, uniform_filter1d
-g = np.minimum(1, lim / (maximum_filter1d(pk, 480) + 1e-9)); g = uniform_filter1d(g, 240); mix = np.clip(mix * g, -lim, lim); print('voice', round(vl, 1), 'mix', round(M.integrated_loudness(mix), 1), 'fx under voice by 9 LU, strikes', [round(h, 2) for h in HIT], round(T5, 2))
+g = np.minimum(1, lim / (maximum_filter1d(pk, 480) + 1e-9)); g = uniform_filter1d(g, 240); mix = np.clip(mix * g, -lim, lim); print('voice', round(vl, 1), 'mix', round(M.integrated_loudness(mix), 1), 'fx 16 LU under the voice while it speaks, strikes', [round(h, 2) for h in HIT], round(T5, 2))
 sf.write(sys.argv[1], mix, SR)
