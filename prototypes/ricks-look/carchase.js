@@ -1,5 +1,5 @@
 // Cars that people drive: any imported car model with turning and steering wheels, clear glass, flat characters seated inside (legs hidden),
-// dents, learner plates and a numbered roof sign; plus low chase cameras. Used first by ep 065. 1 unit = 1 m, y up.
+// dents, learner plates and a numbered roof sign; plus low chase cameras. Used first by ep 066. 1 unit = 1 m, y up.
 //
 //   import * as CC from '../../prototypes/ricks-look/carchase.js';
 //   const CAR = await CC.carRig(X, 'sedan_green', { color: '#39a0e8', learner: true });  X.addProp(CAR);   // nose +x, origin on the ground, mid car

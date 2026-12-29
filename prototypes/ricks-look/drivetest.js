@@ -1,4 +1,4 @@
-// A made-up British town for a driving test (ep 065): a high street with real shopfronts, a fruit stall, a square with a fountain, a driving school, and at
+// A made-up British town for a driving test (ep 066): a high street with real shopfronts, a fruit stall, a square with a fountain, a driving school, and at
 // the far end a scrapyard behind a big gate; plus the things that get hit. 1 unit = 1 m, y up. The street runs along x; cars drive on the left (heading +x = z -2).
 //
 //   import * as DT from '../../prototypes/ricks-look/drivetest.js';

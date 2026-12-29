@@ -1,5 +1,5 @@
 // Ep 065 (made-up story) shots, beats 0-7: the 212 tests, the town, and what is behind the gate. build(X) pushes shots in time order; every event hangs on a
-// spoken word (wt) and every animated value is a pure function of t. Shared with shots_b.js on X.P065.
+// spoken word (wt) and every animated value is a pure function of t. Shared with shots_b.js on X.P066.
 import * as CC from '../../prototypes/ricks-look/carchase.js';
 import * as DT from '../../prototypes/ricks-look/drivetest.js';
 import { makeKit } from '../../prototypes/ricks-look/interiors.js';
@@ -49,7 +49,7 @@ const helmet = (on) => EXH.set({ helmet: on, glasses: false, goggles: 0 });
 const SM = X.FX.smokeColumn({ n: 6, size: 0.34, rise: 2.2, P: 1.8, dark: 0.3 }); X.SMOKE = (p, t) => { SM.at.copy(p); SM.update(t, true); };
 const base = (t) => { SM.update(t, false); U.water(t, 0); U.gate(0); putAt(STALL, -32, 0.08, -6.0); putAt(CAMR, 49.6, 4.2, -4.4); CAMR.userData.set(Math.sin(t * 0.8) * 0.4, 0, t); putAt(SPIK, 44.5, 0, -2); SPIK.userData.flat(0); helmet(false); U.schoolSign.rotation.z = 0; U.schoolSign.position.y = 3.75; };
 const act = (fn) => (u, t) => { base(t); fn(u, t); };
-X.P065 = { wt, lin, out, T, U, TW, H, HW, move, S_, SHE, EX, DAD, GUARD, BOSS, GANG, SELLER, TOWN, CARL, RED, MUS, VAN, STALL, FRUIT, BITS, BRICKS, CAMR, SPIK, SHEET, BOARD, CLIP, SAND, CHAIRS, DUCKS, putAt, carAt, sit2, loc, clipIn, helmet, base, act, CC, DT, load };
+X.P066 = { wt, lin, out, T, U, TW, H, HW, move, S_, SHE, EX, DAD, GUARD, BOSS, GANG, SELLER, TOWN, CARL, RED, MUS, VAN, STALL, FRUIT, BITS, BRICKS, CAMR, SPIK, SHEET, BOARD, CLIP, SAND, CHAIRS, DUCKS, putAt, carAt, sit2, loc, clipIn, helmet, base, act, CC, DT, load };
 X.HOOKLAB = []; X.CLIP2 = P(DT.clipboard(THREE)); X.BLINK = P(new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), new THREE.MeshBasicMaterial({ color: '#ffb01e' }))); X.BLINK.userData.noCheck = true;
 
 // ================= 0 HOOK: through the fruit stall, FAIL, four of the 212, on purpose =================

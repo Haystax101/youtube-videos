@@ -1,4 +1,4 @@
-"""Voice + recorded CC0 sound design for the made-up driving test story (065). NO MUSIC (george, 28 Dec): place ambience and effects only.
+"""Voice + recorded CC0 sound design for the made-up driving test story (066). NO MUSIC (george, 28 Dec): place ambience and effects only.
 Picture times come from events.json (written by dump_events.cjs from the page: shot starts S, impacts K, spoken words are read here with WT), so sound and
 picture cannot drift. BED (places) and HIT (effects) share one gain, solved so the voice sits TARGET LU over them; soft limit, then a zero-latency limiter.
 Signature sounds: her little car's ENGINE and SQUEAL, the CRASH with a hubcap that rolls away, and the DUCKS."""

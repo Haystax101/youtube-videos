@@ -1,7 +1,7 @@
 // Ep 065 (made-up story) shots, beats 8-14: what every crash was for, test 213, the swap, the chase, the ducks, and the pass.
 export async function build(X) {
 const { THREE, V, clamp, lerp, ease, TB, shot, cam, DUR, fx } = X;
-const { wt, lin, out, U, TW, HW, move, S_, SHE, EX, DAD, GUARD, BOSS, GANG, SELLER, TOWN, CARL, RED, MUS, VAN, STALL, BITS, CAMR, SPIK, SHEET, BOARD, SAND, CLIP, CHAIRS, DUCKS, putAt, carAt, sit2, loc, clipIn, helmet, act, CC, load } = X.P065;
+const { wt, lin, out, U, TW, HW, move, S_, SHE, EX, DAD, GUARD, BOSS, GANG, SELLER, TOWN, CARL, RED, MUS, VAN, STALL, BITS, CAMR, SPIK, SHEET, BOARD, SAND, CLIP, CHAIRS, DUCKS, putAt, carAt, sit2, loc, clipIn, helmet, act, CC, load } = X.P066;
 const PI = Math.PI, CHESS = await load('chess_set'), TABLE = await load('picnic_table');
 // a wall clock and her notebook, drawn once
 const sheet = (w, h, W, H, draw) => { const c = document.createElement('canvas'); c.width = W; c.height = H; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8, side: THREE.DoubleSide, alphaTest: 0.5 })); m.userData.noCheck = true; return X.addProp(m); };
