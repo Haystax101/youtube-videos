@@ -1,0 +1,257 @@
+{
+ "title": "He Brought A Metal Bat To A Cricket Match",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael",
+  "lillee": "am_puck",
+  "chappell": "am_fenrir",
+  "brearley": "bm_george",
+  "umpire": "bm_lewis"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 0.3,
+ "music": {
+  "mood": "none"
+ },
+ "pronounce": {},
+ "label": "*METAL* BAT",
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "hook": true,
+   "label": "*METAL* BAT",
+   "lines": [
+    {
+     "text": "Why is this man playing cricket with a metal bat? And why can't anyone stop him?"
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Every cricket bat you've ever seen is made of wood. That's just what a bat is."
+    }
+   ]
+  },
+  {
+   "id": "setting",
+   "hold": 0.05,
+   "label": "AUSTRALIA, *1979*",
+   "lines": [
+    {
+     "text": "But it's Australia against England, and Dennis Lillee walks out holding a shiny metal one."
+    }
+   ]
+  },
+  {
+   "id": "mate",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's his mate's invention. It costs half as much as a wooden bat, and they want to sell it to schools."
+    }
+   ]
+  },
+  {
+   "id": "clang",
+   "hold": 0.05,
+   "label": "*CLANG!*",
+   "lines": [
+    {
+     "text": "England bowl, Lillee swings, and the whole ground hears it go clang. The ball rolls away, and he runs three."
+    }
+   ]
+  },
+  {
+   "id": "captains",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Now he's annoyed both captains. His own captain thinks a wooden bat would have got four. And England's captain grabs the ball."
+    },
+    {
+     "speaker": "brearley",
+     "text": "Look! It's wrecking the ball!",
+     "cb_exaggeration": 0.6
+    }
+   ]
+  },
+  {
+   "id": "swap",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So the umpires step in."
+    },
+    {
+     "speaker": "umpire",
+     "text": "Change your bat, please.",
+     "cb_exaggeration": 0.45
+    },
+    {
+     "speaker": "lillee",
+     "text": "No chance!",
+     "cb_exaggeration": 0.7
+    }
+   ]
+  },
+  {
+   "id": "standoff",
+   "hold": 0.05,
+   "label": "*10 MINUTES*",
+   "lines": [
+    {
+     "text": "A team mate jogs out with a wooden one. Lillee sends him away. And the whole match just stops, for nearly ten minutes."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So why don't they just throw him out?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "label": "THE *RULES*",
+   "lines": [
+    {
+     "text": "You see, Lillee had already checked the rules. They never said a bat had to be made of wood. Nobody had ever thought to write it down."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like turning up to an egg and spoon race with a tube of glue. Annoying. But show me the rule."
+    }
+   ]
+  },
+  {
+   "id": "throw",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "In the end his captain marches out and hands him the wooden bat himself."
+    },
+    {
+     "speaker": "chappell",
+     "text": "Use this one!",
+     "cb_exaggeration": 0.7
+    },
+    {
+     "text": "So Lillee hurls the metal one across the grass."
+    }
+   ]
+  },
+  {
+   "id": "law",
+   "hold": 0.05,
+   "label": "*NEW RULE*",
+   "lines": [
+    {
+     "text": "Soon after, cricket got a new rule. Bats must be made of wood."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But by then, sales had shot up. Both teams even signed the bat for him. And England's captain wrote,"
+    },
+    {
+     "speaker": "brearley",
+     "text": "Good luck with the sales.",
+     "cb_exaggeration": 0.45
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So was he cheating, or just clever?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "none",
+   "sound": "sfx_only",
+   "idea_format": "rule_twist",
+   "open_action": "action_0_5s",
+   "ending_form": "cta_question",
+   "narrator": "chatterbox_michael",
+   "format": "no_gary",
+   "premise": "true_history",
+   "look": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "length": "as_needed",
+   "words": 275,
+   "ending_cta": "pick_side",
+   "speed": 1.12,
+   "hook_form": "question",
+   "title_form": "story",
+   "character": "flat",
+   "ending": "loophole_wins",
+   "audience": "uk_global",
+   "transitions": "glides_xf"
+  },
+  "ending_cta": "pick_side",
+  "openings_considered": [
+   "Why is this man playing cricket with a metal bat? And why can't anyone stop him? (chosen: question arm, act visible, stakes in line 2)",
+   "This cricketer walked out to bat holding a bat made of metal.",
+   "What if you brought a metal bat to a cricket match?"
+  ],
+  "hypothesis": "Queue Q10: everyone knows bats are wooden; no rule said so. UK/Australia audience, follows 052's cricket loophole.",
+  "dialogue": "Character lines are short paraphrases of reported exchanges unless a fact below gives the quote.",
+  "scores": {
+   "fact": 5,
+   "arc": 4,
+   "hook": 5,
+   "pace": 4,
+   "craft": 5
+  },
+  "facts": [
+   {
+    "claim": "Perth, Dec 1979, first Test, Australia v England: Dennis Lillee batted on day two with the aluminium 'ComBat', made by his friend Graeme Monaghan's company, meant as a cheap bat for schools and developing countries, half the price of willow.",
+    "source": "Wikipedia 'ComBat'; cricket.com.au"
+   },
+   {
+    "claim": "Fourth ball he drove Ian Botham for three with a loud clang; captain Greg Chappell thought it should have been four and sent Rodney Hogg with wooden bats. England captain Mike Brearley complained the bat was damaging the ball.",
+    "source": "Wikipedia 'ComBat'; cricket.com.au; ESPNcricinfo 'Heavy metal at the WACA'"
+   },
+   {
+    "claim": "Umpires told him to change; he refused; play was held up almost ten minutes until Chappell came out with a willow bat; Lillee threw the metal bat away towards the pavilion.",
+    "source": "ESPNcricinfo; Wikipedia (the Bradman Museum says 15 minutes)"
+   },
+   {
+    "claim": "Lillee had checked that the laws did not require bats to be wood. The laws were then changed: 'The blade of the bat shall be made of wood' (1980 Code, in force 1 April 1980).",
+    "source": "cricket.com.au; 1980 Code Law 6, Association of Cricket Statisticians and Historians; The Press (NZ) 23 Apr 1980"
+   },
+   {
+    "claim": "Sales rose sharply for a few months; both teams signed the bat and Brearley wrote 'Good luck with the sales'.",
+    "source": "Wikipedia 'ComBat'; ESPNcricinfo; cricket.com.au"
+   }
+  ]
+ }
+}
