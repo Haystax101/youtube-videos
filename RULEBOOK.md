@@ -76,8 +76,10 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 - **Sets as detailed as Ricks Clips:** baked in Blender (`prototypes/blender-sets/`), or built from the 166-model pack; reuse before you build.
   Dense, angular, bright, layered at every distance. Very detailed models are fine; anything that looks wrong or unfinished is not. No real car
   brands or company logos.
-- **Something visibly happens in every shot.** "clearly it's the lack of motion which is holding us back" (28 Dec). Every hold gets a slow arc, push or
-  track, about 5 degrees a second. Nearly still frames: aim under 25%, never over 40% (ours) *(check)*. A locked camera on moving people still counts as still.
+- **Something visibly happens in every shot.** "clearly it's the lack of motion which is holding us back" (28 Dec). The check
+  counts "characters and [props], not just camera" (29 Dec): quiet time, when no person or prop moves and the camera only drifts, aims for
+  under 20% and is never over 30%, and a quiet stretch over 3 s needs a reason (ours) *(check)*. Parts of the frame may stand still. Holds still get a slow arc, push or
+  track, about 5 degrees a second, but a drifting camera alone doesn't count: someone has to do something.
 - **Every narrated action gets its own shot of it happening**, face toward the camera, nothing in the way, people big in frame (4 Dec).
 - **Characters move all the time** and act; they never stand like statues.
 - **Camera:** glides between subjects, 5-frame crossfades for a new time or place, snap zooms on key words. No whip cuts, ever *(check)*. **Blurred
@@ -106,7 +108,7 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 ## 9. World of How and Moss Films
 - Title test: would a stranger get it, and want it, from the title alone? One impossible moment, one held question.
 - Keep at least 6 checked stories ahead in `writing/sports-shortlist.md`; check `episodes/` and `writing/fish-used.md` so nothing repeats.
-- Take the arms from `python3 pipeline/experiments.py assign N` and record them in `experiment.vars` with `channel`, `length_s`, `still_pct` and the
+- Take the arms from `python3 pipeline/experiments.py assign N` and record them in `experiment.vars` with `channel`, `length_s`, `quiet_pct` and the
   content variables in `writing/experiments.json`. 3-6 tests at once.
 - The Fish fact list is private: never in this public repo. A story from it says "Fact rabbit-hole inspired by No Such Thing As A Fish (episode #N)."
 - The batch 046-055 is judged at 3,600 views by day 7; if none passes, change the idea, not the look.
@@ -116,7 +118,7 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 - The trick is on screen by 0:20, with no admin or backstory before it. At most 3 big numbers. One home set, at most 3 other places, and a hero prop or
   screen that shows the trick, the score and the stakes.
 - Bright and saturated, big faces at emotional beats. Calm camera: slow arcs and glides, shots of 1.5 s or more, never shakes. Calm is not still:
-  the motion rule applies, and 026-029 measured 82-86% nearly still.
+  the motion rule applies, and in 026-029 nothing happened for 37-48% of the time.
 - Two or three signature sounds from the story's own world, growing as it goes, and near-silence before the turn.
 - "Further listening: Darknet Diaries, episode N" in the description when it gave the lead. A security tip only where it fits.
 - Its own tests are in `writing/sluth-experiments.json`. The `look` and `length` tests there are over (george chose the goalie style on 28 Dec; no target length).
@@ -136,6 +138,6 @@ unposted; "up to 3 a day"; generic calls to action; generated thumbnails.
 
 ## 13. Changing a rule
 1. george says something new: change the rule HERE, in place, with the date and his words if they are short. Delete what it replaces and add it to section 12.
-2. If it can be checked, change `tools/check_rules.py` or `tools/qa.py` and `tools/tests/test_rules.py` in the same commit.
+2. If it can be checked, change `tools/check_rules.py` or `tools/qa.py` and its test in `tools/tests/` in the same commit.
 3. Say the rule once. Other files point here. Scheduled prompts hold no copies of rules, and project memory only the headlines.
 4. Unsure which of two instructions is current? The newest one from george wins. If you can't tell, ask him.

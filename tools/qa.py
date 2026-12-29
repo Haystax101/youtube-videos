@@ -22,8 +22,9 @@ Checks (each one PASS / WARN / FAIL):
   silence    ffmpeg silencedetect: dead air of 1.2 s+ inside the video
   balance    if EP/voice.wav exists: narration vs everything else under it (want >= 8 LU louder)
   length     portrait videos: warn outside 20-180 s (no target: as long as the story needs, george 28 Dec)
-  motion     tools/check_still.py on Shorts: share of nearly still frames (george, 28 Dec: "lack of motion ... is holding us back");
-             aim under 25 %, WARN above it, FAIL above 40 % on Shorts from the rulebook on (thresholds are Claude's)
+  motion     tools/check_still.py on Shorts: share of the time when no person or prop moves and the camera does not travel (george, 29 Dec:
+             count characters and props, "not just camera"); aim under 20 %, WARN above it or on a quiet stretch over 3 s, FAIL above 30 % on
+             Shorts from the rulebook on (thresholds are Claude's, from 21 of our videos); the quiet moments are drawn in EP/qa/quiet.jpg
   rules      tools/check_rules.py: the RULEBOOK.md rules a script, page or mix can break (opening, sources, ending, voices, music,
              banned recordings, moving mouths); FAIL from episodes/065 and episodes/dark/031 on, WARN before
   continuity tools/set_check.cjs on the page (--page, or the one .html in EP_DIR; needs window.SETCHECK)
@@ -201,9 +202,10 @@ new_short = bool(ep) and check_rules.enforced(ep)
 if ep and H > W and check_rules.where(ep):
     try:
         import check_still
-        pct, runs = check_still.still_share(video_for_rest)
-        long_runs = ', '.join(f'{a_}-{b_}s' for a_, b_ in sorted(runs, key=lambda r_: r_[0] - r_[1])[:6])
-        add('motion', 'PASS' if pct <= 25 else ('FAIL' if pct > 40 and new_short else 'WARN'), f'{pct}% nearly still frames (aim under 25, at most 40): record as experiment.vars.still_pct' + (f'; longest still stretches {long_runs}: give those holds a slow arc, push or track' if pct > 25 and long_runs else ''))
+        r_, F_, mv_ = check_still.check(video_for_rest); v_ = check_still.verdict(r_)
+        if v_ != 'PASS': check_still.sheet(video_for_rest, r_, F_, mv_, os.path.join(out_dir, 'quiet.jpg'))
+        add('motion', 'WARN' if v_ == 'FAIL' and not new_short else v_, f"nothing happens for {r_['quiet_pct']}% of the time (aim under {check_still.AIM}, at most {check_still.LIMIT}), longest quiet stretch {r_['longest']} s: record as experiment.vars.quiet_pct"
+            + ('' if v_ == 'PASS' else '; make someone or something move at ' + ', '.join(f'{a_}-{b_}s' for a_, b_ in r_['runs'][:6]) + ' (quiet.jpg)'))
     except ImportError: add('motion', 'FAIL' if new_short else 'WARN', 'not measured: pip install opencv-python-headless (setup.sh does it)')
     broken = check_rules.check(ep)
     add('rules', 'FAIL' if any(l_ == 'FAIL' for l_, _ in broken or []) else ('WARN' if broken else 'PASS'), ' | '.join(t_ for _, t_ in broken) if broken else 'follows every RULEBOOK.md rule the script, page and mix can be checked for')
