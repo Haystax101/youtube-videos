@@ -21,7 +21,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          grep -E '^prototypes/[a-z0-9/_-]+\.py [a-z0-9]+ [0-9,:-]+ [0-9]+ [0-9]+$' blender-request.txt | head -20 > /tmp/l
+          grep -E '^(prototypes|episodes)/[a-z0-9/_-]+\.py [a-z0-9]+ [0-9,:-]+ [0-9]+ [0-9]+$' blender-request.txt | head -60 > /tmp/l
           test -s /tmp/l
           echo "jobs=$(jq -Rnc '[inputs]' /tmp/l)" >> "$GITHUB_OUTPUT"
           gh release create "frames-$GITHUB_RUN_ID" --prerelease --title "Frames $GITHUB_RUN_ID" --notes "Temporary render frames"
@@ -31,6 +31,7 @@ jobs:
     timeout-minutes: 340
     strategy:
       fail-fast: false
+      max-parallel: 12
       matrix:
         job: ${{ fromJson(needs.plan.outputs.jobs) }}
     steps:

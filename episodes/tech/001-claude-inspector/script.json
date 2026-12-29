@@ -1,0 +1,32 @@
+{
+ "title": "The Claude App Had a Secret Inspector Hiding Inside",
+ "style": "dark robots with cinematic close-ups", "narrator_engine": "chatterbox",
+ "voices": {"narrator": "am_michael", "engineer": "am_eric"},
+ "music": {"mood": "none"}, "cb_speed": 1.12, "tail": 0.8, "pronounce": {},
+ "beats": [
+  {"id": "hook", "hold": 0.05, "lines": [{"text": "The Claude app had a secret inspector hiding inside it."}]},
+  {"id": "checks", "hold": 0.05, "lines": [{"text": "It could check your antivirus, your network, even count your key presses."}]},
+  {"id": "banned", "hold": 0.05, "lines": [{"text": "A developer gets suspicious after two of their Claude accounts are banned."}]},
+  {"id": "vault", "hold": 0.05, "lines": [{"text": "On Christmas Day, they find a locked file buried in the app."}]},
+  {"id": "key", "hold": 0.05, "lines": [{"text": "About thirty seconds after you log in, Anthropic's servers send the key."}]},
+  {"id": "spyware", "hold": 0.05, "lines": [{"text": "Critics call it spyware. So what was it really looking for?"}]},
+  {"id": "clones", "hold": 0.05, "lines": [{"text": "You see, some people make Claude accounts in bulk, then sell them to users who've been banned."}]},
+  {"id": "print", "hold": 0.05, "lines": [{"text": "So the inspector takes your computer's fingerprint, to spot one machine posing as lots of people."}]},
+  {"id": "switch", "hold": 0.05, "lines": [{"text": "But there was no switch to turn it off."}]},
+  {"id": "engineer", "hold": 0.05, "lines": [{"speaker": "engineer", "text": "It didn't read your chats, and we've turned off the test.", "cb_exaggeration": 0.5}]},
+  {"id": "tenth", "hold": 0.05, "lines": [{"text": "Anthropic says it tested fewer than one in ten personal accounts, and it's deleting the data."}]},
+  {"id": "caught", "hold": 0.05, "lines": [{"text": "In the end, it was the inspector who got inspected."}]},
+  {"id": "question", "hold": 0.0, "lines": [{"text": "So was it fair security, or spyware?"}]}
+ ],
+ "experiment": {
+  "cta": "pick_side",
+  "openings_considered": ["PICK: The Claude app had a secret inspector hiding inside it.", "Someone opened the Claude app on Christmas Day, and found an inspector living inside it.", "Your AI app was counting your key presses, and it never said so."],
+  "facts": [
+   {"claim": "Two accounts of the developer WJZ-P were banned before they started digging; module counted key presses and clicks for five seconds, not which keys", "source": "https://news.sulat.com/2026/12/28/claude-desktop-device-check/"},
+   {"claim": "Inspected on Christmas Day; encrypted umber-finch.bin decrypted via Anthropic's servers about 30 seconds after log-in; critics called it spyware", "source": "https://gizmodo.com/anthropic-pulls-hidden-spyware-module-from-claude-desktop-after-backlash-2000857174"},
+   {"claim": "Test aimed at bulk-created accounts resold to banned users; under 10% of personal accounts that used Claude Desktop, 15-27 Dec; device identifiers hashed; chats and typing not collected; data being deleted", "source": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude"},
+   {"claim": "No personal opt-out; the key unlocked the hidden program", "source": "https://www.unite.ai/liteloadercc-verifies-umber-finch-removal-from-claude-desktop/"},
+   {"claim": "Quote: It didn't read your chats and we've turned off the test (Addy Osmani, X, 27 Dec)", "source": "https://x.com/addyosmani/status/2137276318526148657"}
+  ]
+ }
+}

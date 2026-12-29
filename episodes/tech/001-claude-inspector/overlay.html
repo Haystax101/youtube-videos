@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=../../../prototypes/dark-styles/base.css><style>html,body{background:transparent}
+#g{position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,rgba(5,6,7,.34) 72%,rgba(5,6,7,.7))}
+#c{bottom:350px;font-size:82px;height:180px;display:flex;align-content:flex-start;justify-content:center;flex-wrap:wrap;gap:0 .24em;text-shadow:0 2px 26px rgba(0,0,0,.9)}
+#t{position:absolute;left:80px;right:80px;top:215px;text-align:center;text-shadow:0 2px 20px #000}#t b{display:block;font-weight:700;font-size:64px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}#t i{display:block;margin-top:10px;font-style:normal;font-weight:500;font-size:36px;color:#B9BFB8}</style>
+<div id=g></div><div id=t><b></b><i></i></div><div id=c class=cap></div>
+<script>
+const HOT='secret inspector antivirus network key presses two banned christmas locked thirty log send spyware really bulk sell fingerprint one machine switch chats off ten deleting inspected fair'.split(' '),nm=s=>s.toLowerCase().replace(/[^a-z']/g,'');let C=[],J,B={};
+window.load=j=>{J=j;for(const b of j.beats){B[b.id]=b;let g=[],n=0;const fl=()=>{if(g.length)C.push(g);g=[];n=0};b.words.forEach((w,i)=>{if(g.length&&(n+w.w.length>25||g.length>=5))fl();g.push(w);n+=w.w.length+1;if(/[,.?]$/.test(w.w)&&g.length>1)fl()});fl()}
+ for(let i=1;i<C.length;i++)if(C[i].length==1&&!/[,.?]$/.test(C[i-1].at(-1).w)){C[i].unshift(C[i-1].pop())}};
+const w=(b,x)=>B[b].words.find(k=>nm(k.w).startsWith(x)).s,o=(t,a,b)=>Math.min(1,Math.max(0,Math.min((t-a)/.15,(b-t)/.12)));
+window.draw=t=>{const c=document.getElementById('c');c.innerHTML='';let i=C.findIndex((g,n)=>t>=g[0].s-.03&&t<(C[n+1]?C[n+1][0].s-.03:1e9));if(i>=0&&t<C[i].at(-1).e+.9)for(const k of C[i]){const s=document.createElement('span');s.textContent=k.w.replace(/[.,]$/,'');const u=Math.min(1,Math.max(0,(t-k.s+.04)/.12)),e=1-(1-u)**3;s.style.cssText=`opacity:${e};transform:translateY(${(1-e)*16}px);${HOT.includes(nm(k.w))?'color:var(--a)':''}`;c.append(s)}
+ const T=[['vault',w('vault','christmas'),1e9,'25 December','Claude Desktop, unpacked by a developer'],['key',B.key.s,w('key','send'),()=>'0:'+String(Math.round(30*(1-Math.min(1,Math.max(0,(t-B.key.s-.1)/(w('key','send')-B.key.s-.4)))))).padStart(2,'0'),'after you log in'],['spyware',B.spyware.s+.1,w('spyware','so')-.05,'“shipping actual spyware”','Nadim Kobeissi, software security researcher, on X'],['engineer',B.engineer.s,1e9,'Addy Osmani','Anthropic engineer, on X. Real quote, AI voice'],['tenth',w('tenth','fewer'),1e9,'Fewer than 10%','of Free, Pro, Max and Ultra accounts on Claude Desktop']];
+ const el=document.getElementById('t');el.style.opacity=0;for(const [b,a,z,h,s] of T){const n=J.beats.findIndex(k=>k.id==b),e=Math.min(z,J.beats[n+1].s-.04);if(t>=a&&t<e){el.style.opacity=o(t,a,e);el.children[0].textContent=typeof h=='function'?h():h;el.children[1].textContent=s}}};
+</script>
