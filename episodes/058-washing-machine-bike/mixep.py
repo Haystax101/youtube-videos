@@ -1,12 +1,14 @@
-"""Voice + recorded CC0 sound design for "This tennis match lasted three days and broke the scoreboard" (057, Isner v Mahut,
-Wimbledon 2010). NO MUSIC (george 28 Dec): effects and ambience only, so a bed runs under every beat (the small outside grass
-court by day, dusk and night, the scoreboard technician's platform, a committee room, a family living room, today's stadium).
-Every visible stroke gets a recorded tennis thock (and the player's effort grunt), the ball's bounce, the crowd's applause / oohs;
-digit flips on the scoreboard, a glitch and power-down at 47-47 and again at the end, covers dragged at night, the chant surge
-(muffled, no words) with unison clap-stamps on "we want more", the winning roar, a clock ticking ever faster, calendar pages
-tearing, dice and pizza boxes, the TIE BREAK slam, and a whoosh on each blur flight (times mirrored from shots_a.js/shots_b.js).
-Extra CC0 Freesound previews come from SFX_EXTRA (colon-separated roots: /tmp/sfx057 for 057's tennis, crowd, tarp, dice, box,
-ticking and flap sounds (sources.txt), /tmp/sfx056, /tmp/sfx047); a folder missing everywhere is skipped.
+"""Voice + recorded CC0 sound design for "This man broke a world record on a washing machine bike" (058, Graeme Obree,
+1993-96). NO MUSIC (george 28 Dec): effects and ambience only, so a bed runs under every beat (the indoor velodrome, the team's
+wind-tunnel lab, a tenement kitchen at night, a hotel room, the championship hall, a baking tent, an Edinburgh museum gallery).
+Whenever someone rides: the chain's whirr, the wheel's spin and a tonal tyre hum on the boards, rising and falling with the
+rider's speed; board digit flips and clunks, a stopwatch, crowd cheers and the record roars, banknotes in the tunnel, the
+washing machine door and drum, the bearing's clink, a hacksaw, the hotel flip clock and morning birds, two BANNED stamp slams
+(plus the toaster one), the rule book slam, the countdown board's ticks, podium applause, the finger wag, page turns, the
+toaster pop, the judges' gasp (a recorded crowd "ooh"), museum hush and footsteps, and a whoosh on each blur flight (times
+mirrored from shots_a.js/shots_b.js). Extra CC0 Freesound previews come from SFX_EXTRA (colon-separated roots: /tmp/sfx058 for
+058's bike, tunnel, kitchen, washer, bearing, hacksaw, book, toaster, museum... (sources.txt with titles), /tmp/sfx057 (crowd
+ooh/roar/applause, stadium, flap, ticking), /tmp/sfx056, /tmp/sfx047); a folder missing everywhere is skipped.
 Levels as 045: effects 0.24*tanh(fx*0.15/0.24) under the narration, beds x0.55, CUE scales all cues; the music stem (score.py writes
 silence) is mixed at exactly 0. Recordings come from the runners' library (SFX_ROOT, release sfx-v1 via EP/assets.txt), picked
 by duration rank (0 = longest: ambiences; -1 = shortest: single hits) and hits by their loudest moment, never by file name; a
@@ -48,9 +50,27 @@ def vlevel(x):   # the voice's gated mean level in dB (400 ms blocks, quiet bloc
 # the Kokoro draft and the Chatterbox voice come at different levels (peak-normalised): set the voice to one reference
 # level (-22 dB, as 030's) so the template music and effect levels always sit the same distance under it
 voice = deess(voice, share=0.3, depth=0.6) * 10 ** ((-22.0 - vlevel(voice)) / 20)   # a firmer de-ess (as 036)
+def dehiss(x, lo=4800.0, W=None):   # 058: a long sibilant run ("tunnels, scientists") reads as static to tools/hiss_scan.py
+    # (>= 4 windows of 0.25 s with a flat 5-12 kHz band): find such runs (3+ windows) and dip the 4.8 kHz+ band there, smoothly
+    W = W or int(0.25 * SR); f = np.fft.rfftfreq(W, 1 / SR); hi = (f > 5000) & (f < 12000); fl = []
+    for i in range(0, len(x) - W, W):
+        X = np.abs(np.fft.rfft(x[i:i + W] * np.hanning(W))) + 1e-12; P = X ** 2
+        fl.append(np.sqrt(np.mean(x[i:i + W] ** 2)) > 3e-4 and P[hi].sum() / P.sum() > 0.025 and np.exp(np.mean(np.log(X[hi]))) / np.mean(X[hi]) > 0.42)
+    g = np.ones(len(x)); j = 0; nrun = 0
+    while j < len(fl):
+        k = j
+        while k < len(fl) and fl[k]: k += 1
+        if k - j >= 3: g[max(0, j * W - W // 2):min(len(x), k * W + W // 2)] = 0.3; nrun += 1
+        j = max(k, j + 1)
+    if nrun:
+        k = int(0.06 * SR); g = np.convolve(g, np.ones(k) / k, 'same'); X = np.fft.rfft(x); fr = np.fft.rfftfreq(len(x), 1 / SR)
+        hb = np.fft.irfft(X * np.clip((fr - lo * 0.8) / (lo * 0.2), 0, 1), len(x)); x = (x - hb) + hb * g
+        print('dehiss: dipped the sibilant band in', nrun, 'run(s)')
+    return x
+voice = dehiss(voice)
 def pad(x): return np.pad(x, (0, max(0, N - len(x))))[:N]
 fx = np.zeros(N + 12 * SR)
-CUE = 0.62  # all cue gains (057: 0.86 for ~9 LU on the Chatterbox take; 056: 0.64 for ~9 LU on the Chatterbox take (0.55 on the Kokoro draft); 047: 0.75 for ~9 LU; 046: 0.7 for a ~9 LU (QA balance; ~13 LU on the stems) voice gap with no music): tools/qa.py wants the voice >= 8 LU over music + effects (045: music 0.033 for ~9 LU)
+CUE = 0.54  # all cue gains (058: 0.54 for ~9 LU on the Chatterbox take; 057: 0.86 for ~9 LU on the Chatterbox take; 056: 0.64 for ~9 LU on the Chatterbox take (0.55 on the Kokoro draft); 047: 0.75 for ~9 LU; 046: 0.7 for a ~9 LU (QA balance; ~13 LU on the stems) voice gap with no music): tools/qa.py wants the voice >= 8 LU over music + effects (045: music 0.033 for ~9 LU)
 def place(clip, at, g=1.0):
     if clip is None or at is None: return
     clip = np.asarray(clip)
@@ -68,7 +88,7 @@ def band(x, lo=0, hi=SR / 2):   # FFT band limit with soft edges (keeps beds out
     w = np.clip((f - lo * 0.7) / max(1, lo * 0.3), 0, 1) if lo else np.ones_like(f)
     w *= np.clip((hi * 1.3 - f) / (hi * 0.3), 0, 1); return np.fft.irfft(X * w, len(x))
 MISSING = set(); FELLBACK = set(); _rank = {}
-XL = [Sfx(SR, seed=56 + j, root=r.rstrip('/')) for j, r in enumerate(os.environ.get('SFX_EXTRA', '/tmp/sfx057:/tmp/sfx056:/tmp/sfx047').split(':')) if r and os.path.isdir(r)]
+XL = [Sfx(SR, seed=56 + j, root=r.rstrip('/')) for j, r in enumerate(os.environ.get('SFX_EXTRA', '/tmp/sfx058:/tmp/sfx057:/tmp/sfx056:/tmp/sfx047').split(':')) if r and os.path.isdir(r)]
 def ranked(folder):   # the folder's files, longest first (the same rule picks alike on any machine's library)
     if folder not in _rank:
         fs = next((l.files(folder) for l in [lib] + XL if l.files(folder)), [])
@@ -573,182 +593,244 @@ def fastclock(a, b, g, p0=0.25, p1=0.06, f=(2300.0, 1900.0)):   # a clock tickin
     while t < b - 0.02:
         k = (t - a) / max(0.1, b - a); place(tick(f[j % 2]), t, g); place(knock(900, 0.03), t, 0.3 * g); t += p0 + (p1 - p0) * k; j += 1
 
+# ======================= 058 "This man broke a world record on a washing machine bike" (Graeme Obree, 1993-96) =======================
+# NO MUSIC (george 28 Dec): effects and ambience only, a bed under every beat: the indoor velodrome (crowd murmur, hall hum, cheers
+# that follow the shot's crowd level), the team's wind-tunnel lab (fan roar, tunnel air), a Scottish tenement kitchen at night
+# (fridge hum, distant street), a Norwegian hotel room (room tone, morning birds), the championship hall (hushed murmur, hum), a
+# baking-contest tent, a museum gallery in Edinburgh (room hush, soft footsteps). Whenever someone rides: the chain's whirr, the
+# wheel's spin and a tonal tyre hum on the wooden boards, all rising and falling with the rider's speed. Extra CC0 Freesound
+# previews in /tmp/sfx058 (chain, wheel, tunnel, notes, stopwatch, kitchen, washer, scrape, bearing, hacksaw, book, toaster, museum,
+# pageturn, swish, dawn, cheers; sources.txt with titles). Shot timing mirrors shots_a.js / shots_b.js (the same word keys,
+# fallbacks and fit() shot bounds), so every slam, flip and flight lands on its frame.
+SPEED = 14.3   # m/s, shots_a.js SPEED (51.6 km in an hour)
+def vride(a, b, g, vf=None, seed=0, far=0.0, ge=None, start=None):   # a rider on the boards: chain whirr + wheel spin + tonal tyre hum
+    # vf(t) = speed (m/s), pitch and level follow it; ge(t) = an extra gain envelope (a pass-by); far = a wide / distant view
+    if b - a < 0.15: return
+    n = int((b - a) * SR); t = a + np.arange(n) / SR
+    v = np.full(n, SPEED) if vf is None else np.array([vf(x) for x in t[::240]]).repeat(240)[:n]
+    if len(v) < n: v = np.pad(v, (0, n - len(v)), mode='edge')
+    r = np.clip(v / SPEED, 0.05, 1.4); lvl = r ** 1.4
+    rng = np.random.default_rng(seed + 5800); out = np.zeros(n)
+    for folder, which, gg, lo, hi in (('chain', seed % 2, 0.55, 150, 4500), ('wheel', 0, 0.6, 40, 3500)):
+        x = F(folder, which)
+        if x is None or len(x) < SR: continue
+        x = norm(band(x, lo, hi)); s0 = (rng.uniform(1, max(1.5, len(x) / SR - 2)) if start is None else start) * SR
+        idx = (s0 + np.cumsum(0.85 + 0.25 * r)) % (len(x) - 1); out += gg * np.interp(idx, np.arange(len(x)), x)
+    f = 19.0 * v; ph = np.cumsum(f) / SR   # the tyre on the board joints (~270 Hz at full speed), a few harmonics, wobbling
+    hum = sum(np.sin(2 * np.pi * h * ph + h) / h ** 1.3 for h in range(1, 6)) * (1 + 0.25 * np.sin(2 * np.pi * 1.7 * t))
+    out += 0.12 * norm(band(hum, 60, 1600))
+    out *= lvl * (1 - 0.5 * far)
+    if ge is not None: out *= np.array([ge(x) for x in t[::240]]).repeat(240)[:n] if n > 240 else 1
+    out = band(out, 40, 4500 - 2200 * far); place(fade(out, 0.12, 0.15), a, g)
+def passby(at, g, seed=0, dur=1.0):   # a rider sweeping past the lens: a short airy whoosh peaking on him
+    whoosh(at - dur * 0.3, 0.5 * g, seed % 3, dur, 4200)
+def velo(a, b, g=1.0, cheer=0.3, fill=0.85, start=0.0):   # the indoor velodrome: crowd murmur round the banked track, the hall's
+    # hum, a cheer layer as loud as the shot's crowd (S_ crowd.cheer)
+    if b <= a: return
+    bedf('stadium', 1, a, b, 0.55 * g * (0.5 + 0.5 * fill), 120, 3500, start, 0.35); bedf('crowd', 1, a, b, 0.4 * g * fill, 120, 3200, start + 7, 0.35)
+    bedf('hum', 1, a, b, 0.22 * g, 60, 900, start, 0.35)
+    if cheer > 0.05: bedf('cheers', 0, a, b, 0.75 * g * cheer, 150, 3500, start + 2, 0.35)
+def lab(a, b, g=1.0, start=0.0):   # the team's wind-tunnel lab: the big fan's roar, the tunnel air, a lab hum, keyboards
+    bedf('tunnel', 0, a, b, 0.85 * g, 50, 3500, start, 0.3); bedf('tunnel', 3, a, b, 0.55 * g, 80, 4200, start, 0.3)
+    bedf('hum', 1, a, b, 0.2 * g, 60, 1500, start, 0.3)
+def kitchenN(a, b, g=1.0, start=0.0):   # the tenement kitchen at night: fridge hum, the quiet room, a distant street, a wall clock
+    bedf('kitchen', 1, a, b, 0.6 * g, 60, 3500, start, 0.3); bedf('hum', 2, a, b, 0.35 * g, 60, 600, start + 5, 0.3)
+    bedf('street', 0, a, b, 0.22 * g, 100, 1200, start + 30, 0.3); clock(a + 0.2, b, 0.07 * g, 1.0)
+def streetN(a, b, g=1.0, start=0.0):   # outside the tenement at night: a distant street, a breeze
+    bedf('street', 1, a, b, 0.6 * g, 100, 2500, start, 0.3); bedf('wind', 2, a, b, 0.3 * g, 80, 1500, start, 0.3)
+def hotel(a, b, g=1.0, m=None, start=0.0):   # the hotel room: room tone and a hum at night; morning birds come up with m(t) (0..1)
+    bedf('roomtone|hum', 0, a, b, 0.55 * g, 60, 1500, start, 0.3); bedf('hum', 2, a, b, 0.2 * g, 60, 600, start, 0.3)
+    if m is not None:
+        x = sl('dawn', 1, 4.0, b - a + 0.1, 0.05, 0.3)
+        if x is not None:
+            e = np.array([m(a + i / SR) for i in range(0, len(x), 240)]).repeat(240)[:len(x)]
+            place(norm(band(x, 900, 4500)) * np.pad(e, (0, len(x) - len(e)), mode='edge'), a, 0.6 * g * 0.55)
+def hall(a, b, g=1.0, start=0.0):   # the championship hall: a hushed murmur, the hall's hum, a far crowd through the walls
+    bedf('crowd', 2, a, b, 0.5 * g, 150, 3000, start, 0.3); bedf('hum', 0, a, b, 0.3 * g, 60, 900, start, 0.3)
+    bedf('stadium', 0, a, b, 0.25 * g, 100, 900, start + 20, 0.3)
+def tent(a, b, g=1.0, start=0.0):   # the baking-contest tent: a small murmuring audience, birds outside, a breeze on the canvas
+    bedf('crowd', 3, a, b, 0.5 * g, 150, 3000, start, 0.3); bedf('birds', 1, a, b, 0.25 * g, 900, 4500, start + 12, 0.3)
+    bedf('wind', 3, a, b, 0.2 * g, 80, 1200, start, 0.3)
+def museum(a, b, g=1.0, start=0.0):   # the Edinburgh gallery: the big room's hush (murmur kept under 1.6 kHz: no words), soft footsteps
+    bedf('museum', 0, a, b, 0.75 * g, 100, 1600, start, 0.4); bedf('museum', 1, a, b, 0.4 * g, 150, 4000, start, 0.4)
+    bedf('roomtone|hum', 0, a, b, 0.25 * g, 60, 1200, start + 10, 0.4)
+def at_(folder, which, start, at, g, dur, lo=80, hi=4500, fi=0.005, fo=0.15):   # a slice of a recording from `start` s, placed at `at`
+    x = sl(folder, which, start, dur, fi, fo)
+    if x is not None: place(band(x, lo, hi), at, g)
+def slam(at, g, seed=0):   # a BANNED stamp slam: a recorded rubber stamp on a heavy desk thud and a wooden knock, a low impact
+    hitf('stamp', (-1, -2)[seed % 2], at, 0.95 * g, 0.4, 80, 4500, pre=0.01); place(thump(80 - 6 * seed, 0.35), at, 0.75 * g)
+    place(knock(230, 0.15), at, 0.4 * g); hitf('impact', -1 - seed % 2, at, 0.35 * g, 0.35, 50, 3000, pre=0.01)
+def bookslam(at, g):   # the rule book slammed flat on the jury table: a recorded hardcover hitting a table, a big low thud
+    hitf('book', 0, at, 1.0 * g, 0.6, 60, 4500, pre=0.02); place(thump(70, 0.4), at, 0.8 * g); place(knock(170, 0.2), at, 0.4 * g)
+def pageturn(at, g, which=0): hitf('pageturn', which, at, 0.7 * g, 0.55, 250, 4500, pre=0.03)
+def swish_(at, g, r=1.0): hitf('swish', 0, at, 0.5 * g, 0.5, 200, 4500, r=r, pre=0.15)
+def stopw(a, b, g, r=1.0, start=10.0):   # a stopwatch ticking (a recorded mechanical stopwatch, sped up by r)
+    x = sl('stopwatch', 0, start, (b - a) * r + 0.1, 0.05, 0.1)
+    if x is not None: place(fade(norm(band(rate(x, r) if r != 1 else x, 400, 4500), 0.2)[: int((b - a) * SR)], 0.05, 0.1), a, g)
+def clunk(at, g, f=1.0):   # a big lap board / distance board digit change: a split-flap clack and a heavy panel clunk
+    flap(at, g, 1, 0.06, int(at * 10)); place(thump(110 * f, 0.15), at, 0.45 * g); place(knock(420 * f, 0.08), at, 0.3 * g)
+
 # ---- shot timing (from shots_a.js)
-T = dict(for0=wtj(0, 'for', 0.29), these0=wtj(0, 'These', 0.49), had0=wtj(0, 'had', 0.6), rules0=wtj(0, 'rules', 0.78), wouldnt0=wtj(0, "wouldn't", 0.84),
-         let0=wtj(0, 'let', 0.87), it0=wtj(0, 'it', 0.9, 2), end0=wtj(0, 'end', 0.93), b1=B_(1), six1=wtj(1, 'six', 0.42), but1=wtj(1, 'but', 0.56),
-         to1=wtj(1, 'to', 0.68), two1=wtj(1, 'two', 0.8), b2=B_(2), six2=wtj(2, 'six', 0.13), tie2=wtj(2, 'tie', 0.25), settles2=wtj(2, 'settles', 0.31),
-         But2=wtj(2, 'But', 0.42), final2=wtj(2, 'final', 0.6), no2=wtj(2, 'no', 0.71), break2=wtj(2, 'break', 0.76, 2), You2=wtj(2, 'You', 0.81), b3=B_(3),
-         Nicolas3=wtj(3, 'Nicolas', 0.19), small3=wtj(3, 'small', 0.46), nobody3=wtj(3, 'nobody', 0.79), b4=B_(4), dark4=wtj(4, 'dark', 0.38),
-         ball4=wtj(4, 'ball', 0.58), Theyll4=wtj(4, "They'll", 0.67), b5=B_(5), Ten5=wtj(5, 'Ten', 0.45), Twenty5=wtj(5, 'Twenty', 0.62),
-         Thirty5=wtj(5, 'Thirty', 0.8), b6=B_(6), seven6=wtj(6, 'seven', 0.1), freezes6=wtj(6, 'freezes', 0.37), never6=wtj(6, 'never', 0.61),
-         high6=wtj(6, 'high', 0.92), b7=B_(7))
-B0 = fit([0, T['for0'] - 0.05, T['these0'] - 0.05, T['rules0'] - 0.05, T['b1']]); B1 = fit([T['b1'], T['six1'] - 0.05, T['to1'] - 0.05, T['b2']])
-B2 = fit([T['b2'], T['tie2'] - 0.05, T['But2'] - 0.05, T['final2'] - 0.05, T['You2'] - 0.05, T['b3']])
-B3 = fit([T['b3'], T['Nicolas3'] - 0.05, T['small3'] - 0.05, T['nobody3'] - 0.05, T['b4']]); A5A = T['b5'] - T['b4'] >= 3 * 1.2 + 0.15
-B4 = fit([T['b4'], T['dark4'] - 0.05, T['Theyll4'] - 0.05, T['b5']]) if A5A else fit([T['b4'], T['Theyll4'] - 0.05, T['b5']]); iB = 1 if A5A else 0
-B5 = fit([T['b5'], max(T['Twenty5'] - 0.05, T['b5'] + 2.6), T['b6']])
+T = dict(made0=wtj(0, 'made', 0.41), washing0=wtj(0, 'washing', 0.5), machine0=wtj(0, 'machine', 0.57), And0=wtj(0, 'And', 0.65), ban0=wtj(0, 'ban', 0.87),
+         twice0=wtj(0, 'twice', 0.93), b1=B_(1), hour1=wtj(1, 'hour', 0.17), Ride1=wtj(1, 'Ride', 0.4), one1=wtj(1, 'one', 0.65), alone1=wtj(1, 'alone', 0.75),
+         b2=B_(2), fortunes2=wtj(2, 'fortunes', 0.15), Carbon2=wtj(2, 'Carbon', 0.47), wind2=wtj(2, 'wind', 0.67), scientists2=wtj(2, 'scientists', 0.85),
+         b3=B_(3), had3=wtj(3, 'had', 0.29), money3=wtj(3, 'money', 0.51), So3=wtj(3, 'So', 0.63), built3=wtj(3, 'built', 0.71), home3=wtj(3, 'home', 0.93),
+         b4=B_(4), washing4=wtj(4, 'washing', 0.29), The4=wtj(4, 'The', 0.46, 2), narrow4=wtj(4, 'narrow', 0.6), his4=wtj(4, 'his', 0.7), knees4=wtj(4, 'knees', 0.79),
+         b5=B_(5), Folded5=wtj(5, 'Folded', 0.29), egg5=wtj(5, 'egg', 0.45), arms5=wtj(5, 'arms', 0.5), so5=wtj(5, 'so', 0.73), wind5=wtj(5, 'wind', 0.79),
+         b6=B_(6), failed6=wtj(6, 'failed', 0.12), He6=wtj(6, 'He', 0.21), morning6=wtj(6, 'morning', 0.4), and6=wtj(6, 'and', 0.47), six6=wtj(6, 'six', 0.64),
+         A6=wtj(6, 'A', 0.8), b7=B_(7))
+B0 = fit([0, T['made0'] - 0.05, T['And0'] - 0.05, T['b1']]); B1 = fit([T['b1'], T['Ride1'] - 0.05, T['alone1'] - 0.05, T['b2']])
+B2 = fit([T['b2'], T['Carbon2'] - 0.05, T['b3']]); B3 = fit([T['b3'], T['So3'] - 0.05, T['b4']])
+B4 = fit([T['b4'], T['washing4'] - 0.05, T['The4'] - 0.05, T['his4'] - 0.05, T['b5']]); B5 = fit([T['b5'], T['Folded5'] - 0.05, T['arms5'] - 0.05, T['so5'] - 0.05, T['b6']])
+B6 = fit([T['b6'], T['He6'] - 0.05, T['and6'] - 0.05, T['A6'] - 0.05, T['b7']])
 CUES = []   # (time, what) for the report
 def cue(t, s): CUES.append((round(t, 2), s))
 
-# ---- [0] HOOK "Try playing one tennis match for three days straight. These two men had to, because the rules wouldn't let it end."
-# A1 frame 1: the tall server mid-toss, contact at 0.5 s, the ball landing in the far box; 59-59 board behind; golden light
-courtbed(0.0, B0[1] + 0.2, 1.0, 'dusk', 1.0, 4.0); place(thump(150, 0.05), 0.06, 0.25)   # (the toss already in the air)
-stroke(0.5, 1.25, 0, True); bnc(0.92, 0.8, 0); ooh(1.0, 0.25); cue(0.5, 'hook serve thock + grunt, bounce 0.92')
-# A1b time-lapse: day/dusk/night/day sky whirl: whooshes sweeping round, the crowd flickering, the board's games rolling 14 -> 59
-t0, t1 = B0[1], B0[2]
-for j in range(3): whoosh(t0 + j * (t1 - t0) / 3, 0.35, j % 2, 0.6, 4500)
-courtbed(t0 - 0.1, t1 + 0.1, 0.8, 'day', 1.0, 20.0); bedf('cheer', 2, t0, t1, 0.5, 150, 3500, 4.0, 0.15, r=1.6)
-rallyfx(t0, t1, [(t0 + 0.1, 'a'), (t0 + 0.52, 'b'), (t0 + 0.95, 'a')], 0.7, 0.5, 10); flaproll(t0 + 0.05, t1 - 0.05, 0.7, 14, 3)
-cue(t0, 'time-lapse whirl: 3 whooshes, sped-up cheer, 14 board flips, rally thocks')
-# A1c the two players slumped on their chairs; the tall one swigs from a bottle; the crowd murmur low
-t0, t1 = B0[2], B0[3]; courtbed(t0 - 0.1, t1 + 0.1, 0.85, 'dusk', 0.8, 34.0); hitf('gulp', -1, t0 + 0.3, 0.35, 0.4, 150, 4000)
-hitf('sheets', 1, T['had0'], 0.25, 0.4, 200, 4000); cue(t0 + 0.3, 'bottle gulp; cloth rustle on "had"')
-# A1d under the board: games flip 60-59, 60-60, 61-60, 61-61 on wouldn't / let / it / end; the rally's ball through the frame
-t0, t1 = B0[3], B0[4]; courtbed(t0 - 0.1, t1 + 0.15, 0.9, 'dusk', 1.0, 40.0)
-rallyfx(t0, t1, [(t0 + 0.1, 'a'), (t0 + 1.05, 'a'), (t0 - 0.4, 'b'), (t0 + 0.6, 'b'), (t0 + 1.5, 'b')], 0.9, 0.2, 20, True, False)
-for k in ('wouldnt0', 'let0', 'it0', 'end0'): flap(T[k], 1.0, 1, 0.06, int(T[k] * 10))
-cue(T['wouldnt0'], 'board flips 60-59 / 60-60 / 61-60 / 61-61')
+# ---- [0] HOOK "How did this man break a world record on a bike made from a washing machine? And why did the officials ban him, twice?"
+# A1 frame 1: the hero racing in the tuck, tracking alongside; the board behind
+t0, t1 = B0[0], B0[1]; velo(0.0, t1 + 0.1, 1.0, 0.35, 0.85, 3.0); vride(0.0, t1 + 0.05, 1.25, seed=0); passby(0.35, 0.6, 0, 0.9)
+bedf('wind', 4, 0.0, t1 + 0.05, 0.35, 150, 2500, 6.0, 0.2)   # the air rushing over him
+cue(0.0, 'hook: velodrome bed, chain whirr + wheel spin + tyre hum at full speed, air over the rider')
+# A1b ('made'): the kitchen at night: the washing machine door swings open on 'washing', the bike pops out beside it on 'machine'
+t0, t1 = B0[1], B0[2]; kitchenN(t0 - 0.05, t1 + 0.05, 1.1, 2.0)
+at_('washer', 0, 1.25, T['washing0'] - 0.1, 0.9, 0.7); place(knock(300, 0.12), T['washing0'] + 0.35, 0.35)   # latch + the door swinging to its stop
+place(pop(380, 0.14), T['machine0'], 0.55); hitf('metal', -1, T['machine0'] + 0.08, 0.35, 0.4, 200, 4500); place(ding(1760, 0.3, 0.7), T['machine0'] + 0.08, 0.15)
+cue(T['washing0'], 'kitchen night bed; washing machine door clunk open on "washing", bike pop + metal rattle + sparkle on "machine"')
+# A1c ('And'): the officials' table by the track: stamp slams on 'ban' and 'twice'
+t0, t1 = B0[2], B0[3]; velo(t0 - 0.05, t1 + 0.1, 0.9, 0.1, 0.85, 20.0); vride(t0, t1, 0.25, seed=1, far=0.8)
+slam(T['ban0'], 1.0, 0); slam(T['twice0'], 1.1, 1); ooh(T['twice0'] + 0.15, 0.2)
+cue(T['ban0'], 'officials table: BANNED stamp slams on "ban" %.2f and "twice" %.2f, small crowd ooh' % (T['ban0'], T['twice0']))
 
-# ---- [1] "In tennis, you win a set by winning six games, but you have to win by two clear games."
-# A2a the high TV angle rally, the tally chips 1-9 popping; A2b fist pump on 'six', NOT YET on 'but'; A2c the other man's serve, 'two'
-courtbed(B1[0] - 0.1, B1[3] + 0.1, 1.0, 'day', 1.0, 50.0); t0, t1 = B1[0], B1[1]
-rallyfx(t0, t1, [(t0 + 0.1, 'a'), (t0 + 0.95, 'a'), (t0 + 1.75, 'a'), (t0 + 0.52, 'b'), (t0 + 1.35, 'b')], 0.8, 0.4, 30)
-for i in range(9): ch = lerp_ = t0 + 0.15 + (T['six1'] - 0.1 - t0 - 0.15) * i / 8; place(pop(520 + 40 * i, 0.09), ch, 0.35); place(tick(2600.0), ch, 0.1)
-place(ding(1568, 0.3, 0.6), T['six1'], 0.2); applause(T['six1'], 1.4, 0.6, 1, 2.0); cheer(T['six1'] + 0.05, 0.35, 1, 1.2)
-place(pop(330, 0.14), T['but1'], 0.45); place(knock(260, 0.1), T['but1'] + 0.05, 0.25)
-t0, t1 = B1[2], B1[3]; TH = min(t0 + 0.75, T['two1'] - 0.1); stroke(TH, 1.0, 40, True)
-place(pop(640, 0.09), T['two1'], 0.4); place(ding(1760, 0.3, 0.7), T['two1'] + 0.08, 0.25); place(ding(2349, 0.3, 0.7), T['two1'] + 0.16, 0.18)
-cue(B1[0], 'rally (TV angle), 9 tally chip pops, ding + applause on "six", low pop on "but", serve thock, double ding WIN BY 2 on "two"')
+# ---- [1] "In cycling, the hour record is simple. Ride as far as you can in one hour, alone, round a track."
+t0, t1 = B1[0], B1[1]; velo(t0 - 0.1, B1[3] + 0.1, 1.0, 0.2, 0.85, 30.0)
+vride(t0, t1, 1.1, seed=2, ge=lambda t: 0.35 + 0.65 * np.exp(-((t - (t0 + 1.0)) / 0.55) ** 2)); passby(t0 + 1.0, 0.9, 1, 1.0)
+clunk(T['hour1'], 0.9)   # the board sets TIME 60:00
+cue(t0 + 1.0, 'A2a: rider sweeps past the low camera under the board (pass-by swell + whoosh), board clunk on "hour"')
+t0, t1 = B1[1], B1[2]; vride(t0, t1, 1.1, seed=3); TE = T['one1'] + 0.4
+stopw(t0 + 0.1, TE, 0.6, 1.6); flaproll(t0 + 0.15, TE - 0.05, 0.6, 10, 2); place(ding(1318, 0.4, 0.8), TE, 0.18)
+cue(t0, 'A2b: tracking alongside, stopwatch ticking fast + digits rolling as the clock runs 60:00 -> 0, ding at %.2f' % TE)
+t0, t1 = B1[2], B1[3]; vride(t0, t1 + 0.05, 0.45, seed=4, far=0.7); bedf('hum', 0, t0, t1 + 0.1, 0.3, 60, 900, 4.0, 0.3)
+cue(t0, 'A2c: high wide, one rider far off on the boards (distant whirr), the big hall hum')
 
-# ---- [2] "Normally, at six all, a quick tie break settles it. But at Wimbledon, the final set had no tie break. You just keep going."
-courtbed(B2[0] - 0.1, B2[5] + 0.1, 1.0, 'day', 1.0, 60.0)
-t0, t1 = B2[0], B2[1]; THa = t1 - 0.3; rallyfx(t0, t1, [(THa, 'a'), (t0 - 0.1, 'b'), (THa + 0.9, 'b')], 1.0, 0.0, 50, True, False)
-grass_steps(t0 + 0.1, THa, 0.35, 2, 3.0); place(pop(560, 0.09), T['six2'], 0.35)
-place(pop(760, 0.1), T['tie2'], 0.4); place(pop(620, 0.09), T['settles2'], 0.35); place(ding(1568, 0.3, 0.6), T['settles2'] + 0.15, 0.18)
-t0, t1 = B2[2], B2[3]; rallyfx(t0, t1, [(t0 + 0.2, 'a'), (t0 + 1.2, 'a'), (t0 + 0.7, 'b')], 0.75, 0.6, 60)
-t0, t1 = B2[3], B2[4]; tb_ = t0 + 0.25
-while tb_ < t1: bnc(tb_, 0.7, int(tb_ * 10)); tb_ += 0.5
-place(pop(760, 0.1), T['final2'] + 0.05, 0.4); pencil(T['no2'], 0.8, 0.35, 1); place(pop(300, 0.14), T['break2'] + 0.15, 0.4)
-t0, t1 = B2[4], B2[5]; THe = t0 + min(0.95, (t1 - t0) * 0.7); rallyfx(t0, t1, [(t0 + 0.1, 'a'), (THe + 0.85, 'a'), (THe, 'b')], 1.0, 0.0, 70, False, True)
-grass_steps(t0, THe, 0.35, 2, 12.0)
-cue(B2[0], 'tracking forehand + steps, chip/badge pops (six, tie, settles), wide rally, ball bounced before serve x N, marker scratch crossing out on "no", backhand')
+# ---- [2] "Big teams spent fortunes chasing it. Carbon bikes, wind tunnels, scientists."
+t0, t1 = B2[0], B2[2]; lab(t0 - 0.1, t1 + 0.05, 1.0); place(thump(60, 0.4), t0, 0.2)
+x = sl('notes', 0, 2.0, B2[1] - t0 + 0.2, 0.5, 0.3)   # banknotes fluttering down the tunnel, fading in to 'fortunes'
+if x is not None: place(band(norm(x, 0.25), 250, 4500), t0 - 0.1, 0.9)
+hitf('notes', 1, T['fortunes2'], 0.45, 0.6, 250, 4500, pre=0.05)
+vride(t0, t1, 0.4, seed=5, far=0.3)   # the carbon bike's wheels spinning on the rollers
+whoosh(T['wind2'] - 0.1, 0.3, 1, 0.8, 4000)
+x = sl('keyboard', 0, 20.0, t1 - T['scientists2'] + 0.4, 0.1, 0.3)
+if x is not None: place(band(norm(x, 0.2), 300, 4500), T['scientists2'] - 0.4, 0.5)
+place(pop(520, 0.1), T['scientists2'] + 0.05, 0.25)
+cue(t0, 'lab: wind tunnel fan roar + tunnel air, banknotes rustling down the tunnel (swell on "fortunes"), spinning carbon bike, air whoosh on "wind", laptop keys on "scientists"')
 
-# ---- [3] "So when John Isner and Nicolas Mahut walk onto a small outside court one Tuesday evening, nobody expects much."
-courtbed(B3[0] - 0.1, B3[4] + 0.1, 1.1, 'dusk', 0.55, 70.0)
-hitf('creak', -1, B3[0] + 0.05, 0.3, 0.5, 200, 3500); place(knock(700, 0.06), B3[0] + 0.4, 0.2)
-grass_steps(B3[0], B3[2] + 0.3, 0.5, 1, 20.0); applause(B3[0] + 0.3, 2.4, 0.35, 0, 30.0); applause(B3[1] + 0.2, 1.6, 0.25, 0, 50.0)
-hitf('creak', -1, B3[1] + 0.05, 0.22, 0.5, 200, 3500, nth=1); grass_steps(B3[2], B3[2] + 1.6, 0.35, 3, 4.0)   # ball kids running
-hitf('sheets', 1, B3[3] + 0.2, 0.2, 0.4, 200, 4000, nth=2)
-cue(B3[0], 'gate creak, footsteps on grass, sparse polite applause x2, ball kids running, fan fidget')
+# ---- [3] (1993) "Graeme Obree, from Scotland, had no team and no money. So he built his own bike at home."
+t0, t1 = B3[0], B3[1]; Tf0 = float(np.clip(T['had3'] - 0.55, t0 + 0.75, t1 - 1.3)); Tf1 = Tf0 + 0.62
+streetN(t0 - 0.1, Tf1 + 0.1, 1.0, 10.0); kitchenN(Tf0 + 0.2, B3[2] + 0.1, 1.0, 12.0)
+flyw(Tf0, Tf1, 1.0, 0)
+at_('sheets', 3, 2.0, T['money3'] - 0.25, 0.35, 0.4, 250, 4000)   # the wallet opened (leather + cloth)
+place(knock(600, 0.06), T['money3'] + 0.1, 0.3); place(pop(260, 0.16), T['money3'] + 0.12, 0.3)   # empty: a little low bloop
+cue(Tf0, 'FLIGHT A (street -> tenement kitchen) %.2f-%.2f; wallet opened, empty bloop on "money"' % (Tf0, Tf1))
+t0, t1 = B3[1], B3[2]; x = sl('hacksaw', 0, 3.0, t1 - t0 + 0.1, 0.05, 0.2)
+if x is not None: place(band(norm(x, 0.22), 200, 4500), t0, 0.8)
+place(crackle(0.3, 10, 1500, 4200, 9, 0.003), T['built3'] + 0.1, 0.15)   # metal dust
+cue(t0, 'hacksaw strokes on the steel tube at the bench')
 
-# ---- [4] "After four sets, it gets too dark to see the ball. They'll finish tomorrow."  (A5a skipped when the beat is short)
-if A5A:
-    t0, t1 = B4[0], B4[1]; THg = t0 + min(1.05, (t1 - t0) * 0.75); rallyfx(t0, t1, [(t0 + 0.15, 'a'), (THg + 0.9, 'a'), (THg, 'b')], 0.85, 0.0, 80, False, True)
-t0, t1 = B4[iB], B4[iB + 1]; TB_ = max(T['ball4'], t0 + 0.45)
-courtbed(t0 - 0.1, t1 + 0.1, 1.0, 'dusk', 0.45, 80.0); thock(TB_ - 0.45, 0.4, 85, 0.8); whoosh(TB_, 0.5, -2, 0.45, 4500); ooh(TB_ + 0.25, 0.35)
-cue(TB_, 'dusk: far thock, the ball whipping past the umpire (whoosh), a small ooh')
-t0, t1 = B4[iB + 1], B4[iB + 2]; courtbed(t0 - 0.1, t1 + 0.2, 1.0, 'night', 0.25, 90.0)
-x = sl('tarp', 0, 0.5, t1 - t0 + 0.6, 0.2, 0.3)
-if x is not None: place(norm(band(x, 120, 4500), 0.22), t0 - 0.1, 0.8)
-grass_steps(t0, t1, 0.4, 4, 8.0); place(thump(80, 0.3), t0 + 0.05, 0.25); applause(t0 + 0.3, 1.5, 0.15, 0, 70.0)
-cue(t0, 'night: covers dragged (tarpaulin) + groundstaff footsteps, wind, crickets, a few claps')
+# ---- [4] "The bearings came out of an old washing machine. The frame was so narrow, his knees couldn't hit it."
+t0, t1 = B4[0], B4[2]; kitchenN(t0 - 0.1, t1 + 0.1, 1.0, 20.0)
+x = sl('scrape', 0, 0.9, B4[1] - t0 - 0.1, 0.05, 0.3)   # the drum scraped out of the machine
+if x is not None: place(band(norm(x, 0.25), 150, 4500), t0 + 0.1, 0.7)
+place(thump(90, 0.3), t0 + 0.15, 0.4); hitf('metal', -2, t0 + 0.6, 0.3, 0.5, 150, 4500)
+t0, t1 = B4[1], B4[2]; at_('bearing', 0, 0.05, t0 + 0.05, 0.6, 0.6, 300, 4500)   # the bearing lifted out, rolling in his fingers
+hitf('bearing', 3, t0 + 0.55, 0.8, 0.6, 300, 4500); place(clink(2600, 0.6), T['washing4'] + 0.55, 0.12); place(ding(2093, 0.3, 0.6), T['washing4'] + 0.55, 0.1)
+cue(B4[0], 'drum scraped out of the machine, the bearing lifted (rolling, then a metal clink + glint at %.2f)' % (t0 + 0.55))
+t0, t1 = B4[2], B4[4]; velo(t0 - 0.1, t1 + 0.1, 1.0, 0.3, 0.85, 40.0); vride(t0, t1 + 0.05, 1.15, seed=6)
+place(thump(55, 0.2), T['knees4'], 0.2)
+cue(t0, 'back on the track: riding whirr under the narrow-frame shots')
 
-# ---- [5] "On day two, neither man can break the other. Ten all. Twenty all. Thirty all."  (DAY 2: blur flight to the board)
-t0, t1 = B5[0], B5[1]; Tf0 = float(np.clip(T['Ten5'] - 0.85, t0 + 0.9, t1 - 1.5)); Tf1 = Tf0 + 0.62
-courtbed(t0 - 0.15, B5[2] + 0.1, 1.05, 'day', 1.0, 100.0); bedf('birds', 2, t0 - 0.15, t0 + 1.2, 0.35, 1000, 4500, 5.0, 0.3)
-rallyfx(t0, t1, [(t0 + 0.1, 'a'), (t0 + 1.0, 'a'), (t0 + 1.9, 'a'), (t0 + 0.55, 'b'), (t0 + 1.45, 'b')], 0.85, 0.4, 90)
-flyw(Tf0, Tf1, 1.0, 0); flap(T['Ten5'], 1.1, 2, 0.07, 5); applause(T['Ten5'] + 0.1, 1.0, 0.35, 1, 8.0)
-cue(Tf0, 'FLIGHT A (beat 5, TV angle -> board) %.2f-%.2f; board flips 10-10 on "Ten"' % (Tf0, Tf1))
-t0, t1 = B5[1], B5[2]; rallyfx(t0, t1, [(t0 + 0.3, 'a'), (t0 + 1.1, 'a'), (t0 + 1.9, 'a'), (t0 - 0.1, 'b'), (t0 + 0.7, 'b'), (t0 + 1.5, 'b')], 0.9, 0.3, 100, True, False)
-flap(T['Twenty5'], 1.1, 2, 0.07, 9); flaproll(T['Twenty5'] + 0.1, T['Thirty5'] - 0.05, 0.6, 9, 2); flap(T['Thirty5'], 1.1, 2, 0.07, 1)
-ooh(T['Thirty5'] + 0.1, 0.35)
-cue(T['Twenty5'], 'long-lens rally; board flips 20-20, rolling, 30-30; ooh')
+# ---- [5] "And he rode it like nobody ever had. Folded up like an egg, arms tucked under his chest, so the wind slid right over him."
+t0, t1 = B5[0], B5[4]; velo(t0 - 0.1, t1 + 0.1, 1.0, 0.35, 0.85, 50.0); cheer(t0 + 0.2, 0.35, 1, 1.6)
+vride(t0, t1, 1.2, seed=7); passby(B5[1] + 0.3, 0.45, 2, 0.8)
+bedf('wind', 4, B5[3], t1, 0.5, 150, 3000, 20.0, 0.25); whoosh(T['wind5'] - 0.1, 0.6, 0, 1.0, 4200); whoosh(T['wind5'] + 0.5, 0.35, -1, 0.6, 4200)
+cue(T['wind5'], 'the tuck: riding whirr, crowd, wind whoosh sliding over his back on "wind"')
 
-# ---- [6] "At forty seven all, the scoreboard freezes. Its programmers never imagined a score this high."
-t0, t1 = T['b6'], T['b7']; Tf0 = min(T['freezes6'] + 0.3, T['never6'] - 0.95); Tf1 = Tf0 + 0.66
-courtbed(t0 - 0.1, Tf1, 1.0, 'day', 1.0, 110.0); techbed(Tf0 + 0.1, t1 + 0.15, 1.0, 0.0)
-flap(t0 + 0.2, 1.0, 2, 0.07, 3); flap(T['seven6'], 1.2, 2, 0.07, 7)
-glitch(T['freezes6'] - 0.05, 0.9, 0.7, 3, 0); buzz(T['freezes6'] - 0.05, T['never6'] + 0.1, 0.12); ooh(T['freezes6'] + 0.3, 0.3)
-flyw(Tf0, Tf1, 1.0, 1); glitch(T['never6'] - 0.1, 0.8, 0.5, 2, 1); powerdown(T['never6'] + 0.05, 1.0)
-hitf('sheets', 1, T['never6'] + 0.3, 0.25, 0.5, 200, 4000, nth=3)   # the technician's head scratch
-cue(T['freezes6'], 'board flips 46-46 / 47-47, glitch + mains buzz on "freezes", FLIGHT A2 (board -> technician) %.2f-%.2f, monitors scramble and POWER-DOWN on "never"' % (Tf0, Tf1))
+# ---- [6] (NORWAY) "His first try failed. He slept, came back the next morning, and rode fifty one point six kilometres. A new world record."
+t0, t1 = B6[0], B6[1]; velo(t0 - 0.1, t1 + 0.1, 0.9, 0.0, 0.85, 60.0)
+vf = lambda t: max(0.5, 11 - 4.0 * min(max(t - t0, 0), 11 / 4.0)) if t >= t0 else 11.0   # shots_a A7a: v0 11, decelerating at 4 m/s2
+vride(t0, t1 + 0.05, 1.15, vf, seed=8); place(thump(65, 0.4), T['failed6'], 0.35); clunk(T['failed6'], 0.8, 0.8); hitf('ooh', 0, T['failed6'] + 0.1, 0.3, 1.0, 150, 2500, pre=0.1)
+cue(T['failed6'], 'first try: the whirr slows down (decelerating), board clunk SHORT + low thud, a disappointed crowd sigh on "failed"')
+t0, t1 = B6[1], B6[2]; Tm = T['morning6']; mm = lambda t: smooth5(Tm - 0.15, Tm + 0.35, t)
+hotel(t0 - 0.05, t1 + 0.05, 1.0, mm, 5.0); flap(t0 + 0.42, 0.7, 1, 0.06, 2); flap(Tm - 0.15 + 0.25, 1.0, 2, 0.06, 4)
+cue(t0, 'hotel night: room tone, flip clock flips 23:59 then 06:00 on "morning", morning birds come up')
+t0, t1 = B6[2], B6[3]; velo(t0 - 0.1, B6[4] + 0.2, 1.0, 0.5, 0.9, 70.0); vride(t0, t1, 1.25, seed=9)
+stopw(t0 + 0.05, T['six6'], 0.6, 1.3); flaproll(t0 + 0.1, T['six6'] - 0.05, 0.6, 7, 4); clunk(T['six6'], 1.2)
+roar_(T['six6'] + 0.05, 0.85, 0, B6[4] - T['six6'] + 1.0); cheer(T['six6'] + 0.2, 0.5, 2, 2.2); place(ding(1568, 0.3, 0.8), T['six6'] + 0.05, 0.2)
+t0, t1 = B6[3], B6[4]; vride(t0, t1 + 0.05, 1.0, lambda t: 12.0, seed=10); applause(t0, t1 - t0 + 0.4, 0.5, 0, 12.0)
+cue(T['six6'], 'next morning: flat-out whirr, stopwatch + digits rolling to 51.596, RECORD clunk + ding + crowd roar on "six", applause as he punches the air')
 
 # ---- shot timing (from shots_b.js)
-T7, T8, T9, T10, T11, T12, T13 = (B_(i) for i in range(7, 14))
-Tnine, Tdark, TThe, Tchants, Twe, Twant, Tmore = wtj(7, 'nine', 0.15), wtj(7, 'dark', 0.38), wtj(7, 'The', 0.56), wtj(7, 'chants', 0.69), wtj(7, 'we', 0.78), wtj(7, 'want', 0.84), wtj(7, 'more', 0.9)
-Tbreaks, Twins, Tseventy, Tsixty = wtj(8, 'breaks', 0.33), wtj(8, 'wins', 0.47), wtj(8, 'seventy', 0.65), wtj(8, 'sixty', 0.86)
-Thours, Twhy, Tnobody, Trule = wtj(9, 'hours', 0.15), wtj(9, 'why', 0.44), wtj(9, 'nobody', 0.55), wtj(9, 'rule', 0.9)
-Tloved, Ttrad, TIt, Ttook, Tyears, Tendless, Tfinally, Tgave = (wtj(10, 'loved', 0.15), wtj(10, 'tradition', 0.25), wtj(10, 'It', 0.35), wtj(10, 'took', 0.38),
-                                                               wtj(10, 'years', 0.47), wtj(10, 'endless', 0.63), wtj(10, 'finally', 0.83), wtj(10, 'gave', 0.92))
-Tboard, Tand11, Tpolite, Tstop = wtj(11, 'board', 0.13), wtj(11, 'and', 0.54), wtj(11, 'polite', 0.77), wtj(11, 'stop', 0.92)
-Ttie, TSo12, Tnever, TBut, Tsb, Tcan = wtj(12, 'tie', 0.33), wtj(12, 'So', 0.42), wtj(12, 'never', 0.6), wtj(12, 'But', 0.76), wtj(12, 'scoreboard', 0.82), wtj(12, 'can', 0.92, 2)
-Tor = wtj(13, 'or', 0.45)
+T7, T8, T9, T10, T11, T12, T13, T14 = (B_(i) for i in range(7, 15))
+Trival, Ttook, TSo7, Tagain, Thigh = wtj(7, 'rival', 0.22), wtj(7, 'took', 0.5), wtj(7, 'So', 0.65), wtj(7, 'again', 0.9), wtj(7, 'high', 0.37); Tb1 = max(T7 + 1.3, Thigh - 0.08)
+Tstepped, THis, Tbanned, Tand8, Thour = wtj(8, 'stepped', 0.14), wtj(8, 'His', 0.24), wtj(8, 'banned', 0.44), wtj(8, 'and', 0.52), wtj(8, 'hour', 0.68)
+Tanother, TArms, TSuper, TAnd9, Twon = wtj(9, 'another', 0.15), wtj(9, 'Arms', 0.28), wtj(9, 'Superman', 0.6), wtj(9, 'And', 0.73), wtj(9, 'won', 0.79)
+Tbanned2, Traces, Triders, Tnot, Tinv = wtj(10, 'banned', 0.07), wtj(10, 'races', 0.34), wtj(10, 'riders', 0.62), wtj(10, 'not', 0.74), wtj(10, 'inventions', 0.83)
+Trules, Tnever, Thow, Tsit, TObree, Twhy = wtj(11, 'rules', 0.12), wtj(11, 'never', 0.2), wtj(11, 'how', 0.3), wtj(11, 'sit', 0.44), wtj(11, 'Obree', 0.58), wtj(11, 'why', 0.84)
+Tbaking, Tcake, Ttoaster, Tjudges, Tbanning = wtj(12, 'baking', 0.18), wtj(12, 'cake', 0.42), wtj(12, 'toaster', 0.57), wtj(12, 'judges', 0.74), wtj(12, 'banning', 0.82)
+Ttoday, Tmuseum, TEd = wtj(13, 'Today', 0.02), wtj(13, 'museum', 0.62), wtj(13, 'Edinburgh', 0.78); Tor = wtj(14, 'or', 0.4)
 
-# ---- [7] "At fifty nine all, it gets dark again. The crowd chants, we want more."  (dusk; the hand-turned board; the stand chanting)
-courtbed(T7 - 0.15, T8 + 0.3, 1.0, 'dusk', 0.9, 120.0); Thang1 = Tnine + 0.05
-place(knock(320, 0.12), Thang1, 0.5); place(modal([180, 410], [0.05, 0.03], [1, 0.5], 0.2), Thang1, 0.35); hitf('creak', -1, Thang1 - 0.4, 0.15, 0.4, 200, 3500, nth=2)
-grass_steps(Thang1 + 0.3, Thang1 + 1.0, 0.3, 1, 30.0); bedf('wind', 2, Tdark - 0.3, TThe + 0.5, 0.25, 80, 1500, 20.0, 0.3)
-hitf('chant', 0, TThe - 0.25, 0.55, T8 - TThe + 0.6, 150, 2000, pre=0.6)   # the crowd's chant surge (muffled under 2 kHz: no words)
-roar_(Tchants, 0.45, 1, T8 - Tchants + 0.5); bedf('cheer', 3, TThe - 0.2, T8 + 0.3, 0.5, 150, 3000, 3.0, 0.3)
-for k_, tt in enumerate((Twe, Twant, Tmore)): unison(tt, 0.9 + 0.15 * k_, k_)
-cue(Thang1, 'manual board: wooden plate clack on "nine"; dusk birds/wind; chant surge + roar swell from "The crowd", unison clap-stamps on we/want/more')
+# ---- [7] "Within a week, a rival on a high tech bike took it back. So Obree took it back again."
+velo(T7 - 0.1, T8 + 0.15, 1.0, 0.45, 0.9, 80.0); vride(T7, TSo7 - 0.03, 1.1, lambda t: SPEED * 1.01, seed=11)
+flaproll(Trival, Ttook - 0.05, 0.55, 6, 1); clunk(Ttook, 1.0); place(ding(1568, 0.3, 0.7), Ttook + 0.05, 0.15); cheer(Ttook + 0.1, 0.5, 0, 1.6)
+vride(TSo7 - 0.03, T8 + 0.05, 1.25, lambda t: SPEED * 1.03, seed=12); passby(TSo7 + 0.4, 0.4, 1, 0.8)
+flaproll(TSo7 + 0.1, Tagain - 0.05, 0.55, 7, 3); clunk(Tagain, 1.2); place(ding(1760, 0.3, 0.8), Tagain + 0.05, 0.2)
+roar_(Tagain + 0.05, 1.0, 1, T8 - Tagain + 0.9); cheer(Tagain + 0.2, 0.5, 2, 1.4)
+cue(Ttook, 'rival riding (whirr), board digits roll, record clunk + cheer on "took" %.2f; hero flat out, board clunk + ding + ROAR on "again" %.2f' % (Ttook, Tagain))
 
-# ---- [8] "On the third day, Isner finally breaks through, and wins the final set seventy games to sixty eight."
-Tf0 = T8 + 0.38; Tf1 = min(Tf0 + 0.65, Tbreaks - 0.7); tin0, tb, Tw = Tbreaks - 1.05, Tbreaks - 0.38, max(Twins, Tbreaks + 0.3)
-courtbed(T8 - 0.1, T9 + 0.15, 1.05, 'day', 1.0, 130.0); flyw(Tf0, Tf1, 1.0, 0)
-thock(tin0, 0.45, 111, 0.7); bnc(tb, 0.9, 3); stroke(Tbreaks, 1.5, 112, True); whoosh(Tw - 0.05, 0.35, -1, 0.35, 4500); bnc(Tw + 0.22, 0.8, 5)
-place(thump(110, 0.12), Tw + 0.7, 0.3)   # into the back canvas
-grass_steps(Twins - 0.42, Twins - 0.12, 0.5, 2, 40.0); place(thump(85, 0.25), Twins - 0.1, 0.45); hitf('sheets', 1, Twins - 0.12, 0.3, 0.4, 200, 4000)   # the lunge, the slide
-roar_(Tw + 0.1, 1.1, 0, T9 - Tw + 0.8); cheer(Tw + 0.3, 0.6, 2, 2.6); applause(Tw + 0.5, T9 - Tw + 0.4, 0.5, 0, 10.0)
-place(thump(70, 0.35), Tseventy + 0.25, 0.6); place(knock(400, 0.08), Tseventy + 0.15, 0.3)   # knees on grass; the racket dropped
-place(pop(700, 0.1), Tseventy, 0.5); place(pop(520, 0.07), Tsixty - 0.05, 0.3); place(pop(620, 0.1), Tsixty, 0.45); grass_steps(Tseventy + 0.05, T9, 0.3, 3, 15.0)
-cue(Tf0, 'FLIGHT B1 (beat 8, dusk -> day 3) %.2f-%.2f; incoming thock, bounce, WINNER thock + grunt on "breaks" %.2f, pass whoosh, lunge slide, WINNING ROAR %.2f, knees thud, 70 / 68 pops' % (Tf0, Tf1, Tbreaks, Tw + 0.1))
+# ---- [8] "Then the officials stepped in. His tuck position was banned, and he found out an hour before a world championship race."
+hall(T8 - 0.15, T9 + 0.1, 1.0, 0.0); bookslam(Tstepped + 0.02, 1.0); hitf('sheets', 1, Tstepped - 0.3, 0.2, 0.3, 200, 4000)
+slam(Tbanned, 1.1, 0)
+at_('paper', 1, 1.0, Tand8 - 0.25, 0.4, 0.6, 300, 4500)   # the note unfolded
+clock(Thour + 0.4, T9, 0.35, 1.0, (1500.0, 1500.0)); [place(knock(700, 0.04), Thour + 0.4 + k, 0.18) for k in range(int(T9 - Thour - 0.4) + 1)]
+place(thump(60, 0.5), Thour, 0.3); place(ding(988, 0.4, 1.0), Thour - 0.05, 0.12)
+cue(Tstepped, 'championship hall: RULE BOOK SLAM on "stepped" %.2f, BANNED stamp on "banned" %.2f, note unfolded, countdown board ticking each second from %.2f' % (Tstepped, Tbanned, Thour + 0.4))
 
-# ---- [9] "Eleven hours of tennis. So why did nobody just change the rule?"  the courtside clock spins to 11 h 05; '?' over the umpire
-courtbed(T9 - 0.1, T10 + 0.15, 0.95, 'day', 0.8, 140.0); fastclock(T9 + 0.05, Thours + 0.15, 0.6, 0.12, 0.035)
-x = sl('ticking', 0, 2.0, Thours + 0.15 - T9, 0.05, 0.1)
-if x is not None: place(norm(band(rate(x, 1.7), 300, 4800), 0.2)[: int((Thours + 0.15 - T9) * SR)], T9 + 0.05, 0.6)
-place(ding(1318, 0.4, 0.9), Thours + 0.15, 0.25); place(pop(480, 0.14), Twhy, 0.45); hitf('sheets', 1, Tnobody - 0.3, 0.25, 0.5, 200, 4000, nth=4)
-place(pop(560, 0.1), Trule, 0.25)
-cue(T9, 'clock ticking faster and faster to 11 h, ding; "?" pop on "why"; head scratch')
+# ---- [9] "So he came up with another one. Arms stretched straight out in front, like Superman. And he won the world title with it."
+hall(T9 - 0.1, TArms + 0.1, 1.0, 10.0); swish_(Tanother - 0.05, 0.9); place(ding(1760, 0.3, 0.7), Tanother + 0.1, 0.15)
+velo(TArms - 0.15, TAnd9 + 0.1, 1.0, 0.7, 0.95, 90.0); vride(TArms - 0.05, TAnd9 + 0.02, 1.2, seed=13); whoosh(TSuper - 0.1, 0.5, 0, 0.9, 4200)
+velo(TAnd9 - 0.1, T10 + 0.1, 0.8, 0.5, 0.9, 100.0); applause(TAnd9, T10 - TAnd9 + 0.3, 0.7, 0, 30.0); cheer(Twon - 0.05, 0.75, 1, 1.6); place(ding(1568, 0.3, 0.9), Twon + 0.05, 0.2)
+cue(Twon, 'arms-out swish on "another", Superman ride whirr + air whoosh on "Superman", podium applause + cheer swell on "won"')
 
-# ---- [10] "You see, Wimbledon loved its old tradition. It took eight more years, and another endless match, before they finally gave in."
-committee(T10 - 0.15, T11 + 0.15, 1.5, 0.0); flyw(T10 - 0.15, T10 + 0.2, 0.4, 1)
-hitf('sheets', 1, Tloved - 0.3, 0.3, 0.5, 200, 4000, nth=5); place(knock(230, 0.15), Ttrad, 0.35); place(thump(110, 0.12), Ttrad, 0.2)
-Tc0, Tc1 = Ttook - 0.02, min(Tyears + 0.6, Tendless - 0.35); FLIP = (Tc1 - Tc0) / 8
-for n in range(8): hitf('paper', (-1, -2, -3)[n % 3], Tc0 + (n + 1) * FLIP - 0.02, 0.55, 0.3, 300, 4500, nth=n % 4, pre=0.02); whoosh(Tc0 + (n + 1) * FLIP + 0.05, 0.08, -1, 0.3, 4500, n % 3)
-tv(Tendless - 0.05, T11 + 0.1, 1.2, 12.0)   # the TV showing the 2018 marathon
-for j, tt in enumerate(np.arange(Tendless + 0.2, Tfinally - 0.2, 0.85)): thock(tt, 0.18, 120 + j, 0.9)
-place(thump(95, 0.2), Tfinally + 0.05, 0.5); place(knock(260, 0.12), Tfinally + 0.05, 0.35); hitf('sheets', 1, Tgave, 0.25, 0.5, 200, 4000, nth=6)
-cue(Tc0, 'committee room bed + wall clock; book rustle/thud; 8 calendar page tears 2010->2018; TV tennis murmur; book set down on "finally"; shrug')
+# ---- [10] "So they banned that too. They said races should be won by riders, not by inventions."
+hall(T10 - 0.1, T11 + 0.2, 1.0, 20.0); slam(Tbanned2, 1.2, 1)
+for k in range(4): swish_(Triders + k * 0.227, 0.5 * (1 - 0.15 * k), 1.6)   # the finger wag (2.2 Hz)
+for k in range(3): place(knock(820, 0.05), Tinv + k * 0.349, 0.35); hitf('paper', -1, Tinv + k * 0.349, 0.25, 0.15, 400, 4500, nth=k, pre=0.01)   # jabbing the photo
+cue(Tbanned2, 'second BANNED stamp on "banned" %.2f, finger-wag swishes on "riders", taps on the photo on "inventions"' % Tbanned2)
 
-# ---- [11] "It's like a board game with no way to finish, and everyone too polite to stop."  living room, clock racing, pizza boxes piling
-livingroom(T11 - 0.15, T12 + 0.2, 1.0); fastclock(T11 + 0.1, T12, 0.4, 0.09, 0.06)
-hitf('dice', 0, Tboard, 0.9, 1.0, 150, 5000, pre=0.03); place(knock(900, 0.05), Tboard - 0.05, 0.2)
-def nP(t): return int(np.floor(9 + 13 * smooth5(T11 - 0.3, T12 - 0.2, t) + 0.5))
-dropT = lambda i: T11 - 0.3 + (T12 + 0.1 - T11) * (i - 9) / 13
-for i in range(9, 22):   # each box lands when the stack grows past it
-    tl_ = next((tt for tt in np.arange(T11 - 0.3, T12, 0.01) if nP(tt) > i or (nP(tt) == i and tt >= dropT(i))), None)
-    if tl_ is not None and T11 <= tl_ < T12: hitf('cardboard', 0, tl_, 0.5, 0.25, 120, 4500, nth=i % 10, pre=0.01); place(thump(120, 0.1), tl_, 0.25)
-hitf('sheets', 1, Tpolite - 0.2, 0.2, 0.5, 200, 4000, nth=7)
-cue(Tboard, 'living room bed; dice roll on "board"; fast-ticking wall clock; cardboard pizza boxes thudding onto the pile')
+# ---- [11] "You see, the rules had never said how you had to sit on a bike. Obree just asked why not."
+hall(T11 - 0.1, T12 + 0.1, 0.9, 30.0); pageturn(T11 + 0.25, 1.0, 0); pageturn(T11 + 0.55, 0.7, 1)
+at_('paper', 0, 3.0, Trules, 0.3, Thow - Trules, 400, 4500, 0.1, 0.2)   # a finger running down the page
+pageturn(Thow - 0.02, 0.8, 1); place(pop(560, 0.12), Tsit, 0.45)
+hitf('sheets', 1, Twhy - 0.12, 0.35, 0.5, 200, 4000, nth=2)   # the shrug
+cue(Tsit, 'rule book opened (page turns), finger runs down the page, "?" pop on "sit", shrug rustle on "why"')
 
-# ---- [12] "Today every final set has a tie break. So this record can never be broken. But the scoreboard can."
-Tg0 = T12 + 0.4; Tg1 = min(Tg0 + 0.65, Ttie - 0.45)
-stadiumbed(T12 - 0.15, TSo12 + 0.1, 1.0, 0.0); flyw(Tg0, Tg1, 1.0, 1)
-place(thump(48, 0.9), Ttie, 1.0); hitf('impact', 1, Ttie, 0.8, 0.7, 50, 4000, pre=0.01); hitf('crash', 0, Ttie, 0.35, 0.5, 150, 4500, pre=0.01)
-roar_(Ttie + 0.15, 0.8, 1, TSo12 - Ttie + 0.4, 1)
-cue(Ttie, 'stadium ambience, FLIGHT B2 (beat 12 -> big screen) %.2f-%.2f, TIE BREAK SLAM + roar on "tie"' % (Tg0, Tg1))
-courtbed(TSo12 - 0.1, T13 + 0.15, 0.8, 'day', 0.6, 150.0)
-stampthud(Tnever, 0.8); place(ding(1760, 0.3, 0.8), Tnever + 0.05, 0.15)
-glitch(Tsb - 0.1, 0.8, 0.6, 3, 2); buzz(Tsb - 0.1, Tcan + 0.05, 0.13); sparks(Tsb + 0.05, 0.9, 1)
-powerdown(Tcan, 1.1, 0.9, 3); place(pop(220, 0.12), Tcan, 0.35); sparks(Tcan + 0.02, 0.7, 2)
-cue(Tnever, 'UNBREAKABLE stamp thud + ding; old board glitch + buzz on "scoreboard", sparks, POWER-DOWN on "can"')
+# ---- [12] "It's like winning a baking contest with a cake made in a toaster, and the judges banning toasters."
+tent(T12 - 0.1, T13 + 0.1, 1.0, 0.0); hitf('toaster', 1, Tbaking - 0.02, 0.8, 0.6, 100, 4500, pre=0.03)   # the lever pushed down
+x = sl('hum', 3, 1.0, Tbaking + 0.1 - Tbaking + (Ttoaster - 0.28 - Tbaking), 0.1, 0.1)   # the element humming until it pops
+if x is not None: place(band(norm(x, 0.12), 80, 900), Tbaking + 0.1, 0.5)
+Tpop = Ttoaster - 0.28; hitf('toaster', 0, Tpop, 1.0, 0.6, 100, 4500, pre=0.02); place(pop(700, 0.1), Tpop + 0.05, 0.3)
+place(ding(1760, 0.3, 0.7), Ttoaster + 0.42, 0.12)
+ooh(Tjudges - 0.15, 0.6); slam(Tbanning, 1.1, 0)
+cue(Tpop, 'tent bed; toaster lever down on "baking", element hum, TOASTER POP %.2f, judges gasp (recorded ooh) at %.2f, BANNED stamp on "banning" %.2f' % (Tpop, Tjudges - 0.15, Tbanning))
 
-# ---- [13] CTA "Proud tradition, or a silly rule?"  the handshake over the net, both turning to the lens; held to the end
-courtbed(T13 - 0.1, D_ + 0.4, 0.95, 'day', 0.8, 160.0); place(knock(500, 0.06), T13 + 0.1, 0.35); place(thump(130, 0.06), T13 + 0.1, 0.25)
-applause(T13 + 0.1, D_ - T13, 0.55, 0, 40.0)
-cue(T13, 'handshake slap, warm applause to the end')
+# ---- [13] "Today his washing machine bike sits in a museum in Edinburgh."  blur flight down into the gallery
+Tf0 = Ttoday + 0.35; Tf1 = min(Tf0 + 0.65, Tmuseum - 0.4)
+museum(T13 - 0.15, D_ + 0.4, 1.0, 0.0); flyw(Tf0, Tf1, 1.0, 1); hitf('sheets', 1, Tmuseum - 0.3, 0.2, 0.4, 200, 4000, nth=3)
+steps(Tf1 + 0.2, T14 - 0.2, 0.25, 0, 6.0)
+cue(Tf0, 'FLIGHT B (beat 13, into the museum) %.2f-%.2f; museum hush + soft footsteps, child points on "museum"' % (Tf0, Tf1))
+
+# ---- [14] CTA "Genius, or cheating?"  the hero beside his bike turns to the lens; held to the end
+hitf('sheets', 1, T14 + 0.05, 0.3, 0.5, 200, 4000, nth=4); steps(T14 + 0.05, T14 + 0.6, 0.25, 1, 3.0)
+cue(T14, 'museum: the hero turns to the lens (cloth + a step), hush to the end')
 fx[int(D_ * SR):] = 0
 print('cues:'); [print(f'  {t:6.2f}  {s}') for t, s in sorted(CUES)]
 

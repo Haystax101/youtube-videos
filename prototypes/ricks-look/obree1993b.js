@@ -157,12 +157,12 @@ export function hall(T, o = {}) { const M = mats(T), root = new T.Group(); root.
     [-0.85, 0.85].forEach((dx) => { const p = V(TBL.x + dx, 0, TBL.z - 0.75); seats.push({ p, yaw: 0 }); chair(k, M, p, 0); }); chair(k, M, V(TBL.x + 0.1, 0, TBL.z - 1.55), 0.5); }
   // the countdown board on legs (faces +z)
   const clock = countdown(T); clock.position.set(3.2, 0, -6.85); clock.rotation.y = -0.34; root.add(clock);
-  // the podium: three white blocks with gold, silver, bronze fronts; a backdrop of plain colour bands
+  // the podium: three white blocks with gold, silver, bronze fronts; a backdrop of plain dark blue
   const POD = V(7.5, 0, -0.5);
   { const g = k.group(POD.x, 0, POD.z, 0); [[0, 0.62, '1', M.gold], [-1.05, 0.42, '2', M.silver], [1.05, 0.3, '3', M.bronze]].forEach(([x, h, n, m]) => { k.box(1.0, h, 0.9, M.white, x, h / 2, 0, { p: g, r: 0.02 });
       const tx = canvasTex(T, 256, 256, (c, w, hh) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, hh); stencil(c, n, w / 2, hh / 2 + 6, 190, m === M.gold ? '#e8a800' : m === M.silver ? '#8a929e' : '#a8642a', { stroke: INKC, sw: 10 }); });
       const f = plane(T, 0.5, 0.5 * Math.min(1, h / 0.5), tx); f.position.set(x, h / 2, 0.455); g.add(f); });
-    const bd = canvasTex(T, 1024, 512, (x, w, h) => { const cols = ['#1f5ad8', '#e0322a', '#ffc81c', '#2a8a4a', '#17121c']; cols.forEach((c, i) => { x.fillStyle = c; x.fillRect(0, i * h / 5, w, h / 5 + 1); }); stencil(x, 'WORLD CHAMPION', w / 2, h / 2, 120, '#ffffff', { stroke: INKC, sw: 16, max: w - 80 }); });
+    const bd = canvasTex(T, 1024, 512, (x, w, h) => { x.fillStyle = '#1a2450'; x.fillRect(0, 0, w, h); stencil(x, 'WORLD CHAMPION', w / 2, h / 2, 120, '#ffffff', { stroke: INKC, sw: 16, max: w - 80 }); });
     const b = plane(T, 4.2, 2.1, bd); b.position.set(0, 2.3, -1.4); g.add(b); k.box(4.4, 2.3, 0.12, M.greyD, 0, 2.3, -1.48, { p: g, r: 0.01 }); for (const s of [-1, 1]) k.box(0.1, 1.3, 0.1, M.greyD, s * 2.0, 0.65, -1.48, { p: g, r: 0.01 }); }
   // trackside bits: a bike rack with spare wheels, team chairs, cones
   { const g = k.group(-7.5, 0, -4.8, 0.2); k.box(3, 0.05, 0.05, M.steel, 0, 0.8, 0, { p: g, r: 0.01 }); for (const s of [-1.4, 1.4]) k.box(0.05, 0.8, 0.05, M.steel, s, 0.4, 0, { p: g, r: 0.01 });

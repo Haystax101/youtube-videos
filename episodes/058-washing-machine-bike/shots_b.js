@@ -300,11 +300,11 @@ const PATH1 = FLY.flightPath({ holds: [camA, camB], flights: [{ t0: Tf0, t1: Tf1
     (u, t) => { bikeOn(); visitors(t, { look: 0.3, lookK: 0.25 }); },
     O({ place: 'b_museum', xf: true, fly: PATH1, sunT: Tf1 + 0.2, focusOn: KID, dofType: 'ms' })); }
 // [14] "Genius, or cheating?"  B8: the hero beside his bike, a slow arc; he turns to the lens on 'Genius'; held to the end
-const Tor = wt(14, 'or', 0.4), HP = MM.hero.clone().add(MUS.position), HY = -1.35;
-{ const t0 = T14;
-  shot(t0, 'in', camT(t0, (t) => arcC(MW, t, t0 - 0.1, DUR + 0.3, [MM.hero.x - 0.45, 1.25, MM.hero.z], [MM.hero.x - 1.1, 1.5, MM.hero.z + 3.9], -0.5, 0.26, { dl: [0.45, 0, 0] }), 'ms'),
-    (u, t) => { bikeOn(); const turn = smooth(t0 + 0.05, t0 + 0.55, t);
-      P0(HERO); HERO.place(cam, HP, HY + 1.1 * turn, 'idle', [[0, 'kind'], [t0 + 0.4, 'smug'], [Tor, 'grin']], t, { k2cam: 0.3 * turn, look3d: lerp(0.15, 0.85, turn) }); },
+const Tor = wt(14, 'or', 0.4), HP = MW(2.02, 0, 0.92), CA = 0.7, HY0 = -1.3, HY1 = 0.12;
+{ const t0 = T14, L0 = [1.4, 1.02, 0.7], P0c = [1.9 + 5.0 * Math.sin(CA), 1.38, 0.92 + 5.0 * Math.cos(CA)];
+  shot(t0, 'in', camT(t0, (t) => arcC(MW, t, t0 - 0.1, DUR + 0.3, L0, P0c, -0.3, 0.16, { dl: [0.1, 0, 0], fov: 40 }), 'ms'),
+    (u, t) => { bikeOn(); const turn = smooth(t0 + 0.05, t0 + 0.6, t);
+      P0(HERO); HERO.place(cam, HP, lerp(HY0, HY1, turn), 'idle', [[0, 'kind'], [t0 + 0.4, 'smug'], [Tor, 'grin']], t, { k2cam: 0.5 * turn, look3d: lerp(0.15, 0.85, turn) }); },
     O({ place: 'b_museum', focusOn: HERO })); }
 X.P058.B = { OB, HALL, TENT, MUS };
 }

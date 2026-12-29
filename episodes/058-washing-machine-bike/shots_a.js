@@ -87,7 +87,7 @@ const T = { b0: 0, made0: wt(0, 'made', 0.41), washing0: wt(0, 'washing', 0.5), 
 X.P058.T = T;
 // shot boundaries per beat: the ideal word cuts, pushed so every shot lasts at least MIN s
 const MIN = 1.2, fit = (b) => { const r = b.slice(); for (let i = 1; i < r.length - 1; i++) r[i] = Math.max(r[i], r[i - 1] + MIN); for (let i = r.length - 2; i > 0; i--) r[i] = Math.min(r[i], r[i + 1] - MIN); return r; };
-const B0 = fit([0, T.made0 - 0.05, T.And0 - 0.05, T.b1]), B1 = fit([T.b1, T.Ride1 - 0.05, T.alone1 - 0.05, T.b2]), B2 = fit([T.b2, T.Carbon2 - 0.05, T.b3]), B3 = fit([T.b3, T.So3 - 0.05, T.b4]);
+const B0 = fit([0, T.made0 - 0.05, T.And0 - 0.05, T.b1]), B1 = fit([T.b1, T.Ride1 - 0.05, T.alone1 - 0.05, T.b2]), B2 = fit([T.b2, T.Carbon2 - 0.05, T.scientists2 - 0.05, T.b3]), B3 = fit([T.b3, T.So3 - 0.05, T.b4]);
 const B4 = fit([T.b4, T.washing4 - 0.05, T.The4 - 0.05, T.his4 - 0.05, T.b5]), B5 = fit([T.b5, T.Folded5 - 0.05, T.arms5 - 0.05, T.so5 - 0.05, T.b6]), B6 = fit([T.b6, T.He6 - 0.05, T.and6 - 0.05, T.A6 - 0.05, T.b7]);
 X.P058.bounds = { B0, B1, B2, B3, B4, B5, B6 };
 
@@ -156,13 +156,18 @@ const smokeOn = (t, k) => { WIND2.visible = true; WIND2.position.copy(CARBON.pos
       NOTES.userData.set(t, ease(t0 - 0.2, T.fortunes2, t), (i, tt) => { const h = (n) => { const s = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return s - Math.floor(s); }, sp = 3 + 2 * h(1), z = ((tt * sp + h(2) * 12) % 12) - 5.5;
         return [(h(3) - 0.5) * 2.8 + 0.3 * Math.sin(tt * 3 + i), 0.4 + h(4) * 2.4 + 0.25 * Math.sin(tt * 2.3 + i * 2), z]; }); },
     S_('lab', { xf: true, dofType: 'ws' })); }
-// A3b ('Carbon' - beat 3): arc round the carbon bike in the smoke lines, then on past it to the two scientists at their laptops,
-// who look up on 'scientists'
+// A3b ('Carbon' - 'scientists'): arc round the carbon bike in the smoke lines
 { const t0 = B2[1], t1 = B2[2];
-  shot(t0, 'in', raw(t0, (t) => { const k = lin(t0 - 0.2, t1 + 0.2, t), a = lerp(-0.9, 0.35, k), r = lerp(2.4, 3.2, k), L = V(lerp(0.0, 2.4, ease(T.scientists2 - 0.7, T.scientists2 + 0.3, t)), lerp(0.95, 1.2, k), lerp(0.1, 0.25, k));
+  shot(t0, 'in', raw(t0, (t) => { const k = lin(t0 - 0.2, t1 + 0.2, t), a = lerp(-0.9, 0.35, k), r = lerp(2.4, 3.2, k), L = V(lerp(0.0, 0.15, k), lerp(0.95, 1.2, k), lerp(0.1, 0.25, k));
     return { p: LW(L.x * 0.4 + r * Math.sin(a) + 0.6, lerp(1.25, 1.45, k), r * Math.cos(a) * 0.9 + 0.5), l: LW(L.x, L.y, L.z), fov: 38, dof: 0 }; }, 'ms'),
     (u, t) => { props0(); labRider(t); smokeOn(t, 1); sciAt(t, { turn: T.scientists2, k2cam: t > T.scientists2 ? 0.5 : 0, look: t > T.scientists2 ? 0.7 : 0.15 }); },
-    S_('lab', { focusOn: RIVAL, dofType: 'ms', dofSeq: [[T.scientists2 - 0.2, 'ws']] })); }
+    S_('lab', { focusOn: RIVAL, dofType: 'ms' })); }
+// A3c ('scientists' - beat 3): from behind the control desk, front three-quarter on the two scientists at their laptops, the tunnel
+// and the rider through the glass behind them; a slow linear push; they look up at us
+{ const t0 = B2[2], t1 = B2[3];
+  shot(t0, 'in', raw(t0, (t) => { const k = lin(t0 - 0.2, t1 + 0.2, t); return { p: LW(lerp(7.4, 6.9, k), lerp(1.62, 1.55, k), lerp(2.05, 1.95, k)), l: LW(3.75, 1.22, lerp(0.3, 0.32, k)), fov: 44, dof: 0 }; }, 'ms'),
+    (u, t) => { props0(); labRider(t); smokeOn(t, 1); sciAt(t, { turn: t0 + 0.15, k2cam: 0.45, look: lerp(0.2, 0.7, ease(t0 + 0.05, t0 + 0.5, t)) }); },
+    S_('lab', { dofType: 'ws' })); }
 
 // ================= BEAT 3: "Graeme Obree, from Scotland, had no team and no money. So he built his own bike at home."
 // A4 (beat 3 - 'So', 1993 night): the tenement from the street, the lit window; on 'had' a blur flight in through it to the hero at
@@ -245,11 +250,11 @@ const kneel = (t, o = {}) => { const p = wp(KF, KM.kneel), yaw = Math.PI / 2; WM
     S_('velo', { focusOn: HERO, dofType: 'fs', crowd: { cheer: 0.3, fill: 0.85 } })); }
 
 // ================= BEAT 6: "His first try failed. He slept, came back the next morning, and rode fifty one point six kilometres. A new world record."
-// A7a (beat 6 - 'He'): the first try: he slows (the camera with him), sits up, head drops; the board behind: 60:00, 49.383, red
+// A7a (beat 6 - 'He'): the first try: he slows (the camera with him), sits up, head drops; the board behind: 60:00, SHORT (failed try; exact distance not verified), red
 { const t0 = B6[0], t1 = B6[1], u0 = 12, v0 = 11, a = 4.0, uAt = (t) => { const s = clamp(t - t0, 0, v0 / a); return u0 + v0 * s - 0.5 * a * s * s + v0 * 0 + Math.max(0, t - t0 - v0 / a) * 0; };
   shot(t0, 'in', raw(t0, (t) => { const k = lin(t0, t1, t); return trackCam(uAt(t), [lerp(3.2, 2.7, k), lerp(1.6, 1.95, k), 1.1], [0.3, 0.05, 0.85], 38, X.CAM.DOFPX.ms); }, 'ms'),
     (u, t) => { props0(); const sl = ease(T.failed6 - 0.2, T.failed6 + 0.5, t); onTrack(t, uAt(t), { mode: { a: 'tuck', b: 'upright', k: sl }, hands: sl > 0.5 ? 'upright' : 'tuck', drop: sl * 0.8, look: 0, expr: [[0, 'grit'], [T.failed6, 'sad']] });
-      board({ time: '60:00', km: 49.383, kmCol: '#ff5a4a', record: '51.151' }); },
+      board({ time: '60:00', km: 'SHORT', kmCol: '#ff5a4a', record: '51.151' }); },
     S_('velo', { focusOn: HERO, dofType: 'ms', crowd: { cheer: 0.0, fill: 0.85 } })); }
 // A7b ('He' - 'and', hotel): night, sitting on the bed edge, head down; the clock flips to the morning on 'morning', the room warms,
 // he looks up, set.

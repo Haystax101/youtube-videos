@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Soundtrack for 057 "This tennis match lasted three days and broke the scoreboard" (NO music, george 28 Dec): voice -> silent music stem ->
+# Soundtrack for 058 "This man broke a world record on a washing machine bike" (NO music, george 28 Dec): voice -> silent music stem ->
 # recorded sfx + ambience mix (runner library, release sfx-v1 via EP/assets.txt; SFX_ROOT overrides assets/sfx) -> two-pass loudnorm.
 set -euo pipefail
 export SFX_ROOT="${SFX_ROOT:-/tmp/sfxrun/assets/sfx}"   # the runners' CC0 library copy
-export SFX_EXTRA="${SFX_EXTRA:-/tmp/sfx057:/tmp/sfx056:/tmp/sfx047}"   # extras, colon-separated: 057 CC0 Freesound previews (tennis hits,
-# bounces, grunts, applause, ooh, roar, chant surge, stadium, evening birds, tarp, dice, cardboard, ticking, flap; /tmp/sfx057/sources.txt)
-# + 056 (calculator, register, ...) + 047 (adding machine, pencil, room tone, flip)
+export SFX_EXTRA="${SFX_EXTRA:-/tmp/sfx058:/tmp/sfx057:/tmp/sfx056:/tmp/sfx047}"   # extras, colon-separated: 058 CC0 Freesound previews (bike chain,
+# wheel spin, wind tunnel/fan, banknotes, stopwatch, kitchen night, washer door, metal scrape, bearing, hacksaw, book, toaster, museum,
+# page turn, swish, dawn chorus, cheers; /tmp/sfx058/sources.txt) + 057 (applause, ooh, roar, stadium, flap, ticking) + 056 + 047 (room tone, flip)
 EP="$1"; HERE="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$HERE/../.." && pwd)"
 # Chatterbox narration (george 28 Nov): voice.wav + timeline.json come from the cbvoice-* release named in voice-release.txt.
 # Until that file exists (or if the download fails while a voice.wav is already here), the local voice.wav is used:
