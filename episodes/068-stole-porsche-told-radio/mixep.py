@@ -95,5 +95,5 @@ for i in range(3): place(knock(210, .16), kn + .1 + .24 * i, .8)
 place(squeak(200, .3, .4), kn + .45, .12); gasp(kn + .8, .35)
 # 16
 chase(S['end'], D_, 104, 1.1, .6); crowdup(S['end'] + .1, D_ - S['end'], .7)
-fx *= float(os.environ.get('FXG', '0.56'))
+fx *= float(os.environ.get('FXG', '0.65'))
 exec(compile(_src[_b:], '060-master', 'exec'))
