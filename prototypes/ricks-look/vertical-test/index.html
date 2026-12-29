@@ -1,0 +1,137 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 800 900; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+html,body{margin:0;background:#000;overflow:hidden} #stage{position:relative;width:1080px;height:1920px;overflow:hidden} canvas{position:absolute;inset:0}
+#lab{position:absolute;left:0;right:0;top:40px;text-align:center;font:800 40px Poppins;color:#fff;-webkit-text-stroke:8px #17121c;paint-order:stroke fill}
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><div id="lab"></div></div>
+<script type="module">
+// Stills for choosing a 3D model subject (29 Dec 2026): planes, supercars, heists, subway. Models: fetch.py here.
+// One tile per page load (?tile=NAME), through makeLook exactly as episodes/proto-ricks/ricks.html (sRGB OutputPass, ink,
+// lens DOF, grade 'neutral', sat 1.08) with tone.js two-tone light and sticky.js characters for scale.
+// Render: node rend.cjs palace_wide,palace_throne,...   Sheet: python3 sheet.py
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { makeLook, inkClass } from '../look.js';
+import { makeSticky } from '../sticky.js';
+import * as K from '../kit.js';
+import * as PR from '../props.js';
+import * as TONE from '../tone.js';
+import * as INT from '../interiors.js';
+import * as MOD from '../modern.js';
+import { makeFlag } from '../flags.js';
+import { galleyHull } from '../ship.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as A from '../assets.js';
+
+const q = new URLSearchParams(location.search), TILE = q.get('tile') || 'palace_wide', W = 1080, H = 1920, T0 = 1.3;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, W / H, 0.05, 4000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass }, exposure: 1.0, sat: 1.08, warm: 0.0, bloom: 0.32, srgb: true, ink: true, lens: true, grade: 'neutral' });
+L.bloomPass.threshold = 0.96; L.bloomPass.strength = 0.28; PR.setInk(true);
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9), sun = new THREE.DirectionalLight('#ffffff', 2.4), fill = new THREE.DirectionalLight('#9cc0ff', 0.4);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); { const sc = sun.shadow.camera; sc.near = 1; sc.far = 200; } fill.position.set(30, 20, 40); scene.add(hemi, sun, sun.target, fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY); inkClass(SKY, 'hidden');
+const TN = TONE.makeTone(THREE);
+const skip = [SKY], CAST = [], UPD = [];
+let tonePreset = TONE.PRESETS.day, sunFixed = null, shadowHalf = 10, focus = null, dofPx = 0, room = null, SEA = null, CLOUDS = null;
+const look = (c) => { cam.position.copy(c.p); cam.lookAt(c.l); cam.userData.look = c.l.clone(); };
+const char = (spec, p, ry, pose = 'idle', expr = 'neutral', o = {}) => { const c = makeSticky(THREE, spec); scene.add(c.root); CAST.push({ c, p, ry, pose, expr, o }); skip.push(c.root); inkClass(c.root, 'occluder'); return c; };
+const outdoor = (preset = 'day') => { tonePreset = TONE.PRESETS[preset]; const e = tonePreset.env; SKY.material.userData.set(e); scene.fog = new THREE.Fog(e.fog[0], e.fog[1], e.fog[2]);
+  CLOUDS = K.cloudSky(THREE, { seed: 31 }); scene.add(CLOUDS); inkClass(CLOUDS, 'hidden'); skip.push(CLOUDS); CLOUDS.children.forEach(c => c.userData.mat.userData.set(e.clouds)); };
+const sea = () => { SEA = K.makeSea(THREE, { size: 3200 }); scene.add(SEA); inkClass(SEA, 'occluder'); skip.push(SEA); return SEA; };
+const indoor = (R) => { room = R; scene.add(R); tonePreset = R.userData.light; sunFixed = R.userData.sunDir; skip.push(...R.userData.skipTone); scene.fog = new THREE.Fog(R.userData.light.env.fog[0], R.userData.light.env.fog[1], R.userData.light.env.fog[2]); UPD.push(R.userData.update); };
+const LABEL = (s) => { document.getElementById('lab').textContent = s; };
+
+// costumes
+const KING = { costume: { base: '#b8262c', vest: '#f2c24a', buttons: '#f2d27a' }, wig: '#ece6da', hat: 'none', seed: 4 };
+const WESSEL = { costume: { base: '#2f4f9a', vest: '#f2ece0', buttons: '#f2c24a' }, hat: 'tricorn', seed: 1 };
+const JUDGE = (i) => ({ costume: { base: ['#1f2f5a', '#2f4f9a', '#1f2f5a', '#3a3a6a', '#2f4f9a'][i], vest: '#f2ece0', buttons: '#f2c24a' }, wig: i % 2 ? '#d8d2c6' : '#ece6da', hat: i === 2 ? 'bicorn' : 'none', seed: 10 + i });
+const COURTIER = (i) => ({ costume: { base: ['#3f8a5a', '#8a3a7a', '#c86a2a', '#2f7a8a', '#6a4a9a'][i % 5], vest: '#f6eedc' }, wig: '#e0d6c4', hat: 'none', seed: 20 + i });
+
+const MAN1 = { costume: { base: '#2f4f9a', vest: '#f2ece0' }, hat: 'flatcap', seed: 3 }, MAN2 = { costume: { base: '#c86a2a', vest: '#f2ece0' }, hat: 'bowler', seed: 5 };
+// model pack helpers: put([name, x, z, ry, loadModel options], ...) stands models on the ground (y 0); groundT, walkT: plain ground, pavement
+async function put(...list) { const out = await Promise.all(list.map(async ([n, x, z, ry = 0, o = {}]) => { const g = await A.loadModel(n, o); if (!g) throw new Error('model missing: ' + n); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); return g; })); return out; }
+function groundT(col, s) { const m = new THREE.Mesh(new THREE.PlaneGeometry(s * 4, s * 4).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: col, roughness: 1 })); m.receiveShadow = true; scene.add(m); }
+function walkT(z = -3) { const m = new THREE.Mesh(new THREE.BoxGeometry(160, 0.15, 12), new THREE.MeshStandardMaterial({ color: '#b9b4a8', roughness: 1 })); m.position.set(0, 0.075, z - 6); m.receiveShadow = true; scene.add(m); }
+async function tableT(...list) { const P = INT.palace(THREE, { shafts: false }); indoor(P); const tb = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.08, 1.7), new THREE.MeshStandardMaterial({ ...K.planks(THREE, { base: '#b98448', n: 6, seed: 3 }), roughness: 0.8 })); tb.position.set(0, 0.76, 1.2); tb.castShadow = tb.receiveShadow = true; scene.add(tb);
+  for (const g of await put(...list)) { g.position.y = 0.8; g.position.z += 1.2; } focus = char(MAN1, V(0, 0, -0.2), 0, 'idle', 'grin'); look({ p: V(0, 2.25, 4.5), l: V(0, 0.95, 1.0) }); cam.fov = 44; }
+
+const GL = new GLTFLoader(), EXTI = '/assets/ext/';
+const gl = (u) => new Promise((res, rej) => GL.load(u, res, undefined, rej));
+function fit(obj, len, axis = 'x') { const b = new THREE.Box3().setFromObject(obj), sz = b.getSize(V(0, 0, 0)), s = len / Math.max(sz.x, sz.z); if (sz.z > sz.x) obj.rotation.y = Math.PI / 2; obj.updateMatrixWorld(true); obj.scale.multiplyScalar(s);
+  const b2 = new THREE.Box3().setFromObject(obj), c = b2.getCenter(V(0, 0, 0)); obj.position.sub(V(c.x, b2.min.y, c.z)); const g = new THREE.Group(); g.add(obj); return g; }
+// ext(id, metres, o): a fetched Sketchfab model, long side = metres along x, base on y 0, materials brought into our look.
+// o: ry (turn first, so the nose points +x), hide (material or node name pattern), paint { pattern: colour }, rough, metal, natural (keep own size)
+async function ext(id, len, o = {}) { const g = await gl(EXTI + id + '/scene.gltf'); const r = g.scene; const kill = [];
+  r.traverse((m) => { if (!m.isMesh) return; if (o.hide && o.hide.test(m.name + ' ' + (m.parent?.name || '') + ' ' + ([].concat(m.material)[0].name || ''))) { kill.push(m); return; }
+    m.castShadow = m.receiveShadow = true; const conv = (x) => { const n = x.name || '', tr = x.transparent || x.opacity < 1 || x.transmission > 0 || /glass/i.test(n) && !/Lights/i.test(n);
+      const y = new THREE.MeshStandardMaterial({ name: n, color: x.color?.clone() || '#fff', map: x.map, normalMap: x.normalMap, emissive: x.emissive, emissiveMap: x.emissiveMap, emissiveIntensity: x.emissiveIntensity ?? 1, alphaMap: x.alphaMap, alphaTest: x.alphaTest, side: x.side, vertexColors: x.vertexColors,
+        roughness: Math.max(x.roughness ?? 1, o.rough ?? 0.45), metalness: Math.min(x.metalness ?? 0, o.metal ?? 0.25) });
+      if (tr) { y.transparent = true; y.opacity = o.glass ?? Math.max(0.45, x.opacity); }
+      for (const k in (o.paint || {})) if (new RegExp(k, 'i').test(n)) { y.color.set(o.paint[k]); if (o.plain) y.map = null; } return y; };
+    m.material = Array.isArray(m.material) ? m.material.map(conv) : conv(m.material); m.userData.inkClass = o.ink || 'world'; });
+  kill.forEach((m) => m.parent.remove(m)); if (o.ry) { const w = new THREE.Group(); r.rotation.y = o.ry; w.add(r); return fitX(w, len); } return fitX(r, len); }
+function fitX(obj, len) { const w = new THREE.Group(); w.add(obj); w.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(w), s = len ? len / (b.max.x - b.min.x) : 1, c = b.getCenter(V(0, 0, 0)); w.scale.setScalar(s); w.position.set(-c.x * s, -b.min.y * s, -c.z * s); const g = new THREE.Group(); g.add(w); return g; }
+const at = (g, x, y, z, ry = 0, rx = 0, rz = 0) => { g.position.set(x, y, z); g.rotation.set(rx, ry, rz, 'YXZ'); scene.add(g); return g; };
+const TILES = new Proxy({}, { get: (_, k) => T[k] || (() => orient(k)) });
+async function orient(k) { outdoor('day'); groundT('#8a9a8a', 60); const [id, side] = k.split('-'); const g = await ext(id, 6); at(g, 0, 0, 0); char(MAN1, V(0, 0, 3.4), 0, 'idle', 'grin');
+  const b = new THREE.Box3().setFromObject(g).getSize(V(0, 0, 0)); console.warn(id, 'size', b.x.toFixed(2), b.y.toFixed(2), b.z.toFixed(2)); look({ p: side === 'b' ? V(-7, 6, -11) : V(7, 6, 13), l: V(0, 1.2, 0) }); cam.fov = 40; LABEL(k); }
+const T = {};
+// first surface under (x, z), looking down on objects gs
+const topAt = (gs, x, z) => { scene.updateMatrixWorld(true); const r = new THREE.Raycaster(V(x, 400, z), V(0, -1, 0)); const h = r.intersectObjects([].concat(gs), true)[0]; return h ? h.point.y : 0; };
+const NAVY = { costume: { base: '#5c6b3c', vest: '#77864e' }, hat: 'none', hair: '#4a2f1c', hairStyle: 'side', seed: 7 };
+const CAPT = { costume: { base: '#f4f6fa', vest: '#f4f6fa', tie: '#1c2540' }, hat: 'captain', seed: 12 };
+const COP = (i) => ({ costume: { base: '#27417c', vest: '#27417c', buttons: '#f2c24a' }, hat: 'kepi', seed: 60 + i });
+
+const PILOT = { costume: { base: '#f4f6fa', vest: '#ffffff', tie: '#1c2540' }, hat: 'none', hair: '#3a2a22', hairStyle: 'side', seed: 12 };
+// half a person out of an opening: the figure stands in a tilted group, legs hidden inside the vehicle
+const tilted = (c, x, y, z, rz, rx = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(rx, 0, rz); scene.add(g); g.add(c.root); return g; };
+Object.assign(T, {
+  // 1983: a lost Navy pilot puts his jump jet down on a container ship
+  async jet_ship() { outdoor('day'); sea(); shadowHalf = 30; const ship = at(await ext('v_ship', 300), 0, -9, 0); const jx = 96, y = topAt(ship, jx, 0);
+    at(await ext('v_seaharrier', 14.2, { ry: Math.PI / 2 }), jx, y, 0, -0.55); focus = char(NAVY, V(jx + 8.4, y, 6.4), 0.35, 'shrug', 'worried'); char({ costume: { base: '#e07a2a', vest: '#f2c24a' }, hat: 'knit', seed: 21 }, V(jx + 9.9, y, 5.0), -0.6, 'point', 'shock');
+    look({ p: V(jx + 13.4, y + 2.7, 13.6), l: V(jx + 4.4, y + 1.95, 0) }); cam.fov = 50; dofPx = 5; },
+  // 1990: the captain is pulled out of the cockpit window; the crew hold his legs
+  async pilot_out() { outdoor('day'); scene.fog = null; sea(); const Y = 60; const p = at(await ext('v_737', 30.5, { ry: Math.PI / 2, paint: { side: '#dfe7f2', top: '#f2f5fa' }, plain: true }), 0, Y, 0);
+    const c = char(PILOT, V(0, 0, 0), 0.25, 'cheer', 'shock'); tilted(c, 13.75, Y + 3.0, 0.35, 0.42); focus = null;
+    look({ p: V(17.6, Y + 3.4, 6.2), l: V(13.0, Y + 3.9, 0) }); cam.fov = 42; },
+  async chase() { outdoor('day'); shadowHalf = 22; const R = await MOD.roadSet(THREE, {}); scene.add(R); const c = R.userData.marks.car;
+    const X = -1; at(await ext('v_porsche', 4.3, { ry: Math.PI / 2, hide: /material_0|sticker|plate/i, paint: { '^paint$|^coat$': '#ff2a1e' } }), X, c.y, c.z, 0.12); at(await ext('v_police', 5.1), X - 6.6, c.y, c.z - 1.5, 0.05); at(await ext('v_police', 5.1), X - 9.4, c.y, c.z + 1.5, -0.08);
+    focus = char({ costume: { base: '#f2b01e', vest: '#ffffff' }, hat: 'none', hair: '#2a2024', hairStyle: 'side', seed: 41 }, V(0, 0, 0), Math.PI / 2 - 0.5, 'cheer', 'laugh'); tilted(focus, X - 0.1, c.y + 0.42, c.z - 0.05, 0, 0.85); tilted(char(COP(1), V(0, 0, 0), Math.PI / 2 - 0.5, 'point', 'angry'), X - 6.9, c.y + 0.5, c.z - 1.6, 0, 0.8);
+    look({ p: V(X + 5.6, c.y + 1.35, c.z + 3.3), l: V(X - 1.6, c.y + 1.25, c.z + 0.05) }); cam.fov = 48; },
+  async vault() { outdoor('day'); const v = at(await ext('v_vault', 8.2), 0, 0, 0); groundT('#3a3440', 20); const fy = topAt(v, 0.6, 3.4);
+    for (let i = 0; i < 14; i++) { const g = await ext('v_gold', 0.62, { rough: 0.3, metal: 0.4 }); at(g, 1.25 + (i % 3) * 0.5 + (i > 8 ? 0.2 : 0), fy + Math.floor(i / 6) * 0.17, 3.1 + (Math.floor(i / 3) % 2) * 0.42, 0.2 * ((i * 7) % 5 - 2)); }
+    focus = char({ costume: { base: '#2f6fd0', vest: '#2f6fd0' }, hat: 'beanie', seed: 33 }, V(0.25, fy, 3.3), 0.1, 'cheer', 'grin');  at(await ext('v_money', 1.1), -0.75, fy, 3.5, 0.4);
+    look({ p: V(0.9, 1.7, 9.6), l: V(0.05, 1.3, 0.5) }); cam.fov = 38; },
+  // 1993: a sixteen-year-old in a borrowed uniform drives a real subway train for over three hours
+  async subway() { outdoor('day'); tonePreset = TONE.PRESETS.interior || tonePreset; const s = at(await ext('v_subway', 200), 0, 0, 0); shadowHalf = 14;
+    focus = char({ costume: { base: '#27417c', vest: '#e07a2a' }, hat: 'kepi', seed: 81 }, V(12.6, 3.8, 6.9), 0.7, 'salute', 'grin'); [0, 1, 2].forEach((i) => char(COURTIER(i), V(8.4 - i * 1.9, 3.8, 7.4 + (i % 2) * 0.9), 0.9, 'idle', 'bored'));
+    look({ p: V(18.2, 5.55, 9.3), l: V(9.6, 5.15, 4.9) }); cam.fov = 46; dofPx = 5; },
+});
+
+await TILES[TILE]();
+if (window.ASSETS_READY) await window.ASSETS_READY;
+// light: tone preset (+ the interior's own), hemi / sun / fill levels
+TN.set(tonePreset); const E = tonePreset.env; hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+window.TONE_WRAPPED = TN.wrapScene(scene, { skip, env: E.envI ?? 0.25 });
+scene.environment = K.envFrom(THREE, L.renderer, SKY);
+if (room) for (const l of room.userData.lamps) l.intensity = E.lamps * (l.userData.k || 4);
+const lk = cam.userData.look; const dir = sunFixed ? sunFixed.clone() : TONE.sunDir(THREE, cam.position, lk, tonePreset);
+const ctr = room ? V(0, 2, 0) : lk.clone(); sun.target.position.copy(ctr); sun.position.copy(ctr).addScaledVector(dir, 60); SKY.material.userData.set({ sunDir: dir }); SKY.position.copy(cam.position);
+{ const sc = sun.shadow.camera, h = room ? 10 : Math.max(shadowHalf, cam.position.distanceTo(lk) * 0.8); sc.left = sc.bottom = -h; sc.right = sc.top = h; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025 * h / 9; }
+if (CLOUDS) { CLOUDS.position.set(cam.position.x * 0.9, 0, cam.position.z * 0.9); CLOUDS.children[0]?.userData.mat.userData.set({ sunDir: dir }); }
+cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+for (const { c, p, ry, pose, expr, o } of CAST) { c.place(cam, p, ry, pose, expr, T0, { still: true, ...o }); c.setLight(tonePreset.head || 'day', { sun: dir, lit: true }); }
+UPD.forEach(f => f(T0)); if (SEA?.userData?.U?.uT) SEA.userData.U.uT.value = T0;
+if (dofPx && focus) { const fwd = cam.getWorldDirection(V(0, 0, 0)), eye = focus.head.getWorldPosition(V(0, 0, 0)); L.dof(Math.max(0.3, eye.sub(cam.position).dot(fwd)), dofPx, 0); } else L.dof(10, 0, 0);
+let tris = 0, calls = 0; scene.traverse((o) => { if (o.isMesh && o.visible) { calls++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
+window.INFO = { tile: TILE, tris: Math.round(tris), meshes: calls, tone: window.TONE_WRAPPED };
+window.renderFrame = () => L.render(); L.render(); window.READY = true;
+</script></body></html>
