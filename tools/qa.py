@@ -269,6 +269,7 @@ if page and ep and H > W:
         need = {'ricks-look/look.js': 'prototypes/ricks-look/look.js', 'ricks-look/sticky.js': 'Ricks characters (prototypes/ricks-look/sticky.js)',
                 'ricks-look/tone.js': 'two-tone light (tone.js)', 'ricks-look/cam.js': 'camera grammar (cam.js)', 'ricks-look/fx.js': 'effect sprites (fx.js)',
                 'wrapScene': 'TN.wrapScene(scene, ...)', 'crossfader': 'CAM.crossfader', 'dofCall': 'CAM.dofCall focus', 'limitWhips(S, 0)': 'CAM.limitWhips(S, 0) (no whips)'}
+        if 'ST.wrap(' in src and 'ricks-look/studio.js' in src: need.pop('wrapScene')   # the studio finish wraps each set itself, with textures
         miss += [v for k, v in need.items() if k not in src]
         mk = re.search(r'makeLook\(THREE,\s*\{(.*?)\}\);', src, re.S)
         if not mk: miss.append('makeLook(...)')
