@@ -1,0 +1,215 @@
+{
+  "title": "The worst Premier League player ever got in with one phone call",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "chatterbox",
+  "voices": {
+    "narrator": "am_michael"
+  },
+  "speed": 1.12,
+  "cb_speed": 1.12,
+  "tail": 0.1,
+  "music": {
+    "mood": "none"
+  },
+  "pronounce": {
+    "Dia": "Dee-ah",
+    "Weah": "Way-ah",
+    "Southampton": "Southampton"
+  },
+  "label": "*1 PHONE CALL*",
+  "beats": [
+    {
+      "id": "hook",
+      "hold": 0.05,
+      "label": "*1 PHONE CALL*",
+      "hook": true,
+      "lines": [
+        {
+          "text": "This man couldn't really play football, but one phone call put him in the Premier League."
+        },
+        {
+          "text": "And then they actually sent him onto the pitch."
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "The Premier League is the richest football league on Earth. Clubs spend millions checking every player they sign."
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "hold": 0.05,
+      "label": "1996",
+      "lines": [
+        {
+          "text": "One November, a manager at Southampton is short of strikers. Then his phone rings."
+        }
+      ]
+    },
+    {
+      "id": "call",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "The caller says he's George Weah, the best player in the world. He says his cousin, Ali Dia, is a star."
+        }
+      ]
+    },
+    {
+      "id": "lie",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "It wasn't Weah. Nobody knows for sure who made the call. But the manager believed it."
+        }
+      ]
+    },
+    {
+      "id": "sign",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "So Dia gets a one month contract, without a proper trial."
+        }
+      ]
+    },
+    {
+      "id": "sub",
+      "hold": 0.05,
+      "label": "*32 MIN*",
+      "lines": [
+        {
+          "text": "Days later, against Leeds, the team's best player gets injured. And on comes Ali Dia."
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "He runs everywhere, and nowhere. His team mates said it was embarrassing to watch."
+        }
+      ]
+    },
+    {
+      "id": "off",
+      "hold": 0.05,
+      "label": "*85 MIN*",
+      "lines": [
+        {
+          "text": "So the substitute gets substituted. Off he comes, before the final whistle."
+        }
+      ]
+    },
+    {
+      "id": "gone",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Two weeks after signing, he was released."
+        }
+      ]
+    },
+    {
+      "id": "yousee",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "You see, nobody checked, because who would lie about being the best player in the world?"
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "It's like getting a job as a pilot because someone rang up and said you were great at flying."
+        }
+      ]
+    },
+    {
+      "id": "payoff",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "He played fifty three minutes in the Premier League. People still talk about them today."
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "hold": 0.0,
+      "lines": [
+        {
+          "text": "Would you have let him on the pitch?"
+        }
+      ]
+    }
+  ],
+  "experiment": {
+    "vars": {
+      "ending_cta": "would_you",
+      "speed": 1.12,
+      "hook_form": "statement",
+      "post_time": "19:00",
+      "title_form": "superlative",
+      "character": "model3d",
+      "music": "none",
+      "sound": "sfx_only",
+      "idea_format": "rule_twist",
+      "audience": "uk",
+      "open_action": "action_0_5s",
+      "transitions": "blur_flights",
+      "ending_form": "cta_question",
+      "narrator": "chatterbox_michael",
+      "format": "no_gary",
+      "premise": "true_history",
+      "ending": "better",
+      "look": "ricks",
+      "structure": "ricks_spine",
+      "camera": "ricks_glides",
+      "style": "set3d",
+      "channel": "world_of_how",
+      "still_pct": 5.7,
+      "length_s": 63.4
+    },
+    "ending_cta": "would_you",
+    "openings_considered": [
+      "This man couldn't really play football, but one phone call put him in the Premier League. And then they actually sent him onto the pitch. (chosen: statement arm, act plus contradiction, stakes in line 2)",
+      "One fake phone call got this man into the Premier League.",
+      "This footballer lasted fifty three minutes in the Premier League, thanks to one phone call."
+    ],
+    "hypothesis": "Queue Q7: something everyone knows (the Premier League, where clubs check everything) undone by one hoax phone call. UK football for the UK audience, global sport. Modern people (model3d, generic, disclaimer). Every hold moving (under 25% still).",
+    "scores": {
+      "fact": 5,
+      "arc": 5,
+      "hook": 5,
+      "pace": 4,
+      "craft": 4
+    },
+    "facts": [
+      {
+        "claim": "In November 1996 Southampton manager Graeme Souness signed Ali Dia on a one-month contract after a phone call from someone claiming to be George Weah (then FIFA World Player of the Year) saying Dia was his cousin; the call was a hoax, and who made it is disputed (a university friend, his agent, or Dia himself).",
+        "source": "Wikipedia 'Ali Dia' citing The Guardian and BBC Sport; Sky Sports 2020 (Souness's account); FourFourTwo 'What really happened to Ali Dia?'"
+      },
+      {
+        "claim": "On 23 November 1996 v Leeds United, Dia came on for the injured Matt Le Tissier after 32 minutes and was substituted in the 85th minute; Leeds won 2-0. Le Tissier said watching him was 'very embarrassing'.",
+        "source": "Wikipedia 'Ali Dia'; Goal.com (Souness interview); The42.ie 2015"
+      },
+      {
+        "claim": "Dia was released 14 days into his contract.",
+        "source": "Wikipedia 'Ali Dia'; FourFourTwo"
+      }
+    ]
+  },
+  "channel": "world_of_how"
+}

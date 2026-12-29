@@ -1,6 +1,6 @@
 # Idea backlog
 
-Small life changes with escalating consequences. Remove an idea once it's used.
+Viewer suggestions go here. The older ideas below are from the Gary format; the live queue is `writing/sports-shortlist.md` and the rules are in RULEBOOK.md.
 
 - Replacing all your house pipes with lead pipes
 - What if the sun went out (you, at home, as it gets colder)

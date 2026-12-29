@@ -5,7 +5,7 @@ we should ensure this will happen going forward." This folder is that research: 
 (021 v6) rebuilt against measured Ricks Clips frames (gap report https://claude.ai/artifact/QjQcnB2Y9Y8rgCxyGyGQGh,
 before/after clip `/mnt/project-files/gary-tries-it/look-gap/ricks-look-before-after.mp4`). Every Short uses it.
 
-**Template episode: `episodes/023-borrowed-ammo` (`ammo.html`).** Copy the folder to `episodes/NNN-slug/`, rename the page,
+**Rules and the current template: `RULEBOOK.md` (section 6). This file is the how-to.** Copy the template folder to `episodes/NNN-slug/`, rename the page,
 keep the renderer, light, camera, focus, FX, caption and render plumbing exactly, and replace the sets, cast and shots.
 `tools/qa.py` FAILs a new Short (episode 026 on) whose page drops any piece of the list below.
 
@@ -37,8 +37,7 @@ keep the renderer, light, camera, focus, FX, caption and render plumbing exactly
    `tools/fetch_ext_assets.py`, with procedural fallbacks). Dense, detailed, angular, layered at every distance.
 8. **Captions:** one word at a time, Poppins 800, white with a 16 px ink stroke at y 1286; the hook label and
    red `*word*`; yellow time/place chips (`#chip`).
-9. **Sound (unchanged from pirate hats v6):** Chatterbox michael via `voice-release.txt`, `score.py` score, `mixep.py`
-   recorded CC0 effects with rich ambient life under everything; effects only a little under the voice (about 8 LU).
+9. **Sound:** Chatterbox michael via `voice-release.txt`, `mixep.py` recorded CC0 effects with rich ambient life under everything, no music except on Sluth (`score.py`).
    Avoid recorded ticking-clock beds (they trip the hiss gate).
    **Only use SFX folders that are in the `sfx-v1` release** (the render runners only have those): car, crickets, cuffs,
    office, radio, steps, train and typing exist only on some local machines, and a mix that uses them fails the join on
@@ -194,6 +193,9 @@ All are CC0 in `sfx-v1`, but what is audible in them is a problem (each one's Fr
 - `crowd:691975`: a baseball stadium; the recordist warns that copyrighted music is audible.
 - `tavern:178525`: a London pub with music in the background.
 - `cheer:400589`: a chanted word.
+- Not banned, but poor as cheering: `cheer:563011` (battle screams), `cheer:866009` (an AI war cry), 727877 (a festival).
+
+`pipeline/sfxlib.py` refuses the first four, and `tools/check_rules.py` fails a mix that names one.
 
 Use instead: `crowd:264377` (football-match extras) and `cheer:678541` / `cheer:480755` for cheering; `tavern:651364` for chatter, slowed, muffled and layered so no words come through (`murmur` in 045's
 `mixep.py`, `stadium` in 048's).

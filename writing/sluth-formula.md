@@ -40,25 +40,6 @@ and AlphaBay got under 10.
 
 Cut rate is NOT the difference: jackpot changes picture about as often as the others. Orientation is.
 
-## Rules for every Sluth Short from now on
-
-- **Story:** pick stories with one clear protagonist (or a small crew) the viewer roots for or is shocked by,
-  up against a big system (casino, bank, court, police, a giant company), with a trick a 12-year-old could
-  follow. Prefer an underdog win or an injustice twist. Skip stories whose core needs technical vocabulary.
-- **Hook:** at most 2 sentences, 25 words, a paradox or reversal (legal/crime, paid/arrested, kids/giant).
-  No place names, dates, numbers over two words or jargon.
-- **First 30 s:** one line of who and where, then straight into the trick. The mechanism is on screen by 0:20.
-  No institutions, contracts or backstory before it; drop it or move it later.
-- **Length:** 1:50-2:10 (about 330-380 words at cb_speed 1.12).
-- **Places:** one home set where most of the story happens, at most 3 other places, and come back home between
-  them. Give the story a hero prop or screen (a machine, phone, laptop, door, map) that shows the steps, the
-  score and the stakes the way the poker screen did.
-- **Numbers:** at most 3 big on-screen numbers in the whole Short, each one a stake the story turns on.
-- **Camera (calmer, george 2 Dec):** held shots with slow pushes; glide between subjects in the same place; a
-  short crossfade only for a change of place or time; no whip cuts, no spinning or shaking cameras. Keep a shot
-  at least 1.5 s unless it is a deliberate burst on a key word. Big faces at emotional beats.
-- **Sound (george 2 Dec: "our sound isn't quite on the money"):** choose 2-3 signature sounds from the story's
-  own world (bells and coins, a phone ringing, a door lock, a keyboard, a siren) and use them as motifs that
-  escalate (one bell, then five). A place bed under every scene (casino murmur, office hum, street). A themed
-  score with a cue per scene. One moment of near-silence right before the turn. Generic whooshes only on
-  place changes, quietly. Tone-built or recorded sounds, never filtered noise.
+## The rules this led to
+They are in `RULEBOOK.md` section 10 (story, trick by 0:20, places, numbers, sounds, camera), with the opening rules in section 3. The old 1:50-2:10 length rule and
+the 007 courthouse look are retired (george, 28 Dec: goalie style, and as long as the story needs).
