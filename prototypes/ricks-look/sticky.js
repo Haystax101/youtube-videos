@@ -316,7 +316,7 @@ function paintHead(THREE, x, S, spec, back = false, part = 'all') {
   // --- the head: a slightly wide oval, pure pearly white, crisp even ink line ---
   if (on('head')) { const HT = HEAD_INK / R; ovalPath(x); x.fillStyle = skin; x.fill(); shadeIn(() => ovalPath(x), skin, shadeC); ovalPath(x); inkP(null, HT);
     // Ricks head line (match): ~2.6 % W on the sides and top, swelling to ~5 % W under the chin (outer edge grows)
-    x.beginPath(); const N = 64; for (let i = 0; i <= N; i++) { const th = (i / N) * Math.PI, g = HT * 0.5 + HT * HEAD_SWELL * Math.max(0, Math.sin(th) - 0.1) / 0.9, [a, b] = ovalPt(th, g); i ? x.lineTo(a, b) : x.moveTo(a, b); }
+    x.beginPath(); const N = 64; for (let i = 0; i <= N; i++) { const th = (i / N) * Math.PI, g = HT * 0.5 + HT * (spec.rich ? 0.7 : HEAD_SWELL) * Math.max(0, Math.sin(th) - 0.1) / 0.9, [a, b] = ovalPt(th, g); i ? x.lineTo(a, b) : x.moveTo(a, b); }
     for (let i = N; i >= 0; i--) { const [a, b] = ovalPt((i / N) * Math.PI, 0); x.lineTo(a, b); } x.closePath(); x.fillStyle = INK; x.fill(); }
 
   // Ricks hair on the back of the head: the whole back is hair (bob: down to the chin)
@@ -610,6 +610,8 @@ export function makeSticky(THREE, spec = {}) {
       const L = liveFace(sd * 13 + 1, t + sd * 0.37); let k = 1;
       { const f = Math.floor((t - since) * 30 + 1e-6); if (from && from !== expr && f >= 0 && f < 4) { L.blink = Math.max(L.blink, BLINK[f]); if (f < 1) k = 0; } }
       L.from = k < 1 ? from : null; L.k = k;
+      if (spec.rich) { L.frames = Math.floor((t - since) * 30 + 1e-6); L.from = from && from !== expr && L.frames >= 0 && L.frames < 10 ? from : null; if (!L.from) L.frames = 99;   // face2.js runs the change itself: a blink, a little overshoot, and the head squashes with it
+        const q = L.from ? [0.985, 0.96, 0.95, 0.985, 1.03, 1.025, 1.01, 0.995, 1, 1][L.frames] : 1; head.scale.set(2 - q, q, 1); }
       // expression tint (anger flush, fright pale), eased over 8 f from the previous expression's tint
       { const kt = from ? ease(Math.min(1, Math.max(0, (t - since) * 30 / 8))) : 1; exprTint(from, expr, kt); }
       steam(expr === 'angry' && spec.steam !== false, t);
@@ -627,8 +629,8 @@ export function makeSticky(THREE, spec = {}) {
         if (nod) { head.rotation.x += nod; body.position.y -= 0.008 * nod / 0.07; L.lift += 0.05 * nod / 0.07; } }
       const tq = L.talkM ? Math.round(lvl * 6) : Math.round(talk * 6);
       L.turn = Math.round(THREE.MathUtils.clamp(api.turn ?? autoTurn, -1, 1) * 10) / 10;
-      const key = [expr, L.from, k, tq, L.talkM, L.turn, L.blink, L.gx.toFixed(3), L.gy.toFixed(3), L.lift.toFixed(3), L.mw.toFixed(3), F_SWEAT(expr) ? Math.floor(t * 15) : 0, spec.faceKey ? spec.faceKey(t) : ''].join('|'); if (key === lastFace) return; lastFace = key;   // spec.faceKey (ep 030 frost): redraw when it changes
-      drawStickyFace(fx, FS, faceSpec, expr, t, tq / 6, L);
+      const key = [expr, L.from, L.frames, k, tq, L.talkM, L.turn, L.blink, L.gx.toFixed(3), L.gy.toFixed(3), L.lift.toFixed(3), L.mw.toFixed(3), F_SWEAT(expr) ? Math.floor(t * 15) : 0, spec.faceKey ? spec.faceKey(t) : ''].join('|'); if (key === lastFace) return; lastFace = key;   // spec.faceKey (ep 030 frost): redraw when it changes
+      (spec.rich || drawStickyFace)(fx, FS, faceSpec, expr, t, tq / 6, L);   // spec.rich: drawRichFace from face2.js
       if (extraFace) {   // old drawExtra callbacks draw in the previous face frame (eye at S/2 + 70*S/512, 0.55*S): map that onto the new eyes
         const k = FS / SPAN, ox = FS / 2 + 70 * FS / 512, oy = 0.55 * FS, nx = FS / 2 + EX * k, ny = FS / 2 + EY * k, s = 0.8;
         fx.setTransform(s, 0, 0, s, nx - ox * s, ny - oy * s); extraFace(fx, FS, expr); fx.setTransform(1, 0, 0, 1, 0, 0); }
