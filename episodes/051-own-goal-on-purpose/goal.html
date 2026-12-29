@@ -200,6 +200,8 @@ function renderShot(si, t) {
   CAST.forEach(ch => { if (ch.root.visible) ch.setLight(headT, { sun: sdir, cardShadow: !!G.userData.baked, blob: G.userData.baked ? 0.12 : undefined }); });
   scene.updateMatrixWorld(true);
   if (window.NODRAW) return;
+  // the back-of-head card faces away from the lens and is not drawn, so keep it out of the blur mask too (its mirrored hair left a sharp strip of crowd beside the face)
+  for (const h of HEADBACK) { h.getWorldDirection(HN); h.userData.noDepth = HN.dot(HP.copy(cam.position).sub(h.getWorldPosition(HQ))) < 0; }
   L.render();
 }
 window.renderFrame = (t) => {
@@ -210,6 +212,10 @@ window.renderFrame = (t) => {
 };
 window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, root: c.root, head: c.head, seat: null })).filter(a => a.root.visible) };
 window.DURATION = DUR; window.SHOTS = S.map(s => s.t);
+// blur mask of the drawn heads: cut at half alpha, or the faint edge of the hair keeps a sharp strip of crowd beside the face
+CAST.forEach(c => c.head.traverse(o => { const m = o.material; if (m && m.map && m.alphaTest > 0) m.userData.preCut = 0.5; }));
+const HEADBACK = CAST.flatMap(c => { const out = []; c.head.traverse(o => { if (o.isMesh && o.material && o.material.alphaTest > 0 && Math.abs(o.rotation.y - Math.PI) < 1e-6) out.push(o); }); return out; }), HN = V(0, 0, 0), HP = V(0, 0, 0), HQ = V(0, 0, 0);
+if (HEADBACK.length !== CAST.length) throw new Error('head back cards ' + HEADBACK.length + ' for ' + CAST.length);
 const SKIP = [SKY, CLOUDS, ...CAST.map(c => c.root), ...Object.values(SETS).flatMap(g => g.userData.skipTone || [])];
 window.TONE_WRAPPED = TN.wrapScene(scene, { skip: SKIP });
 console.error('fx per minute', FX.perMinute(DUR).toFixed(1), 'shots', S.length);

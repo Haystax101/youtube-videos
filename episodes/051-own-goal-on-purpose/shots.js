@@ -35,7 +35,7 @@ export async function build(X) {
   const EXCITE = [[K.hook, 1.6], [K.up, 2.2], [K.gre, 1.6], [K.own, 2.2], [T(11, 'try'), 4], [K.ex, 2.6]];
   FIELD.userData.update = (t) => { const [a, b] = scoreAt(t); GU.score?.(a, b); GU.clock?.(String(clockAt(t))); GU.crowdBob?.(t, 0.45 + 0.75 * EXCITE.reduce((m, [q, l]) => Math.max(m, ease(q, q + 0.2, t) * (1 - ease(q + l, q + l + 0.4, t))), 0)); GU.nearSide?.(cam); };
   // ---------------------------------------------------------------- helpers
-  const E = (e) => (Array.isArray(e) ? e : [[-99, e]]), k01 = (a, b, t) => clamp((t - a) / (b - a)), pop = (a, t, d = 0.2) => { const k = k01(a, a + d, t); return k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(1 - k, 2) * Math.cos(k * 5.2); }, S_ = (o = {}) => ({ place: 'field', noFit: true, ...o });
+  const E = (e) => (Array.isArray(e) ? e : [[-99, e]]), k01 = (a, b, t) => clamp((t - a) / (b - a)), pop = (a, t, d = 0.2) => { const k = k01(a, a + d * 1.5, t); return k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(1 - k, 2) * Math.cos(k * 4); }, S_ = (o = {}) => ({ place: 'field', noFit: true, ...o });
   const camYaw = (p) => Math.atan2(cam.position.x - p.x, cam.position.z - p.z), facing = (yaw, p, max = 1.15) => { const c = camYaw(p); return c + clamp(wrap(yaw - c), -max, max); }, dirY = (a, b) => Math.atan2(b.x - a.x, b.z - a.z), fwd = (y, d = 1) => V(Math.sin(y) * d, 0, Math.cos(y) * d);
   const look = V(0, 0, 0);
   const netBulge = (side, k, y = 1.3, z = 0, rp = 0) => { const N = GU.nets; if (!N) return; if (N.bulge) return N.bulge(side, k, y, z); const n = side === 'bar' ? N.home : N.away; n.bulge(k || rp ? V(n.backX(y), y, z) : null, k, { r: 0.95, ripple: rp }); };

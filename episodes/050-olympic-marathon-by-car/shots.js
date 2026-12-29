@@ -9,7 +9,7 @@ import { loadBakedSet } from '../../prototypes/blender-sets/bakedset.js';
 import { makeProps } from './props.js';
 export async function build(X) {
   const { THREE, V, clamp, lerp, ease, WT, TB, wp, shot, hold, makeSticky, fx, cam, DUR } = X; await document.fonts.load('800 100px Poppins').catch(() => 0);
-  const P = makeProps(THREE), prop = (o) => X.addProp(o), k01 = (a, b, t) => clamp((t - a) / (b - a)), pop = (a, t, d = 0.18) => { const k = k01(a, a + d, t); return k <= 0 ? 0 : k * (1 + 0.5 * Math.sin(k * Math.PI)); }, T = (b, w, n) => WT(b, w, n), end = (b) => (b + 1 < X.TL.beats.length ? TB(b + 1) : DUR), E = (e) => (Array.isArray(e) ? e : [[-99, e]]), RX = Math.PI / 2;
+  const P = makeProps(THREE), prop = (o) => X.addProp(o), k01 = (a, b, t) => clamp((t - a) / (b - a)), pop = (a, t, d = 0.18) => { const k = k01(a, a + d * 1.5, t); return k <= 0 ? 0 : k * (1 + 0.5 * Math.sin(k * Math.PI)); }, T = (b, w, n) => WT(b, w, n), end = (b) => (b + 1 < X.TL.beats.length ? TB(b + 1) : DUR), E = (e) => (Array.isArray(e) ? e : [[-99, e]]), RX = Math.PI / 2;
   // ================================================================ sets
   const light = (o = {}) => { const l = JSON.parse(JSON.stringify(BP.LIGHT_UMP)); l.tone.lit = [1.3, 1.22, 1.08]; l.env.fog = ['#cfe0f0', 55, 190]; l.env.hemi = ['#dfeaff', '#b89468', 1.45]; l.env.sun = ['#fff0d2', 2.7]; return { ...l, head: [1, 0.985, 0.955], ...o }; };
   const ground = (g, w, d, c, x = 0, z = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-RX), new THREE.MeshStandardMaterial({ color: c, roughness: 1 })); m.position.set(x, 0, z); m.receiveShadow = true; g.add(m); return m; };

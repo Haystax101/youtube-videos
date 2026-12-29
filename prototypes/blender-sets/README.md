@@ -36,3 +36,4 @@ Made in the cloud with the official Blender 5.3.1 Linux build and `bset_cloud.py
 - `car1904` + `car1904wheel` + `car1904bonnet`: open touring car, put together by `car1904.js` (wheels turn, bonnet opens).
 - `barbados1994` (`barbados1994.js` adds grass, goals, nets, digits, flags): small Caribbean football ground with a full stand.
 - `quiz1994` (`quiz1994.js` adds lamps and scores): TV quiz stage.
+- Fonts in `fonts/` are Google Fonts under the SIL Open Font Licence, renamed to the names `bset.py` asks for: Anton (impact), Bebas Neue (din), Pacifico (brush), Alfa Slab One (slab, chalk).
