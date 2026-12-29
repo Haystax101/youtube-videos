@@ -17,8 +17,8 @@ def rec(id,t,db,dur=1.2,bed=False,skip=0):
 def tone(t,f0,f1,d,db):
     n=int(d*SR);u=np.arange(n)/SR;f=np.linspace(f0,f1,n);x=np.sin(2*np.pi*np.cumsum(f)/SR)*np.minimum(1,u/.006)*np.exp(-u/d*4);i=int(t*SR);fx[i:i+n]+=x*10**(db/20)
 rec(776267,0,-27,D,True)                                   # room and machine hum under everything
-rec(450282,0,-15,3.0,True)                                 # typing
-rec(590171,0,-17,.6);tone(.05,300,720,.18,-17)             # hatch, pop up
+rec(450282,0,-21,3.0,True)                                 # typing
+rec(590171,0,-25,.6);tone(.03,300,720,.14,-25)             # hatch, pop up
 tone(1.5,340,900,.2,-18);rec(148802,1.93,-15,.3)           # hop and landing
 tone(1.98,1250,1250,.08,-24);tone(2.3,1500,1500,.08,-24)   # ticks on the clipboard
 for t in(2.86,4.4,5.1,7.16,8.7):rec(342984,t,-19,.6)
