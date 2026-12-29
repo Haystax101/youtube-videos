@@ -1,0 +1,279 @@
+{
+ "title": "This man stole a Porsche, then told the radio where he'd be",
+ "channel": "world_of_how",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael",
+  "driver": "bm_daniel",
+  "cop": "bm_george"
+ },
+ "speed": 1.2,
+ "cb_speed": 1.2,
+ "tail": 0.4,
+ "music": {
+  "mood": "none"
+ },
+ "pronounce": {},
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "hook": true,
+   "lines": [
+    {
+     "text": "This man stole a Porsche, then announced on the radio where he'd be driving it."
+    },
+    {
+     "text": "For ten nights, the police chased him. And for ten nights, he got away."
+    }
+   ]
+  },
+  {
+   "id": "knack",
+   "hold": 0.05,
+   "label": "*BELGRADE, 1979*",
+   "lines": [
+    {
+     "text": "Vlada could start almost anyone's car. He'd borrow it, race it, then bring it back with a full tank."
+    }
+   ]
+  },
+  {
+   "id": "porsche",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But this one belongs to a tennis star. And he isn't giving it back."
+    }
+   ]
+  },
+  {
+   "id": "call",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So he finds a phone box, and calls a radio show."
+    },
+    {
+     "speaker": "driver",
+     "text": "Tell the police, I'll be at the roundabout at midnight.",
+     "cb_exaggeration": 0.6
+    }
+   ]
+  },
+  {
+   "id": "first",
+   "hold": 0.05,
+   "label": "*NIGHT 1*",
+   "lines": [
+    {
+     "text": "The police turn up. But their little family cars can't keep up with a Porsche."
+    },
+    {
+     "speaker": "cop",
+     "text": "Come back here!",
+     "cb_exaggeration": 0.65
+    }
+   ]
+  },
+  {
+   "id": "crowd",
+   "hold": 0.05,
+   "label": "*NIGHT 5*",
+   "lines": [
+    {
+     "text": "Soon, people bring chairs and snacks to watch. Some of them throw roses."
+    }
+   ]
+  },
+  {
+   "id": "thousands",
+   "hold": 0.05,
+   "label": "*NIGHT 9*",
+   "lines": [
+    {
+     "text": "Now thousands are cheering for the thief. The police look ridiculous."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So how do you stop a man you can't catch?"
+    }
+   ]
+  },
+  {
+   "id": "yousee",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, the police didn't need a faster car. He told everyone where he'd be, so they only had to block the way out."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like a fly in your kitchen. You stop chasing it, and shut the window."
+    }
+   ]
+  },
+  {
+   "id": "buses",
+   "hold": 0.05,
+   "label": "*NIGHT 10*",
+   "lines": [
+    {
+     "text": "So that night, they park city buses across the road."
+    }
+   ]
+  },
+  {
+   "id": "uhoh",
+   "hold": 0.05,
+   "lines": [
+    {
+     "speaker": "driver",
+     "text": "Um. That bus is new.",
+     "cb_exaggeration": 0.5
+    }
+   ]
+  },
+  {
+   "id": "crash",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "He smashes straight into it. The police have finally got him."
+    }
+   ]
+  },
+  {
+   "id": "swarm",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But the crowd gets there first. They swarm the car, and he slips away on foot."
+    }
+   ]
+  },
+  {
+   "id": "caught",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "In the end, somebody tips off the police, and he gets two and a half years in prison."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then he escapes. And three days later, he comes back by himself."
+    },
+    {
+     "speaker": "driver",
+     "text": "I only wanted one more drive.",
+     "cb_exaggeration": 0.55
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So was he a hero, or just a car thief?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "ending_cta": "pick_side",
+   "speed": 1.2,
+   "hook_form": "he_statement",
+   "post_time": "12:00",
+   "title_form": "story",
+   "character": "flat",
+   "number_kind": "repeat_count",
+   "lighting": "scene_light",
+   "music": "none",
+   "sound": "sfx_only",
+   "idea_format": "rule_twist",
+   "audience": "mixed",
+   "open_action": "action_0_5s",
+   "transitions": "cuts",
+   "ending_form": "cta_question",
+   "narrator": "chatterbox_michael",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "better",
+   "look": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "channel": "world_of_how"
+  },
+  "ending_cta": "pick_side",
+  "openings_considered": [
+   "This man stole a Porsche, then announced on the radio where he'd be driving it. For ten nights, the police chased him. And for ten nights, he got away. (chosen)",
+   "This man stole a Porsche, then invited the police to come and catch him.",
+   "A whole city came out to cheer for a car thief.",
+   "This man was so good at stealing cars that thousands of people came to watch."
+  ],
+  "hypothesis": "First full Short in the realistic-car vertical, after george approved the car (29 Dec 18:54). Flat cast, speed 1.2 and the statement opening are kept from the clip he approved instead of the drawn arms (model3d, 1.28, dare).",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 5,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "In Belgrade in 1979 Vlada Vasiljevic took a white Porsche 911 Targa, reportedly belonging to tennis player Ivko Plecevic, and raced police round Slavija square for about ten nights; he kept it, although he usually returned cars undamaged with a full tank.",
+    "source": "https://www.historicmysteries.com/history/belgrade-phantom/28185/ ; https://www.kurir.rs/zabava/zanimljivosti/3368831/beogradski-fantom-cetiri-decenije-kasnije"
+   },
+   {
+    "claim": "He phoned radio stations from payphones to announce his drives.",
+    "source": "https://www.sd.rs/vesti/drustvo/ko-je-bio-vlada-vasiljevic-beogradski-fantom-koji-je-porseom-911-izludivao-policiju-2026-02-12 ; https://www.kurir.rs/zabava/zanimljivosti/3368831/beogradski-fantom-cetiri-decenije-kasnije (Marko Jankovic's radio show)"
+   },
+   {
+    "claim": "Police mostly had Zastava 101 family cars, which could not keep up; an inspector in a powerful Ford came closest.",
+    "source": "https://www.sd.rs/vesti/drustvo/ko-je-bio-vlada-vasiljevic-beogradski-fantom-koji-je-porseom-911-izludivao-policiju-2026-02-12 ; https://www.kurir.rs/zabava/zanimljivosti/3368831/beogradski-fantom-cetiri-decenije-kasnije"
+   },
+   {
+    "claim": "Crowds gathered on Slavija with chairs, snacks and transistor radios, cheered and threw roses; estimates run from about 5,000 a night to 10,000.",
+    "source": "https://www.sd.rs/vesti/drustvo/ko-je-bio-vlada-vasiljevic-beogradski-fantom-koji-je-porseom-911-izludivao-policiju-2026-02-12 ; https://www.kurir.rs/zabava/zanimljivosti/3368831/beogradski-fantom-cetiri-decenije-kasnije (writer Bogdan Tirnanic) ; https://www.historicmysteries.com/history/belgrade-phantom/28185/"
+   },
+   {
+    "claim": "Police blocked the way out with city buses; he hit the blockade and escaped on foot into the crowd (one account, Diariomotor, says he was caught there).",
+    "source": "https://www.kurir.rs/zabava/zanimljivosti/3368831/beogradski-fantom-cetiri-decenije-kasnije ; https://www.sd.rs/vesti/drustvo/ko-je-bio-vlada-vasiljevic-beogradski-fantom-koji-je-porseom-911-izludivao-policiju-2026-02-12 ; https://www.kurir.rs/zabava/pop-kultura/3578815/"
+   },
+   {
+    "claim": "He was arrested after a tip-off and sentenced to two and a half years for taking cars and endangering traffic.",
+    "source": "https://www.kurir.rs/zabava/pop-kultura/3578815/ ; https://www.kurir.rs/zabava/zanimljivosti/3368831/beogradski-fantom-cetiri-decenije-kasnije"
+   },
+   {
+    "claim": "He escaped from Belgrade's Central Prison and gave himself up three days later, saying he had wanted more driving. Historic Mysteries instead says he never served the term.",
+    "source": "https://www.kurir.rs/zabava/zanimljivosti/3368831/beogradski-fantom-cetiri-decenije-kasnije ; https://www.sd.rs/vesti/drustvo/ko-je-bio-vlada-vasiljevic-beogradski-fantom-koji-je-porseom-911-izludivao-policiju-2026-02-12"
+   },
+   {
+    "claim": "The case is the subject of the documentary The Belgrade Phantom (2009), shown at IDFA.",
+    "source": "https://idfa.nl/en/film/3f0f5574-a0ec-4532-92f1-20fdd2b780fc/the-belgrade-phantom/"
+   }
+  ],
+  "dramatised": "The driver's and policeman's lines are dramatised, not real quotes. Accounts of the story differ."
+ }
+}
