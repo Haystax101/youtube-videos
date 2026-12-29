@@ -52,7 +52,7 @@ export async function build(X) {
   const pre = (o) => (t) => { const m = o.mood || 'idle', l = typeof o.crowd === 'function' ? o.crowd(t) : (o.crowd ?? 0.45); D.crowd(l, m); score(o.board || S1); for (const s of D.stumps) s.userData.rest(); };
   const cf = (place, t0, type, fn) => { const w = At(place), f = (s) => { const q = fn(t0 + s, s); return { p: w(...q.p), l: w(...q.l), fov: q.fov ?? 42, roll: q.roll || 0 }; }; f.sec = true; f.type = type; return f; };
   const opt = (o) => { const place = o.place || 'mcg'; return { place, env: place === 'mcg' || place === 'village' ? 'day' : 'in', pre: place === 'mcg' ? pre(o) : place === 'village' ? () => VG.userData.crowd(o.mood || 'clap', o.crowd ?? 0.7) : undefined }; };
-  const run = (place, act, dz = 0) => (u, t) => { where = place; DZ = dz; BALL.scale.setScalar(1.2); BALL.userData.spin.rotation.set(0, 0, 0); act(t, u); };
+  const run = (place, act, dz = 0) => (u, t) => { where = place; DZ = dz; BALL.scale.setScalar(1.2); BALL.userData.spin.rotation.set(0, 0, 0); act(t, u); for (const c of [BRI, MATE, KEEP]) P.trackPads(c, cam); };
   // free camera
   const C = (t0, type, camf, act, o = {}) => { const q = opt(o); shot(t0, q.env, cf(q.place, t0, type, camf), run(q.place, act), { place: q.place, noFit: true, dofType: type, pre: q.pre, focusOn: o.focusOn, glide: o.glide, xf: o.xf }); };
   // every held shot arcs slowly round its subject, alternating sides, and eases in: the crowd slides past behind them
