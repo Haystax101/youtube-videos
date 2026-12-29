@@ -36,10 +36,10 @@ sluth = {**GOOD, 'channel': 'sluth', 'music': {'mood': 'suspense'}}; ok('Sluth k
 with tempfile.TemporaryDirectory() as d:
     def ep(folder, js, mix):
         e = Path(d, folder); e.mkdir(parents=True); (e / 'script.json').write_text(json.dumps(GOOD)); (e / 'p.html').write_text(js); (e / 'mixep.py').write_text(mix); return e
-    page = 'c.setTalk(x); QA = { inside: () => [] }; A.loadModel("car") // people3d.js'
+    page = 'makeSticky(THREE, {}); castLight(THREE); c.setTalk(x); QA = { inside: () => [] }; A.loadModel("car") // people3d.js'
     good = ep('episodes/065-a', page, '# never crowd:160423\nbed("crowd:264377")'); ok('good folder', R.check(good) == [], R.check(good))
-    bad = ep('episodes/066-b', 'QA = {} // c.setTalk later', 'bed("crowd:160423")'); got = fails(R.check(bad))
-    ok('banned sound', any('160423' in t for t in got), got); ok('still mouths', any('mouths' in t for t in got), got)
+    bad = ep('episodes/066-b', 'makeSticky(THREE, {}); QA = {} // c.setTalk later, castLight(THREE) later', 'bed("crowd:160423")'); got = fails(R.check(bad))
+    ok('banned sound', any('160423' in t for t in got), got); ok('still mouths', any('mouths' in t for t in got), got); ok('scene light', any('lit by their scene' in t for t in got), got)
     old = ep('episodes/061-c', 'x', 'bed("crowd:160423")'); ok('older Shorts only warn', R.check(old) and not fails(R.check(old)))
     ok('long-forms skipped', R.check(ep('episodes/long/070-d', 'x', '')) is None)
     note = Path(d, 'n.md'); note.write_text('# Title\nThe Goalie #shorts\n\nHello'); got = fails(R.check(good, note))

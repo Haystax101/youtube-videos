@@ -178,15 +178,16 @@
     "no_label_first_3s",
     "label"
    ],
-   "why": "28 Dec: none of the 58 studied openings had a headline label over them and ours do. george was asked on 28 Dec 21:32 and has not answered; start it when an active test ends."
+   "why": "28 Dec: none of the 58 studied openings had a headline label over them and ours do. george was asked on 28 Dec 21:32 and has not answered; start it when an active test ends. | 29 Dec: the 13 ancientzapp films studied have no label over the opening either; george agreed to queue the test."
   },
   {
    "var": "ending_form",
    "arms": [
     "cta_question",
-    "loop_to_open"
+    "loop_to_open",
+    "planted_twist"
    ],
-   "why": "george said yes on 28 Dec to ONE Short whose last shot returns to the opening shot; not made yet. Decide on a full test after that one."
+   "why": "george said yes on 28 Dec to ONE Short whose last shot returns to the opening shot; not made yet. Decide on a full test after that one. | 29 Dec: planted_twist = a clue shown openly earlier pays off in the last line and the Short ends there, no question. george agreed to queue it."
   },
   {
    "var": "captions",

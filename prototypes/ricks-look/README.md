@@ -176,6 +176,17 @@ the flat cast).
 - Props sized for flat hands (a drawn finger, for instance) need a real gesture instead (`o.gesture: 'shh'`).
 - Not built: lying down, period clothes, hats. Pack more people or motion clips with `tools/people-pack/pack.mjs`.
 
+## Scene light (every new Short since 29 Dec 2026)
+`scenelight.js` lights the flat characters from the scene they stand in: a tint, one darker side of the face, a thin bright edge on the lamp side, nearer limbs
+darker than far ones, and cast shadows. In a page copied from a template, replace the `CAST.forEach(ch => { ... ch.setLight(headT, ...) })` line:
+- once: `import { castLight } from '../../prototypes/ricks-look/scenelight.js'; const lightCast = castLight(THREE);`
+- every frame, after posing: `lightCast(CAST, IG ? 'interior' : envName, sdir, { shadow: true, blob: 0.12 });`
+- Lights: `day`, `golden`, `dusk`, `night`, `storm`, `interior`, or your own object. An unknown name falls back to `day`. `interior` has not been used in a Short yet: check stills.
+- Fire, headlights, lightning: change `dir`, `tint` and `rim` over time, as `light()` in `prototypes/scene-light/world.js` does (the test clip george approved).
+- 3D people are skipped: they take the world's light. `window.OLDLIGHT` is for before-and-after pictures in the test clip only.
+- A custom shader in this look needs three's `logdepthbuf` chunks, or it disappears without an error.
+- Check stills of someone facing away and of a close-up on a blurred background: no halo, no flat patch on the head.
+
 ## Held shots: slow arc and clean head edges (29 Dec 2026, episodes 050 and 051)
 Both are in `episodes/051-own-goal-on-purpose/goal.html`; copy them into new pages.
 - **Slow arc:** held shots circle the subject at up to 6 degrees a second (16 degrees at most per shot, alternating sides), so the background slides past. Tracking shots are left alone; `arc: 0` on a shot turns it off. Nearly still frames went from 71% to 34% (051) and 43% to 20% (050).

@@ -31,7 +31,8 @@ const DEF = {
 const PRE_VERT = /* glsl */`
 #include <common>
 #include <logdepthbuf_pars_vertex>
-uniform mat3 cutUv;
+uniform mat3 cutUv; uniform vec2 grow; uniform float edgeOn;   // scene-light bright edges (scenelight.js) swell and are cut to the lit side in their own shader: do the same here, so the lens blur knows where they are
+varying vec3 vEdge;
 attribute vec3 inkN;   // optional baked 'snapped' normal (bakeInkNormals): bevels then ink as one sharp crease
 varying vec3 vN; varying vec3 vV; varying vec2 vCut; varying vec3 vInkN;
 #include <morphtarget_pars_vertex>
@@ -48,6 +49,8 @@ void main() {
   #include <morphtarget_vertex>
   #include <skinning_vertex>
   #include <project_vertex>
+  vEdge = edgeOn > 1.5 ? position : normalize(mat3(modelMatrix) * normal);
+  if (grow.x > 0.0) { gl_Position = projectionMatrix * modelViewMatrix * vec4(position + normalize(normal) * grow.x, 1.0); vec2 gd = normalize((normalMatrix * normal).xy + 1e-5); gl_Position.xy += gd * grow.y * vec2(2.0 / 1080.0, 2.0 / 1920.0) * gl_Position.w; }
   #include <logdepthbuf_vertex>
   vV = mvPosition.xyz;
 }`;
@@ -56,7 +59,9 @@ const PRE_FRAG = /* glsl */`
 uniform sampler2D tCut; uniform float cut; uniform float occ; uniform float flatN;
 uniform mat3 normalMatrix;    // same program uniform as the vertex stage (not exact for InstancedMesh: don't bake those)
 varying vec3 vN; varying vec3 vV; varying vec2 vCut; varying vec3 vInkN;
+uniform float edgeOn, edgeTh; uniform vec3 edgeDir; varying vec3 vEdge;
 void main() {
+  if (edgeOn > 1.5 ? dot(normalize(vEdge.xy), normalize(edgeDir.xy)) < edgeTh : (edgeOn > 0.5 && dot(normalize(vEdge), normalize(edgeDir)) < edgeTh)) discard;
   #include <logdepthbuf_fragment>
   if (cut > 0.0 && texture2D(tCut, vCut).a < cut) discard;
   vec3 n = dot(vN, vN) < 1e-8 ? normalize(cross(dFdx(vV), dFdy(vV))) : normalize(vN);
@@ -182,13 +187,14 @@ export function makeInkPass(THREE, { Pass, FullScreenQuad }, scene, camera, opti
     this.pre = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, samples: 0 });
     this.mask = new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false });
     this.preMat = new THREE.ShaderMaterial({ vertexShader: PRE_VERT, fragmentShader: PRE_FRAG, side: THREE.DoubleSide,
-      uniforms: { tCut: { value: null }, cut: { value: 0 }, occ: { value: 0 }, flatN: { value: 0 }, cutUv: { value: new THREE.Matrix3() } } });
+      uniforms: { tCut: { value: null }, cut: { value: 0 }, occ: { value: 0 }, flatN: { value: 0 }, grow: { value: new THREE.Vector2() }, edgeOn: { value: 0 }, edgeTh: { value: 0 }, edgeDir: { value: new THREE.Vector3() }, cutUv: { value: new THREE.Matrix3() } } });
     // per object: occluder flag and the material's alpha cut-out (painted heads, leaves, rope cards keep their shape)
     this.preMat.onBeforeRender = (_r, _s, _c, _g, obj, group) => {
       const mat = obj.material, src = Array.isArray(mat) ? mat[group?.materialIndex ?? 0] : mat, u = this.preMat.uniforms;
       const map = src && src.alphaTest > 0 ? src.map : null;
       u.tCut.value = map; u.cut.value = map ? (src.userData.preCut ?? src.alphaTest) : 0; if (map) { map.updateMatrix(); u.cutUv.value.copy(map.matrix); }
       u.occ.value = obj.userData.inkClass === 'occluder' ? 1 : 0; u.flatN.value = obj.userData.inkClass === 'silhouette' ? 1 : 0;
+      const ed = obj.userData.edge; u.grow.value.set(ed ? ed.w : 0, ed ? ed.px : 0); u.edgeOn.value = ed ? (ed.flat ? 2 : 1) : 0; if (ed) { u.edgeTh.value = ed.th; u.edgeDir.value.set(ed.dir.x, ed.dir.y, ed.dir.z || 0); }
       this.preMat.uniformsNeedUpdate = true;
     };
     const texel = new THREE.Vector2(1, 1);

@@ -99,6 +99,8 @@ def file_problems(ep, s):
     if pages:
         if any(ln.get('speaker') not in (None, 'narrator') for b in s.get('beats', []) for ln in b.get('lines', [])) and not re.search(r'setTalk|\.talk\(|mouth\.json', src):
             out.append(('FAIL', 'characters speak but nothing on the page moves their mouths (c.setTalk, see "Characters who speak their own lines")'))
+        if 'makeSticky(' in src and not re.search(r'castLight\(|sceneLight\(', src):
+            out.append(('FAIL', 'flat characters are not lit by their scene: use castLight from prototypes/ricks-look/scenelight.js (RULEBOOK.md section 6)'))
         if 'inside' not in src: out.append(('WARN', 'window.QA.inside is missing: list everything the story puts into something, so the contact check can test it'))
     return out
 
