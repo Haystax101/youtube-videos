@@ -278,13 +278,24 @@ const PATH2 = FLY.flightPath({ holds: [camC, camD], flights: [{ t0: Tg0, t1: Tg1
 
 // [13] "Proud tradition, or a silly rule?"  B8: the handshake over the net, both turning to the lens; held to the end
 const Tor = wt(13, 'or', 0.45), Tsilly = wt(13, 'silly', 0.65);
+// B8 net stand-in: A's net is an alpha-tested canvas texture; while the camera arcs, its thin strings alias and drop out for a frame
+// (QA vanish at 62.4). In B8 only, the same mesh draws with a blended, mipmapped copy of its material (no alpha test, out of the ink
+// pre-pass), chosen by a getter keyed to an empty prop that poseShot hides every frame and B8's act shows: a pure function of t.
+const NETON = P_(new THREE.Group());
+{ let net = null; G.traverse(o => { const m = o.material; if (!net && o.isMesh && m && !Array.isArray(m) && m.alphaTest > 0 && m.map && m.map.image && m.map.image.width === 256 && m.map.image.height === 64) net = o; });
+  if (net) { const MA = net.material, MB = MA.clone(); MB.alphaTest = 0; MB.transparent = true;
+    { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d'); x.strokeStyle = '#141418'; x.lineWidth = 3.4;   // same 8 px cells, fatter strings: they keep their weight down the mip chain
+      for (let i = 0; i <= 256; i += 8) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 64); x.stroke(); } for (let j = 0; j <= 64; j += 8) { x.beginPath(); x.moveTo(0, j); x.lineTo(256, j); x.stroke(); }
+      const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.copy(MA.map.repeat); tx.offset.copy(MA.map.offset); MB.map = tx; } MB.depthWrite = false; MB.needsUpdate = true;
+    Object.defineProperty(net, 'material', { configurable: true, get: () => (NETON.visible ? MB : MA), set: () => {} }); }
+  else console.warn('B8: net mesh not found'); }
 const HT = CW(-0.25, 0, 0.5), HTY = Math.PI - 0.55, HO = CW(0.25, 0, -0.5), HOY = 0.55, SHAKE = CW(0.0, 1.08, 0.0);
 { const t0 = T13;
   shot(t0, 'day', camT(t0, (t) => arcC(CW, t, t0 - 0.1, DUR + 0.3, [0, 1.36, 0], [4.25, 1.5, 1.35], 0.62, 0.22, { dl: [0, 0, -0.45] }), 'ms'),
     (u, t) => { const turn = smooth(t0 + 0.55, t0 + 1.05, t), pump = 0.035 * Math.sin((t - t0) * 13) * (1 - smooth(Tor, Tor + 0.2, t)), sh = SHAKE.clone().add(V(0, pump, 0));
-      P0(TALL); TALL.place(cam, HT, HTY, 'idle', [[0, 'kind'], [t0 + 0.5, 'happy'], [Tsilly, 'grin']], t, { k2cam: 0.3 * turn, look3d: lerp(0.1, 0.85, turn), hl: loc(HT, HTY, sh.clone().add(V(0.0, 0, 0.04))) });
+      P0(TALL); TALL.place(cam, HT, HTY, 'idle', [[0, 'kind'], [t0 + 0.5, 'happy']], t, { k2cam: 0.3 * turn, look3d: lerp(0.1, 0.85, turn), hl: loc(HT, HTY, sh.clone().add(V(0.0, 0, 0.04))) });
       P0(OPP); OPP.place(cam, HO, HOY, 'idle', [[0, 'kind'], [t0 + 0.55, 'happy'], [Tor, 'smug']], t, { k2cam: 0.3 * turn, look3d: lerp(0.1, 0.85, turn), hl: loc(HO, HOY, sh.clone().add(V(0.0, 0, -0.04))) });
-      RK1.visible = false; RK2.visible = false; },
+      RK1.visible = false; RK2.visible = false; NETON.visible = true; },
     O({ place: 'a_court', xf: true, dofType: 'ms', focusOn: TALL, sunYaw: 1, crowd: (t) => ({ cheer: 0.7, stand: 0.8 }) })); }
 X.P057.B = { WB, STAD, CLUB, HOME };
 }

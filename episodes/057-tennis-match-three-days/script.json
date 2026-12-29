@@ -1,36 +1,212 @@
 {
- "title": "This tennis match lasted three days and broke the scoreboard",
- "style": "set3d", "look": "ricks", "noGary": true,
- "narrator_engine": "chatterbox", "voices": {"narrator": "am_michael"},
- "speed": 1.28, "cb_speed": 1.28, "tail": 0.1,
- "music": {"mood": "none"},
- "pronounce": {"Isner": "Izner", "Mahut": "Mah-hoo", "Wimbledon": "Wimbledon"},
- "label": "*3 DAYS*",
- "beats": [
-  {"id": "hook", "hold": 0.05, "hook": true, "label": "*3 DAYS*", "lines": [{"text": "Try playing one tennis match for three days straight."}, {"text": "These two men had to, because the rules wouldn't let it end."}]},
-  {"id": "rule", "hold": 0.05, "lines": [{"text": "In tennis, you win a set by winning six games, but you have to win by two clear games."}]},
-  {"id": "tiebreak", "hold": 0.05, "lines": [{"text": "Normally, at six all, a quick tie break settles it. But at Wimbledon, the final set had no tie break. You just keep going."}]},
-  {"id": "start", "hold": 0.05, "label": "2010", "lines": [{"text": "So when John Isner and Nicolas Mahut walk onto a small outside court one Tuesday evening, nobody expects much."}]},
-  {"id": "dark", "hold": 0.05, "lines": [{"text": "After four sets, it gets too dark to see the ball. They'll finish tomorrow."}]},
-  {"id": "day2", "hold": 0.05, "label": "DAY 2", "lines": [{"text": "On day two, neither man can break the other. Ten all. Twenty all. Thirty all."}]},
-  {"id": "board", "hold": 0.05, "label": "*47-47*", "lines": [{"text": "At forty seven all, the scoreboard freezes. Its programmers never imagined a score this high."}]},
-  {"id": "night2", "hold": 0.05, "label": "*59-59*", "lines": [{"text": "At fifty nine all, it gets dark again. The crowd chants, we want more."}]},
-  {"id": "day3", "hold": 0.05, "label": "DAY 3", "lines": [{"text": "On the third day, Isner finally breaks through, and wins the final set seventy games to sixty eight."}]},
-  {"id": "mystery", "hold": 0.05, "lines": [{"text": "Eleven hours of tennis. So why did nobody just change the rule?"}]},
-  {"id": "see", "hold": 0.05, "lines": [{"text": "You see, Wimbledon loved its old tradition. It took eight more years, and another endless match, before they finally gave in."}]},
-  {"id": "analogy", "hold": 0.05, "lines": [{"text": "It's like a board game with no way to finish, and everyone too polite to stop."}]},
-  {"id": "payoff", "hold": 0.05, "label": "*TIE BREAK*", "lines": [{"text": "Today every final set has a tie break. So this record can never be broken. But the scoreboard can."}]},
-  {"id": "cta", "hold": 0.0, "lines": [{"text": "Proud tradition, or a silly rule?"}]}
- ],
- "experiment": {
-  "vars": {"ending_cta": "pick_side", "speed": 1.28, "hook_form": "dare", "post_time": "12:00", "title_form": "story", "character": "model3d", "music": "none", "sound": "sfx_only", "idea_format": "rule_twist", "audience": "global", "open_action": "action_0_5s", "transitions": "blur_flights", "ending_form": "cta_question", "narrator": "chatterbox_michael", "format": "no_gary", "premise": "true_history", "ending": "better", "look": "ricks", "structure": "ricks_spine", "camera": "ricks_glides", "style": "set3d"},
-  "ending_cta": "pick_side",
-  "openings_considered": ["Try playing one tennis match for three days straight. These two men had to, because the rules wouldn't let it end. (chosen: dare arm, plain, stakes in line 2)", "This tennis match lasted so long, it broke the scoreboard.", "Two men played tennis for eleven hours, and the rules wouldn't let them stop."],
-  "hypothesis": "Queue Q2: a sport everyone knows (Wimbledon tennis) undone by a missing rule (no final-set tie break). Global/UK audience. Modern people, so model3d applies (generic 3D people, disclaimer in the description). Blur flights between days/places.",
-  "scores": {"fact": 5, "arc": 5, "hook": 5, "pace": 4, "craft": 4},
-  "facts": [
-   {"claim": "Isner v Mahut, first round, Wimbledon 2010, Court 18: began 6:13 pm Tuesday 22 June, suspended for darkness after four sets, resumed 23 June; the courtside scoreboard froze at 47-47 (IBM said it was only programmed to 47-47) and went dark; suspended at 59-59 for darkness amid chants of 'we want more'; Isner won the fifth set 70-68 on 24 June; 11 h 5 min in total.", "source": "Wikipedia 'Isner-Mahut match at the 2010 Wimbledon Championships' citing BBC Sport, Reuters, NYT; NBC Bay Area / AP 23 Jun 2010"},
-   {"claim": "In 2010 Wimbledon had no tie break in the final set; in October 2018, after the 2018 Isner-Anderson semi-final, Wimbledon announced a final-set tie break at 12-all from 2019; since 2022 all Grand Slams play a 10-point tie break at 6-6 in the final set.", "source": "BBC Sport, October 2018 and 2022; Wikipedia"}
-  ]
- }
+  "title": "This tennis match lasted three days and broke the scoreboard",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "chatterbox",
+  "voices": {
+    "narrator": "am_michael"
+  },
+  "speed": 1.28,
+  "cb_speed": 1.28,
+  "tail": 0.1,
+  "music": {
+    "mood": "none"
+  },
+  "pronounce": {
+    "Isner": "Izner",
+    "Mahut": "Mah-hoo",
+    "Wimbledon": "Wimbledon"
+  },
+  "label": "*3 DAYS*",
+  "beats": [
+    {
+      "id": "hook",
+      "hold": 0.05,
+      "hook": true,
+      "label": "*3 DAYS*",
+      "lines": [
+        {
+          "text": "Try playing one tennis match for three days straight."
+        },
+        {
+          "text": "These two men had to, because the rules wouldn't let it end."
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "In tennis, you win a set by winning six games, but you have to win by two clear games."
+        }
+      ]
+    },
+    {
+      "id": "tiebreak",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Normally, at six all, a quick tie break settles it. But at Wimbledon, the final set had no tie break. You just keep going."
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "hold": 0.05,
+      "label": "2010",
+      "lines": [
+        {
+          "text": "So when John Isner and Nicolas Mahut walk onto a small outside court one Tuesday evening, nobody expects much."
+        }
+      ]
+    },
+    {
+      "id": "dark",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "After four sets, it gets too dark to see the ball. They'll finish tomorrow."
+        }
+      ]
+    },
+    {
+      "id": "day2",
+      "hold": 0.05,
+      "label": "DAY 2",
+      "lines": [
+        {
+          "text": "On day two, neither man can break the other. Ten all. Twenty all. Thirty all."
+        }
+      ]
+    },
+    {
+      "id": "board",
+      "hold": 0.05,
+      "label": "*47-47*",
+      "lines": [
+        {
+          "text": "At forty seven all, the scoreboard freezes. Its programmers never imagined a score this high."
+        }
+      ]
+    },
+    {
+      "id": "night2",
+      "hold": 0.05,
+      "label": "*59-59*",
+      "lines": [
+        {
+          "text": "At fifty nine all, it gets dark again. The crowd chants, we want more."
+        }
+      ]
+    },
+    {
+      "id": "day3",
+      "hold": 0.05,
+      "label": "DAY 3",
+      "lines": [
+        {
+          "text": "On the third day, Isner finally breaks through, and wins the final set seventy games to sixty eight."
+        }
+      ]
+    },
+    {
+      "id": "mystery",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Eleven hours of tennis. So why did nobody just change the rule?"
+        }
+      ]
+    },
+    {
+      "id": "see",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "You see, Wimbledon loved its old tradition. It took eight more years, and another endless match, before they finally gave in."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "It's like a board game with no way to finish, and everyone too polite to stop."
+        }
+      ]
+    },
+    {
+      "id": "payoff",
+      "hold": 0.05,
+      "label": "*TIE BREAK*",
+      "lines": [
+        {
+          "text": "Today every final set has a tie break. So this record can never be broken. But the scoreboard can."
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "hold": 0.0,
+      "lines": [
+        {
+          "text": "Proud tradition, or a silly rule?"
+        }
+      ]
+    }
+  ],
+  "experiment": {
+    "vars": {
+      "ending_cta": "pick_side",
+      "speed": 1.28,
+      "hook_form": "dare",
+      "post_time": "12:00",
+      "title_form": "story",
+      "character": "model3d",
+      "music": "none",
+      "sound": "sfx_only",
+      "idea_format": "rule_twist",
+      "audience": "global",
+      "open_action": "action_0_5s",
+      "transitions": "blur_flights",
+      "ending_form": "cta_question",
+      "narrator": "chatterbox_michael",
+      "format": "no_gary",
+      "premise": "true_history",
+      "ending": "better",
+      "look": "ricks",
+      "structure": "ricks_spine",
+      "camera": "ricks_glides",
+      "style": "set3d",
+      "still_pct": 13.7,
+      "length_s": 63.3
+    },
+    "ending_cta": "pick_side",
+    "openings_considered": [
+      "Try playing one tennis match for three days straight. These two men had to, because the rules wouldn't let it end. (chosen: dare arm, plain, stakes in line 2)",
+      "This tennis match lasted so long, it broke the scoreboard.",
+      "Two men played tennis for eleven hours, and the rules wouldn't let them stop."
+    ],
+    "hypothesis": "Queue Q2: a sport everyone knows (Wimbledon tennis) undone by a missing rule (no final-set tie break). Global/UK audience. Modern people, so model3d applies (generic 3D people, disclaimer in the description). Blur flights between days/places.",
+    "scores": {
+      "fact": 5,
+      "arc": 5,
+      "hook": 5,
+      "pace": 4,
+      "craft": 4
+    },
+    "facts": [
+      {
+        "claim": "Isner v Mahut, first round, Wimbledon 2010, Court 18: began 6:13 pm Tuesday 22 June, suspended for darkness after four sets, resumed 23 June; the courtside scoreboard froze at 47-47 (IBM said it was only programmed to 47-47) and went dark; suspended at 59-59 for darkness amid chants of 'we want more'; Isner won the fifth set 70-68 on 24 June; 11 h 5 min in total.",
+        "source": "Wikipedia 'Isner-Mahut match at the 2010 Wimbledon Championships' citing BBC Sport, Reuters, NYT; NBC Bay Area / AP 23 Jun 2010"
+      },
+      {
+        "claim": "In 2010 Wimbledon had no tie break in the final set; in October 2018, after the 2018 Isner-Anderson semi-final, Wimbledon announced a final-set tie break at 12-all from 2019; since 2022 all Grand Slams play a 10-point tie break at 6-6 in the final set.",
+        "source": "BBC Sport, October 2018 and 2022; Wikipedia"
+      }
+    ]
+  }
 }
