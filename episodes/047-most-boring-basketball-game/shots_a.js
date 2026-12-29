@@ -125,7 +125,7 @@ const T = { team0: wt(0, 'team', 0.06), refusing: wt(0, 'refusing', 0.55), shoot
   fx(CT.HOOK_LUNGE + 0.02, 'impact', () => CT.ballAt(H).add(V(0.1, 0.05, 0)), 0.22); }
 // A1b ('refusing' - beat 1): push in on the holder's stubborn face, the ball clamped to his chest, Mikan's waving arms behind.
 { const t0 = T.refusing - 0.05, t1 = T.b1;
-  shot(t0, 'in', cf(t0, (t) => { const k = ease(t0, t1 + 0.2, t), h = H.head.getWorldPosition(V(0, 0, 0)); return { tg: h.clone().add(V(0, -0.22 - 0.04 * k, 0)), w: lerp(1.5, 1.05, k), yaw: lerp(96, 104, k), elev: 1.5, fov: 34 }; }, 'cu'),
+  shot(t0, 'in', cf(t0, (t) => { const k = ease(t0, t1 + 0.2, t), h = ARENA.localToWorld(V(...CT.HOOK_POS.holder)).add(V(0.146, 1.398, -0.04 - 0.004 * k)); return { tg: h.clone().add(V(0, -0.22 - 0.04 * k, 0)), w: lerp(1.5, 1.05, k), yaw: lerp(96, 104, k), elev: 1.5, fov: 34 }; }, 'cu'),
   (u, t) => { hookAct(t); const k = ease(T.shoot0 - 0.2, T.shoot0 + 0.1, t); H.head.rotation.z = -0.06 * k; H.root.updateMatrixWorld(true); BALL.userData.fly(CT.ballAt(H, { fwd: 0.02 }), null, 0); },
   S_('a_arena', { focusOn: H, dofType: 'cu', crowd: HOOK_CROWD, litter: 0.5 }));
   fx(T.shoot0 + 0.05, 'steam', () => H.head.getWorldPosition(V(0, 0, 0)).add(V(0, 0.3, 0)), 0.3); }
@@ -134,14 +134,14 @@ const T = { team0: wt(0, 'team', 0.06), refusing: wt(0, 'refusing', 0.55), shoot
 const race = (t) => { const k = ease(T.b1 - 0.1, T.eighty + 0.05, t); return [Math.round(lerp(18, 78, k)), Math.round(lerp(20, 80, k))]; };
 // A2 (beat 1 - 'about'): a normal game: a Laker dribbles hard toward the -x basket and lays it in on "scores"; a Piston
 // chases; the camera races alongside low; crowd cheering, the board ticking up.
-{ const t0 = T.b1, t1 = T.about - 0.15, a = AW(-2.5, 1.6), b = AW(-11.2, 0.5), lay = T.scores - 0.08, rel = lay + 0.12, swish = rel + 0.32;
+{ const t0 = T.b1, t1 = T.about - 0.15, a = AW(-7.4, 1.1), b = AW(-11.2, 0.5), lay = T.scores - 0.08, rel = lay + 0.12, swish = rel + 0.32;
   shot(t0, 'in', cf(t0, (t) => { const p = glide(a, b, t0 - 0.1, lay, t); return { tg: p.clone().add(V(-0.5, 1.2, 0)), w: 2.5, yaw: lerp(232, 246, (t - t0) / (t1 - t0)), elev: 3, fov: 38 }; }, 'ms'),
   (u, t) => { props0(); const r = race(t); ARENA.userData.board({ l: 'FT WAYNE', r: 'MINNEAPOLIS', ls: r[0], rs: r[1], clock: 8 * 60 - Math.floor((t - t0) * 9), text: '2ND QTR' });
     const L = LL[1];
-    if (t < lay) runTo(L, a, b, t0 - 0.1, lay, t, { dribble: true, ball: BALL, ex: 'focus', rate: 3 });
+    if (t < lay) runTo(L, a, b, t0 - 0.1, lay, t, { dribble: true, ball: BALL, ex: 'focus', rate: 2.6, extra: { step: Math.max(0.9, a.distanceTo(b) * 0.42 / (lay - t0 + 0.1)) } });
     else { const k = clamp((t - lay) / 0.35), jump = Math.sin(Math.PI * clamp((t - lay) / 0.5)) * 0.45, p = b.clone().add(V(-0.4 * k, jump, 0)); L.place(cam, p, yawOf(a, b), 'idle', 'grin', t, { ...CT.shootPose(0.3 + k * 0.7), fr: [0.14, 0.05 + 0.2 * jump, 0.18], k2cam: 0.55 });
       if (t < rel) BALL.userData.fly(CT.ballAt(L).add(V(0, 0.1, 0)), null, t * 6); else { const bk = clamp((t - rel) / (swish - rel)); const st = V(0, 0, 0).copy(b).add(V(-0.3, 2.3, 0)); BALL.userData.fly(bk < 1 ? arc(st, RIM.clone().add(V(0, 0.05, 0)), 0.5, bk) : RIM.clone().add(V(0, -0.5 * clamp((t - swish) / 0.25) - 0.05, 0)), null, t * 9); } }
-    const c2 = PP[2]; runTo(c2, AW(0.5, -0.8), AW(-9.6, -0.6), t0 - 0.1, lay + 0.2, t, { ex: 'angry' }); },
+    const c2 = PP[2]; runTo(c2, AW(-4.6, -0.8), AW(-9.6, -0.6), t0 - 0.1, lay + 0.2, t, { ex: 'angry', extra: { step: 5.0 * 0.42 / (lay - t0 + 0.3) } }); },
   S_('a_arena', { xf: true, focusOn: LL[1], dofType: 'ms', crowd: { cheer: 0.75, stand: 0.7 } }));
  }
 // A2b ('about' - 'This'): under the basket: three balls drop through the net one after another (a montage blur of baskets)
@@ -273,7 +273,7 @@ const BOOKP = () => AW(AM.table.x + 0.35, AM.table.z - 0.12, AM.table.y + 0.005)
 // fast, and lands open on "rule"; the camera pushes in.
 { const t0 = T.b4, t1 = T.says - 0.04;
   shot(t0, 'in', cf(t0, (t) => { const k = ease(t0, t1 + 0.3, t), b = BOOKP(); return { tg: b.clone().add(V(0, -0.04, 0.0)), w: lerp(0.6, 0.48, k), yaw: lerp(-20, -10, k) + 180, elev: lerp(34, 40, k), fov: 34 }; }, 'insert'),
-  (u, t) => { props0(); const op = ease(t0 - 0.1, t0 + 0.35, t), fl = t < T.rule ? Math.max(0, (t - t0 - 0.3) * 7) : 0; BOOK.visible = true; BOOK.position.copy(BOOKP()); BOOK.rotation.set(0, Math.PI, 0); BOOK.userData.set({ open: op, flip: fl }); BOOK.updateMatrixWorld(true);
+  (u, t) => { props0(); const op = ease(t0 - 0.1, t0 + 0.35, t), fs0 = t0 + 0.3, fd = Math.max(0.4, T.rule - 0.08 - fs0), fn = Math.max(1, Math.floor(fd / 0.42)), fl = fn * clamp((t - fs0) / fd); BOOK.visible = true; BOOK.position.copy(BOOKP()); BOOK.rotation.set(0, Math.PI, 0); BOOK.userData.set({ open: op, flip: fl }); BOOK.updateMatrixWorld(true);
     stall(t, { skip: [] }); },
   S_('a_arena', { dofType: 'insert', crowd: { boo: 0.5, paper: 0.15, bored: 0.1, stand: 0.3 } })); }
 // A7b ('says' - beat 5): the magnifying glass glides down the right page to TIME TO SHOOT ... and the blank after it; a yellow
