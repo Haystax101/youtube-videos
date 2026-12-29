@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=base.css>
+<style>body{background:radial-gradient(900px 900px at 540px 800px,#141A12 0,#0A0C0C 55%,#060708 100%)}
+.ic{position:absolute;width:148px;height:148px;margin:-74px;border-radius:40px;background:linear-gradient(160deg,#1B2022,#0E1112);border:1.5px solid rgba(255,255,255,.13);box-shadow:0 24px 60px #000,inset 0 1px 0 rgba(255,255,255,.12);display:grid;place-items:center}
+.ic svg{width:68px;height:68px;fill:none;stroke:#DDE3DA;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.on{border-color:rgba(196,255,61,.65);box-shadow:0 24px 60px #000,0 0 60px rgba(196,255,61,.28),inset 0 1px 0 rgba(255,255,255,.12)}.on svg{stroke:var(--a)}
+.lb{position:absolute;width:300px;margin-left:-150px;text-align:center;font-size:29px;font-weight:500;color:#AEB5AC}</style>
+<svg class=abs width=1080 height=1920 style="left:0;top:0"><defs><pattern id=g width=60 height=60 patternUnits=userSpaceOnUse><path d="M60 0H0V60" fill=none stroke="#fff" stroke-opacity=.055 /></pattern><radialGradient id=m cx=.5 cy=.42 r=.42><stop offset=0 stop-color="#fff"/><stop offset=1 stop-color="#000"/></radialGradient><mask id=k><rect width=1080 height=1920 fill="url(#m)"/></mask>
+<filter id=bl x=-50% y=-50% width=200% height=200%><feGaussianBlur stdDeviation=14 /></filter><linearGradient id=sw x1=0 y1=1 x2=1 y2=0><stop offset=0 stop-color="#C4FF3D" stop-opacity=0 /><stop offset=1 stop-color="#C4FF3D" stop-opacity=.42 /></linearGradient></defs>
+<rect width=1080 height=1920 fill="url(#g)" mask="url(#k)"/>
+<g fill=none stroke="#fff" stroke-opacity=.1><circle cx=540 cy=800 r=290 /><circle cx=540 cy=800 r=400 stroke-dasharray="3 13" stroke-width=3 /></g>
+<path d="M540 800 L540 510 A290 290 0 0 1 791 655Z" fill="url(#sw)" opacity=.55 /><path d="M540 800L791 655" stroke="#C4FF3D" stroke-width=3 />
+<g id=lines fill=none stroke-width=3></g></svg>
+<div class=abs style="left:372px;top:632px;width:336px;height:336px;border-radius:84px;background:linear-gradient(155deg,#23292A,#0C0F10 70%);border:2px solid rgba(255,255,255,.16);box-shadow:0 50px 120px #000,0 0 130px rgba(196,255,61,.2),inset 0 2px 0 rgba(255,255,255,.16)">
+<svg viewBox="0 0 336 336" width=332 height=332><circle cx=168 cy=168 r=98 fill="#C4FF3D" opacity=.22 filter="url(#bl)"/><path d="M58 168C98 104 238 104 278 168C238 232 98 232 58 168Z" fill="#0A0C0C" stroke="#C4FF3D" stroke-width=8 stroke-linejoin=round /><circle cx=168 cy=168 r=39 fill="#C4FF3D"/><circle cx=168 cy=168 r=16 fill="#0A0C0C"/><circle cx=182 cy=154 r=7 fill="#fff"/></svg></div>
+<div class="lb" style="left:540px;top:990px;color:#F3F5F2;font-weight:600;font-size:34px">Claude Desktop</div>
+<div id=ics></div>
+<div class=cap>The <b>“spyware”</b><br>inside the Claude app</div>
+<script>
+const I=[[200,520,'Antivirus','<path d="M24 5l16 6v12c0 10-7 17-16 20C15 40 8 33 8 23V11z"/><path d="M17 24l5 5 10-11"/>',1],[880,520,'Network','<circle cx="24" cy="38" r="2.5"/><path d="M15 29a13 13 0 0118 0M8 21a23 23 0 0132 0"/>',1],[150,1010,'Key presses','<rect x="4" y="12" width="40" height="25" rx="5"/><path d="M12 20h.1M20 20h.1M28 20h.1M36 20h.1M15 29h18"/>',1],[930,1010,'Device ID','<rect x="6" y="8" width="36" height="26" rx="4"/><path d="M17 41h14M24 34v7"/>',0],[540,330,'Open ports','<rect x="7" y="7" width="34" height="14" rx="4"/><rect x="7" y="27" width="34" height="14" rx="4"/><path d="M14 14h.1M14 34h.1"/>',0]];
+ics.innerHTML=I.map(([x,y,t,p,o])=>`<div class="ic ${o?'on':''}" style="left:${x}px;top:${y}px"><svg viewBox="0 0 48 48">${p}</svg></div><div class=lb style="left:${x}px;top:${y+92}px">${t}</div>`).join('');
+lines.innerHTML=I.map(([x,y,,,o])=>{const a=Math.atan2(y-800,x-540),l=Math.hypot(y-800,x-540),p=r=>`${540+r*Math.cos(a)} ${800+r*Math.sin(a)}`,c=o?'#C4FF3D':'#5C635B',q=p(l-(y<400?215:140)).split(' ');return `<path d="M${p(215)}L${q.join(' ')}" stroke="${c}" stroke-opacity=".75" stroke-dasharray="2 12" stroke-linecap="round" stroke-width="4"/><circle cx="${540+(l*.55+20)*Math.cos(a)}" cy="${800+(l*.55+20)*Math.sin(a)}" r="8" fill="${c}" stroke="none"/>`}).join('')
+</script>

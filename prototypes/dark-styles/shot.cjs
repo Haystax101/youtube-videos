@@ -1,0 +1,2 @@
+// node shot.cjs page.html out.png [w h]
+const {chromium}=require('playwright');(async()=>{const [,,p,o,w=1080,h=1920]=process.argv,b=await chromium.launch({args:['--allow-file-access-from-files']}),g=await b.newPage({viewport:{width:+w,height:+h}});g.on('pageerror',e=>console.log(e.message));await g.goto('file://'+require('path').resolve(p));await g.evaluate(()=>document.fonts.ready);await g.waitForTimeout(300);await g.screenshot({path:o});await b.close()})();
