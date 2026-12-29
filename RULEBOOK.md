@@ -137,5 +137,5 @@ unposted; "up to 3 a day"; generic calls to action; generated thumbnails.
 ## 13. Changing a rule
 1. george says something new: change the rule HERE, in place, with the date and his words if they are short. Delete what it replaces and add it to section 12.
 2. If it can be checked, change `tools/check_rules.py` or `tools/qa.py` and `tools/tests/test_rules.py` in the same commit.
-3. Say the rule once. Other files point here. Scheduled prompts and memory hold no copies of rules.
+3. Say the rule once. Other files point here. Scheduled prompts hold no copies of rules, and project memory only the headlines.
 4. Unsure which of two instructions is current? The newest one from george wins. If you can't tell, ask him.
