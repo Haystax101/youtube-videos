@@ -1,5 +1,6 @@
 {
  "title": "He Brought A Metal Bat To A Cricket Match",
+ "channel": "world_of_how",
  "style": "set3d",
  "look": "ricks",
  "noGary": true,
@@ -214,7 +215,8 @@
    "character": "flat",
    "ending": "loophole_wins",
    "audience": "uk_global",
-   "transitions": "glides_xf"
+   "transitions": "glides_xf",
+   "channel": "world_of_how"
   },
   "ending_cta": "pick_side",
   "openings_considered": [

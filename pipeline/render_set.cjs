@@ -36,7 +36,7 @@ async function open() {
   const b = await gl.launch(chromium);
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   p.setDefaultTimeout(600000); p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => { if (m.type() === 'error') console.log('[c]', m.text()); });
-  await p.goto(`http://localhost:${port}${PAGE}`); await p.waitForFunction('window.READY', null, { timeout: 180000 });
+  await p.goto(`http://localhost:${port}${PAGE}`); await p.waitForFunction('window.READY', null, { timeout: 600000 });
   const vp = await p.evaluate(() => { const r = document.getElementById('stage').getBoundingClientRect(); return [r.width, r.height]; });
   if (vp[0] !== 1080) await p.setViewportSize({ width: vp[0], height: vp[1] });
   return { b, p, dur: await p.evaluate(() => window.DURATION) };

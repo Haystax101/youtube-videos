@@ -1,5 +1,6 @@
 {
  "title": "The Best Plane Ticket Ever Sold",
+ "channel": "world_of_how",
  "style": "set3d",
  "look": "ricks",
  "noGary": true,
@@ -191,7 +192,8 @@
    "character": "model3d",
    "ending": "better",
    "audience": "us_mainstream",
-   "transitions": "blur_flights"
+   "transitions": "blur_flights",
+   "channel": "world_of_how"
   },
   "ending_cta": "would_you",
   "openings_considered": [
