@@ -31,9 +31,9 @@ export function sceneLight(THREE, c, { width = 0.012 } = {}) {
   // --- 1b. rim on the painted head layers: the same silhouette, a little bigger, behind, lit side only
   const heads = []; c.head.traverse(o => { if (o.isMesh && o.customDepthMaterial) heads.push(o); });
   const HM = new THREE.ShaderMaterial({ uniforms: { ...U, uSD: FU.uSD }, side: THREE.DoubleSide, toneMapped: false,
-    vertexShader: '#include <common>\n#include <logdepthbuf_pars_vertex>\nvarying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n#include <logdepthbuf_vertex>\n }',
+    vertexShader: '#include <common>\n#include <logdepthbuf_pars_vertex>\nvarying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n#include <logdepthbuf_vertex>\n vFragDepth *= 1.012; }',
     fragmentShader: '#include <common>\n#include <logdepthbuf_pars_fragment>\nuniform vec3 uRim; uniform float uK; uniform vec2 uSD; varying vec2 vP; void main(){\n#include <logdepthbuf_fragment>\n if (uK < 0.02 || dot(normalize(vP), normalize(uSD)) < 0.25) discard; gl_FragColor = vec4(uRim * uK, 1.0); }' });
-  for (const m of heads) { const k = 1 + (width * 0.75) / c.R, h = new THREE.Mesh(m.geometry, HM); h.scale.set(k, k, 1); h.position.z = -0.009; h.userData.noInk = h.userData.noCheck = true; h.userData.inkClass = 'occluder'; m.add(h); rims.push(h); }
+  for (const m of heads) { const k = 1 + (width * 0.75) / c.R, h = new THREE.Mesh(m.geometry, HM); h.scale.set(k, k, 1);  h.userData.noInk = h.userData.noCheck = true; h.userData.inkClass = 'occluder'; m.add(h); rims.push(h); }
   // --- 2. form shading on the painted head (every layer that takes the head light)
   const layers = new Set(heads); layers.add(c.decal);
   for (const m of layers) { const mt = m.material, prev = mt.onBeforeCompile; mt.onBeforeCompile = (sh, r) => { prev(sh, r); Object.assign(sh.uniforms, FU);

@@ -87,14 +87,14 @@ const S7 = [ { e: 'night', yaw: 8, p: [-3.2, 0, 1.6], zap: 'cheer', w: 1.7 }, { 
   { e: 'storm', yaw: 18, p: [-6.4, 0, 1.0], zap: 'head', w: 1.7 }, { e: 'night', yaw: -14, p: [2.2, 0, 1.2], zap: 'hips', w: 2.7 }, { e: 'golden', yaw: -30, p: [-2.6, 0, 1.8], zap: 'cheer', w: 1.5 } ];
 const at7 = (t) => { let i = 0; HIT.forEach((h, k) => { if (t >= h - 0.0001) i = k; }); return i; };
 const seg = (t) => t < tHair - 0.05 ? 0 : t < tCan - 0.04 ? 1 : t < tFive - 0.04 ? 2 : 3;
-const HP = V(-3.0, 0, 1.4), CP0 = V(-2.6, 0, 0.1), CP1 = V(-0.75, 0, -0.62), NP = V(5.5, 0, -1.5);
+const HP = V(-3.0, 0, 1.4), CP0 = V(-2.6, 0, -1.0), CP1 = V(-0.75, 0, -0.62), NP = V(5.5, 0, -1.5);
 fx(tHair + 0.02, 'dust', V(HP.x, 0.05, HP.z), 0.8); fx(truckK + 0.05, 'impact', V(-0.75, 1.5, -1.3), 0.5); fx(T5 + 0.02, 'dust', V(NP.x, 0.05, NP.z), 1);
 for (let i = 0; i < 4; i++) fx(OUT + i * 0.12, 'steam', V(NP.x + (i % 2 ? 0.12 : -0.1), 2.05, NP.z + 0.15), 1.3);
 
 const camAt = (t) => { const k = seg(t);
   if (k === 0) { const i = at7(t), s = S7[i], u = (t - Math.max(0, HIT[i])) / D7; return { ...frame(V(s.p[0], 1.62 - 0.12 * s.w, s.p[2]), s.w * (1 - 0.07 * u), s.yaw + 3 * u, 3, 34), focus: HAT, dof: 14 }; }
   if (k === 1) { const u = (t - tHair) / (tCan - tHair); return { ...frame(V(HP.x, 1.52, HP.z), lerp(1.75, 1.42, ease(0, 1, u)), lerp(-10, 9, u), 2, 34), focus: BARE, dof: 20 }; }
-  if (k === 2) { const u = (t - tCan) / (tFive - tCan); return { ...frame(V(lerp(-1.7, -0.85, ease(0, 0.8, u)), 1.22, -0.5), lerp(2.45, 2.05, u), lerp(-20, 6, u), 1.5, 34), focus: HAT, dof: 12 }; }
+  if (k === 2) { const u = (t - tCan) / (tFive - tCan); return { ...frame(V(lerp(-1.5, -0.55, ease(0, 0.5, u)), 1.22, -0.5), lerp(2.45, 2.05, u), lerp(-20, 6, u), 1.5, 34), focus: HAT, dof: 12 }; }
   const u = clamp((t - tFive) / (DUR - tFive)); return { ...frame(V(NP.x - 0.1, 1.45, NP.z), lerp(2.35, 1.9, ease(0, 0.9, u)), lerp(16, -2, u), 2, 34), focus: BARE, dof: 14 }; };
 
 const envOf = (t) => ['x', 'night', 'golden', 'night'][seg(t)] === 'x' ? S7[at7(t)].e : ['x', 'night', 'golden', 'night'][seg(t)];
@@ -117,7 +117,7 @@ function act(t) { const k = seg(t); BOLT.visible = BOLT2.visible = STAR.visible 
   if (k === 0) { const i = at7(t), s = S7[i], u = t - HIT[i], zap = u < 0.2, p = V(...s.p); HAT.turn = null; X.place(HAT, p.clone().add(V(zap ? 0.02 * Math.sin(t * 90) : 0, zap ? 0.05 : 0, 0)), s.yaw * D2R + (i % 2 ? 0.5 : -0.5), s.zap, ['shock', 'pain', 'worried', 'shock', 'pain', 'sleepy', 'focus'][i], t, { still: true, since: -9 }); bolt(t, HIT[i], V(p.x, 2.02, p.z - 0.05), i + 3); }
   if (k === 1) { const u = (t - tHair) / (tCan - tHair), a = t * 15, run = 0.16 * Math.sin((t - tHair) * 5); X.place(BARE, V(HP.x + run, Math.abs(Math.sin(t * 9)) * 0.05, HP.z), 0.7 * Math.sin((t - tHair) * 5), 'head', u < 0.16 ? 'shock' : 'pain', t, { still: true, hl: [-0.3, 1.86 + 0.14 * Math.sin(a), 0.2], hr: [0.3, 1.86 - 0.14 * Math.sin(a), 0.2], fl: [-0.12, 0.05 + 0.12 * Math.max(0, Math.sin(t * 9)), 0], fr: [0.12, 0.05 + 0.12 * Math.max(0, -Math.sin(t * 9)), 0] }); flames(t, 0.35 + 0.75 * ease(0, 0.3, t - tHair)); }
   if (k === 2) { const u = (t - tCan) / (tFive - tCan), a = 0.42, b = clamp((truckK - tCan) / (tFive - tCan)); CAN.visible = true;
-    const lift = ease(a, b, u); if (u < a) { X.walkTo(HAT, CP0, CP1, u, -0.05, a, 0.6, 'hold', 'neutral', t, { hr: [0.3, 0.78, 0.22] }); } else X.place(HAT, CP1, 0.75, 'hold', u < b ? 'focus' : 'smug', t, { still: true, hr: u < b + 0.06 ? [lerp(0.3, 0.42, lift), lerp(0.78, 1.86, Math.sin(lift * Math.PI * 0.62)), 0.22 - 0.35 * lift] : [0.25, 0.98, 0], hl: [-0.25, 0.98, 0] });
+    const lift = ease(a, b, u); if (u < a) { X.walkTo(HAT, CP0, CP1, u, -0.05, a, 0.6, 'hold', 'neutral', t, { hr: [0.5, 0.86, 0.26] }); } else X.place(HAT, CP1, 0.75, 'hold', u < b ? 'focus' : 'smug', t, { still: true, hr: u < b + 0.06 ? [lerp(0.5, 0.42, lift), lerp(0.86, 1.86, Math.sin(lift * Math.PI * 0.62)), 0.26 - 0.35 * lift] : [0.25, 0.98, 0], hl: [-0.25, 0.98, 0] });
     const bed = V(-0.2, 1.2, -1.62), h = HAT.handWorld('r').add(V(0, -0.5, 0.06)); CAN.position.copy(h).lerp(bed, ease(b - 0.12, b, u)); CAN.rotation.set(0, lerp(0.1, 0.05, u), u < a ? 0.07 * Math.sin(t * 9) : 0); }
   if (k === 3) { const hit = t >= T5, sway = 0.0; CAN.visible = true; const pr = t >= POUR - 0.25, p = V(NP.x + (hit && t < T5 + 0.24 ? 0.025 * Math.sin(t * 90) : 0), hit && t < T5 + 0.24 ? 0.06 : 0, NP.z), lk = ease(POUR - 0.3, POUR, t), dn = ease(OUT + 0.3, OUT + 0.55, t);
     const ex = !hit ? 'worried' : t < POUR - 0.12 ? 'shock' : t < OUT + 0.1 ? 'pain' : 'sleepy';
