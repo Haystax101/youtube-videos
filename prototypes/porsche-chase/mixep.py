@@ -42,5 +42,5 @@ squeal(S7, 0.9, HIT - S7 + 0.1, 1); place(thump(46, 0.7), HIT, 1.5); hitf('crash
 for i in range(4): place(clink(1700 + 210 * i, 0.4), HIT + 0.25 + i * 0.12, 0.08)
 # 8 the policeman runs past, the crowd covers for him, a cheer
 steps(S8, S8 + 1.05, 0.8, 0); hitf('whistle', 0, S8 + 0.1, 0.25, 0.5, 300, 3800); place(pop(480, 0.12), S8 + 0.85, 0.35); hitf('cheer', '678541', S8 + 0.95, 0.7, 1.8, 150, 3800, 1, pre=0.15); place(ding(1319, 0.4, 0.9), S8 + 1.0, 0.12)
-fx *= float(os.environ.get('FXG', '0.85'))
+fx *= float(os.environ.get('FXG', '0.56'))
 exec(compile(_src[_b:], '060-master', 'exec'))
