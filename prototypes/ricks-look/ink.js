@@ -187,7 +187,7 @@ export function makeInkPass(THREE, { Pass, FullScreenQuad }, scene, camera, opti
     this.preMat.onBeforeRender = (_r, _s, _c, _g, obj, group) => {
       const mat = obj.material, src = Array.isArray(mat) ? mat[group?.materialIndex ?? 0] : mat, u = this.preMat.uniforms;
       const map = src && src.alphaTest > 0 ? src.map : null;
-      u.tCut.value = map; u.cut.value = map ? src.alphaTest : 0; if (map) { map.updateMatrix(); u.cutUv.value.copy(map.matrix); }
+      u.tCut.value = map; u.cut.value = map ? (src.userData.preCut ?? src.alphaTest) : 0; if (map) { map.updateMatrix(); u.cutUv.value.copy(map.matrix); }
       u.occ.value = obj.userData.inkClass === 'occluder' ? 1 : 0; u.flatN.value = obj.userData.inkClass === 'silhouette' ? 1 : 0;
       this.preMat.uniformsNeedUpdate = true;
     };
