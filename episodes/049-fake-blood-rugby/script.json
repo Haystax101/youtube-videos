@@ -1,0 +1,264 @@
+{
+ "title": "The most famous fake blood in rugby history",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael",
+  "player": "bm_lewis",
+  "rival": "bm_george"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 0.3,
+ "music": {
+  "mood": "none"
+ },
+ "pronounce": {
+  "TV": "tee-vee"
+ },
+ "label": "*CUT* ME!",
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "hook": true,
+   "label": "*CUT* ME!",
+   "lines": [
+    {
+     "text": "This man is begging a doctor to cut him."
+    }
+   ]
+  },
+  {
+   "id": "stakes",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Because the blood in his mouth is fake. And the people banging on the door want to see the cut."
+    }
+   ]
+  },
+  {
+   "id": "setting",
+   "hold": 0.05,
+   "label": "MINUTES *EARLIER*",
+   "lines": [
+    {
+     "text": "Minutes earlier, his team, Harlequins, are losing a huge quarter final by one point. One good kick would win it."
+    }
+   ]
+  },
+  {
+   "id": "kicker",
+   "hold": 0.05,
+   "label": "OFF MEANS *OFF*",
+   "lines": [
+    {
+     "text": "But their best kicker is stuck on the bench. And in rugby, once you're swapped off, you can't just come back on."
+    }
+   ]
+  },
+  {
+   "id": "loophole",
+   "hold": 0.05,
+   "label": "ONE *LOOPHOLE*",
+   "lines": [
+    {
+     "text": "Except for one loophole. If a teammate is bleeding, somebody can come on to cover for him."
+    }
+   ]
+  },
+  {
+   "id": "nobody",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Small problem. Nobody's bleeding."
+    }
+   ]
+  },
+  {
+   "id": "capsule",
+   "hold": 0.05,
+   "label": "FROM A *JOKE SHOP*",
+   "lines": [
+    {
+     "text": "So the physio runs on, and slips one of the players a fake blood capsule. From a joke shop."
+    }
+   ]
+  },
+  {
+   "id": "bite",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "He hides it in his sock, pops it in his mouth, and bites. Red goes everywhere."
+    }
+   ]
+  },
+  {
+   "id": "wink",
+   "hold": 0.05,
+   "label": "ON *LIVE TV*",
+   "lines": [
+    {
+     "text": "The kicker jogs back on. The bleeding player walks off, and winks at his teammate. On live TV."
+    }
+   ]
+  },
+  {
+   "id": "door",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The other team's doctor isn't buying it. He chases them to the dressing room."
+    },
+    {
+     "speaker": "rival",
+     "text": "Let me see that cut!"
+    },
+    {
+     "text": "But the door slams shut."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So, does his own doctor really cut him?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, with no wound, the whole trick falls apart. So he asks again."
+    },
+    {
+     "speaker": "player",
+     "text": "Please, just cut my lip!"
+    },
+    {
+     "text": "And the doctor does it, for real."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like faking a broken arm to skip school, then having to actually break it."
+    }
+   ]
+  },
+  {
+   "id": "miss",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "And the kicker they did it all for? He gets his shot to win the game. And he misses."
+    }
+   ]
+  },
+  {
+   "id": "caught",
+   "hold": 0.05,
+   "label": "NOT THE *FIRST* TIME",
+   "lines": [
+    {
+     "text": "They lose by one point. Then investigators find out the club had faked blood four times before."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The coach is banned for three years. And the only real cut in this whole story, was the one covering up the fake."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Would you have bitten the capsule?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "none",
+   "character": "flat",
+   "narrator": "chatterbox_michael",
+   "format": "no_gary",
+   "premise": "true_history",
+   "look": "ricks",
+   "sets": "blender_baked",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "open_action": "action_0_5s",
+   "theme": "everyone_knows_x_undone_by_rule",
+   "audience": "uk",
+   "length_s": 79.9,
+   "still_pct": 43.5,
+   "ending_cta": "would_you",
+   "speed": 1.12,
+   "hook_form": "he_statement",
+   "post_time": "15:30",
+   "title_form": "superlative",
+   "ending": "twist",
+   "words": 283
+  },
+  "openings_considered": [
+   "This man is begging a doctor to cut him. (picked: the peak, one person, why?)",
+   "He faked the blood. Then a doctor cut him.",
+   "This blood came from a joke shop."
+  ],
+  "hypothesis": "Same batch idea: everyone knows a substitute stays off, undone by the blood loophole. Nobody is named; the script keeps to what the ERC appeal and GMC hearings established. Assigned hook 'dare' overridden with a statement of the impossible moment (george 28 Dec).",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 5,
+   "pace": 5,
+   "craft": 5
+  },
+  "facts": [
+   {
+    "claim": "11 April 2009, Heineken Cup quarter final at the Stoop, London: Harlequins 5, Leinster 6. A player bit a fake blood capsule so that a goal kicker who had been substituted could return.",
+    "source": "Irish Times 'Sporting Controversies: Bloodgate'; Wikipedia 'Bloodgate'"
+   },
+   {
+    "claim": "The physio got the capsules from a joke shop and handed one to the player on the pitch; he hid it in his sock, then bit it; he winked at a teammate as he left.",
+    "source": "Irish Times; Wikipedia 'Bloodgate'"
+   },
+   {
+    "claim": "The opposing team's doctor was refused access; their staff banged on the dressing room door; the player asked the matchday doctor to cut his lip and the doctor did, with a stitch cutter.",
+    "source": "Irish Times; GMC hearing reports (Irish Times, RTE, The42, Aug-Sep 2010)"
+   },
+   {
+    "claim": "The returning kicker's late drop goal went wide and Leinster won 6-5.",
+    "source": "Irish Times; NZ Herald (which notes no suggestion that the kicker knew)"
+   },
+   {
+    "claim": "The ERC Appeals Committee found the club had fabricated blood injuries on four earlier occasions; director of rugby banned three years, physio two, player four months, club fined 300,000 euros.",
+    "source": "Irish Times 'ERC offer damning judgment'; Wikipedia"
+   },
+   {
+    "claim": "The GMC panel ruled in 2010 that the doctor could go back to work and accepted the player had asked for the cut.",
+    "source": "Irish Times 'British medical council says doctor clear to practise'"
+   }
+  ]
+ }
+}

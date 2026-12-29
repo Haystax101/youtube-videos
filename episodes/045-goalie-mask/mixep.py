@@ -5,6 +5,7 @@ id ('635110' = a real crowd gasp); if that file is missing the folder's longest 
 the cue (listed at the end). Every cue is keyed to a narration word (WT), so a new timeline.json only needs a re-run.
 Two buses: BED (place ambience) and HIT (effects, each slice peak-normalised so its gain is its peak). Both go through one
 gain, solved here so the voice sits TARGET LU over the effects, then a soft limit and a zero-latency peak limiter.
+29 Dec: the crowd beds were swapped for clean recordings (see NOT TO REUSE in prototypes/ricks-look/README.md); the uploaded v3 has the old ones.
 No synthesised noise: built sounds are struck tonal modes, gliding sines and voiced vowels only. Recorded beds stay under
 3.5 kHz and hits under about 5 kHz, out of the hiss band.
 Signature sounds: the SLAPSHOT (wood crack + puck), the MASK KNOCK (stiff hollow fibreglass) and the crowd's gasp / groan."""
@@ -93,7 +94,12 @@ def cut(ref, start, dur, r=1.0):   # `dur` s of a recording from `start` s, loop
     return rate(x[s:s + n], r)[:int(dur * SR)]
 def beds(ref, a, b, g, lo=80, hi=3500, start=0.0, fi=0.35, fo=0.35, r=1.0):   # an ambience bed, g = its RMS
     if b - a < 0.1: return
-    x = cut(ref, start, b - a, r)
+    if ref in ('murmur', 'fans') and F('tavern:651364' if ref == 'murmur' else 'crowd:264377') is None: return
+    if ref == 'murmur':   # the packed rink's chatter: three muffled, slowed layers of one recording, so no word can be made out
+        q = 'tavern:651364'; st = start % max(1, len(F(q)) / SR - (b - a) - 1); hi = min(hi, 1100); x = cut(q, st, b - a, 0.74)
+        for w, off, rr in ((0.9, 21, 0.66), (0.8, 37, 0.8)): x = x + w * cut(q, (st + off) % 40, b - a, rr)[:len(x)]
+    elif ref == 'fans': q = 'crowd:264377'; x = cut(q, start % max(1, len(F(q)) / SR - (b - a) - 1), b - a, 0.82)   # cheering, slowed to sound bigger
+    else: x = cut(ref, start, b - a, r)
     if x is not None: x = band(x, lo, hi); put(bed, fade(x / (np.sqrt(np.mean(x ** 2)) + 1e-9), fi, fo), a, g)
 def peakat(x, nth=0):   # index of the onset of the nth-loudest moment
     w = SR // 50; e = np.sqrt(box(x ** 2, w)); q = e[::w]; got = []
@@ -157,7 +163,7 @@ def skates(a, b, g, per=0.42, seed=0):
     t = a; j = seed
     while t < b - 0.1: carve(t, g * (0.75 + 0.25 * (j % 2)), j); t += per * (1 + 0.12 * ((j * 7) % 3 - 1)); j += 1
 def arena(a, b, g=1.0, start=0.0, seed=0, play=True, fi=0.35, fo=0.35):   # the 1959 rink: crowd murmur, calls, skates, sticks, pucks on boards
-    beds('crowd:160423', a, b, 0.055 * g, 120, 3000, start, fi, fo); beds('crowd:691975', a, b, 0.05 * g, 120, 3200, start * 0.3 + 1, fi, fo)
+    beds('murmur', a, b, 0.055 * g, 120, 3000, start, fi, fo); beds('fans', a, b, 0.05 * g, 120, 3200, start * 0.3 + 1, fi, fo)
     beds('ice:843138', a, b, 0.012 * g, 200, 3500, start, fi, fo)
     if play:
         skates(a + 0.15, b - 0.2, 0.1 * g, 0.55, seed); rng = np.random.default_rng(seed + 5); t = a + 0.5
@@ -176,7 +182,7 @@ def thread(at, g, dur=0.24): rec('sheets:435293', at, g, dur, 300, 4200, r=1.5, 
 def cloth(at, g, dur=0.4, k=0): rec('sheets:435293', at, g, dur, 150, 4000, k)
 def room(a, b, g=1.0, start=0.0, crowd=1.0, fi=0.3, fo=0.3):   # the dressing room: hum, an old clock, the rink's crowd through the wall
     beds('hum:432712', a, b, 0.045 * g, 90, 1500, start, fi, fo); beds('clock:42139', a, b, 0.045 * g, 150, 3500, start, fi, fo)
-    if crowd: beds('crowd:160423', a, b, 0.045 * g * crowd, 120, 800, start + 20, fi, fo)
+    if crowd: beds('murmur', a, b, 0.045 * g * crowd, 120, 800, start + 20, fi, fo)
 def cricket(at, g, n=3):   # one lonely cricket
     for k in range(n):
         for p in range(4): t = _t(0.02); place(np.sin(2 * np.pi * 4100 * t) * np.sin(np.pi * t / 0.02), at + k * 0.42 + p * 0.034, g)
@@ -199,7 +205,7 @@ arena(S(2) - 0.08, h2 - 0.62, 1.2, 60, 9, play=False, fi=0.08, fo=0.25); skates(
 slap(h2 - 0.7, 1.3, 1); cue('HUGE SLAPSHOT', h2 - 0.7); whizz(h2 - 0.6, 0.55, 0.58, 1.0)
 place(thump(75, 0.45, 0.13), h2, 1.0); rec('impact:162370', h2, 0.9, 0.35, 40, 4000); rec('impact:477413', h2, 0.8, 0.22, 100, 5000); place(wood(300), h2, 0.4); cue('SMACK (face)', h2)
 gasp(h2 + 0.14, 0.75); rec('fall:417994', f2, 0.85, 0.5, 40, 3000); tap(f2 + 0.13, 0.45, 2); tap(f2 + 0.26, 0.25, 4); cue('goalie falls, stick clatters', f2)
-beds('crowd:160423', h2 + 0.1, S(3) + 0.05, 0.05, 120, 2600, 70, 0.3, 0.2); whizz(n2 - 0.15, 0.3, 0.4); post(g2, 0.55); cricket(g2 + 0.2, 0.12, 1); cue('lonely post, empty net (goalie)', g2)
+beds('murmur', h2 + 0.1, S(3) + 0.05, 0.05, 120, 2600, 70, 0.3, 0.2); whizz(n2 - 0.15, 0.3, 0.4); post(g2, 0.55); cricket(g2 + 0.2, 0.12, 1); cue('lonely post, empty net (goalie)', g2)
 # ==== 3 NO MASK, NO GAME (he says it himself)
 n3, m3, g3 = WT(3, 'no'), WT(3, 'mask'), WT(3, 'game'); room(S(3) - 0.08, S(4) + 0.1, 1.2, 50, fi=0.08)
 rec('footsteps_hard:813622', WT(3, 'told'), 0.45, 0.3, 80, 3000, 2); maskknock(n3 - 0.05, 0.6); cue('mask held up (No)', n3); rec('fall:667391', g3 + 0.1, 0.6, 0.35, 40, 3500); place(thump(85, 0.3, 0.08), g3 + 0.1, 0.7); place(wood(330), g3 + 0.1, 0.4); cue('foot stamp (game)', g3)
@@ -252,7 +258,7 @@ for d, k, r, g in ((0, 0, 0.62, 0.9), (0.16, 2, 0.55, 0.6)): step(sk11 + d, g, k
 place(thump(68, 0.35, 0.1), sk11 + 0.05, 0.5); rec('bones:655708', sk11 + 0.02, 0.35, 0.4, 150, 2800, r=0.6); cue('boot sinks deep (sink)', sk11)
 # ==== 10 MONTREAL WIN: roar, then the counter
 wi, n0, n1 = WT(10, 'won'), WT(10, 'lose') - 0.3, WT(10, 'games') + 0.05
-arena(S(10) - 0.05, S(11) + 0.05, 1.05, 10, 2, play=False, fi=0.08, fo=0.4); cheer(wi - 0.12, 0.6, 2.0); cheer(wi, 0.3, 1.8, 'crowd:691975', 24.0); cue('ROAR (won)', wi - 0.12)
+arena(S(10) - 0.05, S(11) + 0.05, 1.05, 10, 2, play=False, fi=0.08, fo=0.4); cheer(wi - 0.12, 0.6, 2.0); cheer(wi, 0.3, 1.8, 'cheer:678541', 6.0); cue('ROAR (won)', wi - 0.12)
 rec('bell:353233', wi + 0.05, 0.25, 0.6, 300, 4500, start=0.12); cue('goal bell', wi + 0.05)
 for j in range(11): t = n0 + (n1 - n0) * j / 10; place(tick((1750, 1600)[j % 2]), t, 0.4); place(wood(700), t, 0.35)
 cue('counter ticks 1-11', n0); post(n1, 0.5); cue('counter lands on 11', n1)
