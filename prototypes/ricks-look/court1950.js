@@ -233,13 +233,13 @@ function litterPool(T, srcs, o = {}) { const N = o.n ?? 70, geo = new T.PlaneGeo
   const mesh = new T.InstancedMesh(geo, mat, N); mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(N * 3), 3); const cc = new T.Color();
   for (let i = 0; i < N; i++) { cc.set(cols[i % cols.length]); mesh.setColorAt(i, cc); }
   mesh.frustumCulled = false; mesh.castShadow = false; hidden(mesh); mesh.raycast = () => {};
-  const M4 = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P = new T.Vector3(), Sc = new T.Vector3(), PER = 2.6;
+  const M4 = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P = new T.Vector3(), Sc = new T.Vector3(), PER = 4.0;
   mesh.userData.set = (t, k = 0) => { for (let i = 0; i < N; i++) { const ph = hash(i, 1), cyc = Math.floor(t / PER + ph), u = t / PER + ph - cyc, on = k > hash(i, 7);
       if (!on) { Sc.set(1e-4, 1e-4, 1e-4); M4.compose(P.set(0, -10, 0), Q.identity(), Sc); mesh.setMatrixAt(i, M4); continue; }
-      const src = srcs[Math.floor(hash(i, cyc * 3.1) * srcs.length)], tx = lerp(-12, 12, hash(i, cyc + 0.3)), tz = lerp(-6.5, 6.5, hash(i, cyc + 0.7)), fl = 0.42;
-      if (u < fl) { const a = u / fl; P.set(lerp(src.x, tx, a), lerp(src.y, 0.02, a) + 3.2 * Math.sin(a * Math.PI), lerp(src.z, tz, a)); E.set(t * 6 + i, t * 4.3 + i * 2, t * 5 + i); }
+      const src = srcs[Math.floor(hash(i, cyc * 3.1) * srcs.length)], ff = lerp(0.6, 0.85, hash(i, cyc + 0.3)), tx = src.x * ff + lerp(-2.5, 2.5, hash(i, cyc + 0.5)), tz = src.z * ff + lerp(-1, 1, hash(i, cyc + 0.7)), fl = 0.4;
+      if (u < fl) { const a = u / fl; P.set(lerp(src.x, tx, a), lerp(src.y, 0.02, a) + 1.6 * Math.sin(a * Math.PI), lerp(src.z, tz, a)); E.set(t * 2.4 + i, t * 1.9 + i * 2, t * 2.1 + i); }
       else { const a = (u - fl) / (1 - fl); P.set(tx + 0.4 * sstep(0, 0.3, a) * (hash(i, 9) - 0.5), 0.012, tz); E.set(-Math.PI / 2, 0, i); }
-      Q.setFromEuler(E); const s = 0.7 + 0.6 * hash(i, 4); Sc.set(s, s * (0.6 + 0.6 * hash(i, 5)), s); M4.compose(P, Q, Sc); mesh.setMatrixAt(i, M4); }
+      Q.setFromEuler(E); const s = Math.max(1e-4, (0.7 + 0.6 * hash(i, 4)) * sstep(0, 0.04, u) * (1 - sstep(0.9, 1, u))); Sc.set(s, s * (0.6 + 0.6 * hash(i, 5)), s); M4.compose(P, Q, Sc); mesh.setMatrixAt(i, M4); }
     mesh.instanceMatrix.needsUpdate = true; };
   mesh.userData.set(0, 0); return mesh; }
 
