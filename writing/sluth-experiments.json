@@ -10,28 +10,12 @@
  },
  "active": [
   {
-   "var": "look",
-   "arms": [
-    "sticky_007",
-    "woh_ricks"
-   ],
-   "detail": "sticky_007 = episodes/dark/007-courthouse family staged bright (sluth-formula.md). woh_ricks = World of How RICKS LOOK (prototypes/ricks-look/, template episodes/023-borrowed-ammo: srgb chain, world line art, depth of field, two-tone light, Ricks characters, held shots + snap zooms, glides, fx sprites), with Sluth's calm camera (no whips), bright staging and hero trick screen kept. Visual reference: World of How 040 longest baseball game (7.5k views, /mnt/project-files/gary-tries-it/040-longest-baseball-game-missing-rule.mp4; its source was lost 25 Dec, so match it by eye)."
-  },
-  {
    "var": "hook_form",
    "arms": [
     "paradox",
     "you_challenge"
    ],
    "detail": "paradox = third-person paradox statement ('He beat the slot machines with his phone.'). you_challenge = puts the viewer in it ('You could beat a slot machine with nothing but your phone.'). Both at most 2 sentences, no numbers, places or jargon."
-  },
-  {
-   "var": "length",
-   "arms": [
-    "standard",
-    "tight"
-   ],
-   "detail": "standard = 1:50-2:10 (~390 words). tight = 1:25-1:35 (~300 words): cut backstory and escalation beats, never the trick, turn or payoff."
   },
   {
    "var": "title_form",
@@ -54,7 +38,30 @@
   "cold open: the trick in action vs the arrest moment",
   "ending: ironic line then CTA vs CTA over the payoff image"
  ],
- "decided": [],
+ "decided": [
+  {
+   "var": "look",
+   "arms": [
+    "sticky_007",
+    "woh_ricks"
+   ],
+   "detail": "sticky_007 = episodes/dark/007-courthouse family staged bright (sluth-formula.md). woh_ricks = World of How RICKS LOOK (prototypes/ricks-look/, template episodes/023-borrowed-ammo: srgb chain, world line art, depth of field, two-tone light, Ricks characters, held shots + snap zooms, glides, fx sprites), with Sluth's calm camera (no whips), bright staging and hero trick screen kept. Visual reference: World of How 040 longest baseball game (7.5k views, /mnt/project-files/gary-tries-it/040-longest-baseball-game-missing-rule.mp4; its source was lost 25 Dec, so match it by eye).",
+   "winner": "woh_goalie",
+   "date": "2026-12-28",
+   "why": "george chose the World of How 045 goalie style for Sluth (28 Dec: 'can we work on this new style but for sluth?'); a direction, not a data result. Template episodes/dark/027-jail-hack (RULEBOOK.md section 10)."
+  },
+  {
+   "var": "length",
+   "arms": [
+    "standard",
+    "tight"
+   ],
+   "detail": "standard = 1:50-2:10 (~390 words). tight = 1:25-1:35 (~300 words): cut backstory and escalation beats, never the trick, turn or payoff.",
+   "winner": "free",
+   "date": "2026-12-28",
+   "why": "No target length: as long as the story needs (RULEBOOK.md section 10)."
+  }
+ ],
  "history": [
   {
    "ep": "025-edge-sort",
