@@ -19,6 +19,13 @@ how could we mimic that?"). First set: `dressing1959.py`, a 1959 hockey dressing
 Mac setup: Blender 5.3.1 from Homebrew in `~/Applications` (the login is not an admin account). One heavy job at a time.
 Models used from the pack need their CC BY credits in the video description: the bake prints the list, `clip/CREDITS.txt` has the lines.
 
+## Sets baked on Linux (28 Dec 2026): `rugby_stadium.py`, `clubroom2009.py`
+`cpubake.py` runs bset scripts with the `bpy` pip module on the CPU (`BL/bin/python SET.py -- preview|bake ...`, same arguments as above) and adds
+crowds that share textures: groups named `v_<atlas>_<nnn>` are baked once each and repeated by `bakedset.js` from `crowd.json`
+(3,000 fans cost the texture of 144; `G.userData.crowd(t, wild)` bobs them). Coordinates, page settings and screen plates: `NOTES.md` in each set folder.
+A stadium bake at `4096 2048 20` takes about 30 minutes on 4 cores. Cloth made with `S.grid` must wind toward the viewer (use the scripts' `hang`), or it bakes dark.
+Two boxes sharing a face plane bake black where they overlap: offset them.
+
 ## Use a baked set in a new Short (template: `episodes/045-goalie-mask`)
 Sets ready to use: `dressing1959` (dressing room), `rink1959` (ice rink with a packed crowd, blank scoreboard plates), `snow1959` (snowy clearing with a cabin).
 1. Copy `episodes/045-goalie-mask/` (`mask.html`, `shots.js`, `rend.cjs`, `mixep.py`, `audio.sh`, `assets.txt`). In `shots.js`, `load(name, dir, sun, fog, light)` puts a set on the
