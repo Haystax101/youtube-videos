@@ -48,6 +48,8 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 - Rejected: "One goalie. No spare. And he won't play." (too abstract) / "Hockey goalies used to stop frozen pucks with their bare faces" (a general
   fact) / "Twenty kilometres an hour. Ride a bike that fast on Mars's smallest moon..." (too much to parse) / "Did Darwin invent the office chair?"
   (nothing at stake) / "Get shot in the chest, and you'd go to hospital. This man gave a speech." (who?)
+- **When the story counts one repeated act** (365 thefts, seven lightning strikes), act it out: at least three repeats with the count on screen by 4 s
+  (george's yes, 29 Dec). Don't force a number into any other story: numbers in titles made no difference over 4,800 Shorts.
 - A headline label over the opening is optional, and it must not give away the held question.
 
 ## 4. The story
@@ -55,6 +57,7 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
   mechanism, an everyday analogy, an ironic payoff, then the closing question. It is a baseline (hits and flops both have it), not what makes a winner.
 - **No target length** (28 Dec): "however long it needs to be in order to convey the story". Don't pad, don't squeeze.
 - About 3.6 words a second, sentences of 11-15 words, no dead air, chronological after the hook. One question held to the end.
+- **Keep the promise coming back:** the main act or object returns or changes at least every 10 s (ours). Weak films lose it for a minute.
 - **Explain any rule a non-fan needs** in one plain line with a graphic. "Struck out" lost george.
 - **Every claim is checked at an original or serious source** and listed with it in `experiment.facts` *(check)*. Any source may give the lead; never
   copy wording or audio. Unproven accusations stay "allegedly".
@@ -83,11 +86,15 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
   counts "characters and [props], not just camera" (29 Dec): quiet time, when no person or prop moves and the camera only drifts, aims for
   under 20% and is never over 30%, and a quiet stretch over 3 s needs a reason (ours) *(check)*. Parts of the frame may stand still. Holds still get a slow arc, push or
   track, about 5 degrees a second, but a drifting camera alone doesn't count: someone has to do something.
+- **Characters are lit by their scene** (george chose it for all new Shorts, 29 Dec) *(check)*: tinted by the place, one darker side, a thin bright edge on
+  the light's side only, a real cast shadow, never pure white. Replace the template's `setLight` line with `castLight` ("Scene light" in
+  `prototypes/ricks-look/README.md`). A Short already being built keeps its light.
+- **Camera height:** between knee and head by default, below the knee for moving vehicles. In seats and vehicles, part of the set passes in front of the body.
 - **Every narrated action gets its own shot of it happening**, face toward the camera, nothing in the way, people big in frame (4 Dec).
 - **Characters move all the time** and act; they never stand like statues.
 - **Camera:** glides between subjects, 5-frame crossfades for a new time or place, snap zooms on key words. No whip cuts, ever *(check)*. **Blurred
   flights** between connected places are approved "if careful": a few per Short, at least 0.5 s, under 30 degrees of turn, then hold on the action.
-- **Faces:** pearly white, not dazzling, never blurred. Hats over hair. Masks, glasses and helmets are fitted with `fit.js`, never by hand.
+- **Faces:** pearly, taking the scene's colour, never dazzling, never blurred. Hats over hair. Masks, glasses and helmets are fitted with `fit.js`, never by hand.
 - **3D people** are an A/B test (`character`), not the default: modern stories only, generic faces. The description must carry *(check)*: "The characters
   in this video are 3D illustrations and aren't accurate likenesses of the real people involved."
 
@@ -137,7 +144,7 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 Second person and Gary as the default; "at least one survives" and "one absurd, one life change a day"; HOW LONG UNTIL YOU DIE hooks; rewinds; "You
 survived / You died"; length targets of 25-31 s, 55-60 s or 1:50-2:10; music on World of How; Kokoro or Qwen narration; the lowpoly, cel, storybook, paper,
 noir, news, smol, vivid-card, plain sticky and noir-toon looks for Shorts; the Fish list as the only source; US-mainstream sport first; the pause at 5 (or 3)
-unposted; "up to 3 a day"; generic calls to action; generated thumbnails.
+unposted; "up to 3 a day"; evenly lit characters; generic calls to action; generated thumbnails.
 
 ## 13. Changing a rule
 1. george says something new: change the rule HERE, in place, with the date and his words if they are short. Delete what it replaces and add it to section 12.
