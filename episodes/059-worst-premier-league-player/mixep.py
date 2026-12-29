@@ -1,17 +1,18 @@
-"""Voice + recorded CC0 sound design for "This man broke a world record on a washing machine bike" (058, Graeme Obree,
-1993-96). NO MUSIC (george 28 Dec): effects and ambience only, so a bed runs under every beat (the indoor velodrome, the team's
-wind-tunnel lab, a tenement kitchen at night, a hotel room, the championship hall, a baking tent, an Edinburgh museum gallery).
-Whenever someone rides: the chain's whirr, the wheel's spin and a tonal tyre hum on the boards, rising and falling with the
-rider's speed; board digit flips and clunks, a stopwatch, crowd cheers and the record roars, banknotes in the tunnel, the
-washing machine door and drum, the bearing's clink, a hacksaw, the hotel flip clock and morning birds, two BANNED stamp slams
-(plus the toaster one), the rule book slam, the countdown board's ticks, podium applause, the finger wag, page turns, the
-toaster pop, the judges' gasp (a recorded crowd "ooh"), museum hush and footsteps, and a whoosh on each blur flight (times
-mirrored from shots_a.js/shots_b.js). Extra CC0 Freesound previews come from SFX_EXTRA (colon-separated roots: /tmp/sfx058 for
-058's bike, tunnel, kitchen, washer, bearing, hacksaw, book, toaster, museum... (sources.txt with titles), /tmp/sfx057 (crowd
-ooh/roar/applause, stadium, flap, ticking), /tmp/sfx056, /tmp/sfx047); a folder missing everywhere is skipped.
+"""Voice + recorded CC0 sound design for "The worst Premier League player ever got in with one phone call" (059, Ali Dia,
+Southampton v Leeds, November 1996). NO MUSIC (george 28 Dec): effects and ambience only, so a bed runs under every beat (a 90s
+English football ground in November, the manager's office with rain on the window, the training pitch in the rain, a phone box
+at night, the dressing room, a cockpit, a TV studio). The air kick's swish, ball kicks and dribbling touches, studs on grass, the
+crowd's groans, sighs, ironic laughter and the ironic cheer, the star's pain grunt and fall, the referee's whistle, the LED sub
+board's beeps, a UK double ring (twice) and the receiver going down (twice), the photo slide, card pops and the gold star's
+sparkle, the box door, the contract slide and signature, the calendar flips, the tear and the bin, the checklist pen taps, the
+cockpit's button clicks and alarms, the "53 MINUTES" whoosh/pop, studio laughter, and a whoosh on the one blur flight (beat 2;
+times mirrored from shots_a.js/shots_b.js). Extra CC0 Freesound previews come from SFX_EXTRA (colon-separated roots: /tmp/sfx059
+for 059's folders f9_* (sources.txt with titles), /tmp/sfx058 (banknotes, swish, stopwatch), /tmp/sfx057 (applause), /tmp/sfx056,
+/tmp/sfx047 (studio, room tone)); a folder missing everywhere is skipped. Crowd cues name their recording by Freesound id
+(F(folder, 'ID')), so a chanted, political or music-tainted recording is never picked by rank.
 Levels as 045: effects 0.24*tanh(fx*0.15/0.24) under the narration, beds x0.55, CUE scales all cues; the music stem (score.py writes
 silence) is mixed at exactly 0. Recordings come from the runners' library (SFX_ROOT, release sfx-v1 via EP/assets.txt), picked
-by duration rank (0 = longest: ambiences; -1 = shortest: single hits) and hits by their loudest moment, never by file name; a
+by duration rank (0 = longest: ambiences; -1 = shortest: single hits) or by Freesound id, and hits by their loudest moment; a
 cue whose folder is empty is skipped (listed at the end). Every cue is keyed to the narration's words, so a new timeline.json
 just needs a re-run. No synthesised noise: built sounds are tonal; recorded beds are band-limited (no hiss band).
 Also writes EP/mouth.json and prints the cue list and the effects level per beat.
@@ -70,7 +71,7 @@ def dehiss(x, lo=4800.0, W=None):   # 058: a long sibilant run ("tunnels, scient
 voice = dehiss(voice)
 def pad(x): return np.pad(x, (0, max(0, N - len(x))))[:N]
 fx = np.zeros(N + 12 * SR)
-CUE = 0.54  # all cue gains (058: 0.54 for ~9 LU on the Chatterbox take; 057: 0.86 for ~9 LU on the Chatterbox take; 056: 0.64 for ~9 LU on the Chatterbox take (0.55 on the Kokoro draft); 047: 0.75 for ~9 LU; 046: 0.7 for a ~9 LU (QA balance; ~13 LU on the stems) voice gap with no music): tools/qa.py wants the voice >= 8 LU over music + effects (045: music 0.033 for ~9 LU)
+CUE = 0.78  # all cue gains (059: 0.78 for ~9 LU on the Chatterbox take; 058: 0.54 for ~9 LU on the Chatterbox take; 057: 0.86 for ~9 LU on the Chatterbox take; 056: 0.64 for ~9 LU on the Chatterbox take (0.55 on the Kokoro draft); 047: 0.75 for ~9 LU; 046: 0.7 for a ~9 LU (QA balance; ~13 LU on the stems) voice gap with no music): tools/qa.py wants the voice >= 8 LU over music + effects (045: music 0.033 for ~9 LU)
 def place(clip, at, g=1.0):
     if clip is None or at is None: return
     clip = np.asarray(clip)
@@ -88,7 +89,7 @@ def band(x, lo=0, hi=SR / 2):   # FFT band limit with soft edges (keeps beds out
     w = np.clip((f - lo * 0.7) / max(1, lo * 0.3), 0, 1) if lo else np.ones_like(f)
     w *= np.clip((hi * 1.3 - f) / (hi * 0.3), 0, 1); return np.fft.irfft(X * w, len(x))
 MISSING = set(); FELLBACK = set(); _rank = {}
-XL = [Sfx(SR, seed=56 + j, root=r.rstrip('/')) for j, r in enumerate(os.environ.get('SFX_EXTRA', '/tmp/sfx058:/tmp/sfx057:/tmp/sfx056:/tmp/sfx047').split(':')) if r and os.path.isdir(r)]
+XL = [Sfx(SR, seed=56 + j, root=r.rstrip('/')) for j, r in enumerate(os.environ.get('SFX_EXTRA', '/tmp/sfx059:/tmp/sfx058:/tmp/sfx057:/tmp/sfx056:/tmp/sfx047').split(':')) if r and os.path.isdir(r)]
 def ranked(folder):   # the folder's files, longest first (the same rule picks alike on any machine's library)
     if folder not in _rank:
         fs = next((l.files(folder) for l in [lib] + XL if l.files(folder)), [])
@@ -102,8 +103,13 @@ def F(folder, which):   # one recording by duration rank, or None (cue skipped) 
         fs = ranked(fo)
         if fs:
             if i: FELLBACK.add(f'{folder.split("|")[0]} -> {fo}')
-            return next(l for l in [lib] + XL if fs[0].startswith(l.root + '/')).load(fs[which % len(fs)])
-    MISSING.add(folder); return None
+            if isinstance(which, str):   # 059: a recording named by its Freesound id (the file name's first field)
+                hit = [f for f in fs if os.path.basename(f).split('_')[0].split('-')[0] == which]
+                if not hit: continue
+                f = hit[0]
+            else: f = fs[which % len(fs)]
+            return next(l for l in [lib] + XL if f.startswith(l.root + '/')).load(f)
+    MISSING.add(f'{folder}:{which}' if isinstance(which, str) else folder); return None
 def sl(folder, which, start, dur, fi=0.1, fo=0.2):   # a slice of one recording from `start` s (looped if short)
     x = F(folder, which)
     if x is None or not len(x) or dur <= 0: return None
@@ -670,167 +676,217 @@ def stopw(a, b, g, r=1.0, start=10.0):   # a stopwatch ticking (a recorded mecha
 def clunk(at, g, f=1.0):   # a big lap board / distance board digit change: a split-flap clack and a heavy panel clunk
     flap(at, g, 1, 0.06, int(at * 10)); place(thump(110 * f, 0.15), at, 0.45 * g); place(knock(420 * f, 0.08), at, 0.3 * g)
 
+# ======================= 059 "The worst Premier League player ever got in with one phone call" (Ali Dia, Nov 1996) =======================
+# NO MUSIC (george 28 Dec): effects and ambience only, a bed under every beat: a 1990s English football ground in November (a
+# generic crowd: Viking v Sarpsborg ambience 206003 + FlatHill's crowd 324757, kept to clean stretches and under 3 kHz; no chants,
+# no PA), the manager's office (room tone, rain on the window from inside, a wall clock), the training pitch in the rain, a phone
+# box at night (rain drumming on it, a wet street), the dressing room, a cockpit (drone, button clicks, alarms), a TV studio. Extra
+# CC0 Freesound previews in /tmp/sfx059 (sources.txt): kicks, a referee whistle, studs on grass, a UK double ring, receiver handling,
+# rain on glass, a signature, paper tear, a bin, calendar flips, cockpit alarms, buttons, TV studio tone, pain grunts (no words),
+# crowd groans/sighs/laughs. Banned in sfxlib (160423, 691975, 178525) never load; cheer:400589 (a chanted word) is never picked:
+# every crowd cue names its recording by Freesound id. Shot timing mirrors shots_a.js / shots_b.js (the same word keys, fallbacks
+# and fit() bounds), so each kick, ring, beep and the flight lands on its frame.
+def stad(a, b, g=1.0, cheer_=0.3, start=0.0, far=False):   # the ground: crowd bed (two recordings), a cheer layer as loud as
+    # the shot's crowd.cheer; far = heard from high above / muffled
+    if b <= a: return
+    hi = 2200 if far else 3000
+    bedf('f9_stadium', '206003', a, b, 0.75 * g, 120, hi, start, 0.3); bedf('f9_stadium', '324757', a, b, 0.45 * g, 120, hi, 3.0 + start * 0.4, 0.3)
+    if cheer_ > 0.05: bedf('f9_reac', '486199', a, b, 0.5 * g * cheer_, 150, hi, 30.0 + start * 0.1, 0.3)
+def officebed(a, b, g=1.0, start=0.0):   # the manager's office: room tone, rain on the window (inside), a wall clock
+    bedf('roomtone|hum', 0, a, b, 0.5 * g, 60, 1500, start, 0.3); bedf('f9_rainwin', '81819', a, b, 0.55 * g, 150, 4200, start, 0.3)
+    clock(a + 0.25, b, 0.08 * g, 1.0)
+def rainout(a, b, g=1.0, start=0.0):   # the training ground in the rain: steady rain on grass, a breeze
+    bedf('rain', 0, a, b, 0.7 * g, 120, 4200, start, 0.3); bedf('wind', 2, a, b, 0.15 * g, 80, 1200, start, 0.3)
+def pbox(a, b, g=1.0, start=0.0):   # the phone box at night: rain drumming on the glass, a wet street, the street lamp's buzz
+    bedf('f9_rainwin', '243781', a, b, 0.65 * g, 150, 4200, start, 0.3); bedf('rain', 1, a, b, 0.35 * g, 120, 3500, start + 9, 0.3)
+    bedf('street', 1, a, b, 0.3 * g, 100, 1500, start + 20, 0.3); buzz(a, b, 0.05 * g, 100.0)
+def dressbed(a, b, g=1.0, start=0.0):   # the dressing room: room tone, a pipe hum, a clock
+    bedf('roomtone|hum', 0, a, b, 0.55 * g, 60, 1500, start + 20, 0.3); bedf('hum', 2, a, b, 0.25 * g, 60, 600, start, 0.3); clock(a + 0.3, b, 0.08 * g, 1.0)
+def cockbed(a, b, g=1.0, start=0.0):   # the cockpit: the airframe drone and a soft tonal avionics hum
+    bedf('f9_cockpit', '100408', a, b, 0.7 * g, 50, 3000, start, 0.3)
+    drone_(a, b, 0.05 * g, 400.0, 3, 0.2, 300, 2500)
+def studiobed(a, b, g=1.0, start=0.0):   # a modern TV studio: the room's tone and the lights' hum
+    bedf('f9_studio', '329550', a, b, 0.6 * g, 60, 3500, start, 0.3); bedf('f9_studio', '329551', a, b, 0.3 * g, 60, 2500, start + 5, 0.3)
+def kick(at, g, seed=0, far=0.0):   # a boot on the ball: a recorded kick (loudest moment) on a tight leather thump
+    src = ('555042', '261267', '418552', '813402')[seed % 4]
+    hitf('f9_kick', src, at, 0.9 * g * (1 - 0.5 * far), 0.3, 80, 4500 - 2000 * far, pre=0.01); place(thump(140, 0.08), at, 0.35 * g * (1 - 0.5 * far))
+def touch(at, g, seed=0): kick(at, 0.35 * g, seed, 0.3)   # a light dribbling touch
+def studs(a, b, g, which='879242', start=0.0, r=1.0):   # studs on grass: a recorded run on grass, band-limited
+    if b - a < 0.1: return
+    x = sl('f9_run', which, start, (b - a) * r + 0.1, 0.08, 0.15)
+    if x is not None: place(fade(band(rate(x, r) if r != 1 else x, 100, 4000)[: int((b - a) * SR)], 0.08, 0.15), a, g)
+def airkick(at, g):   # the AIR KICK: the boot swishing through nothing (recorded swish + a short whoosh), no contact
+    swish_(at, 1.1 * g, 1.3); whoosh(at + 0.02, 0.45 * g, -1, 0.4, 4000)
+def refwhistle(at, g, which='538422', dur=0.55): hitf('f9_whistle', which, at, g, dur, 300, 4500, pre=0.01)
+def beep(at, g, n_=2, f=1320.0, per=0.16):   # the LED sub board's beep (tonal)
+    for j in range(n_): tt = _t(0.1); place(np.sin(2 * np.pi * f * tt) * np.clip(tt / 0.004, 0, 1) * np.clip((0.1 - tt) / 0.01, 0, 1), at + j * per, 0.12 * g)
+def ukring(at, g, end=None):   # the UK double ring (0.4 on, 0.2 off, 0.4 on): a recorded BritishRinging burst, cut at `end`
+    d = 1.1 if end is None else max(0.1, min(1.1, end - at)); x = sl('f9_ring', '166012', 0.0, d, 0.005, 0.05)
+    if x is not None: place(band(x, 200, 4500), at, g)
+def receiver(at, g, up=False):   # a heavy 90s receiver: lifted (a clatter) or put down on its cradle (a clunk)
+    if up: hitf('f9_handset', '406233', at, g, 0.35, 100, 4500, pre=0.02)
+    else: hitf('f9_handset', '467200', at, g, 0.45, 80, 4500, pre=0.01); place(knock(260, 0.12), at, 0.25 * g)
+def rustle_(at, g, dur=0.45, nth=0): hitf('sheets', 1, at, g, dur, 200, 4000, nth=nth, pre=0.05)
+def crowdgroan(at, g, which='619007', dur=1.4, nth=0, folder='f9_groan'): hitf(folder, which, at, g, dur, 150, 3200, nth=nth, pre=0.1)
+def crowdlaugh(at, g, which='346682', dur=1.2): hitf('f9_laugh', which, at, g, dur, 150, 3500, pre=0.05)
+def ouch(at, g):   # the star's injury: a recorded pain grunt (no words) and a longer effort groan under it
+    hitf('f9_ouch', '464486', at, 0.9 * g, 0.55, 120, 4000, pre=0.02); hitf('f9_ouch', '874593', at + 0.25, 0.55 * g, 0.9, 120, 3500, r=0.92, pre=0.02)
+def bodyfall(at, g):   # a player going down on the turf: a low thud and a muffled grass impact
+    place(thump(75, 0.35), at, 0.8 * g); hitf('impact', -1, at, 0.3 * g, 0.25, 50, 1800, pre=0.01); studs(at - 0.05, at + 0.25, 0.4 * g, '781080', 0.3)
+def click_(at, g, seed=0):   # a cockpit button / switch click
+    src = ('629020', '842480', '778444', '457410')[seed % 4]; hitf('f9_btn', src, at, g, 0.12, 300, 4500, pre=0.005)
+
 # ---- shot timing (from shots_a.js)
-T = dict(made0=wtj(0, 'made', 0.41), washing0=wtj(0, 'washing', 0.5), machine0=wtj(0, 'machine', 0.57), And0=wtj(0, 'And', 0.65), ban0=wtj(0, 'ban', 0.87),
-         twice0=wtj(0, 'twice', 0.93), b1=B_(1), hour1=wtj(1, 'hour', 0.17), Ride1=wtj(1, 'Ride', 0.4), one1=wtj(1, 'one', 0.65), alone1=wtj(1, 'alone', 0.75),
-         b2=B_(2), fortunes2=wtj(2, 'fortunes', 0.15), Carbon2=wtj(2, 'Carbon', 0.47), wind2=wtj(2, 'wind', 0.67), scientists2=wtj(2, 'scientists', 0.85),
-         b3=B_(3), had3=wtj(3, 'had', 0.29), money3=wtj(3, 'money', 0.51), So3=wtj(3, 'So', 0.63), built3=wtj(3, 'built', 0.71), home3=wtj(3, 'home', 0.93),
-         b4=B_(4), washing4=wtj(4, 'washing', 0.29), The4=wtj(4, 'The', 0.46, 2), narrow4=wtj(4, 'narrow', 0.6), his4=wtj(4, 'his', 0.7), knees4=wtj(4, 'knees', 0.79),
-         b5=B_(5), Folded5=wtj(5, 'Folded', 0.29), egg5=wtj(5, 'egg', 0.45), arms5=wtj(5, 'arms', 0.5), so5=wtj(5, 'so', 0.73), wind5=wtj(5, 'wind', 0.79),
-         b6=B_(6), failed6=wtj(6, 'failed', 0.12), He6=wtj(6, 'He', 0.21), morning6=wtj(6, 'morning', 0.4), and6=wtj(6, 'and', 0.47), six6=wtj(6, 'six', 0.64),
-         A6=wtj(6, 'A', 0.8), b7=B_(7))
-B0 = fit([0, T['made0'] - 0.05, T['And0'] - 0.05, T['b1']]); B1 = fit([T['b1'], T['Ride1'] - 0.05, T['alone1'] - 0.05, T['b2']])
-B2 = fit([T['b2'], T['Carbon2'] - 0.05, T['b3']]); B3 = fit([T['b3'], T['So3'] - 0.05, T['b4']])
-B4 = fit([T['b4'], T['washing4'] - 0.05, T['The4'] - 0.05, T['his4'] - 0.05, T['b5']]); B5 = fit([T['b5'], T['Folded5'] - 0.05, T['arms5'] - 0.05, T['so5'] - 0.05, T['b6']])
-B6 = fit([T['b6'], T['He6'] - 0.05, T['and6'] - 0.05, T['A6'] - 0.05, T['b7']])
+T = dict(one0=wtj(0, 'one', 0.31), phone0=wtj(0, 'phone', 0.34), Premier0=wtj(0, 'Premier', 0.53), sent0=wtj(0, 'sent', 0.81), b1=B_(1),
+         richest1=wtj(1, 'richest', 0.23), Clubs1=wtj(1, 'Clubs', 0.52), checking1=wtj(1, 'checking', 0.67), every1=wtj(1, 'every', 0.75), sign1=wtj(1, 'sign', 0.93),
+         b2=B_(2), manager2=wtj(2, 'manager', 0.22), short2=wtj(2, 'short', 0.54), Then2=wtj(2, 'Then', 0.73), phone2=wtj(2, 'phone', 0.84), rings2=wtj(2, 'rings', 0.9),
+         b3=B_(3), best3=wtj(3, 'best', 0.35), He3=wtj(3, 'He', 0.58), cousin3=wtj(3, 'cousin', 0.68), Ali3=wtj(3, 'Ali', 0.76), star3=wtj(3, 'star', 0.94),
+         b4=B_(4), Nobody4=wtj(4, 'Nobody', 0.24), knows4=wtj(4, 'knows', 0.36), But4=wtj(4, 'But', 0.68), believed4=wtj(4, 'believed', 0.84),
+         b5=B_(5), contract5=wtj(5, 'contract', 0.39), without5=wtj(5, 'without', 0.56), b6=B_(6), the6=wtj(6, 'the', 0.3), injured6=wtj(6, 'injured', 0.51),
+         And6=wtj(6, 'And', 0.66), on6=wtj(6, 'on', 0.7), comes6=wtj(6, 'comes', 0.75), Ali6=wtj(6, 'Ali', 0.84), b7=B_(7))
+B0 = fit([0, T['one0'] - 0.05, T['Premier0'] - 0.05, T['sent0'] - 0.05, T['b1']]); B1 = fit([T['b1'], T['richest1'] - 0.05, T['Clubs1'] - 0.05, T['every1'] - 0.05, T['b2']])
+B2 = fit([T['b2'], T['Then2'] - 0.05, T['b3']]); B3 = fit([T['b3'], T['best3'] - 0.3, T['He3'] - 0.05, T['Ali3'] - 0.05, T['b4']])
+B4 = fit([T['b4'], T['Nobody4'] - 0.05, T['But4'] - 0.05, T['b5']]); B5 = fit([T['b5'], T['without5'] - 0.05, T['b6']]); B6 = fit([T['b6'], T['the6'] - 0.05, T['And6'] - 0.05, T['b7']])
 CUES = []   # (time, what) for the report
 def cue(t, s): CUES.append((round(t, 2), s))
 
-# ---- [0] HOOK "How did this man break a world record on a bike made from a washing machine? And why did the officials ban him, twice?"
-# A1 frame 1: the hero racing in the tuck, tracking alongside; the board behind
-t0, t1 = B0[0], B0[1]; velo(0.0, t1 + 0.1, 1.0, 0.35, 0.85, 3.0); vride(0.0, t1 + 0.05, 1.25, seed=0); passby(0.35, 0.6, 0, 0.9)
-bedf('wind', 4, 0.0, t1 + 0.05, 0.35, 150, 2500, 6.0, 0.2)   # the air rushing over him
-cue(0.0, 'hook: velodrome bed, chain whirr + wheel spin + tyre hum at full speed, air over the rider')
-# A1b ('made'): the kitchen at night: the washing machine door swings open on 'washing', the bike pops out beside it on 'machine'
-t0, t1 = B0[1], B0[2]; kitchenN(t0 - 0.05, t1 + 0.05, 1.1, 2.0)
-at_('washer', 0, 1.25, T['washing0'] - 0.1, 0.9, 0.7); place(knock(300, 0.12), T['washing0'] + 0.35, 0.35)   # latch + the door swinging to its stop
-place(pop(380, 0.14), T['machine0'], 0.55); hitf('metal', -1, T['machine0'] + 0.08, 0.35, 0.4, 200, 4500); place(ding(1760, 0.3, 0.7), T['machine0'] + 0.08, 0.15)
-cue(T['washing0'], 'kitchen night bed; washing machine door clunk open on "washing", bike pop + metal rattle + sparkle on "machine"')
-# A1c ('And'): the officials' table by the track: stamp slams on 'ban' and 'twice'
-t0, t1 = B0[2], B0[3]; velo(t0 - 0.05, t1 + 0.1, 0.9, 0.1, 0.85, 20.0); vride(t0, t1, 0.25, seed=1, far=0.8)
-slam(T['ban0'], 1.0, 0); slam(T['twice0'], 1.1, 1); ooh(T['twice0'] + 0.15, 0.2)
-cue(T['ban0'], 'officials table: BANNED stamp slams on "ban" %.2f and "twice" %.2f, small crowd ooh' % (T['ban0'], T['twice0']))
+# ---- [0] HOOK "This man couldn't really play football, but one phone call put him in the Premier League. And then they actually sent him onto the pitch."
+# A1a frame 1: he swings at the ball and misses (missK: the boot passes the ball ~0.1 s in); a white shirt and a team mate jog behind
+t0, t1 = B0[0], B0[1]; stad(0.0, t1 + 0.08, 1.0, 0.25, 2.0); airkick(0.08, 1.7); studs(0.0, 0.5, 0.35, '813372', 0.2)
+place(thump(120, 0.08), 0.5, 0.2)   # his planted boot as he wobbles
+crowdgroan(0.45, 0.75, '612131', 1.6); crowdlaugh(1.0, 0.45, '346682', 1.0); studs(0.6, t1, 0.18, '879242', 1.0)
+cue(0.08, 'hook: stadium bed; AIR KICK swish at 0.08 (no contact), studs, crowd "huuu" groan at 0.45 + ironic laughter at 1.0')
+# A1b ('one'): the office desk phone rattles: the UK double ring from 'phone'
+t0, t1 = B0[1], B0[2]; officebed(t0 - 0.05, t1 + 0.08, 1.0, 4.0); ukring(T['phone0'], 0.6, t1 + 0.05)
+cue(T['phone0'], 'office bed (rain on window inside, room tone, clock); UK double ring (BritishRinging) on "phone" %.2f' % T['phone0'])
+# A1c ('Premier'): high wide of the packed ground (cheer 0.55): the crowd swells
+t0, t1 = B0[2], B0[3]; stad(t0 - 0.05, t1 + 0.08, 1.1, 0.6, 12.0, far=True); whoosh(t0 + 0.1, 0.25, 1, 1.2, 3000)
+cue(t0, 'A1c wide of the ground: crowd swell (cheer layer up), soft air whoosh on the crane')
+# A1d ('sent'): the touchline: the board lit (7 OFF / 33 ON), he jogs on past it; the star limps off
+t0, t1 = B0[3], B0[4]; stad(t0 - 0.05, t1 + 0.1, 1.0, 0.4, 20.0); beep(t0 + 0.08, 0.9); studs(t0, t1, 0.35, '879242', 2.0, 0.85)
+applause(t0 + 0.2, t1 - t0, 0.35, 1, 4.0)
+cue(t0, 'A1d touchline: LED board beep-beep at the cut %.2f, studs as he jogs on, polite applause' % t0)
 
-# ---- [1] "In cycling, the hour record is simple. Ride as far as you can in one hour, alone, round a track."
-t0, t1 = B1[0], B1[1]; velo(t0 - 0.1, B1[3] + 0.1, 1.0, 0.2, 0.85, 30.0)
-vride(t0, t1, 1.1, seed=2, ge=lambda t: 0.35 + 0.65 * np.exp(-((t - (t0 + 1.0)) / 0.55) ** 2)); passby(t0 + 1.0, 0.9, 1, 1.0)
-clunk(T['hour1'], 0.9)   # the board sets TIME 60:00
-cue(t0 + 1.0, 'A2a: rider sweeps past the low camera under the board (pass-by swell + whoosh), board clunk on "hour"')
-t0, t1 = B1[1], B1[2]; vride(t0, t1, 1.1, seed=3); TE = T['one1'] + 0.4
-stopw(t0 + 0.1, TE, 0.6, 1.6); flaproll(t0 + 0.15, TE - 0.05, 0.6, 10, 2); place(ding(1318, 0.4, 0.8), TE, 0.18)
-cue(t0, 'A2b: tracking alongside, stopwatch ticking fast + digits rolling as the clock runs 60:00 -> 0, ding at %.2f' % TE)
-t0, t1 = B1[2], B1[3]; vride(t0, t1 + 0.05, 0.45, seed=4, far=0.7); bedf('hum', 0, t0, t1 + 0.1, 0.3, 60, 900, 4.0, 0.3)
-cue(t0, 'A2c: high wide, one rider far off on the boards (distant whirr), the big hall hum')
+# ---- [1] "The Premier League is the richest football league on Earth. Clubs spend millions checking every player they sign."
+stad(B1[0] - 0.05, B1[4] + 0.05, 1.0, 0.3, 30.0)
+whoosh(B1[0] + 0.15, 0.4, 0, 1.4, 3000)   # A2a: the flyover sweeping down
+t0, t1 = B1[1], B1[2]; at_('notes', 0, 1.0, t0 + 0.05, 0.55, t1 - t0, 300, 4500, 0.1, 0.25)   # A2b: banknotes fluttering down
+tc = B1[2] + 0.25; studs(tc - 0.45, tc + 0.45, 0.6, '781080', 0.0, 1.1); passby(tc, 0.55, 1, 0.8)   # A2c: a player sprints past the scouts
+place(tick(2600.0), T['checking1'] - 0.05, 0.5); click_(T['checking1'] - 0.05, 0.45, 1)   # the stopwatch click
+hitf('f9_sign', '173081', T['sign1'] - 0.2, 0.55, 0.3, 400, 4500, pre=0.01)   # A2d: a tick on the clipboard
+cue(B1[1], 'beat 1: stadium bed; flyover whoosh, banknotes flutter (%.2f), sprint past the scouts (studs + pass-by %.2f), stopwatch click on "checking" %.2f, pen tick on "sign" %.2f' % (B1[1], tc, T['checking1'] - 0.05, T['sign1'] - 0.2))
 
-# ---- [2] "Big teams spent fortunes chasing it. Carbon bikes, wind tunnels, scientists."
-t0, t1 = B2[0], B2[2]; lab(t0 - 0.1, t1 + 0.05, 1.0); place(thump(60, 0.4), t0, 0.2)
-x = sl('notes', 0, 2.0, B2[1] - t0 + 0.2, 0.5, 0.3)   # banknotes fluttering down the tunnel, fading in to 'fortunes'
-if x is not None: place(band(norm(x, 0.25), 250, 4500), t0 - 0.1, 0.9)
-hitf('notes', 1, T['fortunes2'], 0.45, 0.6, 250, 4500, pre=0.05)
-vride(t0, t1, 0.4, seed=5, far=0.3)   # the carbon bike's wheels spinning on the rollers
-whoosh(T['wind2'] - 0.1, 0.3, 1, 0.8, 4000)
-x = sl('keyboard', 0, 20.0, t1 - T['scientists2'] + 0.4, 0.1, 0.3)
-if x is not None: place(band(norm(x, 0.2), 300, 4500), T['scientists2'] - 0.4, 0.5)
-place(pop(520, 0.1), T['scientists2'] + 0.05, 0.25)
-cue(t0, 'lab: wind tunnel fan roar + tunnel air, banknotes rustling down the tunnel (swell on "fortunes"), spinning carbon bike, air whoosh on "wind", laptop keys on "scientists"')
+# ---- [2] "One November, a manager at Southampton is short of strikers. Then his phone rings."   (1996) the one blur flight
+t0, t1 = B2[0], B2[1]; Tf0 = float(np.clip(T['manager2'] - 0.35, t0 + 0.8, t1 - 1.6)); Tf1 = Tf0 + 0.62
+rainout(t0 - 0.05, Tf0 + 0.45, 1.0, 5.0); officebed(Tf0 + 0.2, B2[2] + 0.08, 1.0, 10.0); flyw(Tf0, Tf1, 1.0, 0)
+place(knock(700, 0.05), T['short2'] + 0.1, 0.25)   # a magnet tapped on the tactics board
+t0, t1 = B2[1], B2[2]; ukring(T['phone2'], 0.6, t1 + 0.08); rustle_(T['rings2'] - 0.05, 0.4)
+cue(Tf0, 'FLIGHT (beat 2, rain outside -> through the window into the office) %.2f-%.2f; office bed; magnet tap; UK double ring on "phone" %.2f, he turns (cloth) on "rings"' % (Tf0, Tf1, T['phone2']))
 
-# ---- [3] (1993) "Graeme Obree, from Scotland, had no team and no money. So he built his own bike at home."
-t0, t1 = B3[0], B3[1]; Tf0 = float(np.clip(T['had3'] - 0.55, t0 + 0.75, t1 - 1.3)); Tf1 = Tf0 + 0.62
-streetN(t0 - 0.1, Tf1 + 0.1, 1.0, 10.0); kitchenN(Tf0 + 0.2, B3[2] + 0.1, 1.0, 12.0)
-flyw(Tf0, Tf1, 1.0, 0)
-at_('sheets', 3, 2.0, T['money3'] - 0.25, 0.35, 0.4, 250, 4000)   # the wallet opened (leather + cloth)
-place(knock(600, 0.06), T['money3'] + 0.1, 0.3); place(pop(260, 0.16), T['money3'] + 0.12, 0.3)   # empty: a little low bloop
-cue(Tf0, 'FLIGHT A (street -> tenement kitchen) %.2f-%.2f; wallet opened, empty bloop on "money"' % (Tf0, Tf1))
-t0, t1 = B3[1], B3[2]; x = sl('hacksaw', 0, 3.0, t1 - t0 + 0.1, 0.05, 0.2)
-if x is not None: place(band(norm(x, 0.22), 200, 4500), t0, 0.8)
-place(crackle(0.3, 10, 1500, 4200, 9, 0.003), T['built3'] + 0.1, 0.15)   # metal dust
-cue(t0, 'hacksaw strokes on the steel tube at the bench')
+# ---- [3] "The caller says he's George Weah, the best player in the world. He says his cousin, Ali Dia, is a star."
+pbox(B3[0] - 0.05, B3[2] + 0.08, 1.0, 0.0)
+place(pop(520, 0.13), T['best3'] - 0.05, 0.5); place(ding(1568, 0.3, 0.5), T['best3'], 0.08)   # the WORLD'S BEST PLAYER? card
+officebed(B3[2] - 0.05, B3[4] + 0.08, 1.0, 16.0)
+hitf('paper', -1, T['cousin3'] - 0.1, 0.5, 0.5, 300, 4500, pre=0.03)   # the photo sliding across the desk
+place(pop(700, 0.1), T['star3'], 0.35); place(ding(1760, 0.3, 0.8), T['star3'] + 0.1, 0.18); place(ding(2637, 0.3, 0.6), T['star3'] + 0.16, 0.1)
+cue(B3[0], 'phone box at night (rain on glass, wet street, lamp buzz); card pop on "best" %.2f; office: photo slides on "cousin" %.2f; gold star pop + sparkle on "star" %.2f' % (T['best3'] - 0.05, T['cousin3'] - 0.1, T['star3']))
 
-# ---- [4] "The bearings came out of an old washing machine. The frame was so narrow, his knees couldn't hit it."
-t0, t1 = B4[0], B4[2]; kitchenN(t0 - 0.1, t1 + 0.1, 1.0, 20.0)
-x = sl('scrape', 0, 0.9, B4[1] - t0 - 0.1, 0.05, 0.3)   # the drum scraped out of the machine
-if x is not None: place(band(norm(x, 0.25), 150, 4500), t0 + 0.1, 0.7)
-place(thump(90, 0.3), t0 + 0.15, 0.4); hitf('metal', -2, t0 + 0.6, 0.3, 0.5, 150, 4500)
-t0, t1 = B4[1], B4[2]; at_('bearing', 0, 0.05, t0 + 0.05, 0.6, 0.6, 300, 4500)   # the bearing lifted out, rolling in his fingers
-hitf('bearing', 3, t0 + 0.55, 0.8, 0.6, 300, 4500); place(clink(2600, 0.6), T['washing4'] + 0.55, 0.12); place(ding(2093, 0.3, 0.6), T['washing4'] + 0.55, 0.1)
-cue(B4[0], 'drum scraped out of the machine, the bearing lifted (rolling, then a metal clink + glint at %.2f)' % (t0 + 0.55))
-t0, t1 = B4[2], B4[4]; velo(t0 - 0.1, t1 + 0.1, 1.0, 0.3, 0.85, 40.0); vride(t0, t1 + 0.05, 1.15, seed=6)
-place(thump(55, 0.2), T['knees4'], 0.2)
-cue(t0, 'back on the track: riding whirr under the narrow-frame shots')
+# ---- [4] "It wasn't Weah. Nobody knows for sure who made the call. But the manager believed it."
+hang = T['b4'] + 0.3; pbox(B4[0] - 0.05, B4[2] + 0.08, 1.0, 12.0); receiver(hang + 0.05, 0.9)   # A5a: the handset back on its hook
+t0, t1 = B4[1], B4[2]; steps(t0, t1, 0.35, 0, 3.0)   # A5b: his steps on the wet pavement
+hitf('creak', -1, t0 + 0.1, 0.25, 0.6, 200, 3500); place(thump(90, 0.25), t0 + 0.9, 0.45); place(knock(380, 0.1), t0 + 0.9, 0.3)   # the box door swinging shut
+place(pop(460, 0.13), T['knows4'] - 0.1, 0.45)   # the "?" card
+t0, t1 = B4[2], B4[3]; officebed(t0 - 0.05, t1 + 0.08, 1.0, 22.0); receiver(t0 + 0.32, 0.85)   # A5c: the manager puts the receiver down
+cue(hang, 'caller hangs up (receiver clunk %.2f); footsteps away, box door creak + shut %.2f, "?" pop; office: receiver down %.2f' % (hang + 0.05, B4[1] + 0.9, B4[2] + 0.32))
 
-# ---- [5] "And he rode it like nobody ever had. Folded up like an egg, arms tucked under his chest, so the wind slid right over him."
-t0, t1 = B5[0], B5[4]; velo(t0 - 0.1, t1 + 0.1, 1.0, 0.35, 0.85, 50.0); cheer(t0 + 0.2, 0.35, 1, 1.6)
-vride(t0, t1, 1.2, seed=7); passby(B5[1] + 0.3, 0.45, 2, 0.8)
-bedf('wind', 4, B5[3], t1, 0.5, 150, 3000, 20.0, 0.25); whoosh(T['wind5'] - 0.1, 0.6, 0, 1.0, 4200); whoosh(T['wind5'] + 0.5, 0.35, -1, 0.6, 4200)
-cue(T['wind5'], 'the tuck: riding whirr, crowd, wind whoosh sliding over his back on "wind"')
+# ---- [5] "So Dia gets a one month contract, without a proper trial."
+t0, t1 = B5[0], B5[1]; officebed(t0 - 0.05, t1 + 0.08, 1.0, 28.0); hitf('paper', -2, t0 + 0.02, 0.5, 0.45, 300, 4500, pre=0.03)   # the contract slides in
+at_('f9_sign', '818441', 0.3, T['contract5'] - 0.05, 0.75, 0.85, 400, 4500, 0.02, 0.15)   # the signature
+t0, t1 = B5[1], B5[2]; rainout(t0 - 0.05, t1 + 0.08, 1.0, 30.0)   # A6b: the empty training pitch in the rain, the stopwatch untouched
+cue(T['contract5'], 'office: contract slides on, pen signature on "contract" %.2f; empty training pitch: rain only' % T['contract5'])
 
-# ---- [6] (NORWAY) "His first try failed. He slept, came back the next morning, and rode fifty one point six kilometres. A new world record."
-t0, t1 = B6[0], B6[1]; velo(t0 - 0.1, t1 + 0.1, 0.9, 0.0, 0.85, 60.0)
-vf = lambda t: max(0.5, 11 - 4.0 * min(max(t - t0, 0), 11 / 4.0)) if t >= t0 else 11.0   # shots_a A7a: v0 11, decelerating at 4 m/s2
-vride(t0, t1 + 0.05, 1.15, vf, seed=8); place(thump(65, 0.4), T['failed6'], 0.35); clunk(T['failed6'], 0.8, 0.8); hitf('ooh', 0, T['failed6'] + 0.1, 0.3, 1.0, 150, 2500, pre=0.1)
-cue(T['failed6'], 'first try: the whirr slows down (decelerating), board clunk SHORT + low thud, a disappointed crowd sigh on "failed"')
-t0, t1 = B6[1], B6[2]; Tm = T['morning6']; mm = lambda t: smooth5(Tm - 0.15, Tm + 0.35, t)
-hotel(t0 - 0.05, t1 + 0.05, 1.0, mm, 5.0); flap(t0 + 0.42, 0.7, 1, 0.06, 2); flap(Tm - 0.15 + 0.25, 1.0, 2, 0.06, 4)
-cue(t0, 'hotel night: room tone, flip clock flips 23:59 then 06:00 on "morning", morning birds come up')
-t0, t1 = B6[2], B6[3]; velo(t0 - 0.1, B6[4] + 0.2, 1.0, 0.5, 0.9, 70.0); vride(t0, t1, 1.25, seed=9)
-stopw(t0 + 0.05, T['six6'], 0.6, 1.3); flaproll(t0 + 0.1, T['six6'] - 0.05, 0.6, 7, 4); clunk(T['six6'], 1.2)
-roar_(T['six6'] + 0.05, 0.85, 0, B6[4] - T['six6'] + 1.0); cheer(T['six6'] + 0.2, 0.5, 2, 2.2); place(ding(1568, 0.3, 0.8), T['six6'] + 0.05, 0.2)
-t0, t1 = B6[3], B6[4]; vride(t0, t1 + 0.05, 1.0, lambda t: 12.0, seed=10); applause(t0, t1 - t0 + 0.4, 0.5, 0, 12.0)
-cue(T['six6'], 'next morning: flat-out whirr, stopwatch + digits rolling to 51.596, RECORD clunk + ding + crowd roar on "six", applause as he punches the air')
+# ---- [6] "Days later, against Leeds, the team's best player gets injured. And on comes Ali Dia."   (32 MIN)
+stad(B6[0] - 0.05, B6[2] + 0.05, 1.0, 0.5, 40.0)
+t0, t1 = B6[0], B6[1]; studs(t0, t1, 0.5, '879242', 0.5)
+k = 0
+while True:   # the star's dribbling touches (shots_a.js A7a: the ball's lead swings with sin((t - t0) * 7.5))
+    tt = t0 + (2 * np.pi * k + 1.5 * np.pi) / 7.5
+    if tt >= t1: break
+    touch(tt, 1.0, k); k += 1
+tI = T['injured6']; t0, t1 = B6[1], B6[2]; studs(t0, tI - 0.55, 0.5, '879242', 3.0); studs(tI - 0.55, tI - 0.05, 0.4, '813372', 0.5, 0.8)
+ouch(tI - 0.2, 1.0); bodyfall(tI - 0.05, 1.0); crowdgroan(tI, 0.8, '764106', 2.2); crowdgroan(tI + 0.1, 0.5, '619007', 1.4)
+refwhistle(tI + 0.45, 0.6)
+t0, t1 = B6[2], B6[3]; stad(t0 - 0.05, t1 + 0.1, 0.9, 0.3, 52.0); beep(T['on6'], 1.0); beep(T['on6'] + 0.6, 0.6)
+studs(T['comes6'] - 0.55, t1, 0.4, '879242', 4.0, 0.85); applause(T['Ali6'] - 0.3, t1 - T['Ali6'] + 0.3, 0.45, 1, 8.0)
+cue(tI, '32 MIN: match bed, dribbling touches, studs; star pain grunt %.2f + body fall on "injured" %.2f, crowd sigh/groan, referee whistle %.2f; LED board beep on "on" %.2f, studs + applause as he comes on' % (tI - 0.2, tI - 0.05, tI + 0.45, T['on6']))
 
 # ---- shot timing (from shots_b.js)
-T7, T8, T9, T10, T11, T12, T13, T14 = (B_(i) for i in range(7, 15))
-Trival, Ttook, TSo7, Tagain, Thigh = wtj(7, 'rival', 0.22), wtj(7, 'took', 0.5), wtj(7, 'So', 0.65), wtj(7, 'again', 0.9), wtj(7, 'high', 0.37); Tb1 = max(T7 + 1.3, Thigh - 0.08)
-Tstepped, THis, Tbanned, Tand8, Thour = wtj(8, 'stepped', 0.14), wtj(8, 'His', 0.24), wtj(8, 'banned', 0.44), wtj(8, 'and', 0.52), wtj(8, 'hour', 0.68)
-Tanother, TArms, TSuper, TAnd9, Twon = wtj(9, 'another', 0.15), wtj(9, 'Arms', 0.28), wtj(9, 'Superman', 0.6), wtj(9, 'And', 0.73), wtj(9, 'won', 0.79)
-Tbanned2, Traces, Triders, Tnot, Tinv = wtj(10, 'banned', 0.07), wtj(10, 'races', 0.34), wtj(10, 'riders', 0.62), wtj(10, 'not', 0.74), wtj(10, 'inventions', 0.83)
-Trules, Tnever, Thow, Tsit, TObree, Twhy = wtj(11, 'rules', 0.12), wtj(11, 'never', 0.2), wtj(11, 'how', 0.3), wtj(11, 'sit', 0.44), wtj(11, 'Obree', 0.58), wtj(11, 'why', 0.84)
-Tbaking, Tcake, Ttoaster, Tjudges, Tbanning = wtj(12, 'baking', 0.18), wtj(12, 'cake', 0.42), wtj(12, 'toaster', 0.57), wtj(12, 'judges', 0.74), wtj(12, 'banning', 0.82)
-Ttoday, Tmuseum, TEd = wtj(13, 'Today', 0.02), wtj(13, 'museum', 0.62), wtj(13, 'Edinburgh', 0.78); Tor = wtj(14, 'or', 0.4)
+T7 = B_(7); T8 = B_(8); Tnowhere = wtj(7, 'nowhere', 0.32); THis = wtj(7, 'His', 0.43); Temb = wtj(7, 'embarrassing', 0.72)
+Tsub = wtj(8, 'substitute', 0.1); Tsubd = wtj(8, 'substituted', 0.27); TOff = wtj(8, 'Off', 0.45); T9 = B_(9)
+TTwo = wtj(9, 'Two', 0.02); Tsign = wtj(9, 'signing', 0.32); Thew = wtj(9, 'he', 0.53); Trel = wtj(9, 'released', 0.65); T10 = B_(10)
+Tnobody = wtj(10, 'nobody', 0.11); Tchecked = wtj(10, 'checked', 0.24); Tbecause = wtj(10, 'because', 0.35); Tbeing = wtj(10, 'being', 0.6); T11 = B_(11)
+Tsomeone = wtj(11, 'someone', 0.5); Tgreat = wtj(11, 'great', 0.82); T12 = B_(12)
+Tfifty = wtj(12, 'fifty', 0.09); TPeople = wtj(12, 'People', 0.57); Ttalk = wtj(12, 'talk', 0.68); T13 = B_(13)
 
-# ---- [7] "Within a week, a rival on a high tech bike took it back. So Obree took it back again."
-velo(T7 - 0.1, T8 + 0.15, 1.0, 0.45, 0.9, 80.0); vride(T7, TSo7 - 0.03, 1.1, lambda t: SPEED * 1.01, seed=11)
-flaproll(Trival, Ttook - 0.05, 0.55, 6, 1); clunk(Ttook, 1.0); place(ding(1568, 0.3, 0.7), Ttook + 0.05, 0.15); cheer(Ttook + 0.1, 0.5, 0, 1.6)
-vride(TSo7 - 0.03, T8 + 0.05, 1.25, lambda t: SPEED * 1.03, seed=12); passby(TSo7 + 0.4, 0.4, 1, 0.8)
-flaproll(TSo7 + 0.1, Tagain - 0.05, 0.55, 7, 3); clunk(Tagain, 1.2); place(ding(1760, 0.3, 0.8), Tagain + 0.05, 0.2)
-roar_(Tagain + 0.05, 1.0, 1, T8 - Tagain + 0.9); cheer(Tagain + 0.2, 0.5, 2, 1.4)
-cue(Ttook, 'rival riding (whirr), board digits roll, record clunk + cheer on "took" %.2f; hero flat out, board clunk + ding + ROAR on "again" %.2f' % (Ttook, Tagain))
+# ---- [7] "He runs everywhere, and nowhere. His team mates said it was embarrassing to watch."
+stad(T7 - 0.05, T8 + 0.05, 1.0, 0.25, 60.0)
+t1a = THis - 0.1; studs(T7, t1a, 0.55, '879242', 1.5, 1.1)   # B1a: tracking him at running pace
+Tball = T7 + 0.62 * (Tnowhere - T7); kick(Tball - 0.45, 0.35, 2, 0.6); whoosh(Tball - 0.12, 0.35, -1, 0.35, 3500)   # the ball rolls past him
+crowdlaugh(Tball + 0.3, 0.4, '507983', 1.3)
+crowdgroan(t1a + 0.15, 0.55, '764106', 1.6)   # B1b: team mates' heads in hands: a sigh round the ground
+crowdgroan(Temb - 0.05, 0.75, '619007', 1.3); crowdlaugh(Temb + 0.5, 0.35, '678668', 1.2)   # B1c: fans wincing
+cue(Tball, 'beat 7: studs at running pace, far kick + ball whoosh past him %.2f, ironic laughter, sigh on "His" %.2f, crowd "oh" groan on "embarrassing" %.2f' % (Tball, t1a + 0.15, Temb - 0.05))
 
-# ---- [8] "Then the officials stepped in. His tuck position was banned, and he found out an hour before a world championship race."
-hall(T8 - 0.15, T9 + 0.1, 1.0, 0.0); bookslam(Tstepped + 0.02, 1.0); hitf('sheets', 1, Tstepped - 0.3, 0.2, 0.3, 200, 4000)
-slam(Tbanned, 1.1, 0)
-at_('paper', 1, 1.0, Tand8 - 0.25, 0.4, 0.6, 300, 4500)   # the note unfolded
-clock(Thour + 0.4, T9, 0.35, 1.0, (1500.0, 1500.0)); [place(knock(700, 0.04), Thour + 0.4 + k, 0.18) for k in range(int(T9 - Thour - 0.4) + 1)]
-place(thump(60, 0.5), Thour, 0.3); place(ding(988, 0.4, 1.0), Thour - 0.05, 0.12)
-cue(Tstepped, 'championship hall: RULE BOOK SLAM on "stepped" %.2f, BANNED stamp on "banned" %.2f, note unfolded, countdown board ticking each second from %.2f' % (Tstepped, Tbanned, Thour + 0.4))
+# ---- [8] "So the substitute gets substituted. Off he comes, before the final whistle."   (85 MIN)
+stad(T8 - 0.05, T9 + 0.05, 1.0, 0.3, 70.0)
+beep(Tsub, 1.0); beep(Tsub + 0.55, 0.6); studs(T8, Tsub + 0.1, 0.4, '879242', 5.0, 0.9)   # B2a: the board: 33 in red; he jogs up and stops
+hitf('cheer', '678541', Tsubd - 0.1, 0.45, 2.0, 150, 3000, pre=0.15); applause(Tsubd + 0.3, 1.6, 0.35, 0, 12.0)   # the ironic cheer
+studs(TOff - 0.05, T9, 0.3, '816995', 0.0, 0.6)   # B2b: he trudges off (slow steps)
+cue(Tsub, '85 MIN: LED board beep on "substitute" %.2f, ironic cheer + applause on "substituted" %.2f, slow trudging studs from "Off" %.2f' % (Tsub, Tsubd - 0.1, TOff))
 
-# ---- [9] "So he came up with another one. Arms stretched straight out in front, like Superman. And he won the world title with it."
-hall(T9 - 0.1, TArms + 0.1, 1.0, 10.0); swish_(Tanother - 0.05, 0.9); place(ding(1760, 0.3, 0.7), Tanother + 0.1, 0.15)
-velo(TArms - 0.15, TAnd9 + 0.1, 1.0, 0.7, 0.95, 90.0); vride(TArms - 0.05, TAnd9 + 0.02, 1.2, seed=13); whoosh(TSuper - 0.1, 0.5, 0, 0.9, 4200)
-velo(TAnd9 - 0.1, T10 + 0.1, 0.8, 0.5, 0.9, 100.0); applause(TAnd9, T10 - TAnd9 + 0.3, 0.7, 0, 30.0); cheer(Twon - 0.05, 0.75, 1, 1.6); place(ding(1568, 0.3, 0.9), Twon + 0.05, 0.2)
-cue(Twon, 'arms-out swish on "another", Superman ride whirr + air whoosh on "Superman", podium applause + cheer swell on "won"')
+# ---- [9] "Two weeks after signing, he was released."   the dressing room
+dressbed(T9 - 0.1, T10 + 0.08, 1.0, 0.0)
+a, b = TTwo - 0.05, Tsign - 0.05
+for j in range(8): flips(a + (b - a) * j / 7, 0.7, 1)   # the calendar flipping 22 Nov -> 6 Dec
+at_('f9_cal', '459657', 1.0, a, 0.5, b - a + 0.1, 300, 4500, 0.02, 0.1)
+hitf('f9_tear', '487206', Tsign - 0.05, 0.9, 0.5, 200, 4500, pre=0.03)   # the contract torn in two
+Tbin = Trel + 0.3; hitf('paper', -3, Tbin, 0.5, 0.3, 300, 4500, pre=0.01); hitf('f9_bin', '464576', Tbin + 0.02, 0.4, 0.35, 80, 3500, pre=0.01); place(knock(330, 0.12), Tbin, 0.3)
+cue(Tsign, 'dressing room bed; calendar flips %.2f-%.2f, contract torn on "signing" %.2f, halves drop into the bin %.2f' % (a, b, Tsign - 0.05, Tbin))
 
-# ---- [10] "So they banned that too. They said races should be won by riders, not by inventions."
-hall(T10 - 0.1, T11 + 0.2, 1.0, 20.0); slam(Tbanned2, 1.2, 1)
-for k in range(4): swish_(Triders + k * 0.227, 0.5 * (1 - 0.15 * k), 1.6)   # the finger wag (2.2 Hz)
-for k in range(3): place(knock(820, 0.05), Tinv + k * 0.349, 0.35); hitf('paper', -1, Tinv + k * 0.349, 0.25, 0.15, 400, 4500, nth=k, pre=0.01)   # jabbing the photo
-cue(Tbanned2, 'second BANNED stamp on "banned" %.2f, finger-wag swishes on "riders", taps on the photo on "inventions"' % Tbanned2)
+# ---- [10] "You see, nobody checked, because who would lie about being the best player in the world?"
+officebed(T10 - 0.1, T11 + 0.08, 1.0, 40.0)
+def _inv(a, b, y):   # smooth5's inverse by bisection
+    lo, hi = a, b
+    for _ in range(40):
+        m = (lo + hi) / 2
+        if smooth5(a, b, m) < y: lo = m
+        else: hi = m
+    return (lo + hi) / 2
+taps = [_inv(Tnobody - 0.1, Tchecked + 0.25, (i + 0.5) / 4) for i in range(4)]   # shots_b.js penAt: the pen meets box i at fr = 0.5
+for j, tt in enumerate(taps): place(knock(1250 + 60 * (j % 2), 0.04), tt, 0.45); place(tick(3000.0), tt, 0.2)
+rustle_(Tbeing + 0.05, 0.45, 0.5, 2)   # B4c: the shrug
+cue(taps[0], 'office bed; four pen taps on the empty checklist %s; shrug rustle on "being" %.2f' % (', '.join('%.2f' % x for x in taps), Tbeing + 0.05))
 
-# ---- [11] "You see, the rules had never said how you had to sit on a bike. Obree just asked why not."
-hall(T11 - 0.1, T12 + 0.1, 0.9, 30.0); pageturn(T11 + 0.25, 1.0, 0); pageturn(T11 + 0.55, 0.7, 1)
-at_('paper', 0, 3.0, Trules, 0.3, Thow - Trules, 400, 4500, 0.1, 0.2)   # a finger running down the page
-pageturn(Thow - 0.02, 0.8, 1); place(pop(560, 0.12), Tsit, 0.45)
-hitf('sheets', 1, Twhy - 0.12, 0.35, 0.5, 200, 4000, nth=2)   # the shrug
-cue(Tsit, 'rule book opened (page turns), finger runs down the page, "?" pop on "sit", shrug rustle on "why"')
+# ---- [11] "It's like getting a job as a pilot because someone rang up and said you were great at flying."
+cockbed(T11 - 0.1, T12 + 0.08, 1.0, 0.0)
+presses = sorted([k_ * 0.34 - 0.17 for k_ in range(int(T11 / 0.34), int(T12 / 0.34) + 2)] + [k_ * 0.42 for k_ in range(int(T11 / 0.42), int(T12 / 0.42) + 2)])
+presses = [p for p in presses if T11 + 0.05 <= p < T12 - 0.05]
+for j, p in enumerate(presses): click_(p, 0.4 + 0.15 * (j % 2), j)   # shots_b.js tapAt: each hand lands on a new button
+for j in range(3): place(knock(520, 0.06), Tsomeone + 0.4 + j * 0.81, 0.12)   # the dangling handset knocking the panel as it swings
+hitf('f9_warn', '135509', Tgreat - 0.05, 0.55, T12 - Tgreat + 0.05, 300, 4000, pre=0.01); hitf('f9_warn', '886125', Tgreat - 0.08, 0.5, 0.7, 300, 4000, pre=0.01)
+cue(Tgreat, 'cockpit bed; %d button clicks; handset knocks; warning alarm + caution chime on "great" %.2f' % (len(presses), Tgreat))
 
-# ---- [12] "It's like winning a baking contest with a cake made in a toaster, and the judges banning toasters."
-tent(T12 - 0.1, T13 + 0.1, 1.0, 0.0); hitf('toaster', 1, Tbaking - 0.02, 0.8, 0.6, 100, 4500, pre=0.03)   # the lever pushed down
-x = sl('hum', 3, 1.0, Tbaking + 0.1 - Tbaking + (Ttoaster - 0.28 - Tbaking), 0.1, 0.1)   # the element humming until it pops
-if x is not None: place(band(norm(x, 0.12), 80, 900), Tbaking + 0.1, 0.5)
-Tpop = Ttoaster - 0.28; hitf('toaster', 0, Tpop, 1.0, 0.6, 100, 4500, pre=0.02); place(pop(700, 0.1), Tpop + 0.05, 0.3)
-place(ding(1760, 0.3, 0.7), Ttoaster + 0.42, 0.12)
-ooh(Tjudges - 0.15, 0.6); slam(Tbanning, 1.1, 0)
-cue(Tpop, 'tent bed; toaster lever down on "baking", element hum, TOASTER POP %.2f, judges gasp (recorded ooh) at %.2f, BANNED stamp on "banning" %.2f' % (Tpop, Tjudges - 0.15, Tbanning))
+# ---- [12] "He played fifty three minutes in the Premier League. People still talk about them today."
+studiobed(T12 - 0.1, T13 + 0.08, 1.0, 0.0)
+whoosh(Tfifty - 0.1, 0.45, 0, 0.5, 4000); place(pop(480, 0.14), Tfifty, 0.6); place(thump(90, 0.2), Tfifty, 0.35)
+place(ding(1568, 0.3, 0.9), Tfifty + 0.08, 0.15); place(ding(2349, 0.3, 0.7), Tfifty + 0.14, 0.1)   # the 53 MINUTES sparkle
+airkick(Tfifty + 0.9, 0.25)   # the replay of the air kick on the wall (quiet)
+crowdlaugh(Ttalk - 0.25, 0.55, '678668', 1.6); crowdlaugh(Ttalk + 0.35, 0.35, '588394', 1.4)   # the presenters crack up
+cue(Tfifty, 'TV studio bed; whoosh + POP + sparkle for "53 MINUTES" on "fifty" %.2f, replay swish, laughter on "talk" %.2f' % (Tfifty, Ttalk - 0.25))
 
-# ---- [13] "Today his washing machine bike sits in a museum in Edinburgh."  blur flight down into the gallery
-Tf0 = Ttoday + 0.35; Tf1 = min(Tf0 + 0.65, Tmuseum - 0.4)
-museum(T13 - 0.15, D_ + 0.4, 1.0, 0.0); flyw(Tf0, Tf1, 1.0, 1); hitf('sheets', 1, Tmuseum - 0.3, 0.2, 0.4, 200, 4000, nth=3)
-steps(Tf1 + 0.2, T14 - 0.2, 0.25, 0, 6.0)
-cue(Tf0, 'FLIGHT B (beat 13, into the museum) %.2f-%.2f; museum hush + soft footsteps, child points on "museum"' % (Tf0, Tf1))
-
-# ---- [14] CTA "Genius, or cheating?"  the hero beside his bike turns to the lens; held to the end
-hitf('sheets', 1, T14 + 0.05, 0.3, 0.5, 200, 4000, nth=4); steps(T14 + 0.05, T14 + 0.6, 0.25, 1, 3.0)
-cue(T14, 'museum: the hero turns to the lens (cloth + a step), hush to the end')
+# ---- [13] CTA "Would you have let him on the pitch?"  back on the 1996 pitch: he turns to the lens, held to the end
+stad(T13 - 0.1, D_ + 0.4, 0.85, 0.0, 90.0); rustle_(T13 + 0.15, 0.3, 0.5, 4); studs(T13 + 0.15, T13 + 0.6, 0.2, '813372', 1.2)
+cue(T13, 'CTA: quiet stadium bed (cheer 0), he turns to the lens (cloth + a step), to the end')
 fx[int(D_ * SR):] = 0
 print('cues:'); [print(f'  {t:6.2f}  {s}') for t, s in sorted(CUES)]
 

@@ -186,7 +186,7 @@ export function stadium(T, o = {}) { const M = mats(T), root = new T.Group(); ro
   // goals
   const goals = [-1, 1].map(s => { const g = goal(T, M); g.position.set(s * L2, 0, 0); g.rotation.y = s > 0 ? Math.PI : 0; root.add(g); return g; });
   // advertising boards (invented words)
-  { const words = ['KESTREL TYRES', 'NORVAN', 'PELLOW PIES', 'GALE COLA', 'BRAMBLE BANK', 'OAKLEY VANS', 'SUNDOWN', 'FERNWAY'];
+  { const words = ['KESWICK TYRES', 'NORVAN', 'PELLOW PIES', 'GALE FIZZ', 'BRAMBLE BANK', 'OAKFIELD VANS', 'SUNDOWN', 'FERNWAY'];
     const tx = adTex(T, words), mk = (len, x, z, ry, off = 0) => { const t = tx.clone(); t.repeat.set(len / 24, 1); t.offset.x = off; t.wrapS = T.RepeatWrapping; t.needsUpdate = true; const g = k.group(x, 0, z, ry); const kk = makeKit(T, g);
       kk.box(len, 0.9, 0.12, M.dark, 0, 0.45, -0.07, { r: 0 }); const m = new T.Mesh(new T.PlaneGeometry(len, 0.86), new T.MeshStandardMaterial({ map: t, roughness: 0.5 })); m.position.set(0, 0.45, 0.0); g.add(m); };
     mk(44, -33, 36.6, Math.PI, 0.1); mk(44, 33, 36.6, Math.PI, 0.4); mk(110, 0, -36.6, 0, 0.7); mk(70, -56.5, 0, Math.PI / 2, 0.2); mk(70, 56.5, 0, -Math.PI / 2, 0.55); }
@@ -195,7 +195,7 @@ export function stadium(T, o = {}) { const M = mats(T), root = new T.Group(); ro
   const AWAYPAL = { coats: ['#f4f4ef', '#f4f4ef', '#ffd23a', '#1f3a8a', '#1e1e28', '#5a5a62'], scarf: ['#ffd23a', '#1f3a8a', '#f4f4ef'] };
   const stands = [
     { x: 0, z: 39.3, ry: Math.PI, len: 118, rows: 20, pal: HOMEPAL, seed: 2, fascia: 'NORVAN   SUNDOWN   BRAMBLE BANK' },
-    { x: 0, z: -39.3, ry: 0, len: 118, rows: 22, pal: HOMEPAL, seed: 3, fascia: 'KESTREL TYRES        PELLOW PIES        GALE COLA' },
+    { x: 0, z: -39.3, ry: 0, len: 118, rows: 22, pal: HOMEPAL, seed: 3, fascia: 'KESWICK TYRES        PELLOW PIES        GALE FIZZ' },
     { x: -59, z: 0, ry: Math.PI / 2, len: 74, rows: 18, pal: HOMEPAL, seed: 4 },
     { x: 59, z: 0, ry: -Math.PI / 2, len: 74, rows: 18, pal: AWAYPAL, seed: 5, seat: M.seatW } ];
   for (const so of stands) { const st = stand(T, M, k, so); const cr = crowd(T, st.seats, so.pal); st.g.add(cr); crowds.push(cr); so.top = st.top; }

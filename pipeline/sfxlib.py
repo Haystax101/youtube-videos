@@ -18,7 +18,7 @@ def _resample(x, sr, SR):
 
 # Freesound recordings never to use (29 Dec 2026): 160423 political rally crowd, 691975 baseball crowd with possible copyrighted
 # music, 178525 pub with indistinct music.
-BANNED = {'160423', '691975', '178525'}
+BANNED = {'160423', '691975', '178525', '400589'}   # 400589: a chanted word (cheer)
 
 
 class Sfx:
