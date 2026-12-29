@@ -1,0 +1,13 @@
+{
+ "title": "The Claude App Had a Secret Inspector Hiding Inside",
+ "style": "flatbots", "narrator_engine": "chatterbox",
+ "voices": {"narrator": "am_michael", "engineer": "am_eric"},
+ "cb_speed": 1.12, "tail": 0.8, "pronounce": {},
+ "beats": [
+  {"id": "hook", "hold": 0.05, "lines": [{"text": "The Claude app had a secret inspector hiding inside it."}]},
+  {"id": "checks", "hold": 0.05, "lines": [{"text": "It could check your antivirus, your network, even count your key presses."}]},
+  {"id": "found", "hold": 0.05, "lines": [{"text": "Then a developer cracked it open."}]},
+  {"id": "answer", "hold": 0.0, "lines": [{"speaker": "engineer", "text": "This was a test to help us catch people who resell access.", "cb_exaggeration": 0.5}, {"speaker": "engineer", "text": "It didn't read your chats, and we've turned off the test.", "cb_exaggeration": 0.5}]}
+ ],
+ "sources": ["https://gizmodo.com/anthropic-pulls-hidden-spyware-module-from-claude-desktop-after-backlash-2000857174", "https://securityaffairs.com/206760/ai/claude-desktop-secretly-collected-136-device-data-fields-researchers-find.html", "https://clashreport.com/world/articles/anthropic-turns-off-claude-desktop-device-test-after-spyware-claims-pkjue4lal9q"]
+}
