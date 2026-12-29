@@ -124,6 +124,7 @@ const FX = {
   sad: { eyes: 'dot', lid: 0.18, lt: -0.45, brow: [-0.45, 0.02], mouth: 'frown' },
   angry: { eyes: 'dot', lid: 0.32, lt: 0.55, brow: [0.55, -0.05], mouth: 'grit' },
   focus: { eyes: 'dot', lid: 0.36, lt: 0.15, brow: [0.28, -0.03], mouth: 'flat' },
+  stern: { eyes: 'dot', lid: 0.2, lidR: 0.3, brow: [0.1, 0.0], browR: [-0.22, 0.07], mouth: 'frown' },   // suspicious but decent: one brow up, straight look, no smirk (049 rival doctor)
   sleepy: { eyes: 'dot', lid: 0.78, brow: [0.0, -0.02], mouth: 'flat' },
   pain: { eyes: 'squeeze', brow: [-0.45, 0.02], mouth: 'grit' },
   kind: { eyes: 'arc', brow: [-0.25, 0.04], mouth: 'smile' },
