@@ -174,6 +174,7 @@ const Tbag = wt(9, 'Bag', 0.8), Tfirst = wt(9, 'first', 0.45), T10 = TB(10) + 0.
 // [10] "So one day he turns up to fly, and they hand him a letter." clerk: "Sorry, sir. Your ticket's been cancelled."
 X.LABELAT = { ...(X.LABELAT || {}), 10: T10 + 0.1 };   // the 2008 chip waits for the airport
 const Tand10 = wt(10, 'and', 0.3), Thand = wt(10, 'hand', 0.37), Tletter = wt(10, 'letter', 0.48), Tsorry = wt(10, 'Sorry', 0.58), Tticket = wt(10, "ticket's", 0.76), Tcan = wt(10, 'cancelled', 0.87), T11 = TB(11);
+X.LABELEND = { ...(X.LABELEND || {}), 10: Tand10 - 0.02 };
 CLERK.setTalk && CLERK.setTalk((await import('../../prototypes/ricks-look/sticky.js')).wordsTrack(X.TL.beats.flatMap(b => b.words), 'clerk'));
 const CLP = TW(-0.42, 0, TM.deskZ - 0.72), PXP = TW(0.12, 0, TM.deskZ + 0.72);
 const parked = (z = -13) => { Y_(PLANE, TW(-17.2, -0.1, z), 0, 0, 0); };
@@ -197,7 +198,7 @@ const parked = (z = -13) => { Y_(PLANE, TW(-17.2, -0.1, z), 0, 0, 0); };
 { const t0 = Tsorry - 0.1, t1 = T11, C2 = TW(-0.3, 0, TM.deskZ - 0.72), Tcut = Tcan + 0.1;
   shot(t0, 'in', camT(t0, (t) => { const b = arcC(TW, t, t0 - 0.1, t1 + 0.1, [-0.27, 1.39, TM.deskZ - 0.6], [-0.05, 1.6, TM.deskZ + 1.4], 0.3, 0.14); return b; }, 'ms'),
     (u, t) => { parked(-24); PLANE.position.x += 9; const lift = smooth(Tticket - 0.35, Tticket + 0.1, t), T_ = TKT[0], tp = C2.clone().add(V(lerp(0.1, 0.07, lift), lerp(1.315, 1.335, lift), 0.36)); T_.userData.cut(clamp((t - Tcut) / 0.5)); Y_(T_, tp, -0.08, 0.12, 0); T_.scale.setScalar(0.84);
-      const op = t < Tcut - 0.28 ? smooth(Tticket, Tticket + 0.3, t) : 1 - smooth(Tcut - 0.12, Tcut, t); SCI.userData.set({ open: op }); const sp = tp.clone().add(V(0.005, lerp(-0.42, -0.2, smooth(Tticket + 0.1, Tcut - 0.25, t)) - 0.02, 0.025)); Y_(SCI, sp, 0, 0.0, Math.PI / 2); SCI.visible = t > Tticket - 0.3; SCI.updateMatrixWorld(true); const gr = SCI.localToWorld(SCI.userData.grips[0].clone().add(SCI.userData.grips[1]).multiplyScalar(0.5));
+      const op = t < Tcut - 0.28 ? smooth(Tticket, Tticket + 0.3, t) : 1 - smooth(Tcut - 0.12, Tcut, t); SCI.userData.set({ open: op }); const sp = tp.clone().add(V(0.005, lerp(-0.24, -0.2, smooth(Tticket + 0.1, Tcut - 0.25, t)) - 0.02, 0.025)); Y_(SCI, sp, 0, 0.0, Math.PI / 2); SCI.visible = t > Tticket - 0.3; SCI.updateMatrixWorld(true); const gr = SCI.localToWorld(SCI.userData.grips[0].clone().add(SCI.userData.grips[1]).multiplyScalar(0.5));
       stand(CLERK, C2, 0.12, [[0, 'kind'], [Tsorry + 0.5, 'worried'], [Tcan + 0.3, 'kind']], t, { look: 0.95, hl: tp.clone().add(V(-0.155, -0.05, -0.015)), hr: SCI.visible ? gr : tp.clone().add(V(0.155, -0.05, -0.015)) });
       },
     O({ place: 'b_terminal', focusOn: CLERK, dofType: 'ms' }));

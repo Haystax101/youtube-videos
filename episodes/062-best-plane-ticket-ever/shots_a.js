@@ -101,6 +101,7 @@ const HB = (x, y, z) => { const a = Math.PI / 2 + HK.swivel; return CW(A0.x + x 
 
 // ================= BEAT 1 (1987): "He's a businessman from Chicago, and American Airlines is selling something crazy. Pay once, and fly first class anywhere, forever."
 const B1 = fit([T.b1, T.and1 - 0.05, wt(1, 'something', 0.48) - 0.04, T.pay1 - 0.08, T.anywhere1 - 0.12, T.b2], 0.85);
+X.LABELEND = { ...(X.LABELEND || {}), 1: B1[1] };   // the 1987 chip goes before her face is under it
 const chairOff = () => { OFF.userData.chairs.sales.visible = false; }, chairOn = () => { OFF.userData.chairs.sales.visible = true; };
 // A2a: he strides up to the desk with Chicago behind him, straightening his tie
 { const t0 = B1[0], t1 = B1[1];
@@ -141,6 +142,7 @@ const salesDesk = (t, k, o = {}) => { chairOff(); const p = OW(0.02, 0, -1.36), 
 
 // ================= BEAT 2 ($250,000): "It costs a quarter of a million dollars. So he buys it. Then he pays even more, so he can always bring a friend."
 const B2 = fit([T.b2, T.so2 - 0.05, T.then2 - 0.05, T.so22 - 0.05, T.b3]);
+X.LABELEND[2] = B2[1];
 // A3a: bundles thump down on the desk in front of him, the pile climbs to his chin; he peers over it
 { const t0 = B2[0], t1 = B2[1];
   shot(t0, 'in', raw(t0, (t) => arcC(OW, t, t0 - 0.1, t1 + 0.1, [0.0, 1.28, -0.75], [0.4, 1.42, 1.18], -0.3, 0.14, { fov: 41, dof: 0 })),
