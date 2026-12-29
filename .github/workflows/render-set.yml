@@ -50,7 +50,6 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 4   # five threads share 20 runners tonight (28 Dec batch)
       matrix:
         part: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
