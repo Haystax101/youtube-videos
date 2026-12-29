@@ -75,6 +75,17 @@
    "since": "2026-12-28",
    "metric": "views",
    "why": "george 2026-12-28: 'presumably our characters could be models too? this is worth a/b testing if feasible. have seen other channels do this successfully'. Comparison clip: 043 shots with both casts. george said yes to the test on 2026-12-28 after the clip."
+  },
+  "narrator": {
+   "arms": [
+    "Thaddeus",
+    "Jett",
+    "Wyatt"
+   ],
+   "set_by": "script.voices.narrator with narrator_engine zonos (tools/short_voice.py); the same name in experiment.vars.narrator",
+   "since": "2026-12-29",
+   "metric": "averageViewPercentage",
+   "why": "george 2026-12-29, after hearing 19 alternatives to Michael: 'there were a few good voices in there. thaddeus, jet, wyatt. let's A/B/C test with these.' Baseline: Michael's Shorts (am_michael in the report). World of How and Moss Films only, compared within a channel, on % viewed first and views second; Sluth stays on Michael. Decide at 6 Shorts an arm (about 5 days at 4 a day)."
   }
  },
  "content_vars": {
@@ -260,19 +271,6 @@
    "since": "2026-11-25",
    "why": "george 2026-11-25: switched Shorts to the cel look; A/B Gary at different poly levels (chunky = big facets and square limbs, low = original Gary, smooth = rounded high-detail) | paused 2026-11-26: daily Shorts moved to the smol look (big-head characters), where lowpoly poly levels don't apply."
   },
-  "narrator": {
-   "arms": [
-    "am_michael",
-    "am_fenrir",
-    "bm_george",
-    "af_heart",
-    "af_bella",
-    "bf_emma"
-   ],
-   "set_by": "script.voices.narrator",
-   "since": "2026-11-25",
-   "why": "only am_michael has been used on lowpoly; voice is a big part of retention in faceless Shorts | 2026-11-25: george wants women's and softer voices A/B tested: added af_bella (warm US female), af_nicole (soft, breathy US female) and bf_emma (British female). | af_nicole dropped 27 Nov: george said it sounded like whispering. | paused 2026-11-29: george chose Chatterbox michael for all Shorts narration (28 Nov), so Kokoro narrator arms no longer apply."
-  },
   "hook_form:number_first": {
    "date": "2026-12-01",
    "why": "conflicts with george 27 Nov rule: no numbers in hooks"
@@ -290,6 +288,19 @@
    "metric": "subs_per_1k",
    "stopped": "2026-12-08",
    "why_stopped": "george 2026-12-08: 'the ctas are pretty lame. they should ask a question that gets people to engage with the video rather than finding out what they wanna know next'. Generic CTAs (shenanigans, follow, comment_next) and no-CTA retired."
+  },
+  "narrator_kokoro": {
+   "arms": [
+    "am_michael",
+    "am_fenrir",
+    "bm_george",
+    "af_heart",
+    "af_bella",
+    "bf_emma"
+   ],
+   "set_by": "script.voices.narrator",
+   "since": "2026-11-25",
+   "why": "only am_michael has been used on lowpoly; voice is a big part of retention in faceless Shorts | 2026-11-25: george wants women's and softer voices A/B tested: added af_bella (warm US female), af_nicole (soft, breathy US female) and bf_emma (British female). | af_nicole dropped 27 Nov: george said it sounded like whispering. | paused 2026-11-29: george chose Chatterbox michael for all Shorts narration (28 Nov), so Kokoro narrator arms no longer apply."
   }
  }
 }

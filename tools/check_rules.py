@@ -12,6 +12,9 @@ from pathlib import Path
 
 # read, not imported: this check must run on machines without the sound packages
 BANNED = set(re.findall(r'\d+', re.search(r'^BANNED = \{(.*?)\}', (Path(__file__).resolve().parent.parent / 'pipeline' / 'sfxlib.py').read_text(), re.M | re.S).group(1)))
+MICHAEL = ('chatterbox', 'am_michael')
+NARRATORS = ('Thaddeus', 'Jett', 'Wyatt')   # george's picks, 29 Dec: tools/short_voice.py
+ACTORS = tuple(json.loads((Path(__file__).resolve().parent.parent / 'voices/characters/presets.json').read_text()))
 CHANNELS = ('world_of_how', 'moss_films', 'sluth')
 FROM = {'episodes': 65, 'dark': 31}
 MONTHS = 'january|february|march|april|june|july|august|september|october|november|december'
@@ -69,10 +72,15 @@ def script_problems(s, dark=False):
 
     # voices
     voices = s.get('voices') or {}
-    if s.get('narrator_engine') != 'chatterbox' or voices.get('narrator') != 'am_michael': bad('the narrator is Chatterbox "michael": "narrator_engine": "chatterbox", voices.narrator "am_michael"')
+    who_reads = (s.get('narrator_engine'), voices.get('narrator')); testing = who_reads[0] == 'zonos' and who_reads[1] in NARRATORS
+    if dark and who_reads != MICHAEL: bad('Sluth is narrated by Chatterbox "michael": "narrator_engine": "chatterbox", voices.narrator "am_michael"')
+    elif not dark and who_reads == MICHAEL: look(f'new Shorts take their narrator from the test: "narrator_engine": "zonos", voices.narrator one of {", ".join(NARRATORS)} (fine if this one was already voiced)')
+    elif not dark and not testing: bad(f'the narrator must be "narrator_engine": "zonos" with voices.narrator one of {", ".join(NARRATORS)}')
+    if testing and v.get('narrator') != who_reads[1]: bad(f'record the narrator test: experiment.vars.narrator "{who_reads[1]}"')
     who = {ln['speaker'] for _, ln in lines if ln.get('speaker') and ln['speaker'] != 'narrator'}
     for w in sorted(who):
         if not voices.get(w): bad(f'speaker "{w}" has no voice in "voices"')
+        elif testing and not (isinstance(voices[w], dict) and voices[w].get('design')) and voices[w] not in ACTORS: bad(f'speaker "{w}" needs an acted voice: {{"design": "who they are and how they sound"}} or one of {", ".join(ACTORS)}')
         elif voices[w] == voices.get('narrator'): bad(f'speaker "{w}" has the narrator\'s voice; give them their own')
     if any(re.search(r'["“”]', ln['text']) for _, ln in lines if ln.get('speaker') in (None, 'narrator')): look('the narrator reads a quote: let the character say it on screen in their own voice')
 

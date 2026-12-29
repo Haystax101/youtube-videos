@@ -37,7 +37,7 @@ keep the renderer, light, camera, focus, FX, caption and render plumbing exactly
    `tools/fetch_ext_assets.py`, with procedural fallbacks). Dense, detailed, angular, layered at every distance.
 8. **Captions:** one word at a time, Poppins 800, white with a 16 px ink stroke at y 1286; the hook label and
    red `*word*`; yellow time/place chips (`#chip`).
-9. **Sound:** Chatterbox michael via `voice-release.txt`, `mixep.py` recorded CC0 effects with rich ambient life under everything, no music except on Sluth (`score.py`).
+9. **Sound:** the voice named in RULEBOOK.md section 5 (`voice.wav`, or `voice-release.txt` when GitHub made it), `mixep.py` recorded CC0 effects with rich ambient life under everything, no music except on Sluth (`score.py`).
    Avoid recorded ticking-clock beds (they trip the hiss gate).
    **Only use SFX folders that are in the `sfx-v1` release** (the render runners only have those): car, crickets, cuffs,
    office, radio, steps, train and typing exist only on some local machines, and a mix that uses them fails the join on
@@ -138,11 +138,12 @@ wear(c, mask);
 moving mouth, and the narrator only sets it up ("So he told his boss," then the goalie: "No mask, no game!"). Template: `episodes/045-goalie-mask`.
 1. **Script:** split the beat into `lines` and give the character's line a `speaker`; name each voice in `voices`:
    ```json
-   "voices": { "narrator": "am_michael", "goalie": "am_puck", "coach": "am_onyx" },
+   "narrator_engine": "zonos",
+   "voices": { "narrator": "Jett", "goalie": "angry_goalie", "coach": { "design": "A furious old coach, gruff, loud and exasperated" } },
    "lines": [ { "text": "So he told his boss," },
-              { "speaker": "goalie", "text": "No mask, no game!", "cb_exaggeration": 0.7, "speed": 0.92 } ]
+              { "speaker": "goalie", "text": "No mask, no game!", "style": "shouting, defiant" } ]
    ```
-   `cb_exaggeration` 0.55 to 0.7 gives a character more life than the narrator's 0.3. Keep lines short (3 to 6 words) and true to what the person argued; note in `experiment.facts` that they
+   Voice it with `tools/short_voice.py` (Michael and Sluth still use Kokoro names plus `cb_exaggeration` 0.55 to 0.7, and `chatterbox_voice.py`). Keep lines short (3 to 6 words) and true to what the person argued; note in `experiment.facts` that they
    are paraphrases, and tell george so.
 2. **Mouth:** `import { wordsTrack } from '../../prototypes/ricks-look/sticky.js'`, then once per character `c.setTalk(wordsTrack(X.TL.beats.flatMap(b => b.words), 'goalie'))`. It follows the word times.
 3. **Shot:** snap the camera to the speaker about 0.1 s before their first word (`WT(beat, 'No') - 0.1`), face visible (not behind a mask or a hand), and give them a gesture.
@@ -150,7 +151,7 @@ moving mouth, and the narrator only sets it up ("So he told his boss," then the 
 5. **Mix:** character lines come out louder or quieter than the narrator. `level()` in 045's `mixep.py` matches every speaker.
 
 ## Build and render (fast path, 30 Nov)
-- Push the script for the Chatterbox voice first (about 20 minutes on GitHub) and build while it runs.
+- Make the voice first (`tools/short_voice.py`, about 3 minutes) and build on its timings.
 - Split the build across parallel Opus agents (never Fable), one owner per file: new reusable sets or props in this
   folder, shots in the page, `score.py` + `mixep.py` + `audio.sh`. Review their stills as they land.
 - Stage characters as a function of time per set; cameras only in shots; compute positions analytically.

@@ -1,6 +1,7 @@
-name: Voice with Chatterbox michael
+name: Voice an episode
 
-# Voices an episode with Chatterbox cloning a Kokoro am_michael clip (tools/chatterbox_voice.py) and
+# Voices an episode with Chatterbox cloning a Kokoro am_michael clip (tools/chatterbox_voice.py), or with tools/short_voice.py when
+# script.json says narrator_engine zonos (Thaddeus, Jett, Wyatt), and
 # publishes voice.wav + timeline.json to the pre-release cbvoice-<slug>-<run id>.
 # Start it by writing the episode folder into chatterbox-request.txt and pushing.
 on:
@@ -22,6 +23,7 @@ jobs:
           case "$EP" in episodes/*|prototypes/*) ;; *) echo "bad episode path: $EP"; exit 1 ;; esac
           case "$EP" in *..*) echo "bad episode path: $EP"; exit 1 ;; esac
           test -f "$EP/script.json"; echo "ep=$EP" >> "$GITHUB_OUTPUT"
+          if grep -q '"narrator_engine": *"zonos"' "$EP/script.json"; then echo "engine=zonos"; else echo "engine=chatterbox"; fi >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -31,11 +33,12 @@ jobs:
           path: |
             ~/.cache/huggingface
             models
-          key: hf-chatterbox-kokoro-v1
+          key: hf-${{ steps.p.outputs.engine == 'zonos' && 'short-voice-v1' || 'chatterbox-kokoro-v1' }}
       - name: Install
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q numpy setuptools wheel
+          pip install -q numpy setuptools wheel soundfile
+          [ "${{ steps.p.outputs.engine }}" = zonos ] && exit 0   # tools/short_voice.py sets up its own tools
           pip install -q chatterbox-tts soundfile
           pip install -q kokoro-onnx==0.6.1
           mkdir -p models; base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
@@ -44,7 +47,9 @@ jobs:
       - name: Lint narration
         run: python3 tools/lint_voice.py "${{ steps.p.outputs.ep }}"
       - name: Voice
-        run: python3 tools/chatterbox_voice.py "${{ steps.p.outputs.ep }}"
+        run: |
+          if [ "${{ steps.p.outputs.engine }}" = zonos ]; then python3 tools/short_voice.py "${{ steps.p.outputs.ep }}"
+          else python3 tools/chatterbox_voice.py "${{ steps.p.outputs.ep }}"; fi
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -52,4 +57,4 @@ jobs:
         run: |
           NAME="$(basename "$EP")"; TAG="cbvoice-$NAME-${{ github.run_id }}"
           gh release create "$TAG" "$EP/voice.wav" "$EP/timeline.json" --prerelease \
-            --title "Chatterbox voice: $NAME" --notes "Chatterbox michael, run ${{ github.run_id }}" --target "${{ github.event.repository.default_branch }}"
+            --title "Voice: $NAME" --notes "Voice, run ${{ github.run_id }}" --target "${{ github.event.repository.default_branch }}"

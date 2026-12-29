@@ -1,6 +1,7 @@
 """Experiment assignment and scoring for the daily Shorts.
 
   python3 pipeline/experiments.py assign 3      # arms for today's 3 Shorts (balanced, least-used first)
+  python3 pipeline/experiments.py assign 1 moss_films   # the same, balanced inside one channel (channels are never compared with each other)
   python3 pipeline/experiments.py report        # score every variable's arms -> episodes/experiments-report.md
 
 Registry: writing/experiments.json. Each script.json records its arms in experiment.vars;
@@ -36,9 +37,10 @@ def episodes():
         if f.exists(): yield d.name, json.loads(f.read_text())
 
 
-def assign(n):
+def assign(n, channel=None):
     counts = {k: {str(a): 0 for a in t["arms"]} for k, t in REG["active"].items()}
     for _, s in episodes():
+        if channel and s.get("channel", "world_of_how") != channel: continue
         v = script_vars(s)
         for k in counts:
             a = str(v.get(k))
@@ -92,6 +94,6 @@ def report():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "assign": assign(int(sys.argv[2]) if len(sys.argv) > 2 else 3)
+    if len(sys.argv) > 1 and sys.argv[1] == "assign": assign(int(sys.argv[2]) if len(sys.argv) > 2 else 3, sys.argv[3] if len(sys.argv) > 3 else None)
     elif len(sys.argv) > 1 and sys.argv[1] == "report": report()
     else: sys.exit(__doc__)

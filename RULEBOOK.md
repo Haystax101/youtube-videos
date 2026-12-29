@@ -66,7 +66,12 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 - No toilet topics, no "times died" counter, never repeat a story. Say "Gary" only if he is in the video.
 
 ## 5. Voices
-- **Narrator: Chatterbox "michael"** *(check)*: `"narrator_engine": "chatterbox"`, `voices.narrator` `"am_michael"`. Kokoro is only a draft voice.
+- **Narrator on World of How and Moss Films: Thaddeus, Jett and Wyatt take turns** *(check)*, an A/B/C test (george, 29 Dec: "let's A/B/C test with these"): `"narrator_engine": "zonos"`,
+  `voices.narrator` and `experiment.vars.narrator` from `experiments.py assign`. Shorts already voiced by Michael finish as they are, and are the baseline.
+- **Narrator on Sluth: Chatterbox "michael"** *(check)*: `"narrator_engine": "chatterbox"`, `voices.narrator` `"am_michael"`. Kokoro is only a draft voice.
+- **Characters contrast with the narrator and each other** (george, 29 Dec: "contrasting voices for characters are nice"): big, acted, different in age and
+  tone. He liked `furious_coach` and `angry_goalie`; the mildly baffled cashier was "a bit lame". Describe a strong emotion, never a mild one. With the three
+  narrators above, use a saved voice or `{"design": "..."}` *(check)*. Never copy a real person's voice.
 - **When someone in the story says something, they say it**, on screen, in their own voice, with a moving mouth; the narrator only sets it up.
   *(check: own voice, moving mouth)* The description says those lines are dramatised, not real quotes. *(check)*
 - **Write exactly what is spoken** *(check)*: no digits, symbols or dotted abbreviations. Try a name's plain spelling first and respell it only if

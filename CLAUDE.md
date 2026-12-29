@@ -25,8 +25,10 @@ A Short that is already being built finishes under the rules it started with; th
 3. **Pick stories** from the queue in `writing/sports-shortlist.md`, top first, and refill it to 6. Take arms with `python3 pipeline/experiments.py assign N`.
    Leads: anything, including `/mnt/project-files/gary-tries-it/research/fish-master-fact-list.csv` (private; log what you use or reject in `writing/fish-used.md`).
 4. **Script:** `episodes/NNN-slug/script.json` with the `write-short-script` skill. `python3 tools/lint_voice.py EP` must pass; it also runs the rule check.
-5. **Voice first, build while it runs.** Either write the episode folder into `chatterbox-request.txt` and push (`chatterbox.yml` publishes `voice.wav` and
-   `timeline.json` to the pre-release `cbvoice-<slug>-<run id>`: put that tag in `EP/voice-release.txt`), or run `python3 tools/chatterbox_voice.py EP` here
+5. **Voice first, build while it runs.** World of How and Moss Films: `python3 tools/short_voice.py EP` here (about 3 minutes; the first run on a machine also
+   downloads the tools; its docstring shows how to cast characters). It checks every take itself and prints LISTEN for any it doubts: reword that line. For Sluth's
+   Michael, or if this container is busy, write the episode folder into `chatterbox-request.txt` and push (`chatterbox.yml` picks the right tool and publishes `voice.wav` and
+   `timeline.json` to the pre-release `cbvoice-<slug>-<run id>`: put that tag in `EP/voice-release.txt`), or run `python3 tools/chatterbox_voice.py EP` here for Michael
    (Python 3.11, `pip install chatterbox-tts "setuptools<81"`, about 13 s a sentence). Commit `timeline.json`. Transcribe the voice before building on it.
 6. **Build:** copy the template named in the rulebook and follow `prototypes/ricks-look/README.md`, `prototypes/blender-sets/README.md` and the
    `make-set-video` skill. Parallel Opus agents are fine (never Fable), one owner per file; give each the rulebook's sections 5-8 and ask up front for
@@ -57,7 +59,7 @@ The same steps, except:
 ## Sharing the machines
 - GitHub runs 20 jobs at once for everyone: at most 4 per thread when others are building. Pushing any change to a `*-request.txt` file starts a job, so
   put `[skip ci]` in a commit that only restores one, and restore main's copies before merging a branch.
-- This container has 15 GB: one heavy job at a time (a render OR Chatterbox), `--workers 3` while agents render stills. george's Mac: one heavy job at a time.
+- This container has 15 GB: one heavy job at a time (a render OR a voice), `--workers 3` while agents render stills. george's Mac: one heavy job at a time.
 - If GitHub refuses a push: `git bundle create /mnt/project-files/repo-backup/main.bundle origin/main..main`.
 
 ## Long-form
