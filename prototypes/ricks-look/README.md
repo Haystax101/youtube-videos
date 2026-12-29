@@ -5,7 +5,7 @@ we should ensure this will happen going forward." This folder is that research: 
 (021 v6) rebuilt against measured Ricks Clips frames (gap report https://claude.ai/artifact/QjQcnB2Y9Y8rgCxyGyGQGh,
 before/after clip `/mnt/project-files/gary-tries-it/look-gap/ricks-look-before-after.mp4`). Every Short uses it.
 
-**Template episode: `episodes/023-borrowed-ammo` (`ammo.html`).** Copy the folder to `episodes/NNN-slug/`, rename the page,
+**Rules and the current template: `RULEBOOK.md` (section 6). This file is the how-to.** Copy the template folder to `episodes/NNN-slug/`, rename the page,
 keep the renderer, light, camera, focus, FX, caption and render plumbing exactly, and replace the sets, cast and shots.
 `tools/qa.py` FAILs a new Short (episode 026 on) whose page drops any piece of the list below.
 
@@ -37,8 +37,7 @@ keep the renderer, light, camera, focus, FX, caption and render plumbing exactly
    `tools/fetch_ext_assets.py`, with procedural fallbacks). Dense, detailed, angular, layered at every distance.
 8. **Captions:** one word at a time, Poppins 800, white with a 16 px ink stroke at y 1286; the hook label and
    red `*word*`; yellow time/place chips (`#chip`).
-9. **Sound (unchanged from pirate hats v6):** Chatterbox michael via `voice-release.txt`, `score.py` score, `mixep.py`
-   recorded CC0 effects with rich ambient life under everything; effects only a little under the voice (about 8 LU).
+9. **Sound:** Chatterbox michael via `voice-release.txt`, `mixep.py` recorded CC0 effects with rich ambient life under everything, no music except on Sluth (`score.py`).
    Avoid recorded ticking-clock beds (they trip the hiss gate).
    **Only use SFX folders that are in the `sfx-v1` release** (the render runners only have those): car, crickets, cuffs,
    office, radio, steps, train and typing exist only on some local machines, and a mix that uses them fails the join on
@@ -176,3 +175,27 @@ the flat cast).
 - Real heads are about a third as wide as the flat ones: frame medium shots about 0.7x as wide (`hold3` in the example).
 - Props sized for flat hands (a drawn finger, for instance) need a real gesture instead (`o.gesture: 'shh'`).
 - Not built: lying down, period clothes, hats. Pack more people or motion clips with `tools/people-pack/pack.mjs`.
+
+## Held shots: slow arc and clean head edges (29 Dec 2026, episodes 050 and 051)
+Both are in `episodes/051-own-goal-on-purpose/goal.html`; copy them into new pages.
+- **Slow arc:** held shots circle the subject at up to 6 degrees a second (16 degrees at most per shot, alternating sides), so the background slides past. Tracking shots are left alone; `arc: 0` on a shot turns it off. Nearly still frames went from 71% to 34% (051) and 43% to 20% (050).
+- **HEADBACK:** the back-of-head card is not drawn from the front but still counted in the blur mask, which left a thin strip of sharp crowd beside faces on blurred backgrounds. The page now hides it from the mask.
+- Crowd bounce uses `sin ** 2`, not `abs(sin)`: the hard turnaround made the whole stand jerk for a frame (qa.py `vanish` FAIL).
+
+## Rugby pieces and the slow arc (048, 049)
+- `rugby.js`: rugby players, referee, coaches and doctors in the sticky style, ball, rule book, scoreboard cards, and actions (`run`, `tackle`, `pile`, `dive`, `tug`, `slump`). API in its header.
+- **Slow arc** (`ARC` in 048's `ruck.html` and 049's `blood.html`): every held shot also drifts round its subject at about 5 deg/s, so near and far slide past each other. It took 048 from
+  56% nearly still frames to 29%. Per shot: `noArc: true` where a wall or prop is close to the lens (049's doorway), `arcLim: 4` where the framing is tight. After changing it, look at the last frame of every shot.
+
+## Sound recordings NOT TO REUSE (29 Dec 2026)
+All are CC0 in `sfx-v1`, but what is audible in them is a problem (each one's Freesound page says so). Read a recording's page (`https://freesound.org/s/ID/`) before using it as a bed.
+- `crowd:160423`: a 2012 Mexico City election crowd shouting political slogans.
+- `crowd:691975`: a baseball stadium; the recordist warns that copyrighted music is audible.
+- `tavern:178525`: a London pub with music in the background.
+- `cheer:400589`: a chanted word.
+- Not banned, but poor as cheering: `cheer:563011` (battle screams), `cheer:866009` (an AI war cry), 727877 (a festival).
+
+`pipeline/sfxlib.py` refuses the first four, and `tools/check_rules.py` fails a mix that names one.
+
+Use instead: `crowd:264377` (football-match extras) and `cheer:678541` / `cheer:480755` for cheering; `tavern:651364` for chatter, slowed, muffled and layered so no words come through (`murmur` in 045's
+`mixep.py`, `stadium` in 048's).

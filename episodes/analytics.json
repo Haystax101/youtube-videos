@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-29T07:34:23Z",
+ "fetchedAt": "2026-12-29T10:08:21Z",
  "channel": {
   "viewCount": "39020",
   "subscriberCount": "63",
@@ -11374,7 +11374,7 @@
   "NKgEjbR9XWk": {
    "episode": "036-heart-stopped-under-ice",
    "public": {
-    "viewCount": "1213",
+    "viewCount": "1216",
     "likeCount": "38",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -11436,7 +11436,7 @@
   "smT6oGuTgj8": {
    "episode": "037-around-world-underwater-submarine",
    "public": {
-    "viewCount": "1396",
+    "viewCount": "1405",
     "likeCount": "30",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -12591,6 +12591,81 @@
     "source": "Fish #403, Pawtucket v Rochester 1981"
    },
    "title": "The longest baseball game and the missing rule"
+  },
+  "YcsTI_qvS1w": {
+   "episode": "045-goalie-mask",
+   "public": {
+    "viewCount": "1343",
+    "likeCount": "11",
+    "dislikeCount": "0",
+    "favoriteCount": "0",
+    "commentCount": "0"
+   },
+   "privacy": "public",
+   "retention": [],
+   "experiment": {
+    "vars": {
+     "music": "none",
+     "ending_cta": "would_you",
+     "speed": 1.2,
+     "hook_form": "plain_job",
+     "post_time": "18:00",
+     "title_form": "story",
+     "character": "flat",
+     "narrator": "chatterbox_michael",
+     "format": "no_gary",
+     "premise": "true_history",
+     "ending": "better",
+     "audience": "us_canada_mainstream",
+     "look": "ricks",
+     "sets": "blender_baked",
+     "length": "ricks",
+     "structure": "ricks_spine",
+     "camera": "ricks_glides",
+     "style": "set3d",
+     "open_action": "action_0_5s",
+     "speakers": "narrator_plus_characters"
+    },
+    "hypothesis": "First Short on Blender-baked sets (george approved the dressing room, 28 Dec). Sound effects only, no music, and flat cast, both at george's request, so music and character arms from assign were overridden. Recut 28 Dec: george said the old opening (goalies used to stop pucks with bare faces) did not hook, and that a standoff opening was still too abstract. Now two plain lines a 10-year-old gets first time, over a puck hitting his bare face.",
+    "scores": {
+     "fact": 5,
+     "arc": 5,
+     "hook": 4,
+     "pace": 4,
+     "craft": 4
+    },
+    "facts": [
+     {
+      "claim": "Before 1959-60 Plante had fractured both cheekbones, broken his nose twice and had about 150 stitches; masks were seen as something 'cowards' wore.",
+      "source": "WBUR 2009 'Hockey's Safest Invention Was Born Of Painful Necessity', quoting historian Fred Addis"
+     },
+     {
+      "claim": "He wore a mask in practice from 1956 after a sinusitis operation; coach Toe Blake feared it would impair his vision and did not allow it in games.",
+      "source": "Wikipedia 'Jacques Plante'; Fish #525"
+     },
+     {
+      "claim": "1 Nov 1959, New York: Andy Bathgate's shot hit him in the face at 3:06 of the first period; Blake had no other goalie; Plante refused to return without the mask; Montreal won 3-1.",
+      "source": "NHL.com 'Nov. 1: Plante debuts mask in NHL game'; Wikipedia 'Jacques Plante', '1959-60 Montreal Canadiens season'"
+     },
+     {
+      "claim": "Montreal were unbeaten in 11 games from 1 to 29 November 1959, then lost 1-0 at Toronto on 2 December. (Some pages say an 18-game streak; the game log shows 11 from the mask's first game.)",
+      "source": "Wikipedia '1959-60 Montreal Canadiens season' game log"
+     },
+     {
+      "claim": "Plante played without the mask at Blake's request on 8 March 1960 and lost 3-0 to Detroit; the mask returned the next game for good.",
+      "source": "Wikipedia '1959-60 Montreal Canadiens season'; Canadian Stamp News"
+     },
+     {
+      "claim": "The mask was form-fitting fibreglass, credited to salesman Bill Burchmore; a stiff shell spreads an impact over a larger area.",
+      "source": "WBUR 2009; Canada's History 'Made in Canada: Games We Play'"
+     },
+     {
+      "claim": "Spoken lines by Plante, Blake and the player are short paraphrases of their reported positions (no mask, no return; it impairs his vision; only cowards wear masks; one game without it), not quotations. The ban applied to games: Blake allowed the mask in practice.",
+      "source": "as above"
+     }
+    ]
+   },
+   "title": "The goalie who refused to play without a mask"
   }
  }
 }

@@ -5,8 +5,11 @@ TTS engines guess at abbreviations, digits, symbols and acronyms, so write them 
   thirty-nine", "NASA" -> "nasa" via pronounce, "Dr." -> "Doctor", "vs" -> "versus".
 Names and odd words: add a phonetic spelling to script.json "pronounce" {"Gox": "gocks"}; words listed
 there are not flagged. Errors exit 1; pipeline/tts.py runs this first (VOICE_LINT=0 skips it).
+It also runs the script half of tools/check_rules.py (opening, sources, ending question, voices, music).
 Usage: python3 tools/lint_voice.py EP_DIR [EP_DIR ...]"""
-import json, re, sys
+import json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check_rules  # noqa: E402  (RULEBOOK.md's script rules: also stop a voice run that breaks one)
 
 ABBR = r"(?:Mt|Mr|Mrs|Ms|Dr|St|Jr|Sr|Prof|Gen|Col|Capt|Lt|Sgt|Gov|Sen|Rep|Rev|Fr|Ft|Mtn|Ave|Rd|Blvd|No|Nos|vs|etc|approx|est|dept|Inc|Ltd|Co|Corp|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|ft|lb|lbs|oz|km|cm|mm|kg|mph|min|sec|hr|hrs)"
 RULES = [
@@ -40,5 +43,5 @@ def lint(ep):
     return n_err
 
 if __name__ == '__main__':
-    errs = sum(lint(e.rstrip('/')) for e in sys.argv[1:])
+    errs = sum(lint(e.rstrip('/')) + check_rules.report(e.rstrip('/'), files=False) for e in sys.argv[1:])
     print(f'{errs} error(s)'); sys.exit(1 if errs else 0)

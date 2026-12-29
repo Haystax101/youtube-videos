@@ -1,10 +1,7 @@
 # Idea bank (with fact seeds)
 
-Each idea carries the fact that makes it worth a video, a suggested ending and a style. The
-seeds are starting points from memory: **verify every fact and add a source in
-`experiment.facts` before scripting**. Move an idea to `episodes/LOG.md` when used. No
-poo/toilet topics. Aim for a daily mix: one beneficial or survivable idea, one absurd event,
-and one life change or true-history story.
+**Older November ideas, kept as leads. The live queue is `sports-shortlist.md`, and an idea from here must first pass RULEBOOK.md section 1 (something everyone
+knows, undone by one strange rule, trick or loophole).** The seeds are from memory: verify every fact. The endings and styles named here are retired.
 
 Ending key: **D** dies, **S** survives (often with a weird consequence), **B** better off.
 

@@ -1,0 +1,227 @@
+{
+  "title": "This man broke a world record on a washing machine bike",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "chatterbox",
+  "voices": {
+    "narrator": "am_michael"
+  },
+  "speed": 1.2,
+  "cb_speed": 1.2,
+  "tail": 0.1,
+  "music": {
+    "mood": "none"
+  },
+  "pronounce": {
+    "Obree": "Oh-bree",
+    "Edinburgh": "Edinburra"
+  },
+  "label": "*WORLD RECORD*",
+  "beats": [
+    {
+      "id": "hook",
+      "hold": 0.05,
+      "label": "*WORLD RECORD*",
+      "hook": true,
+      "lines": [
+        {
+          "text": "How did this man break a world record on a bike made from a washing machine?"
+        },
+        {
+          "text": "And why did the officials ban him, twice?"
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "In cycling, the hour record is simple. Ride as far as you can in one hour, alone, round a track."
+        }
+      ]
+    },
+    {
+      "id": "rich",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Big teams spent fortunes chasing it. Carbon bikes, wind tunnels, scientists."
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "hold": 0.05,
+      "label": "1993",
+      "lines": [
+        {
+          "text": "Graeme Obree, from Scotland, had no team and no money. So he built his own bike at home."
+        }
+      ]
+    },
+    {
+      "id": "bike",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "The bearings came out of an old washing machine. The frame was so narrow, his knees couldn't hit it."
+        }
+      ]
+    },
+    {
+      "id": "egg",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "And he rode it like nobody ever had. Folded up like an egg, arms tucked under his chest, so the wind slid right over him."
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "hold": 0.05,
+      "label": "*NORWAY*",
+      "lines": [
+        {
+          "text": "His first try failed. He slept, came back the next morning, and rode fifty one point six kilometres. A new world record."
+        }
+      ]
+    },
+    {
+      "id": "rival",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Within a week, a rival on a high tech bike took it back. So Obree took it back again."
+        }
+      ]
+    },
+    {
+      "id": "ban1",
+      "hold": 0.05,
+      "label": "*BANNED*",
+      "lines": [
+        {
+          "text": "Then the officials stepped in. His tuck position was banned, and he found out an hour before a world championship race."
+        }
+      ]
+    },
+    {
+      "id": "superman",
+      "hold": 0.05,
+      "label": "1995",
+      "lines": [
+        {
+          "text": "So he came up with another one. Arms stretched straight out in front, like Superman. And he won the world title with it."
+        }
+      ]
+    },
+    {
+      "id": "ban2",
+      "hold": 0.05,
+      "label": "*BANNED AGAIN*",
+      "lines": [
+        {
+          "text": "So they banned that too. They said races should be won by riders, not by inventions."
+        }
+      ]
+    },
+    {
+      "id": "yousee",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "You see, the rules had never said how you had to sit on a bike. Obree just asked why not."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "It's like winning a baking contest with a cake made in a toaster, and the judges banning toasters."
+        }
+      ]
+    },
+    {
+      "id": "payoff",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Today his washing machine bike sits in a museum in Edinburgh."
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "hold": 0.0,
+      "lines": [
+        {
+          "text": "Genius, or cheating?"
+        }
+      ]
+    }
+  ],
+  "experiment": {
+    "vars": {
+      "ending_cta": "pick_side",
+      "speed": 1.2,
+      "hook_form": "question",
+      "post_time": "19:00",
+      "title_form": "story",
+      "character": "model3d",
+      "music": "none",
+      "sound": "sfx_only",
+      "idea_format": "rule_twist",
+      "audience": "uk",
+      "open_action": "action_0_5s",
+      "transitions": "blur_flights",
+      "ending_form": "cta_question",
+      "narrator": "chatterbox_michael",
+      "format": "no_gary",
+      "premise": "true_history",
+      "ending": "better",
+      "look": "ricks",
+      "structure": "ricks_spine",
+      "camera": "ricks_glides",
+      "style": "set3d",
+      "still_pct": 17.6,
+      "length_s": 73.5
+    },
+    "ending_cta": "pick_side",
+    "openings_considered": [
+      "How did this man break a world record on a bike made from a washing machine? And why did the officials ban him, twice? (chosen: question arm, act plus contradiction, stakes in line 2)",
+      "This man broke a world record on a bike he built from a washing machine.",
+      "Try breaking a world record on a bike made from washing machine parts."
+    ],
+    "hypothesis": "Queue Q4: something everyone knows (a bike race, where money and tech win) undone by a home-made bike and a strange riding position the rules never covered. UK/Scottish subject for the UK audience; cycling instead of another ball sport. Modern people (model3d, generic, disclaimer). Motion: cycling gives natural tracking shots; keep every hold moving (057 lesson).",
+    "scores": {
+      "fact": 5,
+      "arc": 5,
+      "hook": 5,
+      "pace": 4,
+      "craft": 4
+    },
+    "facts": [
+      {
+        "claim": "Graeme Obree, a Scottish amateur, built his bike 'Old Faithful' himself for under about 100 pounds, with bottom-bracket bearings salvaged from a washing machine and a very narrow frame so his knees did not hit it.",
+        "source": "National Museums Scotland, 'Graeme Obree: breaking records on a homemade bicycle'; Cycling Weekly 'Icons of cycling: Graeme Obree's Old Faithful'; Wikipedia 'Graeme Obree'"
+      },
+      {
+        "claim": "On 16 July 1993 in Hamar, Norway his attempt failed; the next morning, 17 July, he rode 51.596 km in an hour on Old Faithful, a new hour record. Chris Boardman beat it within a week in Bordeaux (52.270 km); Obree retook it on 27 April 1994.",
+        "source": "Wikipedia 'Graeme Obree' and 'Hour record'; Cycling Weekly 'Hour Record: the tangled history'"
+      },
+      {
+        "claim": "His 'tuck' position (arms folded under the chest) was banned by the UCI; he was told about an hour before the 1994 world championship pursuit. He then used the 'Superman' position (arms stretched forward) to win the 1995 world individual pursuit title; the UCI banned that too (1996). UCI president Hein Verbruggen: 'We do not want any innovations which give technology preference over performance.'",
+        "source": "Wikipedia 'Graeme Obree'; Irish Times 1996 'Superman position ban a vendetta'; Olympics.com athlete profile"
+      },
+      {
+        "claim": "Old Faithful is in the collection of National Museums Scotland, Edinburgh.",
+        "source": "National Museums Scotland, 'Graeme Obree's Old Faithful bicycle'"
+      }
+    ]
+  }
+}
