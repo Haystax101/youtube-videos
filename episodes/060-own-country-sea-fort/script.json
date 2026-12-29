@@ -176,7 +176,9 @@
       "structure": "ricks_spine",
       "camera": "ricks_glides",
       "style": "set3d",
-      "channel": "world_of_how"
+      "channel": "world_of_how",
+      "quiet_pct": 3.6,
+      "length_s": 68.7
     },
     "ending_cta": "pick_side",
     "openings_considered": [

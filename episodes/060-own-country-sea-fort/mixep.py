@@ -1,15 +1,16 @@
-"""Voice + recorded CC0 sound design for "The worst Premier League player ever got in with one phone call" (059, Ali Dia,
-Southampton v Leeds, November 1996). NO MUSIC (george 28 Dec): effects and ambience only, so a bed runs under every beat (a 90s
-English football ground in November, the manager's office with rain on the window, the training pitch in the rain, a phone box
-at night, the dressing room, a cockpit, a TV studio). The air kick's swish, ball kicks and dribbling touches, studs on grass, the
-crowd's groans, sighs, ironic laughter and the ironic cheer, the star's pain grunt and fall, the referee's whistle, the LED sub
-board's beeps, a UK double ring (twice) and the receiver going down (twice), the photo slide, card pops and the gold star's
-sparkle, the box door, the contract slide and signature, the calendar flips, the tear and the bin, the checklist pen taps, the
-cockpit's button clicks and alarms, the "53 MINUTES" whoosh/pop, studio laughter, and a whoosh on the one blur flight (beat 2;
-times mirrored from shots_a.js/shots_b.js). Extra CC0 Freesound previews come from SFX_EXTRA (colon-separated roots: /tmp/sfx059
-for 059's folders f9_* (sources.txt with titles), /tmp/sfx058 (banknotes, swish, stopwatch), /tmp/sfx057 (applause), /tmp/sfx056,
-/tmp/sfx047 (studio, room tone)); a folder missing everywhere is skipped. Crowd cues name their recording by Freesound id
-(F(folder, 'ID')), so a chanted, political or music-tainted recording is never picked by rank.
+"""Voice + recorded CC0 sound design for "He declared his own country on an old sea fort" (060, Roy Bates and Sealand,
+1967-68 and today). NO MUSIC (george 28 Dec): effects and ambience only, so a bed runs under every beat (the fort in the North
+Sea: waves slapping the concrete legs, wind, gulls, the flag and its halyard; a study; a parade square; the 1960s pirate radio
+studio with its turntable and record crackle but no music; the radio ship; the work boat at the buoy; an Essex courtroom; the map
+graphic over a soft sea; a suburban garden; a modern kitchen; the fort at sunset). Recorded effects on every action: halyard
+pulls, the flag cracking open, the gavel over the sea, marching boots, the ON AIR switch, wave slams, the winch and rope chair,
+card pops and sparkles, the passport snap, the stamp thump, coins dropping and spinning, the boat engine, the buoy bell, the two
+warning shots with the gulls scattering, the courtroom gavel and the flying file, the handshake, map lines drawing and the UK LAW
+arrow stopping dead, the hammer and the fence raps, the BUY click, the printer and the paper crown, and a whoosh on each of the
+three blur flights (beats 3, 7, 12; times mirrored from shots_a.js/shots_b.js). Extra CC0 Freesound previews come from SFX_EXTRA
+(colon-separated roots: /tmp/sfx060 for 060's folders f0_* (sources.txt with titles), then /tmp/sfx059 .. /tmp/sfx047); a folder
+missing everywhere is skipped. Cues can name their recording by Freesound id (F(folder, 'ID')). Banned ids (pipeline/sfxlib.py:
+160423, 691975, 178525, 400589) never load. No ticking clock anywhere (the old clock() helper is left unused).
 Levels as 045: effects 0.24*tanh(fx*0.15/0.24) under the narration, beds x0.55, CUE scales all cues; the music stem (score.py writes
 silence) is mixed at exactly 0. Recordings come from the runners' library (SFX_ROOT, release sfx-v1 via EP/assets.txt), picked
 by duration rank (0 = longest: ambiences; -1 = shortest: single hits) or by Freesound id, and hits by their loudest moment; a
@@ -71,7 +72,7 @@ def dehiss(x, lo=4800.0, W=None):   # 058: a long sibilant run ("tunnels, scient
 voice = dehiss(voice)
 def pad(x): return np.pad(x, (0, max(0, N - len(x))))[:N]
 fx = np.zeros(N + 12 * SR)
-CUE = 0.78  # all cue gains (059: 0.78 for ~9 LU on the Chatterbox take; 058: 0.54 for ~9 LU on the Chatterbox take; 057: 0.86 for ~9 LU on the Chatterbox take; 056: 0.64 for ~9 LU on the Chatterbox take (0.55 on the Kokoro draft); 047: 0.75 for ~9 LU; 046: 0.7 for a ~9 LU (QA balance; ~13 LU on the stems) voice gap with no music): tools/qa.py wants the voice >= 8 LU over music + effects (045: music 0.033 for ~9 LU)
+CUE = 0.78  # all cue gains (060: tuned below; 059: 0.78 for ~9 LU on the Chatterbox take; 058: 0.54 for ~9 LU on the Chatterbox take; 057: 0.86 for ~9 LU on the Chatterbox take; 056: 0.64 for ~9 LU on the Chatterbox take (0.55 on the Kokoro draft); 047: 0.75 for ~9 LU; 046: 0.7 for a ~9 LU (QA balance; ~13 LU on the stems) voice gap with no music): tools/qa.py wants the voice >= 8 LU over music + effects (045: music 0.033 for ~9 LU)
 def place(clip, at, g=1.0):
     if clip is None or at is None: return
     clip = np.asarray(clip)
@@ -89,7 +90,7 @@ def band(x, lo=0, hi=SR / 2):   # FFT band limit with soft edges (keeps beds out
     w = np.clip((f - lo * 0.7) / max(1, lo * 0.3), 0, 1) if lo else np.ones_like(f)
     w *= np.clip((hi * 1.3 - f) / (hi * 0.3), 0, 1); return np.fft.irfft(X * w, len(x))
 MISSING = set(); FELLBACK = set(); _rank = {}
-XL = [Sfx(SR, seed=56 + j, root=r.rstrip('/')) for j, r in enumerate(os.environ.get('SFX_EXTRA', '/tmp/sfx059:/tmp/sfx058:/tmp/sfx057:/tmp/sfx056:/tmp/sfx047').split(':')) if r and os.path.isdir(r)]
+XL = [Sfx(SR, seed=56 + j, root=r.rstrip('/')) for j, r in enumerate(os.environ.get('SFX_EXTRA', '/tmp/sfx060:/tmp/sfx059:/tmp/sfx058:/tmp/sfx057:/tmp/sfx056:/tmp/sfx047').split(':')) if r and os.path.isdir(r)]
 def ranked(folder):   # the folder's files, longest first (the same rule picks alike on any machine's library)
     if folder not in _rank:
         fs = next((l.files(folder) for l in [lib] + XL if l.files(folder)), [])
@@ -736,157 +737,260 @@ def bodyfall(at, g):   # a player going down on the turf: a low thud and a muffl
 def click_(at, g, seed=0):   # a cockpit button / switch click
     src = ('629020', '842480', '778444', '457410')[seed % 4]; hitf('f9_btn', src, at, g, 0.12, 300, 4500, pre=0.005)
 
+# ======================= 060 "He declared his own country on an old sea fort" (Roy Bates, Sealand, 1967-68 and today) =======================
+# NO MUSIC (george 28 Dec): effects and ambience only, a bed under every beat: the fort in the North Sea (waves slapping the
+# concrete legs, open sea, wind, gulls, the flag flapping with its halyard knocking the mast), a study (room tone, birds outside),
+# a capital's parade square (wind, birds, far city), the 1960s pirate radio studio (room tone, valve hum, a turntable's motor and
+# record crackle; no music), the radio ship at anchor, an Essex courtroom (low murmur kept under 1.5 kHz: no words, room tone),
+# the map graphic over a quiet sea, a suburban garden (birds, breeze), a modern kitchen (fridge hum, birds outside), the fort at
+# sunset. Extra CC0 Freesound previews in /tmp/sfx060 (folders f0_*; sources.txt with titles): waves on concrete walls/piers, a
+# flag with its cable on the mast, mooring-rope and winch creaks, footsteps on metal, vinyl crackle, a console turntable,
+# switches, a small boat engine, a bell buoy, a small pistol (the warning shots), pigeons/gulls taking off, coins spinning and
+# dropping, a paper slides, a hammer on wood, a mouse click, a printer, a gavel. Shot timing mirrors shots_a.js /
+# shots_b.js (the same word keys, fallbacks and fit() bounds), so each strike, splash, crank, shot, coin and flight lands on its frame.
+def ff(folder, which, a, b, g, lo=80, hi=4500, start=0.0, xf=0.35, r=1.0): bedf(folder, which, a, b, g, lo, hi, start, xf, r)
+def fortbed(a, b, g=1.0, start=0.0, legs=1.0, flag=1.0, gulls=1.0, wind=1.0, high=False):   # on / at the fort in the North Sea
+    if b <= a: return
+    ff('f0_waves', '384359', a, b, 0.75 * g * legs, 70, 4200, 10.0 + start, 0.4)          # waves slapping the concrete legs
+    ff('f0_waves', '838025', a, b, 0.35 * g * legs, 80, 4200, 5.0 + start * 0.7, 0.4)     # lapping and bubbling at the bases
+    ff('surf', '867645', a, b, 0.4 * g, 60, 3000, 20.0 + start, 0.4)                       # the rough open sea round it
+    ff('wind', '844604', a, b, (0.5 if high else 0.32) * g * wind, 70, 1800, start, 0.4)    # Baltic wind (waves under it)
+    if gulls: ff('gulls', '587956', a, b, 0.32 * g * gulls, 900, 4500, 8.0 + start, 0.4)    # seabirds, Swedish archipelago
+    if flag: ff('f0_flag', '434079', a, b, 0.45 * g * flag, 150, 4500, 30.0 + start, 0.4)   # the flag flapping, its cable on the mast
+def seabed(a, b, g=1.0, start=0.0, gulls=1.0):   # open water away from the fort (the radio ship, the work boat)
+    if b <= a: return
+    ff('surf', '867645', a, b, 0.45 * g, 60, 3500, 40.0 + start, 0.4); ff('sea', '648860', a, b, 0.4 * g, 60, 3500, 20.0 + start, 0.4)
+    ff('f0_waves', '838025', a, b, 0.25 * g, 80, 4000, 30.0 + start, 0.4); ff('wind', '844604', a, b, 0.3 * g, 70, 1500, 20.0 + start, 0.4)
+    if gulls: ff('gulls', '587956', a, b, 0.28 * g * gulls, 900, 4500, 30.0 + start, 0.4)
+def studybed(a, b, g=1.0, start=0.0):   # a quiet study: room tone, birds through the window
+    ff('roomtone|hum', 0, a, b, 0.55 * g, 60, 1500, start, 0.3); ff('birds', '725201', a, b, 0.15 * g, 1000, 4500, 10.0 + start, 0.3)
+def squarebed(a, b, g=1.0, start=0.0):   # a capital's parade square: a breeze, pigeons/birds, a far city
+    ff('birds', '809243', a, b, 0.55 * g, 100, 2500, 20.0 + start, 0.3); ff('wind', '433879', a, b, 0.3 * g, 70, 1500, start, 0.3)
+def radiobed(a, b, g=1.0, start=0.0, crackle=0.5):   # the 1960s pirate radio studio: room tone, valve hum, the turntable motor,
+    # the record's surface crackle (no music); crackle = how close we are to the deck
+    ff('roomtone|hum', 0, a, b, 0.5 * g, 60, 1500, start, 0.3); drone_(a, b, 0.05 * g, 100.0, 6, 0.2, 90, 1200)
+    ff('f0_vinyl', '828785', a, b, 0.18 * g, 60, 2500, 10.0 + start, 0.3)
+    if crackle: ff('f0_vinyl', '637931', a, b, 0.5 * g * crackle, 300, 4500, 5.0 + start, 0.3)
+def courtbed(a, b, g=1.0, start=0.0):   # the 1960s Essex courtroom: a low murmur (under 1.5 kHz: no words), room tone
+    ff('courtroom', 0, a, b, 0.4 * g, 120, 1500, start, 0.35); ff('roomtone|hum', 0, a, b, 0.5 * g, 60, 1500, 15.0 + start, 0.35)
+def mapbed(a, b, g=1.0, start=0.0):   # the map graphic over the sea: a soft distant sea and wind
+    ff('sea', '648860', a, b, 0.5 * g, 60, 2500, 55.0 + start, 0.4); ff('wind', '844604', a, b, 0.25 * g, 70, 1200, 40.0 + start, 0.4)
+    ff('gulls', '587956', a, b, 0.1 * g, 900, 4000, 30.0 + start, 0.4)
+def gardenbed(a, b, g=1.0, start=0.0):   # a suburban back garden: birds, a light breeze, far traffic
+    ff('birds', '377152', a, b, 0.55 * g, 300, 4500, 30.0 + start, 0.3); ff('wind', '433879', a, b, 0.2 * g, 70, 1500, 10.0 + start, 0.3)
+def kitchenbed(a, b, g=1.0, start=0.0):   # a modern kitchen: fridge hum and the room, birds outside
+    ff('kitchen', '473718', a, b, 0.5 * g, 60, 3500, start, 0.3); ff('hum', '432712', a, b, 0.25 * g, 60, 600, start, 0.3)
+    ff('birds', '377152', a, b, 0.12 * g, 1000, 4500, 60.0 + start, 0.3)
+# ---- the 060 sounds
+def slapw(at, g, nth=0, dur=1.6):   # a wave slamming into a concrete leg (recorded crash, by its nth-loudest moment)
+    hitf('f0_waves', '847909', at, 0.8 * g, dur, 60, 4500, nth=nth, pre=0.12); place(thump(55, 0.5), at, 0.35 * g)
+def flagsnap(at, g):   # the flag cracking open in the wind
+    hitf('f0_flag', '386796', at, 0.8 * g, 0.6, 150, 4500, pre=0.03); hitf('f0_flag', '146272', at + 0.1, 0.35 * g, 0.9, 150, 4500, nth=1, pre=0.05)
+def halyard(at, g, seed=0):   # one pull on the halyard: rope through the block (a creak) and a small pulley squeak
+    hitf('f0_creak', '145721', at, 0.45 * g, 0.35, 200, 4200, nth=seed % 6, pre=0.03); place(squeak(1400 + 90 * (seed % 3), 0.12, 0.2), at + 0.05, 0.05 * g)
+def steel(at, g, seed=0):   # a boot on the steel deck
+    hitf('f0_steps', ('834029', '463811', '698697')[seed % 3], at, 0.6 * g, 0.3, 80, 4200, nth=seed % 5, pre=0.02)
+def cloth(at, g, dur=0.4, nth=0): hitf('sheets', 1, at, g, dur, 200, 4000, nth=nth, pre=0.05)
+def gull(at, g, nth=0, dur=1.0): hitf('gulls', '587956', at, g, dur, 900, 4500, nth=nth, pre=0.05)
+def gullscatter(at, g):   # gulls/pigeons bursting off the rails: wing flaps and alarmed gull calls
+    hitf('f0_wings', '616623', at, 0.8 * g, 1.8, 200, 4500, pre=0.05); hitf('f0_wings', '528250', at + 0.1, 0.5 * g, 1.4, 200, 4500, pre=0.05)
+    gull(at + 0.25, 0.55 * g, 0, 1.2); gull(at + 0.6, 0.4 * g, 2, 1.0)
+def pistol(at, g, which='163456'):   # the warning shot: a small pistol's crack (starting-pistol-like), its echo over the water
+    hitf('f0_shot', which, at, 0.95 * g, 0.9, 120, 4500, pre=0.005); place(thump(90, 0.25), at, 0.35 * g)
+    x = pk('f0_shot', which, 0.9)
+    if x is not None: place(reverb(band(x, 300, 3500), SR, 1.6, 0.6)[: int(1.8 * SR)] * 0.25, at + 0.12, g)   # the shot rolling back off the sea
+def gavel_(at, g, which='618138'):   # the gavel on its block
+    hitf('gavel|f0_gavel', which, at, 0.9 * g, 0.5, 80, 4500, pre=0.01); place(knock(520, 0.25), at, 0.5 * g); place(thump(95, 0.3), at, 0.5 * g)
+def winch(a, b, g, per=0.8):   # Roy cranking the winch: a ratchet click run per turn, the rope creak under it
+    t = a
+    while t < b - 0.2: hitf('f0_creak', '454148', t, 0.45 * g, 0.45, 200, 4500, nth=int(t * 3) % 4, pre=0.01); t += per
+    x = sl('f0_creak', '145721', 12.0, b - a, 0.15, 0.3)
+    if x is not None: place(band(x, 150, 4200), a, 0.6 * g)
+def coinfx(at, g, seed=0):   # one coin landing on the table and spinning down (Euler's disk), then settling
+    hitf('f0_coin', ('842173', '243517')[seed % 2], at, 0.5 * g, 0.35, 300, 4500, nth=seed % 3, pre=0.01)
+    place(clink(rng_f(seed, 2400, 3300), 0.4), at, 0.1 * g)
+def coinspin(at, g, dur=1.4, which='485744'):
+    x = sl('f0_coin', which, 0.3, dur, 0.02, 0.4)
+    if x is not None: place(band(x, 300, 4500), at, g)
+def snapbook(at, g):   # the passport snapping open: a recorded page flick (058's page turns) and a small card snap
+    hitf('pageturn', 0, at, 0.7 * g, 0.4, 250, 4500, pre=0.02); place(knock(1300, 0.04), at + 0.02, 0.25 * g); place(tick(2400.0), at + 0.02, 0.2 * g)
+def stampthump(at, g): hitf('stamp', -1, at, 0.9 * g, 0.4, 80, 4500, pre=0.01); place(thump(85, 0.3), at, 0.6 * g); place(knock(240, 0.15), at, 0.35 * g)
+def popfx(at, g, f=480.0): place(pop(f, 0.13), at, 0.55 * g); place(thump(110, 0.1), at, 0.2 * g)
+def sparkle(at, g, f=1568.0): place(ding(f, 0.3, 0.8), at, 0.15 * g); place(ding(f * 1.5, 0.3, 0.6), at + 0.07, 0.1 * g)
+def engine(a, b, g, start=5.0, r=1.0):   # the small work boat's engine
+    if b <= a: return
+    x = sl('f0_boat', '179362', start, (b - a) * r + 0.1, 0.3, 0.4)
+    if x is not None: place(fade(norm(band(rate(x, r) if r != 1 else x, 50, 3000))[: int((b - a) * SR)], 0.3, 0.4), a, g * 0.55)
+def buoybell(at, g, nth=0): hitf('f0_buoy', '675693', at, 0.7 * g, 1.5, 150, 4200, nth=nth, pre=0.03)
+def paperslide(at, g, which='46625'): hitf('f0_paper', which, at, 0.7 * g, 0.6, 250, 4500, pre=0.03)
+def hammerhit(at, g, seed=0): hitf('f0_hammer', '707525', at, 0.85 * g, 0.35, 100, 4500, nth=seed % 4, pre=0.005); place(knock(380, 0.12), at, 0.3 * g)
+def fencerap(at, g, seed=0): hitf('f0_wood', '494476', at, 0.6 * g, 0.25, 100, 4000, pre=0.005); place(knock(300 + 20 * (seed % 2), 0.12), at, 0.35 * g)
+def mclick(at, g): hitf('f0_click', '842182', at, 0.7 * g, 0.2, 300, 4500, pre=0.005)
+def switch(at, g, which='788643'): hitf('f0_switch', which, at, 0.8 * g, 0.2, 200, 4500, pre=0.005)
+def drawline(at, dur, g):   # a line drawing out across the map: a soft rising whoosh and a faint marker squeak
+    whoosh(at + dur * 0.5, 0.35 * g, 0, max(0.5, dur + 0.2), 4000); place(squeak(900, dur, 0.5), at, 0.02 * g)
+
 # ---- shot timing (from shots_a.js)
-T = dict(one0=wtj(0, 'one', 0.31), phone0=wtj(0, 'phone', 0.34), Premier0=wtj(0, 'Premier', 0.53), sent0=wtj(0, 'sent', 0.81), b1=B_(1),
-         richest1=wtj(1, 'richest', 0.23), Clubs1=wtj(1, 'Clubs', 0.52), checking1=wtj(1, 'checking', 0.67), every1=wtj(1, 'every', 0.75), sign1=wtj(1, 'sign', 0.93),
-         b2=B_(2), manager2=wtj(2, 'manager', 0.22), short2=wtj(2, 'short', 0.54), Then2=wtj(2, 'Then', 0.73), phone2=wtj(2, 'phone', 0.84), rings2=wtj(2, 'rings', 0.9),
-         b3=B_(3), best3=wtj(3, 'best', 0.35), He3=wtj(3, 'He', 0.58), cousin3=wtj(3, 'cousin', 0.68), Ali3=wtj(3, 'Ali', 0.76), star3=wtj(3, 'star', 0.94),
-         b4=B_(4), Nobody4=wtj(4, 'Nobody', 0.24), knows4=wtj(4, 'knows', 0.36), But4=wtj(4, 'But', 0.68), believed4=wtj(4, 'believed', 0.84),
-         b5=B_(5), contract5=wtj(5, 'contract', 0.39), without5=wtj(5, 'without', 0.56), b6=B_(6), the6=wtj(6, 'the', 0.3), injured6=wtj(6, 'injured', 0.51),
-         And6=wtj(6, 'And', 0.66), on6=wtj(6, 'on', 0.7), comes6=wtj(6, 'comes', 0.75), Ali6=wtj(6, 'Ali', 0.84), b7=B_(7))
-B0 = fit([0, T['one0'] - 0.05, T['Premier0'] - 0.05, T['sent0'] - 0.05, T['b1']]); B1 = fit([T['b1'], T['richest1'] - 0.05, T['Clubs1'] - 0.05, T['every1'] - 0.05, T['b2']])
-B2 = fit([T['b2'], T['Then2'] - 0.05, T['b3']]); B3 = fit([T['b3'], T['best3'] - 0.3, T['He3'] - 0.05, T['Ali3'] - 0.05, T['b4']])
-B4 = fit([T['b4'], T['Nobody4'] - 0.05, T['But4'] - 0.05, T['b5']]); B5 = fit([T['b5'], T['without5'] - 0.05, T['b6']]); B6 = fit([T['b6'], T['the6'] - 0.05, T['And6'] - 0.05, T['b7']])
+T = dict(declared0=wtj(0, 'declared', 0.37), own0=wtj(0, 'own', 0.51), country0=wtj(0, 'country', 0.54), And0=wtj(0, 'And', 0.62, 2), courts0=wtj(0, 'courts', 0.73), couldnt0=wtj(0, "couldn't", 0.85),
+         b1=B_(1), borders1=wtj(1, 'borders', 0.15), armies1=wtj(1, 'armies', 0.27), governments1=wtj(1, 'governments', 0.42), You1=wtj(1, 'You', 0.58), start1=wtj(1, 'start', 0.71), Can1=wtj(1, 'Can', 0.85),
+         b2=B_(2), army2=wtj(2, 'army', 0.27), pirate2=wtj(2, 'pirate', 0.53), radio2=wtj(2, 'radio', 0.61), off2=wtj(2, 'off', 0.77),
+         b3=B_(3), out3=wtj(3, 'out', 0.17), Two3=wtj(3, 'Two', 0.58), concrete3=wtj(3, 'concrete', 0.65), with3=wtj(3, 'with', 0.77), platform3=wtj(3, 'platform', 0.84),
+         b4=B_(4), declared4=wtj(4, 'declared', 0.3), Principality4=wtj(4, 'Principality', 0.4), He4=wtj(4, 'He', 0.6, 2), prince4=wtj(4, 'prince', 0.7), His4=wtj(4, 'His', 0.76, 2), princess4=wtj(4, 'princess', 0.9),
+         b5=B_(5), flag5=wtj(5, 'flag', 0.19), passports5=wtj(5, 'passports', 0.29), stamps5=wtj(5, 'stamps', 0.46), coins5=wtj(5, 'coins', 0.89),
+         b6=B_(6), boat6=wtj(6, 'boat', 0.1), buoy6=wtj(6, 'buoy', 0.33), His6=wtj(6, 'His', 0.49), fired6=wtj(6, 'fired', 0.57), shots6=wtj(6, 'shots', 0.73), to6=wtj(6, 'to', 0.77, 2), b7=B_(7))
+B0 = fit([0, T['declared0'] - 0.05, T['And0'] - 0.15, T['couldnt0'] - 0.3, T['b1'] + 0.05])
+B1 = fit([B0[-1], T['armies1'] - 0.02, T['You1'] - 0.07, T['b2'] - 0.08]); B2 = fit([B1[-1], T['pirate2'] - 0.3, T['off2'] - 0.4, T['b3']])
+B3 = fit([T['b3'], T['Two3'] - 0.05, T['with3'] - 0.3, T['b4'] + 0.1]); B4 = fit([B3[-1], T['declared4'] - 0.12, T['He4'] - 0.08, T['His4'] - 0.06, T['b5'] - 0.05])
+B5 = fit([B4[-1], T['stamps5'] - 0.1, T['b6'] - 0.06]); B6 = fit([B5[-1], T['His6'] - 0.35, T['to6'] - 0.2, T['b7']])
 CUES = []   # (time, what) for the report
 def cue(t, s): CUES.append((round(t, 2), s))
+X0 = 0.08   # beds overlap each cut by this much (5-frame crossfades)
 
-# ---- [0] HOOK "This man couldn't really play football, but one phone call put him in the Premier League. And then they actually sent him onto the pitch."
-# A1a frame 1: he swings at the ball and misses (missK: the boot passes the ball ~0.1 s in); a white shirt and a team mate jog behind
-t0, t1 = B0[0], B0[1]; stad(0.0, t1 + 0.08, 1.0, 0.25, 2.0); airkick(0.08, 1.7); studs(0.0, 0.5, 0.35, '813372', 0.2)
-place(thump(120, 0.08), 0.5, 0.2)   # his planted boot as he wobbles
-crowdgroan(0.45, 0.75, '612131', 1.6); crowdlaugh(1.0, 0.45, '346682', 1.0); studs(0.6, t1, 0.18, '879242', 1.0)
-cue(0.08, 'hook: stadium bed; AIR KICK swish at 0.08 (no contact), studs, crowd "huuu" groan at 0.45 + ironic laughter at 1.0')
-# A1b ('one'): the office desk phone rattles: the UK double ring from 'phone'
-t0, t1 = B0[1], B0[2]; officebed(t0 - 0.05, t1 + 0.08, 1.0, 4.0); ukring(T['phone0'], 0.6, t1 + 0.05)
-cue(T['phone0'], 'office bed (rain on window inside, room tone, clock); UK double ring (BritishRinging) on "phone" %.2f' % T['phone0'])
-# A1c ('Premier'): high wide of the packed ground (cheer 0.55): the crowd swells
-t0, t1 = B0[2], B0[3]; stad(t0 - 0.05, t1 + 0.08, 1.1, 0.6, 12.0, far=True); whoosh(t0 + 0.1, 0.25, 1, 1.2, 3000)
-cue(t0, 'A1c wide of the ground: crowd swell (cheer layer up), soft air whoosh on the crane')
-# A1d ('sent'): the touchline: the board lit (7 OFF / 33 ON), he jogs on past it; the star limps off
-t0, t1 = B0[3], B0[4]; stad(t0 - 0.05, t1 + 0.1, 1.0, 0.4, 20.0); beep(t0 + 0.08, 0.9); studs(t0, t1, 0.35, '879242', 2.0, 0.85)
-applause(t0 + 0.2, t1 - t0, 0.35, 1, 4.0)
-cue(t0, 'A1d touchline: LED board beep-beep at the cut %.2f, studs as he jogs on, polite applause' % t0)
+# ---- [0] HOOK "He climbed onto an old fort in the sea and declared it his own country. And Britain's courts said they couldn't touch him."
+t0, t1 = B0[0], B0[1]; fortbed(0.0, B0[2] + X0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, True)
+k = 0; tt = 0.06
+while tt < T['own0']:   # A1: Roy hauling the halyard hand over hand (0.5 s strokes: a pull every half stroke)
+    halyard(tt, 0.8 if tt < t1 else 0.5, k); tt += 0.25; k += 1
+slapw(0.25, 0.7, 0); gull(0.9, 0.35, 1, 0.9)
+flagsnap(T['own0'] - 0.02, 1.0); cloth(T['country0'] - 0.1, 0.4); steel(T['country0'] - 0.12, 0.6, 0)   # the flag cracks out on 'own'; he steps back and salutes
+cue(0.06, 'hook: fort bed (waves on the legs, sea, wind, gulls, flag + mast cable); halyard pulls every 0.25 s to "own"; wave slam 0.25; flag cracks open on "own" %.2f; step + salute on "country" %.2f' % (T['own0'] - 0.02, T['country0'] - 0.12))
+t0, t1 = B0[2], B0[3]; seabed(t0 - X0, t1 + X0, 0.9, 3.0, 0.6)   # A1c the gavel hovering over the waves, it strikes on 'courts'
+gavel_(T['courts0'] + 0.01, 1.0); place(reverb(knock(520, 0.25), SR, 1.2, 0.4)[: SR], T['courts0'] + 0.01, 0.15)
+cue(T['courts0'], 'A1c gavel over the sea: sea bed, GAVEL strike on "courts" %.2f' % T['courts0'])
+t0, t1 = B0[3], B0[4]; fortbed(t0 - X0, t1 + 0.05, 1.0, 6.0); gull(t0 + 0.3, 0.4, 3, 1.0); cloth(t0 + 0.1, 0.25, 0.4, 2)   # A1d arms folded, grinning
+cue(t0, 'A1d Roy grins, arms folded: fort bed, a gull call')
 
-# ---- [1] "The Premier League is the richest football league on Earth. Clubs spend millions checking every player they sign."
-stad(B1[0] - 0.05, B1[4] + 0.05, 1.0, 0.3, 30.0)
-whoosh(B1[0] + 0.15, 0.4, 0, 1.4, 3000)   # A2a: the flyover sweeping down
-t0, t1 = B1[1], B1[2]; at_('notes', 0, 1.0, t0 + 0.05, 0.55, t1 - t0, 300, 4500, 0.1, 0.25)   # A2b: banknotes fluttering down
-tc = B1[2] + 0.25; studs(tc - 0.45, tc + 0.45, 0.6, '781080', 0.0, 1.1); passby(tc, 0.55, 1, 0.8)   # A2c: a player sprints past the scouts
-place(tick(2600.0), T['checking1'] - 0.05, 0.5); click_(T['checking1'] - 0.05, 0.45, 1)   # the stopwatch click
-hitf('f9_sign', '173081', T['sign1'] - 0.2, 0.55, 0.3, 400, 4500, pre=0.01)   # A2d: a tick on the clipboard
-cue(B1[1], 'beat 1: stadium bed; flyover whoosh, banknotes flutter (%.2f), sprint past the scouts (studs + pass-by %.2f), stopwatch click on "checking" %.2f, pen tick on "sign" %.2f' % (B1[1], tc, T['checking1'] - 0.05, T['sign1'] - 0.2))
+# ---- [1] "Countries have borders, armies and governments. You can't just start your own. Can you?"
+t0, t1 = B1[0], B1[1]; studybed(t0, t1 + X0, 1.0); hitf('creak', -1, t0 + 0.05, 0.25, 0.6, 200, 3500)   # A2a the globe turning on its stand
+place(ding(1318, 0.3, 1.0), T['borders1'] - 0.03, 0.12); place(ding(1975, 0.3, 0.8), T['borders1'] + 0.08, 0.08); whoosh(T['borders1'] + 0.05, 0.2, -1, 0.5, 4000)   # the borders glow gold
+t0, t1 = B1[1], B1[2]; squarebed(t0 - X0, t1 + X0, 1.0, 0.0)   # A2b soldiers marching across the square
+k = 0; tt = t0 + 0.05
+while tt < t1:   # four soldiers in step (0.62 m strides at 1.25 m/s: a step every ~0.5 s), boots on stone
+    steps(tt, tt + 0.18, 0.8, 0, 3.0 + k * 0.9, 1.0); place(thump(95, 0.12), tt, 0.4); tt += 0.5; k += 1
+whoosh(T['governments1'] - 0.2, 0.3, 0, 1.2, 3000)   # the camera rising to the building
+t0, t1 = B1[2], B1[3]; squarebed(t0 - X0, t1 + 0.05, 1.0, 6.0)   # A2c Roy plants a little flag, the soldier wags his finger, "?"
+hitf('impact', -1, T['start1'] + 0.05, 0.35, 0.25, 60, 2500, pre=0.01); place(thump(110, 0.15), T['start1'] + 0.05, 0.4); cloth(T['start1'] - 0.3, 0.3, 0.35, 1)
+popfx(T['Can1'] - 0.02, 1.0, 460.0)
+cue(B1[0], 'beat 1: study bed, globe creak, gold shimmer on "borders" %.2f; parade square bed, marching boots every 0.5 s, rise whoosh; flag planted %.2f; "?" pop on "Can" %.2f' % (T['borders1'], T['start1'] + 0.05, T['Can1']))
 
-# ---- [2] "One November, a manager at Southampton is short of strikers. Then his phone rings."   (1996) the one blur flight
-t0, t1 = B2[0], B2[1]; Tf0 = float(np.clip(T['manager2'] - 0.35, t0 + 0.8, t1 - 1.6)); Tf1 = Tf0 + 0.62
-rainout(t0 - 0.05, Tf0 + 0.45, 1.0, 5.0); officebed(Tf0 + 0.2, B2[2] + 0.08, 1.0, 10.0); flyw(Tf0, Tf1, 1.0, 0)
-place(knock(700, 0.05), T['short2'] + 0.1, 0.25)   # a magnet tapped on the tactics board
-t0, t1 = B2[1], B2[2]; ukring(T['phone2'], 0.6, t1 + 0.08); rustle_(T['rings2'] - 0.05, 0.4)
-cue(Tf0, 'FLIGHT (beat 2, rain outside -> through the window into the office) %.2f-%.2f; office bed; magnet tap; UK double ring on "phone" %.2f, he turns (cloth) on "rings"' % (Tf0, Tf1, T['phone2']))
+# ---- [2] (1967) "Roy Bates was a former army major who ran a pirate radio station off the English coast."
+t0, t1 = B2[0], B2[1]; radiobed(t0 - X0, t1 + X0, 1.0, 0.0, 0.35); cloth(t0 + 0.15, 0.25, 0.4, 3)   # A3a at the mic, a headphone cup to his ear
+t0, t1 = B2[1], B2[2]; radiobed(t0 - X0, t1 + X0, 1.0, 4.0, 1.0)   # A3b low over the spinning record; ON AIR lamp on 'radio'
+switch(T['radio2'] - 0.05, 1.0); place(knock(900, 0.04), T['radio2'] - 0.05, 0.2); drone_(T['radio2'] - 0.03, t1 + X0, 0.035, 120.0, 5, 0.3, 100, 1500)   # the lamp's switch and buzz
+place(tick(2100.0), t0 + 0.4, 0.15)   # the fader
+t0, t1 = B2[2], B2[3]; seabed(t0 - X0, t1 + 0.05, 1.0, 0.0); at_('sea', '500143', 3.0, t0 + 0.1, 0.4, t1 - t0, 100, 3500, 0.2, 0.3)   # A3c the radio ship at anchor
+place(clang(620, 0.6), t0 + 0.9, 0.04)   # rigging on the aerial mast
+cue(B2[0], 'beat 2: radio studio bed (room tone, valve hum, turntable motor, record crackle, no music); ON AIR switch click + lamp buzz on "radio" %.2f; radio ship at anchor: sea, gulls, mooring creak' % (T['radio2'] - 0.05))
 
-# ---- [3] "The caller says he's George Weah, the best player in the world. He says his cousin, Ali Dia, is a star."
-pbox(B3[0] - 0.05, B3[2] + 0.08, 1.0, 0.0)
-place(pop(520, 0.13), T['best3'] - 0.05, 0.5); place(ding(1568, 0.3, 0.5), T['best3'], 0.08)   # the WORLD'S BEST PLAYER? card
-officebed(B3[2] - 0.05, B3[4] + 0.08, 1.0, 16.0)
-hitf('paper', -1, T['cousin3'] - 0.1, 0.5, 0.5, 300, 4500, pre=0.03)   # the photo sliding across the desk
-place(pop(700, 0.1), T['star3'], 0.35); place(ding(1760, 0.3, 0.8), T['star3'] + 0.1, 0.18); place(ding(2637, 0.3, 0.6), T['star3'] + 0.16, 0.1)
-cue(B3[0], 'phone box at night (rain on glass, wet street, lamp buzz); card pop on "best" %.2f; office: photo slides on "cousin" %.2f; gold star pop + sparkle on "star" %.2f' % (T['best3'] - 0.05, T['cousin3'] - 0.1, T['star3']))
+# ---- [3] "About seven miles out to sea stood an empty fort from the Second World War. Two giant concrete legs, with a platform on top."
+t0, t1 = B3[0], B3[1]; Tf0 = float(np.clip(T['out3'] - 0.1, t0 + 0.75, t1 - 1.4)); Tf1 = Tf0 + 0.8
+seabed(t0 - 0.05, Tf0 + 0.4, 1.0, 10.0); fortbed(Tf0 + 0.2, t1 + X0, 1.0, 12.0, 1.0, 0.0, 1.0, 1.0)
+flyw(Tf0, Tf1, 1.0, 0)
+slapw(Tf1 + 0.35, 0.8, 1); slapw(Tf1 + 1.1, 0.7, 2)
+t0, t1 = B3[1], B3[2]; fortbed(t0 - X0, t1 + X0, 1.1, 18.0, 1.3, 0.0, 0.6, 0.8)   # A4c low at the water between the legs
+slapw(T['Two3'] + 0.1, 1.0, 3); slapw(T['concrete3'] + 0.15, 0.9, 4)
+t0, t1 = B3[2], B3[3]; fortbed(t0 - X0, t1 + X0, 1.0, 24.0, 0.6, 0.0, 1.4, 1.2, True)   # A4d craning up to the empty deck, gulls
+gull(t0 + 0.2, 0.5, 4, 1.1); gull(T['platform3'] + 0.1, 0.4, 5, 1.0); whoosh(t0 + 0.3, 0.2, 1, 1.4, 2500)
+cue(Tf0, 'FLIGHT (beat 3, radio ship -> out over the sea to the fort) %.2f-%.2f; wave slams on the legs %.2f, %.2f, %.2f ("Two"), %.2f ("concrete"); crane up: wind up, gulls' % (Tf0, Tf1, Tf1 + 0.35, Tf1 + 1.1, T['Two3'] + 0.1, T['concrete3'] + 0.15))
 
-# ---- [4] "It wasn't Weah. Nobody knows for sure who made the call. But the manager believed it."
-hang = T['b4'] + 0.3; pbox(B4[0] - 0.05, B4[2] + 0.08, 1.0, 12.0); receiver(hang + 0.05, 0.9)   # A5a: the handset back on its hook
-t0, t1 = B4[1], B4[2]; steps(t0, t1, 0.35, 0, 3.0)   # A5b: his steps on the wet pavement
-hitf('creak', -1, t0 + 0.1, 0.25, 0.6, 200, 3500); place(thump(90, 0.25), t0 + 0.9, 0.45); place(knock(380, 0.1), t0 + 0.9, 0.3)   # the box door swinging shut
-place(pop(460, 0.13), T['knows4'] - 0.1, 0.45)   # the "?" card
-t0, t1 = B4[2], B4[3]; officebed(t0 - 0.05, t1 + 0.08, 1.0, 22.0); receiver(t0 + 0.32, 0.85)   # A5c: the manager puts the receiver down
-cue(hang, 'caller hangs up (receiver clunk %.2f); footsteps away, box door creak + shut %.2f, "?" pop; office: receiver down %.2f' % (hang + 0.05, B4[1] + 0.9, B4[2] + 0.32))
+# ---- [4] "So he moved his family onto it, and declared it the Principality of Sealand. He was the prince. His wife was the princess."
+t0, t1 = B4[0], B4[1]; fortbed(t0 - X0, B4[4] + X0, 1.0, 30.0, 0.9, 0.8)   # the fort deck throughout
+winch(t0 + 0.05, t1, 1.0, 0.8)   # A5a Roy cranks the winch (0.8 s a turn), Joan rises in the rope chair
+hitf('f0_creak', '760623', t0 + 0.2, 0.3, t1 - t0 - 0.3, 200, 4500, pre=0.02)
+place(thump(130, 0.15), t1 - 0.25, 0.35); steel(t1 - 0.3, 0.5, 1)   # the chair bumps the deck edge
+t0, t1 = B4[1], B4[2]; paperslide(t0 + 0.1, 0.5, '46631'); hitf('paper', -1, t0 + 0.12, 0.35, 0.4, 300, 4500, pre=0.02)   # A5b the proclamation unrolled
+whoosh(T['Principality4'] - 0.12, 0.3, -1, 0.45, 4000); popfx(T['Principality4'] - 0.02, 1.0, 420.0); place(thump(80, 0.25), T['Principality4'], 0.3)   # PRINCIPALITY OF SEALAND
+t0, t1 = B4[2], B4[3]; cloth(T['prince4'] - 0.08, 0.6, 0.4); popfx(T['prince4'] - 0.05, 0.6, 520.0); sparkle(T['prince4'] + 0.02, 1.0, 1568.0); steel(T['prince4'] + 0.1, 0.4, 2)   # PRINCE ROY sash
+t0, t1 = B4[3], B4[4]; cloth(T['princess4'] - 0.08, 0.6, 0.4, 1); popfx(T['princess4'] - 0.05, 0.6, 560.0); sparkle(T['princess4'] + 0.02, 1.0, 1760.0)   # PRINCESS sash
+cloth(T['princess4'] + 0.05, 0.35, 0.4, 2)   # Roy's little bow
+cue(B4[0], 'beat 4: fort bed; WINCH ratchet every 0.8 s + rope-chair creak %.2f-%.2f, chair bumps the deck; scroll unrolled; card whoosh+pop on "Principality" %.2f; sash pop + sparkle on "prince" %.2f and "princess" %.2f' % (B4[0], B4[1], T['Principality4'], T['prince4'], T['princess4']))
 
-# ---- [5] "So Dia gets a one month contract, without a proper trial."
-t0, t1 = B5[0], B5[1]; officebed(t0 - 0.05, t1 + 0.08, 1.0, 28.0); hitf('paper', -2, t0 + 0.02, 0.5, 0.45, 300, 4500, pre=0.03)   # the contract slides in
-at_('f9_sign', '818441', 0.3, T['contract5'] - 0.05, 0.75, 0.85, 400, 4500, 0.02, 0.15)   # the signature
-t0, t1 = B5[1], B5[2]; rainout(t0 - 0.05, t1 + 0.08, 1.0, 30.0)   # A6b: the empty training pitch in the rain, the stopwatch untouched
-cue(T['contract5'], 'office: contract slides on, pen signature on "contract" %.2f; empty training pitch: rain only' % T['contract5'])
+# ---- [5] "It got a flag, passports, stamps, and even its own coins."
+fortbed(B5[0] - X0, B5[2] + X0, 0.85, 40.0, 0.7, 0.7, 0.6)
+popfx(T['flag5'] - 0.03, 0.8, 500.0); flagsnap(T['flag5'], 0.3); sparkle(T['flag5'], 0.7)   # the desk flag pops up
+popfx(T['passports5'] - 0.03, 0.7, 560.0); snapbook(T['passports5'] + 0.12, 1.0); sparkle(T['passports5'], 0.6, 1760.0)   # the passport pops, snaps open
+place(thump(140, 0.08), T['stamps5'] + 0.05, 0.3); stampthump(T['stamps5'] + 0.05, 0.9); paperslide(T['stamps5'] - 0.1, 0.35, '464302')   # the stamp sheet lands
+for i in range(6): coinfx(T['coins5'] - 0.25 + i * 0.06, 0.8 if i < 3 else 0.6, i)   # coins rain onto the table, each spins down
+coinspin(T['coins5'] - 0.2, 0.8, 1.5, '485744'); coinspin(T['coins5'] - 0.05, 0.5, 1.4, '178078'); sparkle(T['coins5'] + 0.05, 0.6, 2093.0)
+cue(T['coins5'], 'beat 5: fort bed; desk flag pop + flutter on "flag" %.2f; passport pop + snap open on "passports" %.2f; stamp THUMP on "stamps" %.2f; 6 coins land %.2f-%.2f and spin down' % (T['flag5'], T['passports5'] + 0.12, T['stamps5'] + 0.05, T['coins5'] - 0.25, T['coins5'] + 0.05))
 
-# ---- [6] "Days later, against Leeds, the team's best player gets injured. And on comes Ali Dia."   (32 MIN)
-stad(B6[0] - 0.05, B6[2] + 0.05, 1.0, 0.5, 40.0)
-t0, t1 = B6[0], B6[1]; studs(t0, t1, 0.5, '879242', 0.5)
-k = 0
-while True:   # the star's dribbling touches (shots_a.js A7a: the ball's lead swings with sin((t - t0) * 7.5))
-    tt = t0 + (2 * np.pi * k + 1.5 * np.pi) / 7.5
-    if tt >= t1: break
-    touch(tt, 1.0, k); k += 1
-tI = T['injured6']; t0, t1 = B6[1], B6[2]; studs(t0, tI - 0.55, 0.5, '879242', 3.0); studs(tI - 0.55, tI - 0.05, 0.4, '813372', 0.5, 0.8)
-ouch(tI - 0.2, 1.0); bodyfall(tI - 0.05, 1.0); crowdgroan(tI, 0.8, '764106', 2.2); crowdgroan(tI + 0.1, 0.5, '619007', 1.4)
-refwhistle(tI + 0.45, 0.6)
-t0, t1 = B6[2], B6[3]; stad(t0 - 0.05, t1 + 0.1, 0.9, 0.3, 52.0); beep(T['on6'], 1.0); beep(T['on6'] + 0.6, 0.6)
-studs(T['comes6'] - 0.55, t1, 0.4, '879242', 4.0, 0.85); applause(T['Ali6'] - 0.3, t1 - T['Ali6'] + 0.3, 0.45, 1, 8.0)
-cue(tI, '32 MIN: match bed, dribbling touches, studs; star pain grunt %.2f + body fall on "injured" %.2f, crowd sigh/groan, referee whistle %.2f; LED board beep on "on" %.2f, studs + applause as he comes on' % (tI - 0.2, tI - 0.05, tI + 0.45, T['on6']))
+# ---- [6] (1968) "Then a boat came to fix a buoy nearby. His son fired warning shots to scare it away."
+t0, t1 = B6[0], B6[1]; seabed(t0 - X0, B6[3] + X0, 1.0, 50.0, 0.8)
+engine(t0 - X0, t1 + 0.05, 1.0, 5.0)   # A7a the work boat chugs up to the buoy
+buoybell(t0 + 0.4, 0.6, 0); buoybell(T['buoy6'] + 0.3, 0.5, 1)
+place(clang(410, 0.5), T['buoy6'] + 0.08, 0.12); place(knock(600, 0.08), T['buoy6'] + 0.08, 0.3)   # the boathook on the buoy
+t0, t1 = B6[1], B6[2]; SHOTS = [T['fired6'] + 0.02, min(T['shots6'] + 0.02, t1 - 0.3)]   # A7b Michael fires straight up
+fortbed(t0 - X0, t1 + X0, 0.8, 50.0, 0.8, 0.6, 0.0); engine(t0, t1 + 0.1, 0.45, 12.0)
+cloth(t0 + 0.05, 0.3, 0.35, 3)   # his arm going up
+pistol(SHOTS[0], 1.0, '163456'); pistol(SHOTS[1], 0.95, '253736'); gullscatter(SHOTS[0] + 0.05, 1.0)
+t0, t1 = B6[2], B6[3]; engine(t0 - X0, t1 + 0.1, 1.2, 20.0, 1.12)   # A7c the crew duck, the boat swings round and away (engine revved)
+place(thump(70, 0.4), t0 + 0.1, 0.4); cloth(t0 + 0.0, 0.4, 0.4, 1); buoybell(t0 + 0.5, 0.35, 2)
+at_('f0_boat', '690161', 30.0, t0 + 0.1, 0.35, t1 - t0, 60, 3500, 0.2, 0.3)   # the wake churning as it turns
+cue(SHOTS[0], 'beat 6: sea bed, work-boat engine, BUOY BELL, boathook clank on "buoy" %.2f; WARNING SHOTS (pistol crack + echo) %.2f and %.2f with GULL SCATTER; boat revs and turns away, wake' % (T['buoy6'] + 0.08, SHOTS[0], SHOTS[1]))
 
 # ---- shot timing (from shots_b.js)
-T7 = B_(7); T8 = B_(8); Tnowhere = wtj(7, 'nowhere', 0.32); THis = wtj(7, 'His', 0.43); Temb = wtj(7, 'embarrassing', 0.72)
-Tsub = wtj(8, 'substitute', 0.1); Tsubd = wtj(8, 'substituted', 0.27); TOff = wtj(8, 'Off', 0.45); T9 = B_(9)
-TTwo = wtj(9, 'Two', 0.02); Tsign = wtj(9, 'signing', 0.32); Thew = wtj(9, 'he', 0.53); Trel = wtj(9, 'released', 0.65); T10 = B_(10)
-Tnobody = wtj(10, 'nobody', 0.11); Tchecked = wtj(10, 'checked', 0.24); Tbecause = wtj(10, 'because', 0.35); Tbeing = wtj(10, 'being', 0.6); T11 = B_(11)
-Tsomeone = wtj(11, 'someone', 0.5); Tgreat = wtj(11, 'great', 0.82); T12 = B_(12)
-Tfifty = wtj(12, 'fifty', 0.09); TPeople = wtj(12, 'People', 0.57); Ttalk = wtj(12, 'talk', 0.68); T13 = B_(13)
+T7 = B_(7); Tland = wtj(7, 'land', 0.12); Tfather = wtj(7, 'father', 0.2); Ttaken = wtj(7, 'taken', 0.52); Tcourt = wtj(7, 'court', 0.7); Tshots = wtj(7, 'shots', 0.88); T8 = B_(8)
+Tthrew = wtj(8, 'threw', 0.14); Tout = wtj(8, 'out', 0.28); TThe = wtj(8, 'The', 0.36, 3); Toutside = wtj(8, 'outside', 0.47); Tso = wtj(8, 'so', 0.7); Tlaw = wtj(8, 'law', 0.82); Treach = wtj(8, 'reach', 0.9); T9 = B_(9)
+Tonly = wtj(9, 'only', 0.35); Tstr = wtj(9, 'stretched', 0.42); Tthree = wtj(9, 'three', 0.5); TThe9 = wtj(9, 'The', 0.73); Tsat = wtj(9, 'sat', 0.79); Tseven = wtj(9, 'seven', 0.92); T10 = B_(10)
+Tstr10 = wtj(10, 'stretched', 0.15); Ttw = wtj(10, 'twelve', 0.36); TBut = wtj(10, 'But', 0.5); Tstill = wtj(10, 'still', 0.68); T11 = B_(11)
+Tbuild = wtj(11, 'building', 0.08); Ttree = wtj(11, 'treehouse', 0.2); Tparents = wtj(11, 'parents', 0.39); Tfence = wtj(11, 'fence', 0.47); Ttheir = wtj(11, 'their', 0.67); Trules = wtj(11, 'rules', 0.72); Tstop = wtj(11, 'stop', 0.8); T12 = B_(12)
+Tbuy = wtj(12, 'buy', 0.13); Tand12 = wtj(12, 'and', 0.37); Tlord = wtj(12, 'lord', 0.5); Tof = wtj(12, 'of', 0.61); Tcountry = wtj(12, 'country', 0.69); Tnobody = wtj(12, 'nobody', 0.76); T13 = B_(13)
+Tgen = wtj(13, 'Genius', 0.02); Tor = wtj(13, 'or', 0.3); Tmad = wtj(13, 'mad', 0.85)
 
-# ---- [7] "He runs everywhere, and nowhere. His team mates said it was embarrassing to watch."
-stad(T7 - 0.05, T8 + 0.05, 1.0, 0.25, 60.0)
-t1a = THis - 0.1; studs(T7, t1a, 0.55, '879242', 1.5, 1.1)   # B1a: tracking him at running pace
-Tball = T7 + 0.62 * (Tnowhere - T7); kick(Tball - 0.45, 0.35, 2, 0.6); whoosh(Tball - 0.12, 0.35, -1, 0.35, 3500)   # the ball rolls past him
-crowdlaugh(Tball + 0.3, 0.4, '507983', 1.3)
-crowdgroan(t1a + 0.15, 0.55, '764106', 1.6)   # B1b: team mates' heads in hands: a sigh round the ground
-crowdgroan(Temb - 0.05, 0.75, '619007', 1.3); crowdlaugh(Temb + 0.5, 0.35, '678668', 1.2)   # B1c: fans wincing
-cue(Tball, 'beat 7: studs at running pace, far kick + ball whoosh past him %.2f, ironic laughter, sigh on "His" %.2f, crowd "oh" groan on "embarrassing" %.2f' % (Tball, t1a + 0.15, Temb - 0.05))
+# ---- [7] "Back on land, father and son were taken to court for the shots."   the Essex courtroom, a short flight down to the dock
+Tf0b = T7 + 0.35; Tf1b = min(Tf0b + 0.55, Tfather - 0.05)
+seabed(T7 - 0.1, T7 + 0.3, 0.6, 60.0, 0.3); courtbed(T7 - 0.05, T8 + X0, 1.0, 0.0); flyw(Tf0b, Tf1b, 0.8, 1)
+steps(Tf1b + 0.1, Tf1b + 0.8, 0.25, 1, 8.0)   # the usher's shoes on the boards
+paperslide(Ttaken + 0.1, 0.35, '46631'); hitf('paper', -2, Tshots - 0.2, 0.45, 0.4, 300, 4500, pre=0.03)   # B1b the judge's file; he looks up on 'shots'
+cue(Tf0b, 'FLIGHT (beat 7, into the courtroom and down to the dock) %.2f-%.2f; courtroom bed (murmur under 1.5 kHz, room tone); file pages on "taken" / "shots" %.2f' % (Tf0b, Tf1b, Tshots - 0.2))
 
-# ---- [8] "So the substitute gets substituted. Off he comes, before the final whistle."   (85 MIN)
-stad(T8 - 0.05, T9 + 0.05, 1.0, 0.3, 70.0)
-beep(Tsub, 1.0); beep(Tsub + 0.55, 0.6); studs(T8, Tsub + 0.1, 0.4, '879242', 5.0, 0.9)   # B2a: the board: 33 in red; he jogs up and stops
-hitf('cheer', '678541', Tsubd - 0.1, 0.45, 2.0, 150, 3000, pre=0.15); applause(Tsubd + 0.3, 1.6, 0.35, 0, 12.0)   # the ironic cheer
-studs(TOff - 0.05, T9, 0.3, '816995', 0.0, 0.6)   # B2b: he trudges off (slow steps)
-cue(Tsub, '85 MIN: LED board beep on "substitute" %.2f, ironic cheer + applause on "substituted" %.2f, slow trudging studs from "Off" %.2f' % (Tsub, Tsubd - 0.1, TOff))
+# ---- [8] "But the judge threw the case out. The fort was outside British waters, so British law didn't reach it."
+courtbed(T8 - X0, Tso + X0, 1.0, 10.0)
+cloth(Tthrew - 0.45, 0.35, 0.35, 2); gavel_(Tthrew, 1.1, '618138'); gavel_(Tthrew + 0.33, 0.6, '703748')   # B2a the gavel rapped on 'threw'
+paperslide(Tout - 0.05, 0.8, '46625'); whoosh(Tout + 0.1, 0.25, -1, 0.5, 4000); hitf('paper', -1, Tout + 0.75, 0.55, 0.4, 300, 4500, pre=0.02); place(thump(120, 0.1), Tout + 0.75, 0.25)   # the file flies off and lands
+cloth(Toutside - 0.3, 0.45, 0.4, 1); place(thump(160, 0.06), Toutside, 0.35); place(knock(700, 0.05), Toutside + 0.02, 0.2)   # B2b the handshake in the dock
+mapbed(Tso - X0, T9 + X0, 1.0, 0.0); whoosh(Tso, 0.3, 0, 0.8, 4000)   # B2c the map: UK LAW pushes out and stops dead at the line
+drawline(Tlaw - 0.2, Treach + 0.02 - (Tlaw - 0.2), 0.8); place(thump(85, 0.3), Treach + 0.02, 0.6); place(knock(320, 0.12), Treach + 0.02, 0.35); popfx(Treach + 0.05, 0.4, 300.0)
+cue(Tthrew, 'beat 8: courtroom; GAVEL raps on "threw" %.2f (+1); file swept off on "out" %.2f, lands %.2f; handshake on "outside" %.2f; map bed (soft sea); UK LAW arrow slides out and THUNKS against the line on "reach" %.2f' % (Tthrew, Tout, Tout + 0.75, Toutside, Treach))
 
-# ---- [9] "Two weeks after signing, he was released."   the dressing room
-dressbed(T9 - 0.1, T10 + 0.08, 1.0, 0.0)
-a, b = TTwo - 0.05, Tsign - 0.05
-for j in range(8): flips(a + (b - a) * j / 7, 0.7, 1)   # the calendar flipping 22 Nov -> 6 Dec
-at_('f9_cal', '459657', 1.0, a, 0.5, b - a + 0.1, 300, 4500, 0.02, 0.1)
-hitf('f9_tear', '487206', Tsign - 0.05, 0.9, 0.5, 200, 4500, pre=0.03)   # the contract torn in two
-Tbin = Trel + 0.3; hitf('paper', -3, Tbin, 0.5, 0.3, 300, 4500, pre=0.01); hitf('f9_bin', '464576', Tbin + 0.02, 0.4, 0.35, 80, 3500, pre=0.01); place(knock(330, 0.12), Tbin, 0.3)
-cue(Tsign, 'dressing room bed; calendar flips %.2f-%.2f, contract torn on "signing" %.2f, halves drop into the bin %.2f' % (a, b, Tsign - 0.05, Tbin))
+# ---- [9] "You see, back then, a country's waters only stretched three miles out to sea. The fort sat at about seven."
+mapbed(T9 - X0, T10 + X0, 1.0, 8.0); place(ding(880, 0.3, 0.6), T9 + 0.3, 0.06)   # the fort marker pulsing
+drawline(Tstr - 0.05, Tthree + 0.15 - Tstr, 1.0); popfx(Tthree, 0.8, 440.0); popfx(Tthree + 0.35, 0.5, 520.0)   # the 3-MILE line draws, label pops
+whoosh(Tsat - 0.1, 0.35, -1, 0.6, 4000); drawline(Tsat - 0.1, Tseven + 0.05 - Tsat + 0.1, 0.6); popfx(Tseven, 0.9, 380.0); sparkle(Tseven, 0.8, 1318.0)   # the 7 MILES arrow
+cue(Tstr, 'beat 9: map bed; 3-mile line drawing %.2f-%.2f, label pops on "three" %.2f; 7 MILES arrow grows %.2f, pop + sparkle on "seven" %.2f' % (Tstr - 0.05, Tthree + 0.1, Tthree, Tsat - 0.1, Tseven))
 
-# ---- [10] "You see, nobody checked, because who would lie about being the best player in the world?"
-officebed(T10 - 0.1, T11 + 0.08, 1.0, 40.0)
-def _inv(a, b, y):   # smooth5's inverse by bisection
-    lo, hi = a, b
-    for _ in range(40):
-        m = (lo + hi) / 2
-        if smooth5(a, b, m) < y: lo = m
-        else: hi = m
-    return (lo + hi) / 2
-taps = [_inv(Tnobody - 0.1, Tchecked + 0.25, (i + 0.5) / 4) for i in range(4)]   # shots_b.js penAt: the pen meets box i at fr = 0.5
-for j, tt in enumerate(taps): place(knock(1250 + 60 * (j % 2), 0.04), tt, 0.45); place(tick(3000.0), tt, 0.2)
-rustle_(Tbeing + 0.05, 0.45, 0.5, 2)   # B4c: the shrug
-cue(taps[0], 'office bed; four pen taps on the empty checklist %s; shrug rustle on "being" %.2f' % (', '.join('%.2f' % x for x in taps), Tbeing + 0.05))
+# ---- [10] "Britain later stretched its waters to twelve miles. But Sealand was still there, and it still is."
+mapbed(T10 - X0, TBut + X0, 1.0, 16.0); whoosh(Ttw - 0.1, 0.55, 0, Ttw + 0.12 - Tstr10 + 0.3, 4000); drawline(Tstr10 - 0.05, Ttw + 0.17 - Tstr10, 0.6)   # the 12-MILE line sweeps out past the fort
+popfx(Ttw + 0.05, 1.0, 400.0); place(thump(75, 0.3), Ttw + 0.05, 0.4)
+fortbed(TBut - X0, T11 + X0, 1.0, 50.0, 0.9, 1.2, 1.0, 1.0)   # B4b the fort today: rusty, the flag still flying
+flagsnap(Tstill - 0.1, 0.5); gull(TBut + 0.4, 0.4, 6, 1.0); slapw(TBut + 0.6, 0.5, 5)
+cue(Tstr10, 'beat 10: map: long whoosh as the 12-mile line sweeps out, pop on "twelve" %.2f; the fort today: fort bed, flag cracks on "still" %.2f, gull, wave slam' % (Ttw + 0.05, Tstill - 0.1))
 
-# ---- [11] "It's like getting a job as a pilot because someone rang up and said you were great at flying."
-cockbed(T11 - 0.1, T12 + 0.08, 1.0, 0.0)
-presses = sorted([k_ * 0.34 - 0.17 for k_ in range(int(T11 / 0.34), int(T12 / 0.34) + 2)] + [k_ * 0.42 for k_ in range(int(T11 / 0.42), int(T12 / 0.42) + 2)])
-presses = [p for p in presses if T11 + 0.05 <= p < T12 - 0.05]
-for j, p in enumerate(presses): click_(p, 0.4 + 0.15 * (j % 2), j)   # shots_b.js tapAt: each hand lands on a new button
-for j in range(3): place(knock(520, 0.06), Tsomeone + 0.4 + j * 0.81, 0.12)   # the dangling handset knocking the panel as it swings
-hitf('f9_warn', '135509', Tgreat - 0.05, 0.55, T12 - Tgreat + 0.05, 300, 4000, pre=0.01); hitf('f9_warn', '886125', Tgreat - 0.08, 0.5, 0.7, 300, 4000, pre=0.01)
-cue(Tgreat, 'cockpit bed; %d button clicks; handset knocks; warning alarm + caution chime on "great" %.2f' % (len(presses), Tgreat))
+# ---- [11] "It's like building a treehouse just past your parents' fence, and telling them their rules stop at the fence."
+gardenbed(T11 - X0, T12 + X0, 1.0, 0.0)
+HITS = [h for h in (Tbuild, Tbuild + 0.3, Ttree, Ttree + 0.28, Ttree + 0.56) if h < Tparents - 0.15]
+for j, h in enumerate(HITS): hammerhit(h, 1.0 if j % 2 == 0 else 0.8, j)   # B5a the kid nailing a board on the treehouse platform
+raps = [kk * np.pi / 9 for kk in range(int((Tfence - 0.15) * 9 / np.pi) + 1, int((Tfence + 0.55) * 9 / np.pi) + 1) if Tfence - 0.15 < kk * np.pi / 9 < Tfence + 0.55]
+for j, r_ in enumerate(raps): fencerap(r_, 0.9, j)   # B5b Dad rapping the fence top (shots_b: |sin(9t)| = 0)
+hitf('cardboard|paper', 0, Trules - 0.2, 0.5, 0.4, 200, 4500, pre=0.03); whoosh(Trules - 0.15, 0.2, -1, 0.35, 4000)   # B5c MY RULES held up on 'rules'
+cloth(Tstop - 0.1, 0.35, 0.35, 2); fencerap(Tstop + 0.05, 0.3, 3)
+cue(T11, 'beat 11: garden bed (suburban birdsong, breeze); %d hammer hits %s; %d fence raps from "fence" %.2f; MY RULES card up on "rules" %.2f' % (len(HITS), ', '.join('%.2f' % h for h in HITS), len(raps), Tfence, Trules))
 
-# ---- [12] "He played fifty three minutes in the Premier League. People still talk about them today."
-studiobed(T12 - 0.1, T13 + 0.08, 1.0, 0.0)
-whoosh(Tfifty - 0.1, 0.45, 0, 0.5, 4000); place(pop(480, 0.14), Tfifty, 0.6); place(thump(90, 0.2), Tfifty, 0.35)
-place(ding(1568, 0.3, 0.9), Tfifty + 0.08, 0.15); place(ding(2349, 0.3, 0.7), Tfifty + 0.14, 0.1)   # the 53 MINUTES sparkle
-airkick(Tfifty + 0.9, 0.25)   # the replay of the air kick on the wall (quiet)
-crowdlaugh(Ttalk - 0.25, 0.55, '678668', 1.6); crowdlaugh(Ttalk + 0.35, 0.35, '588394', 1.4)   # the presenters crack up
-cue(Tfifty, 'TV studio bed; whoosh + POP + sparkle for "53 MINUTES" on "fifty" %.2f, replay swish, laughter on "talk" %.2f' % (Tfifty, Ttalk - 0.25))
+# ---- [12] "Today you can buy a Sealand title online, and become a lord or lady of a country nobody recognises."
+Tg0 = T12 + 0.08; Tg1 = min(Tg0 + 0.5, Tbuy - 0.3)
+gardenbed(T12 - 0.1, Tg0 + 0.2, 0.5, 20.0); kitchenbed(T12 - 0.05, T13 + X0, 1.0, 0.0); flyw(Tg0, Tg1, 0.8, 0)
+popfx(Tg1 - 0.05, 0.6, 520.0); mclick(Tbuy, 1.0); place(tick(2600.0), Tbuy, 0.2); sparkle(Tbuy + 0.03, 0.6, 2093.0)   # the shop card; she clicks BUY
+at_('f0_printer', '595071', 0.5, Tlord - 0.55, 0.7, 1.1, 150, 4500, 0.05, 0.25); paperslide(Tlord - 0.05, 0.4, '464302')   # the printer whirrs, the certificate slides out on 'lord'
+hitf('paper', -1, Tlord + 0.35, 0.45, 0.4, 300, 4500, pre=0.03)   # she grabs it
+hitf('paper', -3, Tcountry - 0.15, 0.5, 0.35, 300, 4500, pre=0.03); place(knock(900, 0.04), Tcountry, 0.15); sparkle(Tcountry, 0.7, 1568.0)   # the paper crown lands on 'country'
+popfx(Tnobody + 0.1, 0.6, 460.0)   # the "?"
+cue(Tbuy, 'FLIGHT (beat 12, into the kitchen) %.2f-%.2f; kitchen bed; shop card pop; mouse CLICK on "buy" %.2f + sparkle; printer whirr + paper slide on "lord" %.2f; crown rustle + sparkle on "country" %.2f; "?" pop' % (Tg0, Tg1, Tbuy, Tlord, Tcountry))
 
-# ---- [13] CTA "Would you have let him on the pitch?"  back on the 1996 pitch: he turns to the lens, held to the end
-stad(T13 - 0.1, D_ + 0.4, 0.85, 0.0, 90.0); rustle_(T13 + 0.15, 0.3, 0.5, 4); studs(T13 + 0.15, T13 + 0.6, 0.2, '813372', 1.2)
-cue(T13, 'CTA: quiet stadium bed (cheer 0), he turns to the lens (cloth + a step), to the end')
+# ---- [13] CTA "Genius, or totally mad?"   Roy on the fort deck at sunset by the flag, turning to the lens; held to the end
+fortbed(T13 - 0.1, D_ + 0.4, 0.9, 70.0, 0.6, 0.6, 0.8, 0.7)   # gentle waves and gulls
+cloth(T13 + 0.1, 0.35, 0.5, 4); steel(T13 + 0.3, 0.45, 3); steel(T13 + 0.75, 0.35, 4); gull(Tor + 0.1, 0.35, 7, 1.0)
+cue(T13, 'CTA: fort at sunset: gentle waves, gulls, soft flag; he turns to the lens (cloth + two steel steps), to the end')
+
 fx[int(D_ * SR):] = 0
 print('cues:'); [print(f'  {t:6.2f}  {s}') for t, s in sorted(CUES)]
 
