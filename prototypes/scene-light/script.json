@@ -1,0 +1,14 @@
+{
+ "title": "Scene-lit characters test (lightning seven times)",
+ "style": "set3d", "look": "ricks", "narrator_engine": "chatterbox",
+ "voices": { "narrator": "am_michael" },
+ "speed": 1.2, "cb_speed": 1.2, "tail": 0.3, "music": { "mood": "none" },
+ "beats": [
+  { "id": "seven", "hold": 0.05, "lines": [ { "text": "Lightning hit this man seven times." } ] },
+  { "id": "hair", "hold": 0.05, "lines": [ { "text": "The fourth one set his hair on fire." } ] },
+  { "id": "can", "hold": 0.05, "lines": [ { "text": "So he started keeping a can of water in his truck." } ] },
+  { "id": "five", "hold": 0.05, "lines": [ { "text": "Then came number five." } ] }
+ ],
+ "experiment": { "vars": { "look": "ricks", "character_light": "scene_lit", "number": "repeated_act" },
+  "facts": [ { "claim": "Roy Sullivan, Shenandoah park ranger, struck seven times 1942-1977; the 1972 strike set his hair on fire, he then kept a can of water in his truck and used it after the 1973 strike", "source": "Guinness World Records; Wikipedia 'Roy Sullivan' (re-check at an original source before a full Short)" } ] }
+}
