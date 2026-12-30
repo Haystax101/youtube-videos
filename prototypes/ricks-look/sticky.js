@@ -688,7 +688,7 @@ export function makeSticky(THREE, spec = {}) {
       if (name === 'walk' || name === 'run') {   // chars 3.4: scissoring legs along the travel direction, planted feet, bob lowest at contact
         const run = name === 'run', SL = o.step || (run ? 0.75 : 0.5), A = SL / 2, dir = o.dir || 0, dx = Math.sin(dir), dz = Math.cos(dir);
         const a = o.dist !== undefined ? Math.PI * o.dist / SL + ph : t * (run ? 10.4 : 8.2) * (o.speed || 1) + ph;   // 11.5 f per step in place
-        const pass = Math.abs(Math.cos(a));
+        const ca = Math.abs(Math.cos(a)), sb = api.softBob || 0, pass = sb ? (Math.hypot(ca, sb) - sb) / (Math.hypot(1, sb) - sb) : ca;   // api.softBob (0.5): rounds the one-frame jolt at each footfall (qa.py flicker)
         body.position.y = (run ? -0.06 : -0.045) + pass * (run ? 0.09 : 0.06);              // 3.5 % H, lowest at contact
         const lean = (run ? 0.10 : 0.02) + 0.08 * (1 - pass);                              // lean cycles ~1 -> 6 deg toward travel
         body.rotation.set(lean * dz, 0, -lean * dx + Math.sin(a) * 0.035);

@@ -28,6 +28,7 @@ jobs:
       ep: ${{ steps.ep.outputs.ep }}
       total: ${{ steps.ep.outputs.total }}
       local: ${{ steps.ep.outputs.local }}
+      workers: ${{ steps.ep.outputs.workers }}
     steps:
       - uses: actions/checkout@v4
       - id: ep
@@ -42,6 +43,9 @@ jobs:
           # optional "local: L" line: a Claude session renders L extra parts on its own machine, so the
           # video is split 8+L ways; each runner publishes its chunks and the session joins everything
           L=$(grep -oP '^local:\s*\K[0-9]+' render-set-request.txt || echo 0); [ -n "$INPUT_EP" ] && L=0
+          # optional "workers: N" line (default 4): a heavy page runs out of memory with 4 browsers on one 16 GB runner
+          W=$(grep -oP '^workers:\s*\K[1-4]$' render-set-request.txt || echo 4); [ -n "$INPUT_EP" ] && W=4
+          echo "workers=$W" >> "$GITHUB_OUTPUT"
           echo "local=$L" >> "$GITHUB_OUTPUT"; echo "total=$(( PARTS + L ))" >> "$GITHUB_OUTPUT"
 
   render:
@@ -85,7 +89,7 @@ jobs:
       - name: Render my chunks
         env:
           EP: ${{ needs.plan.outputs.ep }}
-        run: node pipeline/render_set.cjs "$EP" --part ${{ matrix.part }}/${{ needs.plan.outputs.total }} --workers 4
+        run: node pipeline/render_set.cjs "$EP" --part ${{ matrix.part }}/${{ needs.plan.outputs.total }} --workers ${{ needs.plan.outputs.workers }}
       - name: Publish my chunks (split with a local machine)
         if: needs.plan.outputs.local != '0'
         env:

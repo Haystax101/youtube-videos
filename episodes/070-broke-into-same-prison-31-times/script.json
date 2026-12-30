@@ -1,0 +1,230 @@
+{
+ "title": "He Broke Into The Same Prison 31 Times",
+ "channel": "moss_films",
+ "fiction": true,
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "zonos",
+ "voices": {
+  "narrator": "Jett",
+  "guard": {
+   "design": "A huge, furious prison guard, very deep gravelly booming voice, roaring"
+  },
+  "governor": {
+   "design": "A very posh elderly woman, shrill and hysterical, outraged, shrieking"
+  },
+  "twin": {
+   "design": "A cheeky, theatrical young man with a bright high voice, over-excited, shouting happily"
+  }
+ },
+ "speed": 1.2,
+ "cb_speed": 1.2,
+ "tail": 0.1,
+ "music": {
+  "mood": "none"
+ },
+ "pronounce": {},
+ "label": "BREAK-IN *1*",
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "This man has broken into the same prison thirty-one times. And every single time, the guards throw him straight back out."
+    }
+   ],
+   "label": "BREAK-IN *1*",
+   "hook": true
+  },
+  {
+   "id": "why",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "He never steals a thing. And he won't tell anyone why he does it."
+    }
+   ]
+  },
+  {
+   "id": "catapult",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "First, he builds a giant catapult, and fires himself right over the wall."
+    },
+    {
+     "speaker": "twin",
+     "text": "Good morning, gentlemen!",
+     "style": "cheerful, shouting with joy",
+     "cb_exaggeration": 0.7
+    }
+   ],
+   "label": "BREAK-IN *1*"
+  },
+  {
+   "id": "van",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then he hides in the laundry van, under a mountain of dirty socks."
+    },
+    {
+     "speaker": "guard",
+     "text": "Get out of my prison!",
+     "style": "furious, roaring",
+     "cb_exaggeration": 0.7
+    }
+   ],
+   "label": "BREAK-IN *2*"
+  },
+  {
+   "id": "balloon",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then he floats in by hot air balloon, and lands on the governor's birthday cake."
+    },
+    {
+     "speaker": "governor",
+     "text": "That was my cake!",
+     "style": "shrieking with outrage",
+     "cb_exaggeration": 0.7
+    }
+   ],
+   "label": "BREAK-IN *3*"
+  },
+  {
+   "id": "bored",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "By break-in number twenty, the guards don't even look at his face. They just grab the man in the yellow jumper, and out he goes."
+    }
+   ],
+   "label": "BREAK-IN *20*"
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So why does he keep coming back?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, his twin brother is locked up inside, in cell number nine."
+    }
+   ],
+   "label": "CELL *9*"
+  },
+  {
+   "id": "swap",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So on break-in number thirty-one, he climbs in through the window, and the two of them swap clothes."
+    }
+   ],
+   "label": "BREAK-IN *31*"
+  },
+  {
+   "id": "caught",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then his brother walks up to the guards in the yellow jumper, and puts his hands in the air."
+    },
+    {
+     "speaker": "twin",
+     "text": "Oh no! You've caught me again!",
+     "style": "hammy, terrible over-acting, delighted",
+     "cb_exaggeration": 0.7
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like training a dog. He's spent thirty visits teaching them to throw out a yellow jumper. So they do."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "By morning, the governor finds the wrong man in cell number nine. But he's not a prisoner, so she can't keep him."
+    },
+    {
+     "speaker": "governor",
+     "text": "Throw him out!",
+     "style": "shrieking with rage",
+     "cb_exaggeration": 0.7
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So, would you do that for your brother?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "music": "none",
+   "sound": "sfx_only",
+   "idea_format": "counted_absurd_act",
+   "story_truth": "fiction",
+   "title_number": "counted_act",
+   "open_action": "action_0_5s",
+   "ending_form": "cta_question",
+   "narrator": "zonos_jett",
+   "format": "no_gary",
+   "premise": "made_up",
+   "look": "ricks",
+   "finish": "studio",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "length": "as_needed",
+   "ending_cta": "would_you",
+   "speed": 1.2,
+   "hook_form": "statement",
+   "title_form": "story",
+   "character": "flat",
+   "channel": "moss_films",
+   "words": 229,
+   "length_s": 0,
+   "quiet_pct": 0
+  },
+  "ending_cta": "would_you",
+  "openings_considered": [
+   "This man has broken into the same prison thirty-one times. And every single time, the guards throw him straight back out. (chosen: the opening george saw with the idea, 29 Dec)",
+   "Most people try to get out of prison. This man keeps breaking in.",
+   "This man just fired himself over a prison wall, and he's not a prisoner."
+  ],
+  "hypothesis": "Second made-up story, first Moss Films Short with the studio finish and Jett: one absurd act counted on screen, a reason held until the middle, a twin swap and a twist that turns the number round.",
+  "scores": {
+   "fact": 4,
+   "arc": 5,
+   "hook": 5,
+   "pace": 5,
+   "craft": 4
+  },
+  "facts": []
+ }
+}

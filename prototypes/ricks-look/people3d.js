@@ -34,13 +34,16 @@ export async function load(THREE, names) {
 const CLIPS = { idle: 'idle', sway: 'idle2', attention: 'breathe', walk: 'walk', run: 'run', sit: 'sit', sitHold: 'sit', row: 'sit', kneel: 'crouch', cheer: 'cheer', shrug: 'shrug', wave: 'wave', chin: 'think', slump: 'idle2', talk: 'talk', laugh: 'laugh', clap: 'clap' };
 const HANDS = new Set(['raise', 'drink', 'point', 'offer', 'signPoint', 'lean', 'pointup', 'hold', 'hips', 'head', 'brow', 'grab', 'throw', 'clutch', 'sword', 'climb', 'telescope', 'toast', 'salute', 'slam', 'wag', 'gavel', 'row', 'sitHold', 'broom', 'wash', 'wrap', 'cover', 'stop']);
 const lr = (k, v, w = v) => ({ [k + 'Left']: v, [k + 'Right']: w }), mix = (...a) => Object.assign({}, ...a);
+// Smiles (george, 29 Dec 2026: "mouths look strange when smiling"): on these models CheekSquint, MouthStretch and MouthUpperUp pull the corners DOWN,
+// and MouthSmile only lifts the lip. The corners go up with MouthPress and a negative MouthFrown. Look at prototypes/smile-test/people.html after any change.
+const smile = (s, press, up, side = 1) => mix(lr('MouthSmile', s, s * side), lr('MouthPress', press, press * side), lr('MouthFrown', -up, -up * side));
 export const FACES = {
   neutral: {}, focus: mix(lr('BrowDown', 0.75), lr('EyeSquint', 0.45), lr('MouthPress', 0.4)),
   grit: mix(lr('BrowDown', 1), lr('NoseSneer', 0.6), lr('MouthStretch', 0.8), lr('MouthUpperUp', 0.45), lr('MouthLowerDown', 0.6), lr('EyeSquint', 0.5)),
-  happy: mix(lr('MouthSmile', 0.85), lr('CheekSquint', 0.5), { BrowInnerUp: 0.25 }), kind: mix(lr('MouthSmile', 0.55), { BrowInnerUp: 0.35 }),
-  grin: mix(lr('MouthSmile', 1.1), lr('MouthUpperUp', 0.3), lr('MouthLowerDown', 0.3), lr('CheekSquint', 0.7), lr('BrowOuterUp', 0.3), { JawOpen: 0.1 }),
-  laugh: mix(lr('MouthSmile', 1.1), lr('CheekSquint', 0.9), lr('EyeSquint', 0.7), lr('MouthUpperUp', 0.35), { JawOpen: 0.5, BrowInnerUp: 0.3 }),
-  smug: mix(lr('MouthSmile', 0.95, 0.3), lr('BrowOuterUp', 0, 0.8), lr('EyeSquint', 0.4), lr('BrowDown', 0.3, 0)),
+  happy: mix(smile(0.65, 0.4, 0.55), lr('EyeSquint', 0.25), lr('MouthLowerDown', 0.12), lr('BrowOuterUp', 0.2)), kind: mix(smile(0.45, 0.35, 0.38), lr('EyeSquint', 0.15), { BrowInnerUp: 0.12 }),
+  grin: mix(smile(0.8, 0.2, 0.85), lr('MouthUpperUp', 0.28), lr('MouthLowerDown', 0.25), lr('EyeSquint', 0.35), lr('BrowOuterUp', 0.3), { JawOpen: 0.1 }),
+  laugh: mix(smile(0.9, 0.1, 0.95), lr('EyeSquint', 0.7), lr('MouthUpperUp', 0.25), lr('BrowOuterUp', 0.3), { JawOpen: 0.36 }),
+  smug: mix(smile(0.75, 0.6, 0.6, 0.2), lr('BrowOuterUp', 0, 0.8), lr('EyeSquint', 0.4), lr('BrowDown', 0.3, 0)),
   sceptical: mix(lr('BrowDown', 0.9, 0), lr('BrowOuterUp', 0, 1.1), lr('MouthFrown', 0.5), lr('MouthPress', 0.4), { MouthLeft: 0.3 }),
   surprised: mix(lr('BrowOuterUp', 1), lr('EyeWide', 1), { BrowInnerUp: 1, JawOpen: 0.38, MouthFunnel: 0.25 }), shock: mix(lr('BrowOuterUp', 1.1), lr('EyeWide', 1.2), { BrowInnerUp: 1.1, JawOpen: 0.75 }),
   worried: mix(lr('MouthFrown', 0.7), lr('EyeWide', 0.4), lr('MouthStretch', 0.4), { BrowInnerUp: 1.2 }), sad: mix(lr('MouthFrown', 1), lr('EyeSquint', 0.3), { BrowInnerUp: 1.2, MouthPucker: 0.15 }),
@@ -100,7 +103,9 @@ export function person(THREE, puppet, name, spec = {}) {
     // blinks every 2-5 s, small eye darts, and a breath of brow movement: a still face reads as a mannequin
     const slot = Math.floor((t + seed * 1.37) / 3), at = (slot + 0.2 + 0.6 * h01(slot + seed * 7.7)) * 3 - seed * 1.37, bl = clamp(1 - Math.abs(t - at) / 0.085); if (bl > 0) for (const s of ['Left', 'Right']) w['EyeBlink' + s] = Math.max(w['EyeBlink' + s] || 0, bl);
     const gs = Math.floor(t / 1.3 + seed), gx = (h01(gs * 1.9 + seed) - 0.5) * 0.5; w[gx > 0 ? 'EyeLookOutLeft' : 'EyeLookInLeft'] = Math.abs(gx); w[gx > 0 ? 'EyeLookInRight' : 'EyeLookOutRight'] = Math.abs(gx); w.BrowInnerUp = (w.BrowInnerUp || 0) + 0.08 + 0.08 * Math.sin(t * 1.1 + seed);
-    if (lvl > 0.03) { const r = h01(Math.floor(t * 9) + seed); w.JawOpen = Math.max((w.JawOpen || 0) * 0.5, lvl * 0.55); if (r < 0.35) w.MouthFunnel = lvl * 0.7; else if (r < 0.6) for (const s of ['Left', 'Right']) w['MouthStretch' + s] = lvl * 0.5; for (const s of ['Left', 'Right']) w['MouthLowerDown' + s] = Math.max(w['MouthLowerDown' + s] || 0, lvl * 0.4); }
+    if (lvl > 0.03) { const joy = clamp(-1.6 * ((w.MouthFrownLeft || 0) + (w.MouthFrownRight || 0)) / 2);   // someone smiling keeps the corners up and shows the top teeth while they talk
+      const r = h01(Math.floor(t * 9) + seed); w.JawOpen = Math.max((w.JawOpen || 0) * 0.5, lvl * (0.55 - 0.18 * joy)); if (r < 0.35) w.MouthFunnel = lvl * 0.7 * (1 - 0.7 * joy); else if (r < 0.6) for (const s of ['Left', 'Right']) w['MouthStretch' + s] = lvl * 0.5 * (1 - joy);
+      for (const s of ['Left', 'Right']) { w['MouthLowerDown' + s] = Math.max(w['MouthLowerDown' + s] || 0, lvl * 0.4 * (1 - 0.5 * joy)); w['MouthUpperUp' + s] = Math.max(w['MouthUpperUp' + s] || 0, lvl * 0.22 * joy); w['MouthPress' + s] = (w['MouthPress' + s] || 0) * (1 - 0.7 * lvl); } }
     for (const f of faces) for (const [n, i] of Object.entries(f.morphTargetDictionary)) f.morphTargetInfluences[i] = n.startsWith('EyeLook') || n.startsWith('EyeBlink') ? clamp(w[n] || 0) : Math.min(1.5, (w[n] || 0) * GAIN); }
   // the whole pose from the puppet's state; runs in place()/walkTo() and again in setLight() (shots bend the body after place)
   function solve(st) { const { cam, pose, t, o, mv } = st, b = puppet.body.rotation;

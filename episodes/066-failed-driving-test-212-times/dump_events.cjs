@@ -1,0 +1,4 @@
+// node dump_events.cjs -> events.json: when each shot starts, when each impact lands and when the roof sign flips (mixep.py puts the sound there)
+const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const src = fs.readFileSync(path.join(__dirname, 'rend.cjs'), 'utf8').replace(/if \(mode === 'shots'\) \{[^\n]*/, "if (mode === 'events') { const w = await open(); const E = await w.p.evaluate(() => window.EVENTS); fs.writeFileSync(path.join(__dirname, 'events.json'), JSON.stringify(E)); console.log(E.shots.length, 'shots', E.kicks.length, 'impacts'); await w.b.close(); server.close(); return; }");
+const tmp = path.join(__dirname, '.ev.cjs'); fs.writeFileSync(tmp, src); try { execFileSync('node', [tmp, 'events'], { stdio: 'inherit', env: { ...process.env, PAGE: 'drive.html' } }); } finally { fs.unlinkSync(tmp); }
