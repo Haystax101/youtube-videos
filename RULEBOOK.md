@@ -96,6 +96,8 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
   `prototypes/ricks-look/README.md`). A Short already being built keeps its light.
 - **Camera height:** between knee and head by default, below the knee for moving vehicles. In seats and vehicles, part of the set passes in front of the body.
 - **Every narrated action gets its own shot of it happening**, face toward the camera, nothing in the way, people big in frame (4 Dec).
+- **One shot is built as the thumbnail** (30 Dec): one big face with a strong expression, the story's odd object beside it, both clear at phone size, nothing blurred
+  or half off the frame, and the picture and title tell the story together. Hold it still enough for a sharp frame. Mark it in the shot plan before building.
 - **Characters move all the time** and act; they never stand like statues.
 - **Camera:** glides between subjects, 5-frame crossfades for a new time or place, snap zooms on key words. No whip cuts, ever *(check)*. **Blurred
   flights** between connected places are approved "if careful": a few per Short, at least 0.5 s, under 30 degrees of turn, then hold on the action.
@@ -117,7 +119,12 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
   "Sources:", the disclaimers above, and the credits from `A.creditLines()` plus, by hand, those of models baked into a set.
   `python3 tools/check_rules.py EP --notes NOTE.md` checks it.
 - **Title:** a stranger gets the story from it alone, in plain words, and it holds every slug word so the upload links itself. Never name a podcast in it.
-- **Never generate thumbnails.** If one is needed, give three layout-only prompts based on real winners in the niche.
+  Keep it short, about 5-9 words, and where the story allows put two things together that don't belong ("He Paid For Planes With Puddings", george's own, 30 Dec).
+- **Thumbnail: a clean still from the video, with every Short** (george, 30 Dec: "thumbnail and title is important as on the main feed shorts appear and people
+  have to choose to watch them or not") *(check: FAIL from `episodes/075` and `episodes/dark/032`)*. Left alone, YouTube picks a frame with half a caption on it.
+  Render it with `tools/thumb_still.cjs` (no caption word), save it as `/mnt/project-files/gary-tries-it/thumbnails/NNN-slug-thumbnail.jpg` (`sluth-NNN-...` for
+  Sluth), and put a `**Thumbnail:**` line in the note. george uploads it in YouTube Studio: Content, the Short, Edit, Thumbnail, Upload. It can be changed later.
+- **Never generate thumbnails** with an image model or as a separate design. For a long-form, give three layout-only prompts based on real winners in the niche.
 - **Storage:** after delivering, delete the oldest video of that channel that is already POSTED (check the channel), and keep its note. Never delete an unposted one.
 
 ## 9. World of How and Moss Films

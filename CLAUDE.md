@@ -40,7 +40,8 @@ A Short that is already being built finishes under the rules it started with; th
    `RENDER_GL=swiftshader node pipeline/render_set.cjs EP --workers 3`; `--redo A-B` re-renders only those seconds.
 9. **Quality gate:** `qa-video` skill. Fix every FAIL, look at every WARN.
 10. **Log and push:** a row in `episodes/LOG.md`; commit script, timeline and code to `main`, never .mp4 or .wav. Push often: unpushed work dies with the machine.
-11. **Deliver:** `/mnt/project-files/gary-tries-it/NNN-slug.mp4` plus `NNN-slug-upload.md`, checked with `python3 tools/check_rules.py EP --notes NOTE.md`. Post them
+11. **Deliver:** `/mnt/project-files/gary-tries-it/NNN-slug.mp4` plus `NNN-slug-upload.md` and the thumbnail (`node tools/thumb_still.cjs EP SECONDS --save FILE.jpg`),
+    checked with `python3 tools/check_rules.py EP --notes NOTE.md`. Post them
     to george in upload order, each with its account and slot. Then the storage rule. Upload by API only if `YT_UPLOAD_ENABLED=1`.
 
 ## Daily Short: Sluth (channel id UCJZDiv9Ym9TY-hrdy9yzTXg)
