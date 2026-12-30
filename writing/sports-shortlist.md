@@ -20,6 +20,14 @@ one plain sentence (RULEBOOK.md section 3); one question is held to the end. Bes
 Reserves: Disco Demolition Night 1979 (Wikipedia; NYT 2009), the 1919 Stanley Cup with no winner (SI 2017; Boston Globe 2020).
 Used already: 040 longest baseball game, 043 baseball rubbing mud, 044 3,100-mile race, 045 Plante's goalie mask, 050 the 1904 Olympic marathon, 051 Barbados v Grenada own goal.
 
+## FOLLOW-UPS FIRST (30 Dec): 055 "He Paid For Planes With Puddings" hit 2,702 views in 16 h (normal ~1.3k)
+Same kind of story (an ordinary shopper buys a cheap everyday thing in bulk to win something huge), each with a new twist. Check every source before scripting.
+| # | Story | Opening line (draft) | Question held | Sources to check |
+|---|---|---|---|---|
+| F1 | US Mint dollar coins bought by credit card for air miles, 2008-2011 | "This man bought a million dollars of coins, just to put them straight back in the bank." | Why didn't he lose money? (the Mint shipped coins free at face value; card points paid for flights; the Mint ended direct shipping in 2011) | NPR Planet Money 2011; US Mint statement July 2011; WSJ 2011 |
+| F2 | One red paperclip traded up to a house, 2006 (Canada) | "This man swapped one red paperclip, again and again, until he owned a house." | How? (14 trades in a year: pen, doorknob, stove... a film role; the town of Kipling gave him a house) | Kyle MacDonald, One Red Paperclip (2007); BBC News 2006; CBC 2006 |
+| F3 | Pizza for life for a logo tattoo, Russia 2018 | "This pizza shop promised free pizza for a hundred years, to anyone with its tattoo." | How fast did it end? (hundreds got tattoos within days; the offer was capped at 350 people and stopped) | BBC News 4 Sep 2018; The Guardian 2018. No real logo on screen. |
+
 ## Repeat-number stories (29 Dec, george: "find facts which have numbers like this"; one strange act repeated a surprising number of times). Tag experiment.vars.number_kind = "repeat_count". Q12 goes next after 061.
 | # | Story | Opening line (draft) | Question held | Sources |
 |---|---|---|---|---|
