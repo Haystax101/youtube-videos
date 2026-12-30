@@ -115,22 +115,38 @@ const putBook = (o) => { showAt(BOOK, BK, 0, 0, 0, BOOKS); BOOK.userData.set(o);
     putBook({ stamp: t < im + 0.22 ? 0 : ease(im + 0.22, im + 0.4, t) * (1 + 0 * k), q: t < im });
     pose(OFFI, OFFP, 0, 'idle', ex, t, { lean: 0.2, nod: 0.1, dy: 0.012 * Math.sin(t * 6) - 0.03 * bump(t, [im], 0.2), R: grip, L: bookW(-0.12, 0.03, 0.12) });
     const h = hand(OFFI, 'r'); showAt(STAMP, h.clone().sub(V(0, 0.13 * BOOKS * 0.8, 0)), 0, 0.2, 0, BOOKS * 0.8); };
-  shot(a, 'room', camT(a, (t) => arcC(OW, t, a, b, [OM.official.x, 1.35, OM.official.z + 0.3], [OM.official.x - 0.55, 1.55, 1.5], 0.24, 0.2, { fov: 38 }), 'ms'), (u, t) => { OFF.userData.update(t); stampDo(t, [[-9, 'stern'], [a + 0.7, 'angry']]); }, O({ place: 'b_office', xf: true, focusOn: OFFI }));
+  // the angry face (with its steam puff) waits for the cut to the insert, so it never pops mid-shot
+  shot(a, 'room', camT(a, (t) => arcC(OW, t, a, b, [OM.official.x, 1.35, OM.official.z + 0.3], [OM.official.x - 0.55, 1.55, 1.5], 0.24, 0.2, { fov: 38 }), 'ms'), (u, t) => { OFF.userData.update(t); stampDo(t, [[-9, 'stern']]); }, O({ place: 'b_office', xf: true, focusOn: OFFI }));
   shot(b, 'room', camT(b, (t) => arcC(OW, t, b, z, [OM.book.x + 0.17, OM.book.y, OM.book.z - 0.04], [OM.book.x + 0.4, OM.book.y + 1.05, OM.book.z + 0.4], -0.2, 0.16, { fov: 36 }), 'cu'), (u, t) => { OFF.userData.update(t); stampDo(t, [[-9, 'angry'], [im + 0.3, 'smug']]); }, O({ place: 'b_office', dofType: 'cu' }));
   fx(im + 0.02, 'impact', () => bookW(0.11, 0.03, 0.03), 0.35); }
 
 // ================================================================ [10] the race walk
 { const a = TB(10) - 0.05, b = wt(10, 'wrote', 0.4) - 0.05, z = TB(11) - 0.05, sp = wt(10, 'allowed', 0.75) - 0.2, rq = wt(10, 'run', 0.95);
-  const v = 2.4, lane = [-2.45, -1.23, -2.45], x0 = [-1.2, -3.6, -5.4], wx = (i, t) => x0[i] + v * (t - a);
+  const v = 1.8, lane = [-2.45, -1.23, -2.45], x0 = [-1.2, -3.6, -5.4], wx = (i, t) => x0[i] + v * (t - a);
   // walkers: walkTo over the whole beat (positions a pure function of t); the leader sprints from sp
-  const lead = (t) => t < sp ? wx(0, t) : wx(0, sp) + v * (t - sp) + 2.6 * Math.pow(Math.max(0, t - sp), 1.6);
-  // walkTo eases its fraction: feed it the inverse of smoothstep so the walk runs at the speed of xA(t); its stride follows the distance walked
-  const lin = (f) => 0.5 - Math.sin(Math.asin(1 - 2 * clamp(f, 1e-4, 1 - 1e-4)) / 3);
-  const walkers = (t, on = [0, 1, 2]) => { for (const i of on) { const run = i === 0 && t > sp, xf = (q) => (i === 0 ? lead(q) : wx(i, q)), x0 = xf(a - 0.1), x1 = xf(z + 0.4);
-      WALK[i].walkTo(cam, TW(x0, 0, lane[i]), TW(x1, 0, lane[i]), lin((xf(t) - x0) / (x1 - x0)), 0, 1, PI / 2, 'walk', E(run ? [[-9, 'grin']] : [[-9, 'focus']]), t, { run, speed: run ? 1.6 : 1.25 }); } };
+  const lead = (t) => t < sp ? wx(0, t) : wx(0, sp) + v * (t - sp) + 2.0 * Math.pow(Math.max(0, t - sp), 1.6);
+  // gait (people3d walkTo): clip phase = distance / (clip travel * stride), and stride comes from pace(), which measures the speed
+  // ONCE per (a, b, u0, u1) key from the first two calls a page happens to make. With a non-linear u that made the stride
+  // depend on which frame a render chunk started on (the 55.9 s pop on GitHub). So every walkTo below is primed first with two
+  // fixed calls that set its pace to the true speed, whatever frame comes first. The leader's sprint is its own run segment whose
+  // start point is chosen so the run clip enters at the same cycle fraction the walk clip has reached at sp.
+  const lin = (f) => 0.5 - Math.sin(Math.asin(1 - 2 * clamp(f, 1e-4, 1 - 1e-4)) / 3);   // inverse smoothstep: walkTo eases u
+  const CYW = 1.214, CYR = 2.1118, VR = 4.0, stW = Math.max(1, v / 1.5), stR = Math.max(1, VR / 3.2);
+  const xs = lead(sp), xe = xs + 0.8;   // the walk segment runs past sp so its end fade never shows
+  const frac = (q) => q - Math.floor(q), fW = frac((xs - (lead(a - 0.4))) / (CYW * stW)), xr0 = xs - CYR * stR * (fW + (fW < 0.4 ? 1 : 0));
+  const seg = (c, A_, B_, x, vel, run, ry, ex, t) => { const D = A_.distanceTo(B_), d = 0.01 * vel / D;
+    c.walkTo(cam, A_, B_, 0.5, 0, 1, ry, 'walk', ex, -1000, { run }); c.walkTo(cam, A_, B_, 0.5 + d, 0, 1, ry, 'walk', ex, -999.99, { run });
+    c.walkTo(cam, A_, B_, lin(x), 0, 1, ry, 'walk', ex, t, { run }); };
+  const walkers = (t, on = [0, 1, 2]) => { for (const i of on) {
+      if (i === 0) { const x0 = lead(a - 0.4), x1 = lead(z + 0.4);
+        if (t < sp) seg(WALK[0], TW(x0, 0, lane[0]), TW(xe, 0, lane[0]), (lead(t) - x0) / (xe - x0), v, false, PI / 2, E([[-9, 'focus']]), t);
+        else seg(WALK[0], TW(xr0, 0, lane[0]), TW(x1, 0, lane[0]), (lead(t) - xr0) / (x1 - xr0), VR, true, PI / 2, E([[-9, 'grin']]), t); }
+      else { const x0 = wx(i, a - 0.4), x1 = wx(i, z + 0.4); seg(WALK[i], TW(x0, 0, lane[i]), TW(x1, 0, lane[i]), (wx(i, t) - x0) / (x1 - x0), v, false, PI / 2, E([[-9, 'focus']]), t); } } };
   shot(a, 'day', camT(a, (t) => { const x = wx(0, t) + 0.1; return { p: TW(x + 0.5, 1.35, 2.2), l: TW(x, 1.15, -2.2), fov: 40 }; }, 'ms'), (u, t) => { walkers(t); }, O({ place: 'b_track', xf: true, live: 0, focusOn: WALK[0] }));
-  const jx = wx(0, b) + 4.8; const JP = TW(jx, 0, -4.45);
-  shot(b, 'day', camT(b, (t) => arcC(TW, t, b, z, [jx - 0.15, 1.2, -2.6], [jx - 0.4, 1.45, 3.2], 0.16, 0.14, { fov: 38 }), 'ms'), (u, t) => {
+  const jx = lead(rq - 0.45) + 0.5;   // the sprinter passes the judge just before 'run'
+  // the camera rides with the leader (walk, then the sprint), then settles on the judge for the paddle
+  const cxB = (t) => lerp(lead(t) + 0.4, jx + 0.1 + 0.6 * (t - rq), ease(rq - 0.75, rq - 0.25, t)); const JP = TW(jx, 0, -4.45);
+  shot(b, 'day', camT(b, (t) => ({ p: TW(cxB(t) - 0.3, 1.4, 3.0), l: TW(cxB(t), 1.15, -2.6), fov: 38 }), 'ms'), (u, t) => {
     walkers(t); const up = ease(rq - 0.3, rq, t), look = ease(sp, sp + 0.5, t);
     pose(JUDGE, JP, 0.15 - 0.6 * look, 'idle', [[-9, 'focus'], [sp + 0.2, 'surprised'], [rq - 0.2, 'sceptical']], t, { tilt: 0.08 * Math.sin(t * 4) + 0.1 * up, dy: 0.01 * Math.sin(t * 6), R: TW(jx + 0.3, lerp(0.95, 1.95, up), -4.25), L: TW(jx - 0.28, 1.0, -4.3) });
     const h = hand(JUDGE, 'r'); showAt(PAD, h.clone().sub(V(0, 0.06, 0)), 0, 0.1, 0.05 * Math.sin(t * 6)); }, O({ place: 'b_track', focusOn: JUDGE }));

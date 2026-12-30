@@ -200,15 +200,16 @@ export async function office(T, A) { const g = new T.Group(); g.name = 'office88
 export async function track(T, A) { const g = new T.Group(); g.name = 'track'; const k = makeKit(T, g);
   const tartan = std(T, '#c4523a', { roughness: 0.85 }), line = std(T, '#f6f2ea', { roughness: 0.7 }), grass = std(T, '#5a9a3e', { roughness: 0.95 }), conc = std(T, '#b8b2a6', { roughness: 0.9 }), seat = std(T, '#2a6ad0', { roughness: 0.5 }), seatR = std(T, '#e0402a', { roughness: 0.5 }), steel = std(T, '#c8ced6', { roughness: 0.3, metalness: 0.7 }), tent = std(T, '#f4f0e6', { roughness: 0.8 }), cone = std(T, '#ff7a1e', { roughness: 0.5 });
   // lanes run along x; the walkers' lane centre z = 0; lanes 1.22 m wide from z = -3 to +4
-  k.box(140, 0.06, 8.5, tartan, 0, 0.0, 0.6, { r: 0, cls: 'silhouette' });
-  for (let i = 0; i <= 7; i++) k.box(140, 0.004, 0.05, line, 0, 0.032, -3.06 + i * 1.22, { r: 0, cast: false });
-  k.box(140, 0.05, 30, grass, 0, -0.01, -19, { r: 0 }); k.box(140, 0.05, 14, conc, 0, -0.01, 12, { r: 0 });
-  k.box(140, 0.12, 0.12, line, 0, 0.06, -3.2, { r: 0.02 });   // the kerb
+  k.box(140, 0.06, 8.5, tartan, 0, -0.03, 0.6,   // top flush with y 0, where everyone stands
+   { r: 0, cls: 'silhouette' });
+  for (let i = 0; i <= 7; i++) k.box(140, 0.004, 0.05, line, 0, 0.002, -3.06 + i * 1.22, { r: 0, cast: false });
+  k.box(140, 0.05, 30, grass, 0, -0.035, -19, { r: 0 }); k.box(140, 0.05, 14, conc, 0, -0.035, 12, { r: 0 });
+  k.box(140, 0.12, 0.12, line, 0, 0.03, -3.2, { r: 0.02 });   // the kerb
   // lane numbers painted near x = 4, a finish gantry over the track at x = 9, cones along the kerb
-  for (let i = 0; i < 6; i++) { const tx = textTex(T, 128, 128, '#c4523a', [[String(i + 1), 64, 92, '#f6f2ea']]); k.mesh(new T.PlaneGeometry(0.6, 0.6).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: tx, roughness: 0.85 }), 6, 0.034, -2.45 + i * 1.22, { ink: 'none', cast: false, rot: [0, Math.PI / 2, 0] }); }
+  for (let i = 0; i < 6; i++) { const tx = textTex(T, 128, 128, '#c4523a', [[String(i + 1), 64, 92, '#f6f2ea']]); k.mesh(new T.PlaneGeometry(0.6, 0.6).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: tx, roughness: 0.85 }), 6, 0.004, -2.45 + i * 1.22, { ink: 'none', cast: false, rot: [0, Math.PI / 2, 0] }); }
   for (const z of [-3.6, 4.6]) k.box(0.18, 3.6, 0.18, steel, 9, 1.8, z, { r: 0.02 }); const fin = textTex(T, 1024, 128, '#1d3f7a', [['FINISH', 66, 96, '#ffffff']]); k.box(0.12, 0.7, 8.4, printed(T, fin, { rough: 0.5 }), 9, 3.4, 0.5, { r: 0.01 });
   { const b = g.children.at(-1); const uv = b.geometry.attributes.uv; void uv; }
-  for (let i = 0; i < 18; i++) k.lathe([[0.0, 0.38], [0.04, 0.38], [0.12, 0.03], [0.17, 0.03], [0.17, 0], [0, 0]], cone, -30 + i * 4, 0.03, -3.45, { seg: 14 });
+  for (let i = 0; i < 18; i++) k.lathe([[0.0, 0.38], [0.04, 0.38], [0.12, 0.03], [0.17, 0.03], [0.17, 0], [0, 0]], cone, -30 + i * 4, 0.0, -3.45, { seg: 14 });
   // a small grandstand across the track (behind the walkers from the camera side z > 5): rows of blue/red seats rising away
   for (let r = 0; r < 7; r++) { const z = 7 + r * 0.8, y = 0.4 + r * 0.45; k.box(46, 0.45 + r * 0.45, 0.8, conc, 0, (0.45 + r * 0.45) / 2, z, { r: 0.01, cast: r === 0 }); for (let i = 0; i < 44; i++) { const x = -21.5 + i * 1.0; k.box(0.44, 0.3, 0.36, (i + r) % 7 === 0 ? seatR : seat, x, y + 0.15, z - 0.12, { r: 0.04, cast: false }); } }
   // the infield beyond (camera looks -z at the walkers): an officials' tent, a rope barrier on posts, far trees as blobs

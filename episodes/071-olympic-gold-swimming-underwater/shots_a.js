@@ -204,7 +204,7 @@ const sx = (t) => -12 + KV * t;   // Suzuki's hip x in the hook (lane 3), Berkof
     SW.forEach((c_, i) => { if (i > 3) return; const ln = [2, 3, 5, 6][i]; R.push(...backAt(c_, hw(hx(t) - 1.2 * i, -0.12, LZ(ln)), V(1, 0, 0), t, { ph: i * 1.3, rollK: 0.2 }, -1)); });
     R.push(...backAt(SUZ, hw(hx(t) - 0.6, -0.12, LZ(7)), V(1, 0, 0), t, { ph: 2.2, rollK: 0.2 }, -1)); HU.rings(R); }, O({ place: 'hall88', half: 14, xf: true, dofType: 'ws', crowd: 0.6, mood: 'cheer', board }));
   // Berkoff at the wall under the board: looks up, the time lands, both fists up
-  shot(b, 'hall', camT(b, (t) => dolly(hw, t, b, c, [-20.7, 0.75, zB + 0.75], [-21.2, 0.73, zB + 0.55], [-27.4, 2.3, zB - 0.55], [-27.4, 2.2, zB - 0.5], 50)), (u, t) => {
+  shot(b, 'hall', camT(b, (t) => dolly(hw, t, b, c, [-20.5, 1.7, zB + 0.95], [-21.3, 1.52, zB + 0.55], [-24.4, 0.42, zB], [-24.4, 0.46, zB], 44)), (u, t) => {
     const up = ease(rec - 0.05, rec + 0.15, t), hop = up * Math.abs(Math.sin((t - rec) * 7)) * 0.08;
     SE.tread(X, BERK, hw(-24.42, 0, zB), PI / 2, t, { expr: [[-9, 'focus'], [b + 0.35, 'sceptical'], [rec, 'grin']], dy: hop, nod: lerp(-0.25, 0.05, up), L: up < 0.5 ? hw(-25.05, DY + 0.03, zB + 0.35) : null, R: up < 0.5 ? hw(-25.05, DY + 0.03, zB - 0.35) : null, hl: [-0.58, 1.92 + 0.06 * Math.sin(t * 11), -0.05], hr: [0.58, 1.92 - 0.06 * Math.sin(t * 11), -0.05], tilt: 0.06 * Math.sin(t * 6) });
     const fin = (i, ln, d0) => SE.backstroke(X, SW[i], hw(-23.5 + d0 - 1.5 * (t - b), -0.12, LZ(ln)), V(-1, 0, 0), t, { ph: i, rollK: 0.2, expr: 'focus' });   // the others still coming in, head first toward the wall
