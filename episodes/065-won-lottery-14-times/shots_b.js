@@ -22,7 +22,10 @@
 // (X.P065 / lotto1992.js) when there; otherwise the same roles are made here from lotto1992.js's person(), or a stand-in model.
 import * as LB from '../../prototypes/ricks-look/lotto1992b.js';
 export async function build(X) {
-const { THREE, V, clamp, lerp, ease, WT, TB, wp, shot, fx, DUR, cam, P3, FLY } = X;
+const { THREE, V, clamp, lerp, ease, WT, TB, wp, shot: shot0, fx, DUR, cam, P3, FLY } = X;
+// every act starts from a clean cast (resetAll, below the cast): another part's frame may have run just before this one on the same worker
+let resetAll = () => {};
+const shot = (t0, env, camf, act, opts) => shot0(t0, env, camf, (u, t) => { resetAll(); return act(u, t); }, opts);
 try { await document.fonts.load('800 100px Poppins'); } catch (e) { /* canvas falls back */ }
 const PA = (X.P065 = X.P065 || {});
 const NB = X.TL.beats.length, PI = Math.PI;
@@ -67,6 +70,8 @@ const CLERK = mine('clerk', FB.clerk), PRES = mine('presenter', FB.presenter), I
 const KID = mine('kid', FB.kid);
 if (CLERK.setTalk) CLERK.setTalk(X.talk('clerk'));
 const talkMandel = () => { if (MANDEL.setTalk) MANDEL.setTalk(X.talk('mandel')); }; talkMandel();
+resetAll = () => { for (const c of [MANDEL, OFFICIAL, ...HELPERS, CLERK, PRES, INVA, INVB, SELLER, KID]) { if (!c) continue; P0(c); c.seat = null; }
+  if (CLERK.setTalk) CLERK.setTalk(X.talk('clerk')); talkMandel(); };
 
 // ---------------- sets ----------------
 const MAP = X.addSet('b_map', LB.usMap(THREE)), MM = MAP.userData.marks, MW = (x, y, z) => wp(MAP, V(x, y, z));

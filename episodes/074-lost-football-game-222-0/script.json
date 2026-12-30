@@ -1,0 +1,246 @@
+{
+  "title": "This football team lost 222-0, and it wasn't even a real team",
+  "channel": "world_of_how",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "zonos",
+  "voices": {
+    "narrator": "Jett",
+    "heisman": "furious_coach",
+    "player": {
+      "design": "A terrified, skinny young college student in a battered leather helmet, voice cracking with panic, close to tears"
+    }
+  },
+  "speed": 1.2,
+  "cb_speed": 1.2,
+  "tail": 0.1,
+  "music": {
+    "mood": "none"
+  },
+  "pronounce": {
+    "Heisman": "Hice-man"
+  },
+  "label": "*222* - 0",
+  "beats": [
+    {
+      "id": "hook",
+      "hold": 0.05,
+      "label": "*222* - 0",
+      "hook": true,
+      "lines": [
+        {
+          "text": "This football team lost two hundred and twenty-two to nothing, and it wasn't even a real team."
+        },
+        {
+          "text": "And the other coach wanted every single point."
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "In American football, a touchdown is worth six points. A normal game might end twenty-one to fourteen."
+        }
+      ]
+    },
+    {
+      "id": "scrapped",
+      "hold": 0.05,
+      "label": "1916",
+      "lines": [
+        {
+          "text": "In nineteen sixteen, a small college in Tennessee called Cumberland had just scrapped its football team."
+        }
+      ]
+    },
+    {
+      "id": "contract",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "But a contract said it still had to play mighty Georgia Tech, or pay three thousand dollars."
+        }
+      ]
+    },
+    {
+      "id": "roundup",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "So the baseball captain rounded up a few fraternity brothers and law students, and put them on a train."
+        }
+      ]
+    },
+    {
+      "id": "kickoff",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Georgia Tech scored, and scored, and scored."
+        },
+        {
+          "speaker": "heisman",
+          "text": "Hit them clean, but hit them hard!"
+        }
+      ]
+    },
+    {
+      "id": "half",
+      "hold": 0.05,
+      "label": "HALF TIME",
+      "lines": [
+        {
+          "text": "At half time, it was one hundred and twenty-six to nothing. They even made the second half shorter."
+        }
+      ]
+    },
+    {
+      "id": "loss",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "One newspaper said Cumberland's best play of the day was a run that lost six yards."
+        },
+        {
+          "speaker": "player",
+          "text": "Can we just go home?"
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "It ended two hundred and twenty-two to nothing. So why would a coach do that?"
+        }
+      ]
+    },
+    {
+      "id": "yousee",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "You see, that spring, Cumberland's baseball team had crushed Georgia Tech twenty-two to nothing, with players Tech called hired professionals."
+        }
+      ]
+    },
+    {
+      "id": "heisman",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Tech's coach, John Heisman, never forgot it. Twenty-two became two hundred and twenty-two."
+        }
+      ]
+    },
+    {
+      "id": "like",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "It's like losing a race to your little brother, then waiting a year to beat him by a whole mile."
+        }
+      ]
+    },
+    {
+      "id": "trophy",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Today, the biggest prize in college football is named after that coach. It's called the Heisman Trophy."
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Fair revenge, or just cruel?"
+        }
+      ]
+    }
+  ],
+  "experiment": {
+    "vars": {
+      "ending_cta": "pick_side",
+      "speed": 1.2,
+      "hook_form": "statement",
+      "post_time": "19:00",
+      "title_form": "story",
+      "character": "flat_only",
+      "number_kind": "score",
+      "lighting": "scene_light",
+      "finish": "studio",
+      "music": "none",
+      "sound": "sfx_only",
+      "idea_format": "rule_twist",
+      "audience": "us_mainstream",
+      "open_action": "action_0_5s",
+      "transitions": "blur_flights",
+      "ending_form": "cta_question",
+      "narrator": "zonos_jett",
+      "format": "no_gary",
+      "premise": "true_history",
+      "ending": "better",
+      "look": "ricks",
+      "structure": "ricks_spine",
+      "camera": "ricks_glides",
+      "style": "set3d",
+      "channel": "world_of_how"
+    },
+    "ending_cta": "pick_side",
+    "openings_considered": [
+      "This football team lost two hundred and twenty-two to nothing, and it wasn't even a real team. And the other coach wanted every single point. (chosen: statement arm; one panicking student in an old leather helmet under a spinning scoreboard)",
+      "One team scored two hundred and twenty-two points, and the other team was mostly law students.",
+      "This coach beat a college that had no football team, by two hundred and twenty-two points."
+    ],
+    "hypothesis": "Queue #2 (1916 Cumberland v Georgia Tech), US mainstream like 040 (our one 7.5k hit: simple idea, a record, mostly US audience). Loophole: a contract forced a college with no team to play; held question: why run up 222 (revenge for a 22-0 baseball loss). character arm was model3d but 1916 leather helmets and a period crowd need the flat cast, so flat_only.",
+    "scores": {
+      "fact": 5,
+      "arc": 5,
+      "hook": 5,
+      "pace": 4,
+      "craft": 4
+    },
+    "dramatised": "Heisman's line is as reported (adapted); the Cumberland player's line is dramatised, not a real quote.",
+    "facts": [
+      {
+        "claim": "On 7 October 1916 at Grant Field, Atlanta, Georgia Tech beat Cumberland College (Lebanon, Tennessee) 222-0, the most lopsided score in college football history.",
+        "source": "Wikipedia '1916 Cumberland vs. Georgia Tech football game' citing The New York Times and the Atlanta Constitution (1916); NCAA records"
+      },
+      {
+        "claim": "Cumberland had dropped football but was bound by a scheduling agreement; Tech coach John Heisman insisted on it, and the contract set a $3,000 forfeit.",
+        "source": "Wikipedia (as above) citing The New York Times; William Paul 1983; Philadelphia Inquirer"
+      },
+      {
+        "claim": "Baseball captain George E. Allen assembled the side from fraternity brothers and law students (sources say 12-19 players) and they travelled to Atlanta by train.",
+        "source": "Wikipedia (as above) citing the Philadelphia Inquirer; Cumberland University history"
+      },
+      {
+        "claim": "Tech led 126-0 at half time; the third and fourth quarters were cut from 15 to 12 minutes; Cumberland made no first downs.",
+        "source": "Wikipedia (as above) citing Ramblin' Wreck (Georgia Tech) records and the NYT"
+      },
+      {
+        "claim": "Heisman reportedly told his team at half time to 'hit 'em clean, but hit 'em hard'.",
+        "source": "Wikipedia (as above); Georgia Tech athletics history"
+      },
+      {
+        "claim": "Grantland Rice wrote that Cumberland's greatest individual play was when fullback Allen circled right end for a 6-yard loss.",
+        "source": "Wikipedia (as above) quoting Grantland Rice"
+      },
+      {
+        "claim": "Earlier in 1916 Cumberland's baseball team beat Georgia Tech 22-0, allegedly with professional players; this is widely cited as Heisman's motive.",
+        "source": "Wikipedia (as above) citing CBS Sports and Nash 1990; The New York Times 2006"
+      },
+      {
+        "claim": "The Heisman Trophy, college football's best-known individual award, is named after John Heisman.",
+        "source": "Heisman Trophy Trust (heisman.com) history"
+      }
+    ]
+  }
+}

@@ -69,7 +69,9 @@ const FLY_T = P(L.flutter(THREE, 40)), SCRAPS = P(L.flutter(THREE, 70, { w: 0.05
 X.P065.props = { PEN_R, PEN_L, BOOK, HELD, ODDS, PROFIT, COUNTER, BAL, SACK, TSTACK, TAG, TIN, COINS, WIN, CASES, BRICKS, SLAMS, BOXES, HALVES, FLY_T, SCRAPS };
 
 // ---------------- helpers ----------------
-const props0 = () => { for (const c of CASTL) { if (c.setTalk) c.setTalk(null); }
+const props0 = () => { for (const c of CASTL) { if (c.setTalk) c.setTalk(null);
+    // clear what other shots (incl. shots_b.js) leave on a person, so a pose never depends on the frame rendered before (QA steady order check)
+    if (c.head) c.head.rotation.set(0, 0, 0); if (c.body) c.body.rotation.set(0, 0, 0); if (c.puppet && c.puppet.head) c.puppet.head.rotation.set(0, 0, 0); c.seat = null; }
   WH.userData.fill(1); WH.userData.showCheques(0); FL.userData.bulb.userData.glow(0); FL.userData.bulb.userData.light.intensity = 1.6; FL.userData.door.userData.set(0); FL.userData.papers.visible = true; FL.userData.papers.userData.slide(1);
   BAL.userData.tilt(0); ODDS.userData.pop(1); PROFIT.userData.pop(1); COUNTER.userData.pop(1); };
 const SEAT = 0.46;
