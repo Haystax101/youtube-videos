@@ -41,8 +41,8 @@ Measured on 20 Ricks Clips Shorts (10-35M views each); 14 of them turn on "You s
 - True stories: give the hero a goal and something to lose. Use a real quote where one exists, else a short paraphrase.
 
 ## 4. script.json
-Copy the shape of `episodes/051-own-goal-on-purpose/script.json` and set `channel`. It needs `noGary: true`, `narrator_engine`, `voices` (one per speaker), `cb_speed`
-(the `speed` arm), `music`, `pronounce`, `beats[].lines[]` (with `speaker` and `cb_exaggeration` 0.55-0.7 for characters) and `experiment` (`vars`,
+Copy the shape of `episodes/051-own-goal-on-purpose/script.json` and set `channel`. It needs `noGary: true`, `narrator_engine` and `voices` (one per speaker, as in RULEBOOK.md section 5 and the docstring of `tools/short_voice.py`, not as in 051), `cb_speed`
+(the `speed` arm), `music`, `pronounce`, `beats[].lines[]` (with `speaker`; for characters add `style`, how they say it) and `experiment` (`vars`,
 `openings_considered`, `facts`, `scores`, `hypothesis`).
 
 ## 5. Before saving

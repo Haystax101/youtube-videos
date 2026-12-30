@@ -5,52 +5,190 @@
   "look": "ricks",
   "noGary": true,
   "narrator_engine": "chatterbox",
-  "voices": {"narrator": "am_michael", "roy": "am_fenrir"},
+  "voices": {
+    "narrator": "am_michael",
+    "roy": "am_fenrir"
+  },
   "speed": 1.28,
   "cb_speed": 1.28,
   "tail": 0.1,
-  "music": {"mood": "none"},
+  "music": {
+    "mood": "none"
+  },
   "pronounce": {},
   "label": "*7 STRIKES*",
   "beats": [
-    {"id": "hook", "hold": 0.05, "label": "*7 STRIKES*", "hook": true, "lines": [
-      {"text": "This park ranger got struck by lightning seven times, and he lived every time."},
-      {"text": "So much for lightning never striking twice."}]},
-    {"id": "odds", "hold": 0.05, "lines": [
-      {"text": "Most people have about a one in fifteen thousand chance of ever being struck at all."}]},
-    {"id": "roy", "hold": 0.05, "lines": [
-      {"text": "Roy Sullivan spent decades as a ranger in a mountain park in Virginia."}]},
-    {"id": "one", "hold": 0.05, "label": "1942", "lines": [
-      {"text": "The first time, he was in a new lookout tower with no lightning rod. It burned his leg and blew a hole in his shoe."}]},
-    {"id": "two", "hold": 0.05, "label": "1969", "lines": [
-      {"text": "Twenty-seven years later, it came through his truck window. It burned off his eyebrows and set his hair on fire."}]},
-    {"id": "three", "hold": 0.05, "label": "1970", "lines": [
-      {"text": "The next year, it jumped from a power line to his shoulder, in his own front yard."}]},
-    {"id": "four", "hold": 0.05, "label": "1972", "lines": [
-      {"text": "Then, inside a ranger station, his hair caught fire again. He put it out with a wet towel."}]},
-    {"id": "five", "hold": 0.05, "label": "1973", "lines": [
-      {"text": "Next, he saw a storm cloud and drove away from it. The moment he stepped out of his truck, it got him."},
-      {"speaker": "roy", "text": "It's following me!"}]},
-    {"id": "six", "hold": 0.05, "label": "1976", "lines": [
-      {"text": "Number six hurt his ankle."}]},
-    {"id": "seven", "hold": 0.05, "label": "1977", "lines": [
-      {"text": "And number seven hit him while he was fishing. He said a bear then tried to steal his fish."}]},
-    {"id": "yousee", "hold": 0.05, "lines": [
-      {"text": "You see, lightning hits whatever stands tallest, and Roy spent his working life out on high mountain ridges in summer storms."}]},
-    {"id": "analogy", "hold": 0.05, "lines": [
-      {"text": "It's like standing in the rain for forty years, and being surprised when you get wet."}]},
-    {"id": "payoff", "hold": 0.05, "lines": [
-      {"text": "Nobody on record has been struck more times. Two of his burnt ranger hats ended up in museums."}]},
-    {"id": "cta", "hold": 0.05, "lines": [
-      {"text": "Luckiest man alive, or the unluckiest?"}]}
+    {
+      "id": "hook",
+      "hold": 0.05,
+      "label": "*7 STRIKES*",
+      "hook": true,
+      "lines": [
+        {
+          "text": "This park ranger got struck by lightning seven times, and he lived every time."
+        },
+        {
+          "text": "So much for lightning never striking twice."
+        }
+      ]
+    },
+    {
+      "id": "odds",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Most people have about a one in fifteen thousand chance of ever being struck at all."
+        }
+      ]
+    },
+    {
+      "id": "roy",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Roy Sullivan spent decades as a ranger in a mountain park in Virginia."
+        }
+      ]
+    },
+    {
+      "id": "one",
+      "hold": 0.05,
+      "label": "1942",
+      "lines": [
+        {
+          "text": "The first time, he was in a new lookout tower with no lightning rod. It burned his leg and blew a hole in his shoe."
+        }
+      ]
+    },
+    {
+      "id": "two",
+      "hold": 0.05,
+      "label": "1969",
+      "lines": [
+        {
+          "text": "Twenty-seven years later, it came through his truck window. It burned off his eyebrows and set his hair on fire."
+        }
+      ]
+    },
+    {
+      "id": "three",
+      "hold": 0.05,
+      "label": "1970",
+      "lines": [
+        {
+          "text": "The next year, it jumped from a power transformer to his shoulder, in his own front yard."
+        }
+      ]
+    },
+    {
+      "id": "four",
+      "hold": 0.05,
+      "label": "1972",
+      "lines": [
+        {
+          "text": "Then, inside a ranger station, his hair caught fire again. He put it out with a wet towel."
+        }
+      ]
+    },
+    {
+      "id": "five",
+      "hold": 0.05,
+      "label": "1973",
+      "lines": [
+        {
+          "text": "Next, he saw a storm cloud and drove away from it. The moment he stepped out of his truck, it got him."
+        },
+        {
+          "speaker": "roy",
+          "text": "It's following me!"
+        }
+      ]
+    },
+    {
+      "id": "six",
+      "hold": 0.05,
+      "label": "1976",
+      "lines": [
+        {
+          "text": "Number six hurt his ankle."
+        }
+      ]
+    },
+    {
+      "id": "seven",
+      "hold": 0.05,
+      "label": "1977",
+      "lines": [
+        {
+          "text": "And number seven hit him while he was fishing. He said a bear then tried to steal his fish."
+        }
+      ]
+    },
+    {
+      "id": "yousee",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "You see, lightning usually hits whatever stands tallest, and Roy spent his working life out on high mountain ridges in summer storms."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "It's like standing in the rain for forty years, and being surprised when you get wet."
+        }
+      ]
+    },
+    {
+      "id": "payoff",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Nobody on record has been struck more times. Two of his burnt ranger hats ended up on display."
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Luckiest man alive, or the unluckiest?"
+        }
+      ]
+    }
   ],
   "experiment": {
     "vars": {
-      "ending_cta": "pick_side", "speed": 1.28, "hook_form": "statement", "post_time": "12:00", "title_form": "story",
-      "character": "flat_only", "number_kind": "repeat_count", "lighting": "scene_light", "music": "none", "sound": "sfx_only",
-      "idea_format": "rule_twist", "audience": "us", "open_action": "action_0_5s", "transitions": "blur_flights",
-      "ending_form": "cta_question", "narrator": "chatterbox_michael", "format": "no_gary", "premise": "true_history",
-      "ending": "better", "look": "ricks", "structure": "ricks_spine", "camera": "ricks_glides", "style": "set3d", "channel": "world_of_how"
+      "ending_cta": "pick_side",
+      "speed": 1.28,
+      "hook_form": "statement",
+      "post_time": "12:00",
+      "title_form": "story",
+      "character": "flat_only",
+      "number_kind": "repeat_count",
+      "lighting": "scene_light",
+      "music": "none",
+      "sound": "sfx_only",
+      "idea_format": "rule_twist",
+      "audience": "us",
+      "open_action": "action_0_5s",
+      "transitions": "blur_flights",
+      "ending_form": "cta_question",
+      "narrator": "chatterbox_michael",
+      "format": "no_gary",
+      "premise": "true_history",
+      "ending": "better",
+      "look": "ricks",
+      "structure": "ricks_spine",
+      "camera": "ricks_glides",
+      "style": "set3d",
+      "channel": "world_of_how",
+      "length_s": 62.1,
+      "quiet_pct": 10.0
     },
     "ending_cta": "pick_side",
     "openings_considered": [
@@ -59,13 +197,34 @@
       "One man was struck by lightning seven different times, and survived."
     ],
     "hypothesis": "Queue Q14, second repeat-count story (george 29 Dec). Something everyone knows ('lightning never strikes twice') undone by one man. character arm was model3d but a 1940s-70s ranger uniform and hat need the flat cast, so flat_only; first flat Short with scene light on characters.",
-    "scores": {"fact": 4, "arc": 4, "hook": 5, "pace": 4, "craft": 4},
+    "scores": {
+      "fact": 4,
+      "arc": 4,
+      "hook": 5,
+      "pace": 4,
+      "craft": 4
+    },
     "facts": [
-      {"claim": "Roy Sullivan, a ranger in Shenandoah National Park, Virginia, from 1936, was struck by lightning seven times between 1942 and 1977 and survived; Guinness World Records lists him as struck more recorded times than anyone.", "source": "Guinness World Records 'Most lightning strikes survived'; Wikipedia 'Roy Sullivan' (strikes documented by park superintendent R. Taylor Hoskins); The Weather Network 'This day in weather history: June 25, 1977'"},
-      {"claim": "Strikes: 1942 lookout tower without a lightning rod (burned leg, hole in shoe); 1969 in his truck (eyebrows burned off, hair on fire); 1970 from a power transformer to his shoulder in his yard; 1972 in a ranger station (hair on fire, put out with a wet towel); 1973 after driving away from a cloud and stepping out of his truck; 1976 ankle injured; 1977 while fishing (he said a bear then tried to take his trout).", "source": "Wikipedia 'Roy Sullivan' citing contemporary press and Guinness; The Weather Network"},
-      {"claim": "The NWS puts the lifetime odds of being struck in the US at about 1 in 15,300.", "source": "National Weather Service, weather.gov/safety/lightning-odds"},
-      {"claim": "Lightning tends to strike the tallest objects, and outdoor work raises the risk of being struck.", "source": "National Weather Service lightning safety pages"},
-      {"claim": "Two of his ranger hats, damaged by strikes, were displayed in Guinness World Exhibit halls.", "source": "Wikipedia 'Roy Sullivan'"}
+      {
+        "claim": "Roy Sullivan, a ranger in Shenandoah National Park, Virginia, from 1936, was struck by lightning seven times between 1942 and 1977 and survived; Guinness World Records lists him as struck more recorded times than anyone.",
+        "source": "Guinness World Records 'Most lightning strikes survived'; Wikipedia 'Roy Sullivan' (strikes documented by park superintendent R. Taylor Hoskins); The Weather Network 'This day in weather history: June 25, 1977'"
+      },
+      {
+        "claim": "Strikes: 1942 lookout tower without a lightning rod (burned leg, hole in shoe); 1969 in his truck (eyebrows burned off, hair on fire); 1970 from a power transformer to his shoulder in his yard; 1972 in a ranger station (hair on fire, put out with a wet towel); 1973 after driving away from a cloud and stepping out of his truck; 1976 ankle injured; 1977 while fishing (he said a bear then tried to take his trout).",
+        "source": "Wikipedia 'Roy Sullivan' citing contemporary press and Guinness; The Weather Network"
+      },
+      {
+        "claim": "The NWS puts the lifetime odds of being struck in the US at about 1 in 15,300.",
+        "source": "National Weather Service, weather.gov/safety/lightning-odds"
+      },
+      {
+        "claim": "Lightning tends to strike the tallest objects, and outdoor work raises the risk of being struck.",
+        "source": "National Weather Service lightning safety pages"
+      },
+      {
+        "claim": "Two of his ranger hats, damaged by strikes, were displayed in Guinness World Exhibit halls.",
+        "source": "Wikipedia 'Roy Sullivan'"
+      }
     ],
     "dramatised": "Roy's line is dramatised, not a real quote."
   }
