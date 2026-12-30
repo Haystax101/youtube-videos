@@ -1,6 +1,6 @@
 # Realistic 3D people, rendered in Blender (test, 30 Dec)
 george, 30 Dec: "i thought we were doing one with a 3d character instead of the 2d flat? ... choose the idea wisely so it works with the realistic looking human. ensure their face is animated correctly".
-This is a 10 second test. It is not the default look until george says so.
+george on the clip, 30 Dec: "that looks solid, worth building a full clip". The full Short is `episodes/080-job-interview-live-on-the-news`: copy that folder for the next one. It is not the default look.
 
 - **Why Blender and not the web page:** Cycles gives real skin (light goes in and comes out red), wet eyes, soft shadows and reflections. The same Rocketbox person looks far more real.
 - `realpeople.py`: a person (`Person`), motion clips layered and blended, head turns, hands kept on a desk (`desk=`), faces as muscle groups (`FACES`, `acting`), lips from sounds (`speech`, using the model's 15 mouth shapes), blinks and gaze.
@@ -12,3 +12,9 @@ This is a 10 second test. It is not the default look until george says so.
 - Result, 30 Dec: 331 frames in about 25 minutes on 12 runners, no flicker. Weak spot: the newsreader's shot (4.6-7.1 s) has too little movement; give her a hand gesture next time.
 - Models: Microsoft Rocketbox (MIT). Description line for 3D people as in the rulebook.
 - Story lead (true, not written yet): the wrong man interviewed live on BBC News 24, 8 May 2006 (Irish Times, 6 May 2026; Wikipedia "Guy Goma BBC interview"). The spoken lines in the test are dramatised.
+
+## Added for the full Short (080)
+- `film.py`: one function per shot, a `CUTS` list, each place in its own collection that is only on while filmed (`places.py`: reception, waiting room, classroom; furniture and surfaces from Poly Haven, CC0, fetched by `places.sh`).
+- `Person.stand(x, y, yaw)` moves someone; `reach={'R': (point, weight, straight)}` sends a hand somewhere; clips named `xy:...` travel (runs), so feet do not slide; `p.at('R Finger1')` is where a bone is now (use it to put a phone in a hand).
+- Rough render first: line 4 of `blender-request.txt` = 2, `30 6` on line 2, about 9 minutes for 52 s. Look at a sheet, run `tools/check_still.py`, then the full render.
+- `finish.py` takes another narrator without a render: `NARR=voice.wav CAPS=timeline.json`. Characters' lines must keep their times.
