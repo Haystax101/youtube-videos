@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import short_voice as S
 sys.path.insert(0, str(S.ROOT / "pipeline"))
 from tts import PRONOUNCE, split_sentences  # noqa: E402
-SR = S.SR
+SR = S.SR; REDO = "--redo" in sys.argv   # other seeds, so new takes differ
 
 
 def sentences(script, tl, say):
@@ -31,7 +31,7 @@ def sentences(script, tl, say):
                 spoken = []
                 for x in words:
                     core = x.strip(".,?!;:"); spoken.append(x.replace(core, say[core.lower()], 1) if core and core.lower() in say else x)
-                flat.append({"id": len(flat), "beat": b, "spk": ln.get("speaker") or "narrator", "words": words, "spoken": spoken, "seed": 0, "style": "",
+                flat.append({"id": len(flat), "beat": b, "spk": ln.get("speaker") or "narrator", "words": words, "spoken": spoken, "seed": 5 * REDO, "style": "",
                              "cap": [(x["s"], x["e"]) for x in w], "a": w[0]["s"], "b": w[-1]["e"]})
         assert k == len(ws), (b, k, len(ws))
     for j, n in zip(flat, flat[1:] + [None]): j["room"] = (n["a"] if n else j["b"] + 0.25) - 0.03 - j["a"]
@@ -54,22 +54,26 @@ def fit(x, times, j):
         sf.write(f"{t}/a.wav", x, SR)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{t}/a.wav", "-af", f"rubberband=tempo={f:.5f}:transients=smooth:formant=preserved", f"{t}/b.wav"], check=True)
         y = sf.read(f"{t}/b.wav", dtype="float32")[0]
-    gap = [abs(a / f + j["a"] - c[0]) for (a, _), c in zip(times, j["cap"])]
+    late = [c[0] - j["a"] - a / f for (a, _), c in zip(times, j["cap"])]; wait = min(max(0.0, float(np.median(late))), 0.25, max(0.0, room - len(y) / SR))   # a short line said quickly waits for its captions
+    gap = [abs(g - wait) for g in late]; y = np.concatenate([np.zeros(int(wait * SR), np.float32), y])
     return y[:int((room + 0.02) * SR)], f, max(gap), sum(gap) / len(gap)
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("ep"); ap.add_argument("--old"); ap.add_argument("--out")
+    ap.add_argument("--redo", help="words that start the lines to record again, | between them; the rest of voice.jett.wav stays"); ap.add_argument("--rates", help="speeds to try, as shares of the usual, e.g. 0.7,0.78,0.66")
+   
     a = ap.parse_args(); ep = Path(a.ep); script = json.loads((ep / "script.json").read_text()); tl = json.loads((ep / "timeline.json").read_text())
     fixes = {w: v for w, v in script.get("pronounce", {}).items()}; f = ep / "pronounce.jett.json"
     if f.exists(): fixes = json.loads(f.read_text())   # respellings made for Michael can be wrong for Jett
     say = {**PRONOUNCE, **{w.lower(): v for w, v in fixes.items()}}
     jobs = sentences(script, tl, say); mine = [j for j in jobs if j["spk"] == "narrator"]
     secs = sum(j["b"] - j["a"] for j in mine); chars = sum(len(" ".join(j["spoken"]).encode()) + 1 for j in mine); rate = min(28.0, chars / secs * 1.13)
-    best, todo = {}, mine
+    best, todo, shares = {}, mine, tuple(float(x) for x in a.rates.split(",")) if a.rates else (0.86, 0.94, 0.79, 0.9, 0.82, 1.02)
+    if a.redo: todo = mine = [j for j in mine if any(" ".join(j["words"]).startswith(x) for x in a.redo.split("|"))]
     with tempfile.TemporaryDirectory() as d:
-        rates = [rate * k for k in (0.86, 0.94, 0.79, 0.9, 0.82, 1.02)]
-        for r in range(2):
+        rates = [rate * x for x in shares]
+        for r in range(len(shares) // 3):
             takes = [{**j, "try": t} for j in todo for t in range(3 * r, 3 * r + 3)]
             S.stage("narrator", takes, d, {"voice": "Jett", "rates": rates, "all": jobs}); S.stage("check", takes, d, {"all": jobs, "each": True}); got = json.load(open(f"{d}/check.json"))
             for j in takes:
@@ -86,6 +90,10 @@ def main():
         o, sr = sf.read(a.old or ep / "voice.wav", dtype="float32", always_2d=True); o = o.mean(1)
         old = np.interp(np.arange(int(len(o) * SR / sr)) * sr / SR, np.arange(len(o)), o).astype(np.float32)
         lv = float(np.median([S.level(old[int(j["a"] * SR):int(j["b"] * SR)]) for j in mine]))
+    if a.redo:
+        out[:n] = sf.read(a.out or ep / "voice.jett.wav", dtype="float32")[0][:n]
+        lv = float(np.median([S.level(out[int(j["a"] * SR):int(j["b"] * SR)]) for j in jobs if j["spk"] == "narrator"])); jobs = mine
+        for j in mine: out[int(j["a"] * SR):int((j["a"] + j["room"]) * SR)] = 0
     for j in jobs:
         i = int(j["a"] * SR)
         if j["spk"] == "narrator": y = best[j["id"]]["y"]; y = y * (lv / S.level(y))
