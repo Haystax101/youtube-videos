@@ -31,14 +31,14 @@ with place('studio'):
 places.reception()
 with place('reception'):
     rman = Person('Business_Male_05', (-.95, .33), .16, 1); clerk = Person('Business_Female_03', (1.75, 2.42), .12, 3); prod = Person('Male_Adult_08', (3, -.4), -math.pi / 2, 4)
-    phones = [Person('Female_Adult_01', (.05, -.35), .30, 5), Person('Male_Adult_06', (.70, .0), .05, 6), Person('Male_Child_02', (1.32, -.30), -.3, 7)]
+    prod.mouth_bag(); phones = [Person('Female_Adult_01', (.05, -.35), .30, 5), Person('Male_Adult_06', (.70, .0), .05, 6), Person('Male_Child_02', (1.32, -.30), -.3, 7)]
     lapcv = plane_cv = bpy.data.objects.new('lapcv', None); bpy.context.collection.objects.link(lapcv); cvm = bpy.data.materials['cv']; back = newsroom.pbr('cvback', (.85, .85, .83), .8)
     o = newsroom.box((0, 0, 0), (.21, .297, .002), back, 0); o.parent = lapcv; o = newsroom.plane((0, 0, .0016), .21, .297, cvm, (0, 0, 0)); o.parent = lapcv
     black = newsroom.pbr('phone', (.01, .01, .012), .15, coat=1); glow = newsroom.pbr('glow', (0, 0, 0), .2, emit=(.6, .78, 1), e=5)
     for p in phones:
         e = bpy.data.objects.new('ph', None); bpy.context.collection.objects.link(e); o = newsroom.box((0, 0, 0), (.072, .148, .009), black, .004); o.parent = e; o = newsroom.plane((0, 0, .0052), .064, .136, glow, (0, 0, 0)); o.parent = e; p.phone = e
 TVN = places.waiting(HERE + '/tv/tv_000.jpg')
-with place('waiting'): expert = Person('Male_Adult_03', (-.05, .22), .03, 8)
+with place('waiting'): expert = Person('Male_Adult_03', (-.05, .22), .03, 8); expert.mouth_bag()
 places.classroom()
 with place('classroom'):
     cman = Person('Business_Male_05', (0, -.02), 0, 1); kids = [Person('Male_Child_01', (-.76, .82), .08, 9), Person('Female_Child_01', (.78, .78), -.08, 10), Person('Male_Child_02', (-.40, 1.92), .02, 11), Person('Female_Child_02', (.42, 1.96), -.03, 12)]
@@ -49,13 +49,13 @@ mix = lambda a, b, k: tuple(x + (y - x) * k for x, y in zip(a, b)); bump = lambd
 def shoot_cam(p, tg, lens, fo, fs, t, hand=1.0):
     p = Vector(p) + Vector((.004 * S(t * 1.1), 0, .003 * S(t * 1.6 + 1))) * hand; co.location = p; co.rotation_euler = (Vector(tg) - p).to_track_quat('-Z', 'Y').to_euler(); cam.lens = lens; cam.dof.focus_distance = (Vector(fo) - p).length - .07; cam.dof.aperture_fstop = fs
 def hush(F, sp):   # the mouth belongs to the words while someone speaks
-    q = 1 - .55 * clamp(sum(sp.values())); return {k: v * (q if k[:5] in ('AU_12', 'AU_25', 'AU_26', 'AU_24', 'AU_20', 'AU_10', 'AU_15', 'AU_14', 'Mouth') else 1) for k, v in F.items()}
+    q = 1 - .55 * clamp(sum(sp.values())); return {k: v * (q if k[:5] in ('AU_12', 'AU_25', 'AU_26', 'AU_24', 'AU_20', 'AU_15', 'AU_14', 'Mouth') else 1) for k, v in F.items()}
 def face(p, seq, t, ph=None, g=(0, 0), bl=()):
     sp = speech(PH[ph], t) if ph else {}; p.face(add(hush(acting(seq, t), sp), sp, gaze(*g), blink(bl, t)))
 FACES['cross'] = {'AU_04_BrowLowerer': 1.0, 'AU_05_UpperLidRaiser': .5, 'AU_10_UpperLipRaiser': .3, 'AU_15_LipCornerDepressor': .5, 'AU_25_LipsPart': .15}
 FACES['sad'] = {'AU_01_InnerBrowRaiser': 1.0, 'AU_04_BrowLowerer': .3, 'AU_15_LipCornerDepressor': .7, 'AU_17_ChinRaiser': .5} if any('AU_17_ChinRaiser' == k for k in man.K) else {'AU_01_InnerBrowRaiser': 1.0, 'AU_04_BrowLowerer': .3, 'AU_15_LipCornerDepressor': .7}
-FACES['notme'] = {**FACES['cross'], 'AU_05_UpperLidRaiser': .9, 'AU_10_UpperLipRaiser': .6, 'AU_25_LipsPart': .5}
-FACES['rush'] = {'AU_10_UpperLipRaiser': .35, 'AU_05_UpperLidRaiser': .7, 'AU_01_InnerBrowRaiser': .7, 'AU_04_BrowLowerer': .35, 'AU_25_LipsPart': .5, 'AU_26_JawDrop': .2}
+FACES['notme'] = {**FACES['cross'], 'AU_05_UpperLidRaiser': .9, 'AU_10_UpperLipRaiser': .95, 'AU_25_LipsPart': .5}
+FACES['rush'] = {'AU_10_UpperLipRaiser': .8, 'AU_05_UpperLidRaiser': .7, 'AU_01_InnerBrowRaiser': .7, 'AU_04_BrowLowerer': .35, 'AU_25_LipsPart': .5, 'AU_26_JawDrop': .2}
 HM, HW = (-.57, -.27, 1.275), (.62, -.03, 1.29); LEN = (-.15, -2.6, 1.34)
 # ---------------------------------------------------------------- the studio's two people, shared by most shots
 GL = [o for o in places.PLACES['studio'].objects if o.type == 'MESH' and o.data.materials and o.data.materials[0].name == 'glass'][0]
@@ -109,10 +109,10 @@ def s_wait_tv(t, u, a, b):   # over the real expert's shoulder: a stranger is be
     tvframe(t); shoot_cam((.62 - .16 * u, 1.42 - .25 * u, 1.36), (-.06, -1.6, 1.20), 36 + 4 * u, (0, -3.1, 1.4), 7, t); seated(expert, t, [(-1, 'puzzled')], TVP, nod=(0, 0, .12 * S(t * 1.8)), lean=.10 + .16 * ease(a + .5, b, t))
 def s_wait_face(t, u, a, b):
     tvframe(t); w = W('meanwhile', 'stranger'); shoot_cam((.34 - .14 * u, -1.75 + .30 * u, 1.18), (-.03, .0, 1.10 - .02 * u), 58 + 4 * u, (-.05, -.05, 1.18), 2.6, t)
-    seated(expert, t, [(-1, 'neutral'), (a + .15, 'puzzled'), (w, 'alarm'), (last('meanwhile') - .1, 'cross')], TVP, None, (.18 * S(t * 3) * (1 - ease(w, w + .2, t)), 0), (a + .1, w - .08, w + .7), (-.05 * bump(t, w, .5), 0, .10 * ease(a + .1, a + .5, t) - .16 * ease(w + .2, w + .7, t)), .05 + .22 * ease(w - .1, w + .5, t), extra=('m_sit_chair_idle_nervous_01', 100 + t * 30, .6))
+    seated(expert, t, [(-1, 'neutral'), (a + .15, 'puzzled'), (w, {'alarm': .9, 'notme': .35}), (last('meanwhile') - .1, 'cross')], TVP, None, (.18 * S(t * 3) * (1 - ease(w, w + .2, t)), 0), (a + .1, w - .08, w + .7), (-.05 * bump(t, w, .5), 0, .10 * ease(a + .1, a + .5, t) - .16 * ease(w + .2, w + .7, t)), .05 + .22 * ease(w - .1, w + .5, t), extra=('m_sit_chair_idle_nervous_01', 100 + t * 30, .6))
 def s_notme(t, u, a, b):
     tvframe(t); T = first('notme'); w = W('notme', "that's"); shoot_cam((-.16 + .05 * u, -1.62 + .12 * u, 1.17), (-.03, -.04, 1.10), 58, (-.03, -.12, 1.17), 2.8, t); k = ease(w - .25, w + .08, t)
-    seated(expert, t, [(-1, 'cross'), (T, {'alarm': .7, 'notme': .4}), (w - .05, 'notme'), (last('notme') + .1, 'cross')], TVP, 'notme', (0, 0), (T - .02, w - .15, last('notme') + .12), (.12 * bump(t, T, .3) + .12 * bump(t, W('notme', 'not'), .3), .07 * S(t * 9) * k, 0), .22 + .06 * k, reach={'R': ((-.24, -.56, 1.13 + .03 * S(t * 11) * k), k, k)}, extra=('m_sit_chair_idle_nervous_01', 100 + t * 30, .4))
+    seated(expert, t, [(-1, 'cross'), (T, {'alarm': .7, 'notme': .8}), (w - .05, 'notme'), (last('notme') + .1, 'cross')], TVP, 'notme', (0, 0), (T - .02, w - .15, last('notme') + .12), (.12 * bump(t, T, .3) + .12 * bump(t, W('notme', 'not'), .3), .07 * S(t * 9) * k, 0), .22 + .06 * k, reach={'R': ((-.24, -.56, 1.13 + .03 * S(t * 11) * k), k, k)}, extra=('m_sit_chair_idle_nervous_01', 100 + t * 30, .4))
 def s_mystery(t, u, a, b):   # high over the desk: she carries on, he carries on
     shoot_cam((1.9 - .55 * u, -3.3 + .15 * u, 2.45 - .15 * u), (.0, -.35, 1.0), 40, (0, -.2, 1.2), 5, t); him(t, [(-1, 'smile')], ATHER, nod=(.12 * S(t * 6), 0, .05 * S(t * 3)), gest=('m_sit_table_gestic_shrug_01', 10 + (t - a) * 36, .95)); she(t, [(-1, 'smile')], ATHIM, nod=(.12 * S(t * 5 + 1), 0, 0), lean=.05, gest=('f_sit_table_gestic_shrug_02', 20 + (t - a) * 30, .7))
 CVLAP = lambda t: ((-.93, -.02, .665 + .004 * S(t * 2)), (.16, 0, .16))
@@ -120,7 +120,7 @@ def lap(t, dx=0, dz=0, tilt=0): p, r = CVLAP(t); lapcv.location = (p[0] + dx, p[
 def rec(who):
     for o in (rman, clerk, prod, *phones):
         h = o not in who
-        for x in (o.me, *([o.phone] if o in phones else [])): 
+        for x in (o.me, *[q[0] for q in o.held], *([o.phone] if o in phones else [])): 
             for y in (x, *x.children): y.hide_render = h
     for y in lapcv.children: y.hide_render = rman not in who
 def s_guy1(t, u, a, b):   # him in reception, before it all
@@ -144,7 +144,7 @@ def lean_prod(t, k):
     prod.stand(-.02, -.56, -math.pi / 2 - .62); return [('m_gestic_talk_excited_01', 60 + t * 34, 1.0)]
 def s_areyou(t, u, a, b):
     rec([rman, prod]); lap(t); T = first('areyou'); w = W('areyou', 'five'); shoot_cam((-1.52 + .10 * u, .02 - .05 * u, 1.36), (-.12, -.50, 1.47), 45 + 3 * u, (-.05, -.55, 1.55), 2.8, t); L = lean_prod(t, 1)
-    prod.pose(L, look=(-1.02, .02, 1.24), lookw=.95, nod=(.14 * bump(t, W('areyou', 'guy'), .35) + .14 * bump(t, w, .3) + .1 * bump(t, W('areyou', 'minutes'), .3), .05 * S(t * 6), .05 * S(t * 3)), lean=(.22 + .05 * S(t * 3), 0)); face(prod, [(-1, 'rush'), (W('areyou', "we're") - .1, {'alarm': .6, 'rush': .4})], t, 'prod', (0, 0), (T + .05, W('areyou', "we're") - .1, last('areyou') - .5))
+    prod.pose(L, look=(-1.02, .02, 1.24), lookw=.95, nod=(.14 * bump(t, W('areyou', 'guy'), .35) + .14 * bump(t, w, .3) + .1 * bump(t, W('areyou', 'minutes'), .3), .05 * S(t * 6), .05 * S(t * 3)), lean=(.22 + .05 * S(t * 3), 0)); face(prod, [(-1, 'rush'), (W('areyou', "we're") - .1, {'alarm': .5, 'rush': .8})], t, 'prod', (0, 0), (T + .05, W('areyou', "we're") - .1, last('areyou') - .5))
     seated(rman, t, [(-1, 'puzzled')], (.0, -.55, 1.56), None)
 def s_iam(t, u, a, b):
     rec([rman, prod]); lap(t); T = W('areyou', 'yes'); shoot_cam((-.28 - .06 * u, -1.22 + .06 * u, 1.30), (-.90, .10, 1.13), 60, (-.92, .02, 1.22), 2.2, t); L = lean_prod(t, 1); prod.pose(L, look=(-1, 0, 1.2), lookw=.9, lean=(.18, 0)); face(prod, [(-1, 'rush')], t)

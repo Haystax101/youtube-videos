@@ -73,6 +73,12 @@ class Person:
     def attach(s, o, side, at=(0, 0, 0), rot=(0, 0, 0)):
         """put an object in a hand: `at` and `rot` are in the hand's own axes (x along the fingers), metres and radians"""
         s.held = (*s.held, (o, f'Bip01 {side} Hand', Matrix.Translation(at) @ Euler(rot).to_matrix().to_4x4()))
+    def mouth_bag(s, col=(.10, .018, .016)):
+        """some heads are hollow behind the teeth and an open mouth is a black hole: put dark red flesh there"""
+        k, b0 = s.K['AU_25_LipsPart'], s.me.data.shape_keys.key_blocks[0]; d = [((k.data[v].co - b0.data[v].co).length, v) for v in range(len(b0.data))]; m = max(d)[0]; P = [s.me.matrix_world @ b0.data[v].co for q, v in d if q > .5 * m]; c = sum(P, Vector()) / len(P)
+        fw = Matrix.Rotation(s.yaw, 3, 'Z') @ Vector((0, -1, 0)); bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=24, ring_count=12, location=(0, 0, 0)); o = bpy.context.object; o.scale = (.026, .022, .024); bpy.ops.object.transform_apply(); [setattr(f, 'use_smooth', True) for f in o.data.polygons]
+        t = bpy.data.materials.new('flesh'); t.use_nodes = True; q = t.node_tree.nodes['Principled BSDF']; q.inputs['Base Color'].default_value = (*col, 1); q.inputs['Roughness'].default_value = .5; q.inputs['Emission Color'].default_value = (*col, 1); q.inputs['Emission Strength'].default_value = .55; o.data.materials.append(t)
+        head = s.arm.matrix_world @ s.arm.data.bones['Bip01 Head'].matrix_local; hn = head.to_3x3().normalized().to_4x4(); hn.translation = head.translation; w = Matrix.Rotation(s.yaw, 4, 'Z'); w.translation = c - fw * .040; s.held = (*s.held, (o, 'Bip01 Head', hn.inverted() @ w)); return o
     hipk = 1.0   # children on adult chairs: scale the hip height
     def pose(s, layers, look=None, lookw=1.0, nod=(0, 0, 0), lean=(0, 0), desk=None, reach=None):
         """layers: [(clip, frame, weight)], look: a world point the head turns to, nod: extra (pitch down, yaw, roll), lean: spine (forward, side), reach: {'L' or 'R': (world point for the wrist, weight[, how straight the wrist is held 0..1])}"""

@@ -1,7 +1,7 @@
 name: Render Blender clip
 
 # Renders a Blender (Cycles) clip with realistic 3D people in 24 parts, 16 at a time. How-to: prototypes/real-person-test/README.md.
-# Start it by changing blender-request.txt and pushing (any branch): line 1 the folder, line 2 "SCALE% SAMPLES", line 3 the last frame, line 4 (optional) STEP for a rough version: 2 renders every other frame.
+# Start it by changing blender-request.txt and pushing (any branch): line 1 the folder, line 2 "SCALE% SAMPLES", line 3 the last frame (or FIRST-LAST), line 4 (optional) STEP for a rough version: 2 renders every other frame.
 # The folder holds people.sh (what to download) and film.py or clip.py.
 # Each runner leaves its frames as an artifact, kept 3 days: a session downloads them, adds captions and sound, and joins them.
 on:
@@ -35,12 +35,12 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0
       - name: Render
         run: |
-          DIR="$(sed -n 1p blender-request.txt | tr -d '[:space:]')"; read -r SCALE SPP < <(sed -n 2p blender-request.txt); LAST="$(sed -n 3p blender-request.txt | tr -d '[:space:]')"
+          DIR="$(sed -n 1p blender-request.txt | tr -d '[:space:]')"; read -r SCALE SPP < <(sed -n 2p blender-request.txt); LAST="$(sed -n 3p blender-request.txt | tr -d '[:space:]')"; FIRST=0; case "$LAST" in *-*) FIRST="${LAST%-*}"; LAST="${LAST#*-}" ;; esac
           case "$DIR" in *..*) exit 1 ;; episodes/*|prototypes/*) ;; *) exit 1 ;; esac
           STEP="$(sed -n 4p blender-request.txt | tr -d '[:space:]')"; export STEP="${STEP:-1}"
-          case "$SCALE$SPP$LAST$STEP" in ''|*[!0-9]*) exit 1 ;; esac
+          case "$SCALE$SPP$LAST$STEP$FIRST" in ''|*[!0-9]*) exit 1 ;; esac
           cd "$DIR"; export ROCKETBOX="$RUNNER_TEMP/RB" PH="$RUNNER_TEMP/ph"; bash people.sh
-          mkdir -p "$RUNNER_TEMP/out"; N=$(( LAST + 1 )); A=$(( N * ${{ matrix.part }} / 24 )); B=$(( N * (${{ matrix.part }} + 1) / 24 ))
+          mkdir -p "$RUNNER_TEMP/out"; N=$(( LAST + 1 - FIRST )); A=$(( FIRST + N * ${{ matrix.part }} / 24 )); B=$(( FIRST + N * (${{ matrix.part }} + 1) / 24 ))
           F=clip.py; [ -f film.py ] && F=film.py; A=$(( (A + STEP - 1) / STEP * STEP )); set -o pipefail
           python $F frames "$A" "$B" "$RUNNER_TEMP/out" "$SCALE" "$SPP" | grep -E "png|Error|error"
       - uses: actions/upload-artifact@v4
