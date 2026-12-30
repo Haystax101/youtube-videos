@@ -1,0 +1,272 @@
+{
+ "title": "He Came For A Job Interview And Ended Up Live On The News",
+ "channel": "moss_films",
+ "style": "set3d",
+ "look": "blender_real",
+ "noGary": true,
+ "narrator_engine": "zonos",
+ "voices": {
+  "narrator": "Jett",
+  "presenter": "newsreader",
+  "man": "nervous_guest",
+  "expert": {
+   "design": "A grumpy, well-spoken British man in his sixties, gravelly deep voice, outraged and spluttering"
+  },
+  "producer": {
+   "design": "A frantic young British man in his twenties, high-pitched, breathless and panicking"
+  }
+ },
+ "speed": 1.2,
+ "cb_speed": 1.2,
+ "tail": 0.6,
+ "music": {
+  "mood": "none"
+ },
+ "pronounce": {},
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "This man came in for a job interview, and ended up live on the news as an expert."
+    }
+   ]
+  },
+  {
+   "id": "ask",
+   "hold": 0.05,
+   "lines": [
+    {
+     "speaker": "presenter",
+     "text": "So, were you surprised by today's verdict?",
+     "style": "bright and brisk, live on television",
+     "cb_exaggeration": 0.6
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "hold": 0.05,
+   "lines": [
+    {
+     "speaker": "man",
+     "text": "Yes. I am very, very surprised.",
+     "style": "nervous, polite, voice slightly shaking, forcing a smile",
+     "cb_exaggeration": 0.6
+    }
+   ]
+  },
+  {
+   "id": "noidea",
+   "hold": 0.12,
+   "lines": [
+    {
+     "text": "He has no idea what she's talking about. He only came about an office job."
+    }
+   ]
+  },
+  {
+   "id": "polite",
+   "hold": 0.12,
+   "lines": [
+    {
+     "text": "But the cameras are rolling, and he's far too polite to make a scene."
+    }
+   ]
+  },
+  {
+   "id": "ask2",
+   "hold": 0.05,
+   "lines": [
+    {
+     "speaker": "presenter",
+     "text": "So will more people get their music online?",
+     "style": "bright and brisk, live on television",
+     "cb_exaggeration": 0.6
+    }
+   ]
+  },
+  {
+   "id": "answer2",
+   "hold": 0.1,
+   "lines": [
+    {
+     "speaker": "man",
+     "text": "Yes! They will download everything! Everywhere you go!",
+     "style": "suddenly excited, gaining confidence, talking fast",
+     "cb_exaggeration": 0.6
+    }
+   ]
+  },
+  {
+   "id": "meanwhile",
+   "hold": 0.12,
+   "lines": [
+    {
+     "text": "Meanwhile, the real expert is sitting in a waiting room, watching a stranger be him on television."
+    }
+   ]
+  },
+  {
+   "id": "notme",
+   "hold": 0.15,
+   "lines": [
+    {
+     "speaker": "expert",
+     "text": "Hang on. That's not me!",
+     "style": "outraged, voice rising",
+     "cb_exaggeration": 0.6
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.15,
+   "lines": [
+    {
+     "text": "So how did nobody notice?"
+    }
+   ]
+  },
+  {
+   "id": "yousee",
+   "hold": 0.1,
+   "lines": [
+    {
+     "text": "You see, both men were called Guy. And a producer had five minutes to find the right one."
+    }
+   ]
+  },
+  {
+   "id": "areyou",
+   "hold": 0.12,
+   "lines": [
+    {
+     "speaker": "producer",
+     "text": "Are you Guy? We're on air in five minutes!",
+     "style": "out of breath, panicking, very fast",
+     "cb_exaggeration": 0.6
+    },
+    {
+     "speaker": "man",
+     "text": "Yes. I am Guy.",
+     "style": "friendly, a little confused",
+     "cb_exaggeration": 0.6
+    }
+   ]
+  },
+  {
+   "id": "strange",
+   "hold": 0.12,
+   "lines": [
+    {
+     "text": "He thought this was the job interview. Just a very strange one."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "hold": 0.12,
+   "lines": [
+    {
+     "text": "It's like sitting down in the wrong classroom, and being told you're the teacher."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.2,
+   "lines": [
+    {
+     "text": "And the funny part? He was right about the downloading. But he still didn't get the job."
+    }
+   ]
+  },
+  {
+   "id": "question",
+   "hold": 0.1,
+   "lines": [
+    {
+     "text": "Would you have owned up, or kept on talking?"
+    }
+   ]
+  }
+ ],
+ "experiment": {
+  "vars": {
+   "ending_cta": "pick_side",
+   "speed": 1.2,
+   "hook_form": "he_statement",
+   "post_time": "15:30",
+   "title_form": "story",
+   "character": "model3d",
+   "number_kind": "none",
+   "lighting": "scene_light",
+   "finish": "blender_cycles",
+   "music": "none",
+   "sound": "sfx_only",
+   "idea_format": "mistaken_identity",
+   "audience": "mixed",
+   "open_action": "action_0_5s",
+   "ending_form": "cta_question",
+   "narrator": "zonos_jett",
+   "format": "no_gary",
+   "premise": "true_history",
+   "story_truth": "true",
+   "look": "blender_real",
+   "structure": "ricks_spine",
+   "style": "set3d",
+   "channel": "moss_films"
+  },
+  "ending_cta": "pick_side",
+  "openings_considered": [
+   "This man came in for a job interview, and ended up live on the news as an expert. (chosen: george liked it in the 11 s clip; one person, one plain contradiction)",
+   "This man is live on the news, answering questions about something he knows nothing about.",
+   "The news put the wrong man on television, and he was too polite to say so."
+  ],
+  "hypothesis": "First full Short with realistic people rendered in Blender (george, 30 Dec: 'that looks solid, worth building a full clip'). An idea carried by one face should gain most from it. The narrator may be swapped: he was unsure about Jett.",
+  "scores": {
+   "fact": 5,
+   "arc": 4,
+   "hook": 5,
+   "pace": 4,
+   "craft": 4
+  },
+  "facts": [
+   {
+    "claim": "On 8 May 2006 a man waiting for a job interview at BBC Television Centre was put on air by mistake as an internet expert, live on BBC News 24.",
+    "source": "Wikipedia, 'Guy Goma BBC interview' (en.wikipedia.org/wiki/Guy_Goma_BBC_interview); The Irish Times, 'The wrong guy: the 20-year legacy of a live TV blunder', 6 May 2026"
+   },
+   {
+    "claim": "He was asked whether he was surprised by the verdict and said he was very surprised; asked about downloading music, he said it would become very easy for everyone to get things from the internet.",
+    "source": "The Irish Times, 'The wrong guy: the 20-year legacy of a live TV blunder', 6 May 2026"
+   },
+   {
+    "claim": "He realised the mistake on air but answered anyway, not wishing to make a scene.",
+    "source": "Wikipedia, 'Guy Goma BBC interview' (en.wikipedia.org/wiki/Guy_Goma_BBC_interview)"
+   },
+   {
+    "claim": "The real guest, Guy Kewney, was waiting in another reception area and saw the wrong man on screen; he could not hear the sound.",
+    "source": "Wikipedia, 'Guy Goma BBC interview' (en.wikipedia.org/wiki/Guy_Goma_BBC_interview)"
+   },
+   {
+    "claim": "Both were called Guy. The producer had five minutes before the live slot and the receptionist pointed to the wrong man, who said yes when asked if he was Guy.",
+    "source": "Wikipedia, 'Guy Goma BBC interview' (en.wikipedia.org/wiki/Guy_Goma_BBC_interview); The Irish Times, 'The wrong guy: the 20-year legacy of a live TV blunder', 6 May 2026"
+   },
+   {
+    "claim": "He found it strange but believed it was his job interview.",
+    "source": "Wikipedia, 'Guy Goma BBC interview' (en.wikipedia.org/wiki/Guy_Goma_BBC_interview)"
+   },
+   {
+    "claim": "His prediction about downloading was later noted as accurate.",
+    "source": "Wikipedia, 'Guy Goma BBC interview' (en.wikipedia.org/wiki/Guy_Goma_BBC_interview), citing 2016 coverage"
+   },
+   {
+    "claim": "He did not get the job. (Sources differ on whether the job interview still took place that day, so the script does not say.)",
+    "source": "The Irish Times, 'The wrong guy: the 20-year legacy of a live TV blunder', 6 May 2026; STV News, 'BBC mistaken identity interview star Guy Goma plans to sue corporation', 2023"
+   }
+  ],
+  "dramatised": "All spoken lines are dramatised, not real quotes. The people are generic 3D characters."
+ }
+}

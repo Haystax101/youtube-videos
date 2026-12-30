@@ -33,9 +33,9 @@ def mat_eye(D):
 # ---------------------------------------------------------------- motion capture
 CLIPS = {}
 def clip(name):
-    """bone -> list of rotations relative to its parent, one per 30 fps frame, plus the hip position"""
+    """bone -> list of rotations relative to its parent, one per 30 fps frame, plus the hip position. "xy:name": the version that travels (walks, runs)"""
     if name in CLIPS: return CLIPS[name]
-    before = set(bpy.data.objects); quiet(bpy.ops.import_scene.fbx, filepath=ANIM + name + '.max.fbx'); new = set(bpy.data.objects) - before
+    before = set(bpy.data.objects); quiet(bpy.ops.import_scene.fbx, filepath=(ANIM.replace('_static/', '_xy/') + name[3:] if name.startswith('xy:') else ANIM + name) + '.max.fbx'); new = set(bpy.data.objects) - before
     a = next(o for o in new if o.type == 'ARMATURE'); f0, f1 = (int(x) for x in a.animation_data.action.frame_range); sc = bpy.context.scene; out = {'n': f1 - f0 + 1, 'rot': {}, 'hip': []}
     names = [b.name for b in a.pose.bones if not any(k in b.name for k in ('Nub', 'Footsteps', 'Eye', 'Jaw', 'Lip', 'Tongue', 'Mouth', 'Masseter', 'Caninus', 'Cheek', 'brow', 'Nose', 'Ponytail', 'Prop'))]
     for f in range(f0, f1 + 1):
@@ -61,14 +61,21 @@ class Person:
         u = s.me.modifiers.new('sub', 'SUBSURF'); u.levels = u.render_levels = 2
         s.K = {}
         for k in s.me.data.shape_keys.key_blocks: s.K[k.name] = k; s.K.setdefault(k.name.split('_', 2)[-1] if k.name.startswith('AK') else k.name, k)
-        s.base = Matrix.Translation((pos[0], pos[1], 0)) @ Matrix.Rotation(yaw, 4, 'Z') @ s.arm.matrix_world.copy(); s.arm.matrix_world = s.base; s.pos, s.yaw = Vector((*pos, 0)), yaw
+        s.base = s.arm.matrix_world.copy(); s.stand(*pos, yaw)
         s.restL = {}; s.order = []
         def walk(b): s.order.append(b.name); s.restL[b.name] = (b.parent.matrix_local.inverted() @ b.matrix_local) if b.parent else b.matrix_local.copy(); [walk(c) for c in b.children]
         for b in s.arm.data.bones:
             if not b.parent: walk(b)
         bpy.context.view_layer.update(); hb = s.arm.data.bones['Bip01 Head']; s.fwd = (s.arm.matrix_world.to_3x3() @ hb.matrix_local.to_3x3()).normalized().inverted() @ (Matrix.Rotation(yaw, 3, 'Z') @ Vector((0, -1, 0)))
-    def pose(s, layers, look=None, lookw=1.0, nod=(0, 0, 0), lean=(0, 0), desk=None):
-        """layers: [(clip, frame, weight)], look: a world point the head turns to, nod: extra (pitch down, yaw, roll), lean: spine (forward, side)"""
+    def stand(s, x, y, yaw):
+        s.pos, s.yaw = Vector((x, y, 0)), yaw; s.arm.matrix_world = Matrix.Translation(s.pos) @ Matrix.Rotation(yaw, 4, 'Z') @ s.base
+    held = ()
+    def attach(s, o, side, at=(0, 0, 0), rot=(0, 0, 0)):
+        """put an object in a hand: `at` and `rot` are in the hand's own axes (x along the fingers), metres and radians"""
+        s.held = (*s.held, (o, f'Bip01 {side} Hand', Matrix.Translation(at) @ Euler(rot).to_matrix().to_4x4()))
+    hipk = 1.0   # children on adult chairs: scale the hip height
+    def pose(s, layers, look=None, lookw=1.0, nod=(0, 0, 0), lean=(0, 0), desk=None, reach=None):
+        """layers: [(clip, frame, weight)], look: a world point the head turns to, nod: extra (pitch down, yaw, roll), lean: spine (forward, side), reach: {'L' or 'R': (world point for the wrist, weight)}"""
         R, hip, W = {}, Vector(), 0.0
         for name, f, w in layers:
             if w <= 0: continue
@@ -85,7 +92,7 @@ class Person:
                 bo = s.arm.data.bones[b]; L = s.restL[b]
                 loc = L.to_translation(); q = R.get(b, L.to_quaternion())
                 m = (M[bo.parent.name] if bo.parent else Matrix.Identity(4)) @ (Matrix.Translation(loc) @ q.to_matrix().to_4x4())
-                if b == 'Bip01 Pelvis': m.translation = Awi @ (s.pos + rz @ hip)
+                if b == 'Bip01 Pelvis': m.translation = Awi @ (s.pos + rz @ Vector((hip.x, hip.y, hip.z * s.hipk)))
                 if b in ('Bip01 Spine', 'Bip01 Spine1', 'Bip01 Spine2'): m = world_turn(m, rot((1, 0, 0), lean[0] / 3) @ rot((0, 1, 0), lean[1] / 3))
                 if b in ('Bip01 Neck', 'Bip01 Head'):
                     w = 0.4 if b.endswith('Neck') else 1.0
@@ -98,13 +105,17 @@ class Person:
                 M[b] = m
             return M
         M = compute(lean)
-        if any(lean) or desk:   # leaning must not drag the hands off (or through) the desk: put them back where they were and bend the arms to suit
+        if any(lean) or desk or reach:   # leaning must not drag the hands off (or through) the desk: put them back where they were and bend the arms to suit
             M0 = compute((0, 0)) if any(lean) else dict(M); loc = lambda b: s.restL[b].to_translation()
             if desk:   # the lowest finger rests on the top; both hands move together, so clasped hands stay clasped
                 z = lambda b: (s.arm.matrix_world @ M0[b].to_translation()).z
                 up = max(max(desk + .009 - z(b) for b in M0 if ' Finger' in b), max(desk + .030 - z(f'Bip01 {S} Hand') for S in 'LR')); lift = A3.inverted() @ Vector((0, 0, up / s.arm.matrix_world.to_scale().x))
                 for b in M0:
                     if ' Finger' in b or b.endswith(' Hand'): M0[b] = M0[b].copy(); M0[b].translation += lift
+            for S, (wp, k) in (reach or {}).items():
+                go = (Awi @ Vector(wp) - M0[f'Bip01 {S} Hand'].to_translation()) * k
+                for b in M0:
+                    if b.startswith(f'Bip01 {S} Finger') or b == f'Bip01 {S} Hand': M0[b] = M0[b].copy(); M0[b].translation += go
             for S in ('L', 'R'):
                 U, F, H = (f'Bip01 {S} {n}' for n in ('UpperArm', 'Forearm', 'Hand')); tgt = M0[H].to_translation(); p = M[U].to_translation(); la, lb = loc(F).length, loc(H).length
                 d = tgt - p; D = min(d.length, (la + lb) * .998); d.normalize(); x = (la * la - lb * lb + D * D) / (2 * D); h = math.sqrt(max(0, la * la - x * x)); el = M[F].to_translation() - p; pole = (el - d * el.dot(d)).normalized(); E = p + d * x + pole * h
@@ -115,6 +126,9 @@ class Person:
                     if b.startswith(f'Bip01 {S} Finger'): M[b] = dl @ M0[b]
         for b in s.order: bo = s.arm.data.bones[b]; s.arm.pose.bones[b].matrix_basis = s.restL[b].inverted() @ ((M[bo.parent.name].inverted() if bo.parent else Matrix.Identity(4)) @ M[b])
         s.hands = [s.arm.matrix_world @ M[f'Bip01 {S} {n}'].to_translation() for S in 'LR' for n in ('Hand', 'Finger12', 'Finger22', 'Finger42', 'Forearm')]
+        for o, b, m in s.held:
+            w = s.arm.matrix_world @ M[b]; q = w.to_3x3().normalized().to_4x4(); q.translation = w.to_translation(); o.matrix_world = q @ m
+        s.at = lambda b: s.arm.matrix_world @ M['Bip01 ' + b].to_translation()   # where a bone is right now, in the world
         s.head = s.arm.matrix_world @ M['Bip01 Head'].to_translation() + Vector((0, 0, 0.09))
     def face(s, w):
         for k in s.me.data.shape_keys.key_blocks: k.value = 0.0
