@@ -20,7 +20,7 @@ one plain sentence (RULEBOOK.md section 3); one question is held to the end. Bes
 Reserves: Disco Demolition Night 1979 (Wikipedia; NYT 2009), the 1919 Stanley Cup with no winner (SI 2017; Boston Globe 2020).
 Used already: 040 longest baseball game, 043 baseball rubbing mud, 044 3,100-mile race, 045 Plante's goalie mask, 050 the 1904 Olympic marathon, 051 Barbados v Grenada own goal.
 
-## FOLLOW-UPS FIRST (30 Dec): 055 "He Paid For Planes With Puddings" hit 2,702 views in 16 h (normal ~1.3k)
+## FOLLOW-UPS FIRST (30 Dec): 055 "He Paid For Planes With Puddings" hit 2,702 views in 16 h and 3,531 in 26 h (normal ~1.3k). Build these three next, F1 first.
 Same kind of story (an ordinary shopper buys a cheap everyday thing in bulk to win something huge), each with a new twist. Check every source before scripting.
 | # | Story | Opening line (draft) | Question held | Sources to check |
 |---|---|---|---|---|
