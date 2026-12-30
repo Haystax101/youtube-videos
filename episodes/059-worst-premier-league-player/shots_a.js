@@ -248,9 +248,10 @@ const photoPath = (t) => { const k = ease(T.cousin3 - 0.1, T.cousin3 + 0.45, t),
 // ================= BEAT 5: "So Dia gets a one month contract, without a proper trial."
 // A6a (beat 5 - 'without'): the contract slides onto the desk in front of the new man; he signs it on 'contract'; the manager beams
 const SIGN0 = (t) => ease(T.contract5 - 0.1, T.contract5 + 0.75, t);
-const visitorSit = (t, o = {}) => { const p = wp(OF, OM.visitor), yaw = Math.PI; const ct = wp(OF, OM.contract);
+// hips forward on the seat and a little higher: knees clear its front edge (qa contact, 28.9 s)
+const visitorSit = (t, o = {}) => { const p = wp(OF, OM.visitor).add(V(0, 0, -0.05)), yaw = Math.PI; const ct = wp(OF, OM.contract);
   const sk = o.sign ?? 0, penTip = ct.clone().add(V(lerp(-0.068, 0.067, sk), 0.004 + 0.006 * Math.abs(Math.sin(sk * 40)), 0.11 - 0.012 * Math.sin(sk * 23)));
-  DIA.place(cam, p, yaw, 'sit', o.expr || 'happy', t, { seat: 0.48, k2cam: 0.1, look3d: o.look ?? 0.3, still: true }); DIA.seat = OM.visitorObj;
+  DIA.place(cam, p, yaw, 'sit', o.expr || 'happy', t, { seat: 0.5, k2cam: 0.1, look3d: o.look ?? 0.3, still: true }); DIA.seat = OM.visitorObj;
   if (DIA.puppet.head) DIA.puppet.head.rotation.x = o.down ?? 0.25;
   D.reach(DIA, { l: penTip.clone().add(V(0.0, 0.1, 0.05)), r: ct.clone().add(V(-0.12, 0.03, 0.1)) }, { grip: 0.8 });
   PEN.visible = true; const hw = DIA.handWorld('l'); PEN.position.copy(penTip); PEN.up.set(0, 1, 0); PEN.lookAt(hw); PEN.rotateX(Math.PI / 2); };

@@ -1,0 +1,217 @@
+{
+  "title": "This man made his own country on a fort in the sea",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "chatterbox",
+  "voices": {
+    "narrator": "am_michael"
+  },
+  "speed": 1.2,
+  "cb_speed": 1.2,
+  "tail": 0.1,
+  "music": {
+    "mood": "none"
+  },
+  "pronounce": {
+    "Sealand": "Sea-land"
+  },
+  "label": "*HIS OWN COUNTRY*",
+  "beats": [
+    {
+      "id": "hook",
+      "hold": 0.05,
+      "label": "*HIS OWN COUNTRY*",
+      "hook": true,
+      "lines": [
+        {
+          "text": "He climbed onto an old fort in the sea and declared it his own country."
+        },
+        {
+          "text": "And Britain's courts said they couldn't touch him."
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Countries have borders, armies and governments. You can't just start your own. Can you?"
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "hold": 0.05,
+      "label": "1967",
+      "lines": [
+        {
+          "text": "Roy Bates was a former army major who ran a pirate radio station off the English coast."
+        }
+      ]
+    },
+    {
+      "id": "fort",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "About seven miles out to sea stood an empty fort from the Second World War. Two giant concrete legs, with a platform on top."
+        }
+      ]
+    },
+    {
+      "id": "declare",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "So he moved his family onto it, and declared it the Principality of Sealand. He was the prince. His wife was the princess."
+        }
+      ]
+    },
+    {
+      "id": "stuff",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "It got a flag, passports, stamps, and even its own coins."
+        }
+      ]
+    },
+    {
+      "id": "shots",
+      "hold": 0.05,
+      "label": "1968",
+      "lines": [
+        {
+          "text": "Then a boat came to fix a buoy nearby. His son fired warning shots to scare it away."
+        }
+      ]
+    },
+    {
+      "id": "court",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Back on land, father and son were taken to court for the shots."
+        }
+      ]
+    },
+    {
+      "id": "thrown",
+      "hold": 0.05,
+      "label": "*CASE THROWN OUT*",
+      "lines": [
+        {
+          "text": "But the judge threw the case out. The fort was outside British waters, so British law didn't reach it."
+        }
+      ]
+    },
+    {
+      "id": "yousee",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "You see, back then, a country's waters only stretched three miles out to sea. The fort sat at about seven."
+        }
+      ]
+    },
+    {
+      "id": "later",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Britain later stretched its waters to twelve miles. But Sealand was still there, and it still is."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "It's like building a treehouse just past your parents' fence, and telling them their rules stop at the fence."
+        }
+      ]
+    },
+    {
+      "id": "payoff",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Today you can buy a Sealand title online, and become a lord or lady of a country nobody recognises."
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "hold": 0.0,
+      "lines": [
+        {
+          "text": "Genius, or totally mad?"
+        }
+      ]
+    }
+  ],
+  "experiment": {
+    "vars": {
+      "ending_cta": "pick_side",
+      "speed": 1.2,
+      "hook_form": "he_statement",
+      "post_time": "19:00",
+      "title_form": "story",
+      "character": "flat",
+      "music": "none",
+      "sound": "sfx_only",
+      "idea_format": "rule_twist",
+      "audience": "uk",
+      "open_action": "action_0_5s",
+      "transitions": "blur_flights",
+      "ending_form": "cta_question",
+      "narrator": "chatterbox_michael",
+      "format": "no_gary",
+      "premise": "true_history",
+      "ending": "better",
+      "look": "ricks",
+      "structure": "ricks_spine",
+      "camera": "ricks_glides",
+      "style": "set3d",
+      "channel": "world_of_how",
+      "quiet_pct": 3.6,
+      "length_s": 68.7
+    },
+    "ending_cta": "pick_side",
+    "openings_considered": [
+      "He climbed onto an old fort in the sea and declared it his own country. And Britain's courts said they couldn't touch him. (chosen: he_statement arm, act plus contradiction, stakes in line 2)",
+      "This man moved onto an old army fort in the sea and declared it his own country.",
+      "Try starting your own country on a concrete fort in the sea."
+    ],
+    "hypothesis": "Queue Q8, first non-sport loophole in the daily thread since Pepsi: something everyone knows (countries, borders, laws) undone by the three-mile limit. UK story. Flat characters (character arm flat; 1960s clothes). Every hold moving (under 25% still).",
+    "scores": {
+      "fact": 5,
+      "arc": 5,
+      "hook": 5,
+      "pace": 4,
+      "craft": 4
+    },
+    "facts": [
+      {
+        "claim": "Roy Bates, a former British Army major who ran the pirate station Radio Essex, occupied the Second World War sea fort HM Fort Roughs (Roughs Tower), about 12 km (7.5 mi) off the Suffolk coast, and on 2 September 1967 declared it the Principality of Sealand, with himself as prince and his wife Joan as princess.",
+        "source": "Wikipedia 'Principality of Sealand' and 'Roy Bates'; NPR obituary 13 Oct 2012"
+      },
+      {
+        "claim": "Sealand has a flag, constitution, passports, stamps and coins, and sells titles (lord, lady) online; no country recognises it.",
+        "source": "Wikipedia 'Principality of Sealand'; AP/SCMP obituary Oct 2012"
+      },
+      {
+        "claim": "In 1968 Michael Bates fired warning shots at a vessel servicing a navigation buoy near the fort; Roy and Michael were summoned under the Firearms Act, and an Essex court ruled it had no jurisdiction because the fort lay outside British territorial waters (then three nautical miles).",
+        "source": "Wikipedia 'Principality of Sealand' and 'Roy Bates'; NPR 2012"
+      },
+      {
+        "claim": "The UK extended its territorial waters to 12 nautical miles in 1987 (Territorial Sea Act 1987); the Bates family still claim the fort.",
+        "source": "Wikipedia 'Principality of Sealand'; Territorial Sea Act 1987"
+      }
+    ]
+  },
+  "channel": "world_of_how"
+}

@@ -603,9 +603,17 @@ function armIK(c, tg, o) { const T = c.root.position.constructor, B = c.bones; c
     if (o.grip) for (let f = 1; f < 5; f++) for (const j of ['', '1', '2']) { const bn = B[`${s}_Finger${f}${j}`]; if (bn) { bn.rotateZ(o.grip * (j ? 0.6 : 0.4)); bn.updateWorldMatrix(false, true); } } }
   c.root.updateMatrixWorld(true); c.head.position.copy(c.root.worldToLocal(B.Head.localToWorld(new T(9, 3, 0)))); c.head.updateMatrixWorld(true); }
 export function reach(c, tg = {}, o = {}) { wrapFoot(c); const prev = c._foot; const f = () => { if (prev) prev(); armIK(c, tg, o); }; armIK(c, tg, o); c._foot = f; return c; }
+// people3d's pace() learns a walk's speed from the first two walkTo calls it sees for an (a, b, u0, u1) key, so the stride
+// depended on which frame rendered first (qa.py renders out of order). Prime each key once with a fixed pair at the
+// middle, du/dt = 1 (1.3 for runs), so the speed is always D / (t1 - t0) and every pose is a pure function of t.
+const PRIMED = new Set();
+function primePace(c, cam, o, ry, expr, opt) { const key = [o.a.x, o.a.z, o.b.x, o.b.z, o.t0, o.t1].map((x) => x.toFixed(3)).join(); if (PRIMED.has(key)) return; PRIMED.add(key);
+  const um = (o.t0 + o.t1) / 2, d = Math.min(0.01, (o.t1 - o.t0) / 10); c.walkTo(cam, o.a, o.b, um, o.t0, o.t1, ry, 'walk', expr, -1e4, opt); c.walkTo(cam, o.a, o.b, um + d * (opt.run ? 1.3 : 1), o.t0, o.t1, ry, 'walk', expr, -1e4 + d, opt); }   // runs: 1.3x stride, so cadence stays well under the 4.6 steps/s whirr limit
 export function footPose(c, t, mode = 'stand', o = {}) { wrapFoot(c); const cam = o.cam || null, expr = o.expr || 'focus', base = { k2cam: o.k2cam ?? 0, look3d: o.look ?? 0.3, ...(o.extra || {}) };
   if (mode === 'run' || mode === 'jog' || mode === 'limp' || mode === 'walk') { const ry = o.ry ?? Math.atan2(o.b.x - o.a.x, o.b.z - o.a.z);
     const f = clamp((t - o.t0) / (o.t1 - o.t0)), u = o.eased ? t : f <= 0 ? o.t0 : f >= 1 ? o.t1 : o.t0 + (o.t1 - o.t0) * (0.5 - Math.sin(Math.asin(1 - 2 * f) / 3));   // sticky walkTo eases a -> b (smoothstep): invert it, so the run is at constant speed
+    const opt = { ...base, run: mode === 'run' || mode === 'jog', ...(mode === 'limp' ? { hl: [-0.12, 0.62, 0.12], grip: 0.6 } : {}) };
+    primePace(c, cam, o, ry, expr, opt);
     c.walkTo(cam, o.a, o.b, u, o.t0, o.t1, ry, 'walk', expr, t, { ...base, run: mode === 'run' || mode === 'jog', ...(mode === 'limp' ? { hl: [-0.12, 0.62, 0.12], grip: 0.6 } : {}) }); }
   else if (mode === 'down') c.place(cam, o.p, o.ry ?? 0, 'kneel', expr, t, { ...base, hl: [-0.1, 0.32, 0.36], hr: [-0.02, 0.36, 0.3], grip: 0.8 });
   else if (mode === 'celebrate') c.place(cam, o.p, o.ry ?? 0, 'cheer', expr, t, base);

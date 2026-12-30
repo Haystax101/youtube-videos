@@ -1,0 +1,229 @@
+{
+  "title": "The worst golfer ever to play in the Open got in with one tick on a form",
+  "channel": "world_of_how",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "zonos",
+  "voices": {
+    "narrator": "Jett",
+    "partner": {
+      "design": "A furious 1970s British golf professional, red-faced, shouting in outrage"
+    },
+    "maurice": {
+      "design": "A cheeky, cheerful northern English man in his forties putting on a ridiculous posh accent, very pleased with himself"
+    }
+  },
+  "speed": 1.2,
+  "cb_speed": 1.2,
+  "tail": 0.1,
+  "music": {
+    "mood": "none"
+  },
+  "pronounce": {},
+  "label": "*NEVER PLAYED*",
+  "beats": [
+    {
+      "id": "hook",
+      "hold": 0.05,
+      "label": "*NEVER PLAYED*",
+      "hook": true,
+      "lines": [
+        {
+          "text": "Try entering golf's biggest tournament when you've never played a full round in your life."
+        },
+        {
+          "text": "This crane driver did, and he got the worst score in its history."
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "To enter the Open, an amateur needs an official handicap. It proves you can actually play."
+        }
+      ]
+    },
+    {
+      "id": "maurice",
+      "hold": 0.05,
+      "label": "1976",
+      "lines": [
+        {
+          "text": "In nineteen seventy-six, Maurice Flitcroft drove a crane at a shipyard in the north of England."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "He'd taught himself golf from a book, practising on the beach and in the local park."
+        }
+      ]
+    },
+    {
+      "id": "entry",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "He had no handicap at all. But he sent off his entry form anyway, and it was accepted."
+        }
+      ]
+    },
+    {
+      "id": "first",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "On the day, his first shot dribbled a few yards. His playing partners couldn't believe it."
+        },
+        {
+          "speaker": "partner",
+          "text": "This isn't a circus!"
+        }
+      ]
+    },
+    {
+      "id": "score",
+      "hold": 0.05,
+      "label": "121",
+      "lines": [
+        {
+          "text": "He finished on one hundred and twenty-one. Forty-nine over par, the worst score the Open has ever seen."
+        }
+      ]
+    },
+    {
+      "id": "ban",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "The organisers banned him for life, and some of the other players asked for their entry fees back."
+        }
+      ]
+    },
+    {
+      "id": "yousee",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "You see, amateurs needed a handicap, but professionals didn't. So Maurice simply said he was a professional."
+        }
+      ]
+    },
+    {
+      "id": "disguise",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "And the ban didn't stop him. He kept coming back in a fake moustache, under made-up names."
+        },
+        {
+          "speaker": "maurice",
+          "text": "Hello, I'm Arnold Palmtree."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "It's like getting onto a talent show by writing famous singer on the form."
+        }
+      ]
+    },
+    {
+      "id": "payoff",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Today there are golf trophies named after him, for the worst player of the day. And a film about his life."
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Would you have let him play?"
+        }
+      ]
+    }
+  ],
+  "experiment": {
+    "vars": {
+      "ending_cta": "would_you",
+      "speed": 1.2,
+      "hook_form": "dare",
+      "post_time": "19:00",
+      "title_form": "superlative",
+      "character": "flat_only",
+      "number_kind": "none",
+      "lighting": "scene_light",
+      "music": "none",
+      "sound": "sfx_only",
+      "idea_format": "rule_twist",
+      "audience": "uk",
+      "open_action": "action_0_5s",
+      "transitions": "blur_flights",
+      "ending_form": "cta_question",
+      "narrator": "zonos_jett",
+      "format": "no_gary",
+      "premise": "true_history",
+      "ending": "better",
+      "look": "ricks",
+      "structure": "ricks_spine",
+      "camera": "ricks_glides",
+      "style": "set3d",
+      "channel": "world_of_how"
+    },
+    "ending_cta": "would_you",
+    "openings_considered": [
+      "Try entering golf's biggest tournament when you've never played a full round in your life. This crane driver did, and he got the worst score in its history. (chosen: dare arm; one man teeing off badly in frame; stakes in line 2)",
+      "This crane driver had never played a full round of golf, so he entered the Open.",
+      "This man got into golf's biggest tournament by ticking one box on a form."
+    ],
+    "hypothesis": "Queue Q16, UK story; loophole: professionals needed no handicap, so he declared himself one. Not a repeat-count story, so no forced number (RULEBOOK section 3). character arm was model3d but 1970s golf clothes, flat caps and a fake-moustache disguise need the flat cast, so flat_only; lit with the new scene light.",
+    "scores": {
+      "fact": 4,
+      "arc": 5,
+      "hook": 5,
+      "pace": 4,
+      "craft": 4
+    },
+    "facts": [
+      {
+        "claim": "Maurice Flitcroft, a crane operator at the Vickers shipyard in Barrow-in-Furness, entered qualifying for the 1976 Open with almost no experience; learning amateurs needed an official handicap, he declared himself a professional.",
+        "source": "Wikipedia 'Maurice Flitcroft' citing The Daily Telegraph obituary (31 Mar 2007) and The Guardian (Scott Murray, 2008)"
+      },
+      {
+        "claim": "He taught himself from an instruction book and practised on the beach and playing fields near Barrow.",
+        "source": "The Guardian (Scott Murray, 2008); Murray and Farnaby, The Phantom of the Open (2010)"
+      },
+      {
+        "claim": "He scored 121, 49 over par, the worst score in Open history; playing partners demanded refunds of their entry fees; Mike Cahill said he yelled that 'this wasn't a circus'. The R&A banned him for life and changed the entry rules.",
+        "source": "Wikipedia 'Maurice Flitcroft'; Daily Telegraph obituary 2007; CNN 2010"
+      },
+      {
+        "claim": "He kept trying to enter in disguise (false moustache, dark glasses) under names including Gene Paycheki, Gerrard Hoppy and Arnold Palmtree.",
+        "source": "Wikipedia 'Maurice Flitcroft'; Daily Telegraph obituary 2007"
+      },
+      {
+        "claim": "Golf trophies for poor play are named after him (e.g. Blythefield Country Club's Maurice Gerald Flitcroft Member-Guest, from 1978), and the film The Phantom of the Open (2021) tells his story.",
+        "source": "Wikipedia 'Maurice Flitcroft'; BFI London Film Festival 2021"
+      }
+    ],
+    "dramatised": "The playing partner's and Maurice's lines are dramatised, not real quotes.",
+    "results": {
+      "quiet_pct": 2.0,
+      "length_s": 61.5,
+      "qa": "pass"
+    }
+  }
+}

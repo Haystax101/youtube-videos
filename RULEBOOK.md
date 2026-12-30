@@ -48,6 +48,8 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 - Rejected: "One goalie. No spare. And he won't play." (too abstract) / "Hockey goalies used to stop frozen pucks with their bare faces" (a general
   fact) / "Twenty kilometres an hour. Ride a bike that fast on Mars's smallest moon..." (too much to parse) / "Did Darwin invent the office chair?"
   (nothing at stake) / "Get shot in the chest, and you'd go to hospital. This man gave a speech." (who?)
+- **When the story counts one repeated act** (365 thefts, seven lightning strikes), act it out: at least three repeats with the count on screen by 4 s
+  (george's yes, 29 Dec). Don't force a number into any other story: numbers in titles made no difference over 4,800 Shorts.
 - A headline label over the opening is optional, and it must not give away the held question.
 
 ## 4. The story
@@ -55,6 +57,7 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
   mechanism, an everyday analogy, an ironic payoff, then the closing question. It is a baseline (hits and flops both have it), not what makes a winner.
 - **No target length** (28 Dec): "however long it needs to be in order to convey the story". Don't pad, don't squeeze.
 - About 3.6 words a second, sentences of 11-15 words, no dead air, chronological after the hook. One question held to the end.
+- **Keep the promise coming back:** the main act or object returns or changes at least every 10 s (ours). Weak films lose it for a minute.
 - **Explain any rule a non-fan needs** in one plain line with a graphic. "Struck out" lost george.
 - **Every claim is checked at an original or serious source** and listed with it in `experiment.facts` *(check)*. Any source may give the lead; never
   copy wording or audio. Unproven accusations stay "allegedly".
@@ -63,26 +66,40 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 - No toilet topics, no "times died" counter, never repeat a story. Say "Gary" only if he is in the video.
 
 ## 5. Voices
-- **Narrator: Chatterbox "michael"** *(check)*: `"narrator_engine": "chatterbox"`, `voices.narrator` `"am_michael"`. Kokoro is only a draft voice.
+- **Narrator on World of How and Moss Films: Jett** *(check)* (george, 29 Dec: "jett is probably best for now. others are too monotone and low energy"):
+  `"narrator_engine": "zonos"`, `voices.narrator` `"Jett"`. Shorts already voiced by Michael finish as they are. Any new voice has to have energy and varied pitch.
+- **Narrator on Sluth: Chatterbox "michael"** *(check)*: `"narrator_engine": "chatterbox"`, `voices.narrator` `"am_michael"`. Kokoro is only a draft voice.
+- **Characters contrast with the narrator and each other** (george, 29 Dec: "contrasting voices for characters are nice"): big, acted, different in age and
+  tone. He liked `furious_coach` and `angry_goalie`; the mildly baffled cashier was "a bit lame". Describe a strong emotion, never a mild one. With Jett, use a saved voice or `{"design": "..."}` *(check)*. Never copy a real person's voice.
 - **When someone in the story says something, they say it**, on screen, in their own voice, with a moving mouth; the narrator only sets it up.
   *(check: own voice, moving mouth)* The description says those lines are dramatised, not real quotes. *(check)*
 - **Write exactly what is spoken** *(check)*: no digits, symbols or dotted abbreviations. Try a name's plain spelling first and respell it only if
   it comes out wrong (a respelling can make it worse). Transcribe every finished voice before building on it: one-word shouts often garble.
 
 ## 6. The picture
-- **The Ricks look, built the way 045 (goalie mask) is, on every channel** *(check)*. Copy the newest template: `episodes/051-own-goal-on-purpose`
-  (flat cast, clean head edges, slow arc), `episodes/058-washing-machine-bike`
-  (3D people) or `episodes/dark/027-jail-hack` (Sluth). Not 023, the old template, or dark/026, which lacks the head-edge fix.
+- **The Ricks look, built the way 045 (goalie mask) is, on every channel** *(check)*. Copy the newest template: `episodes/067-struck-by-lightning-seven-times`
+  (`storm.html`: flat cast, studio finish, nine kinds of light). For 3D people, or a Sluth page, start from it too and take what is missing from
+  `episodes/058-washing-machine-bike` or `episodes/dark/027-jail-hack`. Not 023 or dark/026, which are old.
 - **Sets as detailed as Ricks Clips:** baked in Blender (`prototypes/blender-sets/`), or built from the 166-model pack; reuse before you build.
   Dense, angular, bright, layered at every distance. Very detailed models are fine; anything that looks wrong or unfinished is not. No real car
   brands or company logos.
-- **Something visibly happens in every shot.** "clearly it's the lack of motion which is holding us back" (28 Dec). Every hold gets a slow arc, push or
-  track, about 5 degrees a second. Nearly still frames: aim under 25%, never over 40% (ours) *(check)*. A locked camera on moving people still counts as still.
+- **Something visibly happens in every shot.** "clearly it's the lack of motion which is holding us back" (28 Dec). The check
+  counts "characters and [props], not just camera" (29 Dec): quiet time, when no person or prop moves and the camera only drifts, aims for
+  under 20% and is never over 30%, and a quiet stretch over 3 s needs a reason (ours) *(check)*. Parts of the frame may stand still. Holds still get a slow arc, push or
+  track, about 5 degrees a second, but a drifting camera alone doesn't count: someone has to do something.
+- **The studio finish, on all new Shorts, every channel** (george, 29 Dec, after 067) *(check: FAIL from `episodes/070` and `episodes/dark/031`)*: "feel genuinely
+  like a studio made it". Real textures on floors, walls and ground; one shaped light with hard shadows and darker corners; air that fits the place (dust in a
+  sunbeam, rain, mist), not everywhere; small set dressing. Faces are the richer ones: real eyelids, brows, teeth, and a new expression every 0.3-0.5 s in a
+  reaction, then a hold. How: "Studio finish" in `prototypes/ricks-look/README.md`. It doubles render time. A Short already being built may finish without it.
+- **Characters are lit by their scene** (george chose it for all new Shorts, 29 Dec) *(check)*: tinted by the place, one darker side, a thin bright edge on
+  the light's side only, a real cast shadow, never pure white. Replace the template's `setLight` line with `castLight` ("Scene light" in
+  `prototypes/ricks-look/README.md`). A Short already being built keeps its light.
+- **Camera height:** between knee and head by default, below the knee for moving vehicles. In seats and vehicles, part of the set passes in front of the body.
 - **Every narrated action gets its own shot of it happening**, face toward the camera, nothing in the way, people big in frame (4 Dec).
 - **Characters move all the time** and act; they never stand like statues.
 - **Camera:** glides between subjects, 5-frame crossfades for a new time or place, snap zooms on key words. No whip cuts, ever *(check)*. **Blurred
   flights** between connected places are approved "if careful": a few per Short, at least 0.5 s, under 30 degrees of turn, then hold on the action.
-- **Faces:** pearly white, not dazzling, never blurred. Hats over hair. Masks, glasses and helmets are fitted with `fit.js`, never by hand.
+- **Faces:** pearly, taking the scene's colour, never dazzling, never blurred. Hats over hair. Masks, glasses and helmets are fitted with `fit.js`, never by hand.
 - **3D people** are an A/B test (`character`), not the default: modern stories only, generic faces. The description must carry *(check)*: "The characters
   in this video are 3D illustrations and aren't accurate likenesses of the real people involved."
 
@@ -106,7 +123,7 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 ## 9. World of How and Moss Films
 - Title test: would a stranger get it, and want it, from the title alone? One impossible moment, one held question.
 - Keep at least 6 checked stories ahead in `writing/sports-shortlist.md`; check `episodes/` and `writing/fish-used.md` so nothing repeats.
-- Take the arms from `python3 pipeline/experiments.py assign N` and record them in `experiment.vars` with `channel`, `length_s`, `still_pct` and the
+- Take the arms from `python3 pipeline/experiments.py assign N` and record them in `experiment.vars` with `channel`, `length_s`, `quiet_pct` and the
   content variables in `writing/experiments.json`. 3-6 tests at once.
 - The Fish fact list is private: never in this public repo. A story from it says "Fact rabbit-hole inspired by No Such Thing As A Fish (episode #N)."
 - The batch 046-055 is judged at 3,600 views by day 7; if none passes, change the idea, not the look.
@@ -116,7 +133,7 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 - The trick is on screen by 0:20, with no admin or backstory before it. At most 3 big numbers. One home set, at most 3 other places, and a hero prop or
   screen that shows the trick, the score and the stakes.
 - Bright and saturated, big faces at emotional beats. Calm camera: slow arcs and glides, shots of 1.5 s or more, never shakes. Calm is not still:
-  the motion rule applies, and 026-029 measured 82-86% nearly still.
+  the motion rule applies, and in 026-029 nothing happened for 37-48% of the time.
 - Two or three signature sounds from the story's own world, growing as it goes, and near-silence before the turn.
 - "Further listening: Darknet Diaries, episode N" in the description when it gave the lead. A security tip only where it fits.
 - Its own tests are in `writing/sluth-experiments.json`. The `look` and `length` tests there are over (george chose the goalie style on 28 Dec; no target length).
@@ -130,12 +147,12 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 
 ## 12. Retired: don't bring these back
 Second person and Gary as the default; "at least one survives" and "one absurd, one life change a day"; HOW LONG UNTIL YOU DIE hooks; rewinds; "You
-survived / You died"; length targets of 25-31 s, 55-60 s or 1:50-2:10; music on World of How; Kokoro or Qwen narration; the lowpoly, cel, storybook, paper,
+survived / You died"; length targets of 25-31 s, 55-60 s or 1:50-2:10; music on World of How; Kokoro or Qwen narration; Thaddeus and Wyatt as narrators, and Michael on new World of How and Moss Films Shorts; the lowpoly, cel, storybook, paper,
 noir, news, smol, vivid-card, plain sticky and noir-toon looks for Shorts; the Fish list as the only source; US-mainstream sport first; the pause at 5 (or 3)
-unposted; "up to 3 a day"; generic calls to action; generated thumbnails.
+unposted; "up to 3 a day"; evenly lit characters; flat untextured sets and plain faces (since 29 Dec); generic calls to action; generated thumbnails.
 
 ## 13. Changing a rule
 1. george says something new: change the rule HERE, in place, with the date and his words if they are short. Delete what it replaces and add it to section 12.
-2. If it can be checked, change `tools/check_rules.py` or `tools/qa.py` and `tools/tests/test_rules.py` in the same commit.
+2. If it can be checked, change `tools/check_rules.py` or `tools/qa.py` and its test in `tools/tests/` in the same commit.
 3. Say the rule once. Other files point here. Scheduled prompts hold no copies of rules, and project memory only the headlines.
 4. Unsure which of two instructions is current? The newest one from george wins. If you can't tell, ask him.

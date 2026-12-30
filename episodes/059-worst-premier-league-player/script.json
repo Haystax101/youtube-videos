@@ -177,7 +177,10 @@
       "look": "ricks",
       "structure": "ricks_spine",
       "camera": "ricks_glides",
-      "style": "set3d"
+      "style": "set3d",
+      "channel": "world_of_how",
+      "still_pct": 5.7,
+      "length_s": 63.4
     },
     "ending_cta": "would_you",
     "openings_considered": [
@@ -207,5 +210,6 @@
         "source": "Wikipedia 'Ali Dia'; FourFourTwo"
       }
     ]
-  }
+  },
+  "channel": "world_of_how"
 }

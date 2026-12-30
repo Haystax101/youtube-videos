@@ -1,0 +1,161 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 800; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;inset:0}
+#cap{position:absolute;left:0;right:0;top:1286px;text-align:center}
+#lab,#chip,#cap{z-index:5}
+#cap span{display:inline-block;font:800 100px Poppins;color:#fff;-webkit-text-stroke:16px #17121c;paint-order:stroke fill;transform-origin:50% 60%;text-shadow:0 8px 0 rgba(0,0,0,.3)}
+#lab{position:absolute;left:60px;right:60px;top:250px;text-align:center;font:800 92px/1.08 Poppins;color:#fff;-webkit-text-stroke:15px #17121c;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#lab b{color:#ff3b30}
+#chip{position:absolute;left:0;right:0;top:300px;text-align:center}
+#chip span{display:inline-block;font:800 64px Poppins;color:#17121c;background:#ffd23a;padding:10px 34px;border-radius:22px;border:7px solid #17121c;box-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#chip span b{color:#d8261c}
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><canvas id="ovl" width="1080" height="1920"></canvas><div id="lab"></div><div id="chip" style="display:none"><span></span></div><div id="cap"><span></span></div></div>
+<script type="module">
+// TEST CLIP (29 Dec 2026): flat characters lit by the scene they stand in, and a number that is acted out. World and story: world.js,
+// the character light: scenelight.js. window.OLDLIGHT = true renders the same clip with our current character light.
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { makeLook, inkClass } from '../../prototypes/ricks-look/look.js';
+import { makeSticky, mouthTrack, wordsTrack, at } from '../../prototypes/ricks-look/sticky.js';
+import * as K from '../../prototypes/ricks-look/kit.js';
+import * as CAM from '../../prototypes/ricks-look/cam.js';
+import { makeFX } from '../../prototypes/ricks-look/fx.js';
+import * as TONE from '../../prototypes/ricks-look/tone.js';
+import * as A from '../../prototypes/ricks-look/assets.js';
+const TL = await (await fetch('./timeline.json')).json();
+const SCRIPT = await (await fetch('./script.json')).json();
+const W = 1080, H = 1920, DUR = TL.beats.at(-1).words.at(-1).e + 1.75;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const WORDS = TL.beats.flatMap((b, bi) => b.words.map(w => ({ ...w, bi })));
+const clean = w => w.replace(/[^A-Za-z0-9'-]/g, '');
+const WT = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi === bi && clean(w.w).toLowerCase() === word.toLowerCase() && ++c === n) return w.s; throw new Error(`no word ${word} in beat ${bi}`); };
+const TB = (i) => TL.beats[i].start;
+const D2R = Math.PI / 180, RY = (d) => d * D2R;
+
+// ---------- renderer ----------
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 6000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass }, exposure: 1.0, sat: 1.08, warm: 0.0, bloom: 0.32, srgb: true, ink: true, lens: true, grade: window.GRADE ?? 'neutral' });
+const renderer = L.renderer; L.bloomPass.threshold = 0.96; L.bloomPass.strength = 0.28;
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffe3b8', 3.2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025;
+{ const sc = sun.shadow.camera; sc.left = sc.bottom = -12; sc.right = sc.top = 12; sc.near = 1; sc.far = 200; } scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight('#9cc0ff', 0.5); fill.position.set(30, 20, 40); scene.add(fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY);
+const CLOUDS = K.cloudSky(THREE, { seed: 26 }); scene.add(CLOUDS);
+const TN = TONE.makeTone(THREE);
+scene.fog = new THREE.Fog('#d4e2f0', 120, 2600);
+{ const g = JSON.parse(JSON.stringify(TONE.PRESETS.golden)); Object.assign(g.env, { fog: ['#e8c89a', 60, 900], exp: 1.0 }); TONE.PRESETS.dust = g; }
+const PE = (n) => { const P = TONE.PRESETS[n], e = P.env; return { top: e.top, mid: e.mid, horizon: e.horizon, glow: e.glow, fog: e.fog, hemi: e.hemi, sun: e.sun, fill: e.fill, exp: e.exp, env: e.envI, lamps: e.lamps, tone: n }; };
+{ const g = JSON.parse(JSON.stringify(TONE.PRESETS.day)); Object.assign(g.env, { top: '#2a66d0', mid: '#5f9cec', horizon: '#cfe2f6', fog: ['#b8d4f0', 220, 3600], hemi: ['#cfe4ff', '#5a86c8', 1.25], sun: ['#fff1d6', 2.6], exp: 0.74 }); TONE.PRESETS.snow = g; }
+{ const g = JSON.parse(JSON.stringify(TONE.PRESETS.golden)); g.tone.lit = [1.1, 0.7, 0.72]; g.tone.shade = [0.2, 0.17, 0.42]; Object.assign(g.env, { top: '#3a2f78', mid: '#8a5a9a', horizon: '#f08a7a', fog: ['#b87a98', 20, 420] }); TONE.PRESETS.dusk7 = g; }
+{ const g = JSON.parse(JSON.stringify(TONE.PRESETS.night)); g.tone.lit = [0.46, 0.52, 0.95]; g.tone.shade = [0.17, 0.17, 0.42]; g.tone.albSat = 0.75; Object.assign(g.env, { fog: ['#4a62a4', 9, 150], mid: '#3850b4', horizon: '#6f7cc8' }); TONE.PRESETS.night2 = g; }
+const ENV = { night: PE('night2'), storm: PE('storm'), dusk7: PE('dusk7'), day: PE('day'), golden: PE('golden'), dust: PE('dust'), snow: PE('snow') };
+const ENVMAPS = {};
+function envMapFor(name) { if (!ENVMAPS[name]) { SKY.material.userData.set(ENV[name]); ENVMAPS[name] = K.envFrom(THREE, renderer, SKY); } return ENVMAPS[name]; }
+const LZ = V(0, 0, 1), LX = V(1, 0, 0), LY = V(0, 1, 0);
+function snapFocus(f, dir, half) { LZ.copy(dir).normalize(); LX.set(0, 1, 0).cross(LZ).normalize(); LY.copy(LZ).cross(LX); const tx = 2 * half / 4096;
+  const a = Math.round(f.dot(LX) / tx) * tx, b = Math.round(f.dot(LY) / tx) * tx, c = f.dot(LZ); return V(0, 0, 0).copy(LX).multiplyScalar(a).addScaledVector(LY, b).addScaledVector(LZ, c); }
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.78, ...o });
+
+// ================= SETS, CAST, PROPS =================
+// Everything story-specific is built by the shot modules (shots_a.js, shots_b.js) through X.addSet / X.addCast / X.addBeast /
+// X.addProp. A set is a Group with userData { marks, cams, update(t)?, fog?, light? (indoor: set userData.indoor = true and
+// userData.light = TONE-style preset with env {hemi, sun, fill, fog, lamps, envI, exp} and userData.sunDir), noClouds?, skipTone? }.
+const SETS = {}, CAST = [], BEASTS = [], PROPS = [];
+let SETX = 0;
+const M_ = (g, n) => g.userData.marks[n];
+const wp = (g, v) => g.localToWorld(v.clone());
+const mk = (g, n) => wp(g, M_(g, n));
+const mki = (g, n, i) => wp(g, M_(g, n)[i]);
+inkClass(SKY, 'hidden'); inkClass(CLOUDS, 'hidden');
+
+// ---------- env per shot ----------
+let curEnv = '';
+function setEnv(name) { if (name === curEnv) return; curEnv = name; const E = ENV[name];
+  SKY.material.userData.set(E); scene.environment = envMapFor(name); SKY.material.userData.set(E);
+  hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+  const TP = TONE.PRESETS[E.tone]; TN.set(TP); CLOUDS.children.forEach(c => c.userData.mat && c.userData.mat.userData.set(TP.env.clouds));
+  scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) o.material.envMapIntensity = E.env; }); }
+let indoorOn = '';
+function indoorEnv(G, name) { const Lt = G.userData.light, e = Lt.env; TN.set(Lt);
+  hemi.color.set(e.hemi[0]); hemi.groundColor.set(e.hemi[1]); hemi.intensity = e.hemi[2]; sun.color.set(e.sun[0]); sun.intensity = e.sun[1]; fill.intensity = e.fill;
+  scene.fog.color.set(e.fog[0]); scene.fog.near = e.fog[1]; scene.fog.far = e.fog[2];
+  (G.userData.lamps || []).forEach(l => (l.intensity = e.lamps * (l.userData.k || 1)));
+  if (indoorOn !== name) { indoorOn = name; G.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) o.material.envMapIntensity = e.envI; }); } }
+
+// ---------- camera helpers ----------
+function frame(tg, width, yaw, elev = 8, fov = 38) { const hf = 2 * Math.atan(Math.tan(fov * D2R / 2) * W / H), d = width / 2 / Math.tan(hf / 2);
+  const dir = V(Math.sin(yaw * D2R) * Math.cos(elev * D2R), Math.sin(elev * D2R), Math.cos(yaw * D2R) * Math.cos(elev * D2R)); return { p: tg.clone().addScaledVector(dir, d), l: tg.clone(), fov }; }
+function place(c, p, ry = 0, pose = 'idle', expr = 'neutral', t = 0, o = {}) { c.place(cam, p, ry, pose, expr, t, o); }
+function walkTo(c, a, b, u, u0, u1, ry, pose, expr, t, o = {}) { c.walkTo(cam, a, b, u, u0, u1, ry, pose, expr, t, o); }
+const HEADUP = -0.08 * 16 / 9;
+const B2 = 2 / 30;
+const FX = makeFX(THREE, scene);
+const fx = (T, type, atf, size = 1) => FX.add({ T, type, at: atf, size, shot: 0 });
+const yawTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
+const headOf = (c) => () => c.head.getWorldPosition(V(0, 0, 0));
+const shinOf = (c) => () => c.root.localToWorld(V(0.1, 0.35, 0.1));
+
+// ================= THE WORLD =================
+const X = { THREE, scene, cam, W, H, DUR, TL, SCRIPT, WORDS, V, clamp, lerp, ease, clean, WT, TB, D2R, RY, K, CAM, TONE, A, makeSticky, inkClass, at,
+  SETS, M_, wp, mk, mki, BEASTS, PROPS, CAST, std, frame, place, walkTo, HEADUP, FX, fx, yawTo, headOf,
+  addSet(name, g) { SETS[name] = g; scene.add(g); g.updateMatrixWorld(true); return g; },   // sets keep their own position: one world
+  addCast(c) { inkClass(c.root, 'occluder'); scene.add(c.root); c.root.visible = false; CAST.push(c); return c; },
+  addProp(o) { scene.add(o); o.visible = false; PROPS.push(o); return o; } };
+// flights.js returns { camAt(t) -> {p, l, fov, focus, dof}, act(t), sets(t), shutter(t) -> blur in frames (0 = crisp), shots [t] }
+const FL = await (await import('./world.js?v=' + Date.now())).build(X);
+
+// ---------- captions ----------
+const capEl = document.querySelector('#cap span'), labEl = document.getElementById('lab'), chipEl = document.querySelector('#chip span');
+const NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+function capText(i) { const lk = (j) => j >= 0 && j < WORDS.length ? clean(WORDS[j].w).toLowerCase() : ''; const w = lk(i), n = NUMW[w];
+  if (w === 'nineteen' && NUMW[lk(i + 1)] >= 20) return '19' + String(NUMW[lk(i + 1)] + (NUMW[lk(i + 2)] < 10 ? NUMW[lk(i + 2)] : 0));
+  if (NUMW[w] >= 20 && lk(i - 1) === 'nineteen') return '';
+  if (n < 10 && NUMW[lk(i - 1)] >= 20) return '';
+  if (n >= 20 && NUMW[lk(i + 1)] < 10) return String(n + NUMW[lk(i + 1)]);
+  if (n >= 10 && w !== 'one') return String(n);
+  return clean(WORDS[i].w); }
+function caption(t) { let ci = -1; WORDS.forEach((w, i) => { if (t >= w.s - 0.08 && t < w.e + 0.12) ci = i; }); if (ci < 0) { capEl.textContent = ''; return; }
+  let tx = capText(ci), j = ci; while (!tx && j > 0) { j--; tx = capText(j); } capEl.textContent = tx; capEl.style.color = '#ffffff';
+  const k = clamp((t - WORDS[j].s + 0.08) / 0.09); capEl.style.transform = `scale(${0.82 + 0.18 * k})`; capEl.style.opacity = capEl.textContent ? 1 : 0; }
+function labels() {}
+
+// ---------- per frame ----------
+const lit0 = new THREE.Vector3();
+function renderAt(t) {
+  CAST.forEach(c => { c.root.visible = false; }); PROPS.forEach(o => (o.visible = false));
+  const en = FL.envOf(t), P = TONE.PRESETS[ENV[en].tone], hitK = FL.strike(t); setEnv(en); TN.set(P); scene.fog.color.set(ENV[en].fog[0]); scene.fog.near = ENV[en].fog[1]; scene.fog.far = ENV[en].fog[2];
+  TN.U.uLit.value.lerp(lit0.set(1.1, 1.15, 1.45), hitK * 0.15); TN.U.uShade.value.lerp(lit0.set(0.42, 0.45, 0.72), hitK * 0.12);   // lightning lifts the set a little: never a full-screen flash
+  const c = FL.camAt(t); cam.position.copy(c.p); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.lookAt(c.l); cam.updateMatrixWorld(true);
+  const SUN = TONE.sunDir(THREE, c.p, c.l, P, FL.sunOf(t));
+  FL.act(t); FX.update(t, 0); L.whip(0, 0);
+  const fwd = cam.getWorldDirection(V(0, 0, 0)), eye = c.focus && c.focus.root.visible ? c.focus.head.getWorldPosition(V(0, 0, 0)) : c.l;
+  CAM.dofCall(L, Math.max(0.3, eye.clone().sub(cam.position).dot(fwd)), c.dof, 0);
+  SKY.position.copy(cam.position); CLOUDS.position.set(cam.position.x * 0.9, 0, cam.position.z * 0.9);
+  const half = TONE.applyShadow(sun, P, 10);
+  CLOUDS.children[0] && CLOUDS.children[0].userData.mat && CLOUDS.children[0].userData.mat.userData.set({ sunDir: SUN }); SKY.material.uniforms.sd && SKY.material.uniforms.sd.value.copy(SUN);
+  const f = snapFocus(c.l.clone().setY(0), SUN, half); sun.target.position.copy(f); sun.position.copy(f).add(SUN.clone().normalize().multiplyScalar(80));
+  renderer.toneMappingExposure = ENV[en].exp; FL.light(t, SUN);
+  scene.updateMatrixWorld(true); if (window.NODRAW) return; L.render(); }
+window.renderFrame = (t) => { renderAt(t); caption(t); const [h, k] = FL.label(t); if (labEl.innerHTML !== h) labEl.innerHTML = h; labEl.style.transform = `scale(${k})`; };
+window.QA = { scene, camera: cam, THREE, inside: [], actors: () => CAST.map((c, i) => ({ name: "c" + i, root: c.root, head: c.head, seat: null })).filter(a => a.root.visible) };
+window.DURATION = DUR; window.SHOTS = FL.shots; window.CREDITS = A.creditLines(); window.FL = FL;
+const SKIP = [SKY, CLOUDS, ...CAST.map(c => c.root), ...Object.values(SETS).flatMap(g => g.userData.skipTone || []), ...(FL.skip || [])];
+window.TONE_WRAPPED = TN.wrapScene(scene, { skip: SKIP });
+console.error('fx per minute', FX.perMinute(DUR).toFixed(1), 'shots', FL.shots.length);
+renderFrame(0); window.READY = true; window.DONE = true;
+</script></body></html>

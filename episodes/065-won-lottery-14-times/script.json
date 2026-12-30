@@ -1,0 +1,227 @@
+{
+  "title": "This man won the lottery 14 times, by buying every ticket",
+  "channel": "world_of_how",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "chatterbox",
+  "voices": {
+    "narrator": "am_michael",
+    "clerk": "af_bella",
+    "mandel": "bm_george"
+  },
+  "speed": 1.12,
+  "cb_speed": 1.12,
+  "tail": 0.1,
+  "music": {
+    "mood": "none"
+  },
+  "pronounce": {},
+  "label": "*14 JACKPOTS*",
+  "beats": [
+    {
+      "id": "hook",
+      "hold": 0.05,
+      "label": "*14 JACKPOTS*",
+      "hook": true,
+      "lines": [
+        {
+          "text": "How did one man win the lottery fourteen times, with one simple trick?"
+        },
+        {
+          "text": "He bought nearly every possible ticket. And nobody could stop him."
+        }
+      ]
+    },
+    {
+      "id": "odds",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Your chance of winning a big lottery is about one in millions. That's why almost nobody wins."
+        }
+      ]
+    },
+    {
+      "id": "spot",
+      "hold": 0.05,
+      "label": "1960s",
+      "lines": [
+        {
+          "text": "But in the nineteen sixties, an economist in Romania called Stefan Mandel spotted something."
+        }
+      ]
+    },
+    {
+      "id": "maths",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "If the jackpot is bigger than the cost of buying every number, buying them all makes you money."
+        }
+      ]
+    },
+    {
+      "id": "first",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "So he got friends to chip in, won, and used the money to move his family to Australia."
+        }
+      ]
+    },
+    {
+      "id": "aus",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "There, he raised money from investors and filled a warehouse with printers and tickets."
+        }
+      ]
+    },
+    {
+      "id": "again",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "And he kept winning. Jackpot after jackpot, more than a dozen times."
+        }
+      ]
+    },
+    {
+      "id": "virginia",
+      "hold": 0.05,
+      "label": "1992",
+      "lines": [
+        {
+          "text": "Then, in nineteen ninety-two, he found an American lottery with only seven million possible numbers, and a twenty-seven million dollar jackpot."
+        }
+      ]
+    },
+    {
+      "id": "buy",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "His team bought tickets by the box, from shop after shop, for days."
+        },
+        {
+          "speaker": "clerk",
+          "text": "You want how many?"
+        }
+      ]
+    },
+    {
+      "id": "draw",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Then the numbers were drawn."
+        },
+        {
+          "speaker": "mandel",
+          "text": "We have the winning ticket."
+        }
+      ]
+    },
+    {
+      "id": "yousee",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "You see, nothing in the rules said one person couldn't buy almost every ticket. So investigators found nothing illegal, and the lottery had to pay."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "It's like buying every ticket in a raffle. You can't lose, as long as the prize is worth more than all the tickets."
+        }
+      ]
+    },
+    {
+      "id": "payoff",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Lotteries changed their rules so nobody could do it again. And Mandel retired to a tropical island."
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Would you have chipped in for his tickets?"
+        }
+      ]
+    }
+  ],
+  "experiment": {
+    "vars": {
+      "ending_cta": "would_you",
+      "speed": 1.12,
+      "hook_form": "question",
+      "post_time": "15:30",
+      "title_form": "superlative",
+      "character": "model3d",
+      "number_kind": "repeat_count",
+      "lighting": "scene_light",
+      "music": "none",
+      "sound": "sfx_only",
+      "idea_format": "rule_twist",
+      "audience": "mixed",
+      "open_action": "action_0_5s",
+      "transitions": "blur_flights",
+      "ending_form": "cta_question",
+      "narrator": "chatterbox_michael",
+      "format": "no_gary",
+      "premise": "true_history",
+      "ending": "better",
+      "look": "ricks",
+      "structure": "ricks_spine",
+      "camera": "ricks_glides",
+      "style": "set3d",
+      "channel": "world_of_how",
+      "quiet_pct": 2.8,
+      "length_s": 74.7
+    },
+    "ending_cta": "would_you",
+    "openings_considered": [
+      "How did one man win the lottery fourteen times, with one simple trick? He bought nearly every possible ticket. And nobody could stop him. (chosen: question arm, repeat-count number a child gets, one man surrounded by tickets in frame)",
+      "This maths teacher won the lottery fourteen times, using one simple trick.",
+      "One man won the lottery fourteen times, and he never needed any luck."
+    ],
+    "hypothesis": "Queue Q12, first of the repeat-count number stories george asked for on 29 Dec (one strange act repeated a surprising number of times). Loophole: no rule against buying (nearly) every combination. 3D people (model3d arm; 1960s-1990s clothes are generic enough). First Short with scene lighting on characters (george said yes on 29 Dec).",
+    "scores": {
+      "fact": 4,
+      "arc": 5,
+      "hook": 5,
+      "pace": 4,
+      "craft": 4
+    },
+    "facts": [
+      {
+        "claim": "Stefan Mandel, a Romanian-born economist, worked out that when a jackpot is worth more than the cost of buying every combination, buying them all is profitable; he won in Romania with friends' money and then emigrated to Australia.",
+        "source": "NPR Planet Money transcript 659988605 (2018); NZ Herald 'He won the lottery 14 times using maths'"
+      },
+      {
+        "claim": "In Australia he raised money from investors and ran a large ticket operation with printers in a warehouse, winning many jackpots; he is reported to have won 14 lotteries in all (his own count).",
+        "source": "NPR 2018; NZ Herald; Lottery USA 'How one man hacked the lottery'"
+      },
+      {
+        "claim": "In February 1992 the Virginia lottery jackpot was about $27 million with 7,059,052 possible combinations; Mandel's syndicate bought most of them (about 5 to 6.4 million combinations reported, not all) and held the winning ticket in the 15 February 1992 draw.",
+        "source": "Roanoke Times 25 Feb 1992 (Virginia Tech news archive); NPR 2018"
+      },
+      {
+        "claim": "Investigators found no law broken and the prize was paid; lotteries then changed rules and ticket-buying practices to stop bulk buying of every combination; Mandel later retired to Vanuatu, a Pacific island nation.",
+        "source": "NPR 2018; NZ Herald; Lottery USA"
+      }
+    ],
+    "dramatised": "The shop clerk's and Mandel's lines are dramatised, not real quotes."
+  }
+}
