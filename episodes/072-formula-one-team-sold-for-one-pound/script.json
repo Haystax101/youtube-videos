@@ -156,7 +156,7 @@
       "hook_form": "question",
       "post_time": "12:00",
       "title_form": "story",
-      "character": "model3d",
+      "character": "flat_only",
       "number_kind": "none",
       "lighting": "scene_light",
       "finish": "studio",
@@ -183,7 +183,7 @@
       "This racing team was sold for one pound, then it won the world championship.",
       "This team's car had a hole in the back, and it won almost every race."
     ],
-    "hypothesis": "Queue Q3 (UK, F1, global audience; 053 F1 got 1,425 in a day). Something everyone knows (F1 rules control every inch of the car) undone by a gap in the wording: a second diffuser through a hole. Modern story, so the model3d arm is allowed (3D people, disclaimer).",
+    "hypothesis": "Queue Q3 (UK, F1, global audience; 053 F1 got 1,425 in a day). Something everyone knows (F1 rules control every inch of the car) undone by a gap in the wording: a second diffuser through a hole. Modern story, so the model3d arm is allowed (3D people, disclaimer). character arm was model3d, but the reusable racing car (f1car.js sitIn), open helmets and pit sets are built for the flat cast, so flat_only.",
     "scores": {
       "fact": 5,
       "arc": 5,
