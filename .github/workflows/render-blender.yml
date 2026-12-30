@@ -1,6 +1,6 @@
 name: Render Blender clip
 
-# Renders a Blender (Cycles) clip with realistic 3D people on 12 runners. How-to: prototypes/real-person-test/README.md.
+# Renders a Blender (Cycles) clip with realistic 3D people in 24 parts, 16 at a time. How-to: prototypes/real-person-test/README.md.
 # Start it by changing blender-request.txt and pushing (any branch): line 1 the folder, line 2 "SCALE% SAMPLES", line 3 the last frame, line 4 (optional) STEP for a rough version: 2 renders every other frame.
 # The folder holds people.sh (what to download) and film.py or clip.py.
 # Each runner leaves its frames as an artifact, kept 3 days: a session downloads them, adds captions and sound, and joins them.
@@ -17,8 +17,9 @@ jobs:
     timeout-minutes: 240
     strategy:
       fail-fast: false
+      max-parallel: 16   # leaves some of the account's 20 machines for others; short parts keep the queue moving
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,7 +40,7 @@ jobs:
           STEP="$(sed -n 4p blender-request.txt | tr -d '[:space:]')"; export STEP="${STEP:-1}"
           case "$SCALE$SPP$LAST$STEP" in ''|*[!0-9]*) exit 1 ;; esac
           cd "$DIR"; export ROCKETBOX="$RUNNER_TEMP/RB" PH="$RUNNER_TEMP/ph"; bash people.sh
-          mkdir -p "$RUNNER_TEMP/out"; N=$(( LAST + 1 )); A=$(( N * ${{ matrix.part }} / 12 )); B=$(( N * (${{ matrix.part }} + 1) / 12 ))
+          mkdir -p "$RUNNER_TEMP/out"; N=$(( LAST + 1 )); A=$(( N * ${{ matrix.part }} / 24 )); B=$(( N * (${{ matrix.part }} + 1) / 24 ))
           F=clip.py; [ -f film.py ] && F=film.py; A=$(( (A + STEP - 1) / STEP * STEP )); set -o pipefail
           python $F frames "$A" "$B" "$RUNNER_TEMP/out" "$SCALE" "$SPP" | grep -E "png|Error|error"
       - uses: actions/upload-artifact@v4

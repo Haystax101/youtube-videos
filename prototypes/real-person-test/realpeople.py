@@ -75,7 +75,7 @@ class Person:
         s.held = (*s.held, (o, f'Bip01 {side} Hand', Matrix.Translation(at) @ Euler(rot).to_matrix().to_4x4()))
     hipk = 1.0   # children on adult chairs: scale the hip height
     def pose(s, layers, look=None, lookw=1.0, nod=(0, 0, 0), lean=(0, 0), desk=None, reach=None):
-        """layers: [(clip, frame, weight)], look: a world point the head turns to, nod: extra (pitch down, yaw, roll), lean: spine (forward, side), reach: {'L' or 'R': (world point for the wrist, weight)}"""
+        """layers: [(clip, frame, weight)], look: a world point the head turns to, nod: extra (pitch down, yaw, roll), lean: spine (forward, side), reach: {'L' or 'R': (world point for the wrist, weight[, how straight the wrist is held 0..1])}"""
         R, hip, W = {}, Vector(), 0.0
         for name, f, w in layers:
             if w <= 0: continue
@@ -112,7 +112,7 @@ class Person:
                 up = max(max(desk + .009 - z(b) for b in M0 if ' Finger' in b), max(desk + .030 - z(f'Bip01 {S} Hand') for S in 'LR')); lift = A3.inverted() @ Vector((0, 0, up / s.arm.matrix_world.to_scale().x))
                 for b in M0:
                     if ' Finger' in b or b.endswith(' Hand'): M0[b] = M0[b].copy(); M0[b].translation += lift
-            for S, (wp, k) in (reach or {}).items():
+            for S, (wp, k, *_) in (reach or {}).items():
                 go = (Awi @ Vector(wp) - M0[f'Bip01 {S} Hand'].to_translation()) * k
                 for b in M0:
                     if b.startswith(f'Bip01 {S} Finger') or b == f'Bip01 {S} Hand': M0[b] = M0[b].copy(); M0[b].translation += go
@@ -121,7 +121,10 @@ class Person:
                 d = tgt - p; D = min(d.length, (la + lb) * .998); d.normalize(); x = (la * la - lb * lb + D * D) / (2 * D); h = math.sqrt(max(0, la * la - x * x)); el = M[F].to_translation() - p; pole = (el - d * el.dot(d)).normalized(); E = p + d * x + pole * h
                 q = (M[F].to_translation() - p).normalized().rotation_difference((E - p).normalized()); mu = (q.to_matrix() @ M[U].to_3x3()).to_4x4(); mu.translation = p
                 mf = (mu @ (M[U].inverted() @ M[F])); q = ((mf @ (M[F].inverted() @ M[H])).to_translation() - mf.to_translation()).normalized().rotation_difference((p + d * D - mf.to_translation()).normalized()); t0 = mf.to_translation(); mf = (q.to_matrix() @ mf.to_3x3()).to_4x4(); mf.translation = t0
-                mh = M0[H].copy(); mh.translation = p + d * D; dl = mh @ M0[H].inverted(); M[U], M[F], M[H] = mu, mf, mh
+                mh = M0[H].copy(); mh.translation = p + d * D; st = (reach or {}).get(S, (0, 0, 0))[2:]
+                if st and st[0]:   # hold the hand in line with the forearm
+                    hd = M0[f'Bip01 {S} Finger2'].to_translation() - M0[H].to_translation(); q = Quaternion().slerp(hd.normalized().rotation_difference((p + d * D - mf.to_translation()).normalized()), st[0]); mh = (q.to_matrix() @ mh.to_3x3()).to_4x4(); mh.translation = p + d * D
+                dl = mh @ M0[H].inverted(); M[U], M[F], M[H] = mu, mf, mh
                 for b in s.order:
                     if b.startswith(f'Bip01 {S} Finger'): M[b] = dl @ M0[b]
         for b in s.order: bo = s.arm.data.bones[b]; s.arm.pose.bones[b].matrix_basis = s.restL[b].inverted() @ ((M[bo.parent.name].inverted() if bo.parent else Matrix.Identity(4)) @ M[b])
