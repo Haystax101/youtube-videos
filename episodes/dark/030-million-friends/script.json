@@ -1,64 +1,204 @@
 {
- "channel": "sluth",
- "title": "The Fastest Way To Get A Million Friends Was Illegal",
- "style": "set3d",
- "look": "ricks",
- "noGary": true,
- "narrator_engine": "chatterbox",
- "voices": {"narrator": "am_michael", "samy": "am_puck", "girl": "af_nova", "boss": "am_fenrir", "agent": "am_onyx"},
- "speed": 1.2,
- "cb_speed": 1.15,
- "tail": 0.3,
- "pronounce": {},
- "label": "A MILLION FRIENDS<br>IN *ONE DAY*",
- "beats": [
-  {"id": "hook", "hook": true, "label": "A MILLION FRIENDS<br>IN *ONE DAY*",
-   "lines": [{"text": "This teenager got a million new friends in one day, without asking a single person."}]},
-  {"id": "stakes",
-   "lines": [{"text": "And it knocked one of the biggest websites on Earth offline."}]},
-  {"id": "setting",
-   "lines": [{"text": "Back then, everyone had a page on MySpace, and he just wanted his to look cool."}]},
-  {"id": "trick", "label": "ONE *HIDDEN* LINE",
-   "lines": [{"text": "So he hid a tiny piece of code on his page. Anyone who looked at it added him as a friend, without knowing."}]},
-  {"id": "hero",
-   "lines": [{"text": "It also wrote a line on their page, then copied itself there too."},
-             {"speaker": "girl", "text": "Sammy is my hero? Who is Sammy?!", "cb_exaggeration": 0.7, "speed": 0.95}]},
-  {"id": "spread", "label": "*1,000,000* FRIENDS",
-   "lines": [{"text": "Now everyone who visited her page caught it too. By lunchtime he had over two thousand friends. By the evening, nearly a million."},
-             {"speaker": "samy", "text": "Oh no. What have I done?", "cb_exaggeration": 0.7, "speed": 0.95}]},
-  {"id": "down", "label": "SITE *DOWN*",
-   "lines": [{"text": "The website had to shut down completely, while engineers scrubbed his code out of a million pages."},
-             {"speaker": "boss", "text": "Shut it all down! Now!", "cb_exaggeration": 0.8, "speed": 0.95}]},
-  {"id": "mystery",
-   "lines": [{"text": "He hadn't stolen a single penny. So why did agents come for him?"}]},
-  {"id": "see",
-   "lines": [{"text": "You see, he'd put his code onto a million strangers' pages without asking, and that is a crime."}]},
-  {"id": "analogy",
-   "lines": [{"text": "It's like gluing your poster inside every locker at school, and the glue sneaks it into the next locker."}]},
-  {"id": "caught", "label": "*RAIDED*",
-   "lines": [{"text": "Months later, agents searched his apartment and took every computer he owned."},
-             {"speaker": "agent", "text": "Step away from the keyboard.", "cb_exaggeration": 0.6, "speed": 0.95}]},
-  {"id": "sentence", "label": "*GUILTY*",
-   "lines": [{"text": "He pleaded guilty, and got three years of probation, with almost no computers allowed."}]},
-  {"id": "payoff",
-   "lines": [{"text": "He wanted a cooler page, and got a million friends he wasn't allowed to log in and see."}]},
-  {"id": "cta",
-   "lines": [{"text": "Genius, or idiot? Tell me in the comments."}]}
- ],
- "experiment": {
-  "vars": {"channel": "sluth", "look": "woh_goalie", "finish": "studio", "sets": "blender_baked", "speakers": "narrator_plus_characters",
-           "hook_form": "paradox", "length": "free", "title_form": "superlative", "format": "sluth", "cta": "pick_side",
-           "music": "sluth_existing", "topic": "social_media_worm", "ending": "caught"},
-  "openings_considered": [
-   "This teenager got a million new friends in one day, without asking a single person. (picked: plain act plus contradiction, anyone gets it)",
-   "He wanted a cooler profile page, and ended up crashing one of the biggest websites on Earth.",
-   "One line of code made a million strangers call this teenager their hero."
+  "channel": "sluth",
+  "title": "The Fastest Way To Get A Million Friends Was Illegal",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "chatterbox",
+  "voices": {
+    "narrator": "am_michael",
+    "samy": "am_puck",
+    "girl": "af_nova",
+    "boss": "am_fenrir",
+    "agent": "am_onyx"
+  },
+  "speed": 1.2,
+  "cb_speed": 1.15,
+  "tail": 0.3,
+  "pronounce": {},
+  "label": "A MILLION FRIENDS<br>IN *ONE DAY*",
+  "beats": [
+    {
+      "id": "hook",
+      "hook": true,
+      "label": "A MILLION FRIENDS<br>IN *ONE DAY*",
+      "lines": [
+        {
+          "text": "This teenager got a million new friends in one day, without asking a single person."
+        }
+      ]
+    },
+    {
+      "id": "stakes",
+      "lines": [
+        {
+          "text": "And it knocked one of the biggest websites on Earth offline."
+        }
+      ]
+    },
+    {
+      "id": "setting",
+      "lines": [
+        {
+          "text": "Back then, everyone had a page on MySpace, and he just wanted his to look cool."
+        }
+      ]
+    },
+    {
+      "id": "trick",
+      "label": "ONE *HIDDEN* LINE",
+      "lines": [
+        {
+          "text": "So he hid a tiny piece of code on his page. Anyone who looked at it added him as a friend, without knowing."
+        }
+      ]
+    },
+    {
+      "id": "hero",
+      "lines": [
+        {
+          "text": "It also wrote a line on their page, then copied itself there too."
+        },
+        {
+          "speaker": "girl",
+          "text": "Sammy is my hero? Who is Sammy?!",
+          "cb_exaggeration": 0.7,
+          "speed": 0.95
+        }
+      ]
+    },
+    {
+      "id": "spread",
+      "label": "*1,000,000* FRIENDS",
+      "lines": [
+        {
+          "text": "Now everyone who visited her page caught it too. By lunchtime he had over two thousand friends. By the evening, nearly a million."
+        },
+        {
+          "speaker": "samy",
+          "text": "Oh no. What have I done?",
+          "cb_exaggeration": 0.7,
+          "speed": 0.95
+        }
+      ]
+    },
+    {
+      "id": "down",
+      "label": "SITE *DOWN*",
+      "lines": [
+        {
+          "text": "The website had to shut down completely, while engineers scrubbed his code out of a million pages."
+        },
+        {
+          "speaker": "boss",
+          "text": "Shut it all down! Now!",
+          "cb_exaggeration": 0.8,
+          "speed": 0.95
+        }
+      ]
+    },
+    {
+      "id": "mystery",
+      "lines": [
+        {
+          "text": "He hadn't stolen a single penny. So why did agents come for him?"
+        }
+      ]
+    },
+    {
+      "id": "see",
+      "lines": [
+        {
+          "text": "You see, he'd put his code onto a million strangers' pages without asking, and that is a crime."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "lines": [
+        {
+          "text": "It's like gluing your poster inside every locker at school, and the glue sneaks it into the next locker."
+        }
+      ]
+    },
+    {
+      "id": "caught",
+      "label": "*RAIDED*",
+      "lines": [
+        {
+          "text": "Months later, agents searched his apartment and took every computer he owned."
+        },
+        {
+          "speaker": "agent",
+          "text": "Step away from the keyboard.",
+          "cb_exaggeration": 0.6,
+          "speed": 0.95
+        }
+      ]
+    },
+    {
+      "id": "sentence",
+      "label": "*GUILTY*",
+      "lines": [
+        {
+          "text": "He pleaded guilty, and got three years of probation, with almost no computers allowed."
+        }
+      ]
+    },
+    {
+      "id": "payoff",
+      "lines": [
+        {
+          "text": "He wanted a cooler page, and got a million friends he wasn't allowed to log in and see."
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "lines": [
+        {
+          "text": "Genius, or idiot? Tell me in the comments."
+        }
+      ]
+    }
   ],
-  "hypothesis": "First Sluth Short under RULEBOOK.md: studio finish, scene light, people doing things in every hold (quiet time under 20%). A big plain social-media story (MySpace) with a harmless prankster vs a giant site, tested with a superlative title and a pick-side CTA. Character lines are dramatised; 'Sammy is my hero' paraphrases the real line the worm added.",
-  "facts": [
-   {"claim": "On 4 Oct 2005 Samy Kamkar, 19, released a worm on his MySpace profile that made every viewer add him as a friend, added 'but most of all, samy is my hero' to their profile, and copied itself onto their page; he wanted to spruce up his profile and show off to friends.", "source": "VICE, 'The MySpace Worm That Changed the Internet Forever' (4 Oct 2015); PCWorld/IDG interview via ABC News (21 Nov 2007)"},
-   {"claim": "By about 1:30 pm the next day he had more than 2,500 friends; within about 20 hours over one million users had run it; MySpace took the site offline for about two hours to purge it.", "source": "VICE (2015); Wikipedia 'Samy (computer worm)'"},
-   {"claim": "About six months later the Secret Service and the Electronic Crimes Task Force searched his apartment and office and seized his computers; in January 2007 he pleaded guilty to a felony and got three years' probation with heavily restricted computer use, community service and restitution.", "source": "VICE (2015); ABC News/PCWorld (2007); SC Magazine (Feb 2007); TechSpot (2007)"}
-  ]
- }
+  "experiment": {
+    "vars": {
+      "channel": "sluth",
+      "look": "woh_goalie",
+      "finish": "studio",
+      "sets": "blender_baked",
+      "speakers": "narrator_plus_characters",
+      "hook_form": "paradox",
+      "length": "free",
+      "title_form": "superlative",
+      "format": "sluth",
+      "cta": "pick_side",
+      "music": "sluth_existing",
+      "topic": "social_media_worm",
+      "ending": "caught",
+      "quiet_pct": 11.6,
+      "length_s": 72.5
+    },
+    "openings_considered": [
+      "This teenager got a million new friends in one day, without asking a single person. (picked: plain act plus contradiction, anyone gets it)",
+      "He wanted a cooler profile page, and ended up crashing one of the biggest websites on Earth.",
+      "One line of code made a million strangers call this teenager their hero."
+    ],
+    "hypothesis": "First Sluth Short under RULEBOOK.md: studio finish, scene light, people doing things in every hold (quiet time under 20%). A big plain social-media story (MySpace) with a harmless prankster vs a giant site, tested with a superlative title and a pick-side CTA. Character lines are dramatised; 'Sammy is my hero' paraphrases the real line the worm added.",
+    "facts": [
+      {
+        "claim": "On 4 Oct 2005 Samy Kamkar, 19, released a worm on his MySpace profile that made every viewer add him as a friend, added 'but most of all, samy is my hero' to their profile, and copied itself onto their page; he wanted to spruce up his profile and show off to friends.",
+        "source": "VICE, 'The MySpace Worm That Changed the Internet Forever' (4 Oct 2015); PCWorld/IDG interview via ABC News (21 Nov 2007)"
+      },
+      {
+        "claim": "By about 1:30 pm the next day he had more than 2,500 friends; within about 20 hours over one million users had run it; MySpace took the site offline for about two hours to purge it.",
+        "source": "VICE (2015); Wikipedia 'Samy (computer worm)'"
+      },
+      {
+        "claim": "About six months later the Secret Service and the Electronic Crimes Task Force searched his apartment and office and seized his computers; in January 2007 he pleaded guilty to a felony and got three years' probation with heavily restricted computer use, community service and restitution.",
+        "source": "VICE (2015); ABC News/PCWorld (2007); SC Magazine (Feb 2007); TechSpot (2007)"
+      }
+    ]
+  }
 }
