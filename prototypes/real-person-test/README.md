@@ -9,5 +9,6 @@ This is a 10 second test. It is not the default look until george says so.
 - Setup: Python 3.13, `pip install bpy==5.3.1 pillow`, `bash people.sh` (fetches the models), `python3 tools/short_voice.py` for the voice, `retime.py` if pauses need moving.
 - Look first: `bash st.sh OUT.jpg 35 12 0.9 3.7 8.3` (about 12 s a still). A rough version of everything: `STEP=2 python clip.py frames 0 400 DIR 25 4`, two at once, about 5 minutes. `python clip.py hands` must show nothing below 0 for hands and fingers.
 - Full quality: change `blender-request.txt` and push; 12 runners leave `frames-N` artifacts. A 1080 x 1920 frame at 40 samples takes over 2 minutes on 4 cores, 75% size at 20 samples about 40 s.
+- Result, 30 Dec: 331 frames in about 25 minutes on 12 runners, no flicker. Weak spot: the newsreader's shot (4.6-7.1 s) has too little movement; give her a hand gesture next time.
 - Models: Microsoft Rocketbox (MIT). Description line for 3D people as in the rulebook.
 - Story lead (true, not written yet): the wrong man interviewed live on BBC News 24, 8 May 2006 (Irish Times, 6 May 2026; Wikipedia "Guy Goma BBC interview"). The spoken lines in the test are dramatised.

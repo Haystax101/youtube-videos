@@ -3,7 +3,8 @@ import sys, os, json, glob, subprocess, math
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); FR, OUT = sys.argv[1:3]; SFX = os.environ.get('SFX_ROOT', '/tmp/sfxrun/assets/sfx'); W, H = 1080, 1920
-T = json.load(open(HERE + '/timeline.json')); WD = [dict(w, b=i) for i, b in enumerate(T['beats']) for w in b['words']]
+C = json.load(open(HERE + '/captions.json')); T = json.load(open(HERE + '/timeline.json'))   # captions.json: the narrator's line was recorded again after the render, so its words moved a little
+WD = [dict(w, b=i) for i, b in enumerate(C['beats']) for w in b['words']]
 wt = lambda b, w: next(x for x in T['beats'][b]['words'] if x['w'].lower().strip('.,?') == w)
 EXP, ASK, AND, END = wt(0, 'as')['s'], T['beats'][1]['words'][0]['s'], wt(0, 'and')['s'], WD[-1]['e']
 font = lambda s: ImageFont.truetype(HERE + '/font.ttf', s); ez = lambda x: 1 - (1 - max(0, min(1, x))) ** 3
@@ -14,11 +15,11 @@ def one(f):
     ov = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(ov)
     a = ez((t - EXP - .06) / .28) * (t < ASK - .10)   # the strap: exactly the length of his close-up
     if a > 0:
-        y = 1150; x1 = int(60 + 960 * a); d.rectangle([60, y, x1, y + 112], fill=(250, 250, 252, 246)); d.rectangle([60, y + 112, x1, y + 122], fill=(196, 16, 32, 255)); s = Image.new('RGBA', (W, H)); q = ImageDraw.Draw(s)
+        y = 1218; x1 = int(60 + 960 * a); d.rectangle([60, y, x1, y + 112], fill=(250, 250, 252, 246)); d.rectangle([60, y + 112, x1, y + 122], fill=(196, 16, 32, 255)); s = Image.new('RGBA', (W, H)); q = ImageDraw.Draw(s)
         q.rectangle([60, y, 290, y + 112], fill=(196, 16, 32, 255)); q.text((175, y + 56), 'LIVE', font=font(66), fill='white', anchor='mm'); q.text((655, y + 57), 'TECH EXPERT', font=font(74), fill=(16, 24, 48), anchor='mm'); m = Image.new('L', (W, H)); ImageDraw.Draw(m).rectangle([0, 0, x1, H], fill=255); ov.paste(s, (0, 0), Image.composite(s.getchannel('A'), Image.new('L', (W, H)), m))
     i = max([k for k, w in enumerate(WD) if w['s'] - .03 <= t], default=None)
     if i is not None and t < (min(WD[i + 1]['s'] - .03, WD[i]['e'] + .35) if i + 1 < len(WD) else WD[i]['e'] + .3):
-        k = .86 + .14 * ez((t - WD[i]['s'] + .03) / .12); d.text((W / 2, 1385), WD[i]['w'].strip('.,?!'), font=font(int(104 * k)), fill='white', stroke_width=int(11 * k), stroke_fill=(14, 12, 20), anchor='mm')
+        k = .86 + .14 * ez((t - WD[i]['s'] + .03) / .12); d.text((W / 2, 1412), WD[i]['w'].strip('.,?!'), font=font(int(104 * k)), fill='white', stroke_width=int(11 * k), stroke_fill=(14, 12, 20), anchor='mm')
     im.paste(ov, (0, 0), ov); return im.tobytes()
 A = OUT + '.wav'
 # sound: (file, from second, at, length, volume, extra filters)
