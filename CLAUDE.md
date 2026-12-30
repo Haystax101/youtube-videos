@@ -30,6 +30,8 @@ A Short that is already being built finishes under the rules it started with; th
    Michael, or if this container is busy, write the episode folder into `chatterbox-request.txt` and push (`chatterbox.yml` picks the right tool and publishes `voice.wav` and
    `timeline.json` to the pre-release `cbvoice-<slug>-<run id>`: put that tag in `EP/voice-release.txt`), or run `python3 tools/chatterbox_voice.py EP` here for Michael
    (Python 3.11, `pip install chatterbox-tts "setuptools<81"`, about 13 s a sentence). Commit `timeline.json`. Transcribe the voice before building on it.
+   A finished Short can get another narrator take without a new render: `tools/revoice.py EP`, `tools/revoice_mix.py`, `tools/revoice_check.py` (docstrings). It needs the
+   delivered mix's `audio.sfx.wav` and `audio.voice.wav`.
 6. **Build:** copy the template named in the rulebook and follow `prototypes/ricks-look/README.md`, `prototypes/blender-sets/README.md` and the
    `make-set-video` skill. Parallel Opus agents are fine (never Fable), one owner per file; give each the rulebook's sections 5-8 and ask up front for
    "people or props move in every hold, quiet time under 20%". New reusable pieces go in `prototypes/`, not in the episode.
