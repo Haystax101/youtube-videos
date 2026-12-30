@@ -1,0 +1,222 @@
+{
+  "title": "A Formula One team sold for one pound won the world title with a hole in its car",
+  "channel": "world_of_how",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "zonos",
+  "voices": {
+    "narrator": "Jett",
+    "rival": {
+      "design": "A furious, red-faced rival racing team boss in his fifties, shouting and jabbing his finger, outraged and indignant"
+    },
+    "engineer": {
+      "design": "A young, wildly excited racing engineer, high-pitched, laughing and shouting with joy"
+    }
+  },
+  "speed": 1.28,
+  "cb_speed": 1.28,
+  "tail": 0.1,
+  "music": {
+    "mood": "none"
+  },
+  "pronounce": {},
+  "label": "SOLD FOR *£1*",
+  "beats": [
+    {
+      "id": "hook",
+      "hold": 0.05,
+      "label": "SOLD FOR *£1*",
+      "hook": true,
+      "lines": [
+        {
+          "text": "How did a racing team that was sold for one pound beat the whole of Formula One?"
+        },
+        {
+          "text": "Its secret was hiding in a hole at the back of the car."
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "In Formula One, the shape of every car is written down in a thick rulebook, so nobody gets too far ahead."
+        }
+      ]
+    },
+    {
+      "id": "honda",
+      "hold": 0.05,
+      "label": "2008",
+      "lines": [
+        {
+          "text": "At the end of two thousand and eight, the car maker Honda quit the sport overnight. Hundreds of people thought they'd lost their jobs."
+        }
+      ]
+    },
+    {
+      "id": "brawn",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Their boss, Ross Brawn, bought the whole team for one pound, and painted his own name on the cars."
+        }
+      ]
+    },
+    {
+      "id": "first",
+      "hold": 0.05,
+      "label": "RACE 1",
+      "lines": [
+        {
+          "text": "At the very first race, in Australia, his two cars finished first and second."
+        },
+        {
+          "speaker": "rival",
+          "text": "That car is illegal!"
+        }
+      ]
+    },
+    {
+      "id": "six",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Then his driver, Jenson Button, won six of the first seven races. Three rival teams took Brawn to court."
+        }
+      ]
+    },
+    {
+      "id": "yousee",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "You see, under the back of every car, air rushes out through a tunnel that sucks the car down onto the track."
+        }
+      ]
+    },
+    {
+      "id": "second",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "The rules limited the size of that tunnel. But they never said you couldn't sneak a second one on top, through a hole."
+        }
+      ]
+    },
+    {
+      "id": "court",
+      "hold": 0.05,
+      "label": "APRIL 2009",
+      "lines": [
+        {
+          "text": "In April, the judges ruled the car was perfectly legal."
+        },
+        {
+          "speaker": "engineer",
+          "text": "Get it on every car!"
+        }
+      ]
+    },
+    {
+      "id": "bag",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "It's like a rule that says your suitcase can only be this big, so you just bring two."
+        }
+      ]
+    },
+    {
+      "id": "payoff",
+      "hold": 0.05,
+      "label": "CHAMPIONS",
+      "lines": [
+        {
+          "text": "Brawn won both world titles that year. Then Mercedes bought the team, and it won eight more titles in a row."
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Clever engineering, or cheating?"
+        }
+      ]
+    }
+  ],
+  "experiment": {
+    "vars": {
+      "ending_cta": "pick_side",
+      "speed": 1.28,
+      "hook_form": "question",
+      "post_time": "12:00",
+      "title_form": "story",
+      "character": "model3d",
+      "number_kind": "none",
+      "lighting": "scene_light",
+      "finish": "studio",
+      "music": "none",
+      "sound": "sfx_only",
+      "idea_format": "rule_twist",
+      "audience": "uk_global",
+      "open_action": "action_0_5s",
+      "transitions": "blur_flights",
+      "ending_form": "cta_question",
+      "narrator": "zonos_jett",
+      "format": "no_gary",
+      "premise": "true_history",
+      "ending": "better",
+      "look": "ricks",
+      "structure": "ricks_spine",
+      "camera": "ricks_glides",
+      "style": "set3d",
+      "channel": "world_of_how"
+    },
+    "ending_cta": "pick_side",
+    "openings_considered": [
+      "How did a racing team that was sold for one pound beat the whole of Formula One? Its secret was hiding in a hole at the back of the car. (chosen: question arm; one man hands over a single coin for a whole racing team in frame)",
+      "This racing team was sold for one pound, then it won the world championship.",
+      "This team's car had a hole in the back, and it won almost every race."
+    ],
+    "hypothesis": "Queue Q3 (UK, F1, global audience; 053 F1 got 1,425 in a day). Something everyone knows (F1 rules control every inch of the car) undone by a gap in the wording: a second diffuser through a hole. Modern story, so the model3d arm is allowed (3D people, disclaimer).",
+    "scores": {
+      "fact": 5,
+      "arc": 5,
+      "hook": 4,
+      "pace": 4,
+      "craft": 4
+    },
+    "dramatised": "The rival boss's and engineer's lines are dramatised, not real quotes.",
+    "facts": [
+      {
+        "claim": "Honda announced its withdrawal from Formula One in December 2008; on 6 March 2009 team principal Ross Brawn bought the team, renamed Brawn GP, reportedly for £1.",
+        "source": "Honda news release 6 March 2009 (global.honda/en/newsroom/news/2009/c090306eng.html); Sky Sports 'Brawn buys out Honda' 2009; Eurosport/AFP 'Brawn bought Honda for £1' April 2009"
+      },
+      {
+        "claim": "Hundreds of staff at the Brackley base (reports say 600-800) faced losing their jobs when Honda pulled out.",
+        "source": "Al Jazeera 'Credit crunch ends Honda's F1 dream' 5 Dec 2008; Autocar 'Honda to quit F1' Dec 2008; Sky Sports 'End of the road for Honda' 2008"
+      },
+      {
+        "claim": "Brawn finished first and second at the 2009 Australian Grand Prix (Button, Barrichello); Button won six of the first seven races.",
+        "source": "Wikipedia 'Brawn BGP 001' citing Formula1.com race results 2009"
+      },
+      {
+        "claim": "Rival teams (Ferrari, Red Bull, Renault, BMW Sauber) protested the double diffusers of Brawn, Toyota and Williams; the FIA International Court of Appeal ruled them legal in April 2009.",
+        "source": "Wikipedia 'Brawn BGP 001' citing Formula1.com and BBC Sport April 2009"
+      },
+      {
+        "claim": "The double diffuser used an opening in the car's floor to feed a second, upper diffuser channel, adding downforce; the rules restricted the main diffuser but did not foresee this.",
+        "source": "Wikipedia 'Brawn BGP 001'; Formula1.com technical explanation 2009"
+      },
+      {
+        "claim": "Brawn won the 2009 drivers' and constructors' championships; Mercedes bought the team in November 2009 and as Mercedes it won eight constructors' titles in a row (2014-2021).",
+        "source": "Wikipedia 'Brawn GP' and 'Mercedes-AMG Petronas F1 Team' citing Formula1.com"
+      }
+    ]
+  }
+}
