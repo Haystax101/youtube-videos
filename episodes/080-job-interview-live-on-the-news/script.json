@@ -217,7 +217,9 @@
    "look": "blender_real",
    "structure": "ricks_spine",
    "style": "set3d",
-   "channel": "moss_films"
+   "channel": "moss_films",
+   "length_s": 52.4,
+   "quiet_pct": 16.5
   },
   "ending_cta": "pick_side",
   "openings_considered": [
@@ -267,6 +269,7 @@
     "source": "The Irish Times, 'The wrong guy: the 20-year legacy of a live TV blunder', 6 May 2026; STV News, 'BBC mistaken identity interview star Guy Goma plans to sue corporation', 2023"
    }
   ],
-  "dramatised": "All spoken lines are dramatised, not real quotes. The people are generic 3D characters."
+  "dramatised": "All spoken lines are dramatised, not real quotes. The people are generic 3D characters.",
+  "results": "Not posted. Delivered 30 Dec for george's review: 52.4 s, quiet 16.5% (longest 1.6 s), -14.7 LUFS, voice about 13 LU over the effects."
  }
 }
