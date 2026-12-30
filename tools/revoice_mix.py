@@ -29,12 +29,18 @@ if a.stems:
     get = lambda n: read(next(Path(a.stems).glob(f"{n}.*")))
     fx, was, v = get("audio.sfx"), get("audio.voice"), read(ep / "voice.jett.wav"); n = max(len(fx), len(v))
     v = v * 10 ** ((vlevel(was) - vlevel(v)) / 20); pad = lambda x: np.pad(x, (0, n - len(x)))
+    v, was, k = pad(v), pad(was), int(0.015 * SR)   # characters' lines come from the delivered mix, which may have raised or lowered one line on purpose
+    ws = [w for b in json.loads((ep / "timeline.json").read_text())["beats"] for w in b["words"]]; talk = lambda w: (w.get("speaker") or "narrator") != "narrator"
+    m = np.zeros(n, np.float32)
+    for i, w in enumerate(ws):
+        if talk(w): m[int((w["s"] - 0.03) * SR):int((ws[i + 1]["s"] - 0.03 if i + 1 < len(ws) else w["e"] + 0.2) * SR)] = 1
+    m = np.convolve(m, np.ones(k) / k, "same").astype(np.float32); v = v * (1 - m) + was * m
     sf.write(ep / "audio.pre.wav", pad(v) + pad(fx), SR, subtype="FLOAT")
     lim = "alimiter=limit=0.6:attack=2:release=60:level=0:latency=1"   # only the few highest peaks, so loudnorm can stay one plain gain
     run("ffmpeg", "-v", "error", "-y", "-i", ep / "audio.pre.wav", "-af", f"volume={-17 - vlevel(pad(v)):.2f}dB,{lim}", "-c:a", "pcm_f32le", ep / "audio.lim.wav")
-    m = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(ep / "audio.lim.wav"), "-af", "loudnorm=I=-14:TP=-1.2:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr
+    m = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(ep / "audio.lim.wav"), "-af", "loudnorm=I=-14:TP=-1.6:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr
     j = json.loads(m[m.rindex("{"):])
-    run("ffmpeg", "-v", "error", "-y", "-i", ep / "audio.lim.wav", "-af", f"loudnorm=I=-14:TP=-1.2:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:"
+    run("ffmpeg", "-v", "error", "-y", "-i", ep / "audio.lim.wav", "-af", f"loudnorm=I=-14:TP=-1.6:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:"
         f"measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true", "-ar", SR, out)
 else:
     if not (ep / "voice.michael.wav").exists() and (ep / "voice.wav").exists(): shutil.copy(ep / "voice.wav", ep / "voice.michael.wav")
