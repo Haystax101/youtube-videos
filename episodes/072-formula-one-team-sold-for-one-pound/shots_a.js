@@ -101,13 +101,14 @@ const T_POUND0 = wt(0, 'pound', 0.33), T_BEAT = wt(0, 'beat', 0.36) - 0.05, T_IT
   shot(T_BEAT, 'factory', camT(T_BEAT, (t) => dolly(fw, t, T_BEAT, T_ITS, [4.9, 1.45, 2.3], [4.4, 1.38, 2.0], [0.9, 0.9, -1.9], [0.8, 0.9, -2.0], 40)), (u, t) => {
     carAt(CAR22, carP, 0, t); const k = lin(T_BEAT, pat[0] - 0.05, t), p = wa.clone().lerp(wb, ease(0, 1, k));
     if (k < 1) X.walkTo(ROSS, wa, wb, k, 0, 1, 2.4, 'idle', 'grin', t, { still: true });
-    else { const tap = Math.max(...pat.map(q => Math.max(0, 1 - Math.abs(t - q) / 0.12))); pose(ROSS, wb, 2.4, 'idle', [[-9, 'grin'], [pat[1], 'happy']], t, { R: fw(1.75, 0.82 + 0.07 * tap, -1.72), hl: [-0.26, 0.98, 0.1], lean: 0.08, tilt: 0.05 * Math.sin(t * 4) }); }
-    put(COIN, hand(ROSS, 'l').add(V(0, 0.02, 0.03)), [PI / 2, 0, 0]); }, O({ place: 'factory09', half: 5, focusOn: ROSS }));
+    else { const tap = Math.max(...pat.map(q => Math.max(0, 1 - Math.abs(t - q) / 0.12))); const ts = Math.abs(Math.sin((t - pat[0]) * 5.2)); pose(ROSS, wb, 2.4, 'idle', [[-9, 'grin'], [pat[1], 'happy']], t, { R: fw(1.75, 0.82 + 0.07 * tap, -1.72), hl: [-0.32, 1.0 + 0.4 * ts, 0.26], lean: 0.08 + 0.06 * Math.sin(t * 5.2), roll: 0.1 * Math.sin(t * 5.2), dy: 0.04 * ts, tilt: 0.12 * Math.sin(t * 4) }); }
+    const toss = k < 1 ? 0 : Math.abs(Math.sin((t - pat[0]) * 5.2)); put(COIN, hand(ROSS, 'l').add(V(0, 0.02 + 0.2 * toss * toss, 0.03)), [PI / 2 + (k < 1 ? 0 : (t - pat[0]) * 14), 0, 0]);
+    X.walkTo(STAFF_B[0], fw(-3.2, 0, -5.4), fw(3.6, 0, -5.4), lin(T_BEAT, T_ITS, t), 0, 1, -PI / 2, 'idle', 'happy', t, {}); }, O({ place: 'factory09', half: 5, focusOn: ROSS }));
   // A0c: low at the back of the car, push in; he crouches by the rear wheel with a torch; the hole lights on 'hole'
   shot(T_ITS, 'factory', camT(T_ITS, (t) => dolly(fw, t, T_ITS, TB(1), [-7.4, 0.62, -1.95], [-6.6, 0.6, -2.0], [-2.75, 0.98, -1.6], [-2.85, 0.86, -1.68], 40)), (u, t) => {
     carAt(CAR22, carP, 0, t); const g = ease(T_HOLE - 0.12, T_HOLE + 0.1, t); CAR22.userData.hole(g, t);
-    const kp = fw(-3.25, 0, -1.35); pose(ROSS, kp, -1.9, 'kneel', [[-9, 'focus'], [T_HOLE - 0.05, 'realise'], [T_HOLE + 0.5, 'scheme']], t, { R: fw(-3.45, 0.62 - 0.06 * g, -1.62), hl: [-0.3, 0.7, 0.2], tilt: 0.05 * Math.sin(t * 3), q: 0.6, fl: [-0.11, 0.05 + 0.216, 0.2], fr: [0.11, 0.07 + 0.216, -0.23] });
-    const h = hand(ROSS, 'r'); put(TORCH, h.clone().add(V(0, 0.02, 0)), null); TORCH.lookAt(fw(-2.35, 0.2, -2.4)); TORCH.userData.beam.material.opacity = 0.16 + 0.1 * g; }, O({ place: 'factory09', half: 4, focusOn: ROSS, dofType: 'ms', expMul: 1.0 }));
+    const kp = fw(-3.25, 0, -1.35); pose(ROSS, kp, -1.9, 'kneel', [[-9, 'focus'], [T_HOLE - 0.05, 'realise'], [T_HOLE + 0.5, 'scheme']], t, { R: fw(-3.45, 0.62 - 0.06 * g, -1.62), hl: t > T_HOLE + 0.1 ? [-0.3, 0.9 + 0.5 * Math.abs(Math.sin((t - T_HOLE - 0.1) * 6)), 0.25] : [-0.3, 0.7, 0.2], dy: 0.03 * Math.sin(t * 7), roll: 0.1 * Math.sin((t - T_ITS) * 4.4), lean: 0.08 * Math.sin((t - T_ITS) * 3.1), tilt: 0.09 * Math.sin(t * 3), q: 0.6, fl: [-0.11, 0.05 + 0.216, 0.2], fr: [0.11, 0.07 + 0.216, -0.23] });
+    const h = hand(ROSS, 'r'); put(TORCH, h.clone().add(V(0, 0.02, 0)), null); const sw = 1 - g; TORCH.lookAt(fw(-2.35 + 0.9 * sw * Math.sin((t - T_ITS) * 3.4), 0.2, -2.4 + 0.5 * sw * Math.cos((t - T_ITS) * 3.4))); TORCH.userData.beam.material.opacity = 0.16 + 0.1 * g; }, O({ place: 'factory09', half: 4, focusOn: ROSS, dofType: 'ms', expMul: 1.0 }));
   fx(T_HOLE + 0.02, 'sparkle', () => fw(-1.05, 0.3, -2.4), 0.8);
 }
 
@@ -129,9 +130,9 @@ const T_POUND0 = wt(0, 'pound', 0.33), T_BEAT = wt(0, 'beat', 0.36) - 0.05, T_IT
   // A1c: the official kneels at a red car and runs a long rule under its floor; finger wag on 'far'
   const CP = rw(RM.car.x, 0, RM.car.z), KP = rw(RM.car.x - 0.75, 0, RM.car.z + 1.3);
   shot(c, 'rules', camT(c, (t) => dolly(rw, t, c, TB(2), [RM.car.x - 2.2, 0.95, RM.car.z + 4.6], [RM.car.x - 1.9, 0.9, RM.car.z + 4.2], [RM.car.x - 0.5, 0.72, RM.car.z + 0.7], [RM.car.x - 0.5, 0.7, RM.car.z + 0.65], 42)), (u, t) => {
-    carAt(RED, CP, 0, t); const w = ease(far - 0.15, far, t) * (1 - ease(TB(2) - 0.3, TB(2), t)), slideR = 0.25 * Math.sin((t - c) * 2.6);
+    carAt(RED, CP, 0, t); const w = ease(far - 0.15, far, t) * (1 - ease(TB(2) - 0.3, TB(2), t)), slideR = 0.38 * Math.sin((t - c) * 4.2);
     const rs = rw(RM.car.x - 0.1 + slideR, 0.06, RM.car.z + 1.05); put(RULER, rs, [0, PI / 2 + 0.1, 0]);
-    pose(OFFICIAL, KP, 0.35, 'kneel', [[-9, 'focus'], [far - 0.1, 'stern']], t, { L: rs.clone().add(V(0.0, 0.03, 0.12)), R: w > 0.5 ? rw(KP.x - 0.35 + 0.05 * Math.sin(t * 22), 1.25, KP.z + 0.25) : rw(KP.x - 0.3, 0.75, KP.z - 0.3), tilt: 0.06 * Math.sin(t * 5), q: 0.6, fl: [-0.11, 0.05 + 0.216, 0.2], fr: [0.11, 0.07 + 0.216, -0.23] }); }, O({ place: 'rules09', half: 4, focusOn: OFFICIAL }));
+    pose(OFFICIAL, KP, 0.35, 'kneel', [[-9, 'focus'], [far - 0.1, 'stern']], t, { L: rs.clone().add(V(0.0, 0.03, 0.12)), R: w > 0.5 ? rw(KP.x - 0.35 + 0.13 * Math.sin(t * 16), 1.25, KP.z + 0.25) : rw(KP.x - 0.3 + 0.2 * Math.sin((t - c) * 4.2), 0.85 + 0.15 * Math.abs(Math.sin((t - c) * 4.2)), KP.z - 0.1), lean: 0.14 * Math.sin((t - c) * 4.2), roll: 0.06 * Math.sin((t - c) * 4.2 + 1.2), dy: 0.02, tilt: 0.1 * Math.sin(t * 5), q: 0.6, fl: [-0.11, 0.05 + 0.216, 0.2], fr: [0.11, 0.07 + 0.216, -0.23] }); }, O({ place: 'rules09', half: 4, focusOn: OFFICIAL }));
 }
 
 // ================================================================ [2] 2008: the factory, the news, the lights go out
@@ -147,16 +148,16 @@ const T_POUND0 = wt(0, 'pound', 0.33), T_BEAT = wt(0, 'beat', 0.36) - 0.05, T_IT
     pose(STAFF_H[3], fw(4.6, 0, -7.3), 0.2, 'idle', [[-9, 'focus'], [a + 0.9, 'smug']], t, { R: fw(4.6, 0.97, -8.2 + 0.03 * Math.sin(t * 14)), L: fw(4.35, 0.97, -8.15), lean: 0.1 }); }, O({ place: 'factory09', half: 6, xf: true, focusOn: STAFF_H[2], dofType: 'ws', tv: 'race' }));
   // A2b: under the wall TV: the news flips to WE QUIT on 'quit'
   const tvM = FM.tv; shot(b, 'factory', camT(b, (t) => dolly(fw, t, b, c, [tvM.x + 0.15, 1.5, tvM.z + 8.2], [tvM.x + 0.1, 1.48, tvM.z + 7.7], [tvM.x, 1.95, tvM.z + 2.2], [tvM.x, 2.0, tvM.z + 2.2], 50)), (u, t) => {
-    const sh = ease(quit - 0.05, quit + 0.1, t);
+    const sh = ease(quit - 0.05, quit + 0.1, t), mv = ease(14.0, 14.2, t);
     [[STAFF_H[0], -1.05, 2.9, 'happy', 'shock', 'head'], [STAFF_H[1], 0.05, 3.3, 'kind', 'panic', 'cover'], [STAFF_H[3], 1.05, 2.8, 'smug', 'sad', 'slump']].forEach(([c, dx, dz, e0, e1, p1], i) => {
-      pose(c, fw(tvM.x + dx, 0, tvM.z + dz), 0.3 * Math.sign(dx), sh > 0.5 ? p1 : 'idle', [[-9, e0], [quit + 0.04 * i, e1]], t, { turn: sh > 0.5 ? 0 : -0.6 * Math.sign(dx || 1), nod: -0.1 * (1 - sh), tilt: 0.04 * Math.sin(t * 3 + i) }); }); }, O({ place: 'factory09', half: 5, focusOn: STAFF_H[1], tv: (t) => (t < quit ? 'race' : 'quit') }));
+      pose(c, fw(tvM.x + dx, 0, tvM.z + dz), 0.3 * Math.sign(dx), sh > 0.5 ? p1 : 'idle', [[-9, e0], [quit + 0.04 * i, e1]], t, { turn: sh > 0.5 ? 0 : -0.6 * Math.sign(dx || 1), nod: -0.1 * (1 - sh) + 0.14 * mv * Math.sin(t * 9 + i * 2), roll: 0.12 * mv * Math.sin(t * 6.5 + i * 1.7), dy: 0.03 * mv * Math.abs(Math.sin(t * 8 + i)), tilt: 0.04 * Math.sin(t * 3 + i) + 0.2 * mv * Math.sin(t * 7 + i * 2.3) }); }); }, O({ place: 'factory09', half: 5, focusOn: STAFF_H[1], tv: (t) => (t < quit ? 'race' : 'quit') }));
   fx(quit + 0.02, 'flash', () => fw(tvM.x, tvM.y, tvM.z + 0.2), 0.8);
   // A2c: the lamp rows go out back to front; a staffer packs his box on the desk
   const D = FM.desk, lampK = (t) => 5 - 4 * lin(c + 0.35, c + 1.85, t);
   shot(c, 'factory', camT(c, (t) => dolly(fw, t, c, TB(3), [D.x + 1.2, 1.0, D.z + 3.4], [D.x + 1.0, 0.98, D.z + 3.05], [D.x - 0.6, 2.75, D.z - 6], [D.x - 0.6, 2.8, D.z - 6], 54)), (u, t) => {
     carAt(HONDA, carP, 0, t); const fl = ease(lostT - 0.2, lostT + 0.4, t), bx = fw(D.x + 0.15, D.y + 0.005, D.z + 0.02); put(BOX, bx, [0, -0.15, 0]); BOX.userData.set({ flaps: fl });
-    pose(STAFF_H[2], fw(D.x + 0.15, 0, D.z - 0.62), 0, 'idle', [[-9, 'sad'], [lostT, 'worried']], t, { L: bx.clone().add(V(-0.2, 0.36 + 0.03 * Math.sin(t * 5), -0.05)), R: bx.clone().add(V(0.2, 0.34 - 0.03 * Math.sin(t * 5), -0.05)), lean: 0.12, nod: 0.1 });
-    pose(STAFF_H[0], fw(-2.4, 0, -0.9), 0.3, 'slump', 'sad', t, { dy: -0.01 * Math.sin(t * 2) }); pose(STAFF_H[3], fw(2.5, 0, -1.0), -0.4, 'chin', [[-9, 'worried'], [c + 1.0, 'sad']], t, {}); pose(STAFF_H[1], fw(3.2, 0, -4.2), -0.2, 'head', 'panic', t, { tilt: 0.06 * Math.sin(t * 4) });
+    pose(STAFF_H[2], fw(D.x + 0.15, 0, D.z - 0.62), 0, 'idle', [[-9, 'sad'], [lostT, 'worried']], t, { L: bx.clone().add(V(-0.2, 0.38 + 0.1 * Math.sin(t * 6), -0.05)), R: bx.clone().add(V(0.2, 0.36 - 0.1 * Math.sin(t * 6), -0.05)), lean: 0.09 + 0.03 * Math.sin(t * 3), roll: 0.06 * Math.sin(t * 6), nod: 0.1 });
+    pose(STAFF_H[0], fw(-2.4, 0, -0.9), 0.3, 'slump', 'sad', t, { dy: -0.01 * Math.sin(t * 2) }); pose(STAFF_H[3], fw(2.5, 0, -1.0), -0.4, 'chin', [[-9, 'worried'], [c + 1.0, 'sad']], t, {}); pose(STAFF_H[1], fw(3.2, 0, -4.2), -0.2, 'head', 'panic', t, { tilt: 0.16 * Math.sin(t * 5), roll: 0.1 * Math.sin(t * 6) });
     }, O({ place: 'factory09', half: 7, focusOn: STAFF_H[2], dofType: 'ws', lamps: lampK, tv: 'off', expMulF: (t) => lerp(1, 0.7, lin(c + 0.35, c + 1.95, t)) }));
 }
 
@@ -166,11 +167,12 @@ const T_POUND0 = wt(0, 'pound', 0.33), T_BEAT = wt(0, 'beat', 0.36) - 0.05, T_IT
   shot(a, 'factory', camT(a, (t) => dolly(fw, t, a, b, [D.x + 4.3, 1.42, D.z + 0.6], [D.x + 3.85, 1.4, D.z + 0.55], [D.x - 0.05, 1.42, D.z + 0.02], [D.x - 0.05, 1.4, D.z + 0.02], 44)), (u, t) => {
     carAt(CAR22, carP, 0, t); CAR22.userData.decal(0);
     const show = ease(bought - 0.1, bought + 0.2, t), slap = ease(pound - 0.16, pound, t), slid = ease(pound + 0.25, b - 0.15, t);
-    const R = slap > 0.01 ? coinDesk.clone().lerp(coinDesk, 1).add(V(0, 0.05 + 0.3 * (1 - slap), 0)) : (show > 0.01 ? fw(RP.x + 0.3, lerp(1.0, 1.42, show), RP.z + 0.3) : fw(RP.x + 0.28, 0.98, RP.z + 0.15));
-    pose(ROSS, RP, 0, 'idle', [[-9, 'kind'], [bought, 'smug'], [pound, 'grin']], t, { R, hl: [-0.25, 0.98, 0.05], lean: 0.12 * slap, tilt: 0.04 * Math.sin(t * 3) });
+    const R = slap > 0.01 ? coinDesk.clone().lerp(coinDesk, 1).add(V(0, 0.05 + 0.3 * (1 - slap), 0)) : (show > 0.01 ? fw(RP.x + 0.3 + 0.08 * Math.sin(t * 7) * show, lerp(1.0, 1.42, show), RP.z + 0.3) : fw(RP.x + 0.28, 1.0 + 0.12 * Math.abs(Math.sin(t * 6)), RP.z + 0.15));
+    pose(ROSS, RP, 0, 'idle', [[-9, 'kind'], [bought, 'smug'], [pound, 'grin']], t, { R, hl: [-0.25, 0.98, 0.05], lean: 0.12 * slap, nod: 0.08 * Math.sin(t * 4.5) * (1 - slap), roll: 0.08 * Math.sin(t * 4.2) * (1 - slap), dy: 0.035 * Math.abs(Math.sin(t * 5)) * (1 - slap), tilt: 0.1 * Math.sin(t * 3) });
     if (slap < 0.999) put(COIN, hand(ROSS, 'r').add(V(0, 0.04, 0.02)), [PI / 2 - 0.4, 0, 0]); else put(COIN, coinDesk.clone().add(V(0, COIN.userData.h / 2, 0)), [0, 0, 0]);
     const docP = fw(D.x + 0.35 - 0.3 * slid, D.y + 0.001, D.z + 0.25 - 0.18 * slid); put(DOC, docP, [0, PI + 0.2, 0]);
-    pose(EXEC, EP, PI, 'idle', [[-9, 'stern'], [pound + 0.02, 'shock'], [pound + 0.55, 'sad']], t, { R: slid > 0.01 && slid < 0.99 ? docP.clone().add(V(0.05, 0.04, 0.1)) : null, hl: [-0.25, 0.98, 0.05], lean: 0.1 * Math.sin(PI * slid), nod: 0.12 * ease(pound, pound + 0.2, t), tilt: -0.04 * Math.sin(t * 3) }); }, O({ place: 'factory09', half: 4, xf: true, focusOn: ROSS,
+    const talkK = 1 - ease(pound - 0.2, pound, t); pose(EXEC, EP, PI, 'idle', [[-9, 'stern'], [pound + 0.02, 'shock'], [pound + 0.55, 'sad']], t, { R: slid > 0.01 && slid < 0.99 ? docP.clone().add(V(0.05, 0.04, 0.1)) : null, hr: [0.3 + 0.08 * Math.sin(t * 5.5) * talkK, 0.98 + 0.3 * talkK * Math.abs(Math.sin(t * 5.5)), 0.08 + 0.25 * talkK], hl: [-0.25 - 0.06 * talkK * Math.sin(t * 4), 0.98 + 0.22 * talkK * Math.abs(Math.sin(t * 4 + 1)), 0.05 + 0.2 * talkK], roll: 0.1 * talkK * Math.sin(t * 3.6), dy: 0.02 * talkK * Math.abs(Math.sin(t * 5.5)), turn: 0.35 * talkK * Math.sin(t * 2.2), lean: 0.1 * Math.sin(PI * slid), nod: 0.12 * ease(pound, pound + 0.2, t), tilt: -0.04 * Math.sin(t * 3) });
+    X.walkTo(STAFF_B[1], fw(D.x - 3.6, 0, D.z - 3.4), fw(D.x - 3.6, 0, D.z + 3.6), lin(a, b, t), 0, 1, 0, 'hold', 'focus', t, { hl: [-0.3, 1.02, 0.5], hr: [0.3, 1.02, 0.5] }); put(TYRE, hand(STAFF_B[1], 'l').add(hand(STAFF_B[1], 'r')).multiplyScalar(0.5).add(V(0, 0, 0.2)), [0, 0, 0]); }, O({ place: 'factory09', half: 4, xf: true, focusOn: ROSS,
     dofSeq: [[a, 'ms']] }));
   fx(pound + 0.01, 'impact', () => coinDesk.clone().add(V(0, 0.1, 0)), 0.7);
   // A3b: the roller paints BRAWN on the sidepod, front to back; staff cheer behind the car
