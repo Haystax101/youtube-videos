@@ -1,0 +1,13 @@
+# Realistic 3D people, rendered in Blender (test, 30 Dec)
+george, 30 Dec: "i thought we were doing one with a 3d character instead of the 2d flat? ... choose the idea wisely so it works with the realistic looking human. ensure their face is animated correctly".
+This is a 10 second test. It is not the default look until george says so.
+
+- **Why Blender and not the web page:** Cycles gives real skin (light goes in and comes out red), wet eyes, soft shadows and reflections. The same Rocketbox person looks far more real.
+- `realpeople.py`: a person (`Person`), motion clips layered and blended, head turns, hands kept on a desk (`desk=`), faces as muscle groups (`FACES`, `acting`), lips from sounds (`speech`, using the model's 15 mouth shapes), blinks and gaze.
+- `newsroom.py`: the studio, built in code. `clip.py`: the shots and acting, all a function of time and tied to words in `timeline.json`. `finish.py`: captions, strap, sound, mp4.
+- **Smiles:** the lip-corner shape alone gives a flat, wide mouth. Run `MouthFrown` backwards and add a little `MouthPress` and the corners turn up. Keep `aa` around 0.45 or the mouth gapes.
+- Setup: Python 3.13, `pip install bpy==5.3.1 pillow`, `bash people.sh` (fetches the models), `python3 tools/short_voice.py` for the voice, `retime.py` if pauses need moving.
+- Look first: `bash st.sh OUT.jpg 35 12 0.9 3.7 8.3` (about 12 s a still). A rough version of everything: `STEP=2 python clip.py frames 0 400 DIR 25 4`, two at once, about 5 minutes. `python clip.py hands` must show nothing below 0 for hands and fingers.
+- Full quality: change `blender-request.txt` and push; 12 runners leave `frames-N` artifacts. A 1080 x 1920 frame at 40 samples takes over 2 minutes on 4 cores, 75% size at 20 samples about 40 s.
+- Models: Microsoft Rocketbox (MIT). Description line for 3D people as in the rulebook.
+- Story lead (true, not written yet): the wrong man interviewed live on BBC News 24, 8 May 2006 (Irish Times, 6 May 2026; Wikipedia "Guy Goma BBC interview"). The spoken lines in the test are dramatised.

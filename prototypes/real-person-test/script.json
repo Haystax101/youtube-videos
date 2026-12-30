@@ -1,0 +1,16 @@
+{
+ "title": "He Came For A Job Interview And Ended Up Live On The News",
+ "channel": "moss_films", "style": "set3d", "noGary": true,
+ "narrator_engine": "zonos",
+ "voices": {
+  "narrator": "Jett",
+  "presenter": {"design": "A crisp, confident British woman in her forties, a television newsreader, bright, clear and brisk"},
+  "man": {"design": "A warm, friendly man in his late thirties with a deep soft voice, very nervous, trying hard to sound calm, slightly shaky"}
+ },
+ "speed": 1.2, "cb_speed": 1.2, "tail": 0.1, "music": {"mood": "none"}, "pronounce": {},
+ "beats": [
+  {"id": "hook", "hold": 0.05, "lines": [{"text": "This man came in for a job interview, and ended up live on the news as an expert."}]},
+  {"id": "ask", "hold": 0.05, "lines": [{"speaker": "presenter", "text": "So, were you surprised by today's verdict?", "style": "bright and brisk, live on television"}]},
+  {"id": "answer", "hold": 0.05, "lines": [{"speaker": "man", "text": "Yes. I am very, very surprised.", "style": "nervous, polite, voice slightly shaking, forcing a smile"}]}
+ ]
+}

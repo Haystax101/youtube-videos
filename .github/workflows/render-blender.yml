@@ -1,0 +1,48 @@
+name: Render Blender clip
+
+# Renders a Blender (Cycles) clip with realistic 3D people on 12 runners. How-to: prototypes/real-person-test/README.md.
+# Start it by changing blender-request.txt and pushing (any branch): line 1 the folder, line 2 "SCALE% SAMPLES", line 3 the last frame.
+# Each runner leaves its frames as an artifact, kept 3 days: a session downloads them, adds captions and sound, and joins them.
+on:
+  push:
+    paths: [blender-request.txt]
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            prototypes
+            episodes
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: |
+          pip install -q bpy==5.3.1 pillow
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0
+      - name: Render
+        run: |
+          DIR="$(sed -n 1p blender-request.txt | tr -d '[:space:]')"; read -r SCALE SPP < <(sed -n 2p blender-request.txt); LAST="$(sed -n 3p blender-request.txt | tr -d '[:space:]')"
+          case "$DIR" in *..*) exit 1 ;; episodes/*|prototypes/*) ;; *) exit 1 ;; esac
+          case "$SCALE$SPP$LAST" in ''|*[!0-9]*) exit 1 ;; esac
+          cd "$DIR"; export ROCKETBOX="$RUNNER_TEMP/RB"; bash people.sh
+          mkdir -p "$RUNNER_TEMP/out"; N=$(( LAST + 1 )); A=$(( N * ${{ matrix.part }} / 12 )); B=$(( N * (${{ matrix.part }} + 1) / 12 ))
+          python clip.py frames "$A" "$B" "$RUNNER_TEMP/out" "$SCALE" "$SPP" | grep "png .*s$"
+          test "$(ls "$RUNNER_TEMP/out" | wc -l)" -eq "$(( B - A ))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.part }}
+          path: ${{ runner.temp }}/out
+          retention-days: 3
+          compression-level: 0
