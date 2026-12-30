@@ -1,0 +1,231 @@
+{
+  "title": "He won Olympic gold swimming underwater for half the race",
+  "channel": "world_of_how",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "zonos",
+  "voices": {
+    "narrator": "Jett",
+    "commentator": {
+      "design": "A frantic 1980s TV sports commentator, high-pitched and losing his mind with excitement, shouting into a microphone"
+    },
+    "coach": "furious_coach"
+  },
+  "speed": 1.12,
+  "cb_speed": 1.12,
+  "tail": 0.1,
+  "music": {
+    "mood": "none"
+  },
+  "pronounce": {
+    "Daichi": "Dye-chee",
+    "Berkoff": "Burr-koff"
+  },
+  "label": "*UNDERWATER*",
+  "beats": [
+    {
+      "id": "hook",
+      "hold": 0.05,
+      "label": "*UNDERWATER*",
+      "hook": true,
+      "lines": [
+        {
+          "text": "This swimmer won Olympic gold by staying underwater for nearly half the race."
+        },
+        {
+          "text": "And the man he beat was doing exactly the same thing."
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "In backstroke, you swim on your back, along the top of the water. That's the whole idea."
+        }
+      ]
+    },
+    {
+      "id": "faster",
+      "hold": 0.05,
+      "label": "1980s",
+      "lines": [
+        {
+          "text": "But in the nineteen eighties, swimmers noticed something strange. Kicking underwater was faster than swimming on top."
+        }
+      ]
+    },
+    {
+      "id": "berkoff",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "An American called David Berkoff could dolphin kick under the surface for most of a length. People called it the Berkoff Blastoff."
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "hold": 0.05,
+      "label": "1988",
+      "lines": [
+        {
+          "text": "At the Seoul Olympics, he smashed the world record in the heats."
+        },
+        {
+          "speaker": "coach",
+          "text": "Get back on top of the water!"
+        }
+      ]
+    },
+    {
+      "id": "suzuki",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "But a Japanese swimmer, Daichi Suzuki, had been training the very same trick for years."
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "In the final, both men disappeared under the water. Suzuki stayed down for about thirty metres. Berkoff, even longer."
+        },
+        {
+          "speaker": "commentator",
+          "text": "Where have they gone?"
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Down the last length, Suzuki reached for the wall and touched first, by a fingertip."
+        }
+      ]
+    },
+    {
+      "id": "yousee",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "You see, the rules never said how far you could swim underwater. On top, you push through your own waves. Underneath, there aren't any."
+        }
+      ]
+    },
+    {
+      "id": "banned",
+      "hold": 0.05,
+      "label": "*10 METRES*",
+      "lines": [
+        {
+          "text": "So right after the Games, a new rule made swimmers come up within ten metres. Later, fifteen."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "It's like a walking race where nobody wrote down that you're not allowed to run."
+        }
+      ]
+    },
+    {
+      "id": "payoff",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Years later, Suzuki became the head of sport for the whole of Japan."
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Would you have banned it?"
+        }
+      ]
+    }
+  ],
+  "experiment": {
+    "vars": {
+      "ending_cta": "would_you",
+      "speed": 1.12,
+      "hook_form": "statement",
+      "post_time": "15:30",
+      "title_form": "story",
+      "character": "flat_only",
+      "number_kind": "none",
+      "lighting": "scene_light",
+      "finish": "studio",
+      "music": "none",
+      "sound": "sfx_only",
+      "idea_format": "rule_twist",
+      "audience": "mixed",
+      "open_action": "action_0_5s",
+      "transitions": "blur_flights",
+      "ending_form": "cta_question",
+      "narrator": "zonos_jett",
+      "format": "no_gary",
+      "premise": "true_history",
+      "ending": "better",
+      "look": "ricks",
+      "structure": "ricks_spine",
+      "camera": "ricks_glides",
+      "style": "set3d",
+      "channel": "world_of_how"
+    },
+    "ending_cta": "would_you",
+    "openings_considered": [
+      "This swimmer won Olympic gold by staying underwater for nearly half the race. And the man he beat was doing exactly the same thing. (chosen: statement arm; one swimmer gliding underwater in frame; stakes in line 2)",
+      "This swimmer won Olympic gold in backstroke, mostly without swimming backstroke.",
+      "Two swimmers vanished under the water in an Olympic final, and the rules couldn't stop them."
+    ],
+    "hypothesis": "Queue Q5. Something everyone knows (backstroke is swum on top of the water) undone by an unwritten limit. Mixed audience (Japan, USA, Olympics). character arm was model3d but 1988 swimwear, caps and a poolside crowd need the flat cast, so flat_only. First of mine with Jett from the start and the studio finish.",
+    "scores": {
+      "fact": 4,
+      "arc": 4,
+      "hook": 5,
+      "pace": 4,
+      "craft": 4
+    },
+    "facts": [
+      {
+        "claim": "In the 1980s backstrokers found that a long underwater dolphin kick off the start and turns was faster than swimming on the surface; David Berkoff's version was called the 'Berkoff Blastoff'.",
+        "source": "Swimming World, 'When backstroke went rogue: the story of Daichi Suzuki and the 1988 Seoul Olympics' (Dec 2019); ISHOF 'Seoul Anniversary: When the Backstroke Went Rogue'"
+      },
+      {
+        "claim": "Berkoff set a world record of 54.51 in the heats of the 100 m backstroke at Seoul 1988.",
+        "source": "Olympedia, Daichi Suzuki (athlete 48856) and 1988 100 m backstroke results"
+      },
+      {
+        "claim": "In the final Suzuki stayed under for about 30 m and Berkoff longer; Suzuki came home faster and won in 55.05, out-touching Berkoff at the wall.",
+        "source": "ISHOF, Daichi Suzuki honoree page; Olympedia 1988 results"
+      },
+      {
+        "claim": "Soon after the Seoul Games the underwater start was limited: swimmers had to surface within 10 m, later extended to 15 m.",
+        "source": "Olympedia; World Aquatics, 'Backstroke legends Suzuki, Berkoff return to the podium in Fukuoka'"
+      },
+      {
+        "claim": "Suzuki was the first Commissioner of the Japan Sports Agency (2015-2020).",
+        "source": "Wikipedia 'Daichi Suzuki' citing The Japan Times (13 May 2015) and The Yomiuri Shimbun (5 Sep 2015)"
+      },
+      {
+        "claim": "Moving at the surface creates wave drag that largely disappears a little way below the surface.",
+        "source": "Swimming World 2019; ISHOF 'When the Backstroke Went Rogue'"
+      }
+    ],
+    "dramatised": "The coach's and commentator's lines are dramatised, not real quotes."
+  }
+}
