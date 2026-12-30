@@ -1,0 +1,252 @@
+{
+  "title": "He hid a golf club in his sock and took it to the moon",
+  "channel": "world_of_how",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "zonos",
+  "voices": {
+    "narrator": "Jett",
+    "boss": {
+      "design": "A stern, horrified 1970s space agency director in his fifties, booming and outraged, slamming his hand on the desk"
+    },
+    "shepard": {
+      "design": "A cocky, gleeful astronaut in his forties, laughing and whooping over a crackly radio"
+    }
+  },
+  "speed": 1.12,
+  "cb_speed": 1.12,
+  "tail": 0.1,
+  "music": {
+    "mood": "none"
+  },
+  "pronounce": {},
+  "label": "GOLF ON THE *MOON*",
+  "beats": [
+    {
+      "id": "hook",
+      "hold": 0.05,
+      "label": "GOLF ON THE *MOON*",
+      "hook": true,
+      "lines": [
+        {
+          "text": "Try taking a golf club all the way to the moon, hidden in your sock."
+        },
+        {
+          "text": "This astronaut did, and then he used it on live TV."
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "On a trip to the moon, every gram is counted, and every tool on board has a job."
+        }
+      ]
+    },
+    {
+      "id": "shepard",
+      "hold": 0.05,
+      "label": "1971",
+      "lines": [
+        {
+          "text": "In nineteen seventy-one, Alan Shepard was about to command Apollo fourteen. And he was obsessed with golf."
+        }
+      ]
+    },
+    {
+      "id": "ask",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "He asked his boss if he could hit a golf ball on the moon."
+        },
+        {
+          "speaker": "boss",
+          "text": "Absolutely no way!"
+        }
+      ]
+    },
+    {
+      "id": "promise",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "So he promised to pay for it himself, and only to swing at the very end, if everything went right."
+        }
+      ]
+    },
+    {
+      "id": "tool",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "A golf pro fixed a club head onto the handle of a tool made for scooping up moon rocks."
+        }
+      ]
+    },
+    {
+      "id": "sock",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Shepard packed the club head and two golf balls in one of his socks."
+        }
+      ]
+    },
+    {
+      "id": "tv",
+      "hold": 0.05,
+      "label": "THE MOON",
+      "lines": [
+        {
+          "text": "When the work was done, he pulled it out in front of the TV camera."
+        }
+      ]
+    },
+    {
+      "id": "swing",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "In a stiff space suit, he could only swing with one hand. His first tries just kicked up dust."
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Then he hit one clean, and it sailed away."
+        },
+        {
+          "speaker": "shepard",
+          "text": "Miles and miles and miles!"
+        }
+      ]
+    },
+    {
+      "id": "yousee",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "You see, the moon has no air to slow a ball down, and only a sixth of Earth's gravity to pull it back."
+        }
+      ]
+    },
+    {
+      "id": "really",
+      "hold": 0.05,
+      "label": "2021",
+      "lines": [
+        {
+          "text": "But fifty years later, an image expert found his golf balls in the old photos. The best shot went about forty yards."
+        }
+      ]
+    },
+    {
+      "id": "like",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "It's like boasting about a monster kick that only reached the edge of the box."
+        }
+      ]
+    },
+    {
+      "id": "museum",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Today that club sits in a golf museum in America."
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Would you have let him take it?"
+        }
+      ]
+    }
+  ],
+  "experiment": {
+    "vars": {
+      "ending_cta": "would_you",
+      "speed": 1.12,
+      "hook_form": "dare",
+      "post_time": "15:30",
+      "title_form": "story",
+      "character": "flat",
+      "number_kind": "none",
+      "lighting": "scene_light",
+      "finish": "studio",
+      "music": "none",
+      "sound": "sfx_only",
+      "idea_format": "rule_twist",
+      "audience": "global",
+      "open_action": "action_0_5s",
+      "transitions": "blur_flights",
+      "ending_form": "cta_question",
+      "narrator": "zonos_jett",
+      "format": "no_gary",
+      "premise": "true_history",
+      "ending": "better",
+      "look": "ricks",
+      "structure": "ricks_spine",
+      "camera": "ricks_glides",
+      "style": "set3d",
+      "channel": "world_of_how"
+    },
+    "ending_cta": "would_you",
+    "openings_considered": [
+      "Try taking a golf club all the way to the moon, hidden in your sock. This astronaut did, and then he used it on live TV. (chosen: dare arm; one astronaut pulls a club head out of a sock in frame)",
+      "This astronaut hid a golf club in his sock, and took it to the moon.",
+      "Someone hit a golf ball on the moon, and told everyone it went for miles."
+    ],
+    "hypothesis": "Queue #10 (golf on the moon), global audience. Something everyone knows (a moon mission carries only what it must) undone by a trick: a club head fixed to a rock-scoop handle, packed in a sock. Held question: how far did it really go (40 yards, not miles). Not 'smuggled': his boss agreed in the end, so the title says hid. title_form arm was superlative but no honest superlative fits, so story.",
+    "scores": {
+      "fact": 5,
+      "arc": 4,
+      "hook": 5,
+      "pace": 4,
+      "craft": 4
+    },
+    "dramatised": "The boss's and Shepard's lines are dramatised (based on their own later accounts and the mission audio), not exact quotes.",
+    "facts": [
+      {
+        "claim": "On Apollo 14 (Feb 1971) commander Alan Shepard hit golf balls on the moon with a 6-iron head fitted to a lunar sample-collection tool handle by Houston club pro Jack Harden.",
+        "source": "USGA Museum 'From the vault: the moon club'; AP 'Out of this world: Shepard put golf on moon 50 years ago' (5 Feb 2021, via NBC DFW / KSAT)"
+      },
+      {
+        "claim": "Shepard asked Manned Spacecraft Center director Bob Gilruth, whose first answer he recalled as 'absolutely no way'; Shepard promised to pay for the club and balls himself and only swing at the end of a successful mission.",
+        "source": "AP 2021 (as above), citing Shepard's 1998 NASA oral history interview; USGA 2021"
+      },
+      {
+        "claim": "The club head and two balls travelled in one of Shepard's socks.",
+        "source": "USGA Museum; AP 2021"
+      },
+      {
+        "claim": "Swinging one-handed in his suit, he moved mostly regolith at first, then hit a ball he said went 'miles and miles and miles'.",
+        "source": "Astronomy.com 'Alan Shepard smacked golf balls on the Moon, and now we know where they landed' (2021); Apollo 14 Lunar Surface Journal transcript (NASA)"
+      },
+      {
+        "claim": "The moon has about one sixth of Earth's surface gravity and no atmosphere.",
+        "source": "NASA Moon facts (science.nasa.gov/moon)"
+      },
+      {
+        "claim": "In 2021 imaging specialist Andy Saunders located the balls in mission photos and LRO images: about 24 yards and 40 yards.",
+        "source": "USGA 'Shepard moon club 50th anniversary' (Feb 2021); Astronomy.com 2021"
+      },
+      {
+        "claim": "Shepard donated the club to the USGA in 1974; it is displayed at the USGA Golf Museum in Liberty Corner, New Jersey.",
+        "source": "USGA Museum; Google Arts & Culture (Smithsonian replica entry)"
+      }
+    ]
+  }
+}
