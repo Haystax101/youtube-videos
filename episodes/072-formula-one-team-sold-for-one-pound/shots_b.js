@@ -198,8 +198,9 @@ const readPaper = (i, t, ex, ph = 0) => { const m = CM.judges[i], s = Math.sin(t
 const t9 = { rule: wt(9, 'rule', 0.1), suit: wt(9, 'suitcase', 0.3), only: wt(9, 'only', 0.45), thisw: wt(9, 'this', 0.5), big: wt(9, 'big', 0.55), so: wt(9, 'so', 0.65), bring: wt(9, 'bring', 0.85), two: wt(9, 'two', 0.9) };
 const SZ = V(AM.sizer.x, 0, AM.sizer.z), TP = V(AM.traveller.x, 0, AM.traveller.z), AGP = V(AM.agent.x, 0, AM.agent.z);
 // case 1: beside him (handle out), lifted over the sizer from 'suitcase', down inside it by 'only'
-const case1 = (t) => { const k1 = ease(t9.suit - 0.15, t9.suit + 0.3, t), k2 = ease(t9.suit + 0.3, t9.only, t), beside = V(TP.x + 0.42, 0.0, TP.z + 0.18), over = V(SZ.x, 0.7, SZ.z), into = V(SZ.x, 0.035, SZ.z);
-  const p = k2 > 0 ? over.clone().lerp(into, k2) : beside.clone().lerp(over, k1).add(V(0, 0.12 * Math.sin(k1 * PI), 0)); return { p, handle: 1 - ease(t9.suit - 0.4, t9.suit - 0.15, t), lift: k1 > 0.01 && k2 < 0.98 }; };
+const case1 = (t) => { const k1 = ease(t9.suit - 0.15, t9.suit + 0.3, t), k2 = ease(t9.suit + 0.3, t9.only + 0.4, t), beside = V(TP.x + 0.42, 0.0, TP.z + 0.18), over = V(SZ.x, 0.7, SZ.z), into = V(SZ.x, 0.035, SZ.z);
+  const land = t9.only + 0.4, bo = t > land ? 0.05 * Math.abs(Math.sin((t - land) * 11)) * Math.max(0, 1 - (t - land) / 0.55) : 0;
+  const p = k2 > 0 ? over.clone().lerp(into, k2).add(V(0, bo, 0)) : beside.clone().lerp(over, k1).add(V(0, 0.12 * Math.sin(k1 * PI), 0)); return { p, handle: 1 - ease(t9.suit - 0.4, t9.suit - 0.15, t), lift: k1 > 0.01 && k2 < 0.98 }; };
 const putCase = (C, p, ry, handle) => { showAt(C, AW(p.x, p.y, p.z), 0, ry, 0); C.userData.set({ handle }); };
 X.INSIDE.push(() => (CASE1.visible && SIZ.visible && AW(SZ.x, 0.035, SZ.z).distanceTo(CASE1.position) < 0.05 ? { item: CASE1, container: SIZ } : null));
 const sizerOn = (t) => { showAt(SIZ, AW(SZ.x, 0, SZ.z), 0, 0, 0); SIZ.userData.set({ flash: bump(t, [t9.thisw - 0.05], 0.6) + 0.25 * bump(t, [t9.rule], 0.4) }); };
@@ -207,11 +208,12 @@ const agentDo = (t, ex, o = {}) => pose(AGENT, AW(AGP.x, 0, AGP.z), 0.25, 'idle'
 { const a = TB(9) - 0.04, b = t9.so - 0.08;
   shot(a, 'gallery', camT(a, (t) => arcC(AW, t, a, b, [SZ.x - 0.05, 1.1, -0.1], [SZ.x + 0.25, 1.5, 4.9], -0.16, 0.12, { fov: 40 }), 'ms'), (u, t) => {
     AIR.userData.update(t); sizerOn(t); const c = case1(t); putCase(CASE1, c.p, 0.12, c.handle);
-    const pt = ease(t9.rule - 0.2, t9.rule + 0.1, t) * (1 - ease(t9.suit, t9.suit + 0.3, t)), big = ease(t9.thisw - 0.15, t9.thisw + 0.1, t) * (1 - ease(t9.big + 0.35, t9.big + 0.6, t));
-    agentDo(t, [[-9, 'kind'], [t9.rule, 'stern'], [t9.thisw - 0.05, 'smug']], { R: () => AW(AGP.x + lerp(0.35, 0.42, big), lerp(1.12, 1.35, Math.max(pt, big)), AGP.z + lerp(0.45, 0.6, pt)), L: () => pt > 0.02 ? AW(AGP.x - 0.25 - 0.45 * pt, 1.12 + 0.25 * pt, AGP.z + 0.5 + 0.2 * pt) : AW(AGP.x - lerp(0.3, 0.42, big), lerp(1.1, 1.35, big), AGP.z + lerp(0.45, 0.6, big)) });
+    const pt = ease(t9.rule - 0.2, t9.rule + 0.1, t) * (1 - ease(t9.suit, t9.suit + 0.3, t)), big = ease(t9.thisw - 0.15, t9.thisw + 0.1, t) * (1 - ease(t9.big + 0.35, t9.big + 0.6, t)), wv = 0.08 * Math.sin(t * 9) * big;
+    agentDo(t, [[-9, 'kind'], [t9.rule, 'stern'], [t9.thisw - 0.05, 'smug']], { R: () => AW(AGP.x + lerp(0.35, 0.42, big) - 0.5 * Math.abs(wv), lerp(1.12, 1.35, Math.max(pt, big)), AGP.z + lerp(0.45, 0.6, pt)), L: () => pt > 0.02 ? AW(AGP.x - 0.25 - 0.45 * pt, 1.12 + 0.25 * pt, AGP.z + 0.5 + 0.2 * pt) : AW(AGP.x - lerp(0.3, 0.6, big) - wv, lerp(1.1, 1.45, big), AGP.z + lerp(0.45, 0.6, big)) });
     const grab = c.lift ? CASE1.localToWorld(CASE1.userData.carry.clone()) : (c.handle > 0.5 ? CASE1.localToWorld(CASE1.userData.handleTop.clone()) : null);
-    pose(TRAV, AW(TP.x, 0, TP.z), 0.35, 'idle', [[-9, 'happy'], [t9.suit - 0.1, 'focus'], [t9.only + 0.05, 'grin']], t, { lean: 0.1 * (c.lift ? 1 : 0), dy: 0.008 * Math.sin(t * 5), tilt: 0.05 * Math.sin(t * 3),
-      R: grab ? (() => grab) : (() => AW(TP.x + 0.35, 1.0, TP.z + 0.2)), L: () => AW(TP.x - 0.32, 0.98 + 0.06 * Math.sin(t * 4), TP.z + 0.15) });
+    const cel = c.lift ? 0 : ease(t9.only + 0.45, t9.only + 0.7, t);
+    pose(TRAV, AW(TP.x, 0, TP.z), 0.35, 'idle', [[-9, 'happy'], [t9.suit - 0.1, 'focus'], [t9.only + 0.05, 'grin'], [t9.only + 0.5, 'laugh']], t, { lean: 0.1 * (c.lift ? 1 : 0), dy: 0.008 * Math.sin(t * 5) + 0.035 * cel * Math.abs(Math.sin(t * 7)), tilt: 0.05 * Math.sin(t * 3) + 0.08 * cel * Math.sin(t * 7),
+      R: grab ? (() => grab) : (() => AW(TP.x + 0.35 + 0.05 * cel, lerp(1.0, 1.5, cel) + 0.07 * cel * Math.sin(t * 10), TP.z + 0.2 + 0.1 * cel)), L: () => AW(TP.x - 0.32 - 0.08 * cel, lerp(0.98 + 0.06 * Math.sin(t * 4), 1.45 + 0.07 * Math.sin(t * 10 + 1.5), cel), TP.z + 0.15 + 0.1 * cel) });
   }, O({ place: 'b_airport', xf: true, focusOn: TRAV })); }
 // [9b] the second, identical case rolls up; he grabs it on 'bring'
 { const a = t9.so - 0.08, b = TB(10) - 0.04, arrive = t9.bring, C2 = V(TP.x - 0.38, 0, TP.z + 0.25), from = V(TP.x - 2.6, 0, TP.z + 0.2);
