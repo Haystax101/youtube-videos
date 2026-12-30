@@ -40,14 +40,14 @@ Usage: python3 mixep.py EP_DIR -> EP_DIR/audio.mix.wav (+ audio.sfx.wav, audio.m
 # A time is seconds, or (beat id, word or None, n, offset): the start of that word (None: of the beat) plus offset, so it
 # follows a re-voiced timeline.
 # places: apt (his sunny LA apartment), office (the website's engineering floor at night), girl (a girl's bedroom), court (US court)
-SCENES = [   # from the shot plan (shots.js not written yet when this was made, 30 Dec): re-check against shots.js
+SCENES = [   # checked against shots.js, 30 Dec
     (0.00, 'apt'),                                   # hook: him at the CRT in the sunny apartment
     (('stakes', None, 1, -0.05), 'office'),          # stakes: the engineering floor at night, wall screen SITE OFFLINE
     (('setting', None, 1, -0.05), 'apt'),            # setting, trick: his page, the code going in
     (('hero', None, 1, -0.05), 'girl'),              # hero: a girl's bedroom, "Sammy is my hero? Who is Sammy?!"
-    (('spread', 'Oh', 1, -0.4), 'apt'),              # spread: her room, then him for "Oh no. What have I done?"
+    (('spread', 'By', 1, -0.08), 'apt'),              # spread: her laptop, then him from "By lunchtime" (shots.js)
     (('down', None, 1, -0.05), 'office'),            # down, mystery: the office, "Shut it all down! Now!"
-    (('see', None, 1, -0.05), 'apt'),                # see, analogy (on his screen), caught (the raid)
+    (('mystery', None, 1, -0.05), 'apt'),            # mystery, see, analogy (on his screen), caught (the raid) (shots.js)
     (('sentence', None, 1, -0.05), 'court'),         # sentence: the US court
     (('payoff', None, 1, -0.05), 'apt'),             # payoff, cta: the apartment
 ]
