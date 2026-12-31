@@ -10,6 +10,8 @@ Prefer big, plain topics (dark web, hackers, heists, casinos, scams); niche ones
 - ASOS "hacked" push alert (Oct 2026): only if more is public
 
 ## Made (posted or ready)
+- 031 One phone call to a help desk shut down a giant Las Vegas casino's slots and room keys; the casino next door paid $15m, this one refused and lost ~$100m; an Illinois teen accused (MGM/Caesars 2023, Scattered Spider; TechCrunch, KLAS 2025, The Register, MGM 8-K), 31 Dec 2026
+- 026-030 cheese photo, jail hack, bitcoin couple, hotel TV hack, million friends (MySpace worm), 29-30 Dec 2026
 - 025 Poker pro who won millions at baccarat without touching a card: his friend spotted a printing flaw on purple card backs and had the dealer turn the good ones 'for luck'; London refused to pay (UK Supreme Court 2017), Atlantic City won $10.1m back (Phil Ivey, Cheung Yin Sun; AP 2016, Courthouse News, UKSC 2016/0213, PokerListings), 28 Dec 2026. First A/B Short (World of How look)
 - 024 Russian who beat old slot machines by filming them; a St. Petersburg team cracked the pattern and his phone buzzed when to press spin; caught by his frozen finger on tape (Murat Bliev, 2014; US Attorney EDMO release, Wired/Koerner 2017, Newser), 24 Dec 2026
 - 023 One night, cash machines robbed worldwide after a hacker deleted the limits on prepaid cards; the New York crew caught by their own photos (Ercan Findikoglu, 2013; Secret Service release 2017, CBS News, CyberScoop, SecurityWeek, NYT 2013), 22 Dec 2026
