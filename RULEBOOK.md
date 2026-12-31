@@ -121,7 +121,7 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 - **Title:** a stranger gets the story from it alone, in plain words, and it holds every slug word so the upload links itself. Never name a podcast in it.
   Keep it short, about 5-9 words, and where the story allows put two things together that don't belong ("He Paid For Planes With Puddings", george's own, 30 Dec).
 - **Thumbnail: a clean still from the video, with every Short** (george, 30 Dec: "thumbnail and title is important as on the main feed shorts appear and people
-  have to choose to watch them or not") *(check: FAIL from `episodes/075` and `episodes/dark/032`)*. Left alone, YouTube picks a frame with half a caption on it.
+  have to choose to watch them or not") *(check: FAIL from `episodes/078` and `episodes/dark/032`)*. Left alone, YouTube picks a frame with half a caption on it.
   Render it with `tools/thumb_still.cjs` (no caption word), save it as `/mnt/project-files/gary-tries-it/thumbnails/NNN-slug-thumbnail.jpg` (`sluth-NNN-...` for
   Sluth), and put a `**Thumbnail:**` line in the note. george uploads it in YouTube Studio: Content, the Short, Edit, Thumbnail, Upload. It can be changed later.
 - **Never generate thumbnails** with an image model or as a separate design. For a long-form, give three layout-only prompts based on real winners in the niche.
