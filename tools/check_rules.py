@@ -18,6 +18,7 @@ ACTORS = tuple(json.loads((Path(__file__).resolve().parent.parent / 'voices/char
 CHANNELS = ('world_of_how', 'moss_films', 'sluth')
 FROM = {'episodes': 65, 'dark': 31}
 STUDIO_FROM = {'episodes': 70, 'dark': 31}   # studio finish on every new Short (george, 29 Dec 2026); 065 and 069 were already being built
+THUMB_FROM = {'episodes': 78, 'dark': 32}   # a clean still as the thumbnail (30 Dec 2026)
 MONTHS = 'january|february|march|april|june|july|august|september|october|november|december'
 YEAR = r'\b(?:(?:sixteen|seventeen|eighteen|nineteen) (?:hundred|oh|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b|twenty (?:oh|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b|two thousand (?:and )?\w+)'
 DATE = re.compile(rf'\b(?:{MONTHS})\b|{YEAR}|\b1[5-9]\d\d\b|\b20[0-3]\d\b', re.I)
@@ -126,6 +127,8 @@ def notes_problems(ep, s, text, dark=False):
     if 'people3d.js' in src and not re.search(r"accurate likeness", text, re.I): out.append(('FAIL', '3D people: the description needs the "aren\'t accurate likenesses" line (RULEBOOK.md)'))
     if 'loadModel(' in src and not re.search(r'CC.?BY|Creative Commons', text, re.I): out.append(('WARN', 'the page loads models: paste A.creditLines() into the description unless every one is CC0'))
     m = re.search(r'^#+\s*(?:Suggested )?title[^\n]*\n+([^\n]+)', text, re.I | re.M) or re.search(r'^\W*(?:Suggested )?title\W*[:：]\W*([^\n]+)', text, re.I | re.M)
+    w = where(ep)
+    if not re.search(r'^\W*Thumbnail\W*[:：]\W*\S', text, re.I | re.M): out.append(('FAIL' if w and w[1] >= THUMB_FROM[w[0]] else 'WARN', 'the note has no "Thumbnail:" line: make the still with tools/thumb_still.cjs (RULEBOOK.md section 8)'))
     if not m: out.append(('WARN', 'no title found in the note'))
     elif '#' in m.group(1): out.append(('FAIL', f'no hashtags in the title: "{m.group(1).strip()}"'))
     if re.search(r'^#+\s*title', text, re.I | re.M) and m and re.search(r'No Such Thing As A Fish|Darknet Diaries', m.group(1), re.I): out.append(('FAIL', 'never name a podcast in the title'))
