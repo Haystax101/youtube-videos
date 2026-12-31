@@ -191,7 +191,9 @@
       "structure": "ricks_spine",
       "camera": "ricks_glides",
       "style": "set3d",
-      "channel": "world_of_how"
+      "channel": "world_of_how",
+      "quiet_pct": 15.1,
+      "length_s": 65.1
     },
     "ending_cta": "pick_side",
     "openings_considered": [
@@ -241,6 +243,11 @@
         "claim": "The Heisman Trophy, college football's best-known individual award, is named after John Heisman.",
         "source": "Heisman Trophy Trust (heisman.com) history"
       }
-    ]
+    ],
+    "results": {
+      "quiet_pct": 15.1,
+      "length_s": 65.1,
+      "qa": "pass"
+    }
   }
 }
