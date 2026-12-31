@@ -196,7 +196,7 @@ const walker = (c, t, ta, tb, A_, B_, vel, ex) => { const f = lin(ta, tb, t), d 
   // A2a: the press stamps three a second, coins slide down the chute; a worker lets a handful run through his fingers; another works the panel
   const WP = mw(2.15, 0, -1.5), WY = 0.3;
   shot(a, 'mint', camT(a, (t) => dolly(mw, t, a, b, [3.25, 1.52, 1.75], [2.15, 1.5, 1.6], [1.85, 1.1, -1.45], [1.75, 1.1, -1.42], 42), 'ws'), (u, t) => {
-    mintCoins(t); const sc = Math.sin((t - a) * 4.6), hh = BINW.clone().add(V(0.05 + 0.05 * Math.cos((t - a) * 2.3), 0.3 + 0.2 * sc, 0.05));
+    mintCoins(t); const sc = Math.sin((t - a) * 4.6), hh = BINW.clone().add(V(0.05 + 0.05 * Math.cos((t - a) * 2.3), 0.36 + 0.16 * sc, -0.12));   // z -0.12: toward him, inside his reach
     stand(WORKER, WP, WY, 'idle', [[-9, 'focus'], [T.Mint2, 'happy']], t, { L: hh.clone().add(V(-0.08, 0, 0)), R: hh.clone().add(V(0.08, 0.02, 0.02)), grip: 0.55, look: 0.5 });
     // a few coins trickle from his hands back into the bin as he lifts them
     STREAM.userData.set((i) => { if (i > 24) return null; const per = 0.5, age = (((t + i * 0.021) % per) + per) % per, p = hh.clone().add(V(0.02 * Math.sin(i * 3), -0.04 - 4.9 * age * age, 0.02 * Math.cos(i * 2))); if (p.y < BINW.y + 0.05) return null; return [p.x, p.y, p.z, age * 18 + i, i, age * 10]; });
@@ -223,11 +223,11 @@ const walker = (c, t, ta, tb, A_, B_, vel, ex) => { const f = lin(ta, tb, t), d 
   // A3b: the porch: the driver carries a box along the deck, puts it on the pile and rings; the door opens, the flier grins
   const DA = pw(2.45, PM.deckY, 0.68), DB = pw(1.2, PM.deckY, 0.66), DY0 = -PI / 2, arr = b + 0.62, down = arr + 0.3, bell = T.door3 + 0.02, open = bell + 0.14, PILE = pw(0.72, PM.deckY, 0.75);
   shot(b, 'porch', camT(b, (t) => dolly(pw, t, b, z, [-1.45, 1.5, 4.6], [-1.2, 1.48, 4.2], [0.5, 1.3, 0.6], [0.45, 1.3, 0.55], 42), 'ws'), (u, t) => {
-    PORCH.userData.door(ease(open, open + 0.3, t)); const box2 = PILE.clone().add(V(0, 0.262, 0)); put(CBOX[1], PILE, [0, 0.05, 0]);
+    PORCH.userData.door(ease(open, open + 0.3, t)); const box2 = PILE.clone().add(V(0, 0.262, 0)); put(CBOX[1], PILE, [0, DY0 + 0.05, 0]);   // the pile turned to match how he carries the box: no twist at set-down
     if (t < arr) { walkLin(DRIVER, DA, DB, lin(b - 0.25, arr, t), 1.6, DY0, 'focus', t, { pose: 'hold', hl: [-0.215, 1.05, 0.36], hr: [0.215, 1.05, 0.36], grip: 0.1, k2cam: 0 });
       heldBox(CBOX[0], DRIVER.root.localToWorld(V(0, 1.05, 0.36)), DRIVER.root.rotation.y, 0); }
-    else { const k = ease(arr, down, t), m = DB.clone().add(V(0, 1.05, 0)).addScaledVector(fwdOf(DY0), 0.36).lerp(box2.clone().add(V(0, 0.13, 0)), k), hb = k < 1 ? heldBox(CBOX[0], m, lerp(DY0, 0.05, k), 0) : null;
-      if (k >= 1) put(CBOX[0], box2, [0, 0.05, 0]); const ring = ease(bell - 0.2, bell, t) * (1 - ease(bell + 0.15, bell + 0.4, t)), bp = pw(PM.bell.x + 0.02, PM.bell.y, PM.bell.z + 0.05), yaw = lerp(DY0, -0.95, ease(down + 0.1, z, t));
+    else { const k = ease(arr, down, t), m = DB.clone().add(V(0, 1.05, 0)).addScaledVector(fwdOf(DY0), 0.36).lerp(box2.clone().add(V(0, 0.13, 0)), k), hb = k < 1 ? heldBox(CBOX[0], m, DY0 + 0.05 * k, 0) : null;
+      if (k >= 1) put(CBOX[0], box2, [0, DY0 + 0.05, 0]); const ring = ease(bell - 0.2, bell, t) * (1 - ease(bell + 0.15, bell + 0.4, t)), bp = pw(PM.bell.x + 0.02, PM.bell.y, PM.bell.z + 0.05).lerp(DB.clone().add(V(0, 1.4, 0)), 0.17), yaw = lerp(DY0, -0.95, ease(down + 0.1, z, t));
       stand(DRIVER, DB, DY0, 'idle', [[-9, 'focus'], [open, 'happy']], t, hb ? { L: hb.L, R: hb.R, grip: 0.1, look: 0.6 } : { L: ring > 0.01 ? DB.clone().add(V(-0.12, 1.0, -0.25)).lerp(bp, ring) : DB.clone().add(V(-0.12, 0.98, -0.22)), R: DB.clone().add(V(-0.1, 0.98, 0.25)), look: 0.75 }); }
     const fA = pw(0.12, PM.deckY, -0.75), fB = pw(0.12, PM.deckY, 0.12), fk = lin(open + 0.2, open + 0.95, t);
     if (t > open + 0.2) { if (fk < 1) walkLin(FLIER, fA, fB, fk, 0.87 / 0.75, 0, [[-9, 'surprised'], [open + 0.3, 'grin']], t); else stand(FLIER, fB, -0.25, 'wave', [[-9, 'grin']], t, { look: 0.9 }); } }, O({ place: 'porch10', half: 5, xf: true, focusOn: DRIVER, dofType: 'ws' }));
