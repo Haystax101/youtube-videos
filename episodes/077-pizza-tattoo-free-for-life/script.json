@@ -33,7 +33,8 @@
           "text": "This pizza company promised free pizza for a hundred years, to anyone with its tattoo."
         },
         {
-          "text": "It had to stop after five days."
+          "text": "It had to stop after five days.",
+          "seed": 1
         }
       ]
     },
@@ -65,7 +66,8 @@
         },
         {
           "speaker": "artist",
-          "text": "Next!"
+          "text": "Next!",
+          "seed": 1
         }
       ]
     },
@@ -102,7 +104,8 @@
       "label": "DAY 5",
       "lines": [
         {
-          "text": "After five days, it shut the offer down at three hundred and fifty people."
+          "text": "After five days, it shut the offer down at three hundred and fifty people.",
+          "seed": 1
         },
         {
           "speaker": "manager",
