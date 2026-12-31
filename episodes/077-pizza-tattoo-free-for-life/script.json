@@ -1,0 +1,201 @@
+{
+  "title": "The worst pizza deal ever: free pizza for life for a tattoo",
+  "channel": "world_of_how",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "zonos",
+  "voices": {
+    "narrator": "Jett",
+    "artist": {
+      "design": "A gruff, tattooed Russian tattoo artist, shouting over a buzzing needle, impatient and amused"
+    },
+    "manager": {
+      "design": "A panicking young marketing manager, voice cracking, staring at a phone in horror"
+    }
+  },
+  "speed": 1.2,
+  "cb_speed": 1.2,
+  "tail": 0.1,
+  "music": {
+    "mood": "none"
+  },
+  "pronounce": {},
+  "label": "*100* YEARS FREE",
+  "beats": [
+    {
+      "id": "hook",
+      "hold": 0.05,
+      "label": "*100* YEARS FREE",
+      "hook": true,
+      "lines": [
+        {
+          "text": "This pizza company promised free pizza for a hundred years, to anyone with its tattoo."
+        },
+        {
+          "text": "It had to stop after five days."
+        }
+      ]
+    },
+    {
+      "id": "offer",
+      "hold": 0.05,
+      "label": "RUSSIA 2018",
+      "lines": [
+        {
+          "text": "In two thousand and eighteen, a pizza chain in Russia made an offer. Get our logo tattooed, post a photo, and win up to a hundred free pizzas a year."
+        }
+      ]
+    },
+    {
+      "id": "century",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Every year, for a hundred years. They planned to run it for two whole months."
+        }
+      ]
+    },
+    {
+      "id": "rush",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "People queued at tattoo shops. The logo went on arms, legs, anywhere people could see it."
+        },
+        {
+          "speaker": "artist",
+          "text": "Next!"
+        }
+      ]
+    },
+    {
+      "id": "count",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Hundreds of tattoo photos flooded the company's page."
+        }
+      ]
+    },
+    {
+      "id": "question",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "So why did a company beg people to stop taking its free pizza?"
+        }
+      ]
+    },
+    {
+      "id": "yousee",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "You see, a tattoo costs you once. But a hundred years of pizza costs the company every single week, for every single person."
+        }
+      ]
+    },
+    {
+      "id": "stop",
+      "hold": 0.05,
+      "label": "DAY 5",
+      "lines": [
+        {
+          "text": "After five days, it shut the offer down at three hundred and fifty people."
+        },
+        {
+          "speaker": "manager",
+          "text": "We need to stop this!"
+        }
+      ]
+    },
+    {
+      "id": "late",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "And people kept getting the tattoo anyway, even after the deal was over."
+        }
+      ]
+    },
+    {
+      "id": "like",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "It's like promising free cake to anyone who turns up in a clown suit, and the whole circus arrives."
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Smart customers, or silly ones?"
+        }
+      ]
+    }
+  ],
+  "experiment": {
+    "vars": {
+      "number_kind": "repeat_count",
+      "lighting": "scene_light",
+      "finish": "studio",
+      "music": "none",
+      "sound": "sfx_only",
+      "idea_format": "rule_twist",
+      "open_action": "action_0_5s",
+      "transitions": "blur_flights",
+      "ending_form": "cta_question",
+      "narrator": "zonos_jett",
+      "format": "no_gary",
+      "premise": "true_history",
+      "ending": "better",
+      "look": "ricks",
+      "structure": "ricks_spine",
+      "camera": "ricks_glides",
+      "style": "set3d",
+      "channel": "world_of_how",
+      "theme": "everyday_thing_undone_by_loophole",
+      "follow_up_of": "055",
+      "ending_cta": "pick_side",
+      "speed": 1.2,
+      "hook_form": "he_statement",
+      "post_time": "15:30",
+      "title_form": "superlative",
+      "character": "model3d",
+      "audience": "global"
+    },
+    "ending_cta": "pick_side",
+    "openings_considered": [
+      "This pizza company promised free pizza for a hundred years, to anyone with its tattoo. It had to stop after five days. (chosen: pudding-style statement; one man in the tattoo chair, the needle buzzing on a pizza logo)",
+      "Would you get a pizza logo tattooed on you, for a hundred years of free pizza?",
+      "Hundreds of people got the same tattoo in five days, for free pizza."
+    ],
+    "hypothesis": "Follow-up 3 of 3 to 055 pudding: a loyalty offer gamed by ordinary customers; twist: the company is the one undone, and people pay with their skin. Brand not named on screen or in narration (invented logo). 3D people (modern, generic faces, disclaimer). Superlative title arm used ('worst pizza deal ever' is opinion, fair).",
+    "scores": {
+      "fact": 5,
+      "arc": 4,
+      "hook": 5,
+      "pace": 4,
+      "craft": 4
+    },
+    "dramatised": "The tattoo artist's and the manager's lines are dramatised, not real quotes.",
+    "facts": [
+      {
+        "claim": "On 31 August 2018 Domino's Russia offered a certificate for up to 100 free pizzas a year for 100 years to people who got its logo tattooed in a visible place and posted a photo; the promotion was planned to run two months.",
+        "source": "BBC News, 'Domino's Pizza tattoos earn some Russians free pizza for life' (Sept 2018); Fortune (12 Sep 2018); The Moscow Times (5 Sep 2018)"
+      },
+      {
+        "claim": "It was ended after about five days, capped at 350 participants (381 by the company's later count).",
+        "source": "Euronews (8 Sep 2018); Marketing Dive; Fortune 2018"
+      },
+      {
+        "claim": "At least 80 people posted Domino's tattoos after the promotion closed.",
+        "source": "BBC News 2018"
+      }
+    ]
+  }
+}
