@@ -175,7 +175,9 @@
       "structure": "ricks_spine",
       "camera": "ricks_glides",
       "style": "set3d",
-      "channel": "world_of_how"
+      "channel": "world_of_how",
+      "quiet_pct": 6.4,
+      "length_s": 56.1
     },
     "ending_cta": "pick_side",
     "openings_considered": [
@@ -217,6 +219,11 @@
         "claim": "Brawn won the 2009 drivers' and constructors' championships; Mercedes bought the team in November 2009 and as Mercedes it won eight constructors' titles in a row (2014-2021).",
         "source": "Wikipedia 'Brawn GP' and 'Mercedes-AMG Petronas F1 Team' citing Formula1.com"
       }
-    ]
+    ],
+    "results": {
+      "quiet_pct": 6.4,
+      "length_s": 56.1,
+      "qa": "pass"
+    }
   }
 }

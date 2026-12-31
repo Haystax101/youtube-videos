@@ -397,7 +397,7 @@ export async function diagram(T) { const g = new T.Group(); g.name = 'diag73'; c
   const FE = 1.6, FM = 4.3;   // flight times (s) in the diagram
   const posE = (u) => { const [x, y] = arcE(clamp(u)); return [x, YE + 0.064 + y]; }, posM = (u) => { const [x, y] = arc(RM, HM, clamp(u)); return [x, YM + 0.064 + y]; };
   const M4 = new T.Matrix4();
-  const set = ({ t = 0, te = 0, tm = 0, air = 0, grav = 0, labels = {} } = {}) => { const ue = (t - te) / FE, um = (t - tm) / FM;
+  const set = ({ t = 0, te = 0, tm = 0, air = 0, grav = 0, labels = {}, drift = 0 } = {}) => { const wr = drift ? T.RepeatWrapping : T.ClampToEdgeWrapping; if (skyE.wrapS !== wr) { skyE.wrapS = wr; skyE.needsUpdate = true; } skyE.offset.x = drift; const ue = (t - te) / FE, um = (t - tm) / FM;
     const [ex, ey] = posE(ue), [mx, my] = posM(um); BE.position.set(ex, ey, 0.1); BM.position.set(mx, my, 0.1); BE.rotation.z = -clamp(ue) * 9; BM.rotation.z = -clamp(um) * 14;
     const fill = (I, n, pos, u) => { let c = 0; for (let i = 0; i < n; i++) { const q = i / (n - 1); if (q > u) break; const [x, y] = pos(q); M4.makeTranslation(x, y, 0.08); I.setMatrixAt(c++, M4); } I.count = c; I.instanceMatrix.needsUpdate = true; I.visible = c > 0; };
     fill(TE, 40, posE, ue > 0 ? Math.min(1, ue) : -1); fill(TM, 80, posM, um > 0 ? Math.min(1, um) : -1);

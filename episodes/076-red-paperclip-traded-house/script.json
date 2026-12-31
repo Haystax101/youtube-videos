@@ -1,0 +1,219 @@
+{
+  "title": "He traded one red paperclip for a house",
+  "channel": "world_of_how",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "zonos",
+  "voices": {
+    "narrator": "Jett",
+    "mayor": {
+      "design": "A booming, overjoyed small-town Canadian mayor, laughing and shouting a big welcome"
+    },
+    "actor": {
+      "design": "A theatrical, over-the-top Hollywood actor, gasping with delight"
+    }
+  },
+  "speed": 1.12,
+  "cb_speed": 1.12,
+  "tail": 0.1,
+  "music": {
+    "mood": "none"
+  },
+  "pronounce": {
+    "MacDonald": "MacDonald",
+    "Saskatchewan": "Saskatchewan"
+  },
+  "label": "*1* PAPERCLIP",
+  "beats": [
+    {
+      "id": "hook",
+      "hold": 0.05,
+      "label": "*1* PAPERCLIP",
+      "hook": true,
+      "lines": [
+        {
+          "text": "This man started with one red paperclip, and swapped his way up to a whole house."
+        },
+        {
+          "text": "And not one swap was a trick."
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "hold": 0.05,
+      "label": "2005",
+      "lines": [
+        {
+          "text": "In two thousand and five, Kyle MacDonald from Canada wanted a house. All he had was one red paperclip on his desk.",
+          "seed": 1
+        }
+      ]
+    },
+    {
+      "id": "post",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "He put it online and asked for something bigger or better in return."
+        }
+      ]
+    },
+    {
+      "id": "pen",
+      "hold": 0.05,
+      "label": "SWAP 1",
+      "lines": [
+        {
+          "text": "Two women swapped him a pen shaped like a fish. He swapped the pen for a doorknob with a face."
+        }
+      ]
+    },
+    {
+      "id": "up",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Then a camping stove, a generator, a snowmobile, a year's free rent, and an afternoon with a rock star."
+        }
+      ]
+    },
+    {
+      "id": "globe",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "A famous actor who collected snow globes gave him a part in a film, just to get one."
+        },
+        {
+          "speaker": "actor",
+          "text": "I simply must have it!"
+        }
+      ]
+    },
+    {
+      "id": "house",
+      "hold": 0.05,
+      "label": "SWAP 14",
+      "lines": [
+        {
+          "text": "Then a tiny town in Saskatchewan swapped him a real house for that film part."
+        },
+        {
+          "speaker": "mayor",
+          "text": "Welcome home!"
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "So why would a whole town give away a house?"
+        }
+      ]
+    },
+    {
+      "id": "yousee",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "You see, every swap was worth more to the other person than to Kyle. And the town used the film part to pull in visitors from around the world."
+        }
+      ]
+    },
+    {
+      "id": "like",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "It's like swapping your sandwich for a better lunch, every day, until somebody hands you the café."
+        }
+      ]
+    },
+    {
+      "id": "cafe",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Later, he swapped the house again. Today it's a café, named after the paperclip."
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Would you have made the first swap?"
+        }
+      ]
+    }
+  ],
+  "experiment": {
+    "vars": {
+      "number_kind": "repeat_count",
+      "lighting": "scene_light",
+      "finish": "studio",
+      "music": "none",
+      "sound": "sfx_only",
+      "idea_format": "rule_twist",
+      "open_action": "action_0_5s",
+      "transitions": "blur_flights",
+      "ending_form": "cta_question",
+      "narrator": "zonos_jett",
+      "format": "no_gary",
+      "premise": "true_history",
+      "ending": "better",
+      "look": "ricks",
+      "structure": "ricks_spine",
+      "camera": "ricks_glides",
+      "style": "set3d",
+      "channel": "world_of_how",
+      "theme": "everyday_thing_undone_by_loophole",
+      "follow_up_of": "055",
+      "ending_cta": "would_you",
+      "speed": 1.12,
+      "hook_form": "he_statement",
+      "post_time": "19:00",
+      "title_form": "story",
+      "character": "flat",
+      "audience": "global"
+    },
+    "ending_cta": "would_you",
+    "openings_considered": [
+      "This man started with one red paperclip, and swapped his way up to a whole house. And not one swap was a trick. (chosen: pudding hook shape; one man holds up a paperclip, then a house appears behind him)",
+      "Try swapping a paperclip for a house.",
+      "This man traded fourteen times, and ended up with a house."
+    ],
+    "hypothesis": "Follow-up 2 of 3 to 055 pudding: an ordinary person turns something worthless into something huge; twist: no money at all, only swaps (repeat count: swap counter on screen by 4 s). hook_form arm was dare; switched to he_statement to keep the winner's hook shape.",
+    "scores": {
+      "fact": 5,
+      "arc": 4,
+      "hook": 5,
+      "pace": 4,
+      "craft": 4
+    },
+    "dramatised": "The actor's and the mayor's lines are dramatised, not real quotes.",
+    "facts": [
+      {
+        "claim": "Kyle MacDonald, a Canadian blogger, started with one red paperclip in July 2005 and made 14 trades in about a year: a fish-shaped pen, a hand-sculpted doorknob, a camping stove, a generator, an 'instant party', a snowmobile, a trip, a box truck, a recording contract, a year's rent in Phoenix, an afternoon with Alice Cooper, a snow globe, a film role and a house.",
+        "source": "Wikipedia 'One red paperclip'; ABC News 'How to turn a paper clip into a house' (2006); NPR 'From a paper clip to a house, bartering on the web' (4 Sep 2006)"
+      },
+      {
+        "claim": "Actor Corbin Bernsen, a snow globe collector, traded a paid role in his film Donna on Demand for the snow globe.",
+        "source": "Wikipedia 'One red paperclip' citing CBC/CBS News 2006"
+      },
+      {
+        "claim": "The town of Kipling, Saskatchewan traded a farmhouse for the film role and held auditions for it, drawing attention and visitors to the town.",
+        "source": "CBS News 'Blogger trades paper clip for a house' (2006); Wikipedia 'Kipling, Saskatchewan'"
+      },
+      {
+        "claim": "The house was later traded on and is now the Paperclip Cottage Cafe.",
+        "source": "Atlas Obscura 'Paperclip Cottage Cafe'; My Modern Met"
+      }
+    ]
+  }
+}

@@ -1140,7 +1140,7 @@ cue(T8, 'beat 8: court (murmur + room); papers %.2f; GAVEL 618138 %.2f on "legal
 # ---- [9] "It's like a rule that says your suitcase can only be this big, so you just bring two."
 airport(B9A - X0, T10 - 0.04 + X0, 1.0, 0.0); whoosh(B9A - 0.1, 0.15, 0, 0.6, 3000)
 place(tick(2200.0), Tsuit - 0.3, 0.2); place(knock(800, 0.04), Tsuit - 0.28, 0.15)   # the case's handle clicks down
-cloth(Tsuit - 0.1, 0.25, 0.4, 0); suitcase_down(Tonly, 1.0); sizer(Tonly + 0.02, 0.8)   # lifted over and down into the sizer
+cloth(Tsuit - 0.1, 0.25, 0.4, 0); suitcase_down(Tonly + 0.4, 1.0); sizer(Tonly + 0.42, 0.8)   # lifted over and down into the sizer
 place(knock(700, 0.05), Tthis, 0.18)   # THIS BIG: the agent taps the frame
 wheels(B9B, Tbring, 0.6, '843826', 1.0); place(tick(2200.0), Tbring, 0.2)   # B9b the second case rolls up; he grabs its handle on 'bring'
 cloth(Ttwo - 0.1, 0.2, 0.3, 1)
