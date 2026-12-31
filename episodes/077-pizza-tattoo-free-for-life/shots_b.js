@@ -195,19 +195,21 @@ const SKB = Z.skin(THREE, SITTER, { res: 1024 }), TB8 = SKB.add({ bone: 'L_Forea
 let INKT = -1; { const prev = X.inkFrame; X.inkFrame = (t, si) => { INKT = t; if (prev) prev(t, si); else { SKB.set(TB8, inkB8(t)); SKB.fresh(TB8, freshB8(t)); SKB.flush(); } }; }
 const inkB8 = (t) => (t < T8 - 0.05 ? 0 : t < t8.anyway ? 0.35 + 0.65 * smooth(T8, t8.anyway, t) : 1), freshB8 = (t) => (t < T8 - 0.05 ? 0 : 1 - 0.4 * smooth(t8.over, T9 + 2, t));
 if (PA.INKS) PA.INKS.push({ name: 'b8sitter', S: { set: (id) => SKB.set(id, inkB8(INKT)), fresh: (id) => SKB.fresh(id, freshB8(INKT)), flush: () => SKB.flush() }, id: TB8 });
-const CH = TW(TM.chairA.x, 0, TM.chairA.z), SEATY = TM.seatY, CHAIR = STUDIO.userData.chairA, ASP = TW(TM.stool.x, 0, TM.stool.z), AY = Math.atan2(0.4 - TM.stool.x, -0.72 - TM.stool.z);
+const CH = TW(TM.chairA.x, 0, TM.chairA.z), SEATY = TM.seatY, CHAIR = STUDIO.userData.chairA, ASP = TW(TM.stool.x, 0, TM.stool.z), AY = Math.atan2(0.4 - TM.stool.x, -0.72 - TM.stool.z); const AST = TW(1.08, 0, -0.8), AYS = Math.atan2(0.4 - 1.08, -0.72 + 0.8);
 const sitH = (PA.helpers && PA.helpers.sit) || ((c, p, yaw, seat, ex, t, o = {}) => { const q = { seat, k2cam: 0, look3d: o.look ?? 0.6, grip: o.grip ?? 0.45 }; if (o.L) q.hl = loc(p, yaw, o.L); if (o.R) q.hr = loc(p, yaw, o.R); c.place(cam, p, yaw, 'sit', ex, t, q); if (o.seatObj) { c.seat = o.seatObj; X.SEAT.set(c, o.seatObj); } });
 const machineOn = PA.helpers && PA.helpers.machineOn;
 // the sitter in chair A: left forearm on the arm board (R: his left hand), right hand free (L): resting, then a thumbs-up on 'anyway'
-const sitter = (t, ex, o = {}) => { const thumb = o.thumb ?? 0, lift = o.lift ?? 0, arm = TW(0.4, 0.845, -0.47).lerp(TW(0.28, 1.22 + 0.03 * Math.sin(t * 3), -0.55), lift);
-  const rh = TW(-0.06, 0.74, -0.58).lerp(TW(-0.16, 1.3 + 0.05 * Math.sin(t * 9), -0.42), thumb);   // from his lap, a fist pump forward of the armrest
-  // seated hands go through the sticky's flat reach: give it the flat depth (fz), people3d reads it back as the real one
-  SITTER.place(cam, CH, 0, 'sit', ex, t, { seat: SEATY, k2cam: 0, still: true, look3d: o.look ?? 0.75, grip: thumb > 0.5 ? 0.95 : 0.3, hr: fz(loc(CH, 0, arm)), hl: fz(loc(CH, 0, rh)) }); SITTER.seat = CHAIR; X.SEAT.set(SITTER, CHAIR); };
+const sitter = (t, ex, o = {}) => { const thumb = o.thumb ?? 0, arm = TW(0.41, 0.99 + 0.006 * Math.sin(t * 3), -0.5);   // his left forearm flat on the arm board, as A's customer
+  const rh = TW(-0.1, 0.78, -0.62).lerp(TW(-0.16, 1.3 + 0.05 * Math.sin(t * 9), -0.42), thumb);   // from his lap, a fist pump forward of the armrest
+  if (PA.helpers && PA.helpers.sit) PA.helpers.sit(SITTER, CH, 0, SEATY, ex, t, { R: arm, L: rh, look: o.look ?? 0.75, grip: thumb > 0.5 ? 0.95 : 0.3, seatObj: CHAIR });
+  else { SITTER.place(cam, CH, 0, 'sit', ex, t, { seat: SEATY, k2cam: 0, still: true, look3d: o.look ?? 0.75, grip: thumb > 0.5 ? 0.95 : 0.3, hr: fz(loc(CH, 0, arm)), hl: fz(loc(CH, 0, rh)) }); SITTER.seat = CHAIR; X.SEAT.set(SITTER, CHAIR); } };
 // the artist on his stool inking the sitter's logo (A's artistInk, on my skin): the needle on the tattoo's ink front, the other hand stretching the skin
 const inkIt = (t, k, ex, o = {}) => { if (!ARTIST || !machineOn) return; const a = -PI / 2 + 2 * PI * clamp(k < 0.6 ? k / 0.6 : (k - 0.6) / 0.4), rr = k < 0.6 ? 0.44 : 0.12 + 0.3 * (0.5 + 0.5 * Math.sin(t * 13));
-  const q = SKB.at(TB8, rr * Math.cos(a), -rr * Math.sin(a)); if (!q) return; const toA = ASP.clone().add(V(0, 1.1, 0)).sub(q.p).normalize(), axis = q.n.clone().multiplyScalar(0.75).addScaledVector(toA, 0.65).add(V(0, 0.25, 0));
+  const q = SKB.at(TB8, rr * Math.cos(a), -rr * Math.sin(a)); if (!q) return; const toA = AST.clone().add(V(0, 1.3, 0)).sub(q.p).normalize(), axis = q.n.clone().multiplyScalar(0.75).addScaledVector(toA, 0.65).add(V(0, 0.25, 0));
   const lifted = o.lift ?? 0, tip = q.p.clone().addScaledVector(q.n, 0.002 + 0.0015 * Math.abs(Math.sin(t * 40)) + 0.12 * lifted), grip = machineOn(tip, axis, t, (o.buzz ?? 1) * (1 - lifted)), st = SKB.at(TB8, 0, -0.85);
-  sitH(ARTIST, ASP, AY, TM.stoolY, ex, t, { L: grip, R: st.p.clone().addScaledVector(st.n, 0.03 + 0.15 * lifted).add(V(0, 0.1 * lifted, 0)), look: o.look ?? 0.25, grip: 0.7, seatObj: STUDIO.userData.stools[0] }); };
+  const R = st.p.clone().addScaledVector(st.n, 0.03 + 0.15 * lifted).add(V(0, 0.1 * lifted, 0));   // standing beside the board, as in A's A0 (a seated reach falls 0.36 m short)
+  if (PA.helpers && PA.helpers.stand) PA.helpers.stand(ARTIST, AST, AYS, 'idle', ex, t, { L: grip, R, look: o.look ?? 0.25, grip: 0.7 });
+  else sitH(ARTIST, ASP, AY, TM.stoolY, ex, t, { L: grip, R, look: o.look ?? 0.25, grip: 0.7, seatObj: STUDIO.userData.stools[0] }); };
 // the OFFER CLOSED sign drops onto its hook on the back wall, behind the chair, swings and settles
 const SG = TW(-1.05, 2.05, -2.9);
 const signOn = (t) => { const k = smooth(T8 - 0.1, T8 + 0.28, t), sw = 0.32 * Math.exp(-2.4 * Math.max(0, t - T8 - 0.28)) * Math.sin((t - T8) * 7.5) * k; showAt(SIGN, SG.clone().add(V(0, 0.75 * (1 - k), 0)), 0, 0, 0); SIGN.userData.set({ swing: sw + 0.03 * Math.sin(t * 1.6) }); };

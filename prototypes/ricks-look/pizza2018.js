@@ -40,7 +40,7 @@
 //   Z.studio(T, A)   INDOOR, LOOK 'tattoo'. Room x -3.6..3.6, z -3..3, ceiling 2.8. Window in the -x wall (z -1.1..1.1). Flash sheets on the back
 //     wall z -3 (x -3.1..0.2), wall calendar marks.calendar (1.55, 1.62, -2.96) = userData.calendar. CHAIR A marks.chairA (0, 0, -1.0), sitter
 //     faces +z, seat y 0.56 (marks.seatY); arm board on the sitter's LEFT (+x): marks.board (0.40, 0.95, -1.0 .. -0.39), top y 0.95. CHAIR B
-//     marks.chairB (-1.05, 0, -0.9). Artist's stools (seat 0.5) marks.stool (1.3, 0, -0.95) by chair A, marks.stool3 (-1.66, 0, -0.82) on chair B's outer side (for her right shin; the artist faces the lens three-quarters), marks.stool2 (-1.1, 0, -2.1) (seat
+//     marks.chairB (-1.05, 0, -0.9). Artist's stools (seat 0.5) marks.stool (1.3, 0, -0.95) by chair A, marks.stool3 (-1.6, 0, -0.6) on chair B's outer side (for her right shin; the artist faces the lens three-quarters), marks.stool2 (-1.1, 0, -2.1) (seat
 //     0.46, for neck work); userData.stools [the three], userData.chairA / chairB (groups, for X.SEAT). Lamp over chair A (userData.lamp), ink trolley marks.trolley (1.4, 0, -1.75)
 //     with ink caps. Door marks.door (2.6, 0, 3).
 //   Z.street(T, A)   OUTDOOR, LOOK 'street'. Facades along z 0 facing +z, sidewalk z 0..4, kerb z 4, road z 4..11, far facades z 12.5.
@@ -346,7 +346,7 @@ export async function studio(T, A) { const g = new T.Group(); g.name = 'studio77
   { const sg = canvasTex(T, 512, 160, (x, w, h) => { x.fillStyle = '#16161c'; x.fillRect(0, 0, w, h); txt(x, 'TATTOO', 104, w / 2, h / 2 + 4, '#ff5a8a', { stroke: '#ffd0e0', lw: 4 }); }); const m = plane(k, T, 1.2, 0.375, basic(T, '#ffffff', { map: sg }), -1.35, 2.48, Z0 + 0.02); ghost(m); }
   // chair A (the hero's), chair B with a leg rest, stools, a trolley with ink caps and a lamp
   const chairA = tattooChair(T, k, 0, -1.0, { board: true }), chairB = tattooChair(T, k, -1.05, -0.9, {});
-  const stools = [stool(T, k, 1.3, -0.95), stool(T, k, -1.1, -2.1, 0.46), stool(T, k, -1.66, -0.82)];
+  const stools = [stool(T, k, 1.3, -0.95), stool(T, k, -1.1, -2.1, 0.46), stool(T, k, -1.6, -0.6)];
   { const tr = k.group(1.4, 0, -1.75); for (const y of [0.3, 0.72]) k.box(0.46, 0.025, 0.36, steel, 0, y, 0, { p: tr, r: 0.006 }); for (const sx of [-0.21, 0.21]) for (const sz of [-0.16, 0.16]) k.cyl(0.01, 0.01, 0.72, steel, sx, 0.36, sz, { p: tr, seg: 8 });
     const cols = ['#141018', '#d8261c', '#ffc62a', '#ff8a1c', '#3a7a3a', '#2a4a8a']; cols.forEach((c, i) => { k.cyl(0.012, 0.01, 0.016, std(T, c, { roughness: 0.3 }), -0.15 + i * 0.05, 0.742, 0.08, { p: tr, seg: 10 }); });
     k.box(0.12, 0.05, 0.12, white, 0.12, 0.76, -0.06, { p: tr, r: 0.01 }); k.cyl(0.03, 0.03, 0.18, std(T, '#e8eef4', { roughness: 0.2, transparent: true, opacity: 0.7 }), -0.12, 0.82, -0.08, { p: tr, seg: 12 }); }
@@ -356,7 +356,7 @@ export async function studio(T, A) { const g = new T.Group(); g.name = 'studio77
   await put(T, A, g, 'potted_plant', -3.1, 0, -2.5); await put(T, A, g, 'potted_plant', 3.1, 0, 0.9); await put(T, A, g, 'sofa', -2.3, 0, 2.45, PI);
   k.box(0.2, 0.32, 0.18, dark, 3.3, 2.2, -2.85, { r: 0.02 }); k.cyl(0.06, 0.06, 0.01, std(T, '#4a4a52'), 3.3, 2.24, -2.755, { rot: [PI / 2, 0, 0], seg: 14, cast: false });
   const cal = calendar(T, { w: 0.42 }); cal.position.set(1.65, 1.62, Z0 + 0.03); g.add(cal);
-  const marks = { chairA: V(0, 0, -1.0), chairB: V(-1.05, 0, -0.9), seatY: 0.56, board: [V(0.4, 0.95, -1.0), V(0.4, 0.95, -0.39)], boardY: 0.95, stool: V(1.3, 0, -0.95), stool2: V(-1.1, 0, -2.1), stool3: V(-1.66, 0, -0.82), stoolY: 0.5, trolley: V(1.4, 0, -1.75), calendar: V(1.65, 1.62, Z0 + 0.03), door: V(2.6, 0, 3), lamp: V(0.5, 1.48, -0.77) };
+  const marks = { chairA: V(0, 0, -1.0), chairB: V(-1.05, 0, -0.9), seatY: 0.56, board: [V(0.4, 0.95, -1.0), V(0.4, 0.95, -0.39)], boardY: 0.95, stool: V(1.3, 0, -0.95), stool2: V(-1.1, 0, -2.1), stool3: V(-1.6, 0, -0.6), stoolY: 0.5, trolley: V(1.4, 0, -1.75), calendar: V(1.65, 1.62, Z0 + 0.03), door: V(2.6, 0, 3), lamp: V(0.5, 1.48, -0.77) };
   return done(g, { kind: 'studio77', indoors: true, bg: new T.Color('#141216'), calendar: cal, lamp, chairA, chairB, stools, update: () => {}, marks, floorY: 0, classes: { wall: [wallM, brick], wood: [wood], paint: [dark, white, teal], metal: [steel] }, mirror: [floorM] }); }
 
 // ============================================================ THE STREET (late summer, a Russian city: invented shops only)

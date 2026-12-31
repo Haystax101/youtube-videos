@@ -116,7 +116,7 @@ const crowdAt = (t, cheerFrom) => CROWD.forEach(([x, z], i) => { const c = TOWNS
 const keyIn = (t) => ease(t6.house - 0.06, t6.house + 0.32, t), scrIn = (t) => ease(t6.film - 0.05, t6.part + 0.12, t);
 const keyAt = (t) => { const k = keyIn(t), p = HW_(-0.36, 1.12, -0.05).lerp(HW_(0.78, 1.3, 0.08), k).add(V(0, 0.08 * Math.sin(k * PI), 0)); return showAt(KEY, p, 0, -0.15 * (1 - k), lerp(0, 0.55, k) + 0.04 * Math.sin(t * 5) * k, KEYS); };
 const scrAt = (t) => { const k = scrIn(t), p = HW_(0.4, 1.12, 0.06).lerp(HW_(-1.0, 1.32, -0.12), k).add(V(0, 0.1 * Math.sin(k * PI), 0)); return showAt(SCRIPTP, p, -0.1, lerp(-0.25, 0.25, k), 0.05 * Math.sin(t * 4)); };
-const kgrip = (f) => KEY.localToWorld(V(f, 0, 0.03));
+const kgrip = (f) => KEY.localToWorld(V(f, -0.03, -0.03));   // hands on the back edge of the key, so the arm stays behind it
 const ceremony = (t, o = {}) => { TU.state({ t, party: 1 }); keyAt(t); scrAt(t); const k = keyIn(t), s = scrIn(t);
   // the mayor: both hands on the key until Kyle has it, then the script in his left hand, the right arm wide on 'Welcome'
   const wide = ease(t6.welcome - 0.15, t6.welcome + 0.12, t); if (o.talk) MAYOR.setTalk(X.talk('mayor'));
@@ -265,12 +265,18 @@ const t10 = { later: wt(10, 'Later', 0.03), swapped: wt(10, 'swapped', 0.13), ho
     const k = ease(t10.swapped - 0.08, t10.swapped + 0.26, t), wv = ease(t10.again - 0.2, t10.again, t);
     const walkX = lerp(1.6, kp.x, clamp((t - a + 0.3) / (t10.swapped - 0.3 - a + 0.3))), p0 = HW_(walkX - 0.18, 1.12, kp.z + 0.3), p1 = HW_(np.x + 0.05, 1.0, np.z + 0.32), kpos = p0.clone().lerp(p1, k).add(V(0, 0.1 * Math.sin(k * PI), 0));
     showAt(KEY, kpos, 0, -0.2, lerp(0.3, 0.15, k) + 0.04 * Math.sin(t * 4), KEYS * 0.85);
-    const kg = (f) => KEY.localToWorld(V(f, 0, 0.03));
+    const kg = (f) => KEY.localToWorld(V(f, -0.03, -0.03));
     pose(NEWO, HG(np.x, np.z), 0.35, 'idle', [[-9, 'happy'], [t10.swapped, 'surprised'], [t10.swapped + 0.35, 'laugh']], t, { tilt: 0.06 * Math.sin(t * 2.6) + 0.06 * k * Math.sin(t * 5), dy: 0.015 * k * Math.sin(t * 8) ** 2,
       L: () => (k > 0.4 ? kg(0.05) : HW_(np.x - 0.25, 1.0, np.z + 0.2)), R: () => (k > 0.4 ? kg(0.2) : HW_(np.x + 0.25, 1.0, np.z + 0.2)) });
     const back = 0.25 * ease(t10.house, t10.again, t), arrive = t10.swapped - 0.3;
-    if (t < arrive) walkAt(KYLE, HG(lerp(1.6, kp.x, clamp((t - a + 0.3) / (arrive - a + 0.3))), kp.z + 0.05), -PI / 2, 1.2 * clamp((t - a + 0.3) / (arrive - a + 0.3)), [[-9, 'happy']], t, { R: () => KEY.localToWorld(V(0.24, 0, 0.03)) });
-    else pose(KYLE, HG(kp.x + back, kp.z + 0.05), -0.3, wv > 0.5 ? 'wave' : 'idle', [[-9, 'happy'], [t10.swapped + 0.2, 'kind'], [t10.again, 'laugh']], t, { tilt: 0.05 * Math.sin(t * 2.3),
+    // the walk ends on a whole stride (feet under the hips), then a short settle with a tiny stride lowers the lifted foot and the
+    // body turns to us over 0.35 s: no one-frame jump from walk to stand (the full render popped at 51.07 s)
+    const wk = clamp((t - a + 0.3) / (arrive - a + 0.3)), settle = 0.25, turn = -PI / 2 + (PI / 2 - 0.3) * ease(arrive - 0.05, arrive + 0.3, t);
+    if (t < arrive) walkAt(KYLE, HG(lerp(1.6, kp.x, wk), kp.z + 0.05), -PI / 2, 1.0 * wk, [[-9, 'happy']], t, { R: () => kg(0.24) });
+    else if (t < arrive + settle) { const e = ease(arrive, arrive + settle, t), d = 0.015 * (1 - e);   // walk's end state (a = 2 pi: left foot up 10 cm, body up 1.5 cm) eased into the stand
+      pose(KYLE, HG(kp.x, kp.z + 0.05), turn, 'idle', [[-9, 'happy']], t, { fl: [-0.09 - 0.01 * e, 0.05 + 0.1 * (1 - e) - d, 0], fr: [0.09 + 0.01 * e, 0.05 - d, 0], hl: [-0.27 - 0.01 * e, 0.74 - 0.08 * e, 0.05 * e],
+        dy: d, lean: 0.02 * (1 - e), tilt: lerp(-0.019, 0.05 * Math.sin(t * 2.3), e), R: () => kg(0.24) }); }
+    else pose(KYLE, HG(kp.x + back, kp.z + 0.05), turn, wv > 0.5 ? 'wave' : 'idle', [[-9, 'happy'], [t10.swapped + 0.2, 'kind'], [t10.again, 'laugh']], t, { tilt: 0.05 * Math.sin(t * 2.3),
       ...(wv > 0.5 ? {} : { R: () => (k < 0.6 ? kg(0.24) : HW_(kp.x + back + 0.3, 1.0, kp.z + 0.25)) }) });
     // a neighbour walks across the lawn behind them
     stroll(TOWNS[2], HG(-3.2, 1.0), HG(-1.3, 1.0), a - 0.2, b, 0.4, [[-9, 'kind']], t);
