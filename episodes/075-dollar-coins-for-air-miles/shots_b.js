@@ -152,7 +152,7 @@ const OP = W3(FW, FM.official), OY = 0, DY = FM.deskY, PAPER = W3(FW, FM.paper),
 // the stamp: resting on the desk, lifted to the shoulder from 'eleven', slammed down on 'cards', lifted off and put down again
 const stampAt = (t) => { const rest = W3(FW, FM.stampRest), high = side(OP, OY, -1, 0.3, 1.42, 0.45), on = PAPER.clone().add(V(0.0, 0, 0.02));
   const k1 = smooth(t9.eleven - 0.2, t9.banned + 0.1, t), k2 = smooth(HIT - 0.16, HIT, t), k3 = smooth(HIT + 0.3, HIT + 0.7, t), k4 = smooth(t9.alto + 0.25, t9.alto + 0.7, t);
-  let p = rest.clone().lerp(high, k1); p.lerp(on, k2); p.lerp(on.clone().add(V(0.12, 0.3, 0.05)), k3); p.lerp(rest, k4); const shake = 0.012 * Math.sin(t * 17) * k1 * (1 - k2); p.y += shake; return p; };
+  let p = rest.clone().lerp(high, k1); p.lerp(on, k2); p.lerp(on.clone().add(V(0.12, 0.3, -0.15)), k3); p.lerp(rest, k4); const shake = 0.012 * Math.sin(t * 17) * k1 * (1 - k2); p.y += shake; return p; };
 const memoOn = (t) => { showAt(MEMO, PAPER, 0, 0.08, 0); MEMO.userData.set({ stamp: smooth(HIT - 0.01, HIT + 0.05, t) }); };
 const stampOn = (t) => { const p = stampAt(t); showAt(STAMP, p, 0, 0.08, 0); return STAMP.localToWorld(STAMP.userData.grip.clone()); };
 const bookOn = (t, open = 0, hi = 0) => { showAt(BOOK, W3(FW, FM.book).add(V(0.05, 0, 0)), 0, 0.05, 0); BOOK.userData.set({ open, hi }); };
@@ -160,7 +160,7 @@ const offRest = (s) => side(OP, OY, s, 0.26, DY + 0.07, 0.52);   // s = +1: the 
 { const a = T9 - 0.02, b = t9.This - 0.1;
   shot(a, ENV('office11', 'room'), camT(a, (t) => snapIn(arcC(FW, t, a, b, [-0.05, 1.12, -0.82], [0.4, 1.78, 1.55], 0.24, 0.12, { fov: 40 }), t, HIT, 5), 'ms'), (u, t) => {
     memoOn(t); bookOn(t); const g = stampOn(t), pt = smooth(t9.alto - 0.15, t9.alto + 0.15, t) * (1 - smooth(t9.This - 0.4, t9.This - 0.15, t));
-    const left = offRest(1).lerp(PAPER.clone().add(V(-0.16, 0.12, 0.08)), pt);
+    const left = offRest(1).lerp(PAPER.clone().add(V(-0.08, 0.19, -0.16)), pt);   // points at the memo's near edge (in reach)
     pose(OFFICIAL, OP, OY, 'idle', [[0, 'stern'], [t9.banned - 0.1, 'focus'], [HIT - 0.04, 'angry'], [HIT + 0.35, 'smug'], [t9.alto, 'stern']], t, { look3d: 0.55 - 0.25 * smooth(HIT - 0.4, HIT, t) * (1 - smooth(HIT + 0.3, HIT + 0.6, t)), grip: 0.85,
       hr: loc(OP, OY, g), hl: loc(OP, OY, left) });
   }, O({ place: 'b_office', xf: true, focusOn: OFFICIAL, kicks: [[HIT, 0.6]] }));
@@ -184,16 +184,16 @@ CHIPS.push([t10.nobody + 0.02, t11.buying - 0.1, 'NOT <b>ILLEGAL</b>']);
 { const a = T10 - 0.02, b = t10.had - 0.02, op0 = t10.admitted - 0.15, op1 = t10.admitted + 0.3;
   shot(a, ENV('office11', 'room'), camT(a, (t) => arcC(FW, t, a, b, [-0.25, 1.15, -0.85], [0.05, 2.05, 0.95], 0.32, 0.14, { fov: 40 }), 'ms'), (u, t) => {
     memoOn(t); stampOn(t); const open = smooth(op0, op1, t), hi = pop(t10.nobody + 0.02, t);
-    bookOn(t, open, hi); const E = (k) => BOOK.localToWorld(BOOK.userData.edge(k)).add(V(0, 0.03, 0)), rest = offRest(1);
-    // his camera-left hand (his own right) lifts the cover by its free edge, follows it over, then rests on the left page
+    bookOn(t, open, hi); const E = (k) => BOOK.localToWorld(BOOK.userData.edge(k, -0.36)).add(V(0, 0.03, 0)), rest = offRest(1);
+    // his camera-left hand (his own right) lifts the cover by the near end of its free edge (in reach), follows it over, then rests on the left page
     const hl = t < op0 ? rest.clone().lerp(E(0), smooth(a + 0.15, op0, t)) : t < op1 + 0.1 ? E(open) : E(1).lerp(rest, smooth(op1 + 0.1, op1 + 0.5, t)).add(V(0, 0.14 * Math.sin(PI * smooth(op1 + 0.1, op1 + 0.5, t)), 0));
-    const pt = smooth(t10.nobody - 0.12, t10.nobody + 0.12, t), hr = offRest(-1).lerp(W3(FW, FM.book).add(V(0.22, 0.13, 0.12)), pt);
+    const pt = smooth(t10.nobody - 0.12, t10.nobody + 0.12, t), hr = offRest(-1).lerp(W3(FW, FM.book).add(V(0.22, 0.2, -0.08)), pt);
     pose(OFFICIAL, OP, OY, 'idle', [[0, 'sad'], [t10.admitted, 'worried'], [t10.nobody + 0.1, 'sceptical']], t, { look3d: lerp(0.55, 0.15, smooth(op0, op1, t)) + 0.3 * pt, grip: 0.6, hl: loc(OP, OY, hl), hr: loc(OP, OY, hr) });
   }, O({ place: 'b_office', focusOn: OFFICIAL }));
   fx(t10.nobody + 0.05, 'sparkle', () => W3(FW, FM.book).add(V(0.2, 0.12, 0)), 0.6); }
 // the flier in the window seat (cabin): waving (B10b) or the coin to the lens (B13)
 const SPp = W3(CW, CM.seat), SPY = 0, SEATH = CM.seatH;
-const seated = (t, o = {}) => { const wave = o.wave ?? 0, ww = 0.09 * Math.sin(t * 2 * PI * 2.2), up = side(SPp, SPY, -1, 0.36 + ww, 1.5 + 0.03 * Math.sin(t * 4.4), 0.26);
+const seated = (t, o = {}) => { const wave = o.wave ?? 0, ww = 0.09 * Math.sin(t * 2 * PI * 2.2), up = side(SPp, SPY, -1, 0.28 + 0.8 * ww, 1.4 + 0.03 * Math.sin(t * 4.4), 0.26);
   const hl = o.hl || side(SPp, SPY, 1, 0.1, 0.64, 0.3), hr = o.hr || side(SPp, SPY, -1, 0.2, 0.68, 0.32).lerp(up, wave);
   pose(FLIER, SPp, SPY, 'sit', o.ex || [[0, 'happy']], t, { seat: SEATH, edge: 0.22, look3d: o.look ?? 0.85, grip: o.grip ?? 0.5, hl: fz(loc(SPp, SPY, hl)), hr: fz(loc(SPp, SPY, hr)) });
   FLIER.seat = CAB.userData.seat; if (X.SEAT) X.SEAT.set(FLIER, CAB.userData.seat); };

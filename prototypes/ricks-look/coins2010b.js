@@ -40,7 +40,7 @@
 //   CB.memo(T)          the order rules sheet lying on the desk (x-z plane, 0.34 x 0.46): userData.set({ stamp 0..1 }) shows the red
 //                       NO CREDIT CARDS mark.
 //   CB.lawBook(T)       a thick law book lying on the desk (spine along z at x 0, origin under the spine): userData.set({ open 0..1,
-//                       hi 0..1 (NOT ILLEGAL pops on the right page) }), userData.edge(open) = local point at the cover's free edge.
+//                       hi 0..1 (NOT ILLEGAL pops on the right page) }), userData.edge(open, zf = 0.2) = local point at the cover's free edge (zf -0.5..0.5 along it).
 //   CB.note(T)          an invented ten-pound note (0.15 x 0.075, face +z).
 //   CB.sandwich(T)      a sandwich wedge in a paper wrap (origin bottom).
 //   CB.forklift(T)      a stand-up forklift with a pallet of coin bags on the forks (origin floor centre, forks toward +x): userData.set({ lift
@@ -141,7 +141,7 @@ export function lawBook(T) { const g = new T.Group(); g.name = 'lawBook'; const 
   hk.box(0.2, 0.004, 0.02, gold, PW / 2, 0.0135, -PD * 0.32, { r: 0.001, cast: false });
   const ang = (o) => -PI * ease(0, 1, o) * 0.98;   // cover turns over the spine to the left
   g.userData.set = ({ open = 0, hi = 0 } = {}) => { hinge.rotation.z = -ang(open); hm.opacity = clamp(hi); hp.visible = hi > 0.01; };
-  g.userData.edge = (o) => { const a = -ang(o); return new T.Vector3(PW * 0.92 * Math.cos(a), TH + PW * 0.92 * Math.sin(a) + 0.012, PD * 0.2); };
+  g.userData.edge = (o, zf = 0.2) => { const a = -ang(o); return new T.Vector3(PW * 0.92 * Math.cos(a), TH + PW * 0.92 * Math.sin(a) + 0.012, PD * zf); };   // zf: where along the edge (-0.5 near end .. 0.5 far end)
   g.userData.PW = PW; g.userData.TH = TH; g.userData.set({}); noChk(g); return g; }
 
 export function note(T) { const g = new T.Group(); g.name = 'note10'; const tex = once(T, 'note10', () => canvasTex(T, 512, 256, (x, w, h) => { const gr = x.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#e8a0b8'); gr.addColorStop(1, '#c26a92'); x.fillStyle = gr; x.fillRect(0, 0, w, h);

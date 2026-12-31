@@ -132,7 +132,8 @@ const trolleyAt = (p, yaw, n = 8) => { put(TROLLEY, p, [0, yaw, 0]); TROLLEY.use
 const window2 = (t) => { const p = bw(-3.7, 0, -1.55); stand(CUST[0], p, PI + 0.35, 'talk', 'kind', t, { look: 0.2 }); stand(CUST[2], bw(-3.7, 0, -2.75), 0.25, 'idle', [[-9, 'kind'], [0.8, 'happy']], t, { look: 0.5, L: bw(-3.92, 1.1 + 0.03 * Math.sin(t * 5), -2.2), R: bw(-3.45, 1.1, -2.25) }); };
 const tellerWatch = (t, ex, o = {}) => stand(TELLER, bw(BM.teller[0].x, 0, BM.teller[0].z), 0.35, o.pose || 'idle', ex, t, { look: o.look ?? 0.6, ...(o.hands || {}) });
 // a third teller walks behind the counter carrying a coin tray (background life; she crosses the bank in 7 s, looping)
-const backTeller = (t) => { const per = 7, k = (((t + 1.3) % per) + per) % per / per, A_ = bw(-4.6, 0, -3.35), B_ = bw(2.3, 0, -3.35); walkLin(CASHIER, A_, B_, k, (B_.x - A_.x) / per, PI / 2, 'focus', t, { pose: 'hold', hl: [-0.17, 1.0, 0.33], hr: [0.17, 1.0, 0.33], grip: 0.2, k2cam: 0.2 }); };
+// lap: fixed lap number (no wrap): the walk just carries on to the right past B at the same pace (A6, so she never jumps back to A mid-shot)
+const backTeller = (t, lap = null) => { const per = 7, A_ = bw(-4.6, 0, -3.35), B_ = lap === null ? bw(2.3, 0, -3.35) : bw(-4.6 + 2 * 6.9, 0, -3.35), k = lap === null ? (((t + 1.3) % per) + per) % per / per : (t + 1.3 - lap * per) / (2 * per); walkLin(CASHIER, A_, B_, k, (B_.x - A_.x) / (lap === null ? per : 2 * per), PI / 2, 'focus', t, { pose: 'hold', hl: [-0.17, 1.0, 0.33], hr: [0.17, 1.0, 0.33], grip: 0.2, k2cam: 0.2 }); };
 const walker = (c, t, ta, tb, A_, B_, vel, ex) => { const f = lin(ta, tb, t), d = B_.clone().sub(A_); walkLin(c, A_, B_, f, vel, Math.atan2(d.x, d.z), ex, t); };
 
 // ================================================================ [0] the hook
@@ -290,7 +291,7 @@ const walker = (c, t, ta, tb, A_, B_, vel, ex) => { const f = lin(ta, tb, t), d 
     const hh = sh > 0.5 ? hand(FLIER, 'l') : hp.clone().add(V(0.06, -0.02, 0)), lift = air ? 4 * 0.22 * (fl / 0.55) * (1 - fl / 0.55) : 0; put(COIN, hh.clone().add(V(0.0, 0.07 + lift, 0.05)), [PI / 2 - 0.3 + (air ? fl * 26 : 0), 0, 0]);
     put(QMARK, FP.clone().add(V(0.0, 2.02, 0.15))); QMARK.lookAt(cam.position); QMARK.userData.pop(pop(T.anywhere6, t, 0.2));
     KU.set(readout(t)); KU.heap.userData.level(0.85); KU.heap.userData.jiggle(t, 0.5); trolleyAt(TRP, -0.35, 6); tellerWatch(t, [[-9, 'bored'], [T.money6, 'sceptical']], { hands: { L: bw(0.12, 1.12, -2.3), R: bw(0.5, 1.12 + 0.05 * Math.abs(Math.sin(t * 7)), -2.28) } }); window2(t);
-    backTeller(t); }, O({ place: 'bank10', half: 3, focusOn: FLIER }));
+    backTeller(t, 3); }, O({ place: 'bank10', half: 3, focusOn: FLIER }));
   fx(T.anywhere6 + 0.03, 'sparkle', () => FP.clone().add(V(0.1, 2.05, 0.2)), 0.5);
 }
 
