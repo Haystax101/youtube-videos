@@ -44,7 +44,7 @@ Usage: python3 mixep.py EP_DIR -> EP_DIR/audio.mix.wav (+ audio.sfx.wav, audio.m
 # follows a re-voiced timeline.
 # places: bedroom (the teenager's bedroom at night), casino (the slot floor), helpdesk (the help desk at night),
 #         corridor (a hotel corridor), vault (a bank vault, the analogy)
-SCENES = [   # provisional: NOT yet checked against shots.js
+SCENES = [   # matched to shots.js 31 Dec
     (0.00, 'bedroom'),                               # hook: the teenager with the phone in his bedroom
     (('hook', 'slot', 1, -0.05), 'casino'),          # hook: the giant casino floor, machines going dark
     (('stakes', None, 1, -0.05), 'bedroom'),         # stakes: "one of the gang ... was just fifteen"
@@ -52,9 +52,10 @@ SCENES = [   # provisional: NOT yet checked against shots.js
     (('setting', 'ring', 1, -0.1), 'helpdesk'),      # setting: "they ring the help desk"
     (('trick', 'Hi', 1, -0.1), 'bedroom'),           # trick: the caller's lines from the bedroom
     (('trick', 'No', 1, -0.08), 'helpdesk'),         # trick: "No problem! Here's your new password!"
-    (('inside', 'To', 2, -0.05), 'casino'),          # inside: (helpdesk/servers before; 'To' n=2: the 1st is "computer to computer") the casino switching systems off
+    (('chaos', None, 1, -0.05), 'casino'),          # chaos: slots dark on the floor
     (('chaos', 'Even', 1, -0.05), 'corridor'),       # chaos: the room keys dead, "My key doesn't work! Again!"
-    (('demand', None, 1, -0.05), 'casino'),          # demand, mystery: the dark floor
+    (('demand', None, 1, -0.05), 'helpdesk'),        # demand: ransom note on the status wall, then the pay board
+    (('demand', 'refused', 1, -0.1), 'casino'),     # "this casino refused", mystery: the dark floor
     (('see', 'You', 1, -0.02), 'helpdesk'),          # see: the helpful help desk
     (('analogy', None, 1, -0.05), 'vault'),          # analogy: the bank vault
     (('caught', None, 1, -0.05), 'bedroom'),         # caught: detectives in the teenager's home
