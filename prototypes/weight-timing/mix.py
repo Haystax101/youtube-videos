@@ -1,4 +1,4 @@
-# sound for the weight and timing clip: the same few recordings in both halves, placed on the contacts. python3 mix.py OUT.wav
+# sound for the weight and timing clip: the same few recordings in both halves, placed on the contacts. python3 mix.py OUT.wav . Then: ffmpeg -i OUT.wav -af "acompressor=threshold=-26dB:ratio=2.5:attack=2:release=150:makeup=3,volume=5dB,alimiter=limit=0.8:level=0" FINAL.wav
 import numpy as np, soundfile as sf, sys, glob
 SR=48000; R='../../assets/sfx/'; N=int(12.4*SR); y=np.zeros(N); L=6.2; HIT=3.72; HO=HIT+.5
 def rec(g,a,d,rate=1.0):
@@ -10,7 +10,7 @@ def hitat(g,rate=1.0,d=.5,pre=.02):   # cut a recording so its loudest moment st
 def put(x,at,g,fi=.003,fo=.08):
     x=x.copy()*g; a,b=int(fi*SR),min(len(x),int(fo*SR)); x[:a]*=np.linspace(0,1,a); x[-b:]*=np.linspace(1,0,b); i=int(at*SR); x=x[:N-i]; y[i:i+len(x)]+=x
 nrm=lambda x:x/(np.sqrt((x**2).mean())+1e-9)
-put(nrm(rec('hum/536529*',40,12.4)),0,.008,.2,.3); put(nrm(rec('birds/188371*',60,12.4)),0,.008,.2,.3)
+put(nrm(rec('hum/536529*',40,12.4)),0,.004,.2,.3); put(nrm(rec('birds/188371*',60,12.4)),0,.004,.2,.3)
 step=lambda r:hitat('footsteps_hard/813622*',r,.28); thud=hitat('impact/162370*',.8,.9); body=hitat('fall/417994*',.85,.9); t=np.arange(int(.35*SR))/SR; low=np.sin(2*np.pi*(42*t+6*(1-np.exp(-t/.05))))*np.exp(-t/.09)
 creak=lambda a,d,r=1:(lambda z:z/np.abs(z).max())(rec('creak/455851*',a,d,r))
 for o in (0,L):
