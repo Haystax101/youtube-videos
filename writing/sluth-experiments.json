@@ -1,78 +1,92 @@
 {
- "_about": "Sluth A/B tests (george, 27 Dec 2026: 'we should be experimental with minor things, i expect you to a/b test going forward. sluth vids might need to switch to our enhanced graphical style from woh'). Each build takes one arm per active test: the least-tested arm first, ties alternate from the last Short. Record every arm in script.json experiment.vars and in the LOG row; the stats line names the arms of each new upload.",
- "rules": {
-  "judge_on": "views at day 7 (public API), plus avg view duration and % viewed from Studio when Claude in Chrome is available",
-  "min_per_arm": 3,
-  "decide_when": "one arm leads the other by 25%+ on day-7 views across at least 3 Shorts each, and no single outlier (e.g. video poker 3.5k) carries the result; otherwise keep testing",
-  "explore_share": "after a winner, about 1 Short in 5 still runs the other arm",
-  "baseline_note": "all Shorts up to 024 count as control arms (look sticky_007, hook paradox, length standard, title statement); they are about 1.2k at day 7, so a new arm needs about 1.5k+ to count as a win",
-  "mixing": "All four new arms were 0 when 025 was assigned, so 025 took every new arm. From 026 assign so no two consecutive Shorts share the same full combination: alternate look, and pair each new arm with control arms of the others, so the arms can be separated."
- },
- "active": [
-  {
-   "var": "hook_form",
-   "arms": [
-    "paradox",
-    "you_challenge"
-   ],
-   "detail": "paradox = third-person paradox statement ('He beat the slot machines with his phone.'). you_challenge = puts the viewer in it ('You could beat a slot machine with nothing but your phone.'). Both at most 2 sentences, no numbers, places or jargon."
+  "_about": "Sluth A/B tests (george, 27 Dec 2026: 'we should be experimental with minor things, i expect you to a/b test going forward. sluth vids might need to switch to our enhanced graphical style from woh'). Each build takes one arm per active test: the least-tested arm first, ties alternate from the last Short. Record every arm in script.json experiment.vars and in the LOG row; the stats line names the arms of each new upload.",
+  "rules": {
+    "judge_on": "views at day 7 (public API), plus avg view duration and % viewed from Studio when Claude in Chrome is available",
+    "min_per_arm": 3,
+    "decide_when": "one arm leads the other by 25%+ on day-7 views across at least 3 Shorts each, and no single outlier (e.g. video poker 3.5k) carries the result; otherwise keep testing",
+    "explore_share": "after a winner, about 1 Short in 5 still runs the other arm",
+    "baseline_note": "all Shorts up to 024 count as control arms (look sticky_007, hook paradox, length standard, title statement); they are about 1.2k at day 7, so a new arm needs about 1.5k+ to count as a win",
+    "mixing": "All four new arms were 0 when 025 was assigned, so 025 took every new arm. From 026 assign so no two consecutive Shorts share the same full combination: alternate look, and pair each new arm with control arms of the others, so the arms can be separated."
   },
-  {
-   "var": "title_form",
-   "arms": [
-    "story",
-    "superlative"
-   ],
-   "detail": "story = 'He Beat The Slot Machines With His Phone'. superlative = a searchable record claim, 'The Biggest Slot Machine Cheat Ever'. Matches World of How's title_form test (baseball 7.5k analysis, 27 Dec: /mnt/project-files/gary-tries-it/research/baseball-7k-analysis.md). Suggest the assigned form as the main title, the other as the alternative."
-  }
- ],
- "backlog": [
-  "topic reach: US-mainstream subject (a record in something huge Americans know) vs niche hacker story; baseball broke past the ~1.2k day-1 ceiling with a 76% US audience",
-  "post_time: 15:30 vs 18:00 London suggested upload (World of How testing the same)",
-  "check first: Studio country split of the jackpot Short (3.5k) vs the stalled ~1.2k Shorts",
-  "simple relatable everyday premise vs big-crime premise (george thinks WoH 040 won on a simple relatable concept plus good visuals)",
-  "thumbnail layout: big face vs hero prop/screen",
-  "music: casino/jazz themed cue vs dark synth pulse",
-  "captions: chunky word-by-word vs two-line phrases",
-  "protagonist age/relatability: ordinary person vs master criminal",
-  "cold open: the trick in action vs the arrest moment",
-  "ending: ironic line then CTA vs CTA over the payoff image"
- ],
- "decided": [
-  {
-   "var": "look",
-   "arms": [
-    "sticky_007",
-    "woh_ricks"
-   ],
-   "detail": "sticky_007 = episodes/dark/007-courthouse family staged bright (sluth-formula.md). woh_ricks = World of How RICKS LOOK (prototypes/ricks-look/, template episodes/023-borrowed-ammo: srgb chain, world line art, depth of field, two-tone light, Ricks characters, held shots + snap zooms, glides, fx sprites), with Sluth's calm camera (no whips), bright staging and hero trick screen kept. Visual reference: World of How 040 longest baseball game (7.5k views, /mnt/project-files/gary-tries-it/040-longest-baseball-game-missing-rule.mp4; its source was lost 25 Dec, so match it by eye).",
-   "winner": "woh_goalie",
-   "date": "2026-12-28",
-   "why": "george chose the World of How 045 goalie style for Sluth (28 Dec: 'can we work on this new style but for sluth?'); a direction, not a data result. Template episodes/dark/027-jail-hack (RULEBOOK.md section 10)."
-  },
-  {
-   "var": "length",
-   "arms": [
-    "standard",
-    "tight"
-   ],
-   "detail": "standard = 1:50-2:10 (~390 words). tight = 1:25-1:35 (~300 words): cut backstory and escalation beats, never the trick, turn or payoff.",
-   "winner": "free",
-   "date": "2026-12-28",
-   "why": "No target length: as long as the story needs (RULEBOOK.md section 10)."
-  }
- ],
- "history": [
-  {
-   "ep": "025-edge-sort",
-   "date": "2026-12-28",
-   "arms": {
-    "look": "woh_ricks",
-    "hook_form": "you_challenge",
-    "length": "tight",
-    "title_form": "superlative"
-   },
-   "note": "first A/B Short; all four new arms at once (each is the least-tested arm); later Shorts mix them so each arm meets the control in different combinations"
-  }
- ]
+  "active": [
+    {
+      "var": "hook_form",
+      "arms": [
+        "paradox",
+        "you_challenge"
+      ],
+      "detail": "paradox = third-person paradox statement ('He beat the slot machines with his phone.'). you_challenge = puts the viewer in it ('You could beat a slot machine with nothing but your phone.'). Both at most 2 sentences, no numbers, places or jargon."
+    },
+    {
+      "var": "title_form",
+      "arms": [
+        "story",
+        "superlative"
+      ],
+      "detail": "story = 'He Beat The Slot Machines With His Phone'. superlative = a searchable record claim, 'The Biggest Slot Machine Cheat Ever'. Matches World of How's title_form test (baseball 7.5k analysis, 27 Dec: /mnt/project-files/gary-tries-it/research/baseball-7k-analysis.md). Suggest the assigned form as the main title, the other as the alternative."
+    },
+    {
+      "var": "story_form",
+      "arms": [
+        "likeable_trick",
+        "usual"
+      ],
+      "detail": "george's yes, 1 Jan 2027: likeable_trick = one likeable ordinary person, one simple trick a 12-year-old follows, on something everyone knows (Google, maps, number plates), against one big system, trick on screen in the first 20 s. usual = the mixed hacker/crime stories of 015-032. 033-035 are likeable_trick; judge by day-one views against the usual 1,200-1,300 (030 1,257, 031 1,309). A clear win = two of three over 2,000 on day one, or one over 3,600 (3x normal).",
+      "started": "2027-01-01",
+      "episodes": [
+        "033",
+        "034",
+        "035"
+      ]
+    }
+  ],
+  "backlog": [
+    "topic reach: US-mainstream subject (a record in something huge Americans know) vs niche hacker story; baseball broke past the ~1.2k day-1 ceiling with a 76% US audience",
+    "post_time: 15:30 vs 18:00 London suggested upload (World of How testing the same)",
+    "check first: Studio country split of the jackpot Short (3.5k) vs the stalled ~1.2k Shorts",
+    "simple relatable everyday premise vs big-crime premise (george thinks WoH 040 won on a simple relatable concept plus good visuals)",
+    "thumbnail layout: big face vs hero prop/screen",
+    "music: casino/jazz themed cue vs dark synth pulse",
+    "captions: chunky word-by-word vs two-line phrases",
+    "protagonist age/relatability: ordinary person vs master criminal",
+    "cold open: the trick in action vs the arrest moment",
+    "ending: ironic line then CTA vs CTA over the payoff image"
+  ],
+  "decided": [
+    {
+      "var": "look",
+      "arms": [
+        "sticky_007",
+        "woh_ricks"
+      ],
+      "detail": "sticky_007 = episodes/dark/007-courthouse family staged bright (sluth-formula.md). woh_ricks = World of How RICKS LOOK (prototypes/ricks-look/, template episodes/023-borrowed-ammo: srgb chain, world line art, depth of field, two-tone light, Ricks characters, held shots + snap zooms, glides, fx sprites), with Sluth's calm camera (no whips), bright staging and hero trick screen kept. Visual reference: World of How 040 longest baseball game (7.5k views, /mnt/project-files/gary-tries-it/040-longest-baseball-game-missing-rule.mp4; its source was lost 25 Dec, so match it by eye).",
+      "winner": "woh_goalie",
+      "date": "2026-12-28",
+      "why": "george chose the World of How 045 goalie style for Sluth (28 Dec: 'can we work on this new style but for sluth?'); a direction, not a data result. Template episodes/dark/027-jail-hack (RULEBOOK.md section 10)."
+    },
+    {
+      "var": "length",
+      "arms": [
+        "standard",
+        "tight"
+      ],
+      "detail": "standard = 1:50-2:10 (~390 words). tight = 1:25-1:35 (~300 words): cut backstory and escalation beats, never the trick, turn or payoff.",
+      "winner": "free",
+      "date": "2026-12-28",
+      "why": "No target length: as long as the story needs (RULEBOOK.md section 10)."
+    }
+  ],
+  "history": [
+    {
+      "ep": "025-edge-sort",
+      "date": "2026-12-28",
+      "arms": {
+        "look": "woh_ricks",
+        "hook_form": "you_challenge",
+        "length": "tight",
+        "title_form": "superlative"
+      },
+      "note": "first A/B Short; all four new arms at once (each is the least-tested arm); later Shorts mix them so each arm meets the control in different combinations"
+    }
+  ]
 }
