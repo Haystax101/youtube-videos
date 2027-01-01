@@ -101,6 +101,9 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 - **Characters move all the time** and act; they never stand like statues.
 - **Camera:** glides between subjects, 5-frame crossfades for a new time or place, snap zooms on key words. No whip cuts, ever *(check)*. **Blurred
   flights** between connected places are approved "if careful": a few per Short, at least 0.5 s, under 30 degrees of turn, then hold on the action.
+- **Not too bright** *(check)*: no shot lit so brightly that it looks faded (george, 1 Jan 2027, on 074's college and pitch shots: "too
+  bright makes stuff look faded"). Keep real darks in every frame and strong colour; tame white walls, skies and glowing boards. `tools/check_bright.py`
+  (run by qa.py) FAILs from episodes/082, WARNs before.
 - **Faces:** pearly, taking the scene's colour, never dazzling, never blurred. Hats over hair. Masks, glasses and helmets are fitted with `fit.js`, never by hand.
 - **World of How uses the stick-figure cast only** (sticky.js, flat cast) *(check)*. Never realistic 3D people (people3d.js) on World of How. george,
   1 Jan 2027: "it's meant to be stick figures, not realistic 3D characters, we keep making this error. If we're having good success with the stick
