@@ -1,0 +1,233 @@
+{
+  "title": "He bought thousands of dollar coins for free flights",
+  "channel": "world_of_how",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "zonos",
+  "voices": {
+    "narrator": "Jett",
+    "teller": {
+      "design": "An exasperated young bank teller, groaning and rolling her eyes, loud and fed up"
+    },
+    "official": {
+      "design": "A stiff, outraged government official in his sixties, spluttering with indignation"
+    }
+  },
+  "speed": 1.28,
+  "cb_speed": 1.28,
+  "tail": 0.1,
+  "music": {
+    "mood": "none"
+  },
+  "pronounce": {},
+  "label": "BOXES OF *COINS*",
+  "beats": [
+    {
+      "id": "hook",
+      "hold": 0.05,
+      "label": "BOXES OF *COINS*",
+      "hook": true,
+      "lines": [
+        {
+          "text": "This man bought thousands of dollars in coins, then put them straight back in the bank."
+        },
+        {
+          "text": "And it got him free flights all over the world."
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Lots of credit cards give you air miles for spending. Spend a dollar, and you get a mile."
+        }
+      ]
+    },
+    {
+      "id": "mint",
+      "hold": 0.05,
+      "label": "2007",
+      "lines": [
+        {
+          "text": "In two thousand and seven, America's Mint wanted people to start using one dollar coins."
+        }
+      ]
+    },
+    {
+      "id": "free",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "So it sold them online at face value, and delivered them to your door for free."
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Frequent fliers spotted it. They ordered box after box of coins on their credit cards."
+        }
+      ]
+    },
+    {
+      "id": "bank",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Then they carried the boxes to the bank, and paid the coins straight back in."
+        },
+        {
+          "speaker": "teller",
+          "text": "Not you again!"
+        }
+      ]
+    },
+    {
+      "id": "question",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "So how did buying money with money get them anywhere?"
+        }
+      ]
+    },
+    {
+      "id": "yousee",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "You see, a thousand dollars of coins cost exactly a thousand dollars. The money went round in a circle, but the air miles stayed."
+        }
+      ]
+    },
+    {
+      "id": "limit",
+      "hold": 0.05,
+      "label": "2008",
+      "lines": [
+        {
+          "text": "The Mint put a limit on orders. It didn't stop them."
+        }
+      ]
+    },
+    {
+      "id": "ban",
+      "hold": 0.05,
+      "label": "2011",
+      "lines": [
+        {
+          "text": "In two thousand and eleven, it banned credit cards for coins altogether."
+        },
+        {
+          "speaker": "official",
+          "text": "This is a clear abuse!"
+        }
+      ]
+    },
+    {
+      "id": "legal",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "But even the Mint admitted nobody had broken the law."
+        }
+      ]
+    },
+    {
+      "id": "like",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "It's like buying a ten pound note for ten pounds, and getting a free sandwich every time."
+        }
+      ]
+    },
+    {
+      "id": "pile",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "And the coins? Over a billion of them ended up piled in storage, because hardly anyone wanted to spend them."
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Clever, or cheeky?"
+        }
+      ]
+    }
+  ],
+  "experiment": {
+    "vars": {
+      "number_kind": "repeat_count",
+      "lighting": "scene_light",
+      "finish": "studio",
+      "music": "none",
+      "sound": "sfx_only",
+      "idea_format": "rule_twist",
+      "open_action": "action_0_5s",
+      "transitions": "blur_flights",
+      "ending_form": "cta_question",
+      "narrator": "zonos_jett",
+      "format": "no_gary",
+      "premise": "true_history",
+      "ending": "better",
+      "look": "ricks",
+      "structure": "ricks_spine",
+      "camera": "ricks_glides",
+      "style": "set3d",
+      "channel": "world_of_how",
+      "theme": "everyday_thing_undone_by_loophole",
+      "follow_up_of": "055",
+      "ending_cta": "pick_side",
+      "speed": 1.28,
+      "hook_form": "he_statement",
+      "post_time": "12:00",
+      "title_form": "story",
+      "character": "flat",
+      "audience": "us_mainstream"
+    },
+    "ending_cta": "pick_side",
+    "openings_considered": [
+      "This man bought thousands of dollars in coins, then put them straight back in the bank. And it got him free flights all over the world. (chosen: the pudding hook shape, 'bought X but didn't want X'; one man signs for a heavy box of coins)",
+      "How do you fly around the world for free, with a box of coins?",
+      "This man bought money with money, and the government paid the postage."
+    ],
+    "hypothesis": "Follow-up 1 of 3 to 055 pudding (3,603 views, take-off): same kind of story (ordinary people buy something in bulk to win air miles), twist: they buy MONEY, from the government. hook_form arm was question; switched to he_statement to keep the winner's hook shape (follow-up rule: keep the recipe). title_form arm superlative but no honest superlative, so story. 3D people (modern, generic faces, disclaimer).",
+    "scores": {
+      "fact": 5,
+      "arc": 4,
+      "hook": 5,
+      "pace": 4,
+      "craft": 4
+    },
+    "dramatised": "The bank teller's and the Mint official's lines are dramatised, not real quotes (the Mint did call it 'a clear abuse and misuse').",
+    "facts": [
+      {
+        "claim": "From 2007 the US Mint's direct-ship programme sold presidential (and later Native American) dollar coins at face value with free shipping to encourage their use.",
+        "source": "NPR Planet Money, 'How frequent fliers exploit a government program to get free trips' (13 July 2011)"
+      },
+      {
+        "claim": "Frequent fliers bought thousands of dollars of coins with miles-earning credit cards, deposited them at their banks and paid off the cards, keeping the miles.",
+        "source": "NPR Planet Money 13 July 2011; Freakonomics 'Dollar coins for airline miles: bon voyage' (July 2011)"
+      },
+      {
+        "claim": "The Mint noticed in 2008 and limited order sizes; on 22 July 2011 it stopped accepting credit cards for dollar coins, calling the practice a clear abuse and misuse of the programme but not illegal.",
+        "source": "NPR Planet Money, 'Dollar coin loophole closes for frequent fliers' (22 July 2011)"
+      },
+      {
+        "claim": "About 1.4 billion unused dollar coins were in storage when production of presidential dollars for circulation was suspended (Dec 2011).",
+        "source": "NPR Planet Money (Dec 2011, transcript 143648506); US Treasury announcement 13 Dec 2011"
+      }
+    ]
+  }
+}

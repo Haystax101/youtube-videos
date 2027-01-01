@@ -66,5 +66,7 @@ with tempfile.TemporaryDirectory() as d:
     for want in ('Sources', 'dramatised', 'likenesses', 'hashtags'): ok('note ' + want, any(want in t for t in got), got)
     flat = json.loads(json.dumps(GOOD)); flat['experiment']['vars']['character'] = 'flat'; (good / 'script.json').write_text(json.dumps(flat))
     got = fails(R.check(good, note)); ok('flat cast needs no likeness line', not any('likenesses' in t for t in got), got); (good / 'script.json').write_text(json.dumps(GOOD))
-    note.write_text("# Title\nThe Goalie\n\nLines are dramatised. The characters in this video are 3D illustrations and aren't accurate likenesses of the real people involved.\nSources: a.\nCar by B, CC BY 4.0"); ok('good note', R.check(good, note) == [], R.check(good, note))
+    note.write_text("# Title\nThe Goalie\n\nLines are dramatised. The characters in this video are 3D illustrations and aren't accurate likenesses of the real people involved.\nSources: a.\nCar by B, CC BY 4.0\n**Thumbnail:** 065-a-thumbnail.jpg"); ok('good note', R.check(good, note) == [], R.check(good, note))
+    note.write_text(note.read_text().split('**Thumbnail')[0]); late = ep('episodes/078-g', page, 'x'); thumb = lambda out: any('Thumbnail:' in t for t in out)
+    ok('thumbnail line', thumb(fails(R.check(late, note))), R.check(late, note)); got = R.check(good, note); ok('thumbnail only warns before 078', thumb([t for _, t in got]) and not fails(got), got)
 print(f'{n} rule tests passed')

@@ -92,6 +92,8 @@ const orient = (p, down, face = V(0, 0, 1)) => { const y = down.clone().normaliz
 const gripAt = (p, w, loc) => { p.visible = true; p.scale.setScalar(1); p.position.copy(w).sub(loc.clone().applyQuaternion(p.quaternion)); p.updateMatrixWorld(true); return p; };
 const pose = (c, p, ry, ps, ex, t, o = {}) => { X.place(c, p, ry, ps, E(ex), t, { still: true, ...o }); const adj = () => { c.body.rotation.x += o.lean || 0; c.body.rotation.z += o.roll || 0; c.body.position.y += o.dy || 0; c.head.rotation.z += o.tilt || 0; c.head.rotation.x += o.nod || 0; c.root.updateMatrixWorld(true); };
   adj(); if (o.L || o.R) { const q = { still: true, ...o }; if (o.L) q.hl = AP.inv(c, o.L); if (o.R) q.hr = AP.inv(c, o.R); c.pose(ps, t, q); adj(); } return c; };
+// alive(): a bigger whole-body 'something is happening' layer (head bob, sway, bounce) for holds the motion QA flagged as quiet; g gates it on/off
+const alive = (t, ph, g = 1) => ({ tilt: 0.11 * g * Math.sin(t * 4.6 + ph), roll: 0.05 * g * Math.sin(t * 3.3 + ph), dy: 0.03 * g * Math.abs(Math.sin(t * 4.2 + ph)), nod: 0.06 * g * Math.sin(t * 5.3 + ph * 2) });
 const busy = (t, ph) => ({ tilt: 0.05 * Math.sin(t * 2.3 + ph), dy: 0.008 * Math.sin(t * 4.1 + ph) });
 
 // ================================================================ [0] the hook, on the moon
@@ -126,7 +128,7 @@ const MO = (o) => O({ place: MOONN, noClouds: true, half: 9, ...o });
     orient(CLUB, shaftDown, V(0, 0, 1)); gripAt(CLUB, hand(SUIT, 'l').add(V(0, 0.02, 0.02)), CLUB.userData.grip); CLUB.userData.head(gone ? 1 : 0);
     if (!gone) { const sock = CLUB.localToWorld(CLUB.userData.socket.clone()); const hp = hand(SUIT, 'r').add(V(0, 0.04, 0.02)), k = ease(clickT - 0.3, clickT, t); orient(HEAD, shaftDown, V(0, 0, 1)); HEAD.rotateZ(-PI / 2 + 0.2); gripAt(HEAD, hp.clone().lerp(sock.add(V(0.03, -0.04, 0)), k), V(0, 0, 0)); }
     // the sock rides in the hip pouch, cuff up
-    const pm = SUIT.suit.pouchMouth(); orient(SOCK, SUIT.suit.pouchAt(1).sub(pm), V(0, 0, 1)); gripAt(SOCK, pm.clone().add(V(0, 0.2, 0)), V(0, 0, 0)); SOCK.userData.set({ fill: 0.25 }); IN.sock = true; X.SEAT.set(SUIT, SOCK);
+    const pm = SUIT.suit.pouchMouth(); orient(SOCK, SUIT.suit.pouchAt(1).sub(pm), V(0, 0, 1)); gripAt(SOCK, pm.clone().add(V(0, 0.2, 0)), V(0, 0, 0)); SOCK.userData.set({ fill: 0.25 }); IN.sock = true; X.SEAT.set(SUIT, [SOCK, BALLS[1]]);
     const inS = (k) => SOCK.localToWorld(SOCK.userData.inner(k)), b = BALLS[0];
     if (t < T_HID) { put(b, inS(0.3)); IN.balls[0] = true; put(BALLS[1], inS(0.45)); IN.balls[1] = true; }
     else { const held = hand(SUIT, 'r').add(V(0, -0.03, 0.03)); const outK = ease(T_HID, T_HID + 0.28, t); if (t < RELEASE) put(b, inS(0.3).lerp(held, outK)); else put(b, ballDrop(t, held)); put(BALLS[1], inS(0.45)); IN.balls[1] = true; } }, MO({ focusOn: SUIT }));
@@ -134,27 +136,29 @@ const MO = (o) => O({ place: MOONN, noClouds: true, half: 9, ...o });
   // A0c: low and wide; the ball lands, he addresses it one-handed and waggles. Lunar module and Earth behind
   const relP = mw(0.17, DROP_H, 0.42);
   shot(T_THIS, 'moon', camT(T_THIS, (t) => dolly(mw, t, T_THIS, T_USED, [1.6, 0.55, 3.9], [1.3, 0.55, 3.55], [-0.2, 1.05, -0.4], [-0.15, 1.02, -0.3], 42), 'ws'), (u, t) => {
-    const land = lin(T_LAND, T_LAND + 0.25, t), wag = Math.sin((t - T_THIS) * 7) * 0.05 * ease(T_LAND, T_LAND + 0.3, t);
+    const land = lin(T_LAND, T_LAND + 0.25, t), wag = Math.sin((t - T_THIS) * 7) * 0.12 * ease(T_LAND, T_LAND + 0.3, t), al = alive(t, 0.4, 1);
     put(BALLS[0], ballDrop(t, relP) || relP);
     const tgt = BALL0.clone().add(V(-0.07 + wag, 0.0, -0.02)), hx = 0.24, hz = 0.24, d = Math.hypot(tgt.x - hx, tgt.z - hz), hy = 0.04 + Math.sqrt(Math.max(0.05, 0.8 * 0.8 - d * d));
     const RHt = mw(hx + wag * 0.4, hy * lerp(1.12, 1, land), hz);
-    pose(SUIT, TEE, 0.25, 'idle', [[-9, 'grin'], [T_LAND, 'focus'], [T_LAND + 0.6, 'scheme']], t, { R: RHt, hl: [-0.3, 1.0, 0.1], lean: 0.12 * land, tilt: 0.04 * Math.sin(t * 3), dy: -0.03 * land });
+    const hop = 0.12 * Math.sin(Math.PI * clamp((t - T_THIS) / (T_LAND - T_THIS)));   // one slow low-gravity bunny hop while the ball comes down
+    pose(SUIT, TEE.clone().add(V(0, hop, 0)), 0.25, 'idle', [[-9, 'grin'], [T_LAND, 'focus'], [T_LAND + 0.6, 'scheme']], t, { R: RHt.clone().add(V(0, hop, 0)), hl: [-0.3 + 0.08 * Math.sin(t * 6), 1.0 + 0.12 * Math.abs(Math.sin(t * 3.5)), 0.1], lean: 0.12 * land, tilt: al.tilt, roll: al.roll + 0.1 * wag, nod: al.nod, turn: 0.25 * Math.sin((t - T_THIS) * 3.5), dy: -0.03 * land + 0.05 * Math.abs(Math.sin((t - T_THIS) * 4.4)) });
     AP.wearHelmet(SUIT, HELM, 1);
     const hp = hand(SUIT, 'r'); orient(CLUB, tgt.clone().sub(hp), V(1, 0, 0.3)); gripAt(CLUB, hp.add(V(0, 0.02, 0.02)), CLUB.userData.grip);
-    const pm = SUIT.suit.pouchMouth(); orient(SOCK, SUIT.suit.pouchAt(1).sub(pm), V(0, 0, 1)); gripAt(SOCK, pm.clone().add(V(0, 0.2, 0)), V(0, 0, 0)); SOCK.userData.set({ fill: 0.15 }); IN.sock = true; X.SEAT.set(SUIT, SOCK);
+    const pm = SUIT.suit.pouchMouth(); orient(SOCK, SUIT.suit.pouchAt(1).sub(pm), V(0, 0, 1)); gripAt(SOCK, pm.clone().add(V(0, 0.2, 0)), V(0, 0, 0)); SOCK.userData.set({ fill: 0.15 }); IN.sock = true; X.SEAT.set(SUIT, [SOCK, BALLS[1]]);
     put(BALLS[1], SOCK.localToWorld(SOCK.userData.inner(0.45))); IN.balls[1] = true; }, MO({ focusOn: SUIT, dofType: 'ws' }));
   if (MOON.userData.puffs) MOON.userData.puffs.push({ t0: T_LAND, at: [MM.ball.x, 0.01, MM.ball.z], n: 40, v: 0.5, up: 0.4, seed: 3, size: 0.7 });
+  if (MOON.userData.puffs) MOON.userData.puffs.push({ t0: T_LAND, at: [MM.tee.x, 0.01, MM.tee.z], n: 50, v: 0.6, up: 0.35, seed: 5, size: 0.8 });   // his boots landing from the hop
   // A0d: over the TV camera on its tripod; he waves to it on 'live TV'
   const tv = mw(MM.tv.x, 0, MM.tv.z), dir = V(MM.tv.x - MM.tee.x, 0, MM.tv.z - MM.tee.z).normalize(), side = V(dir.z, 0, -dir.x);
   const cP = (k) => V(MM.tv.x, 0, MM.tv.z).addScaledVector(dir, lerp(1.7, 1.5, k)).addScaledVector(side, lerp(0.22, 0.2, k));
   shot(T_USED, 'moon', camT(T_USED, (t) => { const k = lin(T_USED, TB(1), t), p = cP(k); return { p: mw(p.x, 1.5 - 0.02 * k, p.z), l: mw(MM.tee.x + 0.05, 0.95, MM.tee.z + 0.05), fov: 40 }; }), (u, t) => {
-    const wave = ease(T_LIVE - 0.12, T_LIVE + 0.05, t), wg = Math.sin((t - T_LIVE) * 14) * 0.07 * wave;
+    const wave = ease(T_USED + 0.02, T_USED + 0.22, t), wg = Math.sin((t - T_USED) * 11) * 0.16 * wave, al = alive(t, 1.3, 1);
     put(BALLS[0], BALL0);
     const tgt = BALL0.clone().add(V(-0.07, 0, -0.02)), hy = 0.04 + Math.sqrt(0.8 * 0.8 - 0.31 * 0.31);
-    pose(SUIT, TEE, 0.25, 'idle', [[-9, 'scheme'], [T_LIVE - 0.05, 'laugh']], t, { R: mw(0.24, hy, 0.24), L: wave > 0.02 ? mw(-0.5 + wg, lerp(1.0, 1.82, wave), 0.25) : null, hl: wave > 0.02 ? undefined : [-0.3, 1.0, 0.1], lean: 0.1, tilt: 0.05 * Math.sin(t * 3), turn: 0.35 });
+    pose(SUIT, TEE, 0.25, 'idle', [[-9, 'scheme'], [T_LIVE - 0.05, 'laugh']], t, { R: mw(0.24, hy, 0.24), L: wave > 0.02 ? mw(-0.5 + wg, lerp(1.0, 1.82, wave), 0.25) : null, hl: wave > 0.02 ? undefined : [-0.3, 1.0, 0.1], lean: 0.1, tilt: al.tilt, roll: al.roll, nod: al.nod, dy: 0.06 * Math.abs(Math.sin((t - T_USED) * 4.6)), turn: 0.35 + 0.15 * Math.sin((t - T_USED) * 3) });
     AP.wearHelmet(SUIT, HELM, 1);
     const hp = hand(SUIT, 'r'); orient(CLUB, tgt.clone().sub(hp), V(1, 0, 0.3)); gripAt(CLUB, hp.add(V(0, 0.02, 0.02)), CLUB.userData.grip);
-    const pm = SUIT.suit.pouchMouth(); orient(SOCK, SUIT.suit.pouchAt(1).sub(pm), V(0, 0, 1)); gripAt(SOCK, pm.clone().add(V(0, 0.2, 0)), V(0, 0, 0)); SOCK.userData.set({ fill: 0.15 }); IN.sock = true; X.SEAT.set(SUIT, SOCK);
+    const pm = SUIT.suit.pouchMouth(); orient(SOCK, SUIT.suit.pouchAt(1).sub(pm), V(0, 0, 1)); gripAt(SOCK, pm.clone().add(V(0, 0.2, 0)), V(0, 0, 0)); SOCK.userData.set({ fill: 0.15 }); IN.sock = true; X.SEAT.set(SUIT, [SOCK, BALLS[1]]);
     put(BALLS[1], SOCK.localToWorld(SOCK.userData.inner(0.45))); IN.balls[1] = true; void tv; }, MO({ focusOn: SUIT }));
 }
 
@@ -164,16 +168,18 @@ const MO = (o) => O({ place: MOONN, noClouds: true, half: 9, ...o });
   // A1a: the weigh table; the pen comes off on 'every gram', the needle falls back, the list ticks itself
   const penOn = cw(TR.x + 0.09, TR.y + 0.012, TR.z + 0.1), lift = (t) => ease(gram - 0.32, gram + 0.05, t);
   shot(a, 'crew71', camT(a, (t) => dolly(cw, t, a, b, [ST.x + 0.75, 1.4, ST.z + 2.9], [ST.x + 0.65, 1.37, ST.z + 2.6], [ST.x + 0.1, 1.2, ST.z - 0.35], [ST.x + 0.1, 1.18, ST.z - 0.35], 40)), (u, t) => {
-    const k = lift(t), up = penOn.clone().add(V(0.05 * k, 0.5 * k, 0.12 * k));
-    pose(TECH[0], cw(CM.weigher.x, 0, CM.weigher.z), 0, 'idle', [[-9, 'focus'], [gram, 'stern'], [gram + 0.5, 'smug']], t, { R: k > 0.02 ? up.clone().add(V(0.0, 0.05, 0.02)) : penOn.clone().add(V(0.02, 0.06, 0.02)).lerp(penOn.clone().add(V(0.02, 0.06, 0.02)), 1), L: cw(ST.x + 0.25, ST.y + 0.06, ST.z + 0.12), lean: 0.1 * (1 - k) + 0.02, ...busy(t, 1) });
+    const k = lift(t), up = penOn.clone().add(V(0.05 * k + 0.12 * k * Math.sin((t - gram) * 8), 0.5 * k + 0.06 * k * Math.sin((t - gram) * 5), 0.12 * k));
+    pose(TECH[0], cw(CM.weigher.x, 0, CM.weigher.z), 0, 'idle', [[-9, 'focus'], [gram, 'stern'], [gram + 0.5, 'smug']], t, { R: k > 0.02 ? up.clone().add(V(0.0, 0.05, 0.02)) : penOn.clone().add(V(0.02, 0.06, 0.02)).lerp(penOn.clone().add(V(0.02, 0.06, 0.02)), 1), L: cw(ST.x + 0.25, ST.y + 0.06, ST.z + 0.12), lean: 0.1 * (1 - k) + 0.02, ...(t < gram - 0.2 ? busy(t, 1) : alive(t, 1, 1.2)), turn: 0.35 * Math.sin((t - gram) * 9) * ease(gram - 0.1, gram + 0.1, t) * (1 - ease(gram + 0.9, gram + 1.1, t)) });
     if (k < 0.02) { put(PEN, penOn, [0, 0.4, 0]); } else { put(PEN, hand(TECH[0], 'r').add(V(0, 0.01, 0.03)), [0, 0.3 + 0.4 * Math.sin(t * 8) * k, 0.3]); }
     pose(TECH[1], cw(ST.x - 1.15, 0, ST.z + 0.35), 0.5, 'idle', [[-9, 'kind'], [gram + 0.2, 'focus']], t, { R: cw(ST.x - 0.95, 1.25, ST.z + 0.65), L: cw(ST.x - 1.1, 1.2, ST.z + 0.7), nod: 0.12, ...busy(t, 2) }); }, CW({ xf: true, focusOn: TECH[0], kg: (t) => lerp(3.62, 3.4, ease(gram - 0.25, gram + 0.15, t)) + 0.04 * Math.exp(-Math.max(0, t - gram - 0.15) * 6) * Math.sin((t - gram) * 30), ticks: (t) => clamp((t - a - 0.2) / 0.33, 0, 6) }));
   // A1b: the moon-tool rack; the scoop goes on its hook on 'tool', a tap on the label on 'job'
   const HK = CM.hook, RP = cw(CM.racker.x - 0.35, 0, CM.racker.z - 0.15);
   shot(b, 'crew71', camT(b, (t) => dolly(cw, t, b, TB(2), [CM.rack.x - 1.15, 1.5, CM.rack.z + 3.9], [CM.rack.x - 1.2, 1.48, CM.rack.z + 3.6], [CM.rack.x - 0.85, 1.3, CM.rack.z + 0.1], [CM.rack.x - 0.88, 1.28, CM.rack.z + 0.1], 42)), (u, t) => {
-    const hang = ease(tool - 0.45, tool + 0.05, t), tap = Math.max(0, 1 - Math.abs(t - job) / 0.1), lbl = cw(HK.x, CM.rack.y - 0.55, HK.z + 0.04);
+    const hang = ease(tool - 0.2, tool + 0.12, t), tap = Math.max(0, 1 - Math.abs(t - job) / 0.1), lbl = cw(HK.x, CM.rack.y - 0.55, HK.z + 0.04);
     const hookW = cw(HK.x, HK.y, HK.z), from = cw(HK.x - 0.3, HK.y - 0.35, HK.z + 0.45), gp = from.clone().lerp(hookW.clone().add(V(0, -0.02, 0.0)), hang);
-    pose(TECH[2], RP, 1.2, 'idle', [[-9, 'focus'], [tool + 0.1, 'kind'], [job, 'smug']], t, { R: hang < 0.999 || t < tool + 0.35 ? gp.clone().add(V(0, 0.0, 0.04)) : lbl.clone().add(V(0.02, 0.05 * (1 - tap), 0.08 - 0.05 * tap)), L: cw(RP.x - 0.1 + 0.25, 1.0, RP.z + 0.25), lean: 0.06, ...busy(t, 3) });
+    const wIn = clamp((t - b) / (tool - 0.2 - b));   // he walks in from the left carrying the scoop, then hangs it
+    pose(TECH[2], RP, 1.2, 'idle', [[-9, 'focus'], [tool + 0.1, 'kind'], [job, 'smug']], t, { R: hang < 0.999 || t < tool + 0.35 ? gp.clone().add(V(0, 0.0, 0.04)) : lbl.clone().add(V(0.02, 0.05 * (1 - tap), 0.08 - 0.05 * tap)), L: cw(RP.x - 0.1 + 0.25, 1.0, RP.z + 0.25), lean: 0.06, ...(t > tool + 0.2 && t < 9.98 ? alive(t, 3, 1.2) : busy(t, 3)), turn: t > tool + 0.2 && t < 9.98 ? 0.25 * Math.sin(t * 3.8) : 0 });
+    if (wIn < 1) { const hrB = AP.inv(TECH[2], gp.clone().add(V(0, 0.0, 0.04))); X.walkTo(TECH[2], RP.clone().add(V(-0.75, 0, 0.15)), RP, wIn, 0, 1, PI / 2, 'idle', [[-9, 'focus']], t, { hr: hrB }); gp.copy(hand(TECH[2], 'r').add(V(0, 0, -0.04))); }
     orient(SCOOP, V(0.0, -1, 0.06 * (1 - hang)), V(0, 0, 1)); gripAt(SCOOP, gp, V(0, -0.02, 0)); }, CW({ focusOn: TECH[2] }));
   fx(tool + 0.03, 'sparkle', () => cw(HK.x, HK.y, HK.z + 0.05), 0.5);
 }
@@ -188,16 +194,17 @@ const T_SHEP = wt(2, 'Shepard', 0.27) - 0.04, T_COMMAND = wt(2, 'command', 0.45)
     const k = lin(a, T_SHEP + 1.0, t); X.walkTo(SHEP, A_, B_, k, 0, 1, 0, 'idle', [[-9, 'happy']], t, {}); }, PO({ xf: true, focusOn: SHEP, dofType: 'ws' }));
   // A2b: he stops and points up at the rocket on 'command'
   shot(T_SHEP, 'pad71', camT(T_SHEP, (t) => dolly(pw, t, T_SHEP, T_AND2, [1.6, 1.25, 1.2], [1.35, 1.22, 0.9], [0.3, 2.1, -5], [0.3, 2.3, -5], 42)), (u, t) => {
-    const k = lin(a, T_SHEP + 1.0, t), pt = ease(T_COMMAND - 0.2, T_COMMAND + 0.05, t);
+    const k = lin(a, T_SHEP + 1.0, t), pt = ease(T_COMMAND - 0.2, T_COMMAND + 0.05, t), g2 = t >= 12.05 ? ease(12.05, 12.3, t) : 0, al = alive(t, 2, g2);
     if (k < 1) X.walkTo(SHEP, A_, B_, k, 0, 1, 0, 'idle', [[-9, 'happy']], t, {});
-    else pose(SHEP, B_, -0.3, pt > 0.5 ? 'pointup' : 'idle', [[-9, 'happy'], [T_COMMAND, 'grin'], [T_APOLLO + 0.3, 'laugh']], t, { turn: lerp(0, -0.5, pt), tilt: 0.04 * Math.sin(t * 3), nod: -0.08 * pt, dy: 0.01 * Math.sin(t * 5) }); }, PO({ focusOn: SHEP }));
+    else pose(SHEP, B_, -0.3, pt > 0.5 ? 'pointup' : 'idle', [[-9, 'happy'], [T_COMMAND, 'grin'], [T_APOLLO + 0.3, 'laugh']], t, { turn: lerp(0, -0.5, pt) + 0.15 * g2 * Math.sin(t * 3.4), tilt: 0.04 * Math.sin(t * 3) + al.tilt, roll: al.roll, nod: -0.08 * pt + al.nod, dy: 0.01 * Math.sin(t * 5) + 0.05 * g2 * Math.abs(Math.sin(t * 5.5)) });
+    if (g2 > 0) { const wk = clamp((t - 12.05) / 2.2); X.walkTo(TECH[0], pw(-2.6, 0, -4.4), pw(1.9, 0, -3.6), wk, 0, 1, PI / 2, 'idle', [[-9, 'focus']], t, {}); } }, PO({ focusOn: SHEP }));
   // A2c: his office putting strip: the ball drops in the cup on 'golf', he punches the air
   const CUP = OM.cup, BF = V(CUP.x - 1.35, OM.puttFrom.y, CUP.z), hitT = T_AND2 + 0.42, inT = T_GOLF2 - 0.02, SP = ow(BF.x - 0.06, 0, BF.z - 0.48);
   const ballX = (t) => t < hitT ? BF.x : lerp(BF.x, CUP.x, 1 - Math.pow(1 - clamp((t - hitT) / (inT - hitT)), 1.6));
   shot(T_AND2, 'office71', camT(T_AND2, (t) => dolly(ow, t, T_AND2, TB(3), [CUP.x + 1.5, 0.95, CUP.z + 1.45], [CUP.x + 1.35, 0.92, CUP.z + 1.3], [BF.x - 0.1, 0.9, BF.z - 0.4], [BF.x, 0.88, BF.z - 0.4], 46)), (u, t) => {
     const back = ease(T_AND2, hitT - 0.12, t) * (1 - ease(hitT - 0.12, hitT, t)), thru = ease(hitT - 0.12, hitT + 0.15, t), cheer = ease(inT - 0.05, inT + 0.1, t);
-    const sx = -0.1 * back + 0.14 * thru, HP = ow(BF.x - 0.02 + sx * 0.7, 0.92, BF.z - 0.2);
-    if (cheer < 0.5) pose(SHEP, SP, 0, 'idle', [[-9, 'focus']], t, { R: HP, L: HP.clone().add(V(-0.04, 0.06, 0)), lean: 0.22, nod: 0.18, tilt: 0.02 * Math.sin(t * 3) });
+    const sx = -0.2 * back + 0.24 * thru, HP = ow(BF.x - 0.02 + sx * 0.7, 0.92, BF.z - 0.2);
+    if (cheer < 0.5) pose(SHEP, SP, 0, 'idle', [[-9, 'focus']], t, { R: HP, L: HP.clone().add(V(-0.04, 0.06, 0)), lean: 0.22, nod: 0.18 + 0.06 * Math.sin(t * 7), tilt: 0.1 * Math.sin(t * 5), roll: 0.08 * (thru - back), dy: 0.03 * Math.abs(Math.sin(t * 6)) });
     else pose(SHEP, SP, 0, 'cheer', [[-9, 'focus'], [inT, 'laugh']], t, { hl: [-0.24, 0.98, 0.1], hr: [0.42, 1.86 + 0.06 * Math.sin(t * 16), 0.18], dy: 0.04 * Math.abs(Math.sin(t * 8)) });
     if (cheer < 0.5) { const hp = hand(SHEP, 'r'), head = ow(BF.x - 0.06 + sx, 0.012, BF.z); orient(PUTTER, head.clone().sub(hp), V(1, 0, 0)); gripAt(PUTTER, hp.clone().add(V(0, 0.02, 0)), PUTTER.userData.grip); }
     else { const hp = hand(SHEP, 'l'); orient(PUTTER, V(0.1, -1, 0.2), V(1, 0, 0)); gripAt(PUTTER, hp.clone().add(V(0, 0.02, 0)), PUTTER.userData.grip); }
@@ -246,8 +253,8 @@ const DK = OM.desk, BOSS = ow(OM.boss.x, 0, OM.boss.z), VIS = ow(OM.visitor.x, 0
     if (f1 > 0.01) hr = [0.34, lerp(0.98, 1.95, f1), lerp(0.1, 0.25, f1)];
     if (s1 > 0.01) { const x = Math.sin(swA - 0.5) * 0.4, y = 1.25 - Math.cos(swA - 0.5) * 0.3; hr = [x, y, 0.4]; hl = [x - 0.05, y + 0.07, 0.4]; }
     if (ch > 0.01) hr = [lerp(0.1, 0.38, ch), lerp(1.4, 1.22, ch), 0.5];
-    pose(SHEP, VIS, -2.1, 'idle', [[-9, 'smug'], [only, 'kind'], [swing, 'grin'], [end, 'stern']], t, { hr, hl, tilt: 0.05 * Math.sin(t * 3), dy: 0.01 * Math.sin(t * 5) });
-    pose(GIL, BOSS, 0, 'chin', [[-9, 'sceptical'], [end, 'resigned']], t, { tilt: 0.05 * Math.sin(t * 2.2), nod: 0.04 * Math.sin(t * 3) });
+    pose(SHEP, VIS, -2.1, 'idle', [[-9, 'smug'], [only, 'kind'], [swing, 'grin'], [end, 'stern']], t, { hr, hl, ...alive(t, 0.7, 1.2), turn: 0.2 * Math.sin(t * 3.1) });
+    pose(GIL, BOSS, 0, 'chin', [[-9, 'sceptical'], [end, 'resigned']], t, { tilt: 0.08 * Math.sin(t * 2.6), nod: 0.04 * Math.sin(t * 3), turn: 0.35 * Math.sin(t * 4.2), dy: 0.02 * Math.abs(Math.sin(t * 3)) });
     put(CASH, cashDesk, [0, 0.4, 0]); }, OF({ focusOn: SHEP }));
   // A4c: close on Gilruth: a sigh, eyes up, a flap of the hand: off you go
   shot(c, 'office71', camT(c, (t) => dolly(ow, t, c, TB(5), [DK.x - 0.35, 1.6, DK.z + 1.5], [DK.x - 0.32, 1.58, DK.z + 1.32], [DK.x, 1.52, DK.z - 0.6], [DK.x, 1.52, DK.z - 0.6], 40), 'cu'), (u, t) => {
@@ -307,7 +314,7 @@ const DK = OM.desk, BOSS = ow(OM.boss.x, 0, OM.boss.z), VIS = ow(OM.visitor.x, 0
     pose(SUIT, SU, 0, 'idle', [[-9, 'grin'], [ballsT, 'scheme'], [socksT, 'smug']], t, { L: C0.clone().add(V(-0.03, 0.03, 0)), R: C0.clone().add(V(0.3, -0.05, 0.08)), turn: 0.3 * Math.sin((t - two) * 2.4), tilt: 0.05 * Math.sin(t * 3) });
     const pm = SUIT.suit.pouchMouth(), pin = pm.clone().add(V(0, 0.2, 0)), C = stuff < 0.01 ? C0 : C0.clone().lerp(pin, stuff);
     if (stuff > 0.01) { pose(SUIT, SU, 0, 'idle', [[-9, 'grin'], [ballsT, 'scheme'], [socksT, 'smug']], t, { L: C.clone().add(V(-0.03, 0.03 + 0.04 * pat, 0.01)), R: pin.clone().add(V(0.05, -0.05 + 0.04 * pat, 0.06)), turn: 0.3 * Math.sin((t - two) * 2.4), tilt: 0.05 * Math.sin(t * 3) }); }
-    if (stuff < 0.01) holdSock(t, C); else { const down = SUIT.suit.pouchAt(1).sub(pm).normalize().add(V(0.3, 0, 0.25)).normalize(); orient(SOCK, V(0, -1, 0).lerp(down, stuff), V(0, 0, 1)); gripAt(SOCK, C, V(0, 0, 0)); IN.sock = stuff > 0.99; X.SEAT.set(SUIT, SOCK); }
+    if (stuff < 0.01) holdSock(t, C); else { const down = SUIT.suit.pouchAt(1).sub(pm).normalize().add(V(0.3, 0, 0.25)).normalize(); orient(SOCK, V(0, -1, 0).lerp(down, stuff), V(0, 0, 1)); gripAt(SOCK, C, V(0, 0, 0)); IN.sock = stuff > 0.99; X.SEAT.set(SUIT, [SOCK, BALLS[1]]); }
     SOCK.userData.set({ fill: 0.95 + 0.1 * ease(two, ballsT + 0.3, t) });
     put(HEAD, inS(0.55)); orient(HEAD, SOCK.localToWorld(V(0, -1, 0)).sub(SOCK.localToWorld(V(0, 0, 0))), V(0, 0, 1)); HEAD.rotateZ(PI / 2); gripAt(HEAD, inS(0.55), V(0, 0, 0)); IN.head = true;
     const R = hand(SUIT, 'r'); ballIn(0, two, t, t < two - 0.25 ? R : R); ballIn(1, ballsT, t, R);

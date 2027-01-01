@@ -210,7 +210,7 @@ const tImp = t9.hit + 0.12, FLY = AB.ball(tImp, 8.3, 30, { at: { x: BALL0.x, y: 
 
 // ================================================================ [10] the diagram: no air, a sixth of the gravity
 const t10 = { see: wt(10, 'see', 0.03), no: wt(10, 'no', 0.2), air: wt(10, 'air', 0.26), slow: wt(10, 'slow', 0.32), and: wt(10, 'and', 0.53), only: wt(10, 'only', 0.56), sixth: wt(10, 'sixth', 0.63), gravity: wt(10, 'gravity', 0.75), back: wt(10, 'back', 0.95) };
-const diagSet = (t) => DG.userData.set({ t, te: t10.see, tm: t10.see, air: ease(t10.air - 0.1, t10.slow + 0.2, t) * (1 - ease(t10.and, t10.and + 0.3, t)), grav: ease(t10.only, t10.sixth, t),
+const DRIFT_END = 47.9, diagSet = (t) => DG.userData.set({ t, drift: t < DRIFT_END ? 0.3 * (DRIFT_END - t) : 0, te: t10.see, tm: t10.see, air: ease(t10.air - 0.1, t10.slow + 0.2, t) * (1 - ease(t10.and, t10.and + 0.3, t)), grav: ease(t10.only, t10.sixth, t),
   labels: { earth: 1, moon: 1, noair: ease(t10.no - 0.05, t10.no + 0.15, t), air: ease(t10.air - 0.05, t10.air + 0.15, t) * (1 - ease(t10.and, t10.and + 0.3, t)), sixth: ease(t10.sixth - 0.05, t10.sixth + 0.15, t), g1: ease(t10.gravity - 0.05, t10.gravity + 0.15, t) } });
 { const a = TB(10) - 0.04, b = t10.and - 0.04;
   shot(a, 'diag', camT(a, (t) => arcC(DW, t, a, b, [0.05, 2.5, 0], [0.35, 2.5, 11.0], 0.06, 0.08, { fov: 40 }), 'ws'), (u, t) => { diagSet(t); }, O({ place: 'b_diag', xf: true, dofType: 'ws', live: 0 }));
@@ -276,22 +276,22 @@ const CI = UM.caseIn, CLQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(
 const clubInCase = () => { CLUB2.visible = true; CLUB2.userData.head(1); CLUB2.quaternion.copy(CLQ); CLUB2.scale.setScalar(1); CLUB2.position.copy(UW(CI.x + 0.4, CI.y + 0.15, CI.z - 0.05)); CLUB2.updateMatrixWorld(true); };
 X.INSIDE.push(() => (CLUB2.visible ? { item: CLUB2, container: MU.userData.glass } : null));
 const visitors = (t, o = {}) => { const [vm, vw, vk] = VIS, l = o.lean ?? 1, v0 = UM.visitors[0], v1 = UM.visitors[1], v2 = UM.visitors[2];
-  pose(vm, UW(v0.x, 0, v0.z), 0.1, 'idle', [[-9, 'focus'], [t13.club + 0.1, 'surprised'], [t13.museum, 'happy']], t, { lean: 0.2 * l, nod: 0.1 * l, tilt: 0.05 * Math.sin(t * 2), R: o.point ? (() => UW(0.05 + 0.03 * Math.sin(t * 8), UM.CY + 0.82, v0.z + 0.5)) : null, L: () => UW(v0.x - 0.15, UM.CY + 0.68, v0.z + 0.5) });
-  pose(vw, UW(v1.x, 0, v1.z), -0.12, 'idle', [[-9, 'kind'], [t13.sits, 'happy'], [t13.America - 0.1, 'laugh']], t, { lean: 0.16 * l, nod: 0.06, tilt: 0.06 * Math.sin(t * 2.6 + 1), dy: 0.01 * (o.laugh || 0) * Math.abs(Math.sin(t * 9)) });
+  pose(vm, UW(v0.x, 0, v0.z), 0.1 + 0.14 * Math.sin(t * 1.7), 'idle', [[-9, 'focus'], [t13.club + 0.1, 'surprised'], [t13.museum, 'happy']], t, { lean: 0.15 * l + 0.05 * Math.sin(t * 2.4), nod: 0.1 * l + 0.03 * Math.sin(t * 3.1), tilt: 0.12 * Math.sin(t * 1.9), R: o.point ? (() => UW(0.05 + 0.09 * Math.sin(t * 7), UM.CY + 0.82 + 0.05 * Math.sin(t * 5), v0.z + 0.5)) : null, L: () => UW(v0.x - 0.15, UM.CY + 0.68, v0.z + 0.5) });
+  pose(vw, UW(v1.x, 0, v1.z), -0.12 - 0.2 * Math.sin(t * 1.5 + 0.7), 'idle', [[-9, 'kind'], [t13.sits, 'happy'], [t13.America - 0.1, 'laugh']], t, { lean: 0.16 * l + 0.08 * Math.sin(t * 2.6 + 0.5), nod: 0.06, tilt: 0.12 * Math.sin(t * 2.2 + 1), dy: 0.025 * (o.laugh || 0) * Math.abs(Math.sin(t * 9)) });
   vk.root.scale.setScalar(0.68); const sw = o.swing || 0, a = Math.sin((t - t13.golf) * 6) * sw;
-  pose(vk, UW(v2.x, 0, v2.z), -0.5, 'idle', [[-9, 'happy'], [t13.golf, 'grin']], t, { tilt: 0.06 * Math.sin(t * 3), lean: 0.06 * a, R: () => vk.root.localToWorld(V(0.18 + 0.42 * a, 0.85 + 0.25 * Math.abs(a) * sw + 0.2 * (1 - sw), 0.32)), L: () => vk.root.localToWorld(V(-0.3, 0.95, 0.12)) }); vk.root.scale.setScalar(0.68); vk.root.updateMatrixWorld(true); };
+  pose(vk, UW(v2.x, 0.13 * sw * Math.abs(Math.sin((t - t13.golf) * 4.4)), v2.z), -0.5 + 0.45 * a, 'idle', [[-9, 'happy'], [t13.golf, 'grin']], t, { tilt: 0.06 * Math.sin(t * 3) + 0.1 * a, lean: 0.12 * a, R: () => vk.root.localToWorld(V(0.18 + 0.42 * a, 0.85 + 0.25 * Math.abs(a) * sw + 0.2 * (1 - sw), 0.32)), L: () => vk.root.localToWorld(V(-0.3, 0.95, 0.12)) }); vk.root.scale.setScalar(0.68); vk.root.updateMatrixWorld(true); };
 { const a = TB(13) - 0.04, b = t13.golf - 0.04;
   shot(a, 'museum73', camT(a, (t) => arcC(UW, t, a, b, [CI.x, CI.y - 0.05, CI.z - 0.35], [CI.x + 0.4, CI.y + 1.3, CI.z + 1.7], 0.16, 0.1, { fov: 44 }), 'ms'), (u, t) => { clubInCase(); visitors(t, { lean: ease(a, t13.sits, t) }); }, O({ place: 'b_museum', xf: true, focusOn: VIS[0] })); }
 { const a = t13.golf - 0.04, b = TB(14) - 0.04;
-  shot(a, 'museum73', camT(a, (t) => arcC(UW, t, a, b, [0.55, 1.1, -0.6], [0.85, 1.5, 3.9], -0.12, 0.08, { fov: 44 }), 'ms'), (u, t) => { clubInCase(); visitors(t, { lean: 0.6, swing: ease(t13.golf, t13.golf + 0.25, t), point: true, laugh: ease(t13.America - 0.2, t13.America, t) }); }, O({ place: 'b_museum', focusOn: VIS[2] }));
+  shot(a, 'museum73', camT(a, (t) => arcC(UW, t, a, b, [0.55, 0.85, -0.6], [0.85, 1.5, 3.9], -0.05, 0.04, { fov: 44 }), 'ms'), (u, t) => { clubInCase(); visitors(t, { lean: 0.6, swing: ease(t13.golf, t13.golf + 0.25, t), point: true, laugh: ease(t13.America - 0.2, t13.America, t) }); }, O({ place: 'b_museum', focusOn: VIS[2], dofType: 'ws' }));
   fx(t13.museum + 0.05, 'sparkle', () => UW(CI.x + 0.3, CI.y + 0.4, CI.z + 0.1), 0.5); }
 
 // ================================================================ [14] back on the moon: would you have let him?
 { const a = TB(14) - 0.04, z = DUR, tk = wt(14, 'take', 0.6);
   shot(a, 'moon', camT(a, (t) => arcC(MW, t, a, z + 0.3, [SHEPP.x + 0.05, 1.6, SHEPP.z + 0.1], [SHEPP.x - 0.35, 1.55, SHEPP.z + 2.3], 0.14, 0.16, { fov: 38 }), 'ms'), (u, t) => {
     const up = ease(a, a + 0.55, t);
-    pose(SHEP, MW(SHEPP.x, 0, SHEPP.z), -0.05, 'idle', [[-9, 'grin'], [tk, 'smug']], t, { tilt: 0.06 * Math.sin(t * 2.2), dy: 0.01 * Math.sin(t * 4),
-      R: () => SHEP.root.localToWorld(V(0.32, lerp(1.0, 1.45, up) + 0.02 * Math.sin(t * 3), lerp(0.2, 0.42, up))), L: () => SHEP.root.localToWorld(V(-0.3, lerp(1.0, 1.32, up), lerp(0.2, 0.42, up))) });
+    pose(SHEP, MW(SHEPP.x, 0, SHEPP.z), -0.05 + 0.12 * Math.sin(t * 1.8), 'idle', [[-9, 'grin'], [tk, 'smug']], t, { tilt: 0.12 * Math.sin(t * 2.6), dy: 0.015 * Math.sin(t * 4),
+      R: () => SHEP.root.localToWorld(V(0.32, lerp(1.0, 1.45, up) + 0.08 * Math.sin(t * 4), lerp(0.2, 0.42, up))), L: () => SHEP.root.localToWorld(V(-0.3, lerp(1.0, 1.32, up) + 0.06 * Math.sin(t * 4 + 1), lerp(0.2, 0.42, up))) });
     wearHelmet(SHEP, HS, 1); const rh = hand(SHEP, 'r'), lh = hand(SHEP, 'l'), d = lh.clone().sub(rh); d.y -= 0.35; d.normalize();
     CLUB.visible = true; CLUB.userData.head(1); CLUB.scale.setScalar(1); CLUB.quaternion.setFromUnitVectors(V(0, -1, 0), d); const g = CLUB.userData.grip.clone().applyQuaternion(CLUB.quaternion); CLUB.position.copy(rh).sub(g); CLUB.updateMatrixWorld(true);
   }, O({ ...MOONO, xf: true, focusOn: SHEP }));

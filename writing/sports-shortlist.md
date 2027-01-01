@@ -20,13 +20,21 @@ one plain sentence (RULEBOOK.md section 3); one question is held to the end. Bes
 Reserves: Disco Demolition Night 1979 (Wikipedia; NYT 2009), the 1919 Stanley Cup with no winner (SI 2017; Boston Globe 2020).
 Used already: 040 longest baseball game, 043 baseball rubbing mud, 044 3,100-mile race, 045 Plante's goalie mask, 050 the 1904 Olympic marathon, 051 Barbados v Grenada own goal.
 
-## FOLLOW-UPS FIRST (30 Dec): 055 "He Paid For Planes With Puddings" hit 2,702 views in 16 h (normal ~1.3k)
+## FOLLOW-UPS FOR 052 (1 Jan): "The Most Hated Ball In Cricket History" (underarm 1981) reached 3,488 views in 24 h (take-off ~3,600). Build these the day it crosses. Same kind: a legal trick that wins and outrages, then gets banned.
+
+| # | Story | Opening line (draft) | Question held | Sources |
+|---|---|---|---|---|
+| F4 | Brabham BT46B "fan car", Swedish GP 1978 | "This racing car had a giant fan on the back, and it sucked itself to the road." | Why did it never race again? (won by over 30 s; team said the fan was for cooling; rivals revolted, withdrawn after one race, fans then banned) | Wikipedia "Brabham BT46" citing Alan Henry 1985, The Times 17 Jun 1978, Lovell 2004 |
+| F5 | Bodyline, Ashes 1932-33 | "England couldn't get this batsman out, so they aimed at his body instead." | Was it even allowed? (legal "fast leg theory"; Woodfull hit over the heart, Oldfield's skull fractured; board cables, PM involved; England won 4-1; law changed 1935, leg-side limit 1957) | Wikipedia "Bodyline" citing Frith, Bodyline Autopsy; Cricinfo; BBC |
+| F6 | Michael Chang's underarm serve v Lendl, French Open 1989 | "This 17-year-old served underarm against the world number one." | Did it work? (cramping, he served underarm at 4-3 in the fifth, stood on the service line to return; won, then won the title, youngest men's champion) | Wikipedia "1989 French Open"; check ATP / NYT 1989 / Roland-Garros for the serve details |
+
+## FOLLOW-UPS FIRST (30 Dec): 055 "He Paid For Planes With Puddings" hit 2,702 views in 16 h and 3,531 in 26 h (normal ~1.3k). Build these three next, F1 first.
 Same kind of story (an ordinary shopper buys a cheap everyday thing in bulk to win something huge), each with a new twist. Check every source before scripting.
 | # | Story | Opening line (draft) | Question held | Sources to check |
 |---|---|---|---|---|
-| F1 | US Mint dollar coins bought by credit card for air miles, 2008-2011 | "This man bought a million dollars of coins, just to put them straight back in the bank." | Why didn't he lose money? (the Mint shipped coins free at face value; card points paid for flights; the Mint ended direct shipping in 2011) | NPR Planet Money 2011; US Mint statement July 2011; WSJ 2011 |
-| F2 | One red paperclip traded up to a house, 2006 (Canada) | "This man swapped one red paperclip, again and again, until he owned a house." | How? (14 trades in a year: pen, doorknob, stove... a film role; the town of Kipling gave him a house) | Kyle MacDonald, One Red Paperclip (2007); BBC News 2006; CBC 2006 |
-| F3 | Pizza for life for a logo tattoo, Russia 2018 | "This pizza shop promised free pizza for a hundred years, to anyone with its tattoo." | How fast did it end? (hundreds got tattoos within days; the offer was capped at 350 people and stopped) | BBC News 4 Sep 2018; The Guardian 2018. No real logo on screen. |
+| F1 (used: 075) | US Mint dollar coins bought by credit card for air miles, 2008-2011 | "This man bought a million dollars of coins, just to put them straight back in the bank." | Why didn't he lose money? (the Mint shipped coins free at face value; card points paid for flights; the Mint ended direct shipping in 2011) | NPR Planet Money 2011; US Mint statement July 2011; WSJ 2011 |
+| F2 (used: 076) | One red paperclip traded up to a house, 2006 (Canada) | "This man swapped one red paperclip, again and again, until he owned a house." | How? (14 trades in a year: pen, doorknob, stove... a film role; the town of Kipling gave him a house) | Kyle MacDonald, One Red Paperclip (2007); BBC News 2006; CBC 2006 |
+| F3 (used: 077) | Pizza for life for a logo tattoo, Russia 2018 | "This pizza shop promised free pizza for a hundred years, to anyone with its tattoo." | How fast did it end? (hundreds got tattoos within days; the offer was capped at 350 people and stopped) | BBC News 4 Sep 2018; The Guardian 2018. No real logo on screen. |
 
 ## Repeat-number stories (29 Dec, george: "find facts which have numbers like this"; one strange act repeated a surprising number of times). Tag experiment.vars.number_kind = "repeat_count". Q12 goes next after 061.
 | # | Story | Opening line (draft) | Question held | Sources |
@@ -47,7 +55,7 @@ Batch 046-055: 046 shortest baseball player (this thread), 047 the 19-18 game (t
 |---|---|---|---|---|
 | Q1 (mine: 061) | Cricket's Timeless Test, Durban 1939 | "This cricket match had no time limit, and it ended because of a boat." | Who won? (nobody: England were 42 runs short when the ship left after 12 days) | Wikipedia "Timeless Test" citing Cricinfo scorecard and report; Lazenby, Edging Towards Darkness (2017) |
 | Q2 | Isner v Mahut, Wimbledon 2010 | "This tennis match lasted three days, and broke the scoreboard." | Why couldn't anyone stop it? (no final-set tiebreak; rule changed 2019) | Wikipedia "Isner-Mahut match" citing BBC Sport, Reuters, NYT, Wimbledon stats |
-| Q3 | Brawn GP 2009 | "A Formula One team nobody wanted won the world title with a hole in its car." | Why wasn't it banned? (double diffuser ruled legal by the FIA court, April 2009) | Wikipedia "Brawn BGP 001" citing BBC Sport 2009, Formula1.com |
+| Q3 (used: 072) | Brawn GP 2009 | "A Formula One team nobody wanted won the world title with a hole in its car." | Why wasn't it banned? (double diffuser ruled legal by the FIA court, April 2009) | Wikipedia "Brawn BGP 001" citing BBC Sport 2009, Formula1.com |
 | Q4 | Graeme Obree's washing-machine bike | "This man broke a world record on a bike made from a washing machine." | What did the officials do? (banned his positions, twice) | Wikipedia "Graeme Obree" citing The Independent 1996, Telegraph 2007, Cycling Weekly |
 | Q5 | TAKEN mine:071. Daichi Suzuki's underwater backstroke, Seoul 1988 | "This swimmer won Olympic gold by staying underwater for half the race." | Why can't anyone do it now? (15 m underwater limit) | Wikipedia "Daichi Suzuki"; Swimming World "When backstroke went rogue"; ISHOF |
 | Q6 | Pepsi Points Harrier jet, 1996 | "This student sent Pepsi a cheque for a fighter jet." | Did he get it? (no: court ruled the ad was a joke; Pepsi raised it to 700 million points) | Leonard v. PepsiCo, 88 F. Supp. 2d 116 (S.D.N.Y. 1999); NYT 1996; Wired 2020 |
