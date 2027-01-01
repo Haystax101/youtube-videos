@@ -34,11 +34,11 @@ Checks (each one PASS / WARN / FAIL):
   overlap    tools/check_overlap.cjs on the same page (needs window.QA): characters through each other, heads
              or bodies inside props and furniture, from any camera that films them; FAIL if found, and FAIL
              if a set page has neither hook (then nothing checked it)
+  weight     tools/check_weight.cjs on the page: people who make a big move and freeze instead of settling (george, 1 Jan 2027). FAIL from
+             episodes/082 and episodes/dark/033 on, WARN before
   contact    tools/check_contact.cjs on the same page: legs and arms through seats, sheets, walls, floors, and things that stick
              out of what they were put into (george, 28 Dec); close-ups of every fault in EP/qa/faults.jpg and of the
              legs in every shot in EP/qa/legs.jpg for the Claude review
-  weight     tools/check_weight.cjs on the page: people who make a big move and freeze instead of settling (george, 1 Jan 2027). FAIL from
-             episodes/082 and episodes/dark/033 on, WARN before
 Then it writes EP/qa/contact.jpg (frames across every beat in timeline.json, about one per 1.5 s, else one
 per second; each labelled with its time) for the Claude review in .claude/skills/qa-video, and EP/qa/qa.json.
 Exit code 1 if anything FAILs. WARNs need a look but don't block delivery."""

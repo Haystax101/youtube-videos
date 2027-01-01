@@ -16,9 +16,9 @@ MICHAEL = ('chatterbox', 'am_michael')
 JETT = ('zonos', 'Jett')   # george's pick, 29 Dec: tools/short_voice.py
 ACTORS = tuple(json.loads((Path(__file__).resolve().parent.parent / 'voices/characters/presets.json').read_text()))
 CHANNELS = ('world_of_how', 'moss_films', 'sluth')
+WEIGHT_FROM = {'episodes': 82, 'dark': 33}   # movement with weight (george, 1 Jan 2027)
 FROM = {'episodes': 65, 'dark': 31}
 STUDIO_FROM = {'episodes': 70, 'dark': 31}   # studio finish on every new Short (george, 29 Dec 2026); 065 and 069 were already being built
-WEIGHT_FROM = {'episodes': 82, 'dark': 33}   # movement with weight (george, 1 Jan 2027)
 THUMB_FROM = {'episodes': 78, 'dark': 32}   # a clean still as the thumbnail (30 Dec 2026)
 MONTHS = 'january|february|march|april|june|july|august|september|october|november|december'
 YEAR = r'\b(?:(?:sixteen|seventeen|eighteen|nineteen) (?:hundred|oh|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b|twenty (?:oh|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b|two thousand (?:and )?\w+)'
@@ -36,13 +36,13 @@ def where(ep):
     return p.parent.name, int(m.group(1))
 
 
-def enforced(ep):
-    w = where(ep); return bool(w) and w[1] >= FROM[w[0]]
-
-
 def weighted(ep):
     """does the weight standard hold this Short back, or only warn?"""
     w = where(ep); return bool(w) and w[1] >= WEIGHT_FROM[w[0]]
+
+
+def enforced(ep):
+    w = where(ep); return bool(w) and w[1] >= FROM[w[0]]
 
 
 def script_problems(s, dark=False):
