@@ -43,7 +43,7 @@
       if (!by && others.length && (near(pts, others) || near(points(others.filter((o) => o.B.n < 4000), 300).filter((p) => p.every((v, i) => v > b[i] - NEAR && v < b[i + 3] + NEAR)), L))) by = 'set';
       if (!by) for (const q of bodies) { if (near(pts, q.M.filter((s) => touch(s.box, b, NEAR))) || q.B.some(([p, r]) => L.some((s) => gapTo(s, p, r) < r))) { by = 'body'; break; } }
       const see = pts.filter((_, i) => i % Math.ceil(pts.length / 12) === 0), vis = by ? 1 : see.filter((p) => K.seen(p, S, 0.02)).length / see.length;
-      out.push({ id: idOf(g), by, c, hand: hand && { ...hand, gap: hg }, vis, name: by ? '' : label(g, L), on: window.HOLDWHY && by === 'set' ? others.filter((o) => near(pts, [o])).map((o) => `${o.m.name || o.m.parent.name || o.m.type} ${o.B.n} ${K.mat0(o.m).type} op${K.mat0(o.m).opacity}`).join(' + ') : '', s: K.screen(c) }); }
+      out.push({ id: idOf(g), by, c, hand: hand && { ...hand, gap: hg }, vis, name: by ? '' : label(g, L), label: label(g, L), on: window.HOLDWHY && by === 'set' ? others.filter((o) => near(pts, [o])).map((o) => `${o.m.name || o.m.parent.name || o.m.type} ${o.B.n} ${K.mat0(o.m).type} op${K.mat0(o.m).opacity}`).join(' + ') : '', s: K.screen(c) }); }
     return { things: out }; }
   function inside(L, p) { let k = 0; for (const s of L) k += K.seg(s, p, [p[0] + 0.013, p[1] + 3, p[2] + 0.007]).length; return k % 2 === 1; }
   window.holdProbe = hold;

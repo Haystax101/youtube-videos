@@ -3,6 +3,7 @@ Nothing is drawn: it poses every sampled frame and measures, on the real meshes,
   PROP    a thing under LOOSE metres must be held, resting or fixed to something:
             held     the thumb AND two fingers touch it, from opposite sides, and no finger goes through it
             resting  something is right under it, on both sides of its middle (a page on one wrist is not resting)
+            sliding  when it moves along a table, a hand is on it
             fixed    its back touches a wall, board or other big thing
   FEET    someone standing has a foot on the ground, someone sitting has both there; no foot under the floor. In the air for over AIR s (a run) counts
   SEAT    someone sitting is on the seat: not over it, not sunk through it
@@ -45,7 +46,7 @@ def through(pts, fingers, slack=.0025, rim=.007):
 
 class Check:
     def __init__(s, sc, people, seated, skip=()):
-        s.sc, s.people, s.seated, s.skip, s.fixed = sc, people, seated, set(skip), {}
+        s.sc, s.people, s.seated, s.skip, s.fixed = sc, people, seated, set(skip), {}; s.last = {}
         for p in people:
             for m in p.me.modifiers:
                 if m.type == 'SUBSURF': m.show_viewport = False
@@ -87,7 +88,7 @@ class Check:
         key = tuple(sorted(o.name for r in G if r not in loose for o in G[r])); big = s.fixed.get(key) or s.fixed.setdefault(key, tree([geo[o] for r in G if r not in loose for o in G[r]]))
         trees = {r: tree([geo[o] for o in G[r]]) for r in loose}; flesh = {p: tree([b]) for p, b in body.items()}; near = lambda a, b: bool(((size[a][0] - .03) < size[b][1]).all() and ((size[b][0] - .03) < size[a][1]).all())
         for r in loose:
-            nm = next((o.material_slots[0].name for o in G[r] if o.material_slots), r.name); pts = points(*[x for x in (np.concatenate([geo[o][0] for o in G[r]]), np.concatenate([geo[o][1] + sum(len(geo[q][0]) for q in G[r][:i]) for i, o in enumerate(G[r])]))]); mid = pts.mean(0); ok = False; why = []
+            nm = next((o.material_slots[0].name for o in G[r] if o.material_slots), r.name); pts = points(*[x for x in (np.concatenate([geo[o][0] for o in G[r]]), np.concatenate([geo[o][1] + sum(len(geo[q][0]) for q in G[r][:i]) for i, o in enumerate(G[r])]))]); mid = pts.mean(0); ok = False; why = []; handled = False; was = s.last.get(r.name); s.last[r.name] = (t, mid)
             if s.seen(pts, set(G[r])) < .08: continue
             others = [big] + [trees[q] for q in loose if q is not r and near(q, r)]
             # held
@@ -97,6 +98,7 @@ class Check:
                     if np.linalg.norm(H['palm'].mean(0) - mid) > .45: continue
                     T = {k: [(q := trees[r].find_nearest(Vector(x)))and (q[3], (Vector(x) - q[0]), q[1]) for x in X] for k, X in H.items()}; touch = {k: [x for x in X if x[0] is not None and x[0] < SKIN] for k, X in T.items()}
                     if not any(touch.values()): continue
+                    handled = True
                     a = [x[2] * (1 if x[1].dot(x[2]) >= 0 else -1) for x in touch['thumb'] + touch['palm']]; b = [x[2] * (1 if x[1].dot(x[2]) >= 0 else -1) for x in touch['fingers']]
                     grip = touch['thumb'] and len(touch['fingers']) >= 2 and any(x.dot(y) < -.25 for x in a for y in b)
                     poke = through(pts, {k: v[i] for k, i in p.finger[S].items() if len(i)})
@@ -113,6 +115,7 @@ class Check:
                     if h[0]: C.append(x); break
             if C and straddles(np.array(C), mid[:2]): ok = True
             elif C: why.append('it only rests on one edge')
+            if C and not handled and was and 0 < t - was[0] < .2 and np.linalg.norm((mid - was[1])[:2]) / (t - was[0]) > .05: out.append((f'{nm} ({r.name}) slides by itself', 'it moves along what it lies on and no hand is on it'))
             # fixed to something big
             if not ok and big and not C:
                 q = [big.find_nearest(Vector(x), .02) for x in pts]; n = sum(1 for x in q if x[0] is not None)

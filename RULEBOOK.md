@@ -108,7 +108,7 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
   or half off the frame, and the picture and title tell the story together. Hold it still enough for a sharp frame. Mark it in the shot plan before building.
 - **Everything is held, resting or flying on purpose** (george, 1 Jan 2027: "characters not holding things properly, things floating") *(check: FAIL on every Moss Films
   Short, and on the others from `episodes/082`)*. A prop sits in the hand: the hand touches it, a 3D person's thumb and fingers close on it from both sides, and no finger goes
-  through it. Paper on a lap follows the legs. Put down, it touches what it lies on. Feet are on the floor, not in it, and people sit on the seat, not in or over it. Set the prop from the hand (or the legs) in
+  through it. Paper on a lap follows the legs. Put down, it touches what it lies on. When it slides, the hand is on it. Feet are on the floor, not in it, and people sit on the seat, not in or over it. Set the prop from the hand (or the legs) in
   the same frame, never by typed coordinates. List what truly hovers in `window.QA.flying`, and mark drawn labels `userData.graphic`.
 - **Characters move all the time** and act; they never stand like statues.
 - **Camera:** glides between subjects, 5-frame crossfades for a new time or place, snap zooms on key words. No whip cuts, ever *(check)*. **Blurred

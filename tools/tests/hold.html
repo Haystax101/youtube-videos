@@ -19,10 +19,11 @@ const CASES = [
   ['card hanging still, far from any hand', 'look', () => { hr(); show(card); card.position.set(1.0, 1.7, 0); }],
   ['card on the table', '', () => { hr(); show(card, table); card.rotation.x = Math.PI / 2; card.position.set(0.7, 0.806, 0.1); }],
   ['card sliding 6 cm over the table', 'float', (u) => { hr(); show(card, table); card.rotation.x = Math.PI / 2; card.position.set(0.9 + 0.2 * u, 0.866, 0.1); }],
+  ['card sliding along the table, hand beside it', 'look', (u) => { hr(); show(card, table); card.rotation.x = Math.PI / 2; const h = c.handWorld('r'); table.position.set(h.x + 0.5, h.y - 0.52, 0); card.position.set(h.x + 0.26 + 0.1 * u, h.y - 0.114, h.z); }],
   ['ball thrown through the air', '', (u) => { hr(); show(ball); ball.position.set(-0.6 + 1.6 * u, 1.2 + 2 * u - 2.6 * u * u, 0.3); }],
   ['ball declared as flying', '', () => { hr(); show(ball); ball.position.set(0.8, 1.6, 0); flying = [ball]; }],
 ];
 window.CASES = CASES.map(([n, w]) => [n, w]); window.DURATION = CASES.length; window.SHOTS = CASES.map((_, i) => i); window.QA = { scene, camera: cam, actors: () => [{ name: 'man', root: c.root, head: c.head }], flying: () => flying };
-window.renderFrame = (t) => { const i = Math.min(CASES.length - 1, Math.floor(t)); flying = []; card.rotation.set(0, 0, 0); cam.position.set(1.0, 1.5, 4.4); cam.lookAt(0.4, 1.1, 0); CASES[i][2](t - i); cam.updateMatrixWorld(true); if (window.NODRAW) return; r.render(scene, cam); };
+window.renderFrame = (t) => { const i = Math.min(CASES.length - 1, Math.floor(t)); flying = []; card.rotation.set(0, 0, 0); table.position.set(0.9, 0.4, 0); cam.position.set(1.0, 1.5, 4.4); cam.lookAt(0.4, 1.1, 0); CASES[i][2](t - i); cam.updateMatrixWorld(true); if (window.NODRAW) return; r.render(scene, cam); };
 window.renderFrame(0); window.READY = true;
 </script>

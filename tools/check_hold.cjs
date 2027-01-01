@@ -5,6 +5,7 @@
 //   flight     it moves faster than a hover (0.6 m/s) through the air and not along with a hand
 // Anything else for 0.3 s or more floats -> FAIL. "near NAME's hand" means the hand should be holding it and is not.
 // A piece of the set that hangs there without ever moving, with no hand near it (a flag a little off its string), is only listed: LOOK.
+// So is a thing that slides along a table while the nearest hand is beside it and not on it.
 // The page needs window.QA { scene, camera, actors } like check_contact.cjs. Optional: QA.flying: () => [obj] for what really hovers in the story (a balloon,
 // a kite, smoke), obj.userData.graphic = true for a label, arrow or diagram, obj.userData.propRoot = true on a group that is one prop.
 // Blender Shorts have their own: prototypes/real-person-test/hold.py.
@@ -26,13 +27,14 @@ const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
   const chunks = []; for (const t of T) { const c = chunks[chunks.length - 1]; if (c && shotOf(c[0]) === shotOf(t) && c.length < 40) c.push(t); else chunks.push([t]); } const got = [];
   const work = async (p) => { for (let c; (c = chunks.shift());) { const k = got.length; got.push(null); got[k] = { c, r: await p.evaluate((J) => J.map((t) => window.holdProbe(t)), c) }; } };
   await Promise.all([work(p0), ...Array.from({ length: Math.min(WORKERS, chunks.length) - 1 }, async () => work(await open()))]);
-  const faults = []; for (const { c, r } of got) { const run = new Map(), close = (id) => { const g = run.get(id); run.delete(id); if (g && g.n >= LONG && g.vis > 0.3) faults.push(g); };
+  const faults = []; for (const { c, r } of got) { const run = new Map(), slides = new Map(), close = (id) => { const g = run.get(id); run.delete(id); if (g && g.n >= LONG && g.vis > 0.3) faults.push(g); };
     c.forEach((t, i) => { const now = new Map(r[i].things.map((x) => [x.id, x])), was = i ? new Map(r[i - 1].things.map((x) => [x.id, x])) : new Map();
       for (const id of [...run.keys()]) if (!now.has(id)) close(id);
       for (const x of now.values()) { const p = was.get(x.id), v = p ? dist(x.c, p.c) / STEP : 0, along = p && p.hand && x.hand && p.hand.who === x.hand.who && x.hand.gap < 0.35 && Math.abs(dist(x.c, x.hand.c) - dist(p.c, p.hand.c)) / STEP < 0.25 && dist(x.hand.c, p.hand.c) / STEP > 0.3;
+        if (x.by === 'set' && p && p.by === 'set' && v > 0.08 && v < 1.2 && x.hand && x.hand.gap > 0.03 && x.hand.gap < 0.2) { const k = slides.get(x.id) || { t0: t, n: 0, moved: false, slide: true, name: x.name || 'prop ' + x.label, t, x: x.s[0], y: x.s[1], hand: x.hand }; k.n++; k.t1 = t; slides.set(x.id, k); }
         if (x.by || (v > HOVER && !along)) { close(x.id); continue; } const g = run.get(x.id) || { t0: t, n: 0, vis: 0, name: x.name, c0: x.c, moved: false }; g.n++; if (dist(x.c, g.c0) > 0.01 || (x.hand && x.hand.gap < 0.2)) g.moved = true; g.t1 = t; g.vis = Math.max(g.vis, x.vis); if (x.vis >= (g.best ?? -1)) Object.assign(g, { best: x.vis, t, x: x.s[0], y: x.s[1], hand: x.hand }); run.set(x.id, g); } });
-    for (const id of [...run.keys()]) close(id); }
-  faults.sort((x, y) => x.t0 - y.t0); const text = (f) => `${f.name} ${f.hand && f.hand.gap < 0.2 ? `is not held: ${Math.round(f.hand.gap * 100)} cm from ${f.hand.who}'s hand` : 'floats: nothing touches it'}`;
+    for (const id of [...run.keys()]) close(id); for (const k of slides.values()) if (k.n >= LONG) faults.push(k); }
+  faults.sort((x, y) => x.t0 - y.t0); const text = (f) => f.slide ? `${f.name} slides with ${f.hand.who}'s hand ${Math.round(f.hand.gap * 100)} cm away, not on it` : `${f.name} ${f.hand && f.hand.gap < 0.2 ? `is not held: ${Math.round(f.hand.gap * 100)} cm from ${f.hand.who}'s hand` : 'floats: nothing touches it'}`;
   for (const f of faults) console.log(`${f.moved ? 'FAIL' : 'LOOK'} ${f.t0.toFixed(1).padStart(6)}-${f.t1.toFixed(1).padStart(6)}  ${text(f)}`);
   if (opt('--json')) fs.writeFileSync(opt('--json'), JSON.stringify({ faults: faults.map((f) => ({ level: f.moved ? 'FAIL' : 'LOOK', t0: f.t0, t1: f.t1, t: f.t, x: f.x, y: f.y, text: text(f) })) }, null, 1));
   for (const e of new Set(errs)) console.log('page error:', e); const bad = faults.filter((f) => f.moved).length; console.log(`${bad} holding or floating fault(s), ${faults.length - bad} to look at`); await end(bad ? 1 : 0);
