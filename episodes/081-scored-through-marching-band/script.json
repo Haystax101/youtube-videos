@@ -1,0 +1,212 @@
+{
+ "channel": "world_of_how",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "zonos",
+ "tail": 0.1,
+ "music": {
+  "mood": "none"
+ },
+ "title": "He scored a touchdown through a marching band",
+ "voices": {
+  "narrator": "Jett",
+  "trombonist": {
+   "design": "A panicking young college band musician, yelping in total confusion"
+  },
+  "caller": {
+   "design": "An old-school radio sports announcer, screaming with wild, hoarse excitement"
+  }
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "label": "*4* SECONDS LEFT",
+ "pronounce": {},
+ "experiment": {
+  "vars": {
+   "number_kind": "repeat_count",
+   "lighting": "scene_light",
+   "finish": "studio",
+   "music": "none",
+   "sound": "sfx_only",
+   "idea_format": "rule_twist",
+   "open_action": "action_0_5s",
+   "transitions": "blur_flights",
+   "ending_form": "cta_question",
+   "narrator": "zonos_jett",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "better",
+   "look": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "channel": "world_of_how",
+   "theme": "everyday_thing_undone_by_loophole",
+   "ending_cta": "pick_side",
+   "speed": 1.12,
+   "hook_form": "dare",
+   "post_time": "19:00",
+   "title_form": "story",
+   "character": "flat",
+   "audience": "us_mainstream"
+  },
+  "ending_cta": "pick_side",
+  "openings_considered": [
+   "Try winning a football game by running straight through a marching band. This player did it, with four seconds left. (chosen: dare arm; a runner bursts through trombones in the first second)",
+   "This player scored the winning touchdown by running through a marching band.",
+   "A marching band walked onto the field, and lost their team the game."
+  ],
+  "hypothesis": "Sport story for mixed subjects, US mainstream like 040; dare hook arm; flat cast for 1982.",
+  "scores": {
+   "fact": 5,
+   "arc": 4,
+   "hook": 4,
+   "pace": 4,
+   "craft": 4
+  },
+  "dramatised": "The band member's and the radio caller's lines are dramatised, not real recordings.",
+  "facts": [
+   {
+    "claim": "The 85th Big Game, 20 November 1982, at California Memorial Stadium: Stanford led California 20-19 with four seconds left after a field goal.",
+    "source": "Wikipedia 'The Play (American football)'; Sports Illustrated, Ron Fimrite (1983)"
+   },
+   {
+    "claim": "On the kickoff Cal made five laterals; Stanford's band (144 members) came onto the field thinking the game was over; Kevin Moen ran through the band and collided with trombonist Gary Tyrrell in the end zone.",
+    "source": "Wikipedia 'The Play' citing SF Chronicle 2002 and SI 1983"
+   },
+   {
+    "claim": "Referee Charles Moffett later said he was relieved the runner scored, as the alternative was awarding Cal a touchdown because Stanford players were on the field.",
+    "source": "Wikipedia 'The Play' citing SF Chronicle 2002"
+   },
+   {
+    "claim": "Final score California 25, Stanford 20; Stanford argued Dwight Garner's knee was down before the third lateral, still disputed; radio call by Joe Starkey 'The Bears have won!'.",
+    "source": "Wikipedia 'The Play'; East Bay Times (2007); California magazine (2022)"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Try winning a football game by running straight through a marching band."
+    },
+    {
+     "text": "This player did it, with four seconds left."
+    }
+   ],
+   "label": "*4* SECONDS LEFT",
+   "hook": true
+  },
+  {
+   "id": "start",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "In nineteen eighty-two, two rival colleges played their biggest game of the year. One team led by a single point."
+    }
+   ],
+   "label": "1982"
+  },
+  {
+   "id": "kick",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Four seconds left. The leaders kicked off. The other team had one play to carry the ball the whole length of the field."
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So they threw it sideways, again and again, before anyone could be tackled. That's allowed, as long as it never goes forward."
+    }
+   ]
+  },
+  {
+   "id": "band",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "After four throws, the leaders' marching band thought the game was over, and poured onto the field."
+    }
+   ]
+  },
+  {
+   "id": "run",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "But the ball was still alive."
+    },
+    {
+     "speaker": "trombonist",
+     "text": "Wait, who's got the ball?"
+    },
+    {
+     "text": "One more throw, and a runner charged through the band, and flattened a trombone player."
+    }
+   ]
+  },
+  {
+   "id": "call",
+   "hold": 0.05,
+   "lines": [
+    {
+     "speaker": "caller",
+     "text": "The Bears have won! The Bears have won!"
+    }
+   ]
+  },
+  {
+   "id": "question",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So why did a touchdown through a marching band count?"
+    }
+   ]
+  },
+  {
+   "id": "yousee",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, the band never touched the ball. And the referee said that if the runner hadn't scored, he'd have given the touchdown anyway, because the other team's players had run on too."
+    }
+   ]
+  },
+  {
+   "id": "like",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like celebrating a goal before the ball goes in, and then standing in your own net."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The final score was twenty-five to twenty. And people still argue that one player's knee was down."
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Fair touchdown, or should it have been cancelled?"
+    }
+   ]
+  }
+ ]
+}

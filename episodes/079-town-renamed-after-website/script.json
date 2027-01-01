@@ -1,0 +1,203 @@
+{
+ "channel": "world_of_how",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "zonos",
+ "tail": 0.1,
+ "music": {
+  "mood": "none"
+ },
+ "title": "The strangest name change ever: a town renamed after a website",
+ "voices": {
+  "narrator": "Jett",
+  "boss": {
+   "design": "A fast-talking, wildly enthusiastic young tech founder, pitching with huge excitement"
+  },
+  "farmer": {
+   "design": "An old, gravelly rural cowboy farmer, chuckling in total disbelief"
+  }
+ },
+ "speed": 1.2,
+ "cb_speed": 1.2,
+ "label": "TOWN = WEBSITE?",
+ "pronounce": {},
+ "experiment": {
+  "vars": {
+   "number_kind": "repeat_count",
+   "lighting": "scene_light",
+   "finish": "studio",
+   "music": "none",
+   "sound": "sfx_only",
+   "idea_format": "rule_twist",
+   "open_action": "action_0_5s",
+   "transitions": "blur_flights",
+   "ending_form": "cta_question",
+   "narrator": "zonos_jett",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "better",
+   "look": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "channel": "world_of_how",
+   "theme": "everyday_thing_undone_by_loophole",
+   "ending_cta": "would_you",
+   "speed": 1.2,
+   "hook_form": "statement",
+   "post_time": "15:30",
+   "title_form": "superlative",
+   "character": "model3d",
+   "audience": "global"
+  },
+  "ending_cta": "would_you",
+  "openings_considered": [
+   "This little town changed its name to a website, for a whole year. And the website paid it to. (chosen: statement arm; the town sign is repainted in the first second)",
+   "Try renaming your whole town after a website.",
+   "This farming town sold its own name to a website."
+  ],
+  "hypothesis": "Pudding formula cousin: an ordinary place trades something free (its name) for a big payoff; marketing loophole; statement hook arm.",
+  "scores": {
+   "fact": 5,
+   "arc": 4,
+   "hook": 4,
+   "pace": 4,
+   "craft": 4
+  },
+  "dramatised": "The founder's and the farmer's lines are dramatised, not real quotes.",
+  "facts": [
+   {
+    "claim": "In December 1999 Halfway, Oregon agreed to call itself Half.com for a year, for the start-up Half.com, becoming 'America's first dot-com city'.",
+    "source": "Wired, 'Welcome to Half.com, Oregon' (20 Dec 1999); BBC News, 'A town called Half.com' (13 Jan 2000)"
+   },
+   {
+    "claim": "The town received about $110,000, 20 computers for the school and other help; population was 337 at the 2000 census.",
+    "source": "Wikipedia 'Halfway, Oregon' citing About.com and the 2000 census"
+   },
+   {
+    "claim": "The proclamation did not legally change the town's name.",
+    "source": "Wikipedia 'Halfway, Oregon' citing About.com"
+   },
+   {
+    "claim": "eBay agreed to buy Half.com in June 2000 in a stock deal valued at over $300 million (about $350 million), completing it on 11 July 2000.",
+    "source": "CNN Money, 13 June 2000; eBay Form 10-K FY2000"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "This little town changed its name to a website, for a whole year."
+    },
+    {
+     "text": "And the website paid it to."
+    }
+   ],
+   "label": "TOWN = WEBSITE?",
+   "hook": true
+  },
+  {
+   "id": "start",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "In nineteen ninety-nine, a brand new website called Half dot com wanted to be famous, fast."
+    }
+   ],
+   "label": "1999"
+  },
+  {
+   "id": "find",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Its boss found a tiny farming town in Oregon called Halfway, with fewer than four hundred people."
+    }
+   ]
+  },
+  {
+   "id": "offer",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "He made the town an offer."
+    },
+    {
+     "speaker": "boss",
+     "text": "Become America's first dot com city!"
+    }
+   ]
+  },
+  {
+   "id": "deal",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The town said yes. It got over a hundred thousand dollars, and twenty computers for the school."
+    }
+   ]
+  },
+  {
+   "id": "signs",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "New signs went up on the road into town."
+    },
+    {
+     "speaker": "farmer",
+     "text": "Well, I never. We're a website now!"
+    }
+   ]
+  },
+  {
+   "id": "question",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So why would a website pay a whole town to change its name?"
+    }
+   ]
+  },
+  {
+   "id": "yousee",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, newspapers and TV shows everywhere told the story, and every single one said the website's name, for free."
+    }
+   ]
+  },
+  {
+   "id": "like",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like paying your friend to wear your shop's name on his forehead, then waiting for everyone to ask why."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Six months later, a much bigger company bought Half dot com, for over three hundred million dollars. And the town's name never legally changed at all."
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Would you rename your town for a website?"
+    }
+   ]
+  }
+ ]
+}

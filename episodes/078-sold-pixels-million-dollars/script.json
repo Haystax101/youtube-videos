@@ -1,0 +1,232 @@
+{
+ "channel": "world_of_how",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "zonos",
+ "tail": 0.1,
+ "music": {
+  "mood": "none"
+ },
+ "title": "The easiest million dollars ever made: he sold pixels",
+ "voices": {
+  "narrator": "Jett",
+  "boss": {
+   "design": "A loud, pushy, excited businessman in a hurry, almost shouting an order"
+  },
+  "hacker": {
+   "design": "A sneering, menacing young hacker, cold and threatening, speaking fast"
+  }
+ },
+ "speed": 1.28,
+ "cb_speed": 1.28,
+ "label": "*$1* A DOT",
+ "pronounce": {},
+ "experiment": {
+  "vars": {
+   "number_kind": "repeat_count",
+   "lighting": "scene_light",
+   "finish": "studio",
+   "music": "none",
+   "sound": "sfx_only",
+   "idea_format": "rule_twist",
+   "open_action": "action_0_5s",
+   "transitions": "blur_flights",
+   "ending_form": "cta_question",
+   "narrator": "zonos_jett",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "better",
+   "look": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "channel": "world_of_how",
+   "theme": "everyday_thing_undone_by_loophole",
+   "ending_cta": "would_you",
+   "speed": 1.28,
+   "hook_form": "question",
+   "post_time": "12:00",
+   "title_form": "superlative",
+   "character": "model3d",
+   "audience": "global"
+  },
+  "ending_cta": "would_you",
+  "openings_considered": [
+   "How do you make a million dollars, selling tiny dots for a dollar each? This student did it in five months. (chosen: question arm; one student at a laptop as a counter races to $1,000,000)",
+   "This student sold dots on a web page for a dollar each, and made a million.",
+   "Try selling nothing but tiny coloured dots. This student made a million dollars doing it."
+  ],
+  "hypothesis": "Pudding formula (ordinary person, worthless thing, huge result), internet twist; superlative title; question hook arm.",
+  "scores": {
+   "fact": 5,
+   "arc": 4,
+   "hook": 4,
+   "pace": 4,
+   "craft": 4
+  },
+  "dramatised": "The businessman's and the hacker's lines are dramatised, not real quotes.",
+  "facts": [
+   {
+    "claim": "Alex Tew, a 21-year-old from Wiltshire about to study at the University of Nottingham, launched the Million Dollar Homepage on 26 August 2005 to pay for university, worried about student debt.",
+    "source": "BBC News, 'Student's pixel site earns fortune' (2005); Wikipedia 'The Million Dollar Homepage'"
+   },
+   {
+    "claim": "The page was a 1000 x 1000 grid of one million pixels sold at $1 each, in 10 x 10 blocks (minimum $100), each holding an image and a link.",
+    "source": "Wikipedia citing Entrepreneur (2006)"
+   },
+   {
+    "claim": "Friends and family bought the first pixels; press coverage followed and $250,000 had come in by the end of September 2005; 999,000 pixels were sold by New Year's Eve.",
+    "source": "BBC News 2005; The Times 2005; Wall Street Journal 2006"
+   },
+   {
+    "claim": "The last 1,000 pixels sold on eBay in January 2006 for $38,100.",
+    "source": "Wall Street Journal (January 2006)"
+   },
+   {
+    "claim": "In January 2006 an extortion group demanded money and hit the site with a DDoS attack; Tew refused and the site was down for about a week.",
+    "source": "Financial Times (January 2006); BBC News (January 2006)"
+   },
+   {
+    "claim": "Gross takings were $1,037,100; Tew dropped out of university after one term.",
+    "source": "The Register (2006); BBC News (2006)"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "How do you make a million dollars, selling tiny dots for a dollar each?"
+    },
+    {
+     "text": "This student did it in five months."
+    }
+   ],
+   "label": "*$1* A DOT",
+   "hook": true
+  },
+  {
+   "id": "start",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "In two thousand and five, a student in England was about to start university, and he was scared of the debt."
+    }
+   ],
+   "label": "2005"
+  },
+  {
+   "id": "page",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So he built a web page with a million tiny dots, called pixels, and put them up for sale at a dollar each."
+    }
+   ]
+  },
+  {
+   "id": "catch",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You bought them in blocks of a hundred, and filled your block with your own little advert and a link."
+    }
+   ]
+  },
+  {
+   "id": "first",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Friends and family bought the first few. Then the newspapers found out."
+    }
+   ]
+  },
+  {
+   "id": "rush",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Companies piled in, one after another."
+    },
+    {
+     "speaker": "boss",
+     "text": "Give me a thousand of them, right now!"
+    }
+   ]
+  },
+  {
+   "id": "question",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So why would anyone pay for a tiny square on a student's web page?"
+    }
+   ]
+  },
+  {
+   "id": "yousee",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, everyone was talking about the page. So millions of people came to look, and every square was an advert they might click."
+    }
+   ]
+  },
+  {
+   "id": "like",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like selling space on your school bag, one sticker at a time, while the whole world walks past."
+    }
+   ]
+  },
+  {
+   "id": "auction",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "He sold the last thousand pixels in an online auction, for thirty-eight thousand dollars."
+    }
+   ]
+  },
+  {
+   "id": "hackers",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then hackers demanded money, or they'd knock the page offline."
+    },
+    {
+     "speaker": "hacker",
+     "text": "Pay up, or your page goes dark!"
+    },
+    {
+     "text": "He refused, and the page came back."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "In total he made just over a million dollars. Then he quit university anyway."
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Would you have bought a pixel?"
+    }
+   ]
+  }
+ ]
+}
