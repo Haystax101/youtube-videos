@@ -21,7 +21,8 @@ canvas{position:absolute;inset:0}
 // "This tennis match lasted three days and broke the scoreboard" (Isner v Mahut, Wimbledon 2010). Ep 057 on the Ricks-look template
 // (episodes/023-borrowed-ammo): sRGB chain, world ink, lens DOF, two-tone light, Ricks characters, held shots with
 // smootherstep bursts and glides, 5 f crossfades on place / time changes, no whips. Sets and cast: built by shots_a.js / shots_b.js
-// (reusable sets in prototypes/ricks-look/wimbledon2010.js and wimbledon2010b.js).
+// (reusable sets in prototypes/ricks-look/wimbledon2010.js and wimbledon2010b.js). Cast: flat stick figures only (World of How, george 1 Jan 2027):
+// makeSticky with rich faces (X.RICH), flatcast.js hands settled after each act, lit by their scene through castLight.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -34,7 +35,9 @@ import * as K from '../../prototypes/ricks-look/kit.js';
 import * as CAM from '../../prototypes/ricks-look/cam.js';
 import { makeFX } from '../../prototypes/ricks-look/fx.js';
 import * as TONE from '../../prototypes/ricks-look/tone.js';
-import * as P3 from '../../prototypes/ricks-look/people3d.js';
+import { drawRichFace } from '../../prototypes/ricks-look/face2.js';
+import { castLight } from '../../prototypes/ricks-look/scenelight.js';
+import { settle as flatSettle } from '../../prototypes/ricks-look/flatcast.js';
 import * as FLY from '../../prototypes/ricks-look/flights.js';
 import * as A from '../../prototypes/ricks-look/assets.js';
 const TL = await (await fetch('./timeline.json')).json();
@@ -125,10 +128,10 @@ const headOf = (c) => () => c.head.getWorldPosition(V(0, 0, 0));
 
 // ================= SHOTS =================
 // Each exports async build(X) and pushes its shots with X.shot() in time order. Sets are placed 4 km apart by X.addSet.
-const X = { ENV, P3, FLY, A, THREE, scene, cam, W, H, DUR, TL, SCRIPT, WORDS, V, clamp, lerp, ease, clean, WT, TB, D2R, RY, K, CAM, TONE, makeSticky, inkClass, at,
+const X = { ENV, FLY, RICH: drawRichFace, A, THREE, scene, cam, W, H, DUR, TL, SCRIPT, WORDS, V, clamp, lerp, ease, clean, WT, TB, D2R, RY, K, CAM, TONE, makeSticky, inkClass, at,
   SETS, M_, wp, mk, mki, BEASTS, PROPS, CAST, std, frame, place, walkTo, S, shot, HEADUP, hold, fromCam, B2, FX, fx, yawTo, headOf,
   addSet(name, g) { g.position.set(SETX, 0, 0); SETX += 4000; SETS[name] = g; scene.add(g); g.updateMatrixWorld(true); return g; },
-  addCast(c) { inkClass(c.root, c.is3d ? 'silhouette' : 'occluder'); scene.add(c.root); c.root.visible = false; CAST.push(c); return c; },
+  addCast(c) { inkClass(c.root, 'occluder'); scene.add(c.root); c.root.visible = false; CAST.push(c); return c; },
   addBeast(b) { b.traverse(o => (o.userData.noCheck = true)); scene.add(b); b.visible = false; BEASTS.push(b); return b; },
   addProp(o) { scene.add(o); o.visible = false; PROPS.push(o); return o; } };
 for (const m of ['./shots_a.js', './shots_b.js']) await (await import(m + '?v=' + Date.now())).build(X);
@@ -170,15 +173,15 @@ S.forEach((s, i) => { s.len = (S[i + 1] ? S[i + 1].t : DUR) - s.t; if (s.camf.se
 CAM.limitWhips(S, 0);
 const KICKS = S.flatMap(s => s.kicks || []);
 const XF = CAM.crossfader(document.getElementById('xf'), document.getElementById('gl'));
-// 3D people (people3d.js "Steady motion"): the pose is averaged over the frames around t, so a pose switch is a quick move, not a pop.
+// flat cast: every pose is a pure function of t; flatcast.settle() puts the hands on their world points after the act.
 // Flights (flights.js): a shot with s.fly = FLY.flightPath(...) and camf (sec) -> path.camAt(s.t + sec) renders through MB (real motion blur).
 function renderShot(si, t) {
-  P3.steady(CAST, t, S[si].t, (tt) => poseShot(si, tt)); poseShot(si, t); P3.settle(CAST); scene.updateMatrixWorld(true);
+  poseShot(si, t); scene.updateMatrixWorld(true);
   if (!window.NODRAW) L.render();
 }
 function poseShot(si, t) {
   const s = S[si], u = t - s.t, len = s.len, un = clamp(u / len);
-  CAST.forEach(c => { c.root.visible = false; }); BEASTS.forEach(b => (b.visible = false)); PROPS.forEach(o => (o.visible = false));
+  CAST.forEach(c => { c.root.visible = false; c.seat = null; }); BEASTS.forEach(b => (b.visible = false)); PROPS.forEach(o => (o.visible = false));
   const IG = SETS[s.place].userData.indoor ? SETS[s.place] : null, envName = s.envAt ? s.envAt(t) : s.env === 'in' ? 'day' : s.env;   // s.envAt(t): a time-lapse shot steps through envs
   if (!IG) setEnv(envName); else if (curEnv !== 'in:' + s.place) { curEnv = ''; setEnv('day'); curEnv = 'in:' + s.place; indoorOn = ''; }
   for (const [k, g] of Object.entries(SETS)) g.visible = k === s.place;
@@ -190,7 +193,7 @@ function poseShot(si, t) {
   const roll = c.roll || (s.roll || 0) * D2R; if (roll) cam.rotateZ(roll);
   CAM.applyKick(cam, CAM.kickAt(t, KICKS));
   cam.updateMatrixWorld(true); if (G.userData.update) G.userData.update(t, s);   // after the camera is set: sets that cull by camera distance must see THIS frame's camera (frames render out of order)
-  s.act(un, t);
+  s.act(un, t); flatSettle(CAST);
   const { flash } = FX.update(t, si) || { flash: 0 };
   L.whip(0, 0);
   const fwd = cam.getWorldDirection(V(0, 0, 0)), who = s.focusOn, eye = who && who.root.visible ? who.head.getWorldPosition(V(0, 0, 0)) : c.l;
@@ -204,8 +207,9 @@ function poseShot(si, t) {
   if (IG) { indoorEnv(IG, s.place); sdir = IG.userData.sunDir.clone(); headT = IG.userData.light.head || 'interior'; TONE.applyShadow(sun, TP, 9);
     const rc = IG.position.clone(); sun.target.position.copy(rc); sun.position.copy(rc).add(sdir.clone().multiplyScalar(60)); }
   renderer.toneMappingExposure = (IG ? (IG.userData.light.env.exp ?? (TONE.PRESETS.interior && TONE.PRESETS.interior.env.exp) ?? 1) : ENV[envName].exp) * (1 + (flash || 0)) * (s.expMul || 1);
-  CAST.forEach(ch => { if (ch.root.visible) ch.setLight(headT, { sun: sdir }); });
+  lightCast(CAST.filter(ch => ch.root.visible), IG ? 'interior' : ({ golden: 'golden', dust: 'golden', gloom: 'dusk', night: 'night' }[envName] || 'day'), sdir, { shadow: true, blob: 0.12 }); void headT;
 }
+const lightCast = castLight(THREE);
 let shotNow = 0;
 const MB = FLY.motionBlur({ THREE, gl: document.getElementById('gl'), camAt: (t) => S[shotNow].fly.camAt(t), shutter: (t) => (S[shotNow].fly ? S[shotNow].fly.shutter(t) : 0), renderAt: (t) => renderShot(shotNow, t) });
 const MBOFF = () => { const o = document.getElementById('gl').nextElementSibling; if (o && o.tagName === 'CANVAS' && o.id === '') o.style.display = 'none'; };
@@ -215,9 +219,9 @@ window.renderFrame = (t) => {
   if (S[si].fly) { shotNow = si; MB.render(t); } else { MBOFF(); renderShot(si, t); } XF.show(xa); if (window.DBGP) console.error('dbg', t, si, cam.position.toArray().map(v => v.toFixed(1)).join(','), cam.fov.toFixed(1));
   caption(t); labels(t);
 };
-window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, miss: c.is3d ? c.reachMiss() : 0, root: c.root, head: c.head, seat: null })).filter(a => a.root.visible) };
+window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: 'c' + i, miss: c.reachMiss ? c.reachMiss() : 0, root: c.root, head: c.head, seat: c.seat || null })).filter(a => a.root.visible) };
 window.DURATION = DUR; window.SHOTS = S.map(s => s.t); window.CREDITS = A.creditLines();
-const SKIP = [SKY, CLOUDS, ...CAST.filter(c => !c.is3d).map(c => c.root), ...Object.values(SETS).flatMap(g => g.userData.skipTone || [])];
+const SKIP = [SKY, CLOUDS, ...CAST.map(c => c.root), ...Object.values(SETS).flatMap(g => g.userData.skipTone || [])];
 window.TONE_WRAPPED = TN.wrapScene(scene, { skip: SKIP });
 console.error('fx per minute', FX.perMinute(DUR).toFixed(1), 'shots', S.length);
 renderFrame(0); window.READY = true; window.DONE = true;

@@ -569,7 +569,7 @@ export function makeSticky(THREE, spec = {}) {
       for (const sx of [-1, 1]) { const g = new THREE.Group(); g.userData.sx = sx; for (const [x, y, r] of [[0, 0, 0.05], [sx * 0.045, 0.03, 0.04], [-sx * 0.03, 0.045, 0.035]]) {
           const k = new THREE.Mesh(new THREE.CircleGeometry(r + INK_T * 0.8, 20), km), w = new THREE.Mesh(new THREE.CircleGeometry(r, 20), wm); k.position.set(x, y, 0); w.position.set(x, y, 0.002); g.add(k, w); }
         g.traverse((o) => { o.userData.noCheck = o.userData.noDepth = o.userData.noInk = true; }); puffs.add(g); } }
-    puffs.visible = true; puffs.children.forEach((g, i) => { const per = 1.1, ph = ((t + i * per / 2 + sd * 0.3) % per) / (10 / 30); const vis = ph < 1; g.visible = vis; if (!vis) return;
+    puffs.visible = true; puffs.children.forEach((g, i) => { const per = 1.1, ph = ((((t + i * per / 2 + sd * 0.3) % per) + per) % per) / (10 / 30);   // (wrapped for negative t: priming calls use t = -1e4) const vis = ph < 1; g.visible = vis; if (!vis) return;
       const k = ease(Math.min(1, ph * 1.6)); g.position.set(g.userData.sx * R * (0.95 + 0.25 * ph), R * (0.55 + 0.5 * ph), HZ + 0.01); g.scale.setScalar(0.5 + 0.8 * k); g.children.forEach((m) => (m.material.opacity = 1)); }); }
   // ---------- hold-and-accent idle (chars 3.5): every 1.2-2.8 s (x2 for o.calm) a 5 f move to new held targets ----------
   function accent(t, calm, times) { const seed = sd * 7.3 + 3.1; let a0 = -1e9, i = -1;

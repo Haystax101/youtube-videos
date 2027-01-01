@@ -618,4 +618,5 @@ export function footPose(c, t, mode = 'stand', o = {}) { wrapFoot(c); const cam 
   else if (mode === 'down') c.place(cam, o.p, o.ry ?? 0, 'kneel', expr, t, { ...base, hl: [-0.1, 0.32, 0.36], hr: [-0.02, 0.36, 0.3], grip: 0.8 });
   else if (mode === 'celebrate') c.place(cam, o.p, o.ry ?? 0, 'cheer', expr, t, base);
   else c.place(cam, o.p, o.ry ?? 0, o.pose || 'idle', expr, t, { ...base, still: o.still ?? false });
+  if (!c.bones) return c;   // a flat (sticky) figure has no bones: the pose above is the whole job
   const f = () => applyFoot(c, mode, o); f(); c._foot = f; return c; }
