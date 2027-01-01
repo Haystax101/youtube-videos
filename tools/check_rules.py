@@ -76,8 +76,10 @@ def script_problems(s, dark=False):
     voices = s.get('voices') or {}
     who_reads = (s.get('narrator_engine'), voices.get('narrator')); acted = who_reads == JETT
     if dark and who_reads != MICHAEL: bad('Sluth is narrated by Chatterbox "michael": "narrator_engine": "chatterbox", voices.narrator "am_michael"')
-    elif not dark and who_reads == MICHAEL: look('new Shorts are narrated by Jett: "narrator_engine": "zonos", voices.narrator "Jett" (Michael is fine if this one was already voiced)')
-    elif not dark and not acted: bad('the narrator is Jett: "narrator_engine": "zonos", voices.narrator "Jett"')
+    elif not dark and (s.get('experiment', {}).get('vars', {}).get('narrator_ab') == 'Michael' and s.get('channel') == 'world_of_how'):
+        if who_reads != MICHAEL: bad('this Short is in the Michael arm of the narrator test: "narrator_engine": "chatterbox", voices.narrator "am_michael"')
+    elif not dark and who_reads == MICHAEL: look('narrated by Michael but not marked experiment.vars.narrator_ab "Michael" (World of How narrator test; Moss Films is Jett)')
+    elif not dark and not acted: bad('the narrator is Jett (or Michael in the World of How narrator test): "narrator_engine": "zonos", voices.narrator "Jett"')
     who = {ln['speaker'] for _, ln in lines if ln.get('speaker') and ln['speaker'] != 'narrator'}
     for w in sorted(who):
         if not voices.get(w): bad(f'speaker "{w}" has no voice in "voices"')

@@ -165,7 +165,7 @@
       "hook_form": "dare",
       "post_time": "12:00",
       "title_form": "story",
-      "character": "model3d",
+      "character": "flat",
       "music": "none",
       "sound": "sfx_only",
       "idea_format": "rule_twist",
@@ -182,7 +182,8 @@
       "camera": "ricks_glides",
       "style": "set3d",
       "still_pct": 13.7,
-      "length_s": 63.3
+      "length_s": 63.3,
+      "narrator_ab": "Michael"
     },
     "ending_cta": "pick_side",
     "openings_considered": [
