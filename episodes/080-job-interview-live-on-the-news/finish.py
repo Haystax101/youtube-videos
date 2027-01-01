@@ -2,6 +2,7 @@
   python finish.py FRAMES_DIR OUT.mp4 [step]     NARR=other_voice.wav CAPS=its_timeline.json swap the narrator without a new render (characters' lines must keep their times)"""
 import sys, os, json, glob, subprocess
 from concurrent.futures import ThreadPoolExecutor
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); FONT = HERE + '/../../prototypes/real-person-test/font.ttf'; FR, OUT = sys.argv[1:3]; STEP = int(sys.argv[3]) if len(sys.argv) > 3 else 1; SFX = os.environ.get('SFX_ROOT', '/tmp/sfxrun/assets/sfx'); W, H = 1080, 1920
 IDS = [b['id'] for b in json.load(open(HERE + '/script.json'))['beats']]; T = json.load(open(HERE + '/timeline.json')); BE = dict(zip(IDS, T['beats'])); C = json.load(open(os.environ.get('CAPS', HERE + '/timeline.json'))); VOICE = os.environ.get('NARR', HERE + '/voice.wav')
@@ -17,10 +18,14 @@ GUY1, GUY2, PRO = first('yousee') - .06, wt('yousee', 'were') - .02, wt('yousee'
 def tag(im, a, text, col):   # a hello-my-name-is sticker on the bottom third
     w, h = 620, 250; s = Image.new('RGBA', (w + 40, h + 40)); d = ImageDraw.Draw(s); d.rounded_rectangle([20, 20, w + 20, h + 20], 26, fill=(*col, 255)); d.rectangle([20, 92, w + 20, h - 6], fill=(252, 252, 250, 255)); d.text((w / 2 + 20, 56), 'HELLO, MY NAME IS', font=font(46), fill='white', anchor='mm'); d.text((w / 2 + 20, 164), text, font=font(122), fill=(20, 22, 34), anchor='mm')
     k = .7 + .3 * a; s = s.resize((int((w + 40) * k), int((h + 40) * k)), Image.LANCZOS).rotate(-3 if text == 'GUY' else 3, expand=True, resample=Image.BICUBIC); im.paste(s, (int(W / 2 - s.width / 2), int(1130 - s.height / 2)), s)
+def grade(im):   # the producer's close-up came out washed out (tools/check_bright.py): real blacks, deeper middle, more colour
+    x = np.asarray(im, np.float32) / 255; L = np.array([.2126, .7152, .0722], np.float32); l = (x @ L)[..., None]; o = x * np.clip((l - .10) / .90, 0, 1) ** 1.3 / np.maximum(l, 1e-3); m = (o @ L)[..., None]
+    return Image.fromarray((np.clip(m + (o - m) * 1.35, 0, 1) * 255).astype(np.uint8))
 def one(f):
     t = f / 30; g = f // STEP * STEP; p = f'{FR}/f_{g:04d}.png'
     if not os.path.exists(p): return None
     im = Image.open(p).convert('RGB'); im = im.resize((W, H), Image.LANCZOS) if im.size != (W, H) else im; im = im.filter(ImageFilter.UnsharpMask(1.6, 45, 2)) if STEP == 1 else im
+    if 1059 <= g < 1132: im = grade(im)   # exactly that shot, cut to cut
     a = ez((t - EXP - .06) / .28)
     if a > 0 and t < first('ask') - .10: strap(im, a, 'TECH EXPERT', 'LIVE')
     a = ez((t - last('ask') - .3) / .28)
