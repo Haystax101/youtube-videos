@@ -18,6 +18,7 @@ ACTORS = tuple(json.loads((Path(__file__).resolve().parent.parent / 'voices/char
 CHANNELS = ('world_of_how', 'moss_films', 'sluth')
 FROM = {'episodes': 65, 'dark': 31}
 STUDIO_FROM = {'episodes': 70, 'dark': 31}   # studio finish on every new Short (george, 29 Dec 2026); 065 and 069 were already being built
+HOLD_FROM = {'episodes': 82}   # holding, floating and voices that fit (george, 1 Jan 2027); every Moss Films Short, the others from 082; Sluth is told, not failed
 THUMB_FROM = {'episodes': 78, 'dark': 32}   # a clean still as the thumbnail (30 Dec 2026)
 MONTHS = 'january|february|march|april|june|july|august|september|october|november|december'
 YEAR = r'\b(?:(?:sixteen|seventeen|eighteen|nineteen) (?:hundred|oh|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b|twenty (?:oh|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b|two thousand (?:and )?\w+)'
@@ -40,6 +41,17 @@ def where(ep):
 
 def enforced(ep):
     w = where(ep); return bool(w) and w[1] >= FROM[w[0]]
+
+
+def strict(ep, s):
+    """are holding, floating and voices FAILs for this Short, or only WARNs?"""
+    w = where(ep); return s.get('channel') == 'moss_films' or bool(w) and w[1] >= HOLD_FROM.get(w[0], 10 ** 6)
+
+
+def cast_problems(s):
+    """every speaking character is a man, woman, boy or girl on screen, so their voice can be checked against it"""
+    who = sorted({ln['speaker'] for b in s.get('beats', []) for ln in b.get('lines', []) if ln.get('speaker') and ln['speaker'] != 'narrator'}); cast = s.get('cast') or {}
+    return [f'say who "{w}" is on screen: "cast": {{"{w}": "man"}} (man, woman, boy or girl), so tools/check_voices.py can test the voice' for w in who if cast.get(w) not in ('man', 'woman', 'boy', 'girl')]
 
 
 def script_problems(s, dark=False):
@@ -156,7 +168,7 @@ def check(ep, notes=None, files=True):
     w = where(ep); f = Path(ep) / 'script.json'
     if not w or not f.exists(): return None
     s = json.loads(f.read_text()); dark = w[0] == 'dark'
-    out = script_problems(s, dark) + (file_problems(ep, s) if files else [])
+    out = script_problems(s, dark) + [('FAIL' if strict(ep, s) else 'WARN', t) for t in cast_problems(s)] + (file_problems(ep, s) if files else [])
     if notes: out += notes_problems(ep, s, Path(notes).read_text(), dark)
     return out if enforced(ep) else [('WARN', t) for _, t in out]
 

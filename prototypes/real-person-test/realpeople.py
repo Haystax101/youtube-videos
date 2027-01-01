@@ -80,8 +80,11 @@ class Person:
         t = bpy.data.materials.new('flesh'); t.use_nodes = True; q = t.node_tree.nodes['Principled BSDF']; q.inputs['Base Color'].default_value = (*col, 1); q.inputs['Roughness'].default_value = .5; q.inputs['Emission Color'].default_value = (*col, 1); q.inputs['Emission Strength'].default_value = .55; o.data.materials.append(t)
         head = s.arm.matrix_world @ s.arm.data.bones['Bip01 Head'].matrix_local; hn = head.to_3x3().normalized().to_4x4(); hn.translation = head.translation; w = Matrix.Rotation(s.yaw, 4, 'Z'); w.translation = c - fw * .040; s.held = (*s.held, (o, 'Bip01 Head', hn.inverted() @ w)); return o
     hipk = 1.0   # children on adult chairs: scale the hip height
-    def pose(s, layers, look=None, lookw=1.0, nod=(0, 0, 0), lean=(0, 0), desk=None, reach=None):
-        """layers: [(clip, frame, weight)], look: a world point the head turns to, nod: extra (pitch down, yaw, roll), lean: spine (forward, side), reach: {'L' or 'R': (world point for the wrist, weight[, how straight the wrist is held 0..1])}"""
+    up = 0.0     # metres to raise the hips, so that someone sitting is on the seat and not in it
+    ground = 0.0   # without feet=, no shoe may go under this height (None: no limit)
+    def pose(s, layers, look=None, lookw=1.0, nod=(0, 0, 0), lean=(0, 0), desk=None, reach=None, feet=None):
+        """layers: [(clip, frame, weight)], look: a world point the head turns to, nod: extra (pitch down, yaw, roll), lean: spine (forward, side), reach: {'L' or 'R': (world point for the wrist, weight[, how straight the wrist is held 0..1])},
+        feet: the floor's height for someone sitting: both soles go flat on it and the knees come up to suit (the clips were filmed on another chair, and sank 15 cm into ours)"""
         R, hip, W = {}, Vector(), 0.0
         for name, f, w in layers:
             if w <= 0: continue
@@ -98,7 +101,7 @@ class Person:
                 bo = s.arm.data.bones[b]; L = s.restL[b]
                 loc = L.to_translation(); q = R.get(b, L.to_quaternion())
                 m = (M[bo.parent.name] if bo.parent else Matrix.Identity(4)) @ (Matrix.Translation(loc) @ q.to_matrix().to_4x4())
-                if b == 'Bip01 Pelvis': m.translation = Awi @ (s.pos + rz @ Vector((hip.x, hip.y, hip.z * s.hipk)))
+                if b == 'Bip01 Pelvis': m.translation = Awi @ (s.pos + rz @ Vector((hip.x, hip.y, hip.z * s.hipk + s.up)))
                 if b in ('Bip01 Spine', 'Bip01 Spine1', 'Bip01 Spine2'): m = world_turn(m, rot((1, 0, 0), lean[0] / 3) @ rot((0, 1, 0), lean[1] / 3))
                 if b in ('Bip01 Neck', 'Bip01 Head'):
                     w = 0.4 if b.endswith('Neck') else 1.0
@@ -133,12 +136,32 @@ class Person:
                 dl = mh @ M0[H].inverted(); M[U], M[F], M[H] = mu, mf, mh
                 for b in s.order:
                     if b.startswith(f'Bip01 {S} Finger'): M[b] = dl @ M0[b]
+        low = {S: 0 if feet is not None or s.ground is None else s.sunk(M, S) for S in 'LR'}
+        if feet is not None or max(low.values()) > .001:
+            up = A3.inverted() @ Vector((0, 0, 1)); fw = A3.inverted() @ (rz @ Vector((0, -1, 0)))
+            for S in ('L', 'R'):
+                if feet is None and low[S] <= .001: continue
+                U, F, H = (f'Bip01 {S} {n}' for n in ('Thigh', 'Calf', 'Foot')); flat = s.arm.data.bones[H].matrix_local; w = s.arm.matrix_world @ M[H].to_translation(); w.z = feet + (s.base @ flat.to_translation()).z if feet is not None else w.z + low[S]; tgt = Awi @ w
+                old = M[H].copy(); p = M[U].to_translation(); la, lb = s.restL[F].to_translation().length, s.restL[H].to_translation().length; d = tgt - p; D = min(d.length, (la + lb) * .995); d.normalize(); x = (la * la - lb * lb + D * D) / (2 * D); h = math.sqrt(max(0, la * la - x * x))
+                side = M[F].to_translation() - p; side = side - fw * side.dot(fw) - up * side.dot(up); pole = fw + up * .6 + side.normalized() * min(.35, side.length / la); pole = (pole - d * pole.dot(d)).normalized(); E = p + d * x + pole * h; T = p + d * D; kids_ = {b: M[F].inverted() @ M[b] for b in s.order if b.startswith(f'Bip01 {S} Toe')}
+                q = (M[F].to_translation() - p).normalized().rotation_difference((E - p).normalized()); mu = (q.to_matrix() @ M[U].to_3x3()).to_4x4(); mu.translation = p; cur = (q.to_matrix() @ (M[H].to_translation() - M[F].to_translation())).normalized(); q2 = cur.rotation_difference((T - E).normalized())
+                mf = (q2.to_matrix() @ q.to_matrix() @ M[F].to_3x3()).to_4x4(); mf.translation = E; mh = (flat if feet is not None else M[H]).to_3x3().to_4x4(); mh.translation = T; M[U], M[F], M[H] = mu, mf, mh
+                for b in kids_: bo = s.arm.data.bones[b]; M[b] = M[bo.parent.name] @ (s.restL[b] if feet is not None else old.inverted() @ M[b])
         for b in s.order: bo = s.arm.data.bones[b]; s.arm.pose.bones[b].matrix_basis = s.restL[b].inverted() @ ((M[bo.parent.name].inverted() if bo.parent else Matrix.Identity(4)) @ M[b])
         s.hands = [s.arm.matrix_world @ M[f'Bip01 {S} {n}'].to_translation() for S in 'LR' for n in ('Hand', 'Finger12', 'Finger22', 'Finger42', 'Forearm')]
         for o, b, m in s.held:
             w = s.arm.matrix_world @ M[b]; q = w.to_3x3().normalized().to_4x4(); q.translation = w.to_translation(); o.matrix_world = q @ m
         s.at = lambda b: s.arm.matrix_world @ M['Bip01 ' + b].to_translation()   # where a bone is right now, in the world
         s.head = s.arm.matrix_world @ M['Bip01 Head'].to_translation() + Vector((0, 0, 0.09))
+    def sunk(s, M, S):
+        """how far this foot is under the ground (metres), measured on the shoe itself"""
+        if not hasattr(s, 'shoe'):
+            A = s.me.matrix_parent_inverse @ s.me.matrix_basis; g = {x.index: x.name for x in s.me.vertex_groups}; s.shoe = {'L': [], 'R': []}
+            for v in s.me.data.vertices:
+                b = g[max(v.groups, key=lambda q: q.weight).group] if v.groups else ''
+                for Z in 'LR':
+                    if b.startswith((f'Bip01 {Z} Foot', f'Bip01 {Z} Toe')) and b in s.arm.data.bones: s.shoe[Z].append((b, s.arm.data.bones[b].matrix_local.inverted() @ (A @ v.co)))
+        return s.ground - min(((s.arm.matrix_world @ (M[b] @ v)).z for b, v in s.shoe[S]), default=s.ground)
     def face(s, w):
         for k in s.me.data.shape_keys.key_blocks: k.value = 0.0
         for n, v in w.items(): k = s.K[n]; k.slider_max = 2.0; k.slider_min = -2.0; k.value = v

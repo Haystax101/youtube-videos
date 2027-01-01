@@ -37,10 +37,14 @@ Checks (each one PASS / WARN / FAIL):
   contact    tools/check_contact.cjs on the same page: legs and arms through seats, sheets, walls, floors, and things that stick
              out of what they were put into (george, 28 Dec); close-ups of every fault in EP/qa/faults.jpg and of the
              legs in every shot in EP/qa/legs.jpg for the Claude review
+  voices     tools/check_voices.py: every character's voice fits the man or woman on screen (script.json "cast"), by a listening model and by pitch
+  hold       tools/check_hold.cjs on the page: props floating, or near a hand that does not hold them. A Blender Short (film.py, no page) is measured
+             by `film.py hold` instead, which leaves EP/hold.json; missing or older than film.py = FAIL. (Both george, 1 Jan 2027. FAIL on Moss Films
+             and from episodes/082 on, WARN before)
 Then it writes EP/qa/contact.jpg (frames across every beat in timeline.json, about one per 1.5 s, else one
 per second; each labelled with its time) for the Claude review in .claude/skills/qa-video, and EP/qa/qa.json.
 Exit code 1 if anything FAILs. WARNs need a look but don't block delivery."""
-import json, os, re, subprocess, sys
+import hashlib, json, os, re, subprocess, sys
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -268,6 +272,27 @@ if page:
     if 'people3d.js' in open(page).read():
         g = run(['node', os.path.join(ROOT, 'tools', 'check_steady.cjs'), os.path.abspath(page)], env=nenv)
         add('steady', 'PASS' if g.returncode == 0 else 'FAIL', tail(g.stdout or g.stderr, 12))
+
+# ---- holding, floating, and voices that fit the person (george, 1 Jan 2027)
+if ep and os.path.exists(os.path.join(ep, 'script.json')):
+    sj = json.load(open(os.path.join(ep, 'script.json'))); level = 'FAIL' if check_rules.strict(ep, sj) else 'WARN'; film = os.path.join(ep, 'film.py')
+    if page:
+        hj = os.path.join(out_dir, 'hold.json')
+        if os.path.exists(hj): os.remove(hj)
+        k = run(['node', os.path.join(ROOT, 'tools', 'check_hold.cjs'), os.path.abspath(page), '--json', hj], env=nenv)
+        if k.returncode == 2: add('hold', level, 'the page has no window.QA, so nothing checked what holds the props (tools/check_overlap.cjs header)')
+        elif not os.path.exists(hj): add('hold', level, 'the holding check did not finish: ' + tail(k.stdout + k.stderr, 3))
+        else:
+            H_ = sorted(json.load(open(hj))['faults'], key=lambda f: f['level'] != 'FAIL'); n_ = sum(f['level'] == 'FAIL' for f in H_); close_ups([(f['t'], f['x'], f['y'], 0.45, f"{f['level']} {f['t']:.1f}s", True) for f in H_[:40]], 'hold.jpg')
+            add('hold', level if n_ else 'WARN' if H_ else 'PASS', (' | '.join(f"{f['t0']:.1f}-{f['t1']:.1f}s {f['text']}" for f in H_[:8]) + f' ({n_} fault(s), {len(H_) - n_} to look at) -> qa/hold.jpg') if H_ else 'everything is held, resting or flying')
+    elif os.path.exists(film):
+        hj = os.path.join(ep, 'hold.json'); rec = json.load(open(hj)) if os.path.exists(hj) else None
+        if not rec or rec.get('film') != hashlib.sha256(open(film, 'rb').read()).hexdigest(): add('hold', level, 'no holding check of this film.py: run `python film.py hold` in Blender\'s Python (prototypes/real-person-test/README.md)')
+        else: add('hold', level if rec['faults'] else 'PASS', ' | '.join(rec['faults'][:8]) or f"everything is held or resting, feet on the floor ({rec['frames']} frames measured)")
+    elif level == 'FAIL': add('hold', 'FAIL', 'no page and no film.py here, so nothing checked what holds the props')
+    if os.path.exists(os.path.join(ep, 'voice.wav')) and os.path.exists(os.path.join(ep, 'timeline.json')):
+        k = run([sys.executable, os.path.join(ROOT, 'tools', 'check_voices.py'), ep])
+        add('voices', 'PASS' if k.returncode == 0 else 'WARN' if k.returncode == 2 and os.environ.get('GITHUB_ACTIONS') else level, tail(k.stdout or k.stderr, 10))
 
 # ---- look: every new Short is built on the measured Ricks look (george 2 Dec: the daily Shorts must carry the research
 # upgrades). Applies to vertical Shorts from 026 on, on every channel; see prototypes/ricks-look/README.md.

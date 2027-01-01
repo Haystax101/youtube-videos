@@ -146,5 +146,5 @@
     // the end point is on the far side of the wall from the middle of the item
     function outside(p, c, o, ok) { let k = 0; const cm = partsOf(o.B); for (const [, tri] of seg(o, c, p)) if (!ok || ok.has(cm.of[tri])) k++; return k % 2 === 1 || (k > 0 && !cm.list.some((x) => x.open)); }
     return { hits }; }
-  window.contactProbe = { legs, contents };
+  window.contactProbe = { legs, contents, kit: { bvhOf, solids, seg, seen, onScreen, screen, actorsNow, limbs, wbox, touch, ap, lerp, dist, vis, flag, mat0, name, V3 } };   // kit: used by hold_probe.js
 })();

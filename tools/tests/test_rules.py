@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import check_rules as R
 
-GOOD = {'channel': 'world_of_how', 'narrator_engine': 'zonos', 'music': {'mood': 'none'}, 'voices': {'narrator': 'Jett', 'coach': 'furious_coach'},
+GOOD = {'channel': 'world_of_how', 'narrator_engine': 'zonos', 'music': {'mood': 'none'}, 'voices': {'narrator': 'Jett', 'coach': 'furious_coach'}, 'cast': {'coach': 'man'},
         'beats': [{'lines': [{'text': "This man's job was getting hit in the face."}]}, {'lines': [{'text': "And his boss wouldn't let him wear a mask."}]},
                   {'lines': [{'text': 'So he told him.'}, {'speaker': 'coach', 'text': 'No mask, no game!'}]}, {'lines': [{'text': 'Would you have gone back out there?'}]}],
         'experiment': {'vars': {'ending_cta': 'would_you'}, 'openings_considered': ['a', 'b', 'c'], 'facts': [{'claim': 'x', 'source': 'y'}, {'claim': 'z', 'source': 'w'}]}}
@@ -69,4 +69,10 @@ with tempfile.TemporaryDirectory() as d:
     note.write_text("# Title\nThe Goalie\n\nLines are dramatised. The characters in this video are 3D illustrations and aren't accurate likenesses of the real people involved.\nSources: a.\nCar by B, CC BY 4.0\n**Thumbnail:** 065-a-thumbnail.jpg"); ok('good note', R.check(good, note) == [], R.check(good, note))
     note.write_text(note.read_text().split('**Thumbnail')[0]); late = ep('episodes/078-g', page, 'x'); thumb = lambda out: any('Thumbnail:' in t for t in out)
     ok('thumbnail line', thumb(fails(R.check(late, note))), R.check(late, note)); got = R.check(good, note); ok('thumbnail only warns before 078', thumb([t for _, t in got]) and not fails(got), got)
+# holding, floating and voices that fit (george, 1 Jan 2027)
+nocast = {k: v for k, v in GOOD.items() if k != 'cast'}; ok('cast is asked for', any('"coach"' in t for t in R.cast_problems(nocast))); ok('cast known', not R.cast_problems(GOOD))
+ok('strict on Moss Films and from 082', R.strict('episodes/062-x', {'channel': 'moss_films'}) and R.strict('episodes/082-x', GOOD) and not R.strict('episodes/081-x', GOOD) and not R.strict('episodes/dark/040-x', {'channel': 'sluth'}))
+import check_voices as CV   # the two cases of Short 080, measured: the model alone took the producer for a man
+for name, args, want in (('high man', ('man', 364, .98), False), ('man', ('man', 120, .99), True), ('shouting man', ('man', 230, .97, True), True), ('man read by a woman', ('man', 150, .1), False), ('woman', ('woman', 210, .03), True), ('deep woman', ('woman', 120, .05), False), ('boy', ('boy', 300, .1), True)):
+    ok('voice: ' + name, CV.verdict(*args)[0] is want, CV.verdict(*args))
 print(f'{n} rule tests passed')

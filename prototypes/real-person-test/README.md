@@ -18,3 +18,9 @@ george on the clip, 30 Dec: "that looks solid, worth building a full clip". The 
 - `Person.stand(x, y, yaw)` moves someone; `reach={'R': (point, weight, straight)}` sends a hand somewhere; clips named `xy:...` travel (runs), so feet do not slide; `p.at('R Finger1')` is where a bone is now (use it to put a phone in a hand).
 - Rough render first: line 4 of `blender-request.txt` = 2, `30 6` on line 2, about 9 minutes for 52 s. Look at a sheet, run `tools/check_still.py`, then the full render.
 - `finish.py` takes another narrator without a render: `NARR=voice.wav CAPS=timeline.json`. Characters' lines must keep their times.
+
+## Holding, feet and seats (george, 1 Jan 2027: "characters not holding things properly, things floating")
+- `python film.py hold` (about 8 minutes, no drawing; `hold 31,34.5` for a few moments) measures every prop, foot and seat the camera sees: 0 faults before the full render. It leaves `hold.json`, which
+  `tools/qa.py` asks for and which goes out of date when `film.py` changes. Code: `hold.py`.
+- `pose(feet=0.0)` puts both soles of someone sitting flat on the floor at that height. Without it, no shoe goes below `p.ground`. `p.up` raises the hips onto the seat (motion clips were filmed on other chairs).
+- A phone in a hand: `grip_phone` in 080. Its place is fitted to the real hand, per person. A page on a lap: `lap_pose` there takes its place from the thighs, then the hand is sent to the page.

@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>holding check fixture</title>
+<!-- Known good and bad staging for tools/check_hold.cjs, one case per second. Run: node tools/tests/hold_test.cjs -->
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { makeSticky } from '../../prototypes/ricks-look/sticky.js';
+const V = (x, y, z) => new THREE.Vector3(x, y, z), r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(1080, 1920); document.body.append(r.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1080 / 1920, 0.05, 100), mat = (c) => new THREE.MeshStandardMaterial({ color: c }); scene.add(new THREE.HemisphereLight('#fff', '#889', 2.4));
+const c = makeSticky(THREE, { seed: 4, costume: { base: '#c8442e' } }); scene.add(c.root);
+const box = (n, w, h, d, col, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(col)); m.name = n; m.position.set(x, y, z); scene.add(m); return m; };
+const floor = box('floor', 12, 0.1, 12, '#8a6a4a', 0, -0.05, 0), table = box('table', 1.4, 0.8, 0.6, '#a07040', 0.9, 0.4, 0), card = box('card', 0.3, 0.2, 0.01, '#ffffff', 0, 0, 0), ball = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 14), mat('#e84a3a')); ball.name = 'ball'; scene.add(ball);
+const all = [table, card, ball], show = (...o) => all.forEach((x) => (x.visible = o.includes(x))), hr = (u = 0) => c.place(null, V(0, 0, 0), 0.2, 'hold', 'neutral', 1, { still: true, hr: [0.34, 1.3 + 0.3 * u, 0.3] }) ?? c.handWorld('r');
+let flying = [];
+// [name, expected: '' | 'hold' (near a hand, not held) | 'float' | 'look' (never moves), act(u)]
+const CASES = [
+  ['card in the hand', '', (u) => { show(card); card.position.copy(hr(u)).add(V(0.12, 0, 0)); }],
+  ['card 8 cm away from the hand, moving with it', 'hold', (u) => { show(card); card.position.copy(hr(u)).add(V(0.28, 0, 0)); }],
+  ['card drifting in the air', 'float', (u) => { hr(); show(card); card.position.set(0.9 + 0.1 * u, 1.5, 0); }],
+  ['card hanging still, far from any hand', 'look', () => { hr(); show(card); card.position.set(1.0, 1.7, 0); }],
+  ['card on the table', '', () => { hr(); show(card, table); card.rotation.x = Math.PI / 2; card.position.set(0.7, 0.806, 0.1); }],
+  ['card sliding 6 cm over the table', 'float', (u) => { hr(); show(card, table); card.rotation.x = Math.PI / 2; card.position.set(0.9 + 0.2 * u, 0.866, 0.1); }],
+  ['ball thrown through the air', '', (u) => { hr(); show(ball); ball.position.set(-0.6 + 1.6 * u, 1.2 + 2 * u - 2.6 * u * u, 0.3); }],
+  ['ball declared as flying', '', () => { hr(); show(ball); ball.position.set(0.8, 1.6, 0); flying = [ball]; }],
+];
+window.CASES = CASES.map(([n, w]) => [n, w]); window.DURATION = CASES.length; window.SHOTS = CASES.map((_, i) => i); window.QA = { scene, camera: cam, actors: () => [{ name: 'man', root: c.root, head: c.head }], flying: () => flying };
+window.renderFrame = (t) => { const i = Math.min(CASES.length - 1, Math.floor(t)); flying = []; card.rotation.set(0, 0, 0); cam.position.set(1.0, 1.5, 4.4); cam.lookAt(0.4, 1.1, 0); CASES[i][2](t - i); cam.updateMatrixWorld(true); if (window.NODRAW) return; r.render(scene, cam); };
+window.renderFrame(0); window.READY = true;
+</script>

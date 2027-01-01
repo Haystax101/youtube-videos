@@ -76,6 +76,9 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 - **Narrator on Sluth: Chatterbox "michael"** *(check)*: `"narrator_engine": "chatterbox"`, `voices.narrator` `"am_michael"`. Kokoro is only a draft voice.
 - **Characters contrast with the narrator and each other** (george, 29 Dec: "contrasting voices for characters are nice"): big, acted, different in age and
   tone. He liked `furious_coach` and `angry_goalie`; the mildly baffled cashier was "a bit lame". Describe a strong emotion, never a mild one. With Jett, use a saved voice or `{"design": "..."}` *(check)*. Never copy a real person's voice.
+- **A man sounds like a man, a woman like a woman** (george, 1 Jan 2027: "men with female voices and vice versa"). The script says who each speaker is on screen,
+  `"cast": {"producer": "man"}` (man, woman, boy, girl), and `tools/check_voices.py` measures every line: FAIL on a man above 190 Hz or a woman below 155 Hz, or if the
+  listening model disagrees. Describe the pitch when you invent a voice ("deep, low"): "rushed" or "out of breath" alone comes out high. *(check)*
 - **When someone in the story says something, they say it**, on screen, in their own voice, with a moving mouth; the narrator only sets it up.
   *(check: own voice, moving mouth)* The description says those lines are dramatised, not real quotes. *(check)*
 - **Write exactly what is spoken** *(check)*: no digits, symbols or dotted abbreviations. Try a name's plain spelling first and respell it only if
@@ -103,6 +106,10 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 - **Every narrated action gets its own shot of it happening**, face toward the camera, nothing in the way, people big in frame (4 Dec).
 - **One shot is built as the thumbnail** (30 Dec): one big face with a strong expression, the story's odd object beside it, both clear at phone size, nothing blurred
   or half off the frame, and the picture and title tell the story together. Hold it still enough for a sharp frame. Mark it in the shot plan before building.
+- **Everything is held, resting or flying on purpose** (george, 1 Jan 2027: "characters not holding things properly, things floating") *(check: FAIL on every Moss Films
+  Short, and on the others from `episodes/082`)*. A prop sits in the hand: the hand touches it, a 3D person's thumb and fingers close on it from both sides, and no finger goes
+  through it. Paper on a lap follows the legs. Put down, it touches what it lies on. Feet are on the floor, not in it, and people sit on the seat, not in or over it. Set the prop from the hand (or the legs) in
+  the same frame, never by typed coordinates. List what truly hovers in `window.QA.flying`, and mark drawn labels `userData.graphic`.
 - **Characters move all the time** and act; they never stand like statues.
 - **Camera:** glides between subjects, 5-frame crossfades for a new time or place, snap zooms on key words. No whip cuts, ever *(check)*. **Blurred
   flights** between connected places are approved "if careful": a few per Short, at least 0.5 s, under 30 degrees of turn, then hold on the action.
@@ -120,8 +127,9 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
   slowed and muffled. Read a recording's Freesound page before using it as a bed.
 
 ## 8. Before george sees it
-- `python3 tools/check_rules.py EP` before the voice is made, overlap and contact checks at 0 before the full render, `python3 tools/qa.py EP --fix` with no
-  FAIL after it, then look at `contact.jpg`, `legs.jpg` and `faults.jpg` yourself (`qa-video` skill). List everything put into something in `window.QA.inside`.
+- `python3 tools/check_rules.py EP` before the voice is made, `python3 tools/check_voices.py EP` right after it, overlap, contact and hold checks at 0 before the full render (a
+  Blender Short: `film.py hold`), `python3 tools/qa.py EP --fix` with no
+  FAIL after it, then look at `contact.jpg`, `legs.jpg`, `faults.jpg` and `hold.jpg` yourself (`qa-video` skill). List everything put into something in `window.QA.inside`.
 - **Upload note:** title, description, 3-5 hashtags in the description only (never in the title), suggested slot. Description: the closing question,
   "Sources:", the disclaimers above, and the credits from `A.creditLines()` plus, by hand, those of models baked into a set.
   `python3 tools/check_rules.py EP --notes NOTE.md` checks it.

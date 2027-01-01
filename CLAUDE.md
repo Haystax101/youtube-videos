@@ -29,11 +29,12 @@ A Short that is already being built finishes under the rules it started with; th
    downloads the tools; its docstring shows how to cast characters). It checks every take itself and prints LISTEN for any it doubts: reword that line. For Sluth's
    Michael, or if this container is busy, write the episode folder into `chatterbox-request.txt` and push (`chatterbox.yml` picks the right tool and publishes `voice.wav` and
    `timeline.json` to the pre-release `cbvoice-<slug>-<run id>`: put that tag in `EP/voice-release.txt`), or run `python3 tools/chatterbox_voice.py EP` here for Michael
-   (Python 3.11, `pip install chatterbox-tts "setuptools<81"`, about 13 s a sentence). Commit `timeline.json`. Transcribe the voice before building on it.
+   (Python 3.11, `pip install chatterbox-tts "setuptools<81"`, about 13 s a sentence). Commit `timeline.json`. Transcribe the voice before building on it, and run `python3 tools/check_voices.py EP`: every voice has to fit the person (`cast` in the script).
 6. **Build:** copy the template named in the rulebook and follow `prototypes/ricks-look/README.md`, `prototypes/blender-sets/README.md` and the
    `make-set-video` skill. Parallel Opus agents are fine (never Fable), one owner per file; give each the rulebook's sections 5-8 and ask up front for
    "people or props move in every hold, quiet time under 20%". New reusable pieces go in `prototypes/`, not in the episode.
-7. **Check stills** across the whole Short, then `node tools/check_overlap.cjs EP/page.html` and `node tools/check_contact.cjs EP/page.html`: 0 faults each.
+7. **Check stills** across the whole Short, then `node tools/check_overlap.cjs EP/page.html`, `node tools/check_contact.cjs EP/page.html` and
+   `node tools/check_hold.cjs EP/page.html` (floating or badly held props): 0 faults each. A Blender Short runs `python film.py hold` instead.
 8. **Render:** the episode folder in `render-set-request.txt`, pushed, renders on 8 GitHub runners (`gh api repos/Haystax101/youtube-videos/actions/runs --jq
    '.workflow_runs[0]'`; `gh release download` fails here, so use `curl -sSL -o EP/video.mp4
    https://github.com/Haystax101/youtube-videos/releases/download/TAG/video.mp4`, within a day). Or locally:
