@@ -32,18 +32,18 @@
     const U = []; Q.scene.traverseVisible((m) => { if (!m.isMesh || m.isSkinnedMesh || m.userData.ink) return; for (let o = m; o; o = o.parent) if (own.has(o)) return; const B = K.bvhOf(m.geometry); if (!B || B.n > 400000) return;
       const put = (w) => { const q = K.wbox(w, B.box); if (q[4] - q[1] < 60) U.push({ m, B, mat: w, inv: w.clone().invert(), box: q }); }; if (m.isInstancedMesh) { const k = m.matrixWorld.clone(); for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, k); put(m.matrixWorld.clone().multiply(k)); } } else put(m.matrixWorld); });
     const H = A.flatMap((a) => hands(a).map((h) => ({ ...h, a }))), bodies = [];
-    for (const a of A) { let sk = false; a.root.traverseVisible((m) => { if (m.isSkinnedMesh) sk = true; }); const B = []; if (sk) a.root.traverse((o) => { if (/(Spine|Pelvis|Head|Neck|Thigh|Calf|UpperArm|Forearm)/.test(o.name)) B.push(o.getWorldPosition(K.V3()).toArray()); });
+    for (const a of A) { let sk = false; a.root.traverseVisible((m) => { if (m.isSkinnedMesh) sk = true; }); const B = []; if (sk) a.root.traverse((o) => { if (/(Spine|Pelvis|Head|Neck|Thigh|Calf|UpperArm|Forearm)/.test(o.name)) B.push([o.getWorldPosition(K.V3()).toArray(), /Forearm/.test(o.name) ? 0.06 : /UpperArm|Calf/.test(o.name) ? 0.08 : /Thigh/.test(o.name) ? 0.11 : 0.16]); });
       const M = []; a.root.traverseVisible((m) => { if (!m.isMesh || m.isSkinnedMesh || m.userData.ink) return; const q = K.bvhOf(m.geometry); if (q) M.push({ m, B: q, mat: m.matrixWorld, inv: m.matrixWorld.clone().invert(), box: K.wbox(m.matrixWorld, q.box) }); }); bodies.push({ a, B, M }); }
     for (const [g, L] of G) { const b = boxOf(g), c = [0, 1, 2].map((i) => (b[i] + b[i + 3]) / 2), size = Math.max(...[0, 1, 2].map((i) => b[i + 3] - b[i])), D = dist(cam, c); if (size < 0.04 || D > FAR || !K.onScreen(c) || size / (D * Math.tan(Q.camera.fov * Math.PI / 360)) < 0.07) continue;
       if (fly.has(g) || [...fly].some((f) => { for (let o = g; o; o = o.parent) if (o === f) return true; return false; }) || graphic(g)) continue;
-      const mine = new Set(L.map((s) => s.m)), pts = points(L, 90), others = U.filter((s) => !mine.has(s.m) && touch(s.box, b, NEAR)); let by = '', hand = null, hg = 9;
+      const pts = points(L, 90), others = U.filter((s) => { for (let o = s.m; o; o = o.parent) if (o === g) return false; return touch(s.box, b, NEAR); }); let by = '', hand = null, hg = 9;
       for (const h of H) { if (dist(h.c, c) > size + 0.35) continue; const d = (P) => Math.min(9, ...P.map((p) => Math.min(...L.map((s) => gapTo(s, p, 0.6))))); let gap, grip;
         if (h.ball) { gap = Math.max(0, d([h.c]) - h.r); grip = gap < GRIP || inside(L, h.c); if (grip) gap = 0; } else { const th = d(h.thumb), fi = d(h.fingers); gap = Math.max(0, Math.max(th, fi) - h.r); grip = gap < GRIP; }
         if (grip) by = by || 'hand'; if (gap < hg) { hg = gap; hand = { who: h.a.name, c: h.c }; } }
       if (!by && others.length && (near(pts, others) || near(points(others.filter((o) => o.B.n < 4000), 300).filter((p) => p.every((v, i) => v > b[i] - NEAR && v < b[i + 3] + NEAR)), L))) by = 'set';
-      if (!by) for (const q of bodies) { if (near(pts, q.M.filter((s) => touch(s.box, b, NEAR))) || q.B.some((p) => L.some((s) => gapTo(s, p, 0.17) < 0.17))) { by = 'body'; break; } }
+      if (!by) for (const q of bodies) { if (near(pts, q.M.filter((s) => touch(s.box, b, NEAR))) || q.B.some(([p, r]) => L.some((s) => gapTo(s, p, r) < r))) { by = 'body'; break; } }
       const see = pts.filter((_, i) => i % Math.ceil(pts.length / 12) === 0), vis = by ? 1 : see.filter((p) => K.seen(p, S, 0.02)).length / see.length;
-      out.push({ id: idOf(g), by, c, hand: hand && { ...hand, gap: hg }, vis, name: by ? '' : label(g, L), s: K.screen(c) }); }
+      out.push({ id: idOf(g), by, c, hand: hand && { ...hand, gap: hg }, vis, name: by ? '' : label(g, L), on: window.HOLDWHY && by === 'set' ? others.filter((o) => near(pts, [o])).map((o) => `${o.m.name || o.m.parent.name || o.m.type} ${o.B.n} ${K.mat0(o.m).type} op${K.mat0(o.m).opacity}`).join(' + ') : '', s: K.screen(c) }); }
     return { things: out }; }
   function inside(L, p) { let k = 0; for (const s of L) k += K.seg(s, p, [p[0] + 0.013, p[1] + 3, p[2] + 0.007]).length; return k % 2 === 1; }
   window.holdProbe = hold;
