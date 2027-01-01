@@ -1,6 +1,6 @@
 // Ep 065 shots, beats 7-13 (TB(7) to the end). Owner: agent B. build(X) pushes this part's shots with X.shot() in time order,
 // every event keyed to words (WT / TB, with fractional fallbacks), every pose and camera a pure function of t (frames render out of
-// order). 3D people (people3d.js). Every hold has a linear camera move (arcC / track) and a person or prop moving.
+// order). Flat stick-figure cast (flatcast.js). Every hold has a linear camera move (arcC / track) and a person or prop moving.
 // [7]  B1a crossfade to the 3D US map, a toy airliner flies in from the Pacific (1992 chip)   B1b (blur flight) close on the eastern
 //      state: it rises and glows on 'American', the pin drops on 'lottery', STATE LOTTO pops   B1c (blur flight) the ticket tower grows
 //      on 'seven million', the counter rolls to 7,000,000, the $7,000,000 price tag on 'numbers'   B1d ('and') both towers: the gold
@@ -22,7 +22,7 @@
 // (X.P065 / lotto1992.js) when there; otherwise the same roles are made here from lotto1992.js's person(), or a stand-in model.
 import * as LB from '../../prototypes/ricks-look/lotto1992b.js';
 export async function build(X) {
-const { THREE, V, clamp, lerp, ease, WT, TB, wp, shot: shot0, fx, DUR, cam, P3, FLY } = X;
+const { THREE, V, clamp, lerp, ease, WT, TB, wp, shot: shot0, fx, DUR, cam, FLY } = X;
 // every act starts from a clean cast (resetAll, below the cast): another part's frame may have run just before this one on the same worker
 let resetAll = () => {};
 const shot = (t0, env, camf, act, opts) => shot0(t0, env, camf, (u, t) => { resetAll(); return act(u, t); }, opts);
@@ -42,7 +42,7 @@ const showAt = (o, p, rx = 0, ry = 0, rz = 0, s = 1) => { o.visible = true; o.po
 const loc = (p, yaw, w) => { const d = w.clone().sub(p), c = Math.cos(yaw), s = Math.sin(yaw); return [d.x * c - d.z * s, d.y, d.x * s + d.z * c]; };
 const FWD = (yaw) => V(Math.sin(yaw), 0, Math.cos(yaw)), RIGHT = (yaw) => V(-Math.cos(yaw), 0, Math.sin(yaw));   // a person's own right
 const P0 = (c) => { c.head.rotation.set(0, 0, 0); c.body.rotation.set(0, 0, 0); if (c.puppet && c.puppet.head) c.puppet.head.rotation.set(0, 0, 0); };
-const fz = (h) => (h && h[2] > 0.02 ? [h[0], h[1], h[2] * 0.55] : h);   // seated: people3d reads the sticky's flat hand depth (x 1/0.55)
+const fz = (h) => h;   // flat cast: hand targets are true points in the person's frame, seated or not (the old people3d depth fix is gone)
 const lerpV = (a, b, k) => a.clone().lerp(b, k);
 const mid = (c) => c.handWorld('l').add(c.handWorld('r')).multiplyScalar(0.5);
 X.INSIDE = X.INSIDE || [];
@@ -58,16 +58,11 @@ const walk = (c, a, b, t, t0, t1, ry, expr, o = {}) => { const key = [c.qaName, 
 let LA = PA.L || null; if (!LA) { try { LA = await import('../../prototypes/ricks-look/lotto1992.js'); } catch (e) { LA = null; } }
 const AS = [PA.cast, PA.props, PA];
 const pick = (...ks) => { for (const o of AS) if (o) for (const k of ks) if (o[k]) return o[k]; return null; };
-const FB = { mandel: 'Male_Adult_03', official: 'Business_Male_03', helper0: 'Male_Adult_06', helper1: 'Wood_Male_01', clerk: 'Business_Female_04', presenter: 'Business_Female_01', invA: 'Business_Male_01', invB: 'Business_Male_04', kid: 'Male_Child_02', seller: 'Female_Adult_01' };
-await P3.load(THREE, [...new Set(Object.values(FB))]);
-let seedN = 6500;
-const mine = (role, model, o = {}) => { const seed = ++seedN; const c = X.addCast(P3.person(THREE, X.makeSticky(THREE, { bean: true, seed, hat: 'none', hair: '#2a1a12', hairStyle: 'side', costume: { base: '#3f5a7a' } }), model, { seed, scale: o.scale ?? 1, tint: o.tint })); c.role = role; c.qaName = role; return c; };
-const theirs = (role, i, model) => { if (LA && LA.person) { try { const c = X.addCast(LA.person(THREE, X.makeSticky, P3, role, { i })); c.qaName = 'b_' + (c.qaName || role); return c; } catch (e) { /* fall through */ } } return mine(role + (i || ''), model); };
-const MANDEL = pick('MANDEL', 'mandel') || theirs('mandel', 0, FB.mandel);
-const OFFICIAL = pick('OFFICIAL', 'official') || theirs('official', 0, FB.official);
-const HELPERS = (() => { const h = pick('HELPERS', 'helpers'); return h && h.length >= 2 ? h : [theirs('helper', 0, FB.helper0), theirs('helper', 2, FB.helper1)]; })();
-const CLERK = mine('clerk', FB.clerk), PRES = mine('presenter', FB.presenter), INVA = mine('invA', FB.invA), INVB = mine('invB', FB.invB), SELLER = mine('seller', FB.seller);
-const KID = mine('kid', FB.kid);
+// flat cast (stick figures, FLATSPEC in shots_a.js; World of How is stick figures only)
+const mine = (role) => PA.flat(role);
+const MANDEL = pick('MANDEL', 'mandel'), OFFICIAL = pick('OFFICIAL', 'official'), HELPERS = pick('HELPERS', 'helpers');
+const CLERK = mine('clerk'), PRES = mine('presenter'), INVA = mine('invA'), INVB = mine('invB'), SELLER = mine('seller');
+const KID = mine('kid');
 if (CLERK.setTalk) CLERK.setTalk(X.talk('clerk'));
 const talkMandel = () => { if (MANDEL.setTalk) MANDEL.setTalk(X.talk('mandel')); }; talkMandel();
 resetAll = () => { for (const c of [MANDEL, OFFICIAL, ...HELPERS, CLERK, PRES, INVA, INVB, SELLER, KID]) { if (!c) continue; P0(c); c.seat = null; }
@@ -199,7 +194,7 @@ const leftRest = () => BKP.clone().add(V(-0.3, 0.06, 0.06));
     O({ place: 'b_office', xf: true, focusOn: INVA })); }
 // B4b: insert on the binder: his finger runs down the rules; a page turns on 'every'
 { const t0 = Tone10 - 0.05, t1 = TSo - 0.15, L = [BKP.x - OFF.position.x, BKP.y + 0.05, BKP.z - OFF.position.z], tf = Tevery - 0.2;
-  shot(t0, 'in', camT(t0, (t) => arcC(FW, t, t0 - 0.2, t1 + 0.2, L, [L[0] + 0.12, L[1] + 0.42, L[2] + 0.78], 0.75, 0.34, { fov: 40 }), 'insert'),
+  shot(t0, 'in', camT(t0, (t) => arcC(FW, t, t0 - 0.2, t1 + 0.2, L, [L[0] + 0.45, L[1] + 0.55, L[2] + 0.6], 0.75, 0.34, { fov: 40 }), 'insert'),   // flat cast: from his other side, clear of investigator A's body
     (u, t) => { let hand; if (t < tf) { bookAct(1); const run = smooth(t0 + 0.05, tf - 0.25, t), finger = BOOK.localToWorld(V(PW_ * 0.55, 0.07, lerp(-0.1, 0.11, run))); hand = finger.lerp(edgeW(0), smooth(tf - 0.25, tf, t)); }
       else { const q = flipAt(t, tf - 0.72 * 0.35, 0.72); bookAct(1 + q.flip); hand = q.turning ? edgeW(q.f) : edgeW(1).lerp(edgeW(0), q.hand).add(V(0, 0.05 * Math.sin(PI * q.hand), 0)); }
       invAAct(t, { hl: hand, hr: leftRest(), ex: [[0, 'focus']], headX: 0.35 }); invBAct(t, { look: 0.1 }); },
@@ -220,8 +215,9 @@ const chequeAt = (t) => { const s = smooth(Tand10 - 0.1, Tpay - 0.2, t); return 
   shot(t0, 'in', camT(t0, (t) => arcC(DW, t, t0 - 0.2, t1 + 0.2, L, [0.5, 1.6, 6.3], 0.26, 0.16, { fov: 40 }), 'fs'),
     (u, t) => { STU.userData.set({ t, drawn: 6 }); talkMandel(); const c = chequeAt(t); showAt(CHEQUE, c.p, 0, 0, c.tilt);
       const cw = (x, y) => CHEQUE.localToWorld(V(x, y, 0.03)), H = 0.3;
-      P0(OFFICIAL); OFFICIAL.place(cam, OP, OY, 'idle', [[0, 'kind'], [Tpay, 'happy']], t, { k2cam: 0, look3d: 0.5, grip: 0.7, hl: loc(OP, OY, cw(-0.62, H * 0.55)), hr: loc(OP, OY, cw(-0.66, -H * 0.5)) });
-      P0(MANDEL); MANDEL.place(cam, MP2, MY2, 'idle', [[0, 'happy'], [Tpay - 0.2, 'grin']], t, { k2cam: 0, look3d: 0.7, grip: 0.7, hl: loc(MP2, MY2, cw(0.66, -H * 0.5)), hr: loc(MP2, MY2, cw(0.62, H * 0.55)) }); },
+      const mixA = (a, b, k) => a.map((v, j) => lerp(v, b[j], k)), let0 = smooth(Tpay - 0.75, Tpay - 0.3, t), take = smooth(Tpay - 1.25, Tpay - 0.75, t);   // flat cast: Mandel reaches for the cheque as it comes, then the official lets go
+      P0(OFFICIAL); OFFICIAL.place(cam, OP, OY, 'idle', [[0, 'kind'], [Tpay, 'happy']], t, { k2cam: 0, look3d: 0.5, grip: 0.7, hl: mixA(loc(OP, OY, cw(-0.62, H * 0.55)), [-0.27, 0.74, 0.08], let0), hr: mixA(loc(OP, OY, cw(-0.66, -H * 0.5)), [0.27, 0.74, 0.08], let0) });
+      P0(MANDEL); MANDEL.place(cam, MP2, MY2, 'idle', [[0, 'happy'], [Tpay - 0.2, 'grin']], t, { k2cam: 0, look3d: 0.7, grip: 0.7, hl: mixA([-0.27, 0.74, 0.08], loc(MP2, MY2, cw(0.66, -H * 0.5)), take), hr: mixA([0.27, 0.74, 0.08], loc(MP2, MY2, cw(0.62, H * 0.55)), take) }); },
     O({ place: 'b_studio', focusOn: MANDEL, dofType: 'fs' }));
   fx(Tpay + 0.02, 'flash', () => DW(0.9, 1.9, 1.6), 0.6); fx(Tpay + 0.1, 'sparkle', () => DW(0.1, 1.6, 1.1), 1.0); }
 

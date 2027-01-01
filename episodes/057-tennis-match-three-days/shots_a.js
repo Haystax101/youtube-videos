@@ -1,6 +1,7 @@
 // Ep 057 shots, beats 0-6 (0 to TB(7)). Owner: agent A. build(X) pushes this part's shots with X.shot() in time order;
 // every event is keyed to words (WT / TB, with fractional fallbacks) and every animated value is a pure function of t.
-// Cast: rigged 3D people (people3d.js) over invisible stickies; the page wraps every frame in P3.steady / P3.settle.
+// Cast: flat stick figures (makeSticky, rich faces; World of How is stick figures only, george 1 Jan 2027). flatcast.js keeps every old
+// place / walkTo call: hand targets stay in the frame they were keyed in (c.toW3), the page settles the hands after each act.
 // [0] A1 hook (0 - 'for'): the exhausted tall server mid-serve on the worn baseline, ball rising, 59-59 board behind;
 //     A1b ('for', time-lapse) high over the court, light stepping day / dusk / night / day, shadows sweeping, the board's games
 //     rolling; A1c ('These') a truck along the two players slumped on their chairs either side of the umpire's chair; A1d ('rules')
@@ -21,6 +22,7 @@
 //   BALL, TRAIL, TALLY, BOTTLE }, helpers { props0, cf, raw, S_, CW, L, player, crew, rally, serveStage, kidsAt }, hook { cam(tl),
 //   act(tl), shot(t0, T1) }, T }
 import * as WB from '../../prototypes/ricks-look/wimbledon2010.js';
+import { flatify } from '../../prototypes/ricks-look/flatcast.js';
 
 export async function build(X) {
 const { THREE, V, clamp, lerp, ease, WT, TB, wp, shot, cam, DUR, FLY } = X;
@@ -34,8 +36,28 @@ const CW = (x, y, z) => wp(G, V(x, y, z)), GM = G.userData.marks, C = WB.COURT;
 Object.assign(X.P057, { WB, G, names: { court: 'a_court' } });
 
 // ---------------- cast ----------------
-await WB.loadCast(THREE, X.P3, ['tall', 'player2', 'umpire', 'ballKid:*', 'fan:0', 'fan:2', 'tech', 'ground:*']);
-const mkp = (role, o) => X.addCast(WB.person(THREE, X.makeSticky, X.P3, role, o));
+// flat cast: invented, generic people (no likenesses). Players in tennis whites; sc = root scale (the tall one towers)
+const WHITES = (seed, o) => ({ seed, hat: 'none', brows: 'thick', costume: { base: '#f7f7f2', collar: '#f7f7f2', trim: o.trim, seed }, sleeve: '#f7f7f2', legC: '#f2f2ec', shoe: '#f7f7f2', ...o.rest });
+const FLATSPEC = {
+  tall: () => WHITES(571, { trim: '#2a3a6a', rest: { hair: '#4a2e1a', hairStyle: 'side', stubble: true, wide: 0.98, sc: 1.1 } }),
+  player2: () => WHITES(572, { trim: '#c8302e', rest: { hair: '#1e1410', hairStyle: 'side', browC: '#1e1410', wide: 1.02 } }),
+  umpire: () => ({ seed: 573, hat: 'none', hair: '#8a8680', hairStyle: 'side', brows: 'bushy', browC: '#6a6660', glasses: true, wide: 1.08, costume: { base: '#f4f2ea', coat: '#2a2f5a', lapels: '#1e2246', neckerchief: '#5a2a78', buttons: '#d8c07a', seed: 573 }, sleeve: '#2a2f5a', legC: '#d8d2c0', shoe: '#1a1416' }),
+  ballKid: (i) => ({ seed: 580 + i, hat: 'none', hair: i ? '#a8582a' : '#2a1a12', hairStyle: i ? 'bun' : 'bowl', brows: 'thick', wide: 0.92, costume: { base: '#3f2c78', collar: '#2f8a4a', seed: 580 + i }, sleeve: '#3f2c78', legC: '#2f8a4a', shoe: '#f4f4ee', sc: 0.8 }),
+  fan: (i) => [
+    { seed: 590, hat: 'straw', hatC: '#efe0b0', hair: '#c89858', hairStyle: 'bob', brows: 'thick', wide: 0.94, costume: { base: '#e86a8a', seed: 590 }, sleeve: '#e86a8a', legC: '#f2eee2', shoe: '#2a1e1a' },
+    { seed: 591, hat: 'straw', hatC: '#e8d8a8', hair: '#3a2416', hairStyle: 'side', brows: 'thick', stubble: true, wide: 1.04, costume: { base: '#7ab8e8', collar: '#ffffff', seed: 591 }, sleeve: '#7ab8e8', legC: '#d8cfb8', shoe: '#2a1e1a' },
+    { seed: 592, hat: 'none', hair: '#2a1a12', hairStyle: 'bun', brows: 'thick', glasses: true, wide: 0.94, costume: { base: '#9ad08a', seed: 592 }, sleeve: '#9ad08a', legC: '#3a4458', shoe: '#eeeee8' },
+    { seed: 593, hat: 'straw', hatC: '#f6eed0', hair: '#8a8a88', hairStyle: 'side', brows: 'bushy', browC: '#7a7470', tache: true, tacheC: '#8a8680', wide: 1.08, costume: { base: '#f6d24a', collar: '#ffffff', seed: 593 }, sleeve: '#f6d24a', legC: '#4a4e58', shoe: '#2a1e1a' }][i % 4],
+  tech: () => ({ seed: 598, hat: 'none', hair: '#5a3620', hairStyle: 'side', brows: 'bushy', browC: '#3a2414', beard: '#5a3620', wide: 1.08, costume: { base: '#c8302e', vstripes: '#7a1a1a', stripes: '#7a1a1a', stripeN: 7, seed: 598 }, sleeve: '#c8302e', legC: '#3c5478', shoe: '#2a1e16' }),
+  ground: (i) => ({ seed: 600 + i, hat: i ? 'flatcap' : 'none', hatC: '#2f4a38', hair: i ? '#8a8680' : '#3a2416', hairStyle: 'side', brows: 'thick', stubble: !i, wide: 1.06, costume: { base: '#2f6a48', apron: i ? '#1f4a30' : undefined, belt: '#1a1a1e', buckle: '#c8b070', seed: 600 + i }, sleeve: '#2f6a48', legC: '#2a2a30', shoe: '#2a1e16' }),
+  official: () => ({ seed: 5701, hat: 'none', hair: '#c8c4bc', hairStyle: 'side', brows: 'bushy', browC: '#9a968e', wide: 1.1, costume: { base: '#f4f2ea', coat: '#2f5a3e', lapels: '#1f4a30', neckerchief: '#5a2a78', buttons: '#d8c07a', seed: 5701 }, sleeve: '#2f5a3e', legC: '#8a8a90', shoe: '#1a1416' }),
+  dad: () => ({ seed: 5702, hat: 'none', hair: '#3a2416', hairStyle: 'side', brows: 'thick', stubble: true, wide: 1.06, costume: { base: '#4a6a9a', collar: '#f4f2ea', seed: 5702 }, sleeve: '#4a6a9a', legC: '#3a3a44', shoe: '#2a1e1a' }),
+  mum: () => ({ seed: 5703, hat: 'none', hair: '#8a4a2a', hairStyle: 'bob', brows: 'thick', wide: 0.94, costume: { base: '#c8507a', seed: 5703 }, sleeve: '#c8507a', legC: '#2a2a34', shoe: '#2a1e1a' }),
+  kid: () => ({ seed: 5704, hat: 'none', hair: '#2a1a12', hairStyle: 'bowl', brows: 'thick', wide: 0.92, costume: { base: '#f2c230', stripes: '#3a7ad8', seed: 5704 }, sleeve: '#f2c230', legC: '#3a4458', shoe: '#eeeee8', sc: 0.78 }) };
+const flat = (role, i = 0) => { const { sc = 1, ...sp } = FLATSPEC[role](i); const c = flatify(THREE, X.makeSticky(THREE, { bean: true, rich: X.RICH, ...sp }), { cam });
+  c.root.scale.setScalar(sc); c.role = role; c.qaName = role + (i ? i : ''); return X.addCast(c); };
+X.P057.flat = flat;
+const mkp = (role, o = {}) => flat(role, o.i || 0);
 const TALL = mkp('tall'), P2 = mkp('player2'), UMP = mkp('umpire'), KIDS = [0, 1].map(i => mkp('ballKid', { i })), FANS = [mkp('fan', { i: 0 }), mkp('fan', { i: 2 })], TECH = mkp('tech'), GROUND = [0, 1].map(i => mkp('ground', { i }));
 const ALL = [TALL, P2, UMP, ...KIDS, ...FANS, TECH, ...GROUND];
 Object.assign(X.P057, { TALL, P2, UMP, KIDS, FANS, TECH, GROUND, cast: ALL });
@@ -52,12 +74,12 @@ const lin = (a, b, t) => clamp((t - a) / (b - a));
 const cf = (t0, fn, type = 'ms') => { const f = (sec) => { const b = fn(t0 + sec); const r = X.frame(b.tg, b.w, b.yaw, b.elev ?? 4, b.fov ?? 40); if (b.dof !== undefined) r.dof = b.dof; return r; }; f.sec = true; f.type = type; return f; };
 const raw = (t0, fn, type = 'ws') => { const f = (sec) => fn(t0 + sec); f.sec = true; f.type = type; return f; };   // fn(t) -> { p, l, fov, dof? }
 const S_ = (o = {}) => ({ place: 'a_court', noFit: true, ...o });
-const L = (c, v) => c.root.localToWorld(V(v[0], v[1], v[2]));
-const dirW = (c, v) => V(v[0], v[1], v[2]).applyQuaternion(c.root.quaternion);
+const L = (c, v) => c.toW3(v);   // a point in the frame the hands are keyed in (flatcast.js)
+const dirW = (c, v) => c.dirW3(v);
 const pop = (T0, t, d = 0.2) => { const k = clamp((t - T0) / d); return k <= 0 ? 0 : k < 1 ? k * (1 + 0.35 * Math.sin(k * Math.PI)) : 1; };
 const NAMES = ['ISNER', 'MAHUT'];
 const board = (games, o = {}) => G.userData.board.set({ names: NAMES, sets: o.sets ?? [2, 2], games, serve: o.serve ?? 0, glitch: o.glitch || 0, dark: o.dark || 0, t: o.t || 0 });
-const racketOn = (c, R, st) => WB.holdRacket(R, L(c, st.hl), dirW(c, st.head), dirW(c, st.face));
+const racketOn = (c, R, st) => WB.holdRacket(R, c.handWorld('l'), dirW(c, st.head), dirW(c, st.face));   // in the hand as it landed (flatcast settles it first)
 // a player on a path [[t, x, z], ...] (court coords), strokes at hits [[t, 'fore'|'back']]: walks / runs between path points, swings
 // at each hit, holds the racket ready otherwise. o: { ry (facing, rad), R (racket), expr, k2cam, look3d, run }
 const player = (c, t, o) => { const P = o.path, ry = o.ry ?? 0; let st = WB.READY_POSE;
@@ -83,8 +105,11 @@ const rally = (t, o) => { const hits = [...o.a.hits.map(h => ({ t: h[0], p: hitP
   if (o.trail !== false) { const pts = []; for (let i = 0; i < 8; i++) pts.push(at(t - i * 0.014)); TRAIL.visible = true; TRAIL.userData.set(pts, cam); } return bp; };
 // the umpire in his high chair (faces +x), and two ball kids crouched at the net posts
 // (+0.2 m x: clear of the chair back; the same offset B uses in shots_b.js, so it lives here, not in marks.umpire)
-const umpire = (t, o = {}) => { UMP.place(cam, wp(G, GM.umpire).add(V(0.2, 0, 0)), Math.PI / 2, o.pose || 'sit', o.expr || 'neutral', t, { seat: 0.47, k2cam: o.k2cam ?? 0, look3d: o.look3d ?? 0.3, still: true, ...(o.hands || {}) }); };
-const kidsAt = (t, o = {}) => KIDS.forEach((c, i) => { const m = GM.kids[i]; c.place(cam, wp(G, m), i ? -Math.PI / 2 : Math.PI / 2, 'kneel', 'focus', t, { k2cam: 0.2, look3d: 0.3, still: true }); });
+// the umpire's seat board (the overlap check skips a seated person's own seat, as on the other flat pages)
+const UCHAIR = (() => { const u = wp(G, GM.umpire), bb = new THREE.Box3(), c = V(0, 0, 0); let best = null, bd = 0.9; G.traverse(o => { if (!o.isMesh || !o.geometry) return; bb.setFromObject(o).getCenter(c); const d = Math.hypot(c.x - u.x, c.z - u.z) + Math.abs(bb.max.y - bb.min.y - 0.06) * 3 + Math.abs(c.y - 1.9) * 0.5; if (d < bd) { bd = d; best = o; } }); return best; })();
+const umpire = (t, o = {}) => { UMP.seat = UCHAIR; UMP.place(cam, wp(G, GM.umpire).add(V(0.2, 0, 0)), Math.PI / 2, o.pose || 'sit', o.expr || 'neutral', t, { seat: 0.57,   // flat bean sits 10 cm higher than the 3D hips did (clear of the seat board)
+    k2cam: o.k2cam ?? 0, look3d: o.look3d ?? 0.3, still: true, ...(o.hands || {}) }); };
+const kidsAt = (t, o = {}) => KIDS.forEach((c, i) => { const m = GM.kids[i]; c.place(cam, wp(G, m), i ? -Math.PI / 2 : Math.PI / 2, 'kneel', 'focus', t, { k2cam: 0.2, look3d: 0.3, still: true, q: 0.85, fr: [0.11, 0.36, -0.68] }); });   // one knee down; the back foot set far enough behind that the flat knee lands on the grass, not under it
 const crew = (t, o = {}) => { umpire(t, o.ump); if (o.kids !== false) kidsAt(t); };
 const serveStage = (c, R, tl, ctx) => WB.hookStage(tl, { G, server: c, racket: R, ball: BALL, trail: TRAIL, cam, ...ctx });
 const tally = (st, sx = 0, sy = 0.52, h = 0.19) => { TALLY.userData.set({ names: NAMES, ...st }); WB.hudPlace(TALLY, cam, sx, sy, h); };
@@ -141,11 +166,14 @@ const hookCamA = (t) => { const H = WB.HOOK_CAM, k = clamp(t / 1.42), e = k * (0
   SH = X.S.at(-1); }
 // A1c ('These' - 'rules'): a slow truck along the two players slumped on their chairs either side of the umpire's chair: the tall
 // one swigs from a bottle, the other sits hunched, then lifts his head to us on 'had'.
-const TALLSEAT = (t, o = {}) => { const d = o.drink ?? 0; TALL.place(cam, wp(G, GM.chairA).add(V(0.05, 0, 0)), Math.PI / 2, 'sit', o.expr || [[0, 'fever']], t, { seat: GM.seatY, k2cam: 0.25, look3d: o.look3d ?? 0.3, still: true,
+// the courtside chair each player sits on (seat board + towel: their parent group), declared as the seat for the overlap check
+const chairOf = (mk) => { const u = wp(G, mk), bb = new THREE.Box3(), c = V(0, 0, 0); let best = null, bd = 0.6; G.traverse(o => { if (!o.isMesh || !o.geometry) return; bb.setFromObject(o).getCenter(c); const d = Math.hypot(c.x - u.x, c.z - u.z) + Math.abs(bb.max.y - bb.min.y - 0.06) * 3 + Math.abs(c.y - 0.5); if (d < bd) { bd = d; best = o; } }); return best && best.parent !== G ? best.parent : best; };
+const CHA = chairOf(GM.chairA), CHB = chairOf(GM.chairB);
+const TALLSEAT = (t, o = {}) => { TALL.seat = CHA; const d = o.drink ?? 0; TALL.place(cam, wp(G, GM.chairA).add(V(0.17, 0, 0)), Math.PI / 2, 'sit', o.expr || [[0, 'fever']], t, { seat: GM.seatY + 0.1, k2cam: 0.25, look3d: o.look3d ?? 0.3, still: true,
     hl: [lerp(-0.36, -0.07, d), lerp(0.78, 1.42, d), lerp(0.28, 0.22, d)], hr: [0.24, 0.6, 0.34], grip: 0.5 });
   TALL.body.rotation.x = lerp(0.2, -0.15, d); if (TALL.puppet.head) TALL.puppet.head.rotation.x = -0.45 * d;
-  BOTTLE.visible = true; BOTTLE.position.copy(L(TALL, [lerp(-0.36, -0.07, d), lerp(0.78, 1.42, d) - 0.08, lerp(0.28, 0.22, d) + 0.06])); BOTTLE.quaternion.copy(TALL.root.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -1.9 * d)); };
-const P2SEAT = (t, o = {}) => { const up = o.up ?? 0; P2.place(cam, wp(G, GM.chairB).add(V(0.12, 0, 0)), Math.PI / 2, 'sit', o.expr || [[0, 'sad']], t, { seat: GM.seatY + 0.03, k2cam: 0.3, look3d: 0.2 + 0.5 * up, still: true,
+  BOTTLE.visible = true; BOTTLE.position.copy(TALL.handWorld('l').add(V(0, -0.08, 0))); BOTTLE.quaternion.copy(TALL.root.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -1.9 * d)); };
+const P2SEAT = (t, o = {}) => { P2.seat = CHB; const up = o.up ?? 0; P2.place(cam, wp(G, GM.chairB).add(V(0.24, 0, 0)), Math.PI / 2, 'sit', o.expr || [[0, 'sad']], t, { seat: GM.seatY + 0.13, k2cam: 0.3, look3d: 0.2 + 0.5 * up, still: true,
     hl: [-0.13, lerp(0.72, 0.76, up), 0.34], hr: [0.13, lerp(0.72, 0.76, up), 0.34], grip: 0.5 }); P2.body.rotation.x = lerp(0.16, 0.06, up); if (P2.puppet.head) P2.puppet.head.rotation.x = lerp(0.6, -0.05, up); };
 { const t0 = B0[2], t1 = B0[3], mid = (t0 + t1) / 2; let sh = null;
   shot(t0, 'day', cf(t0, (t) => { const k = ease(mid - 0.38, mid + 0.38, t); const m = Math.sin(Math.PI * k); return { tg: CW(-6.62, 0.95 + 0.25 * m, lerp(-1.35, 1.35, k)), w: 1.8 + 1.7 * m, yaw: lerp(100, 80, k), elev: 15 + 12 * m, fov: 38 }; }, 'ms'),   // rises and widens over the umpire's chair between them
@@ -237,13 +265,14 @@ const carry = (c, R) => { const st = { hl: [-0.32, 0.82, 0.12], head: [-0.15, -0
     (u, t) => { props0(t); TALL.walkTo(cam, gate(1.6, 3.2), CW(-7.4, 0, -2.0), t, t0 - 0.5, t1 + 0.4, Math.PI * 0.9, 'idle', 'focus', t, { k2cam: 0, look3d: 0.1, hl: [-0.32, 0.82, 0.12], grip: 0.6 }); carry(TALL, RK1);
       P2.walkTo(cam, CW(-4.4, 0, 7.5), CW(-5.9, 0, 1.9), t, t0 - 0.3, t1 + 0.8, Math.PI * 1.08,   // stays on his own (+z) side: no net, no umpire's platform
         'idle', 'neutral', t, { k2cam: 0, look3d: 0.1, hl: [-0.32, 0.82, 0.12], grip: 0.6 }); carry(P2, RK2);
-      KIDS.forEach((c, i) => { const m = GM.kids[i], from = i ? CW(8.6, 0, -14) : CW(-3.6, 0, 6.5); c.walkTo(cam, from, wp(G, m), t, t0 - 0.2, t0 + 1.5 + 0.2 * i, i ? -Math.PI / 2 : Math.PI / 2, 'idle', 'happy', t, { k2cam: 0, look3d: 0, run: true }); });
+      KIDS.forEach((c, i) => { const m = GM.kids[i], from = i ? CW(8.6, 0, -14) : CW(-3.6, 0, 6.5); const to = wp(G, m), end = to.clone().addScaledVector(from.clone().sub(to).normalize(), 0.7); c.walkTo(cam, from, end, t,   // stops short of the umpire's platform (kidsAt kneels them on the mark later)
+        t0 - 0.2, t0 + 1.5 + 0.2 * i, i ? -Math.PI / 2 : Math.PI / 2, 'idle', 'happy', t, { k2cam: 0, look3d: 0, run: true, step: from.distanceTo(end) / Math.max(1, Math.round(from.distanceTo(end) / 0.75)) }); });
       umpire(t); board([0, 0], { sets: [0, 0] }); },
     S_({ dofType: 'ws', crowd: { cheer: 0.0, bored: 0.3, fill: 0.2 } })); }
 // A4d ('nobody' - beat 4): two fans in the +x stand: one yawns, the other checks her watch; a slow lateral glide.
 const FANSEAT = (c, z, t, o) => { c.place(cam, CW(C.EX + 1.12, 0.35, z), -Math.PI / 2, 'sit', o.expr, t, { seat: 0.44, k2cam: 0.3, look3d: o.look3d ?? 0.4, still: true, ...(o.hands || {}) }); };
 { const t0 = B3[3], t1 = B3[4];
-  shot(t0, 'golden', cf(t0, (t) => { const k = ease(t0, t1 + 0.3, t); return { tg: CW(C.EX + 1.2, 1.05, lerp(-3.1, -2.85, k)), w: 1.8, yaw: lerp(-110, -100, k), elev: 8, fov: 38 }; }, 'fs'),
+  shot(t0, 'golden', cf(t0, (t) => { const k = ease(t0, t1 + 0.3, t); return { tg: CW(C.EX + 1.2, 1.2, lerp(-3.05, -2.9, k)), w: 2.5, yaw: lerp(-110, -100, k), elev: 8, fov: 38 }; }, 'fs'),
     (u, t) => { props0(t); const y = ease(t0 + 0.15, t0 + 0.5, t) * (1 - ease(t1 - 0.25, t1, t));
       FANSEAT(FANS[0], -3.6, t, { expr: [[0, 'bored'], [t0 + 0.15, 'sleepy']], hands: { hl: [lerp(-0.15, -0.08, y), lerp(0.7, 1.12, y), 0.3], hr: [0.15, 0.7, 0.3] }, look3d: 0.2 });
       if (FANS[0].puppet.head) FANS[0].puppet.head.rotation.x = -0.25 * y;
@@ -310,5 +339,5 @@ const boardCam = (k, o = {}) => ({ p: CW(lerp(-1.6, -5.2, k), lerp(3.3, 3.8, k),
         hl: [lerp(lerp(-0.22, -0.1, sk), -0.48, sg), lerp(lerp(0.85, 1.86, sk) + wig, 1.05, sg), lerp(lerp(0.12, 0.02, sk), 0.28, sg)], hr: [lerp(0.22, 0.48, sg), lerp(0.85, 1.05, sg), lerp(0.12, 0.28, sg)], grip: 0.2 });
       crew(t, { kids: false }); },
     S_({ fly: PATH, sunT: t0, dofType: 'ws', dofSeq: [[Tf1, 'fs']], focusOn: TECH, crowd: { cheer: 0.25, fill: 1 } })); }
-X.P057.helpers = { props0, cf, raw, S_, CW, L, player, crew, umpire, kidsAt, rally, serveStage, tally, board, racketOn, carry, pop, TV, boardCam };
+X.P057.UCHAIR = UCHAIR; X.P057.helpers = { props0, cf, raw, S_, CW, L, player, crew, umpire, kidsAt, rally, serveStage, tally, board, racketOn, carry, pop, TV, boardCam };
 }

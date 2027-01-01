@@ -432,8 +432,8 @@ export function hookStage(tl, ctx) { const { G, server: P, racket: R, ball: B, t
   const hs = ctx.hs ?? 1, sv = serveAt(tl, TH, { hs }), pos = W(ctx.pos || HOOK.server), ry = ctx.ry ?? HOOK.ry, after = clamp((tl - TH - 0.55) / 0.6);
   P.body.rotation.set(0, 0, 0); P.place(cam, pos, ry, 'idle', ctx.expr || [[0, 'grit'], [TH + 0.7, 'pain']], tl, { still: true, k2cam: 0.25, look3d: 0.45, hl: sv.hl, hr: sv.hr, grip: 0.6 });
   P.body.rotation.x = sv.lean + 0.12 * after; if (P.puppet && P.puppet.head) P.puppet.head.rotation.x = -0.55 * sstep(-0.9, -0.45, tl - TH) * (1 - sstep(0.0, 0.35, tl - TH));
-  const L = (v) => P.root.localToWorld(new Vc(v[0], v[1], v[2]));
-  const grip = L(sv.hl), hd = L(sv.head).sub(P.root.position).normalize(), fn = L(sv.face).sub(P.root.position).normalize(); if (R) holdRacket(R, grip, hd, fn);
+  const L = (v) => (P.toW3 ? P.toW3(v) : P.root.localToWorld(new Vc(v[0], v[1], v[2])));   // flat cast (flatcast.js): the frame the hands were keyed in
+  const grip = P.isFlat ? P.handWorld('l') : L(sv.hl), hd = L(sv.head).sub(P.root.position).normalize(), fn = L(sv.face).sub(P.root.position).normalize(); if (R) holdRacket(R, grip, hd, fn);
   const svC = serveAt(TH, TH, { hs }), cg = L(svC.hl), ch = L(svC.head).sub(P.root.position).normalize(), contact = cg.clone().addScaledVector(ch, 0.5);
   const toss = (tt) => { const s = serveAt(tt, TH, { hs }); if (!s.toss) return L(s.hr).add(new Vc(0, 0.04, 0)); const u = tt - TH, q = clamp((u + 0.55) / 0.55), h0 = L([s.hr[0], 2.05, s.hr[2]]);
     const p = h0.clone().lerp(contact, q); p.y = 2.05 + 4.0 * (u + 0.55) - 4.9 * (u + 0.55) * (u + 0.55) + (contact.y - 2.75) * q; return p; };
