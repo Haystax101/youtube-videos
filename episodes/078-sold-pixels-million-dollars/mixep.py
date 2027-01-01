@@ -7,7 +7,7 @@ THE HERO SOUND is the PIXEL BLIP: a mouse click (119139 / 678248) and a soft dig
 pixel or block fills, from frame 1 (the first dot, "$1"), growing into a cascade (the hook's flood, the companies' rain of blocks, the map's
 clicks, the auction's bids, the payoff); always band-limited (300-4500 Hz) and kept well under the narration. Around it: the bedroom (room
 tone, the laptop fan, garden birds 851792 and a street far through the window), keyboard typing (546167), a cash counter ticking up (tally
-counter 664698 on tonal counter ticks), the envelope tear (593146) and paper, the kitchen's room tone (473718), a newspaper printing press
+counter 664698 on tonal counter ticks), the envelope handled and the offer slid out (envelope 328676 / 444426) and paper, the kitchen's room tone (473718), a newspaper printing press
 (94713 / 405009) and newspaper rustle (471903), office bustle (534123, a voiceless office loop) and the boss's desk slam (824382), the world
 map's whooshes and click sparks, a playground bed (238549, kept under 1.1 kHz: no clear words), auction gavel bangs (618138), the hacker's
 dark room (computer hum 146951 / 181995), a power-down thunk (breaker 451933, 348249) and a reboot (PC startup 453818, chime 883502), the
@@ -1335,7 +1335,7 @@ def tapfinger(at, g): place(knock(1200, 0.04), at, 0.12 * g)   # a fingertip tap
 # 0.72, "+$1" pops; sparkle 0.17), then the whole block floods in (0.82 .. 1.25, fast taps), then 100 -> 20,000 sold to b0 = 'selling' - 0.06;
 # A0b (b0): pull back: the whole wall filling block by block (20,000 -> 880,000 by 'This' - 0.21), he cheers, fists up 2.95 .. 3.3;
 # A0c (c0 = 'This' - 0.06): THE THUMBNAIL: his amazed face, hands to his cheeks 3.78 .. 4.12, the million lands MIL = 4.15 (sparkle + 0.02), held
-# still 4.3 .. 4.75, then his hands go up 4.8 .. 5.1 (laughs)
+# still 4.3 .. 4.75 (thumbnail 4.6), then his hands drop to the desk edge, drumming, as he laughs (4.78 .. 5.3)
 t0 = dict(selling=W(0, 'selling', 0.33), This=W(0, 'this', 0.7), months=W(0, 'months', 0.92))
 CLK0 = (0.14, 0.36, 0.55, 0.72); B0B = t0['selling'] - 0.06; B0C = t0['This'] - 0.06; MIL = 4.15
 bedroom(0.0, T[1] - 0.02 + X0, 1.0)
@@ -1349,20 +1349,20 @@ flight(B0B, 0.45); cascade(B0B + 0.05, B0C - 0.1, 0.38, 24, 40, 1.3, 1.25, 1.7, 
 hitf('sheets', '435290', 2.95, 0.3, 0.4, 200, 3500, nth=1, pre=0.03)   # fists up
 whoosh(B0C - 0.05, 0.2, 0, 0.4, 3500); cascade(B0C, MIL - 0.05, 0.25, 8, 70, 1.0, 1.6, 1.8, 0.0)   # the thumbnail: the last blocks
 place(ding(1318.5, 0.3, 0.9), MIL, 0.1); sparkle(MIL + 0.02, 0.4)   # $1,000,000 (then held still: only the bed)
-hitf('sheets', '435290', 4.8, 0.25, 0.4, 200, 3500, nth=2, pre=0.03)   # hands up
+for j, q in enumerate((5.02, 5.2, 5.37)): place(knock(rng_f(j, 300, 360), 0.08), q, 0.08 + 0.04 * j); place(thump(140, 0.06), q, 0.06)   # his hands drop to the desk edge, drumming (4.78 ..)
 cue(0.0, 'hook A0a: BEDROOM bed; CLICK + BLIP x4 %s ("+$1" pops, sparkle 0.17); fast taps + BLOCK FLOOD (14 blips) 0.82-1.25, 10 more to %.2f; $ COUNTER (tally 664698 + ticks) 0.82-%.2f; A0b %.2f pull back + WALL CASCADE (24) to %.2f, fists up 2.95; A0c %.2f thumbnail: 8 blips, MILLION ding + sparkle %.2f, still 4.3-4.75' % ('/'.join('%.2f' % q for q in CLK0), B0B, MIL, B0B, B0C - 0.1, B0C, MIL))
 
 # ---- [1] "In two thousand and five, a student in England was about to start university, and he was scared of the debt."
-# A1a (TB(1) - 0.02, crossfade; 2005): the bedroom before the page: he tears the envelope open (pull a + 0.85 .. a + 1.5) and lifts the university
-# offer (a + 1.55 .. a + 2.1), grinning; A1b ('university' - 0.06): closer: the STUDENT LOAN statement with its red DEBT stamp; he slumps on 'scared'
+# A1a (TB(1) - 0.02, crossfade; 2005): the bedroom before the page: the envelope jiggles in his hands (.. a + 0.95), he slides the university offer
+# out (pull a + 0.85 .. a + 1.5) and it unfolds as he lifts it (a + 1.55 .. a + 2.1), grinning; A1b ('university' - 0.06): closer: the STUDENT LOAN statement with its red DEBT stamp; he slumps on 'scared'
 # ('scared' - 0.1 .. + 0.45)
 t1 = dict(university=W(1, 'university', 0.6), scared=W(1, 'scared', 0.83), debt=W(1, 'debt', 0.93))
 A1 = T[1] - 0.02; A1B = t1['university'] - 0.06
 bedroom(A1 - X0, T[2] - 0.04 + X0, 1.0, 12.0); flight(A1, 0.5); chip(T[1] + 0.05, 0.3, 600.0)   # 2005
-envtear(A1 + 0.8, 0.55); letter(A1 + 1.55, 0.45, 0)   # the envelope torn open, the offer lifted out
+envslide(A1 + 0.2, 0.1, 0); envslide(A1 + 0.85, 0.15, 1); letter(A1 + 1.55, 0.45, 0)   # the envelope handled, the offer slid out, unfolded
 whoosh(A1B - 0.05, 0.12, 1, 0.4, 3000); letter(A1B + 0.02, 0.4, 2)   # the loan statement
 hitf('creak', '590171', t1['scared'] + 0.05, 0.22, 0.5, 150, 3000, pre=0.02); place(thump(90, 0.25), WE(1, 'debt', 0.97) + 0.02, 0.3)   # he slumps
-cue(T[1], 'beat 1: A1a BEDROOM; 2005 chip; ENVELOPE TEAR 593146 %.2f, offer out %.2f; A1b %.2f LOAN statement (paper); slump creak %.2f, thump %.2f' % (A1 + 0.8, A1 + 1.55, A1B, t1['scared'] + 0.05, WE(1, 'debt', 0.97) + 0.02))
+cue(T[1], 'beat 1: A1a BEDROOM; 2005 chip; ENVELOPE handled / offer SLID OUT (envelope 328676 / 444426) %.2f, unfolded %.2f; A1b %.2f LOAN statement (paper); slump creak %.2f, thump %.2f' % (A1 + 0.8, A1 + 1.55, A1B, t1['scared'] + 0.05, WE(1, 'debt', 0.97) + 0.02))
 
 # ---- [2] "So he built a web page with a million tiny dots, called pixels, and put them up for sale at a dollar each."
 # A2a (TB(2) - 0.04): over his shoulder: he types (to 'dots' + 0.2); the page builds on the laptop (a + 0.15 .. 'dots' + 0.05), the empty grid sweeps
@@ -1420,6 +1420,7 @@ for j, q in enumerate(np.arange(A5 + 0.15, A5B - 0.1, 0.19)): click78(float(q), 
 cascade(t5['piled'] - 0.05, A5B - 0.1, 0.5, 14, 90, 1.6, 1.0, 1.5, 0.0); cash(t5['piled'], A5B, 0.35, 2000.0, 0.11, 0.05)   # adverts raining in
 hitf('sheets', '435290', t5['another'] - 0.15, 0.2, 0.4, 200, 3500, nth=2, pre=0.03)   # the cheer
 deskslam(S1, 0.45); deskslam(S2, 0.5); blip(LAND5, 0.35, 1, 0.8)   # SLAM (ducked), his block lands, SLAM
+for q in (S1, S2): place(knock(1100, 0.04), q + 0.08, 0.12); place(knock(780, 0.05), q + 0.13, 0.1)   # the papers and the pen pot jump
 cue(T[5], 'beat 5: A5a OFFICE (534123 voiceless office loop, pc fans): workers clicking, ADVERTS RAIN (14 blips) + counter %.2f-%.2f; A5b %.2f boss line %.2f-%.2f ducked: DESK SLAMS 824382 %.2f / %.2f (low), block lands %.2f' % (t5['piled'] - 0.05, A5B - 0.1, A5B, Tbs, Tbs1, S1, S2, LAND5))
 
 # ---- [6] "So why would anyone pay for a tiny square on a student's web page?"
@@ -1458,12 +1459,13 @@ cue(T[7], 'beat 7: B7a MAP (quiet studio): 7 speech-bubble pops %.2f-%.2f, spark
 t8 = dict(selling=W(8, 'selling', 0.08), bag=W(8, 'bag', 0.32), one=W(8, 'one', 0.4), sticker=W(8, 'sticker', 0.44), time=W(8, 'time', 0.55), While=W(8, 'while', 0.66), past=W(8, 'past', 0.89))
 PRESS = t8['sticker'] + 0.22; HAND = t8['time'] + 0.02
 playground(T[8] - 0.02 - X0, T[9] - 0.02 + X0, 1.0); flight(T[8] - 0.02, 0.6)
-for j in range(3): place(knock(rng_f(j, 800, 1000), 0.04), t8['selling'] + 0.05 + 0.12 * j, 0.15)   # tapping the stickers
+hitf('sheets', '435290', t8['selling'] - 0.22, 0.3, 0.45, 200, 3500, nth=1, pre=0.03)   # he shows the bag off ('selling' - 0.25 .. + 0.05)
+coin78(T[8] + 0.02, 0.35, 2)   # the second kid waves his coin
 whoosh(t8['bag'] - 0.06, 0.18, 0, 0.35, 3500); hitf('sheets', '435290', t8['bag'], 0.3, 0.4, 200, 3500, nth=2, pre=0.03)   # snap in, the bag held up
 sticker(PRESS - 0.2, 1.0, 0); sparkle(PRESS + 0.02, 0.3)   # ONE more sticker
 coin78(HAND, 0.9, 1)   # the coin into his hand
 steps(T[8] - 0.2, T[9] + 0.05, 0.22, 0, 8.0); steps(t8['While'] - 0.1, T[9] + 0.05, 0.25, 1, 14.0); whoosh(t8['While'] - 0.1, 0.15, 1, 0.6, 3000)   # the world walks past; pull back
-cue(T[8], 'beat 8: PLAYGROUND (238549 under 1.1 kHz: no clear words): taps %.2f; snap + bag %.2f; STICKER (tape 383869) pressed %.2f; COIN 709261 %.2f; walkers steps, pull back %.2f' % (t8['selling'] + 0.05, t8['bag'], PRESS, HAND, t8['While'] - 0.1))
+cue(T[8], 'beat 8: PLAYGROUND (238549 under 1.1 kHz: no clear words): bag shown %.2f; snap + bag %.2f; STICKER (tape 383869) pressed %.2f; COIN 709261 %.2f; walkers steps, pull back %.2f' % (t8['selling'] - 0.22, t8['bag'], PRESS, HAND, t8['While'] - 0.1))
 
 # ---- [9] "He sold the last thousand pixels in an online auction, for thirty-eight thousand dollars."
 # B9a (TB(9) - 0.02, crossfade): his room: the GOING GONE auction on the wall screen, the gavel tapping in his hand, bids climbing (bids 3 -> 43 from
@@ -1502,10 +1504,10 @@ cue(T[10], 'beat 10: B10a DARK ROOM (pc fans 146951 / 181995, mains hum): TYPING
 
 # ---- [11] "In total he made just over a million dollars. Then he quit university anyway."
 # B11a (TB(11) - 0.02, crossfade; THUMBNAIL): close on his amazed face, the TOTAL racing up beside him ('total' - 0.05 .. 'million' + 0.1), the glow on
-# 'million' .. 'dollars'; B11b ('Then' - 0.04, crossfade): the university's big doors swing open ('Then' - 0.1 .. 'quit' + 0.15), he strides out with his
-# laptop ('Then' + 0.02 .. TB(12) - 0.12, dust 'Then' + 0.25), waving on 'university'
+# 'million' .. 'dollars'; B11b ('Then' - 0.04, crossfade): the university's big doors swing open ('Then' - 0.12 .. 'Then' + 0.35), he strides out with his
+# laptop ('Then' + 0.02 .. TB(12) - 0.12, dust 'Then' + 0.25), waving on 'university' (doors now 'Then' - 0.12 .. + 0.35)
 t11 = dict(total=W(11, 'total', 0.06), million=W(11, 'million', 0.36), dollars=W(11, 'dollars', 0.45), Then=W(11, 'then', 0.62), quit=W(11, 'quit', 0.7), university=W(11, 'university', 0.75))
-TOT = t11['million'] + 0.1; REG = WE(11, 'dollars', 0.55) + 0.03; B11B = t11['Then'] - 0.04; DOOR = t11['Then'] - 0.1
+TOT = t11['million'] + 0.1; REG = WE(11, 'dollars', 0.55) + 0.03; B11B = t11['Then'] - 0.04; DOOR = t11['Then'] - 0.12   # the doors swing open 'Then' - 0.12 .. + 0.35
 bedroom(T[11] - 0.02 - X0, B11B + X0, 0.8, 70.0); flight(T[11] - 0.02, 0.5)
 cash(t11['total'] - 0.05, TOT, 0.5, 1900.0, 0.1, 0.04); cascade(t11['total'], TOT - 0.05, 0.22, 10, 120, 1.4, 1.2, 1.6, 0.0)   # $1,037,100
 place(ding(1318.5, 0.3, 0.8), TOT + 0.02, 0.08); sparkle(TOT + 0.05, 0.3)   # the total lands (no register: its ring would sit on 'he quit')

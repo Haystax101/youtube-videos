@@ -1168,17 +1168,17 @@ def desk(at, g, seed=0): hitn('f81_desk', ('718357', '832636')[seed % 2], at, 0.
 def chair(at, g): hitf('creak', '590171', at, 0.3 * g, 0.4, 150, 3000, pre=0.02); place(knock(180, 0.15), at + 0.15, 0.3 * g)
 
 # ---- [0] HOOK "Try winning a football game by running straight through a marching band. This player did it, with four seconds left."
-# (shots_a.js) A0a (0): a slow-motion flash-forward (story time 33.37 + 0.5 t): low in front of the runner as he splits the row: the IMPACT at
-# 0.36 s (hats and instruments fly); A0b ('running' 1.59): the thumbnail, slow, the trombonist's shocked face; the HIT on 'band' at 2.87 (snap,
+# (shots_a.js) A0a (0): a slow-motion flash-forward (story time 33.47 + 0.5 t): low in front of the runner as he splits the row: the IMPACT at
+# 0.16 s (hats and instruments flying by 0.45); A0b ('running' 1.59): the thumbnail, slowest 2.3-2.75; the HIT on 'band' at 2.86 (snap,
 # camera kick), he goes over backwards (~0.5 s), shako and trombone fly (land ~ +0.9); A0c ('This' 3.44): pull back over the end zone, 0:00.
 # The slow-motion hits are played a touch slower (rate 0.85). The hit at 2.87 keeps to a low body thump on the word 'band'; the honk and the
 # clatter land in the pause after it, as he hits the turf.
-Tburst = 0.36; Tflat0 = 2.87; Tland0 = WE(0, 'band') + 0.03; Tthis = W(0, 'this', 0.62)
+Tburst = 0.16; Tflat0 = 2.86; Tland0 = WE(0, 'band') + 0.03; Tthis = W(0, 'this', 0.62)
 bowl(0.0, T[1] + X0, 1.0, 0.0, 0.6, 0.35)
-cleats(0.0, 1.6, 0.4, '879242', 2.0, 0.8); cleats(1.6, Tflat0, 0.45, '879242', 4.0, 0.9)   # he charges (slow)
+cleats(0.0, 2.3, 0.4, '879242', 2.0, 0.8); cleats(2.3, Tflat0, 0.45, '879242', 4.0, 0.9)   # he charges (slow)
 whoosh(Tburst - 0.08, 0.3, -1, 0.7, 3800); pads(Tburst, 0.5, 0)   # THROUGH the row
 hitn('f81_cymbal', '614389', Tburst + 0.03, 0.32, 1.4, 300, 4500, pre=0.005, r=0.85); snare(Tburst + 0.06, 0.7, 0); brass(Tburst + 0.1, 0.85, 0); bassdrum(Tburst + 0.2, 0.55, 0)
-jostle(Tburst + 0.55, 1.5, 0.3, 0, 0.42)   # hats and instruments tumbling
+jostle(Tburst + 0.35, 1.5, 0.3, 0, 0.42)   # hats and instruments tumbling
 whoosh(T_RUN := W(0, 'running', 0.28), 0.12, 1, 0.5, 3000)   # A0b cut
 tackle(Tflat0, 0.75, 1); place(thump(62, 0.45), Tflat0 + 0.02, 0.9); whoosh(Tflat0 - 0.03, 0.1, 0, 0.3, 3000)   # the HIT on 'band' (low), snap
 honk(Tland0, 0.75, 0.3); place(thump(75, 0.3), Tland0 + 0.05, 0.6); brass(Tland0 + 0.04, 0.75, 1, 0.6); hitn('f81_cymbal', '104220', Tland0 + 0.06, 0.32, 1.0, 300, 4500, pre=0.005)   # he lands flat: HONK, clatter
@@ -1259,7 +1259,7 @@ bowl(T[5] - 0.04 - X0, T[6] + X0, 0.9, 60.0, 0.5, 0.3)
 jostle(T[5] + 0.3, Twait - 0.2, 0.3, 5, 0.38); cleats(T[5], Twait - 0.1, 0.35, '816995', 16.0)   # band running past him, he weaves
 place(ding(1568.0, 0.3, 0.7), W(5, 'alive', 0.14), 0.08)   # the ball glows on 'alive'
 whoosh(A5C - 0.05, 0.12, 1, 0.5, 3000); cleats(A5C, THIT, 0.55, '879242', 18.0)
-slap(Tthr5, 0.85, 6); whoosh(Tthr5 + 0.15, 0.12, -1, 0.35, 3500); pads(32.44, 0.55, 7); bodyfall(32.44 + 0.5, 0.35); catch(32.6, 0.85, 6)   # THROW 5; the kicker flattens the thrower; the runner has it
+slap(Tthr5, 0.85, 6); whoosh(Tthr5 + 0.15, 0.12, -1, 0.35, 3500); pads(32.36, 0.55, 7); bodyfall(32.36 + 0.5, 0.35); catch(32.6, 0.85, 6)   # THROW 5; the kicker flattens the thrower; the runner has it
 whoosh(A5D - 0.05, 0.15, 2, 0.5, 3800)
 pads(THIT, 0.55, 6); brass(THIT + 0.03, 0.8, 2); snare(THIT + 0.05, 0.6, 1); bassdrum(THIT + 0.1, 0.45, 1); cymbal(THIT + 0.08, 0.5, 0, 1.0)   # he SPLITS THE ROW
 place(thump(150, 0.08), 33.95 + 1.3, 0.2); place(thump(150, 0.08), 34.1 + 1.35, 0.18)   # tossed shakos land
@@ -1273,7 +1273,7 @@ place(thump(80, 0.3), TFLAT + 0.5, 0.5); brass(TFLAT + 0.34, 0.45, 1, 0.5)   # h
 brass(TFLAT + 0.88, 0.45, 0, 0.5); place(thump(150, 0.08), TFLAT + 1.05, 0.2)   # the trombone lands, the shako
 hitn('f81_cymbal', '104220', WE(5, 'player') + 0.01, 0.35, 0.8, 300, 4500, pre=0.005); hitf('cheer', '480755', WE(5, 'player') - 0.15, 0.6, 2.0, 150, 3000, pre=0.1)   # the stands erupt
 for j in range(3): place(thump(130, 0.08), 35.2 + 0.35 * j, 0.2)   # the runner hopping over him
-cue(T[5], 'beat 5: A5a the band runs past, ball glows; trombonist line %.2f-%.2f ducked, no cues; A5c %.2f THROW 5 %.2f (slap), the kicker hits the thrower 32.44, CAUGHT 32.6; A5d %.2f SPLITS THE ROW %.2f (pads, brass, snare, bass drum, cymbal); A5e %.2f FLATTENED %.2f: body hit + helmet + low thump + short TROMBONE HONK 722898 (< 1.5 kHz); turf %.2f, trombone lands %.2f, cymbal 104220 + erupt 480755 %.2f' % (TR[0][0] if TR else 0, TR[-1][1] if TR else 0, A5C, Tthr5, A5D, THIT, A5E, TFLAT, TFLAT + 0.5, TFLAT + 0.88, WE(5, 'player')))
+cue(T[5], 'beat 5: A5a the band runs past, ball glows; trombonist line %.2f-%.2f ducked, no cues; A5c %.2f THROW 5 %.2f (slap), the kicker hits the thrower 32.36, CAUGHT 32.6; A5d %.2f SPLITS THE ROW %.2f (pads, brass, snare, bass drum, cymbal); A5e %.2f FLATTENED %.2f: body hit + helmet + low thump + short TROMBONE HONK 722898 (< 1.5 kHz); turf %.2f, trombone lands %.2f, cymbal 104220 + erupt 480755 %.2f' % (TR[0][0] if TR else 0, TR[-1][1] if TR else 0, A5C, Tthr5, A5D, THIT, A5E, TFLAT, TFLAT + 0.5, TFLAT + 0.88, WE(5, 'player')))
 
 # ---- [6] caller "The Bears have won! The Bears have won!"  (shots_b.js) B6a (TB(6) - 0.02, crossfade) the radio booth: he LEAPS on
 # 'Bears' - 0.1 (the chair rolls back over 0.4 s, the desk jolts), hops on 'won' - 0.05 and 'won'#2 - 0.05, snap in on 'won'; B6b ('The'#2 - 0.06)
@@ -1297,14 +1297,14 @@ cue(T[7], 'beat 7: B7 END ZONE after (bowl, cheers): head scratch %.2f; ? POP %.
 
 # ---- [8] "You see, the band never touched the ball. And the referee said that if the runner hadn't scored, he'd have given the touchdown
 # anyway, because the other team's players had run on too."  B8a (TB(8) - 0.02, crossfade, the replay): the glowing ball path draws
-# (TB(8) + 0.08 .. 'ball' + 0.05, glow), green rings pop under the band members on 'never' - 0.05 (+ 0.08 each), chip NO TOUCH; B8b ('And' - 0.04):
+# (TB(8) + 0.08 .. 'And' - 0.2, glow), green rings pop under the band members on 'never' - 0.05 (+ 0.08 each), chip NO TOUCH; B8b ('And' - 0.04):
 # the referee explains, finger up on 'referee'; B8c ("he'd" - 0.04) low: TOUCHDOWN, arms up at 'touchdown' - 0.12, snap in, the crowd up;
 # B8d ('because' - 0.05): the red players who ran on, red rings from 'other' - 0.1 (+ 0.1 each), chip REDS ON THE FIELD
 t8never = W(8, 'never', 0.12); t8ball = W(8, 'ball', 0.2); B8B = W(8, 'and', 0.26) - 0.04; t8ref = W(8, 'referee', 0.29); B8C = W(8, "he'd", 0.55) - 0.04
 sig = W(8, 'touchdown', 0.63) - 0.12; B8D = W(8, 'because', 0.75) - 0.05; t8other = W(8, 'other', 0.79)
 rewind(T[8] - 0.14, 0.55, 0.55, 0)   # into the replay: the tape spools back
 bowl(T[8] - 0.02 - X0, B8C + X0, 0.6, 90.0, 0.3, 0.0)
-place(ding(1175.0, 0.3, 1.4), T[8] + 0.1, 0.06); sparkle(t8ball + 0.05, 0.25, 1760.0)   # the ball path drawing, its glow
+t8glow = W(8, 'and', 0.26) - 0.2; place(ding(1175.0, 0.3, 1.4), T[8] + 0.1, 0.06); sparkle(t8glow, 0.25, 1760.0)   # the ball path drawing, its glow ('And' - 0.2)
 for i in range(3): popfx(t8never - 0.05 + 0.08 * i, 0.2, 620.0 + 50 * i)   # green rings under the band
 chip(t8never - 0.05, 0.15, 700.0)   # NO TOUCH
 whoosh(B8B - 0.05, 0.12, 1, 0.5, 3000); hitf('sheets', '435290', t8ref - 0.2, 0.25, 0.3, 200, 3500, nth=5, pre=0.03)   # finger up
@@ -1314,7 +1314,7 @@ hitf('cheer', '480755', sig + 0.1, 0.3, 1.6, 150, 3000, pre=0.1)   # the crowd u
 whoosh(B8D - 0.05, 0.12, 1, 0.5, 3000); cleats(B8D, T[9], 0.35, '816995', 20.0)   # the reds running on
 for i in range(4): popfx(t8other - 0.1 + 0.1 * i, 0.2, 480.0 + 40 * i)   # red rings
 chip(t8other - 0.1, 0.15, 560.0)   # REDS ON THE FIELD
-cue(T[8], 'beat 8: B8a REPLAY rewind 423874 %.2f, path glow %.2f, green rings + NO TOUCH chip %.2f; B8b %.2f finger up %.2f; B8c %.2f TOUCHDOWN arms up %.2f (cheer 480755; whistle 218318 in the gap after anyway); B8d %.2f reds running on, red rings + chip %.2f' % (T[8] - 0.14, t8ball + 0.05, t8never - 0.05, B8B, t8ref - 0.2, B8C, sig, B8D, t8other - 0.1))
+cue(T[8], 'beat 8: B8a REPLAY rewind 423874 %.2f, path glow %.2f, green rings + NO TOUCH chip %.2f; B8b %.2f finger up %.2f; B8c %.2f TOUCHDOWN arms up %.2f (cheer 480755; whistle 218318 in the gap after anyway); B8d %.2f reds running on, red rings + chip %.2f' % (T[8] - 0.14, t8glow, t8never - 0.05, B8B, t8ref - 0.2, B8C, sig, B8D, t8other - 0.1))
 
 # ---- [9] "It's like celebrating a goal before the ball goes in, and then standing in your own net."  B9a (TB(9) - 0.02, crossfade) the park
 # pitch: a footballer celebrates, arms up, walking back to his goal (chip TOO EARLY from 'celebrating'); B9b ('and' - 0.04): he stands in his own

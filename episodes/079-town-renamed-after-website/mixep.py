@@ -1330,23 +1330,24 @@ for j in range(4): brush(0.9 + j * 0.2875 + 0.03, 0.36 * rng_f(j, 0.8, 1.0), 0.2
 sparkle(2.08, 0.3)
 ladder(A0B - 0.05, 0.3, 1); whoosh(A0B + 0.02, 0.1, 1, 0.4, 3000)   # he turns, brush up to the lens
 whoosh(HOLD1 + 0.05, 0.22, 0, 0.9, 3500); moo(HOLD1 + 0.3, 0.16, '437948', 1)   # the pull-back to the whole sign and the valley, a cow far off
-paperslide(t0['paid'] - 0.1, 0.35); chequeslap(Tto + 0.02, 0.4); sparkle(Tto + 0.05, 0.3)   # the cheque slides in
-cue(0.0, 'hook A0a: VALLEY bed (countryside 514550/665159, wind, birds, cows far); LADDER CREAK 693245 0.02, BRUSH STROKES (332572/415518/86112) paint out WAY 0.03-0.78, .COM x4 0.93-1.79, sparkle 2.08; A0b %.2f ladder + turn; pull back %.2f (soft whoosh, far moo 437948); CHEQUE slide 46625 %.2f + slap %.2f' % (A0B, HOLD1, t0['paid'] - 0.1, Tto + 0.02))
+paperslide(t0['paid'] - 0.1, 0.35); sparkle(t0['paid'] + 0.32, 0.18); chequeslap(Tto + 0.02, 0.4)   # the cheque slides in (sparkle fx 'paid' + 0.32)
+cue(0.0, 'hook A0a: VALLEY bed (countryside 514550/665159, wind, birds, cows far); LADDER CREAK 693245 0.02, BRUSH STROKES (332572/415518/86112) paint out WAY 0.03-0.78, .COM x4 0.93-1.79, sparkle 2.08; A0b %.2f ladder + turn; pull back %.2f (soft whoosh, far moo 437948); CHEQUE slide 46625 %.2f, sparkle %.2f, slap %.2f' % (A0B, HOLD1, t0['paid'] - 0.1, t0['paid'] + 0.32, Tto + 0.02))
 
 # ---- [1] "In nineteen ninety-nine, a brand new website called Half dot com wanted to be famous, fast."
-# A1a (TB(1) - 0.02, crossfade; chip 1999): over his shoulder at the CRT; he types, spins his chair round on 'brand' (brand - 0.35 .. + 0.15), lifts
-# the tiny AD BUDGET jar (brand + 0.2 .. + 0.55) and shakes it; A1b ('Half' - 0.06): at the whiteboard GET FAMOUS FAST! is written (b + 0.05 ..
+# A1a (TB(1) - 0.02, crossfade; chip 1999): over his shoulder at the CRT; he types, grabs the tiny AD BUDGET jar ('brand' - 0.9 .. - 0.58), spins his
+# chair round on 'brand' (- 0.3 .. + 0.2) and shakes the jar (+ 0.15 .. + 0.4, rattling on); A1b ('Half' - 0.072): at the whiteboard GET FAMOUS FAST! is written (b + 0.05 ..
 # 'fast' - 0.08), underlined on 'fast' (.. + 0.3), he turns to us (fast + 0.3 .. + 0.6)
 t1 = dict(brand=W(1, 'brand', 0.25), Half=W(1, 'half', 0.48), famous=W(1, 'famous', 0.77), fast=W(1, 'fast', 0.88))
-A1 = T[1] - 0.02; A1B = t1['Half'] - 0.06; SPIN0 = t1['brand'] - 0.35; JAR = t1['brand'] + 0.2
+A1 = T[1] - 0.02; A1B = t1['Half'] - 0.072; SPIN0 = t1['brand'] - 0.3; GRAB = t1['brand'] - 0.9; JAR = t1['brand'] + 0.15
 office99(A1 - X0, T[2] - 0.04 + X0, 1.0); flight(A1, 0.5); chip(T[1] + 0.02, 0.3, 600.0)   # 1999
 modem(A1 + 0.05, 0.32, 0.9)   # the dial-up modem connecting (short, low)
-keys99(A1 + 0.1, SPIN0 + 0.05, 0.35)   # typing
+keys99(A1 + 0.1, GRAB + 0.05, 0.35); keys99(GRAB + 0.05, SPIN0 + 0.05, 0.18, 14.0)   # typing (one hand after he grabs the jar)
+place(knock(980, 0.04), GRAB + 0.3, 0.18); coins(GRAB + 0.32, 0.25, 2)   # the jar picked up off the desk
 hitf('creak', '590171', SPIN0 + 0.05, 0.25, 0.5, 150, 3000, pre=0.02); whoosh(SPIN0 + 0.15, 0.12, 1, 0.4, 3000)   # the chair swivels round
-coins(JAR + 0.15, 0.6, 0); coins(JAR + 0.45, 0.45, 1)   # the AD BUDGET jar shaken (a few coins)
+coins(JAR + 0.02, 0.6, 0); coins(JAR + 0.3, 0.45, 1)   # the AD BUDGET jar shaken (a few coins)
 for j in range(6): place(squeak(rng_f(j, 1500, 1900), rng_f(j + 9, 0.14, 0.22), rng_f(j + 3, -0.15, 0.2)), A1B + 0.15 + j * (t1['fast'] - A1B - 0.3) / 6, 0.045)   # the marker writing
 place(squeak(1650.0, 0.28, 0.25), t1['fast'] + 0.02, 0.06); whoosh(t1['fast'] + 0.3, 0.12, 1, 0.4, 3000)   # the underline, he turns
-cue(T[1], 'beat 1: A1a 1999 OFFICE (CRT hum 784207, pc fans, room): 1999 chip; DIAL-UP 546450 %.2f (0.9 s, low); KEYBOARD 546167 to %.2f; CHAIR swivel %.2f; JAR coins 336481 %.2f; A1b %.2f MARKER squeaks x6, underline %.2f' % (A1 + 0.05, SPIN0 + 0.05, SPIN0 + 0.05, JAR + 0.15, A1B, t1['fast'] + 0.02))
+cue(T[1], 'beat 1: A1a 1999 OFFICE (CRT hum 784207, pc fans, room): 1999 chip; DIAL-UP 546450 %.2f (0.9 s, low); KEYBOARD 546167 to %.2f; CHAIR swivel %.2f; JAR grabbed %.2f, coins 336481 %.2f; A1b %.2f MARKER squeaks x6, underline %.2f' % (A1 + 0.05, SPIN0 + 0.05, SPIN0 + 0.05, GRAB + 0.3, JAR + 0.02, A1B, t1['fast'] + 0.02))
 
 # ---- [2] "Its boss found a tiny farming town in Oregon called Halfway, with fewer than four hundred people."
 # A2a (TB(2) - 0.04): at the wall map his finger slides west ('tiny' .. 'Oregon' - 0.05), the pin drops on 'Oregon' (- 0.05 .. + 0.12; impact fx
@@ -1355,12 +1356,12 @@ cue(T[1], 'beat 1: A1a 1999 OFFICE (CRT hum 784207, pc fans, room): 1999 chip; D
 t2 = dict(tiny=W(2, 'tiny', 0.17), Oregon=W(2, 'oregon', 0.4), Halfway=W(2, 'halfway', 0.53), fewer=W(2, 'fewer', 0.72), people=W(2, 'people', 0.9))
 A2 = T[2] - 0.04; A2B = t2['Halfway'] - 0.06; PIN = t2['Oregon'] + 0.04
 office99(A2 - X0, A2B + X0, 0.9, 10.0)
-hitf('f0_paper', '46625', t2['tiny'], 0.3, 1.0, 300, 3500, nth=1, pre=0.05)   # his finger sliding across the paper map
+hitf('f0_paper', '46625', A2 + 0.15, 0.3, 1.0, 300, 3500, nth=1, pre=0.05); hitf('f0_paper', '46625', A2 + 1.1, 0.22, 0.8, 300, 3500, nth=3, pre=0.05)   # his finger sliding across the paper map (from a + 0.15)
 place(knock(760, 0.05), PIN - 0.02, 0.35); place(thump(120, 0.08), PIN - 0.02, 0.35); popfx(PIN + 0.02, 0.4, 540.0)   # the pin: HALFWAY, OREGON
 flight(A2B, 0.5); valley(A2B - X0, T[3] - 0.04 + X0, 1.0, 20.0, 1.0)
 moo(WE(2, 'halfway', 0.6) + 0.05, 0.4, '437948', 0); pickup(A2B, T[3] + 0.1, 0.24, 18.5)   # cows, the pickup driving in
 popfx(t2['fewer'] - 0.25, 0.3, 600.0); counter(t2['fewer'] - 0.2, t2['people'] + 0.05, 0.4, 1800.0)   # POP. 0 .. 337
-cue(T[2], 'beat 2: A2a office: finger on the MAP (paper 46625) %.2f; PIN %.2f; A2b %.2f VALLEY: MOO 437948 %.2f, PICKUP 406498 driving in %.2f-%.2f; POP. card %.2f + counter to %.2f' % (t2['tiny'], PIN, A2B, WE(2, 'halfway', 0.6) + 0.05, A2B, T[3] + 0.1, t2['fewer'] - 0.25, t2['people'] + 0.05))
+cue(T[2], 'beat 2: A2a office: finger on the MAP (paper 46625) %.2f; PIN %.2f; A2b %.2f VALLEY: MOO 437948 %.2f, PICKUP 406498 driving in %.2f-%.2f; POP. card %.2f + counter to %.2f' % (A2 + 0.15, PIN, A2B, WE(2, 'halfway', 0.6) + 0.05, A2B, T[3] + 0.1, t2['fewer'] - 0.25, t2['people'] + 0.05))
 
 # ---- [3] "He made the town an offer. / Become America's first dot com city!" (boss 14.96-16.90: ducked, no cues)
 # A3 (TB(3) - 0.04, crossfade): wide from the back of the hall: he walks across the front (a - 0.4 .. 'offer' + 0.1); snap zoom 'Become' - 0.12
@@ -1374,13 +1375,13 @@ hitf('f9x_hall', '452483', Tbo1 + 0.02, 0.4, 0.9, 100, 900, pre=0.05)   # after 
 cue(T[3], 'beat 3: A3 TOWN HALL murmur 453906 + 452483 (under 900 Hz): steps %.2f-%.2f; snap %.2f; boss line %.2f-%.2f ducked, no cues; murmur swell %.2f' % (A3, ARR, SNAP3, Tbo, Tbo1, Tbo1 + 0.02))
 
 # ---- [4] "The town said yes. It got over a hundred thousand dollars, and twenty computers for the school."
-# A4a (TB(4) - 0.04): reverse angle, every hand goes up on 'yes' (- 0.25 .. + 0.1), YES! pops (+ impact fx 'yes' + 0.05); A4b ('over' - 0.06): he
+# A4a (TB(4) - 0.04): reverse angle, every hand goes up on 'yes' (- 0.5 .. + 0.25), YES! pops (+ impact fx 'yes' + 0.05); A4b ('over' - 0.06): he
 # hands the mayor the $100,000 cheque (b .. b + 0.45), sparkle 'dollars' - 0.05; A4c ('and' - 0.06, crossfade): the school: the delivery man carries
 # a crate to the stack (x8 .. x20 from c to 'school'), the kids cheer on the porch from 'twenty', dust on 'school' - 0.05
 t4 = dict(yes=W(4, 'yes', 0.12), over=W(4, 'over', 0.3), dollars=W(4, 'dollars', 0.54), And=W(4, 'and', 0.64), twenty=W(4, 'twenty', 0.68), school=W(4, 'school', 0.93))
 A4 = T[4] - 0.04; A4B = t4['over'] - 0.06; A4C = t4['And'] - 0.06; Tsch = WE(4, 'school', 0.97)
 townhall(A4 - X0, A4C + X0, 0.9, 15.0)
-hitf('sheets', '435290', t4['yes'] - 0.25, 0.3, 0.6, 200, 3000, nth=1, pre=0.05); hitf('sheets', '435290', t4['yes'] - 0.15, 0.2, 0.5, 200, 3000, nth=3, pre=0.05)   # hands up
+hitf('sheets', '435290', t4['yes'] - 0.5, 0.3, 0.6, 200, 3000, nth=1, pre=0.05); hitf('sheets', '435290', t4['yes'] - 0.3, 0.2, 0.6, 200, 3000, nth=3, pre=0.05)   # hands up
 popfx(t4['yes'] + 0.02, 0.4, 600.0); place(thump(90, 0.2), t4['yes'] + 0.05, 0.25); hooray(WE(4, 'yes', 0.18) + 0.02, 0.6, 1.0)   # YES! and a small cheer
 paperslide(A4B, 0.55); sparkle(t4['dollars'] - 0.05, 0.2)   # the $100,000 cheque handed over
 flight(A4C, 0.45); school99(A4C - X0, T[5] - 0.04 + X0, 1.0)
@@ -1390,11 +1391,12 @@ _cr = [A4C + 0.01 * i for i in range(1, int((t4['school'] - A4C) / 0.01)) if _n2
 for j, q in enumerate(_cr[::2]): boxdown(q, 0.3 * rng_f(j, 0.75, 1.0), j)   # crates landing on the stack (every other one of x8 .. x20)
 boxpack(t4['school'] - 0.05, 0.5, 5)   # his crate set down (dust)
 kidscheer(t4['twenty'] + 0.05, 0.22, 1.2, 1); kidscheer(Tsch + 0.02, 0.45, 0.9); schoolbell(Tsch + 0.02, 0.5, 0.45)   # the kids cheering, the school bell
-cue(T[4], 'beat 4: A4a TOWN HALL: HANDS UP rustle %.2f, YES! pop %.2f, CHEER 480755 %.2f; A4b %.2f CHEQUE 46625, sparkle; A4c %.2f SCHOOL: steps, %d CRATE thuds (cardboard 334216) %.2f-%.2f + his crate %.2f; STUDENTS 736924 %.2f (low) / %.2f, SCHOOL BELL 378394 %.2f' % (t4['yes'] - 0.25, t4['yes'] + 0.02, WE(4, 'yes', 0.18) + 0.02, A4B, A4C, len(_cr[::2]), _cr[0] if _cr else 0, _cr[-1] if _cr else 0, t4['school'] - 0.05, t4['twenty'] + 0.05, Tsch + 0.02, Tsch + 0.02))
+cue(T[4], 'beat 4: A4a TOWN HALL: HANDS UP rustle %.2f, YES! pop %.2f, CHEER 480755 %.2f; A4b %.2f CHEQUE 46625, sparkle; A4c %.2f SCHOOL: steps, %d CRATE thuds (cardboard 334216) %.2f-%.2f + his crate %.2f; STUDENTS 736924 %.2f (low) / %.2f, SCHOOL BELL 378394 %.2f' % (t4['yes'] - 0.5, t4['yes'] + 0.02, WE(4, 'yes', 0.18) + 0.02, A4B, A4C, len(_cr[::2]), _cr[0] if _cr else 0, _cr[-1] if _cr else 0, t4['school'] - 0.05, t4['twenty'] + 0.05, Tsch + 0.02, Tsch + 0.02))
 
 # ---- [5] "New signs went up on the road into town. / Well, I never. We're a website now!" (farmer 23.56-26.16: ducked; only his tractor)
 # A5a (TB(5) - 0.04, crossfade): two townsfolk lift the new board onto its posts (a + 0.15 .. 'up' + 0.05), it clunks home on 'up' (dust 'up' + 0.06),
-# the pickup far off on the road; A5b ('Well' - 0.1): the farmer's tractor rolls up (b - 0.6 .. b + 0.45, exhaust puff b + 0.4) and idles
+# the pickup far off on the road; A5b ('Well' - 0.1): the farmer's tractor rolls up (b - 0.9 .. b + 0.9, exhaust puff b + 0.9: inside his line, so no
+# cue) and idles
 t5 = dict(up=W(5, 'up', 0.15), Well=W(5, 'well', 0.41))
 Tfa = FA[0][0] if FA else t5['Well']; Tfa1 = FA[-1][1] if FA else Tfa + 2.6
 A5 = T[5] - 0.04; A5B = t5['Well'] - 0.1; HOME = t5['up'] + 0.05
@@ -1403,19 +1405,20 @@ hitf('creak', '590171', A5 + 0.2, 0.2, 0.6, 150, 2500, pre=0.02); hitf('creak', 
 hammerhit(HOME, 0.3, 0); place(thump(95, 0.25), HOME, 0.45); place(knock(260, 0.15), HOME, 0.3)   # it clunks home onto its posts (kept low: on 'up')
 hammerhit(WE(5, 'road', 0.23) + 0.01, 0.2, 1)   # a nail knocked in (in the gap after 'road')
 pickup(A5, A5B, 0.14, 12.0)   # the pickup far off on the road
-tractor(A5B - 0.5, T[6] - 0.02 + X0, 0.32, 8.0); place(thump(60, 0.3), A5B + 0.4, 0.2)   # the tractor rolls up and idles (low, ducked under the farmer)
+tractor(A5B - 0.9, T[6] - 0.02 + X0, 0.32, 8.0)   # the tractor rolls up and idles (low, ducked under the farmer)
 moo(Tfa1 + 0.04, 0.2, '163727', 0, 0.5)   # a cow answers
 cue(T[5], 'beat 5: A5a VALLEY ROAD: board lifted (creaks 590171/455851) %.2f, CLUNK HOME (hammer 707525 + thump) %.2f, a nail %.2f, PICKUP far; A5b %.2f TRACTOR 637884 rolls up + idles (under the farmer %.2f-%.2f, ducked, no cues); moo 163727 %.2f' % (A5 + 0.2, HOME, WE(5, 'road', 0.23) + 0.01, A5B, Tfa, Tfa1, Tfa1 + 0.04))
 
 # ---- [6] "So why would a website pay a whole town to change its name?"
-# B6 (TB(6) - 0.02, crossfade): the new sign; THE FARMER under it (his tractor still idling beside him) scratches his head ('website' - 0.25 ..
-# 'name' + 0.3), looks up at it on 'town'; "?" on 'why' + 0.02
+# B6 (TB(6) - 0.02, crossfade): the new sign; THE FARMER under it (his tractor still idling beside him) turns to us (a + 0.05 .. 'website'),
+# scratches his head ('website' - 0.2 .. 'town', fast), throws his arms out in shock on 'town' (- 0.15 .. + 0.12), shakes his head on 'name'; "?" on 'why' + 0.02
 t6 = dict(why=W(6, 'why', 0.07), website=W(6, 'website', 0.22), town=W(6, 'town', 0.55), name=W(6, 'name', 0.83))
 A6 = T[6] - 0.02
 valley(A6 - X0, T[7] - 0.02 + X0, 0.9, 55.0, 0.6); tractor(A6 - X0, T[7] - 0.02 + X0, 0.26, 12.0)
 qpop(t6['why'] + 0.02, 0.7)
-for j in range(4): hitf('sheets', '435290', t6['website'] + 0.05 + j * 0.55, 0.1, 0.35, 300, 3000, nth=2 + j, pre=0.03)   # the head scratch (hat and hair)
-cue(T[6], 'beat 6: B6 VALLEY under the new sign (tractor idling low): "?" pop %.2f; head scratch x4 %.2f-%.2f' % (t6['why'] + 0.02, t6['website'] + 0.05, t6['website'] + 1.7))
+for j in range(3): hitf('sheets', '435290', t6['website'] - 0.1 + j * 0.24, 0.1, 0.22, 300, 3000, nth=2 + j, pre=0.03)   # the head scratch (hat and hair)
+hitf('sheets', '435290', t6['town'] - 0.15, 0.22, 0.4, 200, 3000, nth=1, pre=0.03)   # arms out in shock (jacket)
+cue(T[6], 'beat 6: B6 VALLEY under the new sign (tractor idling low): "?" pop %.2f; head scratch x3 %.2f-%.2f, arms out %.2f' % (t6['why'] + 0.02, t6['website'] - 0.1, t6['website'] + 0.38, t6['town'] - 0.15))
 
 # ---- [7] "You see, newspapers and TV shows everywhere told the story, and every single one said the website's name, for free."
 # B7a (TB(7) - 0.02, crossfade): a city street kiosk: the seller snaps the paper open to the lens on 'newspapers' (- 0.2 .. + 0.08); B7b ('shows' - 0.02,
@@ -1424,13 +1427,14 @@ cue(T[6], 'beat 6: B6 VALLEY under the new sign (tractor idling low): "?" pop %.
 t7 = dict(newspapers=W(7, 'newspapers', 0.07), shows=W(7, 'shows', 0.23), everywhere=W(7, 'everywhere', 0.3), every=W(7, 'every', 0.58), one=W(7, 'one', 0.69), free=W(7, 'free', 0.93))
 A7 = T[7] - 0.02; A7B = t7['shows'] - 0.02; A7C = t7['every'] - 0.02; Tfree = WE(7, 'free', 0.98)
 street79(A7 - X0, A7B + X0, 0.8, 60.0); presses(A7 - X0, A7B + X0, 0.35); flight(A7, 0.5)   # the street kiosk, the presses rolling behind
-hitf('newspaper', -1, t7['newspapers'] - 0.05, 0.45, 0.5, 250, 4500, pre=0.03)   # the paper snapped open to the lens
+hitf('newspaper', -1, t7['newspapers'] - 0.05, 0.45, 0.5, 250, 4500, pre=0.03); hitf('newspaper', -1, W(7, 'tv', 0.18) - 0.08, 0.18, 0.3, 300, 4000, nth=2, pre=0.02)   # the paper snapped open, shaken on 'TV'
+pickup(A7, A7B, 0.16, 20.4)   # a car passing down the street behind the kiosk
 tvsting(A7B, 0.7); newsroom(A7B - X0, T[8] - 0.02 + X0, 1.0)   # the TV news studio (sting: no music)
 counter(A7B + 0.1, A7C, 0.25, 1700.0)   # the counter on the studio screen, starting
 whoosh(A7C - 0.1, 0.25, 0, 0.9, 3500)   # crane back and up
 for j in range(6): crton(A7C + 0.05 + j * (t7['one'] + 0.25 - A7C) / 6, 0.4 * rng_f(j, 0.7, 1.0))   # every monitor on the wall clicks on
 counter(A7C + 0.1, Tfree, 0.45, 1800.0); till(Tfree + 0.03, 0.5); sparkle(t7['free'] + 0.02, 0.3)   # the FREE ADVERTS counter races, flashes on 'free'
-cue(T[7], 'beat 7: B7a STREET KIOSK (street + NEWSPAPER PRESSES 94713/405009 low): paper snap %.2f; B7b %.2f TV STING (whoosh, low hit, CRT on 616850; no music), NEWSROOM (studio 329550 + CRT hum); B7c %.2f crane back, 6 monitors on, FREE ADVERTS counter to %.2f, REGISTER 108278 %.2f' % (t7['newspapers'] - 0.05, A7B, A7C, Tfree, Tfree + 0.03))
+cue(T[7], 'beat 7: B7a STREET KIOSK (street + NEWSPAPER PRESSES 94713/405009 low): paper snap %.2f, a car passing; B7b %.2f TV STING (whoosh, low hit, CRT on 616850; no music), NEWSROOM (studio 329550 + CRT hum); B7c %.2f crane back, 6 monitors on, FREE ADVERTS counter to %.2f, REGISTER 108278 %.2f' % (t7['newspapers'] - 0.05, A7B, A7C, Tfree, Tfree + 0.03))
 
 # ---- [8] "It's like paying your friend to wear your shop's name on his forehead, then waiting for everyone to ask why."
 # B8a (TB(8) - 0.02, crossfade): outside TOM'S SHOES: the owner hands his friend a banknote (GIVE = 'paying' + 0.2, TAKE = GIVE + 0.18, sparkle TAKE +
@@ -1439,14 +1443,16 @@ cue(T[7], 'beat 7: B7a STREET KIOSK (street + NEWSPAPER PRESSES 94713/405009 low
 t8 = dict(paying=W(8, 'paying', 0.07), forehead=W(8, 'forehead', 0.5), then=W(8, 'then', 0.63), everyone=W(8, 'everyone', 0.78), ask=W(8, 'ask', 0.88))
 A8 = T[8] - 0.02; A8B = t8['then'] - 0.02; GIVE = t8['paying'] + 0.2; TAKE = GIVE + 0.18
 street79(A8 - X0, T[9] - 0.02 + X0, 1.0); flight(A8, 0.5)
-notes(GIVE - 0.05, 0.7, 1); sparkle(TAKE + 0.02, 0.18)   # the banknote changes hands
+steps(A8 - 0.1, A8 + 3.0, 0.08, 1, 40.0)   # a passer-by strolls along the shop windows behind them
+notes(GIVE - 0.05, 0.7, 1); sparkle(TAKE + 0.02, 0.18); notes(TAKE + 0.8, 0.5, 2)   # the banknote changes hands, into his pocket
 whoosh(t8['forehead'] - 0.36, 0.2, 0, 0.35, 3500)   # snap in on the forehead
 for j in range(3): place(knock(720 + 30 * j, 0.04), t8['forehead'] + 0.065 + j * 0.262, 0.12)   # he taps it (finger on forehead)
+hitf('sheets', '435290', t8['forehead'] + 0.22, 0.15, 0.3, 300, 3000, nth=4, pre=0.03)   # ta-da, arm out
 steps(A8B, T[9] - 0.02, 0.35, 0, 12.0)   # he strolls down the sidewalk
-for j in range(3): hitf('footsteps_hard', 0, t8['everyone'] - 0.1 + 0.11 * j, 0.15, 0.25, 100, 3500, nth=j + 2, pre=0.02)   # the passers-by turn
+for j, q in enumerate((t8['then'] + 0.05, t8['everyone'] + 0.01, t8['everyone'] + 0.12)): hitf('footsteps_hard', 0, q, 0.15, 0.25, 100, 3500, nth=j + 2, pre=0.02)   # the passers-by turn
 hitf('f1_walla', '834339', t8['ask'] - 0.15, 0.3, 0.8, 100, 900, pre=0.05)
 for j in range(3): qpop(t8['ask'] + 0.02 + 0.07 * j, 0.35)   # "?" x3
-cue(T[8], 'beat 8: B8a STREET (805343 + walla 834339 under 900 Hz): BANKNOTE %.2f, snap in %.2f, forehead taps %.2f; B8b %.2f walking, passers turn %.2f, "?" x3 %.2f' % (GIVE - 0.05, t8['forehead'] - 0.36, t8['forehead'] + 0.065, A8B, t8['everyone'] - 0.1, t8['ask'] + 0.02))
+cue(T[8], 'beat 8: B8a STREET (805343 + walla 834339 under 900 Hz): BANKNOTE %.2f, snap in %.2f, forehead taps %.2f; B8b %.2f walking, passers turn %.2f / %.2f, "?" x3 %.2f' % (GIVE - 0.05, t8['forehead'] - 0.36, t8['forehead'] + 0.065, A8B, t8['then'] + 0.05, t8['everyone'] + 0.01, t8['ask'] + 0.02))
 
 # ---- [9] "Six months later, a much bigger company bought Half dot com, for over three hundred million dollars. And the town's name never legally changed at all."
 # B9a (TB(9) - 0.02, crossfade; chip SIX MONTHS LATER): the giant glass tower: crane up from the plaza walkers to the crown ('company' + 0.2);
@@ -1460,22 +1466,25 @@ street79(A9 - X0, A9B + X0, 0.5, 90.0); lobby(A9 - X0, A9C + X0, 0.9); flight(A9
 steps(A9, A9B, 0.15, 1, 30.0); whoosh(A9 + 0.3, 0.12, 0, 1.2, 3000); whoosh(t9['company'] - 0.2, 0.1, 1, 0.5, 3000)   # walkers; crane up the tower
 hitf('f0_paper', '46625', A9B + 0.05, 0.4, 0.5, 250, 4500, nth=2, pre=0.03)   # the giant cheque lifted
 counter(t9['over'] - 0.05, t9['million'] + 0.15, 0.5, 1700.0)   # $300,000,000+ rolling up
-rstamp(SOLD, 0.5); hitH('impact', -1, SOLD + 0.01, 0.22, 0.5, 50, 2000, sec=2.5, wet=0.4)   # SOLD (on 'dollars': kept low and mostly a low thud)
+rstamp(SOLD, 0.5); hitH('impact', -1, SOLD + 0.01, 0.22, 0.5, 50, 2000, sec=2.5, wet=0.4)   # SOLD (on 'dollars': kept low and mostly a low thud; the camera kicks)
+hitf('f0_paper', '46625', SOLD + 0.35, 0.22, 0.4, 250, 4000, nth=3, pre=0.02); steps(A9B, A9C, 0.08, 0, 50.0)   # he swings the cheque round; walkers behind
 flight(A9C, 0.45); records(A9C - X0, T[10] - 0.02 + X0, 1.0)
 lawbook(A9C - 0.02, 0.3); pageturn(A9C + 0.1, 0.5, 0)   # the state law book set down hard, its page turned
 place(squeak(1500.0, 0.42, 0.1), t9['never'] + 0.02, 0.035)   # the red ring drawn round HALFWAY
-for j in range(3): place(knock(640 + 20 * j, 0.05), t9['legally'] + 0.02 + j * 0.349, 0.1)   # she taps HALFWAY in the book
+for j in range(2): place(knock(640 + 20 * j, 0.05), t9['legally'] + 0.02 + j * 0.349, 0.1)   # she taps HALFWAY in the book
+hitf('sheets', '435290', t9['legally'] + 0.25, 0.12, 0.3, 300, 3000, nth=5, pre=0.03); hitf('sheets', '435290', WE(9, 'all', 0.98) - 0.2, 0.15, 0.35, 300, 3000, nth=6, pre=0.03)   # points at the map; hands out
 sparkle(t9['never'] + 0.5, 0.18)
 cue(T[9], 'beat 9: B9a PLAZA + GLASS TOWER (lobby 549926, 635598 under 700 Hz): SIX MONTHS chip; crane up %.2f; B9b %.2f CHEQUE lifted, counter to %.2f, SOLD STAMP 470710 %.2f; B9c %.2f RECORDS ROOM: LAW BOOK 824382 %.2f, page 215743 %.2f, ring squeak %.2f, taps %.2f' % (A9 + 0.3, A9B, t9['million'] + 0.15, SOLD, A9C, A9C - 0.02, A9C + 0.1, t9['never'] + 0.02, t9['legally'] + 0.02))
 
 # ---- [10] CTA "Would you rename your town for a website?"  B10 (TB(10) - 0.02, crossfade; chip WOULD YOU RENAME YOURS?): the painter on his ladder
-# at the sign, brush raised by his shoulder, a little flourish ('rename' - 0.2 .. 'town' + 0.45, sparkle 'rename' + 0.05), a shrug, a grin to us
+# at the sign, the brush flourished in the air (from a, fading 'town' .. + 0.3), sparkle 'rename' + 0.05, the paint-tin shrug on 'town' (- 0.1 .. + 0.25)
 t10 = dict(Would=W(10, 'would', 0.0), rename=W(10, 'rename', 0.2), town=W(10, 'town', 0.45)); Tend = WE(10, 'website', 0.9)
 valley(T[10] - 0.02 - X0, D_ + 0.2, 0.9, 80.0, 0.6); flight(T[10] - 0.02, 0.4)
 ladder(T[10] - 0.16, 0.3, 4); chip(t10['Would'] - 0.02, 0.2, 560.0)   # the ladder creak in the gap before 'Would'
-strokes(t10['rename'] - 0.1, t10['town'] + 0.3, 0.3, 3, 30); sparkle(t10['rename'] + 0.05, 0.18)   # the brush flourish (the hero sound, last time)
+strokes(t10['Would'] + 0.15, t10['town'] - 0.05, 0.28, 3, 30); sparkle(t10['rename'] + 0.05, 0.18)   # the brush flourish (the hero sound, last time)
+place(clink(1300.0, 0.3), t10['town'] + 0.05, 0.08); place(knock(500, 0.06), t10['town'] + 0.06, 0.12)   # the paint tin's handle on the shrug
 moo(Tend + 0.05, 0.18, '437948', 2, 0.6); finalding(Tend + 0.03, 0.6)
-cue(T[10], 'beat 10: B10 VALLEY: LADDER %.2f, chip; BRUSH flourish x3 %.2f-%.2f; far moo + FINAL DING %.2f' % (T[10] - 0.16, t10['rename'] - 0.1, t10['town'] + 0.3, Tend + 0.03))
+cue(T[10], 'beat 10: B10 VALLEY: LADDER %.2f, chip; BRUSH flourish x3 %.2f-%.2f, tin shrug; far moo + FINAL DING %.2f' % (T[10] - 0.16, t10['Would'] + 0.15, t10['town'] - 0.05, Tend + 0.03))
 
 # ---- per-beat trims (dB)
 TRIM = {0: 0.0, 1: 0.5, 2: -1.0, 3: 2.0, 4: -0.5, 5: 0.5, 6: 0.0, 7: -0.5, 8: 0.5, 9: 0.0, 10: 0.0}
