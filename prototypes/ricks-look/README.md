@@ -212,6 +212,21 @@ All are CC0 in `sfx-v1`, but what is audible in them is a problem (each one's Fr
 Use instead: `crowd:264377` (football-match extras) and `cheer:678541` / `cheer:480755` for cheering; `tavern:651364` for chatter, slowed, muffled and layered so no words come through (`murmur` in 045's
 `mixep.py`, `stadium` in 048's).
 
+## Movement with weight (every new Short since 1 Jan 2027)
+`weight.js` gives the stick figures weight. george picked it from a before and after clip: `prototypes/weight-timing/` (`shots.js`, function `after`, is the worked example;
+function `before` is what not to do). Everything is a pure function of time, so frames still render in any order.
+- **Anyone who walks, slides, runs or turns** gets one line straight after `place()` or `walkTo()`. Their body leans into the move, runs past the stop and settles:
+  `const at = track([[2, -1], [2.8, 0.6]]); place(c, V(at(t), 0, z), 0, 'hold', 'focus', t); carry(c, t, (q) => ({ x: at(q), z }));`
+  `gain: 1.5` for a heavy person or load, `0.6` for a child. Put what they hold in the hand after that line (`c.handWorld`).
+- **Lifting, pushing, dropping, being hit, falling:** `const H = heavy(THREE, c)`, then `H.pose(cam, t, expr, { at, dy, lean, fwd, tilt, nod, feet: [L, R], hands: [L, R] })` with feet and
+  hands at world points. It returns how far each limb fell short: over 0.035 m, crouch or step closer. `footPlan` keeps a planted foot exactly still.
+- **One strong action** (a swing, a slam, a throw): `act(t, T, from, to)` winds up, goes fast, overshoots and settles. `spring(fn, t)` does the last two to any movement.
+- **Recipe for something heavy:** grip, pull and fail for half a second (`strain`, the face first), then up all at once; the load trails the body (`drag(fn, t, 0.12)`) and swings; every
+  step lands with a `ring`; a drop is `fall()`, with the last steps too late. Hit: freeze about 0.5 s on a shocked face, then the pain.
+- Things that weigh nothing (paper, a cap) move early and flutter late: don't give everything the same heaviness. Keep `strain` under 20 rad/s or it shimmers at 30 fps.
+- **Check:** `node tools/check_weight.cjs EP/page.html` lists every person who moves 15 cm or more and then freezes. It follows heads only, so look at props, hands and hits yourself.
+  People moved by a car, lift or boat: `seat` in `window.QA.actors`, or `window.QA.carried = () => ['name']`.
+
 ## Studio finish (every new Short since 29 Dec 2026)
 `studio.js` puts scanned textures, wear, window sun with real shadows, soft window light, beams, dust, contact shade and a glossy floor on a set that already
 exists; `face2.js` is the richer face (`makeSticky(THREE, { ..., rich: drawRichFace })`, 22 expressions that move through a blink). Both are off unless a page asks, and `tools/check_rules.py` fails a new Short whose page doesn't.

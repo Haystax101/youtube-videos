@@ -99,6 +99,10 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 - **One shot is built as the thumbnail** (30 Dec): one big face with a strong expression, the story's odd object beside it, both clear at phone size, nothing blurred
   or half off the frame, and the picture and title tell the story together. Hold it still enough for a sharp frame. Mark it in the shot plan before building.
 - **Characters move all the time** and act; they never stand like statues.
+- **Everything has weight, on every channel** (george, 1 Jan 2027, on the chest clip `cartoon-cast-studio/weight-timing-before-after.mp4`: "that's way better. let's set this
+  quality of heavy animation as standard from now on") *(check: FAIL from `episodes/082` and `episodes/dark/033`)*. People wind up before a big move and settle after it, never ease to a
+  dead stop. Loads strain before they lift, lag behind the body and swing. Planted feet stay put. Dropped things fall with gravity. A hit gets a short frozen beat, then the reaction.
+  Head, body and arms never all start and stop together. How: `weight.js`, "Movement with weight" in `prototypes/ricks-look/README.md`. 3D people follow the same rule, by eye.
 - **Camera:** glides between subjects, 5-frame crossfades for a new time or place, snap zooms on key words. No whip cuts, ever *(check)*. **Blurred
   flights** between connected places are approved "if careful": a few per Short, at least 0.5 s, under 30 degrees of turn, then hold on the action.
 - **Faces:** pearly, taking the scene's colour, never dazzling, never blurred. Hats over hair. Masks, glasses and helmets are fitted with `fit.js`, never by hand.

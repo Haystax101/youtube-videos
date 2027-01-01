@@ -62,6 +62,8 @@ Stills can look perfect while the moving video shimmers, so every set page needs
   a door edge and a glass mullion, a head inside a desk top, a judge's head inside his chair back, defendants'
   bodies through their table, an officer's head inside a canopy pillar, a man standing half inside a car, and
   two people "talking" with their heads 20 cm inside each other. Big heads need about 1 m between two people.
+- **Movement with weight (george, 1 Jan: "set this quality of heavy animation as standard"):** use `weight.js` for every person who moves ("Movement with weight" in
+  `prototypes/ricks-look/README.md`). `node tools/check_weight.cjs EP/page.html` must not FAIL (also in `tools/qa.py`).
 - **Contact check (george, 28 Dec: legs through bedsheets, chairs, walls; things sticking out of their container):**
   `NODE_PATH=$(npm root -g) node tools/check_contact.cjs EP/page.html` must report 0 faults before the full render (also in
   `tools/qa.py`). It tests legs and arms against the real triangles and ignores `seat` and `noCheck`. Add to `window.QA`:

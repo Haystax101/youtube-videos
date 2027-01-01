@@ -3,7 +3,7 @@ import * as P from '../ricks-look/pudding1999.js';
 import * as Q from '../ricks-look/pudding1999b.js';
 import * as A from '../ricks-look/assets.js';
 import { addRich, RICH } from '../ricks-look/face2.js';
-import { E, track, ring, drag, fall, fallTime, strain, footPlan } from '../ricks-look/weight.js';
+import { E, track, ring, drag, fall, fallTime, strain, footPlan, heavy } from '../ricks-look/weight.js';
 addRich('strain', { ...RICH.pain, brow: [[0.14, 0.05, -0.02], [0.14, 0.05, -0.02]], teeth: 1, clench: 1, frown: 1, sweat: 1 });
 export const LEN = 6.2;
 export async function build(X) {
@@ -12,20 +12,13 @@ export async function build(X) {
   const DA = P.dressDavid(T3, X.addCast(makeSticky(T3, { ...P.davidSpec({ seed: 901 }), ...X.DAVID })));
   const CH = X.addProp(new T3.Group()), cm = await A.loadModel('treasure_chest'); cm.scale.multiplyScalar(0.78); CH.add(cm); CH.userData.h = 0.48; CH.userData.hw = 0.37;
   const Z = 1.25, ZC = Z + 0.24, GRIP = V(0.375, 0.24, 0.0);   // the man's plane, the chest just in front of him, its side handles
-  const inv = (c, w) => { const p = c.body.worldToLocal(w.clone()), ax = Math.abs(p.x), x = ax < 0.209 ? p.x / 1.045 : Math.sign(p.x) * (ax - 0.049) / 0.8, y = p.y < 0.92 ? p.y - 0.01 : p.y < 1.27 ? 0.9 + (p.y - 0.92) / 0.7 : p.y + 0.13; return [x, y, p.z / 0.55]; };
-  const invF = (c, w) => { const p = c.body.worldToLocal(w.clone()); return [p.x, p.y + 0.028, p.z / 0.55]; };
   const grip = (sg) => { CH.updateMatrixWorld(true); return CH.localToWorld(V(sg * GRIP.x, GRIP.y, GRIP.z)); };
   const chest = (x, y, rot = 0, z = ZC) => { CH.visible = true; CH.position.copy(K(x, y, z)); CH.rotation.set(0, 0, rot); };
   const DBG = window.WT = {};
   // whole-body pose: p = { x, dy, lean (screen roll), fwd, tilt, nod, hx, hy, feet: [[x, y, z], ...], L, R (world), turn }
-  const figure = (t, ex, p) => { const c = DA, base = K(p.x, 0, Z), o = { still: true };
-    X.place(c, base, 0, 'attention', ex, t, o);
-    const set = () => { c.body.position.set(p.bx || 0, p.dy || 0, 0); c.body.rotation.set(p.fwd || 0, 0, p.lean || 0); c.head.position.x = p.hx || 0; c.head.position.y += p.hy || 0; c.head.rotation.z = (p.tilt || 0); c.head.rotation.x = p.nod || 0; c.root.updateMatrixWorld(true); };
-    set(); const q = { ...o }; const FW = p.feet.map(f => K(f[0], f[1] + 0.022, f[2])); q.fl = invF(c, FW[0]); q.fr = invF(c, FW[1]); if (p.L) q.hl = inv(c, p.L); if (p.R) q.hr = inv(c, p.R);
-    c.pose('attention', t, q); set();
-    c.legs.forEach((l, i) => { const w = l.shoe.getWorldPosition(V(0, 0, 0)), r = c.root.worldToLocal(w.clone()); l.shadow.position.set(r.x, 0.006, r.z); l.shadow.material.opacity = 0.42 * clamp(1 - Math.max(0, r.y - 0.01) * 4); l.shoe.rotation.z = -(p.lean || 0); });
-    DBG.pts = { head: c.head.getWorldPosition(V(0, 0, 0)).toArray(), hl: c.handWorld('l', V(0, 0, 0)).toArray(), hr: c.handWorld('r', V(0, 0, 0)).toArray(), fl: c.legs[0].shoe.getWorldPosition(V(0, 0, 0)).toArray(), fr: c.legs[1].shoe.getWorldPosition(V(0, 0, 0)).toArray(), chest: CH.position.toArray() }; DBG.miss = { fl: c.legs[0].shoe.getWorldPosition(V(0, 0, 0)).distanceTo(FW[0]), fr: c.legs[1].shoe.getWorldPosition(V(0, 0, 0)).distanceTo(FW[1]), hl: p.L ? c.handWorld('l', V(0, 0, 0)).distanceTo(p.L) : 0, hr: p.R ? c.handWorld('r', V(0, 0, 0)).distanceTo(p.R) : 0 };
-    return c; };
+  const H = heavy(T3, DA), P3 = () => V(0, 0, 0);
+  const figure = (t, ex, p) => { DBG.miss = H.pose(X.cam, t, ex, { ...p, at: K(p.x, 0, Z), feet: p.feet.map((f) => K(...f)), hands: [p.L, p.R] }); const at = (i) => DA.legs[i].shoe.getWorldPosition(P3()).toArray();
+    DBG.pts = { head: DA.head.getWorldPosition(P3()).toArray(), hl: DA.handWorld('l', P3()).toArray(), hr: DA.handWorld('r', P3()).toArray(), fl: at(0), fr: at(1), chest: CH.position.toArray() }; };
   const side = (x, sg, y = 0.8) => K(x + sg * 0.3, y, Z + 0.03);
   const HIT = 3.72, Y1 = 0.66;   // both versions drop the chest on the same frame, from the same height
 
