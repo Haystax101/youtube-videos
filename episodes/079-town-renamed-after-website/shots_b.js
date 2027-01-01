@@ -1,7 +1,7 @@
 // Ep 079 shots, beats 6-10 (TB(6) = 26.41 s to the end). Owner: builder B. build(X) pushes this part's shots with X.shot() in time order, every
 // event keyed to words (WT / TB, with fractional fallbacks), every pose, camera and prop value a pure function of t (frames render out of
-// order, and P3.steady samples the frames around t), every act starts from a clean cast (resetAll: head/body rotation, talk, seat, turn).
-// 3D people (people3d.js), studio finish, castLight via the page. Every hold has a camera move AND a person or prop moving.
+// order), every act starts from a clean cast (resetAll: head/body rotation, talk, seat, turn). FLAT CAST (World of How is stick figures only,
+// george 1 Jan 2027): makeSticky with rich faces (BSPEC below), hands aimed at world points through A's stand(); studio finish, castLight via the page. Every hold has a camera move AND a person or prop moving.
 // [6]  B6  (crossfade) the new HALF.COM sign on the road into town: THE FARMER under it scratches his head, looks up at it, back at us; "?" on 'why'
 // [7]  B7a (crossfade) a city street: the kiosk seller snaps open the paper to the lens on 'newspapers': TOWN BECOMES WEBSITE
 //      B7b ('shows', crossfade) a TV news studio: the anchor behind her desk, the town on the monitors behind her, the ticker running; arms wide
@@ -18,7 +18,7 @@
 // prototypes/ricks-look/halfway1999.js) when they exist; stand-ins here until then.
 import * as HB from '../../prototypes/ricks-look/halfway1999b.js';
 export async function build(X) {
-const { THREE, V, clamp, lerp, ease, WT, TB, wp, shot: shot0, fx, DUR, cam, P3 } = X;
+const { THREE, V, clamp, lerp, ease, WT, TB, wp, shot: shot0, fx, DUR, cam } = X;
 let resetAll = () => {};
 const shot = (t0, env, camf, act, opts) => shot0(t0, env, camf, (u, t) => { resetAll(); return act(u, t); }, opts);
 try { await document.fonts.load('800 100px Poppins'); } catch (e) { /* canvas falls back */ }
@@ -47,27 +47,52 @@ if (X.LOOK) { const L = HB.lookFor(THREE); for (const [k, q] of Object.entries(L
 const ENV = (k, alt) => (X.LOOK && X.LOOK[k] ? k : alt);
 
 // ---------------------------------------------------------------- cast: A's farmer and painter, my own people
-// models A's town does not use for its named people (halfway1999.js PEOPLE); the passers-by and the tiny plaza walkers share A's townsfolk models
-const FB = { anchor: 'Business_Female_01', seller: 'Business_Male_01', owner: 'Male_Adult_03', friend: 'Business_Male_02', ask0: 'Business_Male_03', ask1: 'Female_Adult_08', ask2: 'Male_Adult_01', exec: 'Business_Male_05', clerk: 'Business_Female_04', walk0: 'Female_Adult_01', walk1: 'Male_Adult_09' };
+// flat stick figures in modern clothes, invented people (no likenesses); A's farmer and painter when they exist
+const BSPEC = {
+  // the TV anchor: red blazer, white blouse, dark bob
+  anchor: { hat: 'none', hair: '#1a1214', hairStyle: 'bob', brows: 'thick', wide: 0.94, costume: { base: '#f4f2ea', coat: '#c8302e', lapels: '#a02420', buttons: '#f2d27a' }, sleeve: '#c8302e', legC: '#22283a', shoe: '#1a1416' },
+  // the newspaper seller: green gilet over a grey hoodie, beanie
+  seller: { hat: 'beanie', hatC: '#2a6a3a', hair: '#3a2416', hairStyle: 'side', brows: 'bushy', stubble: true, wide: 1.06, costume: { base: '#8a9098', apron: '#2a6a3a' }, sleeve: '#8a9098', legC: '#3a3a44', shoe: '#2a2226' },
+  // the shoe-shop owner: mustard cardigan, glasses, moustache
+  owner: { hat: 'none', hair: '#6a4028', hairStyle: 'side', brows: 'thick', glasses: true, tache: true, tacheC: '#5a3420', wide: 1.08, costume: { base: '#e8a62a', coat: '#d8921c', lapels: '#b87a14', buttons: '#5a3a1a' }, sleeve: '#d8921c', legC: '#3a3440', shoe: '#4a2a1a' },
+  // his friend (the walking advert): white tee, denim jacket, no hat (the forehead must show)
+  friend: { hat: 'none', hair: '#1a1214', hairStyle: 'bowl', brows: 'thick', wide: 1.0, costume: { base: '#f4f2ea', coat: '#4a6a9a', lapels: '#3a5680', buttons: '#d8d8d0' }, sleeve: '#4a6a9a', legC: '#2a2a34', shoe: '#f0f0ea' },
+  ask0: { hat: 'flatcap', hatC: '#3a3a40', hair: '#8a8a88', hairStyle: 'side', brows: 'bushy', browC: '#6a6a68', wide: 1.1, costume: { base: '#4a5a7a', coat: '#3e4c68', lapels: '#2e3a52', buttons: '#2a2a2a' }, sleeve: '#3e4c68', legC: '#2a2a30', shoe: '#2a1e1a' },
+  ask1: { hat: 'none', hair: '#d8b070', hairStyle: 'bun', brows: 'thick', wide: 0.94, costume: { base: '#3ab0a0', collar: '#f4f2ea' }, sleeve: '#3ab0a0', legC: '#3a4a6a', shoe: '#f2f2ec' },
+  ask2: { hat: 'none', hair: '#2a1a12', hairStyle: 'side', brows: 'thick', stubble: true, wide: 1.04, costume: { base: '#b8502a', patch: '#f2c230' }, sleeve: '#b8502a', legC: '#2a2a34', shoe: '#2a1e1a' },
+  // the BIGGER CO. exec: charcoal suit, white shirt, blue tie, slicked hair
+  exec: { hat: 'none', hair: '#2a1a12', hairStyle: 'side', brows: 'thick', wide: 1.04, costume: { base: '#f4f2ea', coat: '#3a3e48', lapels: '#2a2e38', neckerchief: '#2f6fd0', buttons: '#2a2a2e' }, sleeve: '#3a3e48', legC: '#2a2e38', shoe: '#1a1416' },
+  // the county clerk: lilac cardigan, grey hair in a bun, glasses
+  clerk: { hat: 'none', hair: '#b8b4ac', hairStyle: 'bun', brows: 'thick', browC: '#8a8680', glasses: true, wide: 0.98, costume: { base: '#f4f2ea', coat: '#8a6aa8', lapels: '#6a4e88', buttons: '#f2f2ea' }, sleeve: '#8a6aa8', legC: '#3a3440', shoe: '#2a1e1a' },
+  walker0: { hat: 'none', hair: '#a8582a', hairStyle: 'bob', brows: 'thick', wide: 0.94, costume: { base: '#e86a8a' }, sleeve: '#e86a8a', legC: '#2a2a34', shoe: '#f2f2ec' },
+  walker1: { hat: 'none', hair: '#1a1214', hairStyle: 'side', brows: 'thick', wide: 1.04, costume: { base: '#3a7ad8' }, sleeve: '#3a7ad8', legC: '#3a3a48', shoe: '#2a1e1a' },
+  farmer: { hat: 'straw', hatC: '#c89a50', hair: '#b8b4ac', hairStyle: 'side', tache: true, wide: 1.1, costume: { base: '#c84a3a', vstripes: '#a83a2c', apron: '#3c5478' }, sleeve: '#c84a3a', legC: '#3c5478', shoe: '#4a3020' },
+  painter: { hat: 'none', hair: '#a8582a', hairStyle: 'side', stubble: true, wide: 1.04, costume: { base: '#f4f2ea', apron: '#3a6ab8' }, sleeve: '#f4f2ea', legC: '#3a6ab8', shoe: '#2a1e1a' } };
 const AC = PA.cast || {};
 const findCast = (re) => X.CAST.find(c => re.test(c.qaName || '') || re.test(c.role || ''));
 const theirFarmer = AC.FARMER || AC.farmer || findCast(/farmer/i), theirPainter = AC.PAINTER || AC.painter || findCast(/painter/i);
-const need = Object.values(FB).concat(theirFarmer ? [] : ['Gardener_Male_01']).concat(theirPainter ? [] : ['Wood_Male_01']);
-await P3.load(THREE, need);
 let seedN = 7900;
-const mine = (role, model, o = {}) => { const seed = ++seedN; const c = X.addCast(P3.person(THREE, X.makeSticky(THREE, { bean: true, seed, hat: 'none', hair: '#2a1a12', hairStyle: 'side', costume: { base: '#3f5a7a' } }), model, { seed, scale: o.scale ?? 1, tint: o.tint })); c.role = role; c.qaName = 'b_' + role; return c; };
-const FARMER = theirFarmer || mine('farmer', 'Gardener_Male_01'), PAINTER = theirPainter || mine('painter', 'Wood_Male_01');
-const ANCHOR = mine('anchor', FB.anchor), SELLER = mine('seller', FB.seller), OWNER = mine('owner', FB.owner), FRIEND = mine('friend', FB.friend);
-const ASK = [mine('ask0', FB.ask0), mine('ask1', FB.ask1), mine('ask2', FB.ask2)];
-const EXEC = mine('exec', FB.exec), CLERK = mine('clerk', FB.clerk), WALK = [mine('walker0', FB.walk0), mine('walker1', FB.walk1)];
+const mine = (role) => { const seed = ++seedN, sp = BSPEC[role]; const c = X.addCast(X.makeSticky(THREE, { bean: true, rich: X.RICH, seed, ...sp, costume: { seed, ...sp.costume } })); c.role = role; c.qaName = 'b_' + role; c.miss = 0; c.reachMiss = () => c.miss; c.pose('idle'); return c; };
+const FARMER = theirFarmer || mine('farmer'), PAINTER = theirPainter || mine('painter');
+const ANCHOR = mine('anchor'), SELLER = mine('seller'), OWNER = mine('owner'), FRIEND = mine('friend');
+const ASK = [mine('ask0'), mine('ask1'), mine('ask2')];
+const EXEC = mine('exec'), CLERK = mine('clerk'), WALK = [mine('walker0'), mine('walker1')];
 const MINE = [FARMER, PAINTER, ANCHOR, SELLER, OWNER, FRIEND, ...ASK, EXEC, CLERK, ...WALK];
-HB.forehead(THREE, FRIEND, "TOM'S SHOES");
-const P0 = (c) => { c.head.rotation.set(0, 0, 0); c.body.rotation.set(0, 0, 0); if (c.puppet && c.puppet.head) c.puppet.head.rotation.set(0, 0, 0); };
+// the shop name painted across his flat forehead: a text card on the head layer, above the brows (it turns and nods with the head)
+{ const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const x = cv.getContext('2d'), txt = "TOM'S SHOES"; let px = 96; x.font = `800 ${px}px Poppins`; while (x.measureText(txt).width > 470 && px > 30) { px -= 2; x.font = `800 ${px}px Poppins`; }
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 14; x.strokeStyle = 'rgba(255,255,255,.95)'; x.strokeText(txt, 256, 68); x.fillStyle = '#d8261c'; x.fillText(txt, 256, 68);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.105), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })); m.renderOrder = 4; m.position.set(0, 0.118, 0.066);
+  m.userData.noInk = m.userData.noCheck = m.userData.noContact = m.userData.noFit = m.userData.noDepth = true; FRIEND.head.add(m); FRIEND.foreheadTag = m; }
+const P0 = (c) => { c.head.rotation.set(0, 0, 0); c.body.rotation.set(0, 0, 0); c.hrot = null; c.miss = 0; };
 resetAll = () => { if (PA.helpers && PA.helpers.reset) PA.helpers.reset(); for (const c of MINE) { P0(c); c.seat = null; if (c.setTalk) c.setTalk(null); c.turn = null; } };
-const pose = (c, P, Y, ps, ex, t, o = {}) => { c.place(cam, P, Y, ps, ex, t, { k2cam: 0, look3d: 0.6, grip: 0.55, ...o }); return c; };
-// walks: people3d learns each walk's pace from two calls; prime it with two fixed calls so the gait never depends on the first frame a chunk draws
-const walkLin = (c, A_, B_, f, ry, ex, t, o = {}) => { const q = { k2cam: 0.3, ...o }, d = 0.01, ilin = clamp(f);
-  c.walkTo(cam, A_, B_, 0.5, 0, 1, ry, 'walk', ex, -1000, q); c.walkTo(cam, A_, B_, 0.5 + d * (o.vel || 1), 0, 1, ry, 'walk', ex, -1000 + d * (o.dur || 1), q); c.walkTo(cam, A_, B_, ilin, 0, 1, ry, 'walk', ex, t, q); };
+// a person-local offset (loc()'s frame) back to the world point it came from
+const toW = (p, yaw, l) => { const c = Math.cos(yaw), s = Math.sin(yaw); return V(p.x + l[0] * c + l[2] * s, p.y + l[1], p.z - l[0] * s + l[2] * c); };
+// stand at P facing Y with the hands on world points (A's stand: aimed and measured); c.hrot = [x, y, z] head turn kept through every pose pass
+const pose = (c, P, Y, ps, ex, t, o = {}) => { const H = PA.helpers, adj = c.hrot ? (q) => { q.head.rotation.x += c.hrot[0]; q.head.rotation.y = c.hrot[1]; q.head.rotation.z += c.hrot[2]; } : null;
+  return H.stand(c, P, Y, ps, ex, t, { L: o.hl && toW(P, Y, o.hl), R: o.hr && toW(P, Y, o.hr), adj, k2cam: o.k2cam }); };
+// walks: A's walkLin (feet planted by distance, the step fitted so the walk ends feet together); f past 0..1 stands at the end
+const walkLin = (c, A_, B_, f, ry, ex, t, o = {}) => PA.helpers.walkLin(c, A_, B_, f, o.vel || 1, ry, ex, t, {});
 
 // ---------------------------------------------------------------- sets
 const NEWS = X.addSet('b_news', HB.newsroom(THREE)), NW = (x, y, z) => wp(NEWS, V(x, y, z)), NM = NEWS.userData.marks;
@@ -98,7 +123,7 @@ const T6 = TB(6), t6 = { why: wt(6, 'why', 0.07), website: wt(6, 'website', 0.22
     signUp(); tractor(t);
     const turn = smooth(a + 0.05, t6.website, t), Y = FY - 0.85 * (1 - turn);   // he turns from the sign to us
     const sc = smooth(t6.website - 0.2, t6.website + 0.05, t) * (1 - smooth(t6.town - 0.2, t6.town, t)), wide = smooth(t6.town - 0.15, t6.town + 0.12, t), up = wide * (1 - smooth(t6.name - 0.15, t6.name + 0.1, t));
-    FARMER.puppet.head.rotation.x = -0.42 * up + 0.12 * sc * Math.sin(t * 9); FARMER.puppet.head.rotation.z = 0.14 * sc * Math.sin(t * 6); FARMER.puppet.head.rotation.y = -0.2 * up + 0.28 * Math.sin((t - t6.name) * 2 * PI * 1.6) * smooth(t6.name - 0.05, t6.name + 0.12, t);
+    FARMER.hrot = [-0.42 * up + 0.12 * sc * Math.sin(t * 9), -0.2 * up + 0.28 * Math.sin((t - t6.name) * 2 * PI * 1.6) * smooth(t6.name - 0.05, t6.name + 0.12, t), 0.14 * sc * Math.sin(t * 6)];
     const ph = (t - t6.website) * 2 * PI * 3, scr = side(FP, Y, 1, 0.15 + 0.05 * Math.cos(ph), 1.76 + 0.05 * Math.sin(ph), -0.04), rest = side(FP, Y, 1, 0.26, 1.02, 0.02), hip = side(FP, Y, -1, 0.26, 1.02, 0.02);
     const bob = 0.05 * Math.sin((t - t6.town) * 2 * PI * 2.2), oL = side(FP, Y, 1, 0.46, 1.32 + bob, 0.28), oR = side(FP, Y, -1, 0.46, 1.32 - bob, 0.28);
     pose(FARMER, FP, Y, 'idle', [[0, 'sceptical'], [t6.why, 'surprised'], [t6.pay, 'focus'], [t6.town, 'shock'], [t6.name, 'sceptical']], t, { look3d: 0.85 * (1 - up) * turn, grip: 0.3, hl: loc(FP, Y, rest.clone().lerp(scr, sc).lerp(oL, wide)), hr: loc(FP, Y, hip.clone().lerp(oR, wide)) });
@@ -161,7 +186,7 @@ const t8 = { like: wt(8, 'like', 0.03), paying: wt(8, 'paying', 0.07), friend: w
     const fRest = side(FP, FYw, 1, 0.24, 0.98 + 0.015 * Math.sin(t * 2.4), 0.12), fEye = side(FP, FYw, 1, 0.16, 1.52 + 0.02 * Math.sin(t * 7), 0.34), fChest = side(FP, FYw, 1, 0.12, 1.28, 0.2);
     const flourish = smooth(t8.shops - 0.3, t8.shops, t) * (1 - smooth(t8.forehead - 0.35, t8.forehead - 0.15, t)), tap = smooth(t8.forehead - 0.3, t8.forehead - 0.05, t), tapY = 0.015 * Math.max(0, Math.sin((t - t8.forehead) * 24)) * (t > t8.forehead ? 1 : 0);
     const tada = smooth(t8.forehead + 0.22, t8.forehead + 0.5, t), fTada = side(FP, FYw, -1, 0.5, 1.45 + 0.04 * Math.sin(t * 9), 0.3);
-    FRIEND.puppet.head.rotation.x = 0.13 * Math.sin((t - t8.forehead) * 2 * PI * 2.2) * smooth(t8.forehead + 0.1, t8.forehead + 0.3, t);
+    FRIEND.hrot = [0.13 * Math.sin((t - t8.forehead) * 2 * PI * 2.2) * smooth(t8.forehead + 0.1, t8.forehead + 0.3, t), 0, 0];
     const fTemple = side(FP, FYw, -1, 0.14, 1.78 + tapY, 0.06), fRestR = side(FP, FYw, -1, 0.24, 0.98 + 0.015 * Math.sin(t * 2.0 + 1), 0.12), fShow = side(FP, FYw, -1, 0.42, 1.55 + 0.05 * Math.sin(t * 8), 0.3);   // presents his forehead, then taps it
     const Yf = FYw + 0.5 * (1 - smooth(a, t8.paying - 0.1, t));   // he turns from the window to his friend
     pose(FRIEND, FP, Yf, 'idle', [[0, 'happy'], [t8.paying, 'surprised'], [TAKE, 'grin'], [TAKE + 0.3, 'laugh'], [t8.shops, 'smug'], [t8.forehead, 'laugh']], t, { look3d: lerp(0.5, 0.95, smooth(t8.wear, t8.name, t)), grip: 0.85,
@@ -198,7 +223,7 @@ const towerSet = (t) => TOW.userData.set({ t, cradle: 0.35 + 0.08 * (t - T9) });
   shot(a, ENV('tower79', 'dusk'), camT(a, (t) => { const c = arcC(TW, t, a, b, [TM.exec.x, 1.38, TM.exec.z], [TM.exec.x + 0.18, 1.08, TM.exec.z + 2.85], -0.26, 0.14, { fov: 46, dl: [0, 0.05, 0] }); c.fov -= 6 * ease(SOLD - 0.06, SOLD + 0.1, t); return c; }, 'ms'), (u, t) => {
     towerSet(t); const lift = smooth(a, t9.bought + 0.35, t), pump = smooth(t9.over - 0.1, t9.over + 0.1, t) * (1 - smooth(SOLD - 0.12, SOLD - 0.02, t)), after = smooth(SOLD + 0.05, SOLD + 0.35, t);
     const EY = 0.22 * Math.sin((t - a) * 2 * PI * 0.7) * (1 - after) + 0.12 * after * Math.sin((t - SOLD) * 2 * PI * 1.2);   // he swings the cheque round to show it off
-    const C = side(EP, EY, 0, 0, lerp(1.02, 1.2, lift) + 0.07 * pump * Math.sin((t - t9.over) * 2 * PI * 2.2) + 0.08 * after * Math.max(0, Math.sin((t - SOLD) * 2 * PI * 1.4)), lerp(0.24, 0.33, lift));
+    const C = side(EP, EY, 0, 0, lerp(0.9, 1.06, lift) + 0.07 * pump * Math.sin((t - t9.over) * 2 * PI * 2.2) + 0.08 * after * Math.max(0, Math.sin((t - SOLD) * 2 * PI * 1.4)), lerp(0.24, 0.33, lift));
     showAt(CHEQUE, C, lerp(-0.35, -0.05, lift), EY, 0.08 * after * Math.sin((t - SOLD) * 2 * PI * 1.4));
     CHEQUE.userData.set({ n: smooth(t9.over - 0.05, t9.million + 0.15, t), sold: clamp((t - SOLD + 0.06) / 0.12) });
     const gl = CHEQUE.localToWorld(CHEQUE.userData.grip[0].clone()), gr = CHEQUE.localToWorld(CHEQUE.userData.grip[1].clone());
@@ -214,11 +239,11 @@ const towerSet = (t) => TOW.userData.set({ t, cradle: 0.35 + 0.08 * (t - T9) });
     const turning = smooth(TURN0 - 0.25, TURN0, t) * (1 - smooth(TURN1, TURN1 + 0.3, t)), rest = side(CP, CY, -1, 0.22, DYN + 0.03, 0.34).add(V(0, 0.01 * Math.sin(t * 2), 0));
     const pt = smooth(t9.legally + 0.25, t9.changed - 0.05, t), mapPt = side(CP, CY, -1, 0.36, 1.5 + 0.03 * Math.sin(t * 7), 0.14);   // then she points up over her shoulder at the map
     const spread = smooth(t9.all - 0.15, t9.all + 0.2, t), sL = side(CP, CY, 1, 0.46, 1.25 + 0.04 * Math.sin(t * 8), 0.3), sR = side(CP, CY, -1, 0.46, 1.25 + 0.04 * Math.sin(t * 8 + 1), 0.3);   // then: "told you", both hands out
-    const hr = rest.clone().lerp(edge(t), turning).lerp(mapPt, pt).lerp(sR, spread);
+    const hr = rest.clone().lerp(mapPt, pt).lerp(sR, spread);   // the page turns toward her right (-x): her right hand ('l') turns it
     const tap = smooth(t9.never - 0.1, t9.legally - 0.05, t) * (1 - smooth(t9.changed + 0.1, t9.changed + 0.45, t)), tY = 0.02 * Math.max(0, Math.sin((t - t9.legally) * 18)) * (t > t9.legally ? 1 : 0) * (1 - smooth(t9.changed + 0.2, t9.changed + 0.5, t));
-    const hl = side(CP, CY, 1, 0.24, RM.deskY + 0.03, 0.32).lerp(LN.clone().add(V(0, 0.025 + tY, 0)), tap).lerp(sL, spread);
-    CLERK.puppet.head.rotation.y = 0.32 * Math.sin((t - t9.changed) * 2 * PI * 1.7) * smooth(t9.changed - 0.05, t9.changed + 0.15, t) * (1 - smooth(t9.all + 0.1, t9.all + 0.35, t));
-    pose(CLERK, CP, CY, 'idle', [[0, 'focus'], [t9.never, 'sceptical'], [t9.legally, 'smug'], [t9.changed + 0.1, 'happy']], t, { look3d: lerp(0.35, 0.9, smooth(t9.never - 0.2, t9.never + 0.1, t)), grip: 0.5, hl: loc(CP, CY, hl), hr: loc(CP, CY, hr) });
+    const hl = side(CP, CY, 1, 0.24, RM.deskY + 0.03, 0.32).lerp(edge(t), turning).lerp(LN.clone().add(V(0, 0.025 + tY, 0)), tap).lerp(sL, spread);
+    CLERK.hrot = [0, 0, 0]; CLERK.hrot[1] = 0.32 * Math.sin((t - t9.changed) * 2 * PI * 1.7) * smooth(t9.changed - 0.05, t9.changed + 0.15, t) * (1 - smooth(t9.all + 0.1, t9.all + 0.35, t));
+    pose(CLERK, CP, CY, 'idle', [[0, 'focus'], [t9.never, 'sceptical'], [t9.legally, 'smug'], [t9.changed + 0.1, 'happy']], t, { look3d: lerp(0.35, 0.9, smooth(t9.never - 0.2, t9.never + 0.1, t)), grip: 0.5, hl: loc(CP, CY, hl), hr: loc(CP, CY, hr), k2cam: 0.6 });
   }, O({ place: 'b_records', xf: true, focusOn: CLERK }));
   fx(t9.never + 0.5, 'sparkle', () => W3(RW, RM.map).add(V(0.22, 0.1, 0.05)), 0.6); }
 

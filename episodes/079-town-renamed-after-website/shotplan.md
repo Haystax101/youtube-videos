@@ -10,8 +10,8 @@ Voice: Jett, 48.6 s, voice.wav + timeline.json + mouth.json (boss, farmer). Beat
 7 yousee 28.91-34.61 | 8 like 34.61-39.53 | 9 payoff 39.53-46.77 | 10 close 46.77-48.53.
 A = beats 0-5 (to 26.41), B = beats 6-10. Cut on WORDS; every shot >= 1.2 s; fx/min 10-20.
 
-CHARACTERS = 3D PEOPLE (arm model3d, generic faces; the founder and eBay are never shown as real people or logos). Template:
-`episodes/077-pizza-tattoo-free-for-life/pizza.html` with shots_a.js / shots_b.js (newest 3D-people studio page, PA.helpers.sit/stand).
+CHARACTERS = FLAT STICK FIGURES (makeSticky, rich faces, modern clothes; World of How is stick figures only, george 1 Jan 2027; generic
+faces; the founder and eBay are never shown as real people or logos). Template: `episodes/077-pizza-tattoo-free-for-life/pizza.html` (flat cast).
 Studio finish, castLight. "Half.com" may appear as plain text on the town sign (it is the story); no real logos otherwise (the buyer is "a much
 bigger company": an invented giant building with a generic mark, never eBay's logo).
 
