@@ -1,0 +1,203 @@
+{
+  "channel": "sluth",
+  "title": "Hackers Switched Off His Car From Miles Away",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "chatterbox",
+  "voices": {
+    "narrator": "am_michael",
+    "driver": "am_fenrir",
+    "hacker": "am_puck"
+  },
+  "speed": 1.2,
+  "cb_speed": 1.15,
+  "tail": 0.3,
+  "pronounce": {},
+  "music": {
+    "mood": "sluth"
+  },
+  "label": "FROM MILES AWAY<br>*CAR SWITCHED OFF*",
+  "beats": [
+    {
+      "id": "hook",
+      "hook": true,
+      "label": "FROM MILES AWAY<br>*CAR SWITCHED OFF*",
+      "lines": [
+        {
+          "text": "Two men with laptops switched off this car on a busy highway, from miles away."
+        }
+      ]
+    },
+    {
+      "id": "stakes",
+      "lines": [
+        {
+          "text": "And the driver was still inside it, with huge trucks flying past."
+        }
+      ]
+    },
+    {
+      "id": "setting",
+      "lines": [
+        {
+          "text": "The driver was a reporter, and he had agreed to drive while two hackers attacked the car."
+        },
+        {
+          "text": "But they wouldn't tell him what they were going to do."
+        },
+        {
+          "speaker": "hacker",
+          "text": "Remember, no matter what happens, don't panic!",
+          "style": "cheerful, teasing, trying not to laugh",
+          "cb_exaggeration": 0.7
+        }
+      ]
+    },
+    {
+      "id": "trick",
+      "label": "THE *TEST*",
+      "lines": [
+        {
+          "text": "First, freezing air blasted out of the vents, and the radio came on at full volume."
+        },
+        {
+          "speaker": "driver",
+          "text": "Hey! I can't turn it down!",
+          "style": "panicked, shouting over loud music, jabbing at the buttons",
+          "cb_exaggeration": 0.8
+        },
+        {
+          "text": "Then the wipers started, squirting fluid all over the windscreen, and the hackers' grinning faces popped up on the screen."
+        }
+      ]
+    },
+    {
+      "id": "cut",
+      "label": "*NO POWER*",
+      "lines": [
+        {
+          "text": "Then, in the middle of the highway, they cut the power to the wheels."
+        },
+        {
+          "text": "He pressed the pedal, but nothing happened, and the car slowed to a crawl with nowhere to pull over."
+        },
+        {
+          "speaker": "driver",
+          "text": "Guys, it's not funny! Make it go!",
+          "style": "terrified, begging, trucks roaring past",
+          "cb_exaggeration": 0.85,
+          "speed": 0.95
+        }
+      ]
+    },
+    {
+      "id": "mystery",
+      "lines": [
+        {
+          "text": "So how do you break into a car while it's racing down the road?"
+        }
+      ]
+    },
+    {
+      "id": "see",
+      "lines": [
+        {
+          "text": "You see, the car's radio and screen were always connected to the mobile phone network, for maps and music."
+        },
+        {
+          "text": "But that same radio was also wired to the engine and the brakes, so once the hackers got into the radio, they could reach everything else."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "lines": [
+        {
+          "text": "It's like a house where the letterbox opens straight into the safe."
+        }
+      ]
+    },
+    {
+      "id": "payoff",
+      "label": "*1,400,000 CARS*",
+      "lines": [
+        {
+          "text": "The hackers had spent years on it, and they shared what they found with the car maker first."
+        },
+        {
+          "text": "Days after the story came out, the car maker called back one point four million cars to fix them."
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "lines": [
+        {
+          "text": "Heroes, or way too reckless? Tell me in the comments."
+        }
+      ]
+    }
+  ],
+  "experiment": {
+    "vars": {
+      "channel": "sluth",
+      "look": "woh_goalie",
+      "finish": "studio",
+      "sets": "blender_baked",
+      "speakers": "narrator_plus_characters",
+      "hook_form": "paradox",
+      "length": "free",
+      "title_form": "story",
+      "format": "sluth",
+      "cta": "pick_side",
+      "music": "sluth_existing",
+      "topic": "car_hacking",
+      "ending": "good_hackers"
+    },
+    "openings_considered": [
+      "Two men with laptops switched off this car on a busy highway, from miles away. (picked: paradox arm; one clear act you can SEE, the driver in the car as it dies)",
+      "You could switch off a car on the highway without going anywhere near it.",
+      "This reporter let two hackers take over his car, while he was driving it.",
+      "His radio, his wipers and then his engine stopped obeying him, on the highway."
+    ],
+    "facts": [
+      {
+        "claim": "In July 2015 Wired reporter Andy Greenberg drove a Jeep Cherokee on a St. Louis highway while researchers Charlie Miller and Chris Valasek took over its systems remotely, from miles away; he knew he was part of the demonstration.",
+        "source": "PBS NewsHour, 'Hacking researchers kill car engine on highway' (22 Jul 2015, interview with Greenberg); NPR All Tech Considered (21 Jul 2015); Wired (21 Jul 2015)"
+      },
+      {
+        "claim": "The car was going about 70 mph when the attack began; they turned on the air conditioning, the radio, the wipers and wiper fluid, then cut the transmission so the accelerator stopped working and the car slowed to a crawl.",
+        "source": "Kaspersky Daily (23 Jul 2015, quoting Wired); IEEE Spectrum (23 Jul 2015); PBS NewsHour (22 Jul 2015)"
+      },
+      {
+        "claim": "The hackers flashed their own faces on the car's display.",
+        "source": "IEEE Spectrum, 'Hackers take control of a moving Jeep' (23 Jul 2015)"
+      },
+      {
+        "claim": "Miller told him not to panic no matter what happened; Greenberg said he couldn't turn the radio down, and there was no shoulder to pull onto while trucks passed.",
+        "source": "PBS NewsHour (22 Jul 2015)"
+      },
+      {
+        "claim": "They got in through the Uconnect entertainment system over the cellular network (Sprint), needing only the car's IP address; from it they could reach driving functions, including brakes and steering in some conditions.",
+        "source": "IEEE Spectrum (23 Jul 2015); Kaspersky Daily (23 Jul 2015); Schneier on Security (Jul 2015)"
+      },
+      {
+        "claim": "The pair had worked for years on remote car hacking and shared their findings with Chrysler before going public; they held back the code that rewrites the car's firmware.",
+        "source": "PBS NewsHour (22 Jul 2015: 'trying to do this for three years'); PCWorld (Jul 2015)"
+      },
+      {
+        "claim": "On 24 July 2015 Fiat Chrysler recalled 1.4 million US vehicles to fix the vulnerability, and blocked the remote access over the cellular network.",
+        "source": "Reuters (24 Jul 2015, Woodall and Menn); Computerworld (24 Jul 2015); CS Monitor (24 Jul 2015)"
+      }
+    ],
+    "hypothesis": "Paradox hook arm (031 was you_challenge), story title, 5-9 words with two things that don't belong (laptops, highway car). A stunt everyone understands: your own car stops obeying you. Heroes-or-reckless ending; no crime, no accused. Character lines are dramatised; no real car brand is shown or named.",
+    "scores": {
+      "fact": 5,
+      "arc": 4,
+      "hook": 4,
+      "pace": 4,
+      "craft": 4
+    }
+  }
+}
