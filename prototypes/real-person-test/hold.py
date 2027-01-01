@@ -151,6 +151,7 @@ def run(sc, state, people, dur, cuts, seated, skip=(), times=None, film=None):
         t = f / 30
         if state(t) is False: continue
         n += 1; shot = sum(c <= t + 1e-6 for c in cuts)
+        if shot != getattr(C, 'shot', None): C.shot = shot; C.last = {}   # across a cut a thing may jump
         for what, how, *still in C.frame(t):
             if still and still[0]: near.setdefault(still[0], set()).add((shot, what))
             F.setdefault((shot, what), []).append((t, how))
