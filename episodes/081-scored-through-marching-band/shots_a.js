@@ -201,20 +201,22 @@ function trombonist(tc, t, o = {}) { const c = TROMB, H = fw(TH[0], 0, TH[1]), M
     c.setTalk(X.talk('trombonist')); const Q = RB.standQ(M, PZ, { hy: 0.795 + 0.01 * Math.sin(t * 5), headRoll: 0.08 * Math.sin(t * 3) });
     return play(c, Q, [[-9, 'happy'], [29.7, 'sceptical'], [T_WAIT - 0.02, 'worried'], [30.75, 'realise'], [31.2, 'panic']], t, { ...MIDP, play: 0.15, turn: lerp(0.5, 0, es(29.8, 30.15, tc)) }); }
   if (tc < T_TE) return leg(M, Ep, T_T2, T_TE, tc, [[-9, 'worried']], 0.14, MIDP, MIDP, 0.15, 0.1, 0, TD);
+  // live (not the hook replay): he flinches half a step back from the runner's line (34.0-34.4), so the runner stays on the camera side of him through the hit
+  const Ew = (o.live ?? true) ? Ep.clone().add(V(0, 0, -0.3 * es(34.0, 34.4, tc))) : Ep;
   if (tc < T_FLAT0) { // waiting in the end zone; sees the runner coming: trombone up by his face
-    const sees = es(33.9, 34.2, tc), Q = RB.standQ(Ep, TD, { hy: 0.795 + 0.008 * Math.sin(t * 5) - 0.03 * sees, headRoll: 0.05 * Math.sin(t * 2) + 0.08 * sees });
+    const sees = es(33.9, 34.2, tc), Q = RB.standQ(Ew, TD, { hy: 0.795 + 0.008 * Math.sin(t * 5) - 0.03 * sees, headRoll: 0.05 * Math.sin(t * 2) + 0.08 * sees });
     return play(c, Q, [[-9, 'sceptical'], [33.3, 'worried'], [33.95, 'surprised'], [34.2, 'shock']], t, { ...GM(c, MIDP, SEEP, sees), play: 0.1 + 0.3 * sees * (0.5 + 0.5 * Math.sin(t * 13)), turn: 0.15 * sees, k2cam: 0.86 }); }
   // flattened: from this frame's pre-hit pose (trombone up by his face), knocked back and away from the runner's line over ~0.25 s
   const k = (tc - T_FLAT0) / 0.7, e = es(0, 0.35, k), FALL = V(0.7, 0, -0.7);
-  const Qw = RB.standQ(Ep, TD, { hy: 0.765 + 0.008 * Math.sin(t * 5), headRoll: 0.05 * Math.sin(t * 2) + 0.08 });
+  const Qw = RB.standQ(Ew, TD, { hy: 0.765 + 0.008 * Math.sin(t * 5), headRoll: 0.05 * Math.sin(t * 2) + 0.08 });
   play(c, Qw, 'shock', t, { ...SEEP, play: 0.1 + 0.3 * (0.5 + 0.5 * Math.sin(t * 13)), turn: 0.15, k2cam: 0.86 }); const gL = hand(c, 'l'), gR = hand(c, 'r'), S0 = grab(c.userData.shako), I0 = grab(TBONE);
-  const Q = flatQ(Ep, TD, clamp(k), t, { from: Qw, blend: 0.35, fall: FALL }); if (e < 1) Q.hands = letGo(gL, gR, e, t);
+  const Q = flatQ(Ew, TD, clamp(k), t, { from: Qw, blend: 0.35, fall: FALL }); if (e < 1) Q.hands = letGo(gL, gR, e, t);
   RB.act(c, Q, E([[-9, 'shock'], [T_FLAT0 + 0.3, 'pain'], [35.3, 'sad']]), t, { turn: lerp(0.15, 0.2, e), k2cam: 0.86 }); c.userData.shako.visible = false;
   const q = clamp((tc - T_FLAT0) / 1.1); flyFrom(SHAKOS[2], S0, V(1.6 * q, 2.6 * q - 3.4 * q * q, 0.3 * q), [q * 8, q * 2, q * 6], es(0, 0.25, q), 0.06);
   const q2 = clamp((tc - T_FLAT0) / 0.9); flyFrom(TBONE, I0, V(1.9 * q2, 2.2 * q2 - 3.45 * q2 * q2, -0.6 * q2), [q2 * 6, q2 * 2, q2 * 3], 0, 0.12);
   if (tc - T_FLAT0 < 0.35) X.touch(c, RUNNER); return c; }
 // the runner's last run at story time tc (>= 32.27: he has the ball once it reaches him)
-function runner(tc, t, o = {}) { const x = runnerX(tc), p = fw(x, 0, RUNZ + 1.5 * es(T_FLAT0, 35.05, tc)), dist = x - 20, got = tc >= 32.6;
+function runner(tc, t, o = {}) { const x = runnerX(tc), p = fw(x, 0, RUNZ + ((o.live ?? true) ? 0.4 * es(34.0, 34.45, tc) : 0) + 1.5 * es(T_FLAT0, 35.05, tc)), dist = x - 20, got = tc >= 32.6;
   const ex = [[-9, 'focus'], [32.6, 'angry'], [T_FLAT0 + 0.4, 'surprised'], [35.3, 'laugh']];
   if (tc < 35.05) { let Q = RB.runQ(p, PX, dist, { lean: tc > T_FLAT0 ? 0.26 - 0.3 * es(T_FLAT0, 35.0, tc) : 0.26 }); const burst = Math.exp(-Math.pow((tc - T_HIT) / 0.12, 2)) * 0.18; Q.roll += burst;
     if (got) { const r2 = es(32.6, 32.85, tc); Q.hands = [{ mix: [[0.5, 0.1, 0.14], Q.hands[0], r2] }, { mix: [[0.48, -0.04, 0.18], [0.16, -0.25, 0.13], r2] }]; } else { const r = es(32.15, 32.45, tc); if (r > 0) Q.hands = [{ mix: [Q.hands[0], [0.5, 0.1, 0.14], r] }, { mix: [Q.hands[1], [0.48, -0.04, 0.18], r] }]; }
@@ -231,7 +233,7 @@ function lastThrow(tc, t) { const k = K5(tc);
   RB.tackle(THROW[3], REDS[0], P5, PX, Math.min(1, k), t, { ball: tc < T_THROW5 ? BALL : null, exprA: tc < T_THROW5 ? 'focus' : k < 0.86 ? 'shock' : 'pain' });
   if (tc >= T_THROW5 && tc < 32.6) { const a = hand(THROW[3], 'r'), b0 = hand(RUNNER, 'l').add(hand(RUNNER, 'r')).multiplyScalar(0.5); RB.flyBall(BALL, a, b0, (tc - T_THROW5) / (32.6 - T_THROW5), { arc: 0.5, spiral: true }); } }
 // everybody at story time tc (climax, 31.8 .. 37.5): band, trombonist, runner, the last throw, reds who ran on
-function climax(tc, t, o = {}) { setDT(tc - t); for (let i = 0; i < NBAND; i++) if (!o.only || o.only.includes(i)) bandMember(i, tc, t); trombonist(tc, t); if (tc >= 31.8) runner(tc, t);
+function climax(tc, t, o = {}) { setDT(tc - t); for (let i = 0; i < NBAND; i++) if (!o.only || o.only.includes(i)) bandMember(i, tc, t); trombonist(tc, t, { live: !o.noThrow }); if (tc >= 31.8) runner(tc, t, { live: !o.noThrow });
   if (tc < 34.2 && !o.noThrow) lastThrow(tc, t); redsOn(tc, t); if (Math.abs(tc - T_HIT) < 0.2) X.touch(RUNNER, BAND[BL], BAND[BR]); setDT(0); }
 // three red players run on from their sideline after 'poured', then celebrate
 const RON = [[5, [30, 26.2], [31.5, 11.5]], [6, [34.5, 26.6], [35.5, 12.6]], [7, [38.5, 26.1], [39.2, 11.2]]];
@@ -276,7 +278,7 @@ const LINE = (t, ph) => ({ hy: 0.6 + 0.012 * Math.sin(t * 6 + ph), roll: 0.55 })
     O({ place: 'band82', half: 4, focusOn: RUNNER, board: BOARD0, crowd: (t) => ({ cheer: 0.6, stand: 0.3 }), roll: -4 }));
   // A1c: low under the board: two red players jump in front of it; push in to the clock on 'Four'
   shot(T_ONE1, 'band82', camT(T_ONE1, (t) => { const a = dolly(fw, t, T_ONE1, T_FOUR2, [43.5, 1.1, -2.8], [44.5, 1.2, -2.6], [60, 5, -0.5], [61, 5.6, -0.5], 44), u1 = lin(T_FOUR2 - 0.05, T_THE2 - 0.04, t), k = 0.55 * u1 + 0.45 * u1 * u1;
-    return { p: a.p.clone().lerp(fw(50, 6, 1.2), k), l: a.l.clone().lerp(FIELD.localToWorld(FM.board.clone().add(V(0, 0.6, 0))), k), fov: lerp(44, 20, k) }; }, 'ms'), (u, t) => {
+    return { p: a.p.clone().lerp(fw(50, 6, 1.2), k), l: a.l.clone().lerp(FIELD.localToWorld(FM.board.clone().add(V(0, 1.6, 0))), k), fov: lerp(44, 36, k) }; }, "ms"), (u, t) => {
     { const a = fw(51.5, 0, 1.6), b = fw(52.6, 0, -0.9), da = toCam(a), db = toCam(b); RB.jump(REDS[4], a, t, 'laugh', { ph: 0.1, yaw: Math.atan2(da.x, da.z) }); RB.jump(REDS[5], b, t, 'grin', { ph: 0.55, yaw: Math.atan2(db.x, db.z) }); }
     RB.act(REDS[6], RB.standQ(fw(55, 0, 3.2), PZ, { hands: [{ b: [-0.3, 0.55 + 0.05 * Math.sin(t * 9), 0.1] }, { b: [0.3, 0.55 - 0.05 * Math.sin(t * 9), 0.1] }], elbowsOut: true }), 'laugh', t); },
     O({ place: 'band82', half: 7, focusOn: null, dofType: 'ws', board: (t) => ({ ...BOARD0, flash: t > T_SINGLE && t < T_SINGLE + 0.5 ? 0.5 + 0.5 * Math.sin(t * 30) : 0 }), crowd: { cheer: 0.95, stand: 0.7 } }));
