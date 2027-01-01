@@ -41,24 +41,28 @@ Usage: python3 mixep.py EP_DIR -> EP_DIR/audio.mix.wav (+ audio.sfx.wav, audio.m
 # follows a re-voiced timeline.
 # places: cabin (inside the SUV on the highway), highway (outside, beside the road), basement (the hackers' basement),
 #         diagram (the drawn explainer, a quiet bed), board (the recall board)
-SCENES = [
-    (0.00, 'cabin'),                                 # hook: the driver at the wheel
-    (('hook', 'laptops', 1, -0.1), 'basement'),      # hook: "two men with laptops switched off"
-    (('hook', 'this', 1, -0.05), 'cabin'),           # hook: "this car on a busy highway, from miles away"
-    (('stakes', None, 1, -0.05), 'highway'),         # stakes: the car from outside, trucks flying past
-    (('setting', None, 1, -0.05), 'cabin'),          # setting: the reporter driving
-    (('setting', 'Remember', 1, -0.1), 'basement'),  # setting: "Remember, no matter what happens, don't panic!"
-    (('trick', None, 1, -0.05), 'cabin'),            # trick: vents, radio, wipers, faces on the screen
-    (('cut', None, 1, -0.05), 'highway'),            # cut: "in the middle of the highway, they cut the power"
-    (('cut', 'He', 1, -0.05), 'cabin'),              # cut: "He pressed the pedal, but nothing happened"
-    (('cut', 'and', 1, -0.05), 'highway'),           # cut: "the car slowed to a crawl with nowhere to pull over"
-    (('cut', 'Guys', 1, -0.08), 'cabin'),            # cut: "Guys, it's not funny! Make it go!"
-    (('mystery', None, 1, -0.05), 'basement'),       # mystery
-    (('see', 'You', 1, -0.02), 'diagram'),           # see: the drawn diagram
-    (('analogy', None, 1, -0.05), 'diagram'),        # analogy: the letterbox and the safe (drawn)
-    (('payoff', None, 1, -0.05), 'basement'),        # payoff: "spent years on it ... shared what they found"
-    (('payoff', 'Days', 1, -0.05), 'board'),         # payoff: the recall board, "one point four million cars"
-    (('cta', None, 1, -0.05), 'cabin'),              # cta
+SCENES = [   # aligned to shots.js shot starts (1 Jan)
+    (0.00, 'cabin'),      # S0 hook: driver at the wheel
+    (1.55, 'basement'),   # S1 hackers hit Enter
+    (3.05, 'highway'),    # S2 car slows among trucks
+    (4.75, 'cabin'),      # S3 semi passes the window
+    (6.75, 'highway'),    # S4 semi roars past
+    (8.25, 'cabin'),      # S5 over the bonnet, thumbs up
+    (10.90, 'basement'),  # S6 hackers two-shot
+    (13.00, 'cabin'),     # S7 touchscreen call
+    (15.45, 'basement'),  # S8 "don't panic"
+    (17.62, 'cabin'),     # S9-S13 vents, radio, wipers, faces
+    (30.75, 'highway'),   # S14 road chase
+    (32.51, 'cabin'),     # S15-S16 power lost, pedal
+    (35.64, 'highway'),   # S17 crawling beside the barrier
+    (38.89, 'cabin'),     # S18 "Make it go!"
+    (41.20, 'basement'),  # S19 hackers shrug, mystery
+    (44.55, 'diagram'),   # S20-S21 board
+    (53.30, 'basement'),  # S22 bench, probing a radio
+    (55.35, 'diagram'),   # S23-S24 hack spreads, letterbox
+    (60.11, 'basement'),  # S25-S27 years, email, high five
+    (65.94, 'board'),     # S28 recall board
+    (69.66, 'cabin'),     # S29 cta
 ]
 HUSH = 0.012    # bed/effect level in the near-silence (the music goes to zero); gap RMS target <= -60 dBFS
 import sys, os, re, json, traceback, numpy as np, soundfile as sf
