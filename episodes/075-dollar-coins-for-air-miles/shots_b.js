@@ -1,7 +1,7 @@
 // Ep 075 shots, beats 7-13 (TB(7) to the end). Owner: agent B. build(X) pushes this part's shots with X.shot() in time order, every
 // event keyed to words (WT / TB, with fractional fallbacks), every pose, camera and prop value a pure function of t (frames render out of
-// order, and P3.steady samples the frames around t), every act starts from a clean cast (resetAll: head/body rotation, talk, seat).
-// 3D people (people3d.js), studio finish, castLight via the page. Every hold has a camera move AND a person or prop moving.
+// order), every act starts from a clean cast (resetAll: head/body/root rotation, talk, turn, seat).
+// Flat stick-figure cast (agent A's flat()/flatify(): makeSticky, rich faces, hands solved onto world points), studio finish, castLight via the page. Every hold has a camera move AND a person or prop moving.
 // [7]  B7a (crossfade) the circle diagram: the flier behind the round table points at the CARD, the $1,000 token rides to the COINS
 //      B7b ('cost') close over CARD and COINS: "$1,000 = $1,000" pops on 'exactly'; the token rides on to the BANK
 //      B7c ('The') high orbit over the table: the money whizzes round and round the circle, the MILES counter ticks with every lap
@@ -22,7 +22,7 @@
 import * as CB from '../../prototypes/ricks-look/coins2010b.js';
 import * as C from '../../prototypes/ricks-look/coins2010.js';
 export async function build(X) {
-const { THREE, V, clamp, lerp, ease, WT, TB, wp, shot: shot0, fx, DUR, cam, P3 } = X;
+const { THREE, V, clamp, lerp, ease, WT, TB, wp, shot: shot0, fx, DUR, cam } = X;
 let resetAll = () => {};
 const shot = (t0, env, camf, act, opts) => shot0(t0, env, camf, (u, t) => { resetAll(); return act(u, t); }, opts);
 try { await document.fonts.load('800 100px Poppins'); } catch (e) { /* canvas falls back */ }
@@ -38,12 +38,14 @@ const arcC = (W, t, ta, tb, L, P_, dAz, push, o = {}) => { const k = clamp((t - 
   return { p: W(L[0] + s * (rx * c + rz * sn), L[1] + s * (P_[1] - L[1]) + (o.rise || 0) * u, L[2] + s * (-rx * sn + rz * c)), l: W(L[0] + dl[0] * u, L[1] + dl[1] * u, L[2] + dl[2] * u), fov: o.fov }; };
 const mixCam = (a, b, k) => ({ p: a.p.clone().lerp(b.p, k), l: a.l.clone().lerp(b.l, k), fov: lerp(a.fov ?? 40, b.fov ?? 40, k) });
 const snapIn = (c, t, w, d = 5) => { c.fov = (c.fov ?? 40) - d * ease(w - 0.06, w + 0.1, t); return c; };
+// flat heads are about twice the size of the 3D ones: close framings pull back along the same move (k) and lift (dy), dx slides the lens sideways
+const pullC = (c, k = 1, dy = 0, dx = 0) => { c.p.sub(c.l).multiplyScalar(k).add(c.l); c.p.y += dy; c.l.y += dy; c.p.x += dx; return c; };
 const O = (o = {}) => ({ dofType: 'ms', noDutch: true, noFit: true, arc: 0, ...o });
 const P_ = (o) => { o.traverse(q => (q.userData.noCheck = true)); return X.addProp(o); };
 const showAt = (o, p, rx = 0, ry = 0, rz = 0, s = 1) => { o.visible = true; o.position.copy(p); o.rotation.set(rx, ry, rz); if (Array.isArray(s)) o.scale.set(...s); else o.scale.setScalar(s); o.updateMatrixWorld(true); return o; };
 const loc = (p, yaw, w) => { const d = w.clone().sub(p), c = Math.cos(yaw), s = Math.sin(yaw); return [d.x * c - d.z * s, d.y, d.x * s + d.z * c]; };
 const FWD = (yaw) => V(Math.sin(yaw), 0, Math.cos(yaw)), RIGHT = (yaw) => V(-Math.cos(yaw), 0, Math.sin(yaw));   // a person's own right
-const fz = (h) => (h && h[2] > 0.02 ? [h[0], h[1], h[2] * 0.55] : h);   // seated: people3d reads the sticky's flat hand depth (x 1/0.55)
+const fz = (h) => h;   // seated hands: world offsets as they are (flatify solves them onto world points)
 // hl / hr are the sticky's 'l' / 'r': for a person facing +z, 'l' is their own right (camera-left). side(P, Y, +1, ...) is the 'l' side.
 const side = (P, Y, sg, w, y, f = 0) => P.clone().addScaledVector(RIGHT(Y), sg * w).addScaledVector(FWD(Y), f).add(V(0, y, 0));
 const toCam = (p) => cam.position.clone().sub(p).normalize();
@@ -53,18 +55,21 @@ if (X.LOOK) { const L = CB.lookFor(THREE); for (const [k, q] of Object.entries(L
 const ENV = (k, alt) => (X.LOOK && X.LOOK[k] ? k : alt);
 
 // ---------------------------------------------------------------- cast: A's flier, my own people
-const FB = { keeper: 'Female_Adult_01', customer: 'Male_Adult_01', driver: 'Male_Adult_03' };
-await C.loadCast(THREE, P3, ['flier', 'official']); await P3.load(THREE, Object.values(FB));
-let seedN = 7500;
-const mine = (role, model, o = {}) => { const seed = ++seedN; const c = X.addCast(P3.person(THREE, X.makeSticky(THREE, { bean: true, seed, hat: 'none', hair: '#2a1a12', hairStyle: 'side', costume: { base: '#3f5a7a' } }), model, { seed, scale: o.scale ?? 1, tint: o.tint })); c.role = role; c.qaName = 'b_' + role; return c; };
-const theirs = (role) => { const c = X.addCast(C.person(THREE, X.makeSticky, P3, role)); c.qaName = 'b_' + c.qaName; return c; };
+// my own people as flat figures (same recipe as agent A's FLATSPEC; stand-ins from A's specs if A is missing)
+const FBSPEC = {
+  keeper: { seed: 7501, hat: 'none', hair: '#3a2416', hairStyle: 'bun', brows: 'thick', wide: 0.96, costume: { base: '#f4f1ea', apron: '#2a6a4a', trousers: '#3a3a48', seed: 7501 }, sleeve: '#f4f1ea', legC: '#3a3a48', shoe: '#2a2a32' },
+  customer: { seed: 7502, hat: 'none', hair: '#1a1214', hairStyle: 'side', brows: 'thick', stubble: true, wide: 1.04, costume: { base: '#3a6ab8', coat: '#2e5a9e', lapels: '#22467e', buttons: '#e8d8a0', seed: 7502 }, sleeve: '#2e5a9e', legC: '#2a2a34', shoe: '#eeeee8' },
+  driver: { seed: 7503, hat: 'beanie', hatC: '#ff8a1a', hair: '#7a4a2c', hairStyle: 'side', brows: 'bushy', browC: '#5a3420', tache: true, tacheC: '#5a3420', wide: 1.1, costume: { base: '#e8e030', stripes: '#c8ccd4', stripeN: 4, trousers: '#2a3446', seed: 7503 }, sleeve: '#e8e030', legC: '#2a3446', shoe: '#2a2226' } };
+const flatify = PA.flatify || ((c) => c);
+const mine = (role) => { const c = X.addCast(flatify(X.makeSticky(THREE, { bean: true, rich: X.RICH, ...FBSPEC[role] }))); c.role = role; c.qaName = 'b_' + role; return c; };
+const theirs = (role) => { const c = PA.flat ? PA.flat(role) : X.addCast(X.makeSticky(THREE, { bean: true, rich: X.RICH, seed: 790 })); c.qaName = 'b_' + (c.qaName || role); return c; };
 const findCast = (re) => X.CAST.find(c => re.test(c.qaName || '') || re.test(c.role || ''));
 const AC = PA.cast || {};
 const FLIER = AC.FLIER || AC.flier || PA.FLIER || findCast(/^flier$/i) || theirs('flier');
 const OFFICIAL = AC.OFFICIAL || AC.official || findCast(/^official$/i) || theirs('official');
-const KEEPER = mine('keeper', FB.keeper), CUSTOMER = mine('customer', FB.customer), DRIVER = mine('driver', FB.driver);
+const KEEPER = mine('keeper'), CUSTOMER = mine('customer'), DRIVER = mine('driver');
 const MINE = [FLIER, OFFICIAL, KEEPER, CUSTOMER, DRIVER];
-const P0 = (c) => { c.head.rotation.set(0, 0, 0); c.body.rotation.set(0, 0, 0); if (c.puppet && c.puppet.head) c.puppet.head.rotation.set(0, 0, 0); };
+const P0 = (c) => { c.head.rotation.set(0, 0, 0); c.body.rotation.set(0, 0, 0); c.root.rotation.set(0, 0, 0); };
 resetAll = () => { if (PA.helpers && PA.helpers.reset) PA.helpers.reset(); for (const c of MINE) { P0(c); c.seat = null; if (c.setTalk) c.setTalk(null); c.turn = null; } };
 const pose = (c, P, Y, ps, ex, t, o = {}) => { c.place(cam, P, Y, ps, ex, t, { k2cam: 0, look3d: 0.6, grip: 0.55, ...o }); return c; };
 
@@ -148,41 +153,42 @@ const denSet = (t) => { const p = popsAt(t), cu = p > 0 ? 0.62 + 0.05 * Math.flo
 
 // ================================================================ [9] 2011: the ban, "This is a clear abuse!"
 const t9 = { eleven: wt(9, 'eleven', 0.14), banned: wt(9, 'banned', 0.22), cards: wt(9, 'cards', 0.33), coins: wt(9, 'coins', 0.4), alto: wt(9, 'altogether', 0.46), This: wt(9, 'This', 0.59), clear: wt(9, 'clear', 0.75), abuse: wt(9, 'abuse', 0.86) }, T10 = TB(10);
-const OP = W3(FW, FM.official), OY = 0, DY = FM.deskY, PAPER = W3(FW, FM.paper), HIT = t9.cards + 0.02;
+const OP = W3(FW, FM.official), OY = 0, DY = FM.deskY, PAPER = W3(FW, FM.paper).add(V(0, 0, -0.2)),   // memo and stamp 20 cm nearer him than for the 3D man (flat arms are short)
+  HIT = t9.cards + 0.02;
 // the stamp: resting on the desk, lifted to the shoulder from 'eleven', slammed down on 'cards', lifted off and put down again
-const stampAt = (t) => { const rest = W3(FW, FM.stampRest), high = side(OP, OY, -1, 0.3, 1.42, 0.45), on = PAPER.clone().add(V(0.0, 0, 0.02));
+const stampAt = (t) => { const rest = W3(FW, FM.stampRest).add(V(0, 0, -0.2)), high = side(OP, OY, -1, 0.3, 1.42, 0.45), on = PAPER.clone().add(V(0.0, 0, 0.02));
   const k1 = smooth(t9.eleven - 0.2, t9.banned + 0.1, t), k2 = smooth(HIT - 0.16, HIT, t), k3 = smooth(HIT + 0.3, HIT + 0.7, t), k4 = smooth(t9.alto + 0.25, t9.alto + 0.7, t);
   let p = rest.clone().lerp(high, k1); p.lerp(on, k2); p.lerp(on.clone().add(V(0.12, 0.3, -0.15)), k3); p.lerp(rest, k4); const shake = 0.012 * Math.sin(t * 17) * k1 * (1 - k2); p.y += shake; return p; };
 const memoOn = (t) => { showAt(MEMO, PAPER, 0, 0.08, 0); MEMO.userData.set({ stamp: smooth(HIT - 0.01, HIT + 0.05, t) }); };
 const stampOn = (t) => { const p = stampAt(t); showAt(STAMP, p, 0, 0.08, 0); return STAMP.localToWorld(STAMP.userData.grip.clone()); };
 const bookOn = (t, open = 0, hi = 0) => { showAt(BOOK, W3(FW, FM.book).add(V(0.05, 0, 0)), 0, 0.05, 0); BOOK.userData.set({ open, hi }); };
-const offRest = (s) => side(OP, OY, s, 0.26, DY + 0.07, 0.52);   // s = +1: the hl side
+const offRest = (s) => side(OP, OY, s, 0.26, DY + 0.07, 0.36);   // s = +1: the hl side
 { const a = T9 - 0.02, b = t9.This - 0.1;
-  shot(a, ENV('office11', 'room'), camT(a, (t) => snapIn(arcC(FW, t, a, b, [-0.05, 1.12, -0.82], [0.4, 1.78, 1.55], 0.24, 0.12, { fov: 40 }), t, HIT, 5), 'ms'), (u, t) => {
+  shot(a, ENV('office11', 'room'), camT(a, (t) => snapIn(pullC(arcC(FW, t, a, b, [-0.05, 1.12, -0.82], [0.4, 1.78, 1.55], 0.24, 0.12, { fov: 40 }), 1.12, 0.16), t, HIT, 5), 'ms'), (u, t) => {
     memoOn(t); bookOn(t); const g = stampOn(t), pt = smooth(t9.alto - 0.15, t9.alto + 0.15, t) * (1 - smooth(t9.This - 0.4, t9.This - 0.15, t));
     const left = offRest(1).lerp(PAPER.clone().add(V(-0.08, 0.19, -0.16)), pt);   // points at the memo's near edge (in reach)
-    pose(OFFICIAL, OP, OY, 'idle', [[0, 'stern'], [t9.banned - 0.1, 'focus'], [HIT - 0.04, 'angry'], [HIT + 0.35, 'smug'], [t9.alto, 'stern']], t, { look3d: 0.55 - 0.25 * smooth(HIT - 0.4, HIT, t) * (1 - smooth(HIT + 0.3, HIT + 0.6, t)), grip: 0.85,
+    pose(OFFICIAL, OP, OY, 'idle', [[0, 'stern'], [t9.banned - 0.1, 'focus'], [HIT - 0.04, 'angry'], [HIT + 0.35, 'smug'], [t9.alto, 'stern']], t, { lean: 0.12 * smooth(HIT - 0.2, HIT, t) * (1 - smooth(HIT + 0.3, HIT + 0.7, t)), look3d: 0.55 - 0.25 * smooth(HIT - 0.4, HIT, t) * (1 - smooth(HIT + 0.3, HIT + 0.6, t)), grip: 0.85,
       hr: loc(OP, OY, g), hl: loc(OP, OY, left) });
   }, O({ place: 'b_office', xf: true, focusOn: OFFICIAL, kicks: [[HIT, 0.6]] }));
   fx(HIT + 0.01, 'impact', () => PAPER.clone().add(V(0, 0.03, 0)), 0.55); }
 // B9b: close: "This is a clear abuse!" (his own voice), finger jabbing, fist on the desk on 'abuse'
 { const a = t9.This - 0.1, b = T10 - 0.02, BANG = t9.abuse + 0.04;
-  shot(a, ENV('office11', 'room'), camT(a, (t) => snapIn(arcC(FW, t, a, b, [0.0, 1.5, -1.25], [-0.35, 1.55, 0.42], -0.3, 0.12, { fov: 40 }), t, t9.clear, 5), 'cu'), (u, t) => {
+  shot(a, ENV('office11', 'room'), camT(a, (t) => snapIn(pullC(arcC(FW, t, a, b, [0.0, 1.5, -1.25], [-0.35, 1.55, 0.42], -0.3, 0.12, { fov: 40 }), 1.45, 0.1), t, t9.clear, 5), 'cu'), (u, t) => {
     memoOn(t); bookOn(t); stampOn(t); OFFICIAL.setTalk(X.talk('official'));
     const jab = smooth(t9.This - 0.05, t9.This + 0.2, t) * (1 - smooth(BANG - 0.35, BANG - 0.15, t)), jw = 0.05 * Math.sin((t - t9.This) * 2 * PI * 3.2) * jab;
     const fistUp = smooth(BANG - 0.4, BANG - 0.15, t) * (1 - smooth(BANG - 0.12, BANG, t)), down = smooth(BANG - 0.12, BANG, t) * (1 - smooth(BANG + 0.25, BANG + 0.55, t));
-    const hl = offRest(1).lerp(side(OP, OY, 1, 0.12, 1.45 + jw, 0.5 + jw), jab);
-    const fist = side(OP, OY, -1, 0.22, DY + 0.05, 0.5), hr = offRest(-1).lerp(fist.clone().add(V(0, 0.32, -0.05)), fistUp).lerp(fist, down);
+    const hl = offRest(1).lerp(side(OP, OY, 1, 0.4, 1.36 + jw, 0.5 + jw), jab);
+    const fist = side(OP, OY, -1, 0.22, DY + 0.05, 0.36), hr = offRest(-1).lerp(fist.clone().add(V(0, 0.32, -0.05)), fistUp).lerp(fist, down);
     pose(OFFICIAL, OP, OY, 'idle', [[0, 'angry'], [t9.clear - 0.1, 'grit'], [BANG, 'angry'], [BANG + 0.4, 'stern']], t, { look3d: 0.9, grip: 0.95, hl: loc(OP, OY, hl), hr: loc(OP, OY, hr) });
   }, O({ place: 'b_office', focusOn: OFFICIAL, dofType: 'cu', kicks: [[BANG, 0.35]] }));
-  fx(BANG + 0.01, 'impact', () => side(OP, OY, -1, 0.22, DY + 0.06, 0.5), 0.5); }
+  fx(BANG + 0.01, "impact", () => side(OP, OY, -1, 0.22, DY + 0.06, 0.36), 0.5); }
 
 // ================================================================ [10] not illegal; the flier flies on
 const t10 = { Mint: wt(10, 'Mint', 0.18), admitted: wt(10, 'admitted', 0.28), nobody: wt(10, 'nobody', 0.45), had: wt(10, 'had', 0.6), broken: wt(10, 'broken', 0.66), law: wt(10, 'law', 0.85) };
 const t11 = { buying: wt(11, 'buying', 0.08), ten: wt(11, 'ten', 0.17), note: wt(11, 'note', 0.28), ten2: wt(11, 'ten', 0.36, 2), pounds: wt(11, 'pounds', 0.42), and: wt(11, 'and', 0.56), free: wt(11, 'free', 0.66), sandwich: wt(11, 'sandwich', 0.72), every: wt(11, 'every', 0.84), time: wt(11, 'time', 0.9) }, T12 = TB(12);
 CHIPS.push([t10.nobody + 0.02, t11.buying - 0.1, 'NOT <b>ILLEGAL</b>']);
 { const a = T10 - 0.02, b = t10.had - 0.02, op0 = t10.admitted - 0.15, op1 = t10.admitted + 0.3;
-  shot(a, ENV('office11', 'room'), camT(a, (t) => arcC(FW, t, a, b, [-0.25, 1.15, -0.85], [0.05, 2.05, 0.95], 0.32, 0.14, { fov: 40 }), 'ms'), (u, t) => {
+  shot(a, ENV('office11', 'room'), camT(a, (t) => pullC(arcC(FW, t, a, b, [-0.25, 1.15, -0.85], [0.05, 2.05, 0.95], 0.32, 0.14, { fov: 40 }), 1.15, 0.08), 'ms'), (u, t) => {
     memoOn(t); stampOn(t); const open = smooth(op0, op1, t), hi = pop(t10.nobody + 0.02, t);
     bookOn(t, open, hi); const E = (k) => BOOK.localToWorld(BOOK.userData.edge(k, -0.36)).add(V(0, 0.03, 0)), rest = offRest(1);
     // his camera-left hand (his own right) lifts the cover by the near end of its free edge (in reach), follows it over, then rests on the left page
@@ -192,13 +198,13 @@ CHIPS.push([t10.nobody + 0.02, t11.buying - 0.1, 'NOT <b>ILLEGAL</b>']);
   }, O({ place: 'b_office', focusOn: OFFICIAL }));
   fx(t10.nobody + 0.05, 'sparkle', () => W3(FW, FM.book).add(V(0.2, 0.12, 0)), 0.6); }
 // the flier in the window seat (cabin): waving (B10b) or the coin to the lens (B13)
-const SPp = W3(CW, CM.seat), SPY = 0, SEATH = CM.seatH;
-const seated = (t, o = {}) => { const wave = o.wave ?? 0, ww = 0.09 * Math.sin(t * 2 * PI * 2.2), up = side(SPp, SPY, -1, 0.28 + 0.8 * ww, 1.4 + 0.03 * Math.sin(t * 4.4), 0.26);
+const SPp = W3(CW, CM.seat).add(V(0.08, 0, 0)), SPY = 0, SEATH = CM.seatH;   // +8 cm: the flat head is wider than the seat's 3D one, keep it off the window frame
+const seated = (t, o = {}) => { const wave = o.wave ?? 0, ww = 0.09 * Math.sin(t * 2 * PI * 2.2), up = side(SPp, SPY, -1, 0.48 + 0.8 * ww, 1.5 + 0.03 * Math.sin(t * 4.4), 0.26);
   const hl = o.hl || side(SPp, SPY, 1, 0.1, 0.64, 0.3), hr = o.hr || side(SPp, SPY, -1, 0.2, 0.68, 0.32).lerp(up, wave);
   pose(FLIER, SPp, SPY, 'sit', o.ex || [[0, 'happy']], t, { seat: SEATH, edge: 0.22, look3d: o.look ?? 0.85, grip: o.grip ?? 0.5, hl: fz(loc(SPp, SPY, hl)), hr: fz(loc(SPp, SPY, hr)) });
   FLIER.seat = CAB.userData.seat; if (X.SEAT) X.SEAT.set(FLIER, CAB.userData.seat); };
 { const a = t10.had - 0.02, b = t11.buying - 0.02;
-  shot(a, ENV('cabin10', 'cabin'), camT(a, (t) => arcC(CW, t, a, b, [-0.6, 1.05, 0.0], [0.55, 1.22, 1.25], 0.3, 0.12, { fov: 40 }), 'ms'), (u, t) => {
+  shot(a, ENV('cabin10', 'cabin'), camT(a, (t) => pullC(arcC(CW, t, a, b, [-0.6, 1.05, 0.0], [0.55, 1.22, 1.25], 0.3, 0.12, { fov: 40 }), 1.35, 0.12), 'ms'), (u, t) => {
     seated(t, { wave: smooth(a, a + 0.35, t), ex: [[0, 'grin'], [t10.law, 'laugh']] });
   }, O({ place: 'b_cabin', xf: true, focusOn: FLIER })); }
 
@@ -207,7 +213,7 @@ const KP = W3(SW, SM.keeper).add(V(-0.05, 0, 0.13)), KY = -0.35, CP = SW(-0.98, 
 // the swap: the notes meet over the counter on 'note' and cross: the customer's note goes to her, hers to him
 const swapK = (t) => smooth(t11.note - 0.25, t11.note + 0.3, t);
 const reachK = (t) => smooth(t11.ten - 0.3, t11.note - 0.15, t) * (1 - smooth(t11.note + 0.3, t11.pounds + 0.05, t));
-const custHand = (t, o = {}) => { const rest = CP.clone().addScaledVector(FWD(CY_), 0.22).addScaledVector(RIGHT(CY_), 0.18).add(V(0, 0.98, 0)), out = HO.clone().add(V(-0.07, -0.02, 0.04)), look = CP.clone().addScaledVector(FWD(CY_), 0.32).addScaledVector(RIGHT(CY_), 0.1).add(V(0, 1.35, 0));
+const custHand = (t, o = {}) => { const rest = CP.clone().addScaledVector(FWD(CY_), 0.22).addScaledVector(RIGHT(CY_), 0.18).add(V(0, 1.08, 0)), out = HO.clone().add(V(-0.07, -0.02, 0.04)), look = CP.clone().addScaledVector(FWD(CY_), 0.32).addScaledVector(RIGHT(CY_), 0.1).add(V(0, 1.35, 0));
   return rest.clone().lerp(out, reachK(t)).lerp(look, o.look ?? smooth(t11.pounds - 0.1, t11.pounds + 0.3, t) * (1 - smooth(t11.and + 0.3, t11.free, t))); };
 const keepHand = (t) => { const rest = side(KP, KY, 1, 0.15, 1.02, 0.3), out = HO.clone().add(V(0.07, -0.01, -0.03)); return rest.lerp(out, reachK(t)); };
 const noteIn = (N, h, roll = 0) => { const d = toCam(h); showAt(N, h.clone().addScaledVector(d, 0.03).add(V(0, 0.035, 0)), 0, Math.atan2(d.x, d.z), roll); };
@@ -226,7 +232,7 @@ const deliAct = (t, o = {}) => { const ch = custHand(t), kh = keepHand(t), s = s
   if (!o.sand) { noteIn(NOTE1, s < 0.5 ? hC : hK, 0.1 * Math.sin(t * 3)); noteIn(NOTE2, s < 0.5 ? hK : hC, -0.1 * Math.sin(t * 3 + 1)); } else noteIn(NOTE2, hC, -0.1 * Math.sin(t * 3 + 1));
   if (o.sand) { const fk = pop(t11.free + 0.02, t); FREE.visible = fk > 0.01; if (FREE.visible) { FREE.position.copy(SANDW.position).add(V(0, 0.2, 0)); FREE.scale.setScalar(Math.max(0.01, fk)); faceCam(FREE); } } };
 { const a = t11.buying - 0.02, b = t11.and - 0.02;
-  shot(a, ENV('deli10', 'room'), camT(a, (t) => arcC(SW, t, a, b, [-0.62, 1.32, -0.38], [0.55, 1.62, 2.05], -0.26, 0.14, { fov: 40 }), 'ms'), (u, t) => {
+  shot(a, ENV('deli10', 'room'), camT(a, (t) => pullC(arcC(SW, t, a, b, [-0.62, 1.32, -0.38], [0.55, 1.62, 2.05], -0.26, 0.14, { fov: 40 }), 1.15, 0.0), 'ms'), (u, t) => {
     deliAct(t, { kex: [[0, 'kind'], [t11.note, 'focus'], [t11.pounds, 'kind']], cex: [[0, 'happy'], [t11.note, 'focus'], [t11.pounds + 0.15, 'sceptical']], clook: lerp(0.55, 0.2, reachK(t)) });
   }, O({ place: 'b_deli', xf: true, focusOn: CUSTOMER }));
   fx(t11.note + 0.05, 'sparkle', () => HO.clone(), 0.5); fx(t11.buying + 0.1, 'steam', () => W3(SW, SM.coffee).add(V(0, 0.05, 0.2)), 0.6); }
@@ -260,8 +266,8 @@ const vaultAct = (t) => { VLT.userData.set({ count: smooth(t12.Over - 0.05, t12.
 const t13 = { Clever: wt(13, 'Clever', 0.0), or: wt(13, 'or', 0.45), cheeky: wt(13, 'cheeky', 0.6) };
 CHIPS.push([t13.Clever - 0.02, DUR + 1, 'CLEVER OR <b>CHEEKY?</b>']);
 { const a = t12.spend - 0.04, b = DUR;
-  shot(a, ENV('cabin10', 'cabin'), camT(a, (t) => arcC(CW, t, a, b + 0.2, [-0.66, 1.12, 0.15], [-0.4, 1.3, 1.62], -0.3, 0.14, { fov: 40 }), 'ms'), (u, t) => {
-    const up = smooth(a, a + 0.45, t), hold = side(SPp, SPY, -1, lerp(0.2, 0.04, up), lerp(0.75, 1.3, up), lerp(0.32, 0.45, up));
+  shot(a, ENV('cabin10', 'cabin'), camT(a, (t) => pullC(arcC(CW, t, a, b + 0.2, [-0.66, 1.12, 0.15], [-0.4, 1.3, 1.62], -0.3, 0.14, { fov: 40 }), 1.4, 0.12), 'ms'), (u, t) => {
+    const up = smooth(a, a + 0.45, t), hold = side(SPp, SPY, -1, lerp(0.2, 0.2, up), lerp(0.75, 0.95, up) + 0.03 * Math.sin(t * 5.3), lerp(0.32, 0.45, up));
     seated(t, { hr: hold, ex: [[0, 'happy'], [t13.Clever, 'smug'], [t13.cheeky, 'grin']], look: 0.9, grip: 0.8 });
     const h = FLIER.handWorld('r'), d = toCam(h), flip = 2 * PI * smooth(t13.cheeky - 0.1, t13.cheeky + 0.35, t);
     showAt(COIN, h.clone().addScaledVector(d, 0.035).add(V(0, 0.028, 0)), PI / 2, Math.atan2(d.x, d.z) + flip, 0.1 * Math.sin(t * 3));
