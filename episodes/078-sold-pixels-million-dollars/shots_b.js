@@ -1,7 +1,8 @@
 // Ep 078 shots, beats 7-12 (TB(7) = 29.67 s to the end). Owner: agent B. build(X) pushes this part's shots with X.shot() in time order, every
 // event keyed to words (WT / TB, with fractional fallbacks), every pose, camera and prop value a pure function of t (frames render out of
-// order, and P3.steady samples the frames around t), every act starts from a clean cast (resetAll: head/body rotation, talk, seat, turn).
-// 3D people (people3d.js), studio finish, castLight via the page. Every hold has a camera move AND a person or prop moving.
+// order), every act starts from a clean cast (resetAll: head/body/root rotation, talk, seat, turn). Flat stick-figure cast (agent A's
+// flat()/flatify(): makeSticky, rich faces, hands solved onto world points), studio finish, castLight via the page. Every hold has a camera
+// move AND a person or prop moving.
 // [7]  B7a (crossfade) the WORLD MAP room: THE STUDENT in front of the dot map; speech bubbles pop over the cities on 'talking', he points up at
 //      the page over England on 'page'.  B7b ('So') push up onto the map: streams of pixels fly in from everywhere on 'millions', the
 //      VISITORS counter races.  B7c ('and', crossfade) his room: the wall screen zoomed in on the adverts, cursors click squares, he points
@@ -19,11 +20,10 @@
 // Sets and props: prototypes/ricks-look/pixels2005b.js (mine). THE STUDENT and the page painter come from agent A (X.P078,
 // prototypes/ricks-look/pixels2005.js) when they exist; stand-ins here until then.
 import * as PX from '../../prototypes/ricks-look/pixels2005b.js';
-import { attach } from '../../prototypes/ricks-look/pizza2018b.js';
 export async function build(X) {
-const { THREE, V, clamp, lerp, ease, WT, TB, wp, shot: shot0, fx, DUR, cam, P3 } = X;
+const { THREE, V, clamp, lerp, ease, WT, TB, wp, shot: shot0, fx, DUR, cam } = X;
 let resetAll = () => {};
-// screens are drawn once a frame in post (the act runs ~16 times a frame for P3.steady): an act hands its screen call to later(), post runs the last one
+// screens are drawn once a frame in post: an act hands its screen call to later(), post runs the last one
 let pend = null; const later = (f) => { pend = f; };
 const shot = (t0, env, camf, act, opts = {}) => { const up = opts.post; return shot0(t0, env, camf, (u, t) => { resetAll(); pend = null; return act(u, t); }, { ...opts, post: (t) => { if (pend) { const f = pend; pend = null; f(); } if (up) up(t); } }); };
 try { await document.fonts.load('800 100px Poppins'); } catch (e) { /* canvas falls back */ }
@@ -39,6 +39,8 @@ const arcC = (W, t, ta, tb, L, P_, dAz, push, o = {}) => { const k = clamp((t - 
   return { p: W(L[0] + s * (rx * c + rz * sn), L[1] + s * (P_[1] - L[1]) + (o.rise || 0) * u, L[2] + s * (-rx * sn + rz * c)), l: W(L[0] + dl[0] * u, L[1] + dl[1] * u, L[2] + dl[2] * u), fov: o.fov }; };
 const lerpCam = (W, t, a, b, P0, L0, P1, L1, f0, f1, e = smooth) => { const k = e(a, b, t); return { p: W(lerp(P0[0], P1[0], k), lerp(P0[1], P1[1], k), lerp(P0[2], P1[2], k)), l: W(lerp(L0[0], L1[0], k), lerp(L0[1], L1[1], k), lerp(L0[2], L1[2], k)), fov: lerp(f0, f1, k) }; };
 const snapIn = (c, t, w, d = 5) => { c.fov = (c.fov ?? 40) - d * ease(w - 0.06, w + 0.1, t); return c; };
+// flat heads are about twice the size of the 3D ones: close framings pull back along the same move (k) and lift (dy); dx slides the lens sideways, py lifts the lens only
+const pullC = (c, k = 1, dy = 0, dx = 0, py = 0) => { c.p.sub(c.l).multiplyScalar(k).add(c.l); c.p.y += dy + py; c.l.y += dy; c.p.x += dx; return c; };
 const O = (o = {}) => ({ dofType: 'ms', noDutch: true, noFit: true, arc: 0, ...o });
 const P_ = (o) => { o.traverse(q => (q.userData.noCheck = true)); return X.addProp(o); };
 const showAt = (o, p, rx = 0, ry = 0, rz = 0, s = 1) => { o.visible = true; o.position.copy(p); o.rotation.set(rx, ry, rz); if (Array.isArray(s)) o.scale.set(...s); else o.scale.setScalar(s); o.updateMatrixWorld(true); return o; };
@@ -55,33 +57,33 @@ const ENV = (k, alt) => (X.LOOK && X.LOOK[k] ? k : alt);
 const painter = PA.page || (Z && Z.pagePainter) || null; if (painter) PX.setPage(painter);
 
 // ---------------------------------------------------------------- cast: A's student, my own people
-// models A does not use (pixels2005.js PEOPLE): no face appears as two different people
-const FB = { student: 'Male_Adult_17', owner: 'Male_Child_01', buyer: 'Female_Child_01', kid3: 'Male_Child_02', hacker: 'Male_Adult_06', walk: ['Female_Adult_12', 'Wood_Male_01', 'Business_Male_02', 'Female_Adult_08'] };
+// my own people as flat figures (same recipe as agent A's FLATSPEC): the bag owner and his two schoolmates (children, scaled 0.72), the hacker
+// (dark hoodie, hood up), four passers-by
+const FBSPEC = {
+  owner: { seed: 7851, hat: 'none', hair: '#7a4a2c', hairStyle: 'bowl', brows: 'thick', wide: 1.0, costume: { base: '#2a4a8a', collar: '#f4f2ea', neckerchief: '#d8322e', seed: 7851 }, sleeve: '#2a4a8a', legC: '#3a3a44', shoe: '#1a1416' },
+  buyer: { seed: 7852, hat: 'none', hair: '#2a1a14', hairStyle: 'bun', brows: 'thick', wide: 0.94, costume: { base: '#2a4a8a', collar: '#f4f2ea', neckerchief: '#d8322e', seed: 7852 }, sleeve: '#2a4a8a', legC: '#5a5a66', shoe: '#1a1416' },
+  kid3: { seed: 7853, hat: 'none', hair: '#d8b070', hairStyle: 'side', brows: 'thick', wide: 1.02, costume: { base: '#2a4a8a', collar: '#f4f2ea', neckerchief: '#d8322e', seed: 7853 }, sleeve: '#2a4a8a', legC: '#3a3a44', shoe: '#2a1e1a' },
+  hacker: { seed: 7854, hat: 'beanie', hatC: '#18191e', hair: '#1a1214', hairStyle: 'side', brows: 'bushy', browC: '#1a1214', stubble: true, wide: 1.04, costume: { base: '#2c2e36', patch: '#3a3e4a', seed: 7854 }, sleeve: '#2c2e36', legC: '#22242a', shoe: '#1a1a1e' },
+  walker0: { seed: 7855, hat: 'none', hair: '#a8582a', hairStyle: 'bob', brows: 'thick', wide: 0.94, costume: { base: '#2c8c8a', coat: '#257a78', lapels: '#1c605e', buttons: '#e8d8a0', seed: 7855 }, sleeve: '#257a78', legC: '#2a2a34', shoe: '#2a1e1a' },
+  walker1: { seed: 7856, hat: 'flatcap', hatC: '#3a3a40', hair: '#8a8a88', hairStyle: 'side', tache: true, tacheC: '#7a7470', brows: 'thick', wide: 1.1, costume: { base: '#4a6a3a', coat: '#3e5a30', lapels: '#2e4424', buttons: '#2a2a2a', seed: 7856 }, sleeve: '#3e5a30', legC: '#3a3440', shoe: '#2a1e1a' },
+  walker2: { seed: 7857, hat: 'none', hair: '#1a1214', hairStyle: 'side', brows: 'thick', stubble: true, wide: 1.04, costume: { base: '#c84a3a', vstripes: '#a83a2c', seed: 7857 }, sleeve: '#c84a3a', legC: '#3a4458', shoe: '#eeeee8' },
+  walker3: { seed: 7858, hat: 'none', hair: '#3a2416', hairStyle: 'bun', brows: 'thick', wide: 0.96, costume: { base: '#f2c230', coat: '#e0a828', lapels: '#b88a1c', buttons: '#3a2a1a', seed: 7858 }, sleeve: '#e0a828', legC: '#2a2a34', shoe: '#2a1e1a' } };
 const AC = PA.cast || {};
 const findCast = (re) => X.CAST.find(c => re.test(c.qaName || '') || re.test(c.role || ''));
 const theirStudent = AC.STUDENT || AC.student || findCast(/^student$/i);
-await P3.load(THREE, [FB.owner, FB.buyer, FB.kid3, FB.hacker, ...FB.walk].concat(theirStudent ? [] : [FB.student]));
-let seedN = 7800;
-const mine = (role, model, o = {}) => { const seed = ++seedN; const c = X.addCast(P3.person(THREE, X.makeSticky(THREE, { bean: true, seed, hat: 'none', hair: '#2a1a12', hairStyle: 'side', costume: { base: '#3f5a7a' } }), model, { seed, scale: o.scale ?? 1, tint: o.tint })); c.role = role; c.qaName = 'b_' + role; return c; };
-const STUDENT = theirStudent || (Z && Z.person ? (() => { const c = X.addCast(Z.person(THREE, X.makeSticky, P3, 'student')); c.qaName = 'b_student'; return c; })() : mine('student', FB.student));
-const OWNER = mine('owner', FB.owner), BUYER = mine('buyer', FB.buyer), KID3 = mine('kid3', FB.kid3), HACKER = mine('hacker', FB.hacker, { tint: { body: '#5a5e66' } });
-const WALKERS = FB.walk.map((m, i) => mine('walker' + i, m));
-const HOOD = PX.hood(THREE); attach(THREE, HACKER, 'Head', HOOD, [0, -0.005, -0.035]);
+const flatify = PA.flatify || ((c) => c);
+const mine = (role, o = {}) => { const c = X.addCast(flatify(X.makeSticky(THREE, { bean: true, rich: X.RICH, ...FBSPEC[role] }))); c.role = role; c.qaName = 'b_' + role; if (o.scale) c.root.scale.setScalar(o.scale); return c; };
+const STUDENT = theirStudent || (PA.flat ? PA.flat('student') : X.addCast(X.makeSticky(THREE, { bean: true, rich: X.RICH, seed: 7801 })));
+const OWNER = mine('owner', { scale: 0.72 }), BUYER = mine('buyer', { scale: 0.72 }), KID3 = mine('kid3', { scale: 0.72 }), HACKER = mine('hacker');
+const WALKERS = [0, 1, 2, 3].map(i => mine('walker' + i));
 const MINE = [STUDENT, OWNER, BUYER, KID3, HACKER, ...WALKERS];
-const P0 = (c) => { c.head.rotation.set(0, 0, 0); c.body.rotation.set(0, 0, 0); if (c.puppet && c.puppet.head) c.puppet.head.rotation.set(0, 0, 0); };
+const P0 = (c) => { c.head.rotation.set(0, 0, 0); c.body.rotation.set(0, 0, 0); c.root.rotation.set(0, 0, 0); };
 resetAll = () => { if (PA.helpers && PA.helpers.reset) PA.helpers.reset(); for (const c of MINE) { P0(c); c.seat = null; if (c.setTalk) c.setTalk(null); c.turn = null; } };
 const pose = (c, P, Y, ps, ex, t, o = {}) => { c.place(cam, P, Y, ps, ex, t, { k2cam: 0, look3d: 0.6, grip: 0.55, still: true, ...o }); return c; };
 const stand = (c, P, Y, ex, t, o = {}) => { const q = { look3d: o.look ?? 0.7, grip: o.grip ?? 0.5, ...o }; if (o.L) q.hl = loc(P, Y, o.L); if (o.R) q.hr = loc(P, Y, o.R); delete q.L; delete q.R; delete q.look; return pose(c, P, Y, o.pose || 'idle', ex, t, q); };
-// sitting: people3d takes a seated person's hand spots from the flat puppet, which lands them up to 0.3 m low; three passes aim off by the miss
-const sit = (c, p, yaw, seat, ex, t, o = {}) => { const q = { seat, k2cam: 0, look3d: o.look ?? 0.6, still: true, grip: o.grip ?? 0.45, ...o }; delete q.L; delete q.R; delete q.look; delete q.seatObj;
-  let aL = o.L && o.L.clone(), aR = o.R && o.R.clone();
-  for (let it = 0; it < 3; it++) { if (aL) q.hl = loc(p, yaw, aL); if (aR) q.hr = loc(p, yaw, aR); c.place(cam, p, yaw, 'sit', ex, t, q); if (it === 2) break;
-    if (aL) aL.add(o.L.clone().sub(c.handWorld('l'))); if (aR) aR.add(o.R.clone().sub(c.handWorld('r'))); }
-  if (o.seatObj) { c.seat = o.seatObj; X.SEAT.set(c, o.seatObj); } return c; };
-// walks: people3d learns each walk's pace from two calls; prime it with two fixed calls so the gait never depends on the first frame a chunk draws
-const ilin = (f) => 0.5 - Math.sin(Math.asin(1 - 2 * clamp(f, 1e-4, 1 - 1e-4)) / 3);
-const walkLin = (c, A_, B_, f, vel, ry, ex, t, o = {}) => { const D = A_.distanceTo(B_), d = 0.01 * vel / D, q = { k2cam: 0.3, ...o, run: !!o.run }, ps = o.pose || 'walk';
-  c.walkTo(cam, A_, B_, 0.5, 0, 1, ry, ps, ex, -1000, q); c.walkTo(cam, A_, B_, 0.5 + d, 0, 1, ry, ps, ex, -999.99, q); c.walkTo(cam, A_, B_, ilin(f), 0, 1, ry, ps, ex, t, q); };
+// sitting and walking: agent A's flat helpers (hands on world points; walks with legs from the distance covered, ending feet together)
+const sit = (c, p, yaw, seat, ex, t, o = {}) => PA.helpers.sit(c, p, yaw, seat, ex, t, o);
+const walkLin = (c, A_, B_, f, vel, ry, ex, t, o = {}) => PA.helpers.walkLin(c, A_, B_, f, vel, ry, ex, t, o);
 
 // ---------------------------------------------------------------- sets
 const MAP = X.addSet('b_map', await PX.mapRoom(THREE, {})), MW = (x, y, z) => wp(MAP, V(x, y, z)), MM = MAP.userData.marks;
@@ -116,9 +118,8 @@ const mapSet = (t) => later(() => MAP.userData.set({ t, flow: t < t7.So ? 0.12 +
 const studentMap = (t, o = {}) => { const pt = smooth(t7.page - 0.35, t7.page, t) * (1 - (o.drop ?? 0)), up = o.up ?? 0, Y = o.yaw ?? 0.25;
   const restL = side(SP, Y, 1, 0.24, 0.9 + 0.02 * Math.sin(t * 2.1), 0.14), restR = side(SP, Y, -1, 0.24, 0.92 + 0.02 * Math.sin(t * 2.5), 0.14);
   const open = smooth(T7 - 0.1, T7 + 0.45, t) * (1 - smooth(t7.talking, t7.page - 0.35, t)) * (1 - (o.drop ?? 0)); restL.lerp(side(SP, Y, 1, 0.42, 1.2 + 0.04 * Math.sin(t * 6), 0.3), open); restR.lerp(side(SP, Y, -1, 0.42, 1.2 + 0.04 * Math.sin(t * 6 + 2), 0.3), open);
-  if (!o.drop && STUDENT.puppet) STUDENT.puppet.head.rotation.y = 0.9 * (1 - smooth(T7 - 0.05, T7 + 0.5, t));
+  if (!o.drop) STUDENT.turn = 0.9 * (1 - smooth(T7 - 0.05, T7 + 0.5, t));
   const point = side(SP, Y, 1, 0.34, 1.86, 0.12); const hl = restL.clone().lerp(point, pt).lerp(side(SP, Y, 1, 0.36, 1.82 + 0.05 * Math.sin(t * 9), 0.15), up), hr = restR.clone().lerp(side(SP, Y, -1, 0.36, 1.82 + 0.05 * Math.sin(t * 9 + 1), 0.15), up);
-  if (o.head) STUDENT.puppet && (STUDENT.puppet.head.rotation.x = -0.35 * o.head);
   stand(STUDENT, SP, Y, o.ex || [[0, 'happy']], t, { L: hl, R: hr, look: o.look ?? 0.85, grip: 0.3 }); };
 { const a = T7 - 0.02, b = t7.So - 0.04;
   shot(a, ENV('map05', 'night'), camT(a, (t) => arcC(MW, t, a, b, [-0.25, 1.9, -2.0], [0.25, 1.5, 0.55], 0.2, 0.1, { fov: 42 }), 'ms'), (u, t) => {
@@ -139,7 +140,7 @@ const roomSet = (t, u) => later(() => ROOM.userData.set({ t, ...u }));
     roomSet(t, { mode: 'click', zoom: 6, clicks: 0.35 + 0.65 * smooth(t7.every, t7.advert, t) });
     const pt = smooth(t7.square - 0.3, t7.square + 0.05, t), tap = 0.07 * Math.max(0, Math.sin((t - t7.square) * 2 * PI * 1.6)) * pt, aim = side(P, Y, -1, 0.44 + 0.12 * Math.sin(t * 3.1), 1.6 + tap, 0.08 + 0.08 * Math.sin(t * 2.3));
     const hr = side(P, Y, -1, 0.3, 1.1 + 0.08 * Math.sin(t * 5), 0.25).lerp(aim, pt), hl = side(P, Y, 1, 0.28, 1.0 + 0.06 * Math.sin(t * 4.2), 0.22);
-    STUDENT.puppet && (STUDENT.puppet.head.rotation.y = -0.75 * smooth(t7.every - 0.2, t7.every + 0.15, t) * (1 - smooth(t7.advert, t7.click - 0.05, t)));
+    STUDENT.turn = clamp(-0.75 * smooth(t7.every - 0.2, t7.every + 0.15, t) * (1 - smooth(t7.advert, t7.click - 0.05, t)), -1, 1);
     stand(STUDENT, P, Y + 0.22 * Math.sin((t - a) * 2.6), [[0, 'grin'], [t7.every, 'focus'], [t7.advert, 'happy'], [t7.click, 'laugh']], t, { L: hl, R: hr, look: 0.85, grip: 0.3 });
   }, O({ place: 'b_room', xf: true, focusOn: STUDENT, dofType: 'wide' }));
   fx(t7.click + 0.05, 'sparkle', () => RW(0.45, 1.95, -2.45), 0.7); }
@@ -166,15 +167,15 @@ const buyer = (t, ex, o = {}) => { placeBag(t); const reach = smooth(t8.one - 0.
 const yardProps = (t) => { placeBag(t); const who = coinWho(t), h = who === 'kid3' ? KID3.handWorld('l') : OWNER.handWorld('l'); showAt(COIN, h.clone().add(V(0, 0.02, 0.01)), 0, 0.5, 0, 1.3);
   if (t < PRESS) { const hb = BUYER.handWorld('l'); showAt(STK, hb.clone().add(V(0, 0.0, 0.03)), 0, 0.2, 0); } };
 // the world walking past behind the railing (pure functions of t)
-const WK = [[-3.2, 1.2, -3.8], [2.6, -1.0, -5.15], [-5.0, 1.5, -4.3], [4.6, -0.6, -4.75]].map(([x0, x1, z], i) => ({ A: YW(x0, 0, z), B: YW(x0 + Math.sign(x1 - x0) * 5, 0, z), i }));
+const WK = [[-3.2, 1.2, -3.8], [2.6, -1.0, -5.15], [-5.0, 1.5, -4.0], [4.6, -0.6, -5.0]].map(([x0, x1, z], i) => ({ A: YW(x0, 0, z), B: YW(x0 + Math.sign(x1 - x0) * 5, 0, z), i }));
 const walkers = (t) => { WK.forEach((w, i) => { const f = clamp((t - (T8 - 0.2)) / 4.8), ry = Math.atan2(w.B.x - w.A.x, w.B.z - w.A.z); walkLin(WALKERS[i], w.A, w.B, f, 5 / 4.8, ry, [[0, i % 2 ? 'happy' : 'neutral']], t, { k2cam: 0.15, look3d: 0.3 }); }); };
 { const a = T8 - 0.02, b = t8.one - 0.04;
-  shot(a, ENV('yard05', 'day'), camT(a, (t) => snapIn(arcC(YW, t, a, b, [0.12, 1.0, 0.15], [0.25, 1.05, 1.95], 0.22, 0.12, { fov: 42 }), t, t8.bag, 4), 'ms'), (u, t) => {
+  shot(a, ENV('yard05', 'day'), camT(a, (t) => pullC(snapIn(arcC(YW, t, a, b, [0.12, 1.0, 0.15], [0.25, 1.05, 1.95], 0.22, 0.12, { fov: 42 }), t, t8.bag, 4), 1.4, 0.1), 'ms'), (u, t) => {
     YARD.userData.set({ t }); walkers(t);
     owner(t, [[0, 'happy'], [t8.selling, 'grin'], [t8.school, 'smug'], [t8.bag, 'laugh']]); kid3(t, [[0, 'happy'], [t8.bag, 'grin']]); buyer(t, [[0, 'kind'], [t8.bag, 'happy']], { look: 0.5 });
   }, O({ place: 'b_yard', xf: true, focusOn: OWNER, post: yardProps })); }
 { const a = t8.one - 0.04, b = T9 - 0.02;
-  shot(a, ENV('yard05', 'day'), camT(a, (t) => lerpCam(YW, t, t8.while - 0.15, t8.past, [0.42, 1.0, 1.6], [0.3, 0.92, 0.3], [0.45, 1.55, 4.3], [0.05, 1.2, -2.6], 40, 46), 'ms'), (u, t) => {
+  shot(a, ENV('yard05', 'day'), camT(a, (t) => pullC(lerpCam(YW, t, t8.while - 0.15, t8.past, [0.42, 1.0, 1.6], [0.3, 0.92, 0.3], [0.45, 1.55, 4.3], [0.05, 1.2, -2.6], 40, 46), 1.3, 0.1), 'ms'), (u, t) => {
     YARD.userData.set({ t }); walkers(t);
     owner(t, [[0, 'laugh'], [PRESS, 'grin'], [HAND, 'happy'], [t8.world, 'smug']]); kid3(t, [[0, 'happy'], [HAND, 'grin']]); buyer(t, [[0, 'focus'], [PRESS, 'grin'], [t8.while, 'happy']]);
   }, O({ place: 'b_yard', focusOn: OWNER, dofSeq: [[a, 'ms'], [t8.while + 0.2, 'wide']], post: yardProps }));
@@ -197,7 +198,7 @@ const P9 = RW(-0.35, 0, -1.55);
 { const a = T9 - 0.02, b = t9.for - 0.04;
   shot(a, ENV('room05', 'room'), camT(a, (t) => arcC(RW, t, a, b, [0.08, 1.25, -1.6], [0.15, 1.3, 1.3], -0.2, 0.1, { fov: 46 }), 'ms'), (u, t) => {
     roomSet(t, { mode: 'auction', bid: bidAt(t), bids: bidsAt(t), left: smooth(T9, t9.for, t) * 0.6, sold: 0, hole: 0.5 + 0.5 * Math.sin(t * 10) });
-    const look = smooth(t9.online - 0.2, t9.online + 0.1, t) * (1 - smooth(t9.auction + 0.05, t9.auction + 0.3, t)); STUDENT.puppet && (STUDENT.puppet.head.rotation.y = -0.9 * look);
+    const look = smooth(t9.online - 0.2, t9.online + 0.1, t) * (1 - smooth(t9.auction + 0.05, t9.auction + 0.3, t)); STUDENT.turn = clamp(-0.9 * look, -1, 1);
     const pt = smooth(t9.last - 0.2, t9.last + 0.1, t) * (1 - smooth(t9.pixels + 0.2, t9.online, t)), R = side(P9, 0, -1, 0.3, DYR + 0.06, 0.42).lerp(side(P9, 0, -1, 0.42, 1.55 + 0.03 * Math.sin(t * 8), 0.05), pt);
     studentDesk(t, [[0, 'focus'], [t9.sold, 'smug'], [t9.last, 'grin'], [t9.online, 'focus'], [t9.auction, 'surprised']], { P: P9, gavel: true, R });
   }, O({ place: 'b_room', xf: true, focusOn: STUDENT, dofType: 'wide', post: gavelPost })); }
@@ -226,12 +227,12 @@ const darkAt = (t) => t < t10.He ? smooth(t10.knock - 0.05, t10.offline + 0.1, t
 { const a = t10.or - 0.04, b = t10.Pay - 0.1;
   shot(a, ENV('room05', 'room'), camT(a, (t) => arcC(RW, t, a, b, [0.0, 1.55, -1.9], [-0.55, 1.35, 0.95], 0.2, 0.12, { fov: 42 }), 'ms'), (u, t) => {
     roomSet(t, { mode: 'page', fill: 1, money: 999000, dark: darkAt(t), glitch: smooth(T10 + 0.8, t10.knock, t) * (1 - smooth(t10.offline - 0.1, t10.offline + 0.2, t)) });
-    const turn = smooth(t10.knock - 0.15, t10.page, t) * (1 - smooth(t10.offline + 0.05, t10.offline + 0.3, t)); STUDENT.puppet && (STUDENT.puppet.head.rotation.y = 1.0 * turn);
+    const turn = smooth(t10.knock - 0.15, t10.page, t) * (1 - smooth(t10.offline + 0.05, t10.offline + 0.3, t)); STUDENT.turn = clamp(1.0 * turn, -1, 1);
     const shock = smooth(t10.offline, t10.offline + 0.2, t), L = side(RP0, 0, 1, 0.26, DYR + 0.06, 0.42).lerp(side(RP0, 0, 1, 0.12, 1.62, 0.28), shock), R = side(RP0, 0, -1, 0.26, DYR + 0.06, 0.42).lerp(side(RP0, 0, -1, 0.12, 1.62, 0.28), shock);
     studentDesk(t, [[0, 'happy'], [t10.or, 'focus'], [t10.knock, 'worried'], [t10.offline, 'shock']], { L, R, look: lerp(0.9, 0.3, turn) });
   }, O({ place: 'b_room', xf: true, focusOn: STUDENT })); }
 { const a = t10.Pay - 0.1, b = t10.He - 0.04;
-  shot(a, ENV('hack05', 'night'), camT(a, (t) => snapIn(arcC(HW, t, a, b, [0.0, 1.26, -0.85], [0.12, 1.3, 0.4], -0.2, 0.1, { fov: 40 }), t, t10.dark, 5), 'cu'), (u, t) => {
+  shot(a, ENV('hack05', 'night'), camT(a, (t) => pullC(snapIn(arcC(HW, t, a, b, [0.0, 1.26, -0.85], [0.12, 1.3, 0.4], -0.2, 0.1, { fov: 40 }), t, t10.dark, 5), 1.9, 0.1), 'cu'), (u, t) => {
     hackSet(t); const pt = smooth(t10.Pay - 0.15, t10.up, t);
     hacker(t, [[0, 'smug'], [t10.Pay, 'angry'], [t10.your, 'grit'], [t10.dark, 'angry'], [t10.dark + 0.35, 'smug']], { talk: true, point: pt, wag: smooth(t10.goes, t10.dark, t), look: 0.95 });
   }, O({ place: 'b_hack', xf: true, focusOn: HACKER, dofType: 'cu', kicks: [[t10.dark, 0.3]] }));
@@ -241,7 +242,7 @@ const darkAt = (t) => t < t10.He ? smooth(t10.knock - 0.05, t10.offline + 0.1, t
   shot(a, ENV('room05', 'room'), camT(a, (t) => arcC(RW, t, a, b, [0.0, 1.5, -1.7], [0.45, 1.42, 0.85], -0.2, 0.1, { fov: 42 }), 'ms'), (u, t) => {
     roomSet(t, { mode: 'page', fill: 1, money: 999000, dark: darkAt(t), glitch: 0.5 * smooth(t10.came - 0.1, t10.came, t) * (1 - smooth(t10.back, t10.back + 0.25, t)) });
     const no = smooth(t10.He - 0.1, t10.refused, t) * (1 - smooth(t10.came - 0.15, t10.came + 0.05, t)), shake = Math.sin((t - t10.He) * 2 * PI * 2.6) * smooth(t10.He, t10.refused, t) * (1 - smooth(t10.refused + 0.35, t10.refused + 0.6, t));
-    STUDENT.puppet && (STUDENT.puppet.head.rotation.y = 0.32 * shake);
+    STUDENT.turn = clamp(0.32 * shake, -1, 1);
     const pump = smooth(t10.came + 0.05, t10.back + 0.05, t), bob = 0.05 * Math.sin((t - t10.back) * 2 * PI * 2.2) * pump;
     const L = side(RP0, 0, 1, 0.26, DYR + 0.06, 0.42).lerp(side(RP0, 0, 1, 0.1 + 0.1 * Math.sin((t - t10.He) * 2 * PI * 1.8), 1.35 + 0.03 * Math.sin(t * 7), 0.45), no).lerp(side(RP0, 0, 1, 0.34, 1.72 + bob, 0.15), pump);
     const R = side(RP0, 0, -1, 0.26, DYR + 0.06 + 0.01 * Math.sin(t * 2), 0.42).lerp(side(RP0, 0, -1, 0.2, 1.15 + 0.03 * Math.sin(t * 5), 0.35), smooth(t10.refused, t10.and + 0.1, t) * (1 - pump)).lerp(side(RP0, 0, -1, 0.34, 1.72 - bob, 0.15), pump);
@@ -257,7 +258,7 @@ const totalAt = (t) => 999000 + 38100 * Math.pow(smooth(t11.total - 0.05, t11.mi
     roomSet(t, { mode: 'total', total: totalAt(t), glow: smooth(t11.million - 0.1, t11.dollars, t), cx: 800, cy: 190 });
     const amaze = smooth(t11.million - 0.25, t11.million + 0.05, t), cheer = smooth(t11.dollars + 0.22, t11.Then, t), bob = 0.05 * Math.sin((t - t11.dollars) * 2 * PI * 2.4) * cheer;
     const L = side(P11, 0, 1, 0.26, DYR + 0.06, 0.4).lerp(side(P11, 0, 1, 0.13, 1.66, 0.12), amaze).lerp(side(P11, 0, 1, 0.34, 1.78 + bob, 0.15), cheer), R = side(P11, 0, -1, 0.26, DYR + 0.06 + 0.01 * Math.sin(t * 3), 0.4).lerp(side(P11, 0, -1, 0.13, 1.66, 0.12), amaze).lerp(side(P11, 0, -1, 0.34, 1.78 - bob, 0.15), cheer);
-    STUDENT.puppet && (STUDENT.puppet.head.rotation.y = -0.45 * smooth(t11.total, t11.made, t) * (1 - smooth(t11.just, t11.million - 0.1, t)));
+    STUDENT.turn = clamp(-0.45 * smooth(t11.total, t11.made, t) * (1 - smooth(t11.just, t11.million - 0.1, t)), -1, 1);
     studentDesk(t, [[0, 'happy'], [t11.total, 'focus'], [t11.million - 0.05, 'shock'], [t11.dollars + 0.15, 'surprised'], [t11.dollars + 0.3, 'laugh']], { P: P11, L, R, look: lerp(0.6, 1.0, amaze), grip: 0.2 });
   }, O({ place: 'b_room', xf: true, focusOn: STUDENT, dofType: 'wide' })); }
 // the doors open and he strides out, laptop in his left hand, waving goodbye with his right
@@ -280,8 +281,8 @@ const lapPost = (t, yaw = UYW) => { const h = STUDENT.handWorld('r'), q = new TH
 CHIPS.push([t12.Would - 0.02, DUR + 1, 'WOULD YOU <b>BUY</b> ONE?']);
 { const a = T12 - 0.02, b = DUR, P = UOUT, Y = -0.12;
   const finger = () => { const B = STUDENT.bones && (STUDENT.bones.R_Finger12 || STUDENT.bones.R_Finger11 || STUDENT.bones.R_Finger1); return B ? B.getWorldPosition(V(0, 0, 0)) : STUDENT.handWorld('l').add(V(0, 0.08, 0)); };
-  shot(a, ENV('uni05', 'day'), camT(a, (t) => arcC(UW, t, a, b + 0.3, [0.28, 1.56, -2.5], [0.34, 1.6, -1.25], 0.16, 0.1, { fov: 38 }), 'ms'), (u, t) => {
-    uniSet(t); const up = smooth(a, a + 0.45, t), hl = side(P, Y, 1, 0.28, 0.95, 0.15).lerp(side(P, Y, 1, 0.1, 1.5 + 0.015 * Math.sin(t * 4), 0.36), up);
+  shot(a, ENV('uni05', 'day'), camT(a, (t) => pullC(arcC(UW, t, a, b + 0.3, [0.28, 1.56, -2.5], [0.34, 1.6, -1.25], 0.16, 0.1, { fov: 38 }), 1.8, 0.05), 'ms'), (u, t) => {
+    uniSet(t); const up = smooth(a, a + 0.45, t), hl = side(P, Y, 1, 0.28, 0.95, 0.15).lerp(side(P, Y, 1, -0.02, 1.2 + 0.015 * Math.sin(t * 4), 0.45), up);
     stand(STUDENT, P, Y, [[0, 'happy'], [t12.Would, 'smug'], [t12.bought, 'grin'], [t12.pixel, 'happy']], t, { L: hl, R: side(P, Y, -1, 0.24, 0.82, 0.02), look: 0.95, grip: 0.05 });
   }, O({ place: 'b_uni', xf: true, live: 0, focusOn: STUDENT, post: (t) => { lapPost(t, Y); const f = finger(); showAt(PIX, f.clone().add(V(0, 0.028, 0.012)), 0, 0, 0); PIX.userData.set({ t, k: smooth(T12, T12 + 0.4, t) }); } }));
   fx(T12 + 0.35, 'sparkle', () => finger().add(V(0, 0.05, 0)), 0.5); }

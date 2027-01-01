@@ -480,5 +480,5 @@ export async function office05(X) { const T = X.THREE, A = X.A, g = new T.Group(
   const bchair = chairAt(T, k, 0, 0.2, 0, mats, { office: true }); void bchair;
   g.updateMatrixWorld(true); mergeStatic(T, g); g.children.forEach(m => { if (m.isMesh && m.name === 'merged') { m.geometry.computeBoundingBox(); const sz = m.geometry.boundingBox.getSize(new T.Vector3()); m.userData.noCheck = Math.max(sz.x, sz.y, sz.z) > 1.5; } });
   const marks = { workers: wk, seatY: 0.47, bossDesk: BD.clone(), boss: V(0, 0, 0.38), wall: V(0, 1.8, Z0 + 0.05) };
-  return done(g, { kind: 'office05', indoors: true, marks, wall, monitors: MON, chairs, slam, bg: new T.Color('#20242c'), floorY: 0, update: () => {},
+  return done(g, { kind: 'office05', indoors: true, marks, wall, monitors: MON, chairs, bossChair: bchair, slam, bg: new T.Color('#20242c'), floorY: 0, update: () => {},
     classes: { wall: [wallM, ceilM], cloth: [carpet, fab], wood: [woodD], paint: [deskM, accent, dark], metal: [metal] }, mirror: [] }); }

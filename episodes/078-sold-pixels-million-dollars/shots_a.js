@@ -1,9 +1,11 @@
 // Ep 078 shots, beats 0-6 (0 to TB(7) = 29.67 s). Owner: agent A. build(X) pushes this part's shots with X.shot() in time order; every event is
 // keyed to words (WT / TB, with fractional fallbacks) and every pose, camera and prop value is a pure function of t. Every act starts with
 // reset() (talk, rotations, props), so frames do not depend on render order. Screens (the wall, laptops, office monitors) are drawn once per
-// frame in the shot's post(t) (after P3.settle), never in the act (the act runs ~16 times a frame for P3.steady). Every hold has a camera move
-// AND people, adverts or counters moving. Sets, cast, THE GRID and props: prototypes/ricks-look/pixels2005.js (PX). 3D people (people3d.js):
-// hand targets are given in world space with k2cam 0 (stand / sit below; sit runs 3 passes so seated hands land where they are sent).
+// frame in the shot's post(t), never in the act. Every hold has a camera move AND people, adverts or counters moving. Sets, THE GRID and props:
+// prototypes/ricks-look/pixels2005.js (PX). FLAT CAST (World of How is stick figures only, george 1 Jan 2027): makeSticky with rich faces
+// (FLATSPEC below), lit by castLight on the page. flatify(c) (075 pattern) lets every call give hand targets as world points (o.L / o.R) or
+// person-local offsets (o.hl / o.hr, from loc()): the figure is placed (cheated 3/4 to the lens), then each hand is solved onto its world point
+// with inv() and two corrections. walkLin() walks with legs from the distance covered, fitted to end with the feet together.
 // [0] A0a FRAME 1: close on THE STUDENT at his desk clicking the trackpad; on the giant wall behind him ONE dot lights up ("+$1" pops), then
 //     more, then the whole block floods in; the view starts zooming out.  A0b ('selling') pull back: the whole wall filling block by block,
 //     the counter racing; he cheers.  A0c ('This') THE THUMBNAIL: his big amazed face close, the full colourful grid and "$1,000,000" behind;
@@ -29,9 +31,10 @@
 //   dolly, camT, wt, O, E, loc, walkLin, stand, sit, put, faceTo, pop, fwdOf, rightOf, lin, stuSeat, wallW, viewFor, stub }, T (times),
 //   bounds (shot bounds) }. Screens: set them in a shot's post(t): WALL.userData.set({ sold, view, ... }) (PX header: page STATE).
 import * as PX from '../../prototypes/ricks-look/pixels2005.js';
+import { inv as inv0 } from '../../prototypes/ricks-look/brawn2009.js';
 
 export async function build(X) {
-const { THREE, V, clamp, lerp, ease, WT, TB, wp, shot: shot0, fx, DUR, cam, P3 } = X;
+const { THREE, V, clamp, lerp, ease, WT, TB, wp, shot: shot0, fx, DUR, cam } = X;
 try { await document.fonts.load('800 100px Poppins'); } catch (e) { /* canvas falls back */ }
 const PA = (X.P078 = X.P078 || {}); PA.PX = PX; PA.GRID = PX.GRID;
 Object.assign(X.LOOK, PX.looks(THREE)); X.makeEnv();
@@ -40,6 +43,8 @@ const wt = (b, w, frac, n = 1) => { try { return WT(b, w, n); } catch (e) { cons
 const lin = (a, b, t) => clamp((t - a) / (b - a));
 const camT = (t0, fn, type = 'ms') => { const f = (s) => { const c = fn(t0 + s); c.fov = c.fov ?? 40; return c; }; f.sec = true; f.type = type; return f; };
 const dolly = (W, t, ta, tb, pa, pb, la, lb, fov = 38, e = false) => { let k = lin(ta, tb, t); if (e) k = k * k * (3 - 2 * k); return { p: W(lerp(pa[0], pb[0], k), lerp(pa[1], pb[1], k), lerp(pa[2], pb[2], k)), l: W(lerp(la[0], lb[0], k), lerp(la[1], lb[1], k), lerp(la[2], lb[2], k)), fov }; };
+// flat heads are about twice the size of the 3D ones: close framings pull back along the same move (k) and lift (dy); dx slides the lens sideways, py lifts the lens only
+const pullC = (c, k = 1, dy = 0, dx = 0, py = 0) => { c.p.sub(c.l).multiplyScalar(k).add(c.l); c.p.y += dy + py; c.l.y += dy; c.p.x += dx; return c; };
 const O = (o = {}) => ({ dofType: 'ms', noDutch: true, noFit: true, live: 0, ...o });
 const E = (e) => (Array.isArray(e) ? e : [[-99, e]]);
 const loc = (p, yaw, w) => { const d = w.clone().sub(p), c = Math.cos(yaw), s = Math.sin(yaw); return [d.x * c - d.z * s, d.y, d.x * s + d.z * c]; };
@@ -59,9 +64,41 @@ const WALL = BR.userData.wall, BLP = BR.userData.laptop, KLP = KI.userData.lapto
 PA.sets = { BR, KI, PR, OF }; PA.names = { bedroom: 'bedroom05', kitchen: 'kitchen05', press: 'press05', office: 'office05' };
 PA.screens = { WALL, BLP, KLP, OWALL, MON };
 
-// ---------------------------------------------------------------- cast (3D people, generic faces, not likenesses)
-await PX.loadCast(THREE, P3, ['student', 'mum', 'friend', 'reporter', 'boss', 'worker:*']);
-const mkp = (role, o) => X.addCast(PX.person(THREE, X.makeSticky, P3, role, o));
+// ---------------------------------------------------------------- cast (flat stick figures, rich faces, modern clothes; invented people, no likenesses)
+const FLATSPEC = {
+  // THE STUDENT, 21: teal-and-purple zip windbreaker over a white tee, jeans, white trainers; messy brown hair
+  student: () => ({ seed: 7801, hat: 'none', hair: '#4a2c18', hairStyle: 'side', brows: 'thick', browC: '#3a2012', wide: 1.0, costume: { base: '#2aa8a0', collar: '#f4f2ea', patch: '#6a3aa8', seed: 7801 }, sleeve: '#2aa8a0', legC: '#3c5478', shoe: '#f0f0ea' }),
+  // his mum: cardigan over a blouse, hair in a bob, glasses
+  mum: () => ({ seed: 7802, hat: 'none', hair: '#8a5a32', hairStyle: 'bob', brows: 'thick', glasses: true, wide: 0.95, costume: { base: '#f4ece0', coat: '#c85a6a', lapels: '#a84a58', buttons: '#f4e8c8', seed: 7802 }, sleeve: '#c85a6a', legC: '#2e3446', shoe: '#2a1e1a' }),
+  // his friend: band hoodie, beanie, stubble
+  friend: () => ({ seed: 7803, hat: 'beanie', hatC: '#d8322e', hair: '#1a1214', hairStyle: 'side', brows: 'thick', stubble: true, wide: 1.04, costume: { base: '#2a2a34', patch: '#f2c230', seed: 7803 }, sleeve: '#2a2a34', legC: '#4f76a6', shoe: '#eeeee8' }),
+  // the reporter: camel coat, red scarf, hair in a bun
+  reporter: () => ({ seed: 7804, hat: 'none', hair: '#2a1a14', hairStyle: 'bun', brows: 'thick', wide: 0.94, costume: { base: '#f4f2ea', coat: '#b8864a', lapels: '#96683a', neckerchief: '#c8302e', buttons: '#3a2a1a', seed: 7804 }, sleeve: '#b8864a', legC: '#2a2a34', shoe: '#1a1416' }),
+  // THE BOSS: navy suit, white shirt, red tie, grey at the temples, moustache
+  boss: () => ({ seed: 7805, hat: 'none', hair: '#6a6660', hairStyle: 'side', brows: 'bushy', browC: '#4a4640', tache: true, tacheC: '#5a5650', wide: 1.12, costume: { base: '#f4f2ea', coat: '#22345c', lapels: '#182646', neckerchief: '#c8262a', buttons: '#2a2a2e', seed: 7805 }, sleeve: '#22345c', legC: '#22283a', shoe: '#1a1416' }),
+  // office workers: shirts and blouses in office colours
+  worker: (i) => [
+    { seed: 7810, hat: 'none', hair: '#a8582a', hairStyle: 'bun', brows: 'thick', wide: 0.94, costume: { base: '#6a8ac8', collar: '#f4f2ea', seed: 7810 }, sleeve: '#6a8ac8', legC: '#2a2a34', shoe: '#2a1e1a' },
+    { seed: 7811, hat: 'none', hair: '#1a1214', hairStyle: 'side', brows: 'thick', glasses: true, wide: 1.04, costume: { base: '#f4f2ea', neckerchief: '#2a6a4a', seed: 7811 }, sleeve: '#f4f2ea', legC: '#3a3a44', shoe: '#1a1416' },
+    { seed: 7812, hat: 'none', hair: '#d8b070', hairStyle: 'bob', brows: 'thick', wide: 0.96, costume: { base: '#7a3a6a', collar: '#f4f2ea', seed: 7812 }, sleeve: '#7a3a6a', legC: '#2a2a34', shoe: '#2a1e1a' }][i % 3],
+};
+// person-local offset (as loc() gives) -> world point
+const toW = (p, yaw, l) => { const c = Math.cos(yaw), s = Math.sin(yaw); return V(p.x + l[0] * c + l[2] * s, p.y + l[1], p.z - l[0] * s + l[2] * c); };
+// o.lean (rad, forward) / o.dy (m) bend or drop the body after the pose (076's adj), before the hands are solved
+const adjB = (c, q) => { c.body.rotation.x += q.lean || 0; c.body.position.y += q.dy || 0; c.root.updateMatrixWorld(true); };
+// solve the hands onto world points: inv() then two corrections on the measured hand position; c.miss: the worst hand miss (m)
+const reachTo = (c, ps, t, q, Lw, Rw) => { let l = Lw, r = Rw;
+  for (let i = 0; i < 3; i++) { const qq = { ...q }; if (l) qq.hl = inv0(c, l); if (r) qq.hr = inv0(c, r); c.pose(ps, t, qq); adjB(c, q);
+    if (i === 2) break; if (l) l = l.clone().add(Lw.clone().sub(c.handWorld('l'))); if (r) r = r.clone().add(Rw.clone().sub(c.handWorld('r'))); }
+  c.miss = Math.max(Lw ? Lw.distanceTo(c.handWorld('l')) : 0, Rw ? Rw.distanceTo(c.handWorld('r')) : 0); };
+// the flat figure takes this page's place() calls: still (the shot animates it), cheated toward the lens (0.75, seated 0.35 unless o.fk), hands on world points
+const flatify = (c) => { const place0 = c.place;
+  c.place = (cam_, p, ry = 0, ps = 'idle', ex = 'neutral', t = 0, o = {}) => { const q = { ...o, still: o.still ?? true, k2cam: o.fk ?? c.k2 ?? (ps === 'sit' ? 0.35 : 0.75) }; for (const k of ['hl', 'hr', 'L', 'R', 'look3d', 'grip', 'look']) delete q[k];
+    place0(cam_, p, ry, ps, ex, t, q); adjB(c, q); const Lw = o.L || (o.hl ? toW(p, ry, o.hl) : null), Rw = o.R || (o.hr ? toW(p, ry, o.hr) : null); if (Lw || Rw) reachTo(c, ps, t, q, Lw, Rw); else c.miss = 0; };
+  c.reachMiss = () => c.miss || 0; return c; };
+const flat = (role, i = 0, o = {}) => { const c = X.addCast(flatify(X.makeSticky(THREE, { bean: true, rich: X.RICH, ...FLATSPEC[role](i), ...o }))); c.role = role; c.qaName = role + (i ? i : ''); return c; };
+PA.flat = flat; PA.flatify = flatify; PA.FLATSPEC = FLATSPEC; PA.reachTo = reachTo; PA.toW = toW;
+const mkp = (role, o = {}) => flat(role, o.i || 0);
 const STUDENT = mkp('student'), MUM = mkp('mum'), FRIEND = mkp('friend'), REPORTER = mkp('reporter'), BOSS = mkp('boss'), WORKERS = [0, 1, 2].map(i => mkp('worker', { i }));
 PA.cast = { STUDENT, MUM, FRIEND, REPORTER, BOSS, WORKERS, all: [STUDENT, MUM, FRIEND, REPORTER, BOSS, ...WORKERS] };
 
@@ -73,22 +110,28 @@ const MYPROPS = [UNI, LOAN, ENVL, PAPER, TAG, DOL, QM, LINK];
 PA.props = { UNI, LOAN, ENVL, PAPER, TAG, DOL, QM, LINK };
 
 // every act starts from a clean state: no talk, no leftover rotations, props at rest, the kitchen laptop turned back (all cast, B's too)
-const KLP0 = KLP.rotation.y, KLPP = KLP.position.clone();
-const reset = () => { for (const c of X.CAST) { if (c.setTalk) c.setTalk(null); if (c.head) c.head.rotation.set(0, 0, 0); if (c.body) c.body.rotation.set(0, 0, 0); if (c.puppet && c.puppet.head) c.puppet.head.rotation.set(0, 0, 0); c.seat = null; }
+const KLP0 = KLP.rotation.y, KLPP = KLP.position.clone(), BCH = OF.userData.bossChair, BCH0 = BCH.position.z;
+const reset = () => { for (const c of X.CAST) { if (c.setTalk) c.setTalk(null); c.turn = null; c.root.rotation.set(0, 0, 0); if (c.head) c.head.rotation.set(0, 0, 0); if (c.body) c.body.rotation.set(0, 0, 0); c.seat = null; c.miss = 0; }
   for (const p of MYPROPS) { p.rotation.set(0, 0, 0); p.scale.setScalar(1); }
-  BR.userData.showWall(true); KLP.rotation.y = KLP0; KLP.position.copy(KLPP); KLP.updateMatrixWorld(true); OF.userData.slam(0); };
+  BR.userData.showWall(true); KLP.rotation.y = KLP0; KLP.position.copy(KLPP); KLP.updateMatrixWorld(true); OF.userData.slam(0); BCH.position.z = BCH0; BCH.updateMatrixWorld(true); };
 const shot = (t0, env, camf, act, opts) => shot0(t0, env, camf, (u, t) => { reset(); return act(u, t); }, opts);
 const put = (p, pos, rot = null, s = null) => { p.visible = true; p.position.copy(pos); if (rot) p.rotation.set(...rot); if (s !== null) p.scale.setScalar(Math.max(0.0001, s)); p.updateMatrixWorld(true); return p; };
 const faceTo = (o, p) => { o.lookAt(p); o.updateMatrixWorld(true); return o; };
-const ilin = (f) => 0.5 - Math.sin(Math.asin(1 - 2 * clamp(f, 1e-4, 1 - 1e-4)) / 3);
-const walkLin = (c, A_, B_, f, vel, ry, exn, t, o = {}) => { const D = A_.distanceTo(B_), d = 0.01 * vel / D, q = { k2cam: 0.3, ...o, run: !!o.run }, pose = o.pose || 'walk';
-  c.walkTo(cam, A_, B_, 0.5, 0, 1, ry, pose, exn, -1000, q); c.walkTo(cam, A_, B_, 0.5 + d, 0, 1, ry, pose, exn, -999.99, q); c.walkTo(cam, A_, B_, ilin(f), 0, 1, ry, pose, E(exn), t, q); };
-// a person standing at p facing yaw with world hand targets L (hl: the person's RIGHT hand, at their -x) / R (hr: their LEFT hand)
-const stand = (c, p, yaw, pose, exn, t, o = {}) => { const q = { k2cam: 0, look3d: o.look ?? 0.7, still: true, grip: o.grip ?? 0.5, ...o }; if (o.L) q.hl = loc(p, yaw, o.L); if (o.R) q.hr = loc(p, yaw, o.R); delete q.L; delete q.R; delete q.look; c.place(cam, p, yaw, pose, E(exn), t, q); return c; };
-const sit = (c, p, yaw, seat, exn, t, o = {}) => { const q = { seat, k2cam: 0, look3d: o.look ?? 0.6, still: true, grip: o.grip ?? 0.45, ...o }; delete q.L; delete q.R; delete q.look; delete q.seatObj;
-  let aL = o.L && o.L.clone(), aR = o.R && o.R.clone();
-  for (let it = 0; it < 3; it++) { if (aL) q.hl = loc(p, yaw, aL); if (aR) q.hr = loc(p, yaw, aR); c.place(cam, p, yaw, 'sit', E(exn), t, q); if (it === 2) break;
-    if (aL) aL.add(o.L.clone().sub(c.handWorld('l'))); if (aR) aR.add(o.R.clone().sub(c.handWorld('r'))); }
+// a walk A -> B: f (0..1) = share of the way (linear in t). Legs from the distance covered (a pure function of t), the step length fitted so
+// the walk ends with the feet together (no pop into the stand). Hands: o.hl / o.hr offsets in the walker's own frame, or o.L / o.R world points.
+// At either end (f <= 0 or >= 1) the walker stands facing ry with o.pose (default idle).
+const walkLin = (c, A_, B_, f, vel, ry, exn, t, o = {}) => { const d = B_.clone().sub(A_), D = d.length(), k = clamp(f), p = A_.clone().lerp(B_, k), yaw = Math.atan2(d.x, d.z), step = D / Math.max(1, Math.round(D / (o.run ? 0.75 : 0.5)));
+  const q = { ...o, still: true, k2cam: o.fk ?? 0.7, step }; for (const kk of ['hl', 'hr', 'L', 'R', 'look3d', 'grip', 'pose', 'run', 'look']) delete q[kk];
+  const moving = f > 0 && f < 1, g = !moving ? (o.pose || 'idle') : o.run ? 'run' : 'walk';
+  if (!moving) { c.place(cam, p, ry, g, E(exn), t, { ...q, L: o.L, R: o.R, hl: o.hl, hr: o.hr }); return; }
+  c.root.visible = true; c.root.position.copy(p); c.root.rotation.set(0, yaw, 0); c.face2cam(cam, q.k2cam); const dir = Math.atan2(Math.sin(yaw - c.root.rotation.y), Math.cos(yaw - c.root.rotation.y));
+  Object.assign(q, { dist: k * D, dir }); c.pose(g, t, q); c.face(E(exn), t, 0, q); c.root.updateMatrixWorld(true);
+  const Lw = o.L || (o.hl ? toW(p, yaw, o.hl) : null), Rw = o.R || (o.hr ? toW(p, yaw, o.hr) : null);
+  if (Lw || Rw) reachTo(c, g, t, q, Lw, Rw); else c.miss = 0; };
+// a person standing at p facing yaw with world hand targets L (hl: the sticky's 'l' hand, the person's RIGHT, at their -x) / R (hr: their LEFT)
+const stand = (c, p, yaw, pose, exn, t, o = {}) => { const q = { ...o }; delete q.look; delete q.grip; c.place(cam, p, yaw, pose, E(exn), t, q); return c; };
+// sitting: hips on a seat of height `seat`, feet over its front edge (o.edge), hands on world points
+const sit = (c, p, yaw, seat, exn, t, o = {}) => { const q = { seat, ...o }; delete q.look; delete q.grip; delete q.seatObj; c.place(cam, p, yaw, 'sit', E(exn), t, q);
   if (o.seatObj) { c.seat = o.seatObj; X.SEAT.set(c, o.seatObj); } return c; };
 
 // ---------------------------------------------------------------- the wall and the laptop in world space
@@ -128,7 +171,7 @@ PA.T = T; PA.bounds = B;
   const wall0 = (t) => ({ sold: sold0(t), view: view0(t), pix: t < 1.25, tick: t, cursor: t < 1.25 ? [R0.x + 0.5 + 0.18 * Math.sin(t * 5), R0.y + 0.55, taps(t, clicks, 0.12)] : null });
   const post0 = (t) => { const st = wall0(t); WALL.userData.set(st); BLP.userData.set({ ...st, cursor: null }); };
   // A0a: frame 1, ONE person clicking; a single dot lights on the wall beside his head, "+$1" pops for each of the first clicks
-  shot(a, 'bedroom05', camT(a, (t) => dolly(bw, t, a, b, [0.12, 1.22, 0.0], [0.08, 1.21, -0.22], [0.02, 1.2, -1.5], [0.02, 1.2, -1.5], 40)), (u, t) => {
+  shot(a, 'bedroom05', camT(a, (t) => pullC(dolly(bw, t, a, b, [0.12, 1.22, 0.0], [0.08, 1.21, -0.22], [0.02, 1.2, -1.5], [0.02, 1.2, -1.5], 40), 1.45, 0.1)), (u, t) => {
     const tp = taps(t, clicks, 0.1) + (t > 0.82 && t < 1.3 ? 0.6 * Math.abs(Math.sin(t * 18)) : 0);
     stuSeat(t, [[-9, 'focus'], [0.2, 'surprised'], [0.6, 'happy'], [1.05, 'grin']], { tap: tp, look: 0.55 + 0.3 * ease(0.6, 1.2, t) });
     const n = clicks.filter(q => t >= q).length, tc = clicks[n - 1]; if (n > 0 && t < 1.0) { const O_ = [[5, 5], [4, 5], [5, 4], [4, 4]][n - 1], pp = wallW(R0.x + (O_[0] + 0.5) / 10, R0.y + (O_[1] + 0.5) / 10, view0(t)), age = t - tc;
@@ -143,9 +186,9 @@ PA.T = T; PA.bounds = B;
     stuSeat(t, [[-9, 'grin'], [2.4, 'happy'], [2.95, 'laugh'], [3.35, 'grin']], { L: pad.lerp(fist(-1), up), R: key.lerp(fist(1), up), look: 0.85 }); },
     O({ place: 'bedroom05', half: 3.4, focusOn: STUDENT, dofType: 'fs', post: post0 }));
   // A0c THUMBNAIL: his amazed face, close, the full grid and $1,000,000 behind; hands fly to his cheeks; still 4.3-4.75; then he laughs
-  shot(c, 'bedroom05', camT(c, (t) => dolly(bw, t, c, z, [-0.36, 1.32, 1.05], [-0.34, 1.32, 0.95], [0.02, 1.62, -1.6], [0.02, 1.62, -1.6], 32), 'cu'), (u, t) => {
+  shot(c, 'bedroom05', camT(c, (t) => pullC(dolly(bw, t, c, z, [-0.36, 1.32, 1.05], [-0.34, 1.32, 0.95], [0.02, 1.62, -1.6], [0.02, 1.62, -1.6], 32), 1.15, -0.2), 'cu'), (u, t) => {
     const ch = ease(3.78, 4.12, t), go = ease(4.78, 5.3, t), head = SEATP.clone().add(V(0, 1.18, 0.08)), sp = SEATP.clone();
-    const cheek = (sd) => head.clone().add(V(sd * 0.115, -0.03, 0.06)), rest = (sd) => (sd < 0 ? lpW(BLP.userData.pad).add(V(-0.025, 0.012, 0)) : lpW(BLP.userData.key(0.3, 0.55)).add(V(0, 0.012, 0)));
+    const cheek = (sd) => head.clone().add(V(sd * 0.27, 0.12, 0.1)), rest = (sd) => (sd < 0 ? lpW(BLP.userData.pad).add(V(-0.025, 0.012, 0)) : lpW(BLP.userData.key(0.3, 0.55)).add(V(0, 0.012, 0)));
     const upH = (sd) => sp.clone().add(V(sd * 0.22, 0.86 + 0.03 * Math.abs(Math.sin(t * 9)), 0.34));   // hands drop to the desk edge, drumming, as he laughs
     const hnd = (sd) => rest(sd).lerp(cheek(sd), ch).lerp(upH(sd), go);
     stuSeat(t, [[-9, 'surprised'], [3.92, 'shock'], [4.2, 'surprised'], [4.3, 'shock'], [4.8, 'laugh'], [5.15, 'grin']], { L: hnd(-1), R: hnd(1), look: 0.95 }); },
@@ -158,7 +201,7 @@ PA.T = T; PA.bounds = B;
 { const a = B.a1, b = B.b1, z = B.a2, P = bw(0.25, 0, -0.18), Y = 0;
   const E0 = (t) => { const f = 1 - ease(a + 0.7, a + 0.95, t), g = lift(t); return P.clone().add(V(0.05 + 0.03 * Math.sin(t * 4.4) * f + 0.05 * Math.sin(t * 3.3) * g, 1.1 + 0.04 * Math.sin(t * 6.2) * f + 0.03 * Math.sin(t * 4.1) * g, 0.3)); }, pull = (t) => ease(a + 0.85, a + 1.5, t), lift = (t) => ease(a + 1.55, a + 2.1, t);
   // A1a: the room before the page (plain back wall, posters); he slides the university offer out of its envelope, reads, grins
-  shot(a, 'bedroom05', camT(a, (t) => dolly(bw, t, a, b, [0.62, 1.52, 2.05], [0.52, 1.5, 1.65], [0.22, 1.5, -0.3], [0.22, 1.52, -0.3], 38), 'fs'), (u, t) => {
+  shot(a, 'bedroom05', camT(a, (t) => pullC(dolly(bw, t, a, b, [0.62, 1.52, 2.05], [0.52, 1.5, 1.65], [0.22, 1.5, -0.3], [0.22, 1.52, -0.3], 38), 1.35, 0.12), 'fs'), (u, t) => {
     BR.userData.showWall(false); const e = E0(t), k = pull(t), L_ = lift(t);
     put(ENVL, e.clone().add(V(0, -0.08 * L_, 0)), [0, 0, 0.1 * L_]);
     const sy = lerp(0.3, 1, Math.max(k, L_)), lc = e.clone().add(V(-0.02, -0.02 + 0.297 * sy / 2 + 0.1 * k, -0.005)).lerp(P.clone().add(V(-0.16, 1.4, 0.32)), L_);   // unfolds as it slides up out of the envelope
@@ -167,7 +210,7 @@ PA.T = T; PA.bounds = B;
     stand(STUDENT, P, Y + 0.12 * Math.sin(t * 2.4), 'idle', [[-9, 'focus'], [a + 0.5, 'kind'], [a + 1.45, 'surprised'], [a + 1.8, 'happy'], [a + 2.2, 'grin'], [a + 2.5, 'laugh']], t, { L: top, R: rside, look: 0.45 + 0.45 * L_, grip: 0.7 }); },
     O({ place: 'bedroom05', half: 3, xf: true, focusOn: STUDENT, dofType: 'fs' }));
   // A1b: closer: the student loan statement, red DEBT stamp; his face falls on 'scared', he slumps
-  shot(b, 'bedroom05', camT(b, (t) => dolly(bw, t, b, z, [0.44, 1.56, 1.55], [0.4, 1.56, 1.35], [0.22, 1.6, -0.25], [0.22, 1.57, -0.25], 38)), (u, t) => {
+  shot(b, 'bedroom05', camT(b, (t) => pullC(dolly(bw, t, b, z, [0.44, 1.56, 1.55], [0.4, 1.56, 1.35], [0.22, 1.6, -0.25], [0.22, 1.57, -0.25], 38), 1.5, 0.1)), (u, t) => {
     BR.userData.showWall(false); const sl = ease(T.scared1 - 0.1, T.scared1 + 0.45, t), c = P.clone().add(V(0.02 + 0.005 * Math.sin(t * 3) + 0.035 * Math.sin(t * 7) * sl, lerp(1.22, 1.06, sl) + 0.012 * Math.sin(t * 2.6), 0.3));
     put(LOAN, c, [-0.12 - 0.35 * sl, 0, 0.03 * Math.sin(t * 2)]);
     stand(STUDENT, P, Y + 0.14 * Math.sin(t * 7) * sl + 0.06 * Math.sin(t * 2.2), 'idle', [[-9, 'happy'], [b + 0.25, 'surprised'], [b + 0.6, 'sceptical'], [T.scared1 - 0.35, 'worried'], [T.scared1 + 0.05, 'shock'], [T.scared1 + 0.4, 'sad']], t,
@@ -179,7 +222,7 @@ PA.T = T; PA.bounds = B;
 { const a = B.a2, b = B.b2, z = B.a3;
   const build2 = (t) => ease(a + 0.15, T.dots2 + 0.05, t) , typing = (t) => t < T.dots2 + 0.2;
   // A2a: over his shoulder: he types, the page builds on the laptop, the white grid sweeps in on 'a million tiny dots'
-  shot(a, 'bedroom05', camT(a, (t) => dolly(bw, t, a, b, [0.56, 1.6, -1.98], [0.3, 1.36, -1.58], [0.0, 0.94, -0.87], [0.0, 0.93, -0.86], 40, true), 'ots'), (u, t) => {
+  shot(a, 'bedroom05', camT(a, (t) => pullC(dolly(bw, t, a, b, [0.85, 1.95, -2.0], [0.66, 1.82, -1.68], [0.0, 0.94, -0.87], [0.0, 0.93, -0.86], 40, true), 1.0), 'ots'), (u, t) => {
     BR.userData.showWall(false); const ty = typing(t), k1 = ty ? Math.abs(Math.sin(t * 11)) : 0, k2 = ty ? Math.abs(Math.sin(t * 11 + 1.6)) : 0;
     const Lk = lpW(BLP.userData.key(0.68, 0.5)).add(V(0.02 * Math.sin(t * 3), 0.012 + 0.045 * k1, 0)), Rk = lpW(BLP.userData.key(0.3, 0.5)).add(V(0.02 * Math.sin(t * 2.6), 0.012 + 0.045 * k2, 0));
     stuSeat(t, [[-9, 'focus'], [T.million2, 'kind'], [T.dots2 + 0.2, 'happy']], { L: ty ? Lk : lpW(BLP.userData.pad).add(V(-0.025, 0.012, 0)), R: Rk, look: 0.1 }); },
@@ -187,7 +230,7 @@ PA.T = T; PA.bounds = B;
   // A2b: the wall: he stands beside it; on 'pixels' it snaps in to the 10 x 10 pixels of one block; on 'dollar' he holds up "$1 EACH"
   const P = bw(0.98, 0, -1.56), Y = -0.35, zin = (t) => ease(T.pixels2 - 0.08, T.pixels2 + 0.2, t) * (1 - ease(T.sale2 - 0.1, T.sale2 + 0.35, t));
   const AN = [0.55, 1.15], VZ = viewFor(47.5, 41.5, 2.6, AN[0], AN[1]), view2 = (t) => lerpView([50, 50, 100], VZ, zin(t));
-  shot(b, 'bedroom05', camT(b, (t) => dolly(bw, t, b, z, [0.98, 1.45, 0.85], [0.95, 1.46, 0.6], [0.72, 1.4, -1.7], [0.74, 1.42, -1.7], 40)), (u, t) => {
+  shot(b, 'bedroom05', camT(b, (t) => pullC(dolly(bw, t, b, z, [0.98, 1.45, 0.85], [0.95, 1.46, 0.6], [0.72, 1.4, -1.7], [0.74, 1.42, -1.7], 40), 1.3, 0.1)), (u, t) => {
     const g = ease(T.pixels2 - 0.3, T.pixels2, t) * (1 - ease(T.sale2 - 0.3, T.sale2, t)), tg = ease(T.dollar2 - 0.35, T.dollar2 - 0.05, t), sw = 0.03 * Math.sin(t * 6);
     const wallPt = wallW(47.5, 41.5, view2(t)), toW = wallPt.clone().sub(P.clone().add(V(0, 1.35, 0))).setLength(0.5).add(P.clone().add(V(0, 1.35, 0)));
     const Rh = P.clone().add(V(0.2, 0.92, 0.06)).lerp(toW, g), tagH = P.clone().add(V(-0.26 + sw * 0.3, 1.38 + 0.02 * Math.sin(t * 4), 0.28));
@@ -208,7 +251,7 @@ PA.T = T; PA.bounds = B;
       BLP.userData.set({ sold: 0, view: V3a, tick: t, hl: [R0.x, R0.y, Math.max(0.02, d), Math.max(0.02, d), ease(T.blocks3 - 0.15, T.blocks3, t)], cursor: [cx, cy, taps(t, [T.blocks3 - 0.1], 0.1)], note: ['100 PIXELS = $100', pop(T.hundred3 - 0.05, t, 0.22)] }); } }));
   // A3b: at the wall: the block glows; the rocket advert drops into it on 'own'; the cursor clicks it on 'link'; he touches it, grins at us
   const P = bw(1.02, 0, -1.6), Y = -0.45, AN = [0.62, 1.36], VB = viewFor(R0.x + 0.5, R0.y + 0.5, 9, AN[0], AN[1]), land = T.own3 - 0.05, clk = T.link3 - 0.08;
-  shot(b, 'bedroom05', camT(b, (t) => dolly(bw, t, b, z, [1.55, 1.5, 0.55], [1.45, 1.5, 0.32], [0.85, 1.42, -1.7], [0.85, 1.43, -1.7], 40)), (u, t) => {
+  shot(b, 'bedroom05', camT(b, (t) => dolly(bw, t, b, z, [1.55, 1.5, 0.55], [1.45, 1.5, 0.32], [0.85, 1.42, -1.7], [0.85, 1.43, -1.7], 40), 1.25, 0.08), (u, t) => {
     const blk = wallW(R0.x + 0.5, R0.y + 0.5, VB), touch = ease(b + 0.15, b + 0.6, t) * (1 - ease(land - 0.3, land, t)) + ease(T.advert3 - 0.1, T.advert3 + 0.25, t) * (1 - ease(clk + 0.25, clk + 0.5, t));
     const sh = P.clone().add(V(0.18, 1.38, 0)), Rt = blk.clone().add(V(0.09, -0.02, 0.07)); Rt.sub(sh).setLength(Math.min(Rt.distanceTo(sh), 0.56)).add(sh);
     stand(STUDENT, P, Y + 0.25 * touch, 'idle', [[-9, 'happy'], [b + 0.5, 'focus'], [land, 'surprised'], [land + 0.3, 'grin'], [clk, 'happy'], [clk + 0.3, 'laugh']], t,
@@ -222,23 +265,23 @@ PA.T = T; PA.bounds = B;
 
 // ================================================================ [4] friends and family; then the newspapers
 { const a = B.a4, b = B.b4, z = B.a5;
-  const MP = kw(KM.chairs[0].x, 0, KM.chairs[0].z), FP = kw(-0.52, 0, -1.08), buy = a + 0.32, turn = (t) => ease(a + 0.5, a + 1.0, t), gland = T.first4 - 0.1;
+  const MP = kw(KM.chairs[0].x, 0, KM.chairs[0].z), FP = kw(-0.92, 0, -1.6), buy = a + 0.32, turn = (t) => ease(a + 0.5, a + 1.0, t), gland = T.first4 - 0.1;
   const PV = [KLPP.x - 0.051, KLPP.z - 0.003], kit = (t) => { const th = lerp(2.64, 0.62, turn(t)); KLP.position.set(PV[0] + 0.19 * Math.sin(th), KLPP.y, PV[1] + 0.19 * Math.cos(th)); KLP.rotation.y = th; KLP.updateMatrixWorld(true); };   // spun round the top of its lid, which she holds
   const KW = (v) => { KLP.updateMatrixWorld(true); return KLP.localToWorld(v.clone()); };
   // A4a: mum clicks, spins her laptop round to us: her heart block; the friend's guitar block lands; he points, then punches the air
-  shot(a, 'kitchen05', camT(a, (t) => dolly(kw, t, a, b, [0.78, 1.3, 1.45], [0.7, 1.3, 1.22], [0.1, 1.1, -0.42], [0.1, 1.1, -0.42], 40)), (u, t) => {
+  shot(a, 'kitchen05', camT(a, (t) => pullC(dolly(kw, t, a, b, [0.78, 1.3, 1.45], [0.7, 1.3, 1.22], [0.1, 1.1, -0.42], [0.1, 1.1, -0.42], 40), 1.35, 0.1)), (u, t) => {
     kit(t); const tr = turn(t), lidTop = KW(V(0, 0.27, -0.18)), pad = KW(V(0, 0.034, 0.075)).add(V(0, 0.02 * taps(t, [buy], 0.1), 0)), hold = ease(a + 0.36, a + 0.5, t), ta = ease(a + 1.05, a + 1.35, t);
-    const Lh = pad.lerp(lidTop, hold).lerp(MP.clone().add(V(-0.17 + 0.07 * Math.sin(t * 7), 1.26 + 0.07 * Math.sin(t * 9), 0.4)), ta), Rh = MP.clone().add(V(0.24, 0.85, 0.36 + 0.02 * Math.sin(t * 3)));
+    const Lh = pad.lerp(lidTop, hold).lerp(MP.clone().add(V(-0.42 + 0.07 * Math.sin(t * 7), 1.2 + 0.07 * Math.sin(t * 9), 0.35)), ta), Rh = MP.clone().add(V(0.24, 0.85, 0.36 + 0.02 * Math.sin(t * 3)));
     sit(MUM, MP, 0, KM.seatY, [[-9, 'focus'], [buy + 0.05, 'happy'], [a + 0.75, 'grin'], [gland + 0.05, 'laugh'], [gland + 0.5, 'grin']], t, { L: Lh, R: Rh, look: lerp(0.3, 0.85, tr), grip: 0.4, seatObj: KI.userData.chairs[0] });
     const sh = FP.clone().add(V(-0.16, 1.42, 0.05)), toS = KW(V(0, 0.15, -0.1)).sub(sh).setLength(0.5).add(sh), pump = ease(gland + 0.02, gland + 0.25, t), pb = 0.12 * Math.sin((t - gland) * 10) * pump;
     const chairTop = kw(KM.chairs[0].x - 0.12, 0.92, KM.chairs[0].z - 0.2);
-    stand(FRIEND, FP, 0.25, 'idle', [[-9, 'happy'], [a + 0.8, 'surprised'], [gland, 'laugh'], [gland + 0.45, 'grin']], t, { L: FP.clone().add(V(-0.22, 0.95, 0.08)).lerp(toS, ease(a + 0.75, a + 1.05, t) * (1 - pump)).lerp(FP.clone().add(V(-0.26, 1.78 + pb, 0.1)), pump), R: chairTop, look: 0.8, grip: 0.4 }); },
+    stand(FRIEND, FP, 0.25, 'idle', [[-9, 'happy'], [a + 0.8, 'surprised'], [gland, 'laugh'], [gland + 0.45, 'grin']], t, { L: FP.clone().add(V(-0.22, 0.95, 0.08)).lerp(toS, ease(a + 0.75, a + 1.05, t) * (1 - pump)).lerp(FP.clone().add(V(-0.26, 1.78 + pb, 0.1)), pump), R: FP.clone().add(V(0.22, 0.93, 0.06)), look: 0.8, grip: 0.4 }); },
     O({ place: 'kitchen05', half: 2.6, xf: true, focusOn: MUM, post: (t) => { const s = t < buy ? G.cum[0] : t < gland ? Math.round(lerp(G.cum[0], G.cum[1], clamp((t - buy) / 0.3))) : Math.round(lerp(G.cum[1], G.cum[2], clamp((t - gland) / 0.3)));
       KLP.userData.set({ sold: s, view: [47.6, 43.2, 8], tick: t, hl: t > buy ? [G.ads[G.mum].x, G.ads[G.mum].y, 1, 1, 1 - ease(buy + 0.8, buy + 1.1, t)] : null }); } }));
   fx(gland + 0.06, 'sparkle', () => KW(KLP.userData.screen(0.36, 0.62)).add(V(0, 0.02, 0.03)), 0.5);
   // A4b: the print hall: the reporter lifts the fresh front page STUDENT SELLS PIXELS; the press rolls behind her
   const RP = pw(PM.reporter.x, 0, PM.reporter.z);
-  shot(b, 'press05', camT(b, (t) => dolly(pw, t, b, z, [0.98, 1.5, 2.85], [0.72, 1.4, 2.15], [0.6, 1.32, 0.5], [0.6, 1.33, 0.5], 40)), (u, t) => {
+  shot(b, 'press05', camT(b, (t) => pullC(dolly(pw, t, b, z, [0.98, 1.5, 2.85], [0.72, 1.4, 2.15], [0.6, 1.32, 0.5], [0.6, 1.33, 0.5], 40), 1.2, 0.1)), (u, t) => {
     const up = ease(b, T.newspapers4 - 0.05, t), c = RP.clone().add(V(0.02 + 0.04 * Math.sin(t * 4.5) * up, lerp(0.82, 1.1, up) + 0.03 * Math.sin(t * 7) * up, 0.32));
     put(PAPER, c, [-0.08, 0, 0.03 * Math.sin(t * 5.5) * up]);
     stand(REPORTER, RP, 0.12 * Math.sin(t * 3), 'idle', [[-9, 'happy'], [b + 0.35, 'grin'], [T.found4 - 0.05, 'laugh']], t, { L: PAPER.localToWorld(V(-0.17, 0.26, 0.01)), R: PAPER.localToWorld(V(0.17, 0.26, 0.01)), look: 0.85, grip: 0.75 }); },
@@ -258,8 +301,8 @@ PA.T = T; PA.bounds = B;
   // A5b: the boss at his desk: slam, point at us, slam again; his 1,000-pixel block (the navy tie advert) lands on the wall behind him
   const BP = ow(OM.boss.x, 0, OM.boss.z), s1 = T.Give5 - 0.02, s2 = T.now5 - 0.02, tk = X.talk('boss'), VBo = [bossAd.x + 2.5, bossAd.y + 1, 30];
   const slamK = (t) => { for (const s of [s1, s2]) if (t > s && t < s + 0.3) return (t - s) / 0.3; return 0; };   // papers and the pen pot jump
-  shot(b, 'office05', camT(b, (t) => dolly(ow, t, b, z, [0.12, 1.5, 2.4], [0.06, 1.52, 2.05], [0.0, 1.36, 0.3], [0.0, 1.38, 0.3], 38)), (u, t) => {
-    OF.userData.slam(slamK(t)); BOSS.setTalk(tk);
+  shot(b, 'office05', camT(b, (t) => pullC(dolly(ow, t, b, z, [0.12, 1.5, 2.4], [0.06, 1.52, 2.05], [0.0, 1.36, 0.3], [0.0, 1.38, 0.3], 38), 1.45, 0.12)), (u, t) => {
+    OF.userData.slam(slamK(t)); BOSS.setTalk(tk); BCH.position.z = BCH0 - 0.14; BCH.updateMatrixWorld(true);   // his chair pushed back a little: the flat figure is deeper than the 3D man
     const dn1 = ease(s1 - 0.22, s1, t) * (1 - ease(s1 + 0.12, s1 + 0.4, t)), pt = ease(T.thousand5 - 0.25, T.thousand5 + 0.05, t) * (1 - ease(T.right5 - 0.15, s2 - 0.05, t)), dn2 = ease(s2 - 0.2, s2, t) * (1 - ease(s2 + 0.15, s2 + 0.45, t));
     const desk = (sd) => BP.clone().add(V(sd * 0.2, 0.86, 0.19)), rest = (sd) => BP.clone().add(V(sd * 0.22, 0.95, 0.12)), point = BP.clone().add(V(-0.12 + 0.02 * Math.sin(t * 9), 1.38, 0.5));
     const Lh = rest(-1).lerp(desk(-1), Math.max(dn1, dn2)).lerp(point, pt), Rh = rest(1).lerp(desk(1), dn2);
@@ -275,13 +318,13 @@ PA.T = T; PA.bounds = B;
   // the tiny square: a 1 x 1 advert already sold, near the middle
   const SQI = (() => { let best = 0, bd = 1e9; G.ads.forEach((q, i) => { if (q.w * q.h !== 1 || G.cum[i] > S6 - 60000) return; const d = Math.hypot(q.x - 60, q.y - 38); if (d < bd) { bd = d; best = i; } }); return best; })(), SA = G.ads[SQI];
   // A6a: the wall nearly full: he turns to us and scratches his head
-  shot(a, 'bedroom05', camT(a, (t) => dolly(bw, t, a, b, [0.7, 1.56, 0.25], [0.74, 1.56, 0.05], [0.88, 1.5, -1.6], [0.88, 1.5, -1.6], 38)), (u, t) => {
+  shot(a, 'bedroom05', camT(a, (t) => pullC(dolly(bw, t, a, b, [0.7, 1.56, 0.25], [0.74, 1.56, 0.05], [0.88, 1.5, -1.6], [0.88, 1.5, -1.6], 38), 1.45, 0.1)), (u, t) => {
     const up = ease(a + 0.05, a + 0.4, t), sc = 0.018 * Math.sin(t * 17) * up, head = P.clone().add(V(0.0, 1.62, 0.02));
     stand(STUDENT, P, Y, 'idle', [[-9, 'kind'], [a + 0.25, 'sceptical'], [a + 0.7, 'worried'], [a + 1.05, 'sceptical']], t, { R: P.clone().add(V(0.2, 0.93, 0.05)).lerp(head.clone().add(V(0.1 + sc, 0.1, -0.02 + sc)), up), L: P.clone().add(V(-0.2, 0.93, 0.08)), look: 0.9, grip: 0.3 }); },
     O({ place: 'bedroom05', half: 3, xf: true, focusOn: STUDENT, post: (t) => WALL.userData.set({ sold: sold6(t), tick: t }) }));
   // A6b: he reaches to one tiny square; the wall snaps in on it on 'tiny', it glows, "?" pops on 'square'; he looks back at us, puzzled
   const AN = [0.62, 1.42], VS = viewFor(SA.x + 0.5, SA.y + 0.5, 12, AN[0], AN[1]), zin = (t) => ease(T.tiny6 - 0.02, T.tiny6 + 0.22, t), view6 = (t) => lerpView([50, 50, 100], VS, zin(t));
-  shot(b, 'bedroom05', camT(b, (t) => dolly(bw, t, b, z, [1.62, 1.5, -0.32], [1.5, 1.5, -0.46], [0.72, 1.44, -1.78], [0.74, 1.44, -1.78], 40)), (u, t) => {
+  shot(b, 'bedroom05', camT(b, (t) => pullC(dolly(bw, t, b, z, [1.62, 1.5, -0.32], [1.5, 1.5, -0.46], [0.72, 1.44, -1.78], [0.74, 1.44, -1.78], 40), 1.6, 0.08)), (u, t) => {
     const sq = wallW(SA.x + 0.5, SA.y + 0.5, view6(t)), sh = P.clone().add(V(0.18, 1.38, 0)), Rt = sq.clone().add(V(0.05, -0.05, 0.08)); Rt.sub(sh).setLength(Math.min(Rt.distanceTo(sh), 0.56)).add(sh);
     const r = ease(b + 0.05, b + 0.4, t), back = ease(T.square6 + 0.3, T.square6 + 0.75, t), shrug = ease(T.square6 + 0.7, T.square6 + 1.05, t);   // palms up: no idea
     stand(STUDENT, P, Y - 0.35 * r * (1 - back), 'idle', [[-9, 'sceptical'], [T.tiny6 + 0.1, 'surprised'], [T.square6 + 0.1, 'sceptical'], [T.square6 + 0.55, 'worried'], [T.page6 - 0.1, 'sceptical']], t,
