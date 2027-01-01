@@ -18,13 +18,13 @@ canvas{position:absolute;inset:0}
 <script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
 </head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><canvas id="xf" width="1080" height="1920"></canvas><canvas id="ovl" width="1080" height="1920"></canvas><div id="lab"></div><div id="chip"><span></span></div><div id="cap"><span></span></div></div>
 <script type="module">
-// 077 "The worst pizza deal ever: free pizza for life for a tattoo" (Russia 2018). Studio-finish page from 075's coins.html (067 storm.html
-// lineage) with rigged 3D people (people3d.js: P3.steady / P3.settle round the per-frame pose, reach misses in window.QA, people take the
-// world's light; castLight still lights any flat figure). Split: shots_a.js (beats 0-4, prototypes/ricks-look/pizza2018.js, agent A) then
-// shots_b.js (beats 5-10, pizza2018b.js, agent B). LOOK kinds: the base ones below plus any a shot module adds to X.LOOK during build (ENV is
-// made from LOOK again after both modules have built); X.hookLabel, X.chipFn, X.ovl(ctx, t) draws on the overlay canvas. Shared cast, sets,
-// props and helpers live on X.P077 (see shots_a.js header). After P3.settle each frame: X.inkFrame(t, si) paints the tattoos for this frame
-// (skin textures; a shot's `ink: (t) => ({ role: k })`), then s.post(t) if a shot places props on the settled pose. window.CREDITS = A.creditLines().
+// 077 "The worst pizza deal ever: free pizza for life for a tattoo" (Russia 2018). Studio-finish flat-cast page (makeSticky figures with rich
+// faces, lit by their scene through castLight; 076 swap.html / 067 storm.html lineage). Split: shots_a.js (beats 0-4, prototypes/ricks-look/
+// pizza2018.js, agent A) then shots_b.js (beats 5-10, pizza2018b.js, agent B). LOOK kinds: the base ones below plus any a shot module adds to
+// X.LOOK during build (ENV is made from LOOK again after both modules have built); X.hookLabel, X.chipFn, X.ovl(ctx, t) draws on the overlay
+// canvas. Shared cast, sets, props and helpers live on X.P077 (see shots_a.js header). After the act each frame: X.inkFrame(t, si) pins and
+// paints the tattoos (flat logo patches on a limb; a shot's `ink: (t) => ({ role: k })`), then s.post(t) if a shot places props on the pose.
+// window.CREDITS = A.creditLines().
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -42,7 +42,6 @@ import { drawRichFace } from '../../prototypes/ricks-look/face2.js';
 import { castLight } from '../../prototypes/ricks-look/scenelight.js';
 import * as TONE from '../../prototypes/ricks-look/tone.js';
 import * as A from '../../prototypes/ricks-look/assets.js';
-import * as P3 from '../../prototypes/ricks-look/people3d.js';
 import * as FLY from '../../prototypes/ricks-look/flights.js';
 const TL = await (await fetch('./timeline.json')).json();
 const SCRIPT = await (await fetch('./script.json')).json();
@@ -149,10 +148,10 @@ const INSIDE = [];   // [() => ({ item, container }) or null]: everything the st
 const SEAT = new Map();   // cast member -> the chair group they sit on (set in an act, cleared every frame)
 const MOUTH = await fetch('./mouth.json').then(r => r.ok ? r.json() : null).catch(() => null);
 const talk = (who) => mouthTrack(MOUTH, who) || wordsTrack(WORDS, who);   // a speaking character's mouth follows their own voice
-const X = window.X_ = { makeEnv, A, P3, FLY, MOUTH, ENV, STRIKES, flashAt, LOOK, chipFn: null, talk, INSIDE, SEAT, THREE, scene, cam, W, H, DUR, TL, SCRIPT, WORDS, V, clamp, lerp, ease, clean, WT, TB, D2R, RY, K, CAM, TONE, makeSticky, inkClass, at,
+const X = window.X_ = { makeEnv, A, FLY, MOUTH, ENV, STRIKES, flashAt, LOOK, chipFn: null, talk, INSIDE, SEAT, THREE, scene, cam, W, H, DUR, TL, SCRIPT, WORDS, V, clamp, lerp, ease, clean, WT, TB, D2R, RY, K, CAM, TONE, makeSticky, inkClass, at,
   SETS, M_, wp, mk, mki, BEASTS, PROPS, CAST, std, frame, place, walkTo, S, shot, HEADUP, hold, fromCam, B2, FX, fx, yawTo, headOf,
   addSet(name, g) { g.position.set(SETX, 0, 0); SETX += 4000; SETS[name] = g; scene.add(g); g.updateMatrixWorld(true); return g; },
-  addCast(c) { inkClass(c.root, c.is3d ? 'silhouette' : 'occluder'); scene.add(c.root); c.root.visible = false; CAST.push(c); return c; },
+  addCast(c) { inkClass(c.root, 'occluder'); scene.add(c.root); c.root.visible = false; CAST.push(c); return c; },
   addBeast(b) { b.traverse(o => (o.userData.noCheck = true)); scene.add(b); b.visible = false; BEASTS.push(b); return b; },
   RICH: drawRichFace,
   addProp(o) { scene.add(o); o.visible = false; PROPS.push(o); return o; } };
@@ -222,9 +221,8 @@ function poseShot(si, t) {
   cam.updateMatrixWorld(true); (G.userData.wind || []).forEach((f, i) => f(t, i === 2 ? Q.mist : s.wind ?? 1)); if (G.userData.update) G.userData.update(t, s);   // after the camera is set: sets that cull by camera distance must see THIS frame's camera (frames render out of order)
   s.act(un, t);
 }
-// 3D people (people3d.js "Steady motion"): the pose is averaged over the frames around t, so a pose switch is a quick move, not a pop
 function renderShot(si, t) {
-  P3.steady(CAST, t, S[si].t, (tt) => poseShot(si, tt)); poseShot(si, t); P3.settle(CAST); scene.updateMatrixWorld(true);
+  poseShot(si, t); scene.updateMatrixWorld(true);
   if (X.inkFrame) X.inkFrame(t, si); if (S[si].post) { S[si].post(t); scene.updateMatrixWorld(true); }
   const s = S[si], u = t - s.t, len = s.len, un = clamp(u / len), Q = LOOK[s.env], fl = flashAt(t) * ({ day: 0.4, dawn: 0.5, dusk: 0.65 }[s.env] ?? 1), G = SETS[s.place];
   const c = s.fly ? s.fly.camAt(t) : s.camf(s.secCam ? Math.max(0, u / len) : un); c.w = c.w || null;
@@ -241,7 +239,7 @@ function renderShot(si, t) {
   const mixA = (a, b, k) => a.map((v, i) => lerp(v, b[i], k)), P = { ...Q, dir, sun: mixA(Q.sun, [4.6, 5.0, 6.4], fl * 0.8), amb: [mixA(Q.amb[0], [1.15, 1.25, 1.6], fl * 0.8), mixA(Q.amb[1], [0.5, 0.52, 0.7], fl * 0.7)], floorY: G.userData.floorY ?? (s.floorY || 0.02), ao: 1.1, dirt: 0.5, windows: Q.windows && Q.windows.map(w => ({ ...w, col: w.col.map(v => v * (1 + 2.6 * fl)) })), mirror: G.userData.mirror.length > 0 };
   P.dust = Q.dust ? { box: [[c.l.x - G.position.x - 2, c.l.y - 1.2, c.l.z - 2], [c.l.x - G.position.x + 2, c.l.y + 1.6, c.l.z + 1.8]], n: 160, k: Q.dust, base: 0.03 } : null;
   if (G.userData.view) G.userData.view.material.color.setScalar(1 + 1.4 * fl);
-  for (const ch of CAST) { if (!ch.root.visible || ch.is3d) continue; const C = Q.cast, hot = ch.fire || 0, lk = { ...C, tint: mixA(C.tint, [1.0, 1.02, 1.10], fl * 0.85), lit: mixA(C.lit, [1.6, 1.64, 1.85], fl) }; let d = dir.clone();
+  for (const ch of CAST) { if (!ch.root.visible) continue; const C = Q.cast, hot = ch.fire || 0, lk = { ...C, tint: mixA(C.tint, [1.0, 1.02, 1.10], fl * 0.85), lit: mixA(C.lit, [1.6, 1.64, 1.85], fl) }; let d = dir.clone();
     if (hot) { const w = hot * (0.8 + 0.2 * Math.sin(t * 19)); lk.tint = mixA(lk.tint, [1.0, 0.80, 0.58], 0.5 * w); lk.lit = mixA(lk.lit, [1.55, 0.98, 0.6], 0.6 * w); lk.rim = '#ffa648'; d.lerp(V(0.1, 1, 0.35), 0.5 * w).normalize(); }
     if (fl > 0.05) { lk.rim = '#ffffff'; d.lerp(V(0.2, 1, 0.3), 0.6 * fl).normalize(); }
     lightCast([ch], lk, d, { shadow: true, blob: 0.12, rimK: 0.95 }); }
@@ -263,10 +261,10 @@ window.renderFrame = (t) => {
   if (S[si].fly && !window.NODRAW && !window.NOBLUR) { shotNow = si; MB.render(t); } else { MBOFF(); renderShot(si, t); } XF.show(xa); if (window.DBGP) console.error('dbg', t, si, cam.position.toArray().map(v => v.toFixed(1)).join(','), cam.fov.toFixed(1));
   caption(t); labels(t); OVX.clearRect(0, 0, W, H); if (X.ovl) X.ovl(OVX, t);
 };
-window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: c.qaName || 'c' + i, miss: c.is3d ? c.reachMiss() : 0, root: c.root, head: c.head, seat: SEAT.get(c) || c.seat || null, touch: c.touch || undefined })).filter(a => a.root.visible), inside: () => INSIDE.map(f => f()).filter(Boolean) };
+window.QA = { scene, camera: cam, THREE, actors: () => CAST.map((c, i) => ({ name: c.qaName || 'c' + i, miss: c.reachMiss ? c.reachMiss() : 0, root: c.root, head: c.head, seat: SEAT.get(c) || c.seat || null, touch: c.touch || undefined })).filter(a => a.root.visible), inside: () => INSIDE.map(f => f()).filter(Boolean) };
 window.DURATION = DUR; window.SHOTS = S.map(s => s.t); window.CREDITS = A.creditLines();
-CAST.filter(c => !c.is3d).forEach(c => c.head.traverse(o => { const m = o.material; if (m && m.map && m.alphaTest > 0) m.userData.preCut = 0.5; }));
-const FLAT = CAST.filter(c => !c.is3d), HEADBACK = FLAT.flatMap(c => { const out = []; c.head.traverse(o => { if (o.isMesh && o.material && o.material.alphaTest > 0 && Math.abs(o.rotation.y - Math.PI) < 1e-6) out.push(o); }); return out; }), HN = V(0, 0, 0), HP = V(0, 0, 0), HQ = V(0, 0, 0);
+CAST.forEach(c => c.head.traverse(o => { const m = o.material; if (m && m.map && m.alphaTest > 0) m.userData.preCut = 0.5; }));
+const FLAT = CAST, HEADBACK = FLAT.flatMap(c => { const out = []; c.head.traverse(o => { if (o.isMesh && o.material && o.material.alphaTest > 0 && Math.abs(o.rotation.y - Math.PI) < 1e-6) out.push(o); }); return out; }), HN = V(0, 0, 0), HP = V(0, 0, 0), HQ = V(0, 0, 0);
 if (HEADBACK.length !== FLAT.length) throw new Error('head back cards ' + HEADBACK.length + ' for ' + FLAT.length);
 // ---------- studio finish ----------
 const FLC = new THREE.Color('#e8f0ff'); let cur_ = null;

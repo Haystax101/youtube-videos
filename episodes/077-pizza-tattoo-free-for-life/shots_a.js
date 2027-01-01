@@ -1,10 +1,11 @@
 // Ep 077 shots, beats 0-4 (0 to TB(5) = 24.43 s). Owner: agent A. build(X) pushes this part's shots with X.shot() in time order; every event is
 // keyed to words (WT / TB, with fractional fallbacks) and every pose, camera and prop value is a pure function of t. Every act starts with
 // reset() (talk, rotations, props, screens, stacks), so frames do not depend on render order. Every hold has a camera move AND people, boxes or
-// screens moving. Sets, cast and props: prototypes/ricks-look/pizza2018.js (Z). 3D people (people3d.js): hand targets are given in world space
-// through loc() with k2cam 0; walks go through walkLin(), which primes people3d's pace so the gait never depends on the first frame drawn.
-// Tattoos are painted into the people's own skin textures (Z.skin): they bend with the limb. X.inkFrame(t, si) (called by the page after
-// P3.settle) sets every tattoo for the frame from the shot's `ink: (t) => ({ customer: k, customerF: fresh, q0, q1, q2 })`; default fully inked.
+// screens moving. Sets and props: prototypes/ricks-look/pizza2018.js (Z). Flat cast (makeSticky stick figures, rich faces, castLight from the
+// page): hand targets are world points (stand / sit aim the hands and measure where they land); walks go through walkLin(), whose step length
+// ends every walk with the feet together. Tattoos are flat logo patches pinned to a limb and turned to the lens (flatInk): X.inkFrame(t, si)
+// (called by the page after the act) sets and pins every tattoo for the frame from the shot's `ink: (t) => ({ customer: k, customerF: fresh,
+// q0, q1, q2 })`; default fully inked.
 // [0] A0a FRAME 1: close on THE CUSTOMER in the tattoo chair, a pizza box on his lap, the PIZZA ROCKET logo being inked on his forearm (ink line
 //     sweeping round from frame 1, the machine buzzing, the artist's gloved hand only).  A0b ('hundred') he lifts the fresh tattoo to the lens,
 //     grinning, while three stacks of pizza boxes shoot up behind him.  A0c ('It') insert: the wall calendar flips DAY 1..5; STOP stamp on 'five'.
@@ -27,7 +28,7 @@
 import * as Z from '../../prototypes/ricks-look/pizza2018.js';
 
 export async function build(X) {
-const { THREE, V, clamp, lerp, ease, WT, TB, wp, shot: shot0, fx, DUR, cam, P3 } = X;
+const { THREE, V, clamp, lerp, ease, WT, TB, wp, shot: shot0, fx, DUR, cam } = X;
 try { await document.fonts.load('800 100px Poppins'); } catch (e) { /* canvas falls back */ }
 const PA = (X.P077 = X.P077 || {}); PA.Z = Z; PA.logo = (x, cx, cy, r) => Z.drawLogo(x, cx, cy, r);
 Object.assign(X.LOOK, Z.looks(THREE)); X.makeEnv();
@@ -54,23 +55,62 @@ const TM = STUDIO.userData.marks, SM = STREET.userData.marks, PM = PIZZ.userData
 const SCAL = STUDIO.userData.calendar, PCAL = PIZZ.userData.calendar, PLAN = PIZZ.userData.planner, PSTACK = PIZZ.userData.stack;
 PA.sets = { STUDIO, STREET, PIZZ }; PA.names = { studio: 'studio77', street: 'street77', pizzeria: 'pizzeria77' };
 
-// ---------------------------------------------------------------- cast (3D people, generic faces, not likenesses)
-await Z.loadCast(THREE, P3, ['customer', 'artist', 'staff:*', 'queue:*']);
-const mkp = (role, o) => X.addCast(Z.person(THREE, X.makeSticky, P3, role, o));
-const CUSTOMER = mkp('customer'), ARTIST = mkp('artist'), STAFF = [0, 1].map(i => mkp('staff', { i })), QUEUE = [0, 1, 2, 3, 4, 5, 6, 7].map(i => mkp('queue', { i }));
+// ---------------------------------------------------------------- cast (flat stick figures: makeSticky, rich faces, modern clothes; generic people)
+// Every person records its elbows, wrists, knees and ankles as the sticky's IK last put them (body space, c.arms[s].j / c.legs[i].j =
+// [shoulder|hip, elbow|knee, wrist|ankle]): the tattoos pin to them.
+const SPEC = {
+  customer: { seed: 771, hat: 'none', hair: '#1a1214', hairStyle: 'side', stubble: true, costume: { base: '#24304e', patch: '#d8261c', seed: 771 }, sleeve: '#24304e', legC: '#4f76a6', shoe: '#f2f2ec' },
+  artist: { seed: 772, hat: 'beanie', hatC: '#2a2a30', hair: '#2a1a12', hairStyle: 'side', beard: '#2a1a12', brows: 'bushy', browC: '#2a1a12', wide: 1.08, costume: { base: '#1e1e24', belt: '#111014', buckle: '#c8ccd4', trousers: '#2a2a34', seed: 772 }, sleeve: '#1e1e24', legC: '#2a2a34', shoe: '#111014' },
+  staff: [{ seed: 774, hat: 'chef', hair: '#3a2416', hairStyle: 'side', tache: true, tacheC: '#3a2416', wide: 1.06, costume: { base: '#f4f1ea', apron: '#d8261c', seed: 774 }, sleeve: '#f4f1ea', legC: '#2a2a34', shoe: '#1a1a1e' },
+    { seed: 775, hat: 'none', hair: '#a8582a', hairStyle: 'bun', wide: 0.94, costume: { base: '#d8261c', apron: '#f4f1ea', seed: 775 }, sleeve: '#d8261c', legC: '#2a2a34', shoe: '#1a1a1e' }],
+  queue: [['#e86a8a', '#3a4a6a', 'none', '#3a2416', 'bob', 0.94], ['#3ab0a0', '#2a2a34', 'none', '#1a1214', 'bun', 0.94], ['#f2c230', '#3a3a48', 'none', '#2a1a12', 'side', 1.04],
+    ['#5a6e3a', '#3a3440', 'flatcap', '#7a4a2c', 'side', 1.0], ['#b8502a', '#2a2a30', 'beanie', '#1a1214', 'bowl', 1.02], ['#3a7ad8', '#3a3a48', 'none', '#6a4028', 'side', 1.06],
+    ['#7a3a6a', '#2c2c34', 'none', '#a8743a', 'bob', 0.94], ['#6a6e78', '#2a2a30', 'beanie', '#d8b070', 'side', 1.0]].map(([b, l, h, hair, hs, w], i) =>
+    ({ seed: 780 + i * 3, hat: h, hatC: ['#2a6a8a', '#d8322e', '#4a3a2a'][i % 3], hair, hairStyle: hs, wide: w, glasses: i === 6, stubble: i === 4, costume: { base: b, seed: 780 + i }, sleeve: b, legC: l, shoe: ['#f2f2ec', '#2a1e1a'][i % 2] })) };
+const V0 = () => V(0, 0, 0);
+const flat = (role, i = 0, o = {}) => { const sp = Array.isArray(SPEC[role]) ? SPEC[role][i % SPEC[role].length] : SPEC[role];
+  const c = X.addCast(X.makeSticky(THREE, { rich: X.RICH, bean: true, brows: 'thick', ...sp, ...o })); c.role = role; c.qaName = role + (i ? i : ''); c.miss = 0; c.reachMiss = () => c.miss;
+  const rec = (J) => { const u0 = J.tube.userData.tube.update; J.j = [V0(), V0(), V0()]; J.tube.userData.tube.update = function (a, m, e, ...r) { J.j[0].copy(a); J.j[1].copy(m); J.j[2].copy(e); return u0.call(this, a, m, e, ...r); }; };
+  rec(c.arms.l); rec(c.arms.r); c.legs.forEach(rec); c.pose('idle'); return c; };
+const CUSTOMER = flat('customer'), ARTIST = flat('artist'), STAFF = [0, 1].map(i => flat('staff', i)), QUEUE = [0, 1, 2, 3, 4, 5, 6, 7].map(i => flat('queue', i));
 const ALL = [CUSTOMER, ARTIST, ...STAFF, ...QUEUE];
-PA.cast = { CUSTOMER, ARTIST, STAFF, QUEUE, all: ALL };
-// tattoos and gloves, painted into the skin textures (bind-space dirs: +x the person's left, -y front, +z up)
-const SKC = Z.skin(THREE, CUSTOMER, { res: 2048 }), TAT = SKC.add({ bone: 'L_Forearm', at: 0.5, size: 0.105, dir: [1, 0, 0], rot: 0 });
-const SKA = Z.skin(THREE, ARTIST, { res: 1024, gloves: '#16171d' }); SKA.add({ bone: 'L_UpperArm', child: 'L_Forearm', at: 0.6, size: 0.07, dir: [1, 0, 0], art: Z.flashArt(1), stat: true, match: /L_UpperArm/ }); SKA.add({ bone: 'R_UpperArm', child: 'R_Forearm', at: 0.6, size: 0.07, dir: [-1, 0, 0], art: Z.flashArt(0), stat: true, match: /R_UpperArm/ });
-const SKQ0 = Z.skin(THREE, QUEUE[0], { res: 1024 }), TQ0 = SKQ0.add({ bone: 'L_Forearm', at: 0.5, size: 0.08, dir: [1, 0, 0] });
-const SKQ1 = Z.skin(THREE, QUEUE[1], { res: 1024 }), TQ1 = SKQ1.add({ bone: 'R_Calf', at: 0.22, size: 0.09, dir: [0, -1, 0], match: /R_Calf/ });
-const SKQ2 = Z.skin(THREE, QUEUE[2], { res: 1024 }), TQ2 = SKQ2.add({ bone: 'Neck', child: 'Head', at: 0.1, size: 0.07, dir: [0, 1, 0], match: /Neck|Head|Spine2/ });
+PA.cast = { CUSTOMER, ARTIST, STAFF, QUEUE, all: ALL }; PA.flat = flat;
+// ---------------------------------------------------------------- tattoos on flat people
+// A tattoo is a pale skin patch with the logo (or the artist's old flash) drawn on it, pinned to the limb it is on and turned to the lens, so it
+// reads at phone size on a thin stick limb: limb 'armL' / 'armR' (the person's own left / right forearm: sticky arm 'r' / 'l'), 'legR' (the
+// right shin: sticky leg 0), 'shoulderL' (the top of the left shoulder, by the neck). at: 0 = elbow / knee .. 1 = wrist / ankle. size: metres.
+// Same calls as before: add(spec) -> id, set(id, k 0..1 ink drawn), fresh(id, f), flush() (pins + paints, after the pose), at(id, X, Y) ->
+// { p, n } a world point on the patch at logo coords (X, Y up, the outline at radius 0.44), centre(id).
+const flatInk = (c) => { const specs = [], cq = new THREE.Quaternion(), cr = V0(), cu = V0();
+  const anchor = (s) => { const b = c.body; c.root.updateMatrixWorld(true); let p;
+    if (s.limb === 'armL' || s.limb === 'armR') { const j = c.arms[s.limb === 'armL' ? 'r' : 'l'].j; p = j[1].clone().lerp(j[2], s.at); }
+    else if (s.limb === 'legR' || s.limb === 'legL') { const j = c.legs[s.limb === 'legR' ? 0 : 1].j; p = j[1].clone().lerp(j[2], s.at); }
+    else { const j = c.arms[s.limb === 'shoulderL' ? 'r' : 'l'].j; p = j[0].clone().lerp(V(0, j[0].y + 0.02, j[0].z), 0.45).add(V(0, 0.03, 0)); }
+    const w = b.localToWorld(p).add(V(0, s.dy ?? 0, 0)); return w.addScaledVector(cam.position.clone().sub(w).normalize(), s.lift ?? 0.035); };
+  const axes = () => { cam.updateMatrixWorld(true); cam.getWorldQuaternion(cq); cr.set(1, 0, 0).applyQuaternion(cq); cu.set(0, 1, 0).applyQuaternion(cq); };
+  const paint = (s) => { const key = `${s.k}|${s.fresh}`; if (key === s.key) return; s.key = key; const x = s.x, S = 256; x.clearRect(0, 0, S, S);
+    x.save(); x.beginPath(); x.arc(S / 2, S / 2, S * 0.47, 0, 2 * PI); x.fillStyle = s.fresh > 0 ? `rgb(${250},${226 - 30 * s.fresh},${214 - 34 * s.fresh})` : '#f8ece2'; x.fill(); x.lineWidth = 7; x.strokeStyle = '#1e1824'; x.stroke(); x.clip();
+    if (s.k > 0) (s.art || Z.logoArt)(x, S, s.k, s.fresh); x.restore(); s.tex.needsUpdate = true; };
+  function add(sp) { const s = { k: 1, fresh: 0, size: 0.13, at: 0.55, ...sp }, cv = document.createElement('canvas'); cv.width = cv.height = 256; s.x = cv.getContext('2d');
+    s.tex = new THREE.CanvasTexture(cv); s.tex.colorSpace = THREE.SRGBColorSpace; s.tex.anisotropy = 8;
+    s.mesh = new THREE.Mesh(new THREE.CircleGeometry(0.5, 40), new THREE.MeshBasicMaterial({ map: s.tex, transparent: true, depthWrite: false }));
+    s.mesh.renderOrder = 3; s.mesh.visible = false; s.mesh.frustumCulled = false; s.mesh.userData.noCheck = s.mesh.userData.noInk = s.mesh.userData.noFit = s.mesh.userData.noDepth = true; X.scene.add(s.mesh);
+    specs.push(s); paint(s); return specs.length - 1; }
+  function flush() { axes(); for (const s of specs) { const on = c.root.visible && s.k > 0.001; s.mesh.visible = on; if (!on) continue; paint(s);
+    s.mesh.position.copy(anchor(s)); s.mesh.quaternion.copy(cq); s.mesh.scale.setScalar(s.size); s.mesh.material.color.copy(c.decal.material.color); s.mesh.updateMatrixWorld(true); } }
+  const at = (id, X_ = 0, Y_ = 0) => { axes(); const s = specs[id], p = anchor(s).addScaledVector(cr, X_ * s.size).addScaledVector(cu, Y_ * s.size); return { p, n: cam.position.clone().sub(p).normalize() }; };
+  const q = (v) => Math.round(clamp(v) * 48) / 48;
+  return { add, flush, at, centre: (id) => at(id, 0, 0), set(id, k) { specs[id].k = specs[id].stat ? 1 : q(k); }, fresh(id, f) { specs[id].fresh = Math.round(clamp(f) * 8) / 8; }, specs }; };
+PA.flatInk = flatInk;
+const SKC = flatInk(CUSTOMER), TAT = SKC.add({ limb: 'armL', at: 0.55, size: 0.15, dy: 0.045, lift: 0.06 });
+const SKA = flatInk(ARTIST); SKA.add({ limb: 'armL', at: 0.3, size: 0.06, art: Z.flashArt(1), stat: true }); SKA.add({ limb: 'armR', at: 0.3, size: 0.06, art: Z.flashArt(0), stat: true });
+const SKQ0 = flatInk(QUEUE[0]), TQ0 = SKQ0.add({ limb: 'armL', at: 0.55, size: 0.13 });
+const SKQ1 = flatInk(QUEUE[1]), TQ1 = SKQ1.add({ limb: 'legR', at: 0.2, size: 0.16 });
+const SKQ2 = flatInk(QUEUE[2]), TQ2 = SKQ2.add({ limb: 'shoulderL', size: 0.12 });
 const INKS = [{ name: 'customer', S: SKC, id: TAT }, { name: 'q0', S: SKQ0, id: TQ0 }, { name: 'q1', S: SKQ1, id: TQ1 }, { name: 'q2', S: SKQ2, id: TQ2 }];
 const SKINS = [SKC, SKA, SKQ0, SKQ1, SKQ2];
-X.inkFrame = (t, si) => { const s = X.S[si], m = (s && s.ink && s.ink(t)) || {}; for (const e of PA.INKS) { e.S.set(e.id, m[e.name] ?? 1); e.S.fresh(e.id, m[e.name + 'F'] ?? 0); } for (const S of new Set(PA.INKS.map(e => e.S))) S.flush(); };
-PA.skins = { customer: SKC, artist: SKA, q0: SKQ0, q1: SKQ1, q2: SKQ2 }; PA.tattoo = { customer: TAT, q0: TQ0, q1: TQ1, q2: TQ2 }; PA.INKS = INKS; void SKINS;
-
+X.inkFrame = (t, si) => { const s = X.S[si], m = (s && s.ink && s.ink(t)) || {}; for (const e of PA.INKS) { e.S.set(e.id, m[e.name] ?? 1); e.S.fresh(e.id, m[e.name + 'F'] ?? 0); } for (const S of new Set([...SKINS, ...PA.INKS.map(e => e.S)])) S.flush(); };
+PA.skins = { customer: SKC, artist: SKA, q0: SKQ0, q1: SKQ1, q2: SKQ2 }; PA.tattoo = { customer: TAT, q0: TQ0, q1: TQ1, q2: TQ2 }; PA.INKS = INKS; PA.SKINS = SKINS;
 // ---------------------------------------------------------------- props
 const P_ = (o) => X.addProp(o);
 const LAPBOX = P_(Z.pizzaBox(THREE)), OPENBOX = P_(Z.pizzaBox(THREE, { open: true })), STACKS = [0, 1, 2].map(() => P_(Z.boxStack(THREE, 40)));
@@ -82,24 +122,33 @@ X.INSIDE = X.INSIDE || [];
 X.INSIDE.push(() => (OPENBOX.visible ? { item: OPENBOX.userData.pizza, container: OPENBOX.userData.inner } : null));
 PA.props = { LAPBOX, OPENBOX, STACKS, PHONE, MACHINE, POSTER, MARKER, COUNT };
 
-// every act starts from a clean state: no talk, no leftover rotations, props at rest, screens and stacks reset (all cast, B's too)
-const reset = () => { for (const c of X.CAST) { if (c.setTalk) c.setTalk(null); if (c.head) c.head.rotation.set(0, 0, 0); if (c.body) c.body.rotation.set(0, 0, 0); if (c.puppet && c.puppet.head) c.puppet.head.rotation.set(0, 0, 0); c.seat = null; }
+// every act starts from a clean state: no talk, no turn, no leftover rotations, props at rest, screens and stacks reset (all cast, B's too)
+const reset = () => { for (const c of X.CAST) { if (c.setTalk) c.setTalk(null); c.turn = null; if (c.head) c.head.rotation.set(0, 0, 0); if (c.body) c.body.rotation.set(0, 0, 0); c.seat = null; c.miss = 0; }
   for (const p of MYPROPS) { p.rotation.set(0, 0, 0); p.scale.setScalar(1); }
   SCAL.userData.set({ head: 'DAY', big: 1 }); PCAL.userData.set({ head: 'YEAR', big: 2018 }); PLAN.userData.set({}); PSTACK.userData.show(4); STACKS.forEach(s => s.userData.show(40)); OPENBOX.userData.lid(1);
   PHONE.userData.set({}); POSTER.userData.roll(1); COUNT.userData.pop(0); MACHINE.userData.buzz(0, 0); };
 const shot = (t0, env, camf, act, opts) => shot0(t0, env, camf, (u, t) => { reset(); return act(u, t); }, opts);
 const put = (p, pos, rot = null, s = null) => { p.visible = true; p.position.copy(pos); if (rot) p.rotation.set(...rot); if (s !== null) p.scale.setScalar(Math.max(0.0001, s)); p.updateMatrixWorld(true); return p; };
-// walkTo with a linear pace (071's fix): two fixed calls teach people3d the walk's speed first, whatever frame comes first
+// walks: the sticky's feet are planted by distance; the step length is fitted so every walk ends with the feet together (no pop into the stand)
 const ilin = (f) => 0.5 - Math.sin(Math.asin(1 - 2 * clamp(f, 1e-4, 1 - 1e-4)) / 3);
-const walkLin = (c, A_, B_, f, vel, ry, ex, t, o = {}) => { const D = A_.distanceTo(B_), d = 0.01 * vel / D, q = { k2cam: 0.3, ...o, run: !!o.run }, pose = o.pose || 'walk';
-  c.walkTo(cam, A_, B_, 0.5, 0, 1, ry, pose, ex, -1000, q); c.walkTo(cam, A_, B_, 0.5 + d, 0, 1, ry, pose, ex, -999.99, q); c.walkTo(cam, A_, B_, ilin(f), 0, 1, ry, pose, E(ex), t, q); };
-// a person standing at p facing yaw with world hand targets L (hl: the person's RIGHT hand, at their -x) / R (hr: their LEFT hand)
-const stand = (c, p, yaw, pose, ex, t, o = {}) => { const q = { k2cam: 0, look3d: o.look ?? 0.7, still: true, grip: o.grip ?? 0.5, ...o }; if (o.L) q.hl = loc(p, yaw, o.L); if (o.R) q.hr = loc(p, yaw, o.R); delete q.L; delete q.R; delete q.look; c.place(cam, p, yaw, pose, E(ex), t, q); return c; };
-// sitting: people3d takes a seated person's hand spots from the flat puppet, which lands them up to 0.3 m low; three passes aim off by the miss
-const sit = (c, p, yaw, seat, ex, t, o = {}) => { const q = { seat, k2cam: 0, look3d: o.look ?? 0.6, still: true, grip: o.grip ?? 0.45, ...o }; delete q.L; delete q.R; delete q.look; delete q.seatObj;
-  let aL = o.L && o.L.clone(), aR = o.R && o.R.clone();
-  for (let it = 0; it < 3; it++) { if (aL) q.hl = loc(p, yaw, aL); if (aR) q.hr = loc(p, yaw, aR); c.place(cam, p, yaw, 'sit', E(ex), t, q); if (it === 2) break;
-    if (aL) aL.add(o.L.clone().sub(c.handWorld('l'))); if (aR) aR.add(o.R.clone().sub(c.handWorld('r'))); }
+const walkLin = (c, A_, B_, f, vel, ry, ex, t, o = {}) => { const D = A_.distanceTo(B_), step = D / Math.max(1, Math.round(D / (o.run ? 0.75 : 0.5)));
+  c.walkTo(cam, A_, B_, ilin(f), 0, 1, ry, 'idle', E(ex), t, { ...o, step, still: true }); };
+// hands on world points: the sticky's hand targets are written for an older, wider body (076's inv() maps a world point onto them); three
+// more passes measure where each hand landed and correct the target, so a grip lands on its prop. hl: the sticky's 'l' hand = the person's
+// own RIGHT hand (at their -x); hr: their LEFT. o.adj(c) runs after every pose (head nods, tilts, leans). c.miss: the worst hand miss (m).
+const inv = (c, w) => { const p = c.body.worldToLocal(w.clone()), ax = Math.abs(p.x), x = ax < 0.209 ? p.x / 1.045 : Math.sign(p.x) * (ax - 0.049) / 0.8, y = p.y < 0.92 ? p.y - 0.01 : p.y < 1.27 ? 0.9 + (p.y - 0.92) / 0.7 : p.y + 0.13; return [x, y, p.z / 0.55]; };
+const slope = (y) => (y > 0.9 && y < 1.4 ? 0.7 : 1);
+const aimHands = (c, ps, t, q, L, R, adj) => { if (adj) { adj(c); c.root.updateMatrixWorld(true); } if (!L && !R) return c;
+  let gl = L && inv(c, L), gr = R && inv(c, R);
+  const fix = (g, W, s) => { const h = c.body.worldToLocal(c.handWorld(s)), w = c.body.worldToLocal(W.clone()); return [g[0] + (w.x - h.x) / (Math.abs(g[0]) < 0.2 ? 1.045 : 0.8), g[1] + (w.y - h.y) / slope(g[1]), g[2] + (w.z - h.z) / 0.55]; };
+  for (let it = 0; it < 4; it++) { if (gl) q.hl = gl; if (gr) q.hr = gr; c.pose(ps, t, q); if (adj) adj(c); c.root.updateMatrixWorld(true); if (it === 3) break; if (gl) gl = fix(gl, L, 'l'); if (gr) gr = fix(gr, R, 'r'); }
+  c.miss = Math.max(c.miss || 0, L ? c.handWorld('l').distanceTo(L) : 0, R ? c.handWorld('r').distanceTo(R) : 0); return c; };
+// a person standing at p facing yaw (turned o.k2cam of the way to the lens, 0.8 as every flat figure) with world hand targets L / R
+const stand = (c, p, yaw, pose, ex, t, o = {}) => { const q = { still: true, k2cam: o.k2cam ?? 0.8, ...(o.q || {}) }; if (o.turn !== undefined) c.turn = o.turn;
+  c.place(cam, p, yaw, pose, E(ex), t, q); return aimHands(c, pose, t, q, o.L, o.R, o.adj); };
+// sitting: hips on a seat of height `seat`, feet over its front edge (o.edge: hips to the edge); seated people turn less to the lens (0.35)
+const sit = (c, p, yaw, seat, ex, t, o = {}) => { const q = { seat, still: true, k2cam: o.k2cam ?? 0.35, ...(o.edge !== undefined ? { edge: o.edge } : {}), ...(o.q || {}) }; if (o.turn !== undefined) c.turn = o.turn;
+  c.place(cam, p, yaw, 'sit', E(ex), t, q); aimHands(c, 'sit', t, q, o.L, o.R, o.adj);
   if (o.seatObj) { c.seat = o.seatObj; X.SEAT.set(c, o.seatObj); } return c; };
 const faceTo = (o, p) => { o.lookAt(p); o.updateMatrixWorld(true); return o; };
 // the tattoo machine with its needle on a world point, its body leaning back along axis; returns the grip point for the artist's right hand
@@ -117,28 +166,28 @@ PA.T = T; PA.bounds = B;
 
 // ================================================================ the studio chair: the customer with his forearm on the board (A0a, A0b; B8)
 const CH = tw(0, 0, -1.0), CHY = 0, SEAT = TM.seatY, CHAIR = STUDIO.userData.chairA;
-const lapBox = () => put(LAPBOX, tw(0.0, 0.705, -0.72), [0, 0.04, 0]);
-const custChair = (t, ex, o = {}) => { const arm = o.arm || tw(0.41, 0.99, -0.5), rh = o.rh || tw(-0.1, 0.78, -0.62);
+const lapBox = () => put(LAPBOX, tw(0.0, 0.72, -0.58), [0, 0.04, 0]);   // on the flat figure's knees, clear of the body
+const custChair = (t, ex, o = {}) => { const arm = o.arm || tw(0.41, 0.99, -0.5), rh = o.rh || tw(-0.1, 0.82, -0.64);
   sit(CUSTOMER, CH, CHY, SEAT, ex, t, { R: arm, L: rh, look: o.look ?? 0.55, grip: o.grip ?? 0.25, seatObj: CHAIR }); };
 // the artist on his stool beside the board, the machine on the tattoo's ink front (X, Y in logo coords), his left hand stretching the skin
-const ASP = tw(TM.stool.x, 0, TM.stool.z), AST = tw(1.08, 0, -0.8), AY = Math.atan2(0.4 - 1.08, -0.72 + 0.8);
+const ASP = tw(TM.stool.x, 0, TM.stool.z), AST = tw(0.9, 0, -0.78), AY = Math.atan2(0.4 - 0.9, -0.72 + 0.78);
 const artistInk = (t, k, ex, o = {}) => { const a = -PI / 2 + 2 * PI * clamp(k < 0.6 ? k / 0.6 : (k - 0.6) / 0.4), rr = k < 0.6 ? 0.44 : 0.12 + 0.3 * (0.5 + 0.5 * Math.sin(t * 13));
   const q = SKC.at(TAT, rr * Math.cos(a), -rr * Math.sin(a)), toA = AST.clone().add(V(0, 1.3, 0)).sub(q.p).normalize(), axis = q.n.clone().multiplyScalar(0.75).addScaledVector(toA, 0.65).add(V(0, 0.25, 0));
-  const tip = q.p.clone().addScaledVector(q.n, 0.002 + 0.0015 * Math.abs(Math.sin(t * 40))), grip = machineOn(tip, axis, t, o.buzz ?? 1), stretch = SKC.at(TAT, 0, -0.85);
-  stand(ARTIST, AST, AY, 'idle', ex, t, { L: grip, R: stretch.p.clone().addScaledVector(stretch.n, 0.03), look: o.look ?? 0.25, grip: 0.7 }); return q; };
+  const tip = q.p.clone().addScaledVector(q.n, 0.002 + 0.0015 * Math.abs(Math.sin(t * 40))), grip = machineOn(tip, axis, t, o.buzz ?? 1), stretch = SKC.at(TAT, 0.62, -0.35);
+  stand(ARTIST, AST, AY, 'idle', ex, t, { L: grip, R: stretch.p.clone().addScaledVector(stretch.n, 0.01), look: o.look ?? 0.25, grip: 0.7 }); return q; };
 const inkK = (t) => 0.25 + 0.65 * ease(0, B.b0 + 0.05, t);   // the hook: ink line visible from frame 1, outline done by ~1.3 s, colour going in
 
 // ================================================================ [0] the hook
 { const a = B.a0, b = B.b0, c = B.c0, z = B.a1;
   // A0a: frame 1, ONE person: the customer, the machine buzzing on his forearm, the logo's outline sweeping round; a wince, then the grin
-  shot(a, 'tattoo', camT(a, (t) => dolly(tw, t, a, b, [1.16, 1.42, 0.12], [1.08, 1.41, 0.04], [0.34, 1.12, -0.77], [0.34, 1.13, -0.77], 44)), (u, t) => {
+  shot(a, 'tattoo', camT(a, (t) => dolly(tw, t, a, b, [1.02, 1.38, 0.52], [0.96, 1.37, 0.44], [0.2, 1.3, -0.82], [0.2, 1.31, -0.82], 44)), (u, t) => {
     custChair(t, [[-9, 'focus'], [0.45, 'pain'], [0.95, 'focus'], [1.55, 'grin']], { look: 0.45 + 0.35 * ease(1.3, 1.8, t) }); lapBox();
     artistInk(t, inkK(t), 'focus'); }, O({ place: 'studio77', half: 2.5, focusOn: CUSTOMER, ink: (t) => ({ customer: inkK(t), customerF: 0.5 }) }));
   // A0b: he lifts the fresh tattoo to the lens, grinning; three stacks of pizza boxes shoot up behind him (about 100 boxes)
   const up = (t) => ease(b, b + 0.45, t), stk = (i, t) => 40 * ease(b + 0.15 + 0.22 * i, c + 0.25 + 0.15 * i, t);
   shot(b, 'tattoo', camT(b, (t) => dolly(tw, t, b, c, [0.18, 1.3, 1.25], [0.12, 1.28, 0.95], [0.08, 1.2, -1.2], [0.08, 1.22, -1.2], 40)), (u, t) => {
     const k = up(t), w = 0.05 * Math.sin(t * 5.5), arm = tw(0.41, 0.99, -0.5).lerp(tw(-0.1 + w, 1.15 + 0.6 * w, -0.66), k);
-    custChair(t, [[-9, 'happy'], [b + 0.3, 'grin'], [T.hundred0 + 0.9, 'laugh']], { arm, rh: tw(-0.12 - 0.1 * k, 0.78, -0.62), look: 0.85 }); lapBox();
+    custChair(t, [[-9, 'happy'], [b + 0.3, 'grin'], [T.hundred0 + 0.9, 'laugh']], { arm, rh: tw(-0.12 - 0.1 * k, 0.82, -0.64), look: 0.85 }); lapBox();
     [[-0.55, -2.05], [0.6, -2.1], [0.05, -2.55]].forEach(([x, zz], i) => { put(STACKS[i], tw(x, 0, zz), [0, 0.2 * i, 0]); STACKS[i].userData.show(stk(i, t)); });
     const ay = Math.atan2(-0.82, 0.06) + 0.9, af = V(Math.sin(ay), 0, Math.cos(ay)), ar = V(-Math.cos(ay), 0, Math.sin(ay));   // hands on his thighs, relative to his facing
     sit(ARTIST, ASP, ay, TM.stoolY, [[-9, 'happy']], t, { look: 0.3, L: ASP.clone().addScaledVector(af, 0.3).addScaledVector(ar, 0.14).add(V(0, 0.62, 0)), R: ASP.clone().addScaledVector(af, 0.3).addScaledVector(ar, -0.14).add(V(0, 0.62, 0)), seatObj: STUDIO.userData.stools[0] }); },
@@ -182,7 +231,7 @@ const inkK = (t) => 0.25 + 0.65 * ease(0, B.b0 + 0.05, t);   // the hook: ink li
   fx(shut + 0.02, 'flash', () => PHONE.getWorldPosition(V(0, 0, 0)).add(V(0, 0.02, 0.03)), 0.35);
   // A1d: the pizzeria counter: boxes drop onto the stack, "x100 / YEAR" counts up, he cheers on 'hundred'
   const ST0 = pw(PM.stack.x, PM.stack.y, PM.stack.z), BYP = pw(0.3, 0, 0.35), CK = pw(0.64, 0, -1.1), n100 = (t) => Math.round(100 * ease(d + 0.15, T.pizzas1 + 0.1, t));
-  shot(d, 'pizzeria', camT(d, (t) => dolly(pw, t, d, z, [0.86, 1.55, 2.7], [0.8, 1.52, 2.45], [0.62, 1.42, -0.6], [0.65, 1.44, -0.6], 40)), (u, t) => {
+  shot(d, 'pizzeria', camT(d, (t) => dolly(pw, t, d, z, [0.72, 1.55, 2.7], [0.66, 1.52, 2.45], [0.46, 1.44, -0.6], [0.49, 1.46, -0.6], 40)), (u, t) => {
     const m = 4 + 18 * ease(d - 0.1, z - 0.1, t), top = ST0.clone().add(V(0, PSTACK.userData.top(m) + 0.02, 0)); PSTACK.userData.show(m);
     const sl = 0.12 * Math.abs(Math.sin(t * 6.5)), hy = Math.min(top.y - 0.05, 1.38) + sl; stand(STAFF[0], CK, 0.25, 'idle', [[-9, 'happy'], [T.hundred1, 'laugh']], t, { L: V(top.x - 0.25, hy, top.z + 0.02), R: V(top.x - 0.08, hy - 0.03, top.z + 0.15), look: 0.6, grip: 0.3 });
     const ch = ease(T.hundred1 - 0.1, T.hundred1 + 0.25, t);
@@ -212,7 +261,7 @@ const inkK = (t) => 0.25 + 0.65 * ease(0, B.b0 + 0.05, t);   // the hook: ink li
     const tip = PLAN.localToWorld(PLAN.userData.pen(k)).add(V(0, (drawing ? 0.022 : 0.003) * Math.sin(t * 24), 0.004 + 0.07 * tap)), lift = k <= 0 ? 0.05 : 0, axis = V(0.35, -0.3, 1).normalize();
     put(MARKER, tip.clone().add(V(0, lift * 0.3, lift))); MARKER.quaternion.setFromUnitVectors(V(0, 1, 0), axis); MARKER.updateMatrixWorld(true);
     const td = ease(T.months2 - 0.25, T.months2 + 0.15, t); stand(STAFF[1], WP, WY + 0.12 * td, 'idle', [[-9, 'focus'], [T.months2 - 0.1, 'happy']], t, { L: MARKER.localToWorld(V(0, 0.075, 0)), R: WP.clone().add(V(0.15, 0.95, 0.12)).lerp(WP.clone().add(V(0.4, 1.45 + 0.06 * Math.sin(t * 9), 0.3)), td), look: 0.55 + 0.35 * td, grip: 0.7 });
-    stand(STAFF[0], pw(-0.9, 0, -1.25), 0.4 + 0.15 * Math.sin(t * 3), 'idle', 'focus', t, { L: pw(-1.25, 1.02, -0.72), R: pw(-0.75 + 0.22 * Math.sin(t * 4.5), 1.02, -0.72 + 0.08 * Math.cos(t * 4.5)), look: 0.3 }); }, O({ place: 'pizzeria77', half: 3, focusOn: STAFF[1] }));
+    stand(STAFF[0], pw(-0.9, 0, -1.25), 0.4 + 0.15 * Math.sin(t * 3), 'idle', 'focus', t, { L: pw(-1.15, 1.02, -0.86), R: pw(-0.75 + 0.18 * Math.sin(t * 4.5), 1.02, -0.86 + 0.06 * Math.cos(t * 4.5)), look: 0.3 }); }, O({ place: 'pizzeria77', half: 3, focusOn: STAFF[1] }));
 }
 
 // ================================================================ [3] the queue, the tattoos, "Next!"
@@ -226,19 +275,19 @@ const walker = (c, t, ta, tb, A_, B_, vel, ex) => { const f = lin(ta, tb, t), dd
       if (f > 0 && f < 1) walkLin(q, P0, P1, f, 0.36 / 0.6, PI / 2, EXS[i], t, { k2cam: 0.5 }); else stand(q, f >= 1 ? P1 : P0, PI / 2 + 0.25 * Math.sin(i * 2.1), POSES[i], EXS[i], t, { look: 0.75 }); });
     walker(STAFF[0], t, a - 1.5, z, sw(7.5, 0, 3.0), sw(-1.5, 0, 3.05), 1.15, 'focus'); }, O({ place: 'street77', half: 6, xf: true, focusOn: QUEUE[0], dofType: 'ws', ink: () => ({ q0: 0, q1: 0, q2: 0 }) }));
   // A3b: inside: a woman in chair A lifts her fresh forearm tattoo; the camera glides left to chair B, where the artist (outer side) inks her right shin on 'legs'
-  const CB = tw(TM.chairB.x, 0, TM.chairB.z), A3 = tw(TM.stool3.x, 0, TM.stool3.z), shin = (t) => SKQ1.at(TQ1, 0, 0), q1k = (t) => 0.55 + 0.45 * ease(b, T.legs3 + 0.3, t);
-  shot(b, 'tattoo', camT(b, (t) => dolly(tw, t, b, c, [0.0, 1.32, 2.45], [-1.0, 1.27, 2.3], [-0.15, 0.95, -0.8], [-1.2, 0.88, -0.8], 46)), (u, t) => {
+  const CB = tw(TM.chairB.x, 0, TM.chairB.z), A3 = tw(TM.stool3.x, 0, TM.stool3.z), A3K = tw(TM.chairB.x + 0.42, 0, TM.chairB.z + 0.55), shin = (t) => SKQ1.at(TQ1, 0, 0), q1k = (t) => 0.55 + 0.45 * ease(b, T.legs3 + 0.3, t);
+  shot(b, 'tattoo', camT(b, (t) => dolly(tw, t, b, c, [0.0, 1.32, 2.45], [-0.3, 1.1, 1.3], [-0.15, 0.95, -0.8], [-1.2, 0.8, -0.75], 46)), (u, t) => {
     const lift = ease(b, b + 0.4, t), arm = tw(0.41, 0.99, -0.5).lerp(tw(0.1 + 0.08 * Math.sin(t * 3.6), 1.14 + 0.06 * Math.sin(t * 2.7), -0.64), lift);
     sit(QUEUE[0], CH, 0, SEAT, [[-9, 'happy'], [T.arms3, 'grin']], t, { R: arm, L: tw(-0.15, 0.8, -0.65), look: 0.6, seatObj: CHAIR });
-    sit(QUEUE[1], CB, 0, SEAT, [[-9, 'pain'], [T.legs3 - 0.1, 'grin']], t, { R: CB.clone().add(V(0.2, 0.74, 0.0)).lerp(CB.clone().add(V(0.24, 1.12 + 0.08 * Math.sin(t * 8), 0.18)), ease(T.legs3 - 0.5, T.legs3 - 0.1, t)), L: CB.clone().add(V(-0.2, 0.74 + 0.03 * Math.abs(Math.sin(t * 5)), 0.02)), look: 0.6, seatObj: STUDIO.userData.chairB });
-    const q = shin(t), toA = A3.clone().add(V(0, 0.9, 0)).sub(q.p).normalize(), grip = machineOn(q.p.clone().addScaledVector(q.n, 0.002), q.n.clone().multiplyScalar(0.6).addScaledVector(toA, 1.2).add(V(0, 0.3, 0)), t);
-    sit(ARTIST, A3, 0.2 * Math.atan2(q.p.x - A3.x, q.p.z - A3.z), TM.stoolY, 'focus', t, { L: grip, R: q.p.clone().add(V(-0.06, 0.14, 0.04)), look: 0.2, grip: 0.7, seatObj: STUDIO.userData.stools[2] }); },
+    sit(QUEUE[1], CB, 0, SEAT, [[-9, 'pain'], [T.legs3 - 0.1, 'grin']], t, { R: CB.clone().add(V(0.2, 0.74, 0.0)).lerp(CB.clone().add(V(0.24, 1.12 + 0.08 * Math.sin(t * 8), 0.18)), ease(T.legs3 - 0.5, T.legs3 - 0.1, t)), L: CB.clone().add(V(-0.2, 0.74 + 0.03 * Math.abs(Math.sin(t * 5)), 0.02)), look: 0.6, seatObj: STUDIO.userData.chairB, k2cam: 0.15 });
+    const q = shin(t), toA = A3K.clone().add(V(0, 0.6, 0)).sub(q.p).normalize(), grip = machineOn(q.p.clone().addScaledVector(q.n, 0.002), q.n.clone().multiplyScalar(0.6).addScaledVector(toA, 1.2).add(V(0, 0.3, 0)), t);
+    stand(ARTIST, A3K, -1.3, 'kneel', 'focus', t, { L: grip, R: q.p.clone().add(V(0.12, 0.08, 0.04)), k2cam: 0.4, q: { q: 1, fr: [0.11, 0.41, -1.15] } }); },   // down on one knee by her shin (a flat arm does not reach it from the stool)
     O({ place: 'studio77', half: 3, xf: true, focusOn: QUEUE[1], ink: (t) => ({ q0: 1, q0F: 0.5, q1: q1k(t), q1F: 0.6, q2: 0 }) }));
   // A3c: a man on the low stool, head bowed, the logo going on the back of his neck; the artist straightens, turns to the lens: "Next!"
-  const NP = tw(TM.stool2.x, 0, TM.stool2.z), NY = -2.4, AP = tw(TM.stool2.x + 0.5, 0, TM.stool2.z - 0.3), turn = (t) => ease(T.Next3 - 0.35, T.Next3 - 0.05, t), tk = X.talk('artist');
+  const NP = tw(TM.stool2.x, 0, TM.stool2.z), NY = 0.15, AP = tw(TM.stool2.x + 0.5, 0, TM.stool2.z - 0.3), turn = (t) => ease(T.Next3 - 0.35, T.Next3 - 0.05, t), tk = X.talk('artist');
   shot(c, 'tattoo', camT(c, (t) => dolly(tw, t, c, z, [0.42, 1.52, -0.12], [0.08, 1.47, -0.52], [-0.85, 1.15, -2.1], [-0.82, 1.22, -2.12], 40)), (u, t) => {
-    const wn = 1 - ease(T.Next3 - 0.3, T.Next3, t); QUEUE[2].puppet.head.rotation.x = 0.5 * (1 - 0.6 * ease(T.Next3 + 0.1, T.Next3 + 0.5, t)) + 0.12 * Math.sin(t * 5) * wn;
-    sit(QUEUE[2], NP, NY, 0.46, [[-9, 'pain'], [T.Next3 + 0.15, 'happy']], t, { L: NP.clone().add(V(-0.3, 0.6 + 0.07 * Math.abs(Math.sin(t * 6)) * wn, -0.05)), R: NP.clone().add(V(-0.05, 0.6, -0.3)), look: 0.1, seatObj: STUDIO.userData.stools[1] });
+    const wn = 1 - ease(T.Next3 - 0.3, T.Next3, t), nod = 0.5 * (1 - 0.6 * ease(T.Next3 + 0.1, T.Next3 + 0.5, t)) + 0.12 * Math.sin(t * 5) * wn;
+    sit(QUEUE[2], NP, NY, 0.46, [[-9, 'pain'], [T.Next3 + 0.15, 'happy']], t, { L: NP.clone().add(V(-0.3, 0.6 + 0.07 * Math.abs(Math.sin(t * 6)) * wn, -0.05)), R: NP.clone().add(V(-0.05, 0.6, -0.3)), look: 0.1, seatObj: STUDIO.userData.stools[1], adj: (c) => { c.head.rotation.x = nod; } });
     const q = SKQ2.at(TQ2, 0, 0), k = turn(t), ay = Math.atan2(q.p.x - AP.x, q.p.z - AP.z), yaw = lerp(ay, 0.45, k);
     let grip; if (k < 0.5) grip = machineOn(q.p.clone().addScaledVector(q.n, 0.002), q.n.clone().multiplyScalar(0.7).add(V(0.25, 0.5, 0.2)), t, 1);
     else { const hp = AP.clone().add(V(-0.12, 1.42 + 0.03 * Math.sin(t * 9), 0.3)); grip = machineOn(hp.clone().add(V(0, -0.06, 0.02)), V(0.1, -1, 0.15).negate(), t, 1); }
@@ -251,17 +300,17 @@ const walker = (c, t, ta, tb, A_, B_, vel, ex) => { const f = lin(ta, tb, t), dd
 { const a = B.a4, b = B.b4, z = B.end, CP = pw(PM.chair.x, 0, PM.chair.z), BOXP = pw(2.32, PM.table.y + 0.02, 1.48);
   const feedN = (t) => 9 + 26 * ease(a + 0.2, z, t), hearts = (t) => [0, 1, 2, 3, 4, 5].map(i => { const t0 = a + 0.4 + 0.33 * i, k = clamp((t - t0) / 0.6); return [40 + 170 * h01(i * 3.3), 330 + 180 * h01(i * 5.1) - 70 * k, k > 0 && k < 1 ? 1 - k : 0]; });
   const feed = (t) => ({ mode: 'feed', n: feedN(t), scroll: Math.max(0, (Math.ceil(feedN(t) / 3) - 6) * 84), count: 120 + 260 * ease(a + 0.1, z, t), ping: Math.max(0, 1 - ((t * 3) % 1) / 0.3) * 0.6, pop: (feedN(t) % 1), hearts: hearts(t) });
-  const phoneHand = (t, toCam) => { const up = toCam ? 1 : ease(a - 0.1, a + 0.55, t), wv = toCam ? 0.01 : 0.045; const ph = CP.clone().add(V(0.24 + wv * Math.sin(t * 4), 0.97 + 0.09 * up + wv * Math.sin(t * 5.3), -0.36)); put(PHONE, ph); faceTo(PHONE, toCam ? cam.position : CP.clone().add(V(0, 1.3, 0.05))); PHONE.userData.set(feed(t)); return PHONE.localToWorld(V(0.018, -0.04, -0.02)); };
+  const phoneHand = (t, toCam) => { const up = toCam ? 1 : ease(a - 0.1, a + 0.55, t), wv = toCam ? 0.01 : 0.045; const ph = CP.clone().add(V(0.13 + wv * Math.sin(t * 4), 0.97 + 0.09 * up + wv * Math.sin(t * 5.3), -0.36)); put(PHONE, ph); faceTo(PHONE, toCam ? cam.position : CP.clone().add(V(0, 1.3, 0.05))); PHONE.userData.set(feed(t)); return PHONE.localToWorld(V(0.018, -0.04, -0.02)); };
   const table = (t) => { put(OPENBOX, BOXP, [0, PI / 2, 0]); OPENBOX.userData.lid(1); };
   // A4a: across the table: he grins at his phone as it keeps buzzing; open box, steam; the street bright in the window behind
   shot(a, 'pizzeria', camT(a, (t) => dolly(pw, t, a, b, [2.25, 1.36, 0.42], [2.3, 1.33, 0.62], [2.42, 1.16, 2.05], [2.42, 1.17, 2.05], 40)), (u, t) => {
     table(t); const g = phoneHand(t, false), bz = 0.008 * Math.sin(t * 60) * (((t * 3) % 1) < 0.3 ? 1 : 0); g.x += bz;
-    sit(CUSTOMER, CP, PI, 0.46, [[-9, 'happy'], [a + 0.5, 'laugh'], [a + 1.0, 'grin']], t, { R: g, L: BOXP.clone().add(V(0.12, 0.1 + 0.03 * Math.sin(t * 3), 0.05)), look: 0.55, grip: 0.6, seatObj: PIZZ.userData.chairObj }); }, O({ place: 'pizzeria77', half: 3, xf: true, focusOn: CUSTOMER }));
+    sit(CUSTOMER, CP, PI, 0.46, [[-9, 'happy'], [a + 0.5, 'laugh'], [a + 1.0, 'grin']], t, { L: g, R: BOXP.clone().add(V(0.12, 0.1 + 0.03 * Math.sin(t * 3), 0.05)), look: 0.55, grip: 0.6, seatObj: PIZZ.userData.chairObj }); }, O({ place: 'pizzeria77', half: 3, xf: true, focusOn: CUSTOMER }));
   fx(a + 0.6, 'sparkle', () => SKC.centre(TAT).p.add(V(-0.32, -0.12, 0)), 0.5);   // right of the tattoo (on the phone it sat on his face)
   // A4b: the phone, held up to the lens across the table: the page fills with tattoo photos, the count racing toward hundreds, hearts popping
-  shot(b, 'pizzeria', camT(b, (t) => dolly(pw, t, b, z, [2.7, 1.17, 1.42], [2.69, 1.16, 1.48], [2.64, 1.08, 1.79], [2.64, 1.08, 1.79], 36), 'insert'), (u, t) => {
+  shot(b, 'pizzeria', camT(b, (t) => dolly(pw, t, b, z, [2.59, 1.17, 1.42], [2.58, 1.16, 1.48], [2.53, 1.08, 1.79], [2.53, 1.08, 1.79], 36), 'insert'), (u, t) => {
     table(t); const g = phoneHand(t, true);
-    sit(CUSTOMER, CP, PI, 0.46, 'grin', t, { R: g, L: BOXP.clone().add(V(0.12, 0.1, 0.05)), look: 0.3, grip: 0.6, seatObj: PIZZ.userData.chairObj }); }, O({ place: 'pizzeria77', half: 2, focusOn: null, dofType: 'insert' }));
+    sit(CUSTOMER, CP, PI, 0.46, 'grin', t, { L: g, R: BOXP.clone().add(V(0.12, 0.1, 0.05)), look: 0.3, grip: 0.6, seatObj: PIZZ.userData.chairObj }); }, O({ place: 'pizzeria77', half: 2, focusOn: null, dofType: 'insert' }));
 }
 
 // ---------------------------------------------------------------- a stand-in for B's shots until shots_b.js lands: the customer grinning in the chair
