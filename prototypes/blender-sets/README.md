@@ -44,3 +44,11 @@ Made in the cloud with the official Blender 5.3.1 Linux build and `bset_cloud.py
 - `barbados1994` (`barbados1994.js` adds grass, goals, nets, digits, flags): small Caribbean football ground with a full stand.
 - `quiz1994` (`quiz1994.js` adds lamps and scores): TV quiz stage.
 - Fonts in `fonts/` are Google Fonts under the SIL Open Font Licence, renamed to the names `bset.py` asks for: Anton (impact), Bebas Neue (din), Pacifico (brush), Alfa Slab One (slab, chalk).
+
+## Sets from episode dark/032 (2015, car hacked on the highway; all original geometry, no credits owed)
+Scripts share `bake2015.py` (the helpdesk2023 bake plus per-atlas sizes, context-only groups and PIVOT nodes for moving parts); `pivots2015.js`
+puts those parts under Groups you can turn or move (pack.py now also copies `pivots.json`). Coordinates and cameras: `NOTES.md` in each folder.
+- `suv2015_cabin`: mid-size SUV interior, open windows (show the highway behind); steering wheel, both wipers and the accelerator turn.
+- `highway2015`: a seamless 48 m six-lane tile to repeat and scroll, no shoulders, plus a sign gantry and an overpass as movable nodes and a static city backdrop.
+- `traffic2015`: the same SUV outside, a semi truck and a box truck, with spinning wheel nodes to clone per axle.
+- `basement2015`: the hackers' basement den (sofa, two laptops, wall monitor, radio test rig on a bench, window sunbeam).
