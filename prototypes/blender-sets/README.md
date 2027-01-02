@@ -52,3 +52,16 @@ puts those parts under Groups you can turn or move (pack.py now also copies `piv
 - `highway2015`: a seamless 48 m six-lane tile to repeat and scroll, no shoulders, plus a sign gantry and an overpass as movable nodes and a static city backdrop.
 - `traffic2015`: the same SUV outside, a semi truck and a box truck, with spinning wheel nodes to clone per axle.
 - `basement2015`: the hackers' basement den (sofa, two laptops, wall monitor, radio test rig on a bench, window sunbeam).
+
+## 2020 Berlin (episode dark/033, the fake traffic jam; all original geometry, no credits owed)
+Same tail as the 2015 sets (`bake2015.py`, `pivots2015.js`), plus a shared street kit `berlin2020.py` (Altbau / Neubau blocks with framed T windows,
+stucco, balconies, shop fronts with generic signs, ground-floor graffiti, mansard roofs; bare winter trees; bikes and bike hoops; old green lantern
+lamps and modern street lights; orange bins, bollards, benches, planters, generic small cars). Light: low hazy winter sun, sky #aebccf: muted plaster
+colours with real darks, nothing white (george, 1 Jan 2027: "too bright makes stuff look faded"). Coordinates and cameras: `NOTES.md` in each folder.
+- `berlin_bridge2020` (HOME): a stone-arched river bridge street, nearly empty; 90 m walk line in the lane, river, quays, promenades, blocks both banks.
+- `office2020`: a glass office block on a corner (glass not baked: open floors lit inside), revolving door that turns (`P.door`), invented three-dot sign.
+- `wagon2020`: the red handcart with 99 phones; wheels and handle turn. The screens are ONE mesh, `glow_scrw_glowphones`, with a 10 x 10 UV cell atlas:
+  a glow group whose UV layer is renamed `LM` before the bake keeps its UVs in the glb (wagon2020.py `build()`), so one page texture paints 99 screens.
+- `cityflat2020`: the artist's Altbau studio, work table with 40 phones (same UV-atlas trick: `glow_scrw_glowtable`), tiled stove, window on the street.
+Linux: `python3.11 -m venv /tmp/bpyv && /tmp/bpyv/bin/pip install bpy pillow numpy` (bpy 5.0.1 works), then the commands in each script's docstring.
+A bake at `2048 1024 22` takes 5-6 minutes on 4 cores. Watch for big ground boxes that reach over water or roads: they cover them in the bake.
