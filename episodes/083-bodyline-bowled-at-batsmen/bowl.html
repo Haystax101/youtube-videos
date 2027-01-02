@@ -30,7 +30,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { makeLook, inkClass } from '../../prototypes/ricks-look/look.js';
 import { makeSticky, mouthTrack, wordsTrack, at } from '../../prototypes/ricks-look/sticky.js';
 import * as K from '../../prototypes/ricks-look/kit.js';
-import { makeSwoops } from '../../prototypes/ricks-look/swoops.js';
+import { makeSwoops, swoopList } from '../../prototypes/ricks-look/swoops.js';
 import * as CAM from '../../prototypes/ricks-look/cam.js';
 import { makeFX } from '../../prototypes/ricks-look/fx.js';
 import { FullScreenQuad, Pass } from 'three/addons/postprocessing/Pass.js';
@@ -258,11 +258,9 @@ window.QA = { scene, camera: cam, THREE, inside: () => INSIDE.map(f => f()).filt
 // lines cut after the voice was made (cuts.json, in full-timeline seconds): everything above runs on the full timeline, the outside world sees the cut one
 const CUTS = await (await fetch('./cuts.json')).json(), toFull = (t) => { for (const [a, b] of CUTS) if (t >= a - 1e-6) t += b - a; return t; }, toCut = (t) => { let k = 0; for (const [a, b] of CUTS) k += clamp(t - a, 0, b - a); return t - k; };
 { const full = window.renderFrame; window.renderFull = full; window.renderFrame = (t) => { if (SW && SW.draw(t)) { XF.show(0); overlays(toFull(t)); } else full(toFull(t)); }; }
-// swoops.json { on, set: { "from-to": {...} } }: camera swoops in place of cuts (prototypes/ricks-look/swoops.js). off: the cut version
-let SW = null; { const J = window.SWOOPS === false ? null : await fetch('./swoops.json').then(r => r.ok ? r.json() : null).catch(() => null);
-  if (J && (J.on || window.SWOOPS)) { const end = (i) => S[i + 1]?.t ?? DUR, seen = S.map((s, i) => i).filter(i => !CUTS.some(([a, b]) => S[i].t >= a - 0.05 && end(i) <= b + 0.05)), list = [];
-    for (let k = 1; k < seen.length; k++) { const a = seen[k - 1], b = seen[k], T = toCut(S[b].t), o = J.set[a + '-' + b] || {}; list.push({ a, b, T, offA: end(a) - T, offB: S[b].t - T, same: S[a].place === S[b].place, ...o }); }
-    for (const f of list) { const gap = CUTS.find(([a, b]) => b > S[f.a].t && a < S[f.b].t + 0.05 && b - a > 0 && f.b - f.a > 1); if (gap) { f.offA = gap[0] - f.T; f.offB = gap[1] - f.T; } }
+// swoops.json { mode: 'off' | 'mix' | 'all', set }: camera swoops in place of cuts (prototypes/ricks-look/swoops.js). window.SWOOPS = a mode wins over the file
+let SW = null; { const J = await fetch('./swoops.json').then(r => r.ok ? r.json() : null).catch(() => null), mode = window.SWOOPS || J?.mode || 'off';
+  if (mode !== 'off') { const list = swoopList({ S, dur: DUR, mode, set: J?.set, cuts: CUTS, toCut });
     const camOf = (i, t) => { const s = S[i], x = (t - s.t) / s.len, c = s.camf(s.secCam ? Math.max(0, x) : clamp(x)); return { ...c, p: c.p.clone(), l: c.l.clone(), roll: c.roll || (s.roll || 0) * D2R, dof: CAM.DOFPX[(s.dofSeq || []).reduce((d, [tt, ty]) => t >= tt ? ty : d, s.dofType)] ?? 0 }; };
     SW = makeSwoops({ THREE, list, camOf, W, H, gl: document.getElementById('gl'), render: renderShot }); window.SW = SW; } }
 window.DURATION = toCut(DUR); window.SHOTS = [...new Set(S.filter((s, i) => !CUTS.some(([a, b]) => s.t >= a - 0.05 && (S[i + 1]?.t ?? DUR) <= b + 0.05)).map(s => +toCut(s.t).toFixed(4)))]; window.CREDITS = A.creditLines();
