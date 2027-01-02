@@ -8,7 +8,7 @@
 //   camOf(shot, ownTime) -> { p, l, fov, roll, w, dof }     render(shot, ownTime, cam)     SW.at(t) -> swoop or null     SW.draw(t) -> true if it drew the frame
 // Between two places that are not connected the camera zooms forward out of one and forward into the other, blended at the fastest moment.
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, smoother = (x) => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
-export function makeSwoops({ THREE, list, camOf, W, H, gl, render, min = 10, max = 20, step = 9 }) {
+export function makeSwoops({ THREE, list, camOf, W, H, gl, render, min = 12, max = 48, step = 6 }) {
   for (const f of list) { f.len ??= 0.55; f.at ??= 0.5; f.t0 = f.T - f.len * f.at; f.t1 = f.t0 + f.len; f.lift ??= 0; f.mid = (f.t0 + f.t1) / 2; f.mix = f.same ? 0.09 : 0.11; }
   list.sort((p, q) => p.t0 - q.t0); for (let i = 1; i < list.length; i++) if (list[i].t0 < list[i - 1].t1 - 1e-6) throw new Error(`swoops ${list[i - 1].a}->${list[i - 1].b} and ${list[i].a}->${list[i].b} overlap by ${(list[i - 1].t1 - list[i].t0).toFixed(2)} s`);
   const at = (t) => list.find(f => t >= f.t0 && t < f.t1) || null, over = (x) => Math.pow(Math.sin(Math.PI * Math.pow(x, 0.6)), lerp(0.8, 1.5, x));
