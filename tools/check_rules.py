@@ -16,6 +16,7 @@ MICHAEL = ('chatterbox', 'am_michael')
 JETT = ('zonos', 'Jett')   # george's pick, 29 Dec: tools/short_voice.py
 ACTORS = tuple(json.loads((Path(__file__).resolve().parent.parent / 'voices/characters/presets.json').read_text()))
 CHANNELS = ('world_of_how', 'moss_films', 'sluth')
+WEIGHT_FROM = {'episodes': 82, 'dark': 33}   # movement with weight (george, 1 Jan 2027)
 FROM = {'episodes': 65, 'dark': 31}
 STUDIO_FROM = {'episodes': 70, 'dark': 31}   # studio finish on every new Short (george, 29 Dec 2026); 065 and 069 were already being built
 THUMB_FROM = {'episodes': 78, 'dark': 32}   # a clean still as the thumbnail (30 Dec 2026)
@@ -33,6 +34,11 @@ def where(ep):
     if not m or p.parent.name not in FROM: return None
     if p.parent.name == 'dark' and p.parent.parent.name != 'episodes': return None
     return p.parent.name, int(m.group(1))
+
+
+def weighted(ep):
+    """does the weight standard hold this Short back, or only warn?"""
+    w = where(ep); return bool(w) and w[1] >= WEIGHT_FROM[w[0]]
 
 
 def enforced(ep):
@@ -116,6 +122,8 @@ def file_problems(ep, s):
             w = where(ep); lvl = 'FAIL' if w and w[1] >= STUDIO_FROM[w[0]] else 'WARN'
             if not re.search(r'makeStudio\(', src): out.append((lvl, 'the sets have no studio finish (textures, shaped light, air): use makeStudio from prototypes/ricks-look/studio.js (RULEBOOK.md section 6)'))
             if 'drawRichFace' not in src and 'people3d.js' not in src: out.append((lvl, 'plain faces: give makeSticky rich: drawRichFace from prototypes/ricks-look/face2.js (RULEBOOK.md section 6)'))
+        if 'makeSticky(' in src and not ('weight.js' in src and re.search(r'\b(?:carry|heavy|spring|act|drag)\(', src)):
+            out.append(('FAIL' if weighted(ep) else 'WARN', 'movement has no weight (wind-up, lag, settle): use carry, heavy, act or spring from prototypes/ricks-look/weight.js (RULEBOOK.md section 6)'))
         if s.get('channel') == 'world_of_how' and (re.search(r'people3d', src) or s.get('experiment', {}).get('vars', {}).get('character') == 'model3d'):
             out.append(('FAIL', 'World of How uses the stick-figure cast only: no realistic 3D people (people3d.js / character model3d). RULEBOOK.md section 6'))
         if 'inside' not in src: out.append(('WARN', 'window.QA.inside is missing: list everything the story puts into something, so the contact check can test it'))

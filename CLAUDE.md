@@ -34,6 +34,7 @@ A Short that is already being built finishes under the rules it started with; th
    `make-set-video` skill. Parallel Opus agents are fine (never Fable), one owner per file; give each the rulebook's sections 5-8 and ask up front for
    "people or props move in every hold, quiet time under 20%". New reusable pieces go in `prototypes/`, not in the episode.
 7. **Check stills** across the whole Short, then `node tools/check_overlap.cjs EP/page.html` and `node tools/check_contact.cjs EP/page.html`: 0 faults each.
+   Then `node tools/check_weight.cjs EP/page.html`: no FAIL (people who move and stop dead).
 8. **Render:** the episode folder in `render-set-request.txt`, pushed, renders on 8 GitHub runners (`gh api repos/Haystax101/youtube-videos/actions/runs --jq
    '.workflow_runs[0]'`; `gh release download` fails here, so use `curl -sSL -o EP/video.mp4
    https://github.com/Haystax101/youtube-videos/releases/download/TAG/video.mp4`, within a day). Or locally:

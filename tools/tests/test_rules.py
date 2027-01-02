@@ -41,13 +41,15 @@ sluth = {**GOOD, **MICHAEL, 'channel': 'sluth', 'music': {'mood': 'suspense'}}; 
 with tempfile.TemporaryDirectory() as d:
     def ep(folder, js, mix):
         e = Path(d, folder); e.mkdir(parents=True); (e / 'script.json').write_text(json.dumps(GOOD)); (e / 'p.html').write_text(js); (e / 'mixep.py').write_text(mix); return e
-    page = 'makeSticky(THREE, { rich: drawRichFace }); makeStudio(THREE, {}); castLight(THREE); c.setTalk(x); QA = { inside: () => [] }; A.loadModel("car") // people3d.js'
+    page = 'import { carry } from "weight.js"; carry(c, t, at); makeSticky(THREE, { rich: drawRichFace }); makeStudio(THREE, {}); castLight(THREE); c.setTalk(x); QA = { inside: () => [] }; A.loadModel("car") // people3d.js'
     good = ep('episodes/065-a', page, '# never crowd:160423\nbed("crowd:264377")'); ok('good folder', R.check(good) == [], R.check(good))
     bad = ep('episodes/066-b', 'makeSticky(THREE, {}); QA = {} // c.setTalk later, castLight(THREE) later', 'bed("crowd:160423")'); got = fails(R.check(bad))
     ok('banned sound', any('160423' in t for t in got), got); ok('still mouths', any('mouths' in t for t in got), got); ok('scene light', any('lit by their scene' in t for t in got), got)
     plain = 'makeSticky(THREE, {}); castLight(THREE); c.setTalk(x); QA = { inside: () => [] }'
     got = fails(R.check(ep('episodes/070-e', plain, 'x'))); ok('studio finish', any('studio finish' in t for t in got) and any('plain faces' in t for t in got), got)
     got = R.check(ep('episodes/069-f', plain, 'x')); ok('studio finish only warns before 070', got and not fails(got), got)
+    light = lambda out: any('no weight' in t for t in out); ok('weight only warns before 082', light([t for _, t in got]) and not light(fails(got)), got)
+    got = fails(R.check(ep('episodes/082-h', plain, 'x'))); ok('weight', light(got), got); got = R.check(ep('episodes/082-i', page, 'x')); ok('weight used', not light([t for _, t in got]), got)
     old = ep('episodes/061-c', 'x', 'bed("crowd:160423")'); ok('older Shorts only warn', R.check(old) and not fails(R.check(old)))
     ok('long-forms skipped', R.check(ep('episodes/long/070-d', 'x', '')) is None)
     note = Path(d, 'n.md'); note.write_text('# Title\nThe Goalie #shorts\n\nHello'); got = fails(R.check(good, note))
