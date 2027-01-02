@@ -18,14 +18,21 @@ tables (UNDER, OVER, FORE, READY), cramp limps via heavy().pose + footPlan, walk
 Set: new reusable module prototypes/ricks-look/clay1989.js (red clay court with slide marks, 1989 stands with crowd and signs, umpire chair,
 Paris skyline, COURT CENTRAL scoreboard; ruleBook89() rule-book insert; pitch() football analogy set).
 
-Shots (start s, page court.html, shots.js):
-0a 0.0 hook: underarm scoop side-on (the serve at 0.42) | 0b 2.5 Lendl lunges | 0c 3.55 Chang cramp close-up
-1a 5.59 wide rally, Lendl's winner (score 0-1) | 1b 9.56 Chang trudges along baseline, board 0-2
-2a 11.1 forehand winner + fist pumps, board ticks to 2-2 | 2b 14.12 runs wide, leg locks | 2c 16.04 Chang line CU
-3a 17.26 limp (footPlan) | 3b 18.47 drinks at the chair, umpire above | 3c 22.5 umpire line
-4a 23.95 underarm serve side-on | 4b 26.81 net insert | 4c 27.79 Lendl line | 4d 28.96 Lendl rushes, weak return | 4e 32.04 pass + fist, roar
-5 33.09 umpire with rule book, "?" | 6a 35.22 slow replay with tags | 6b 39.49 Chang bouncing the ball (CRICKET: BANNED / TENNIS: STILL LEGAL)
-7 44.36 analogy: keeper dives for a rocket, the penalty rolls in | 8a 47.9 Chang walks up to the service line
-8b 51.17 Lendl double faults | 8c 52.77 trophy lift (*YOUNGEST* EVER) | 9 58.29 close CU
+Shots (start s, page court.html, shots.js), v2 after the Ricks comparison (people big, one establishing wide only, low courtside and
+push-in cameras, faces changing every 0.3-0.5 s in reactions):
+0a 0.0 hook: underarm scoop side-on (0.42), racket swish, clay puff | 0b 2.5 Lendl sprints and slides (puffs, ball mark) | 0c 3.55 Chang cramp CU, sweat drops
+1a 5.59 THE establishing wide (flags, awnings, stands), rally | 1a2 7.42 low courtside: Chang's forehand | 1a3 8.32 Lendl's winner, push-in on his smug face, crowd rises
+1b 9.57 Chang trudges along the baseline (tracking), board 0-2 | 2a 11.1 forehand winner + fist pumps, board ticks to 2-2
+2b 14.13 low courtside tracking: runs wide, leg locks, slides (clay spray), sweat | 2c 16.04 Chang line CU | 3a 17.27 limp (puff per step)
+3b 18.48 drinks at the chair, then pours the bottle over his head (out to the side, never across his face); umpire taps his watch | 3c 22.51 umpire line
+4a 23.96 underarm serve: low angle, push-in to his face through the scoop, crowd gasps | 4b 26.82 net insert | 4c 27.8 Lendl line (surprised, shock, sceptical, angry, panic)
+4d 28.97 Lendl sprints in and slides into a weak return | 4e 32.05 Chang's pass + fist, crowd up, press flashes
+5 33.1 umpire double take over the rule book, "?" | 6a 35.23 slow replay with tags | 6b 39.5 Chang bouncing the ball (CRICKET: BANNED / TENNIS: STILL LEGAL)
+7 44.37 analogy: keeper dives for a rocket, the penalty rolls in | 8a 47.92 Chang walks toward us to the service line, push-in on his scheming face
+8a2 50.24 over Chang's shoulder: Lendl far away bouncing the ball | 8b 51.19 Lendl's double fault | 8c 52.79 trophy lift, a wall of press flashes (*YOUNGEST* EVER) | 9 58.31 close CU
+
+Background crew (not in QA.actors, hidden when within 3.2 m of the camera): 4 line judges in chairs, 4 ball kids kneeling, 4 photographers
+with 1989 film cameras that flash. Effects: prototypes/ricks-look/clay1989crew.js (clay puffs, ball marks, sweat drops, racket swish,
+waving flags, awnings, flashes); brushed-clay streaks in the court texture.
 
 THUMBNAIL: 58.7 s (shot 9, Chang's big scheming face, ball up in one hand, racket cocked low; held still ~0.5 s).

@@ -1,0 +1,220 @@
+{
+ "channel": "world_of_how",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "tail": 0.1,
+ "music": {
+  "mood": "none"
+ },
+ "title": "Why The Winner Drives Through The Dirtiest Rubber",
+ "voices": {
+  "narrator": "am_michael",
+  "rival": "bm_george",
+  "commentator": "bf_isabella",
+  "official": "bm_daniel"
+ },
+ "speed": 1.28,
+ "cb_speed": 1.24,
+ "label": "HE *WON*. SO WHY?",
+ "pronounce": {},
+ "experiment": {
+  "vars": {
+   "number_kind": "countdown",
+   "lighting": "scene_light",
+   "finish": "studio",
+   "music": "none",
+   "sound": "sfx_only",
+   "idea_format": "odd_habit",
+   "open_action": "action_0_5s",
+   "transitions": "glides",
+   "ending_form": "cta_question",
+   "narrator": "chatterbox_michael",
+   "narrator_ab": "Michael",
+   "format": "no_gary",
+   "premise": "made_up_match",
+   "ending": "better",
+   "look": "ricks",
+   "structure": "sport_pacing",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "channel": "world_of_how",
+   "theme": "everyday_thing_undone_by_loophole",
+   "ending_cta": "pick_side",
+   "speed": 1.28,
+   "hook_form": "question",
+   "post_time": "12:00",
+   "title_form": "superlative",
+   "character": "flat",
+   "audience": "global",
+   "subject": "sport",
+   "story_kind": "odd_habit",
+   "story_truth": "made_up_match"
+  },
+  "ending_cta": "pick_side",
+  "openings_considered": [
+   "This driver just won the race, so why is he steering into the rubbish? (chosen: question arm; the winning car swerves off the clean line into the lumps of rubber in the first half second, black crumbs flicking up)",
+   "He just won the race, and now he's driving straight through the rubbish on purpose.",
+   "This racing driver won, then spent his lap of honour hunting for old rubber.",
+   "The race is over, so why does the winner keep swerving into the dirt?"
+  ],
+  "hypothesis": "First S1 odd_habit sport Short in a made-up race (story_kind test); three tries under a shrinking distance-to-the-scales countdown with a laugh after each; result at about 88%; true 2024 twist last; Michael arm.",
+  "scores": {
+   "fact": 5,
+   "arc": 4,
+   "hook": 4,
+   "pace": 5,
+   "craft": 4
+  },
+  "dramatised": "The race, the teams and everyone in it are made up; the rival's, commentator's and official's lines are invented for it. The habit and the 2024 case are real.",
+  "facts": [
+   {
+    "claim": "Formula 1 cars are weighed after the race and must not be under the minimum weight (798 kg in 2024, without fuel); a car found under it is disqualified.",
+    "source": "FIA, 'F1 - Russell disqualified from Belgian GP, Hamilton inherits victory' (28 Jul 2024); PlanetF1, 'Explained: Why FIA disqualified George Russell from winning the Belgian Grand Prix'"
+   },
+   {
+    "claim": "Lumps of rubber shed by tyres ('marbles') collect off the racing line; after the flag drivers drive over them so the rubber sticks to their hot tyres, a safety net for the car's weight.",
+    "source": "PlanetF1 (as above): drivers 'drive over all the discarded rubber marbles' on the cooldown lap and pick it up on their hot tyres; Sky Sports, Bernie Collins analysis (28 Jul 2024): 'Normally, drivers try to pick up rubber, that's just a safety net for car weight'"
+   },
+   {
+    "claim": "Picking up rubber can add as much as about 2 kg to the tyres, depending on how much the driver goes looking for it.",
+    "source": "ESPN, 'How Mercedes' inexcusable DQ cost George Russell F1 win at Spa' (Jul 2024), as quoted in search results (page did not load); we say 'up to two kilos'"
+   },
+   {
+    "claim": "George Russell won the 2024 Belgian Grand Prix at Spa on the road, but his Mercedes weighed 796.5 kg, 1.5 kg under the 798 kg minimum, so he was disqualified and Lewis Hamilton inherited the win.",
+    "source": "FIA (28 Jul 2024); Sky Sports, 'Hamilton inherits Belgian GP win as Russell disqualified for underweight car'; PlanetF1 (as above)"
+   },
+   {
+    "claim": "At Spa there is no cooldown lap (cars return to the pits straight after the flag), so there was no chance to pick up rubber; Mercedes also blamed extra tyre wear from a one-stop race. We do not claim rubber would have saved him.",
+    "source": "Sky Sports, Bernie Collins: 'In Spa, there's no in-lap'; Autosport, 'Were Russell's worn tyres the cause of his Spa F1 disqualification?'; RACER, 'Mercedes suspects loss of rubber a factor in Russell DSQ' (29 Jul 2024)"
+   },
+   {
+    "claim": "The race in the video is made up: invented teams, liveries, drivers, commentator and official. Its three tries and countdown are dramatisation.",
+    "source": "n/a (story_truth made_up_match; stated in the description)"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "hook": true,
+   "hold": 0.05,
+   "label": "HE *WON*. SO WHY?",
+   "lines": [
+    {
+     "text": "This driver just won the race, so why is he steering into the rubbish?"
+    }
+   ]
+  },
+  {
+   "id": "stakes",
+   "hold": 0.05,
+   "label": "TOO LIGHT = *NO WIN*",
+   "lines": [
+    {
+     "text": "Because his car gets weighed after the race, and if it's too light, he loses the win."
+    }
+   ]
+  },
+  {
+   "id": "try1",
+   "hold": 0.05,
+   "label": "SCALES: *2 KM*",
+   "lines": [
+    {
+     "text": "So with two kilometres to the scales, he swerves off the clean line into lumps of old rubber.",
+     "seed": 1
+    },
+    {
+     "speaker": "rival",
+     "text": "Ha ha, mate, the race is over!",
+     "style": "laughing loudly, mocking",
+     "cb_exaggeration": 0.7
+    }
+   ]
+  },
+  {
+   "id": "try2",
+   "hold": 0.05,
+   "label": "SCALES: *1 KM*",
+   "lines": [
+    {
+     "text": "But the rubber just bounces off, so with one kilometre left he swings back in, even harder."
+    },
+    {
+     "speaker": "commentator",
+     "text": "He's driving through the bin! Somebody tell him he won!",
+     "style": "laughing, delighted",
+     "cb_exaggeration": 0.7
+    }
+   ]
+  },
+  {
+   "id": "try3",
+   "hold": 0.05,
+   "label": "SCALES: *300 M*",
+   "lines": [
+    {
+     "text": "And he nearly clips the wall, so with three hundred metres left, he tries one last time."
+    },
+    {
+     "speaker": "rival",
+     "text": "He's lost his mind!",
+     "style": "howling with laughter",
+     "cb_exaggeration": 0.75
+    },
+    {
+     "text": "This time the rubber sticks, and his tyres come out lumpy and black."
+    }
+   ]
+  },
+  {
+   "id": "yousee",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, hot tyres are sticky, so they grab the old rubber like glue."
+    },
+    {
+     "text": "And all that rubber can weigh up to two kilos."
+    }
+   ]
+  },
+  {
+   "id": "result",
+   "hold": 0.05,
+   "label": "*LEGAL*",
+   "lines": [
+    {
+     "text": "So on the scales, he's legal by a whisker."
+    },
+    {
+     "speaker": "official",
+     "text": "The car is legal. The win stands!",
+     "style": "loud, firm announcement",
+     "cb_exaggeration": 0.6,
+     "seed": 1
+    }
+   ]
+  },
+  {
+   "id": "twist",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "In twenty twenty-four, George Russell won a race, weighed in one and a half kilos light, and lost it."
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Genius, or cheating the scales?"
+    }
+   ]
+  }
+ ]
+}

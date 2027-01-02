@@ -71,7 +71,7 @@ voice = dehiss(voice)
 def pad(x): return np.pad(x, (0, max(0, N - len(x))))[:N]
 fx = np.zeros(N + 12 * SR)
 DUCK = 0.38   # 081: how far the effects dip under the narrator's words (0.38 = -4.2 dB)
-CUE = 1.2  # all cue gains (081: 1.85 with the per-beat trims and the word duck (DUCK) for ~9.5 LU voice over effects (QA-style) on this Jett take; 074: 1.45 with the per-beat trims for ~8.5 LU voice over effects on this Jett take; 073: 1.6 with the per-beat trims for ~8.5 LU voice over effects on this Jett take; 072: 1.5 with the per-beat trims for ~8.5 LU voice over effects on this Jett take; 071: 1.12 with the per-beat trims for ~8.5 LU voice over effects on this Jett take; 069: 1.5 for ~8.5 LU voice over effects (QA-style) on the louder Jett take (1.05 on Michael); 065: 0.92 tuned for ~8.5 LU voice over effects; 061: 0.86 for ~9 LU on the Chatterbox take); tools/qa.py wants the voice >= 8 LU over music + effects
+CUE = 0.88  # all cue gains (081: 1.85 with the per-beat trims and the word duck (DUCK) for ~9.5 LU voice over effects (QA-style) on this Jett take; 074: 1.45 with the per-beat trims for ~8.5 LU voice over effects on this Jett take; 073: 1.6 with the per-beat trims for ~8.5 LU voice over effects on this Jett take; 072: 1.5 with the per-beat trims for ~8.5 LU voice over effects on this Jett take; 071: 1.12 with the per-beat trims for ~8.5 LU voice over effects on this Jett take; 069: 1.5 for ~8.5 LU voice over effects (QA-style) on the louder Jett take (1.05 on Michael); 065: 0.92 tuned for ~8.5 LU voice over effects; 061: 0.86 for ~9 LU on the Chatterbox take); tools/qa.py wants the voice >= 8 LU over music + effects
 def place(clip, at, g=1.0):
     if clip is None or at is None: return
     clip = np.asarray(clip)
@@ -1184,6 +1184,7 @@ def court(a, b, g=1.0, start=0.0, cheer_=0.15, roar=0.0, hush=1.0):   # the clay
     if cheer_ > 0.05: ff('cheer', '678541', a, b, 0.45 * g * cheer_, 150, 3000, 3.0 + start, 0.3)
     if roar > 0.05: ff('cheer', '480755', a, b, 0.5 * g * roar, 150, 3000, 1.0 + start, 0.3)
     bedf('birds', 0, a, b, 0.12 * g, 1200, 4500, start, 0.3)
+    ff('f0_flag', '434079', a, b, 0.1 * g, 200, 4000, start * 1.7, 0.3)   # the flags on the stands flapping
 def ground(a, b, g=1.0, start=0.0):   # the analogy's football ground
     if b <= a: return
     ff('cheer', '480755', a, b, 0.3 * g, 150, 3000, 4.0 + start, 0.3); ff('crowd', '264377', a, b, 0.35 * g, 150, 3000, 16.0 + start, 0.3)
@@ -1192,32 +1193,36 @@ def clay(at, g=0.6, seed=0): bnc(at, g, seed); place(band(np.random.default_rng(
 def roar(at, g=1.0, which=0, dur=2.6): roar_(at, g, which, dur)
 def clap(at, dur, g=0.7, which=0, start=0.0): applause(at, dur, g, which, start)
 def clay_steps(a, b, g=0.5, start=6.0): steps(a, b, g, 1, start, 1.0, 'footsteps_forest')
+def swoosh(at, g=0.3, n=0): whoosh(at + 0.02, g, -1, 0.35, 4500, nth=n % 4)   # the racket swish
+def scuff(at, g=0.5, n=0): hitf('f3_sand', 0, at, g, 0.4, 150, 4000, nth=n % 4, pre=0.02)   # a shoe sliding in the clay
+def gasp(at, g=0.6): hitf('f6_gasp', 0, at, g, 1.3, 200, 4500, pre=0.05)   # the crowd gasps
+def shutter(at, g=0.18, n=0): hitf('f7_camera', n % 2, at, g, 0.3, 400, 4500, pre=0.005)   # a press camera
 def gulp_(at, g=0.6, n=0): hitf('gulp', n, at, g, 0.4, 150, 3500, nth=n % 3, pre=0.02)
 
 # [0] hook: the underarm scoop at 0.42, the floater; Lendl's lunge; the cramp grab
 b0 = W(0, 'best', 0.5) - 0.12; a0 = W(0, 'And', 0.72) - 0.08; l0 = W(0, 'legs', 0.8)
 court(0.0, T[1] + 0.08, 1.0, 0.0, 0.05, hush=0.8); cue(0, 'court bed (hushed)')
-hit(0.42, 1.0, 1, 0.0, False); place(knock(420, 0.1), 0.42, 0.2); cue(0.42, 'underarm scoop: a soft pock')
+hit(0.42, 1.0, 1, 0.0, False); place(knock(420, 0.1), 0.42, 0.2); swoosh(0.4, 0.25); scuff(0.37, 0.3); cue(0.42, 'underarm scoop: a soft pock, a swish')
 ooh(0.9, 0.55); cue(0.9, 'crowd ooh at the underarm serve')
-clay(b0 + 0.55 + 0.55, 0.7, 2); clay_steps(b0 + 0.55, b0 + 1.55, 0.6, 3.0); grunt(b0 + 1.1, 0.5, 4); cue(b0 + 0.55, 'Lendl sprints in: clay steps, the bounce, a grunt')
+TL0 = b0 + 0.28; clay(TL0 + 0.55, 0.7, 2); clay_steps(TL0, TL0 + 0.8, 0.6, 3.0); grunt(TL0 + 0.55, 0.5, 4); scuff(TL0 + 0.62, 0.8, 1); cue(TL0, 'Lendl sprints in: clay steps, the bounce, a grunt, the slide')
 hitf('impact', -1, l0, 0.25, 0.3, 50, 1500); grunt(l0 + 0.02, 0.5, 2); cue(l0, 'the cramp: a body thump and a groan')
 # [1] the wide rally, then trudging back
 t1 = T[1] - 0.04; los = W(1, 'losing', 0.72) - 0.1; num = W(1, 'number', 0.55)
 court(t1 - 0.08, T[2] + 0.08, 1.0, 1.0, 0.1)
-hits = [t1 + 0.2 + i * 1.02 for i in range(12)]; last = next((i for i, h in enumerate(hits) if h > num - 0.5), 11); last -= last % 2
+hits = [num + 0.1 + (i - 4) * 1.0 for i in range(9)]; last = next((i for i, h in enumerate(hits) if h > num - 0.5), 8); last -= last % 2
 for i, h in enumerate(hits[:last + 1]):
-    if h < los: hit(h, 0.8, 10 + i, 0.6, False)
+    if h < los and h > t1: hit(h, 0.8 if h > W(1, 'The', 0.33) - 0.1 else 0.55, 10 + i, 0.6 if h < W(1, 'The', 0.33) - 0.1 else 0.1, False); swoosh(h, 0.22 if h > W(1, 'The', 0.33) - 0.1 else 0.08, i); scuff(h - 0.05, 0.3, i)
 for i in range(last): 
     tb = hits[i] + 0.68 * (hits[i + 1] - hits[i])
-    if tb < los: clay(tb, 0.4, i)
-clap(hits[last] + 0.6, 2.2, 0.7, 0); cue(hits[last], 'Lendl winner: applause')
+    if t1 < tb < los: clay(tb, 0.4, i)
+clap(hits[last] + 0.5, 2.2, 0.75, 0); ff('cheer', '678541', hits[last] + 0.3, hits[last] + 1.6, 0.3, 150, 3000, 6.0, 0.3); cue(hits[last], 'Lendl winner: applause, the crowd rises')
 clay_steps(los + 0.1, T[2], 0.45, 9.0); cue(los, 'Chang trudges: steps')
 # [2] forehand winner, fist pumps, the run and the leg lock, his line
 t2 = T[2] - 0.04; TH = t2 + 0.5; wins = W(2, 'wins', 0.2); two = W(2, 'two', 0.3, 2) if False else W(2, 'two', 0.3)
 court(t2 - 0.08, T[3] + 0.08, 1.0, 2.0, 0.3)
-hit(TH, 1.0, 3); clay(TH + 0.55, 0.5, 3); roar(wins, 0.55, 0, 1.8); roar(two, 0.7, 1, 2.2); cue(wins, 'roars as the sets tick 1-2, 2-2')
+hit(TH, 1.0, 3); swoosh(TH, 0.3, 1); scuff(TH - 0.05, 0.35, 2); clay(TH + 0.55, 0.5, 3); roar(wins, 0.55, 0, 1.8); roar(two, 0.7, 1, 2.2); cue(wins, 'roars as the sets tick 1-2, 2-2')
 thn = W(2, 'Then', 0.4) - 0.08; cr = W(2, 'cramp', 0.58)
-clay_steps(thn, cr, 0.7, 12.0); place(band(np.random.default_rng(5).normal(0, 1, int(0.35 * SR)) * np.linspace(1, 0, int(0.35 * SR)) ** 2, 300, 2500), cr, 0.12); hitf('impact', -1, cr, 0.3, 0.3, 50, 1500); ooh(cr + 0.1, 0.6, 1); cue(cr, 'leg locks: a skid in the clay, thump, crowd ooh')
+clay_steps(thn, cr, 0.7, 12.0); place(band(np.random.default_rng(5).normal(0, 1, int(0.35 * SR)) * np.linspace(1, 0, int(0.35 * SR)) ** 2, 300, 2500), cr, 0.12); hitf('impact', -1, cr, 0.3, 0.3, 50, 1500); ooh(cr + 0.1, 0.5, 1); gasp(cr + 0.05, 0.55); scuff(cr, 0.9, 3); cue(cr, 'leg locks: a skid in the clay, thump, the crowd gasps')
 # [3] limp steps, gulps, the umpire
 t3 = T[3] - 0.04; bt = W(3, 'Between', 0.2) - 0.08; tm = W(3, 'Time', 0.68)
 court(t3 - 0.08, T[4] + 0.08, 0.9, 3.0, 0.0, hush=0.7)
@@ -1225,6 +1230,7 @@ for a, b in [(0.55, 1), (0.85, 0), (1.5, 1), (1.75, 0), (2.4, 1), (2.65, 0)]:
     if t3 + a < bt: hitf('footsteps_forest', 1, t3 + a, 0.5 if b else 0.3, 0.25, 100, 2500, nth=int(a * 3) % 6)
 for k in range(4): gulp_(bt + 0.9 + k * 1.2 / 1.0 * 0.6 / 0.5 * 0.5, 0.55, k)
 cue(bt + 0.9, 'slow gulps')
+sl3 = W(3, 'slowly', 0.45); hitf('pour', 0, sl3 + 0.12, 0.45, 1.0, 150, 4500, pre=0.02); hitf('splash', 0, sl3 + 0.25, 0.2, 0.5, 200, 4000); cue(sl3 + 0.12, 'water poured over his head')
 hitf('paper', 0, tm - 0.1, 0.2, 0.3, 300, 4000); cue(tm, 'umpire: mic knock')
 place(knock(300, 0.08), tm - 0.15, 0.25)
 # [4] the underarm serve, the floater, Lendl rushes, weak return, the pass, the roar
@@ -1232,10 +1238,10 @@ t4 = T[4] - 0.04; ts = W(4, 'tosses', 0.12); sc = W(4, 'scoops', 0.22) + 0.05; n
 court(t4 - 0.08, wn, 1.0, 4.0, 0.0, hush=0.6); court(wn - 0.1, T[5] + 0.08, 1.0, 5.0, 0.6, 1.0)
 for k in range(3):
     if t4 + 0.37 + k * 0.75 < ts - 0.5: clay(t4 + 0.37 + k * 0.75, 0.45, 20 + k)
-hit(sc, 0.8, 5, 0.0, False); ooh(sc + 0.5, 0.65, 2); cue(sc, 'the underarm serve, a gasp')
+hit(sc, 0.8, 5, 0.0, False); swoosh(sc, 0.25, 2); gasp(sc + 0.25, 0.6); ooh(sc + 0.5, 0.5, 2); cue(sc, 'the underarm serve, a swish, the crowd gasps')
 clay(nt + 0.55 + 0.9, 0.5, 6); whoosh(nt + 0.55, 0.15, -1, 0.5, 3500)
-clay_steps(W(4, 'world', 0.56) - 0.08, rt, 0.8, 15.0); hit(rt, 0.75, 7); grunt(rt, 0.6, 1); cue(rt, 'Lendl lunges: weak return')
-hit(by + 0.3, 1.2, 8); roar(wn, 1.0, 0, 3.0); roar(wn + 0.3, 0.8, 1, 2.6); cue(wn, 'the pass and the ROAR')
+clay_steps(W(4, 'world', 0.56) - 0.08, rt, 0.8, 15.0); hit(rt, 0.75, 7); grunt(rt, 0.6, 1); swoosh(rt, 0.28, 3); scuff(rt - 0.02, 0.85, 0); cue(rt, 'Lendl lunges: slide, weak return')
+hit(by + 0.3, 1.2, 8); swoosh(by + 0.3, 0.32, 0); scuff(by + 0.25, 0.35, 1); [shutter(wn + d, 0.22, k) for k, d in enumerate((0.2, 0.5, 0.75))]; roar(wn, 1.0, 0, 3.0); roar(wn + 0.3, 0.8, 1, 2.6); cue(wn, 'the pass and the ROAR')
 # [5] umpire and rule book
 t5 = T[5] - 0.04; court(t5 - 0.08, T[6] + 0.08, 0.85, 6.0, 0.25)
 pageturn(t5 + 0.6, 0.7, 0); pageturn(t5 + 0.95, 0.5, 1); cue(t5 + 0.6, 'page turns')
@@ -1255,13 +1261,19 @@ kick(tk, 0.35, 1); place(thump(80, 0.3), td + 0.5, 0.6); hitf('impact', -1, td +
 t8 = T[8] - 0.04; st = W(8, 'stands', 0.12); sv = W(8, 'service', 0.22); wd = W(8, 'world', 0.3) - 0.1; T1s = W(8, 'world', 0.3) + 0.35; T2s = W(8, 'faults', 0.42) - 0.05; aa = W(8, 'A', 0.47) - 0.06; ch = W(8, 'champion', 0.68) - 0.1
 court(t8 - 0.08, T2s + 0.45, 1.0, 8.0, 0.1, hush=0.9); court(T2s + 0.4, aa + 0.1, 1.0, 9.0, 0.9, 1.0); court(aa - 0.02, T[9] + 0.08, 1.0, 10.0, 0.8, 0.9)
 clay_steps(st - 0.2, sv + 0.4, 0.55, 20.0); ooh(sv, 0.55, 3); cue(st, 'Chang walks in: steps, the crowd murmurs')
-hit(T1s, 1.0, 11); place(knock(260, 0.12), T1s + 0.32, 0.5); cue(T1s + 0.32, 'first serve into the net tape')
-hit(T2s, 0.9, 12); clay(T2s + 0.5, 0.55, 12); roar(T2s + 0.5, 1.1, 1, 3.0); cue(T2s + 0.5, 'second serve long: the ROAR')
-clap(aa, 3.5, 0.6, 1, 2.0); roar(ch + 0.1, 0.8, 0, 2.5); place(clink(1500, 0.6), ch, 0.25); cue(ch, 'the cup up: roar, clink')
+TB0 = T2s - 0.92; [clay(wd + 0.21 + k * 0.42, 0.35, 40 + k) for k in range(6) if wd + 0.21 + k * 0.42 < TB0]; cue(wd + 0.21, 'Lendl bounces the ball before the serve')
+hit(T2s, 0.9, 12); swoosh(T2s, 0.3, 1); clay(T2s + 0.5, 0.55, 12); roar(T2s + 0.5, 1.1, 1, 3.0); cue(T2s + 0.5, 'second serve long: the ROAR')
+clap(aa, 3.5, 0.6, 1, 2.0); roar(ch + 0.1, 0.8, 0, 2.5); TU = ch; [shutter(TU + 0.1 + i * 0.23 + 0.08 * np.sin(i * 5.1), 0.2, i) for i in range(14)]; place(clink(1500, 0.6), ch, 0.25); cue(ch, 'the cup up: roar, clink')
 # [9] close: a quiet court, one ball bounce
 t9 = T[9] - 0.04; court(t9 - 0.08, D_, 0.8, 11.0, 0.05, hush=0.7); place(knock(300, 0.06), t9 + 0.2, 0.15)
 TRIM = {i: 0.0 for i in range(len(B))}
 
+import math as _m
+for _i in range(4):
+    _q = 0.6 + _i * 0.47
+    while _q < D_:
+        if not (T[7] - 0.1 < _q < T[8]): shutter(_q, 0.07, _i)
+        _q += 1.6 + 0.9 * abs(_m.sin(_i * 3.7 + _q))
 # ---- per-beat trims (dB)
 TG = np.ones(len(fx))
 for i, b_ in enumerate(B):
