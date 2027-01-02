@@ -48,18 +48,19 @@ Usage: python3 mixep.py EP_DIR -> EP_DIR/audio.mix.wav (+ audio.sfx.wav, audio.m
 # follows a re-voiced timeline.
 # places: street (the empty street and the bridge by the river), car (inside the rerouted driver's car), office (the map
 #         company's glass office forecourt), diagram (the drawn explainer, a quiet bed), classroom (the analogy)
-SCENES = [
-    (0.00, 'street'),                      # hook: he pulls the wagon down the empty street; the map shows a jam
-    (('stakes', None, 1, -0.05), 'car'),   # stakes: drivers checking their phones are sent the other way
-    (('setting', None, 1, -0.05), 'street'),   # setting: the artist, the wagon of ninety-nine phones
-    (('trick', None, 1, -0.05), 'street'),     # trick: up and down the bridge; green to red
-    (('trick', 'A', 2, -0.10), 'car'),     # trick: "A traffic jam? Here? Forget it, I'm going round!"
-    (('trick', 'So', 1, -0.05), 'office'), # trick: past the map company's own office; "Wow, terrible traffic out here today!"
-    (('mystery', None, 1, -0.05), 'street'),   # mystery: one little wagon
-    (('see', 'You', 1, -0.02), 'diagram'), # see: the map counts phones
-    (('analogy', None, 1, -0.05), 'classroom'),  # analogy: the teacher counting school bags
-    (('payoff', None, 1, -0.05), 'office'),    # payoff: the company wasn't even angry
-    (('cta', None, 1, -0.05), 'street'),   # cta: the wagon rolls away
+SCENES = [   # aligned to shots.js shot starts (2 Jan)
+    (0.00, 'street'),     # hook A-C: the wagon on the empty bridge, screens turn red
+    (4.89, 'car'),        # driver rerouted
+    (7.80, 'street'),     # empty bridge wide
+    (9.53, 'flat'),       # studio flat: loading phones, SIM, all screens light up
+    (17.98, 'street'),    # up and down the bridge; touchscreen insert
+    (22.66, 'car'),       # "A traffic jam? Here? Forget it, I'm going round!"
+    (25.73, 'office'),    # past the office; "Wow, terrible traffic out here today!"
+    (30.83, 'street'),    # mystery on the bridge
+    (34.16, 'diagram'),   # You see
+    (43.31, 'classroom'), # teacher counting bags
+    (48.87, 'office'),    # workers laughing behind the glass, then the payoff board
+    (55.41, 'street'),    # cta on the bridge
 ]
 HUSH = 0.012    # bed/effect level in the near-silence (the music goes to zero); gap RMS target <= -60 dBFS
 import sys, os, re, json, traceback, numpy as np, soundfile as sf
@@ -888,7 +889,7 @@ def _st(t):
         except Exception: return 0.0
     return float(t)
 SCN = sorted([(_st(t), p) for t, p in SCENES])
-PLACES = {p: [] for p in ['street', 'car', 'office', 'diagram', 'classroom']}
+PLACES = {p: [] for p in ['street', 'car', 'office', 'diagram', 'classroom', 'flat']}
 def _plan():
     cuts = [(t, p) for t, p in SCN if t < D_] + [(D_, None)]
     if cuts[0][0] > 0: cuts.insert(0, (0.0, cuts[0][1]))
@@ -956,6 +957,10 @@ def beds():
         bedraw('plaza', '511770', a, b, 0.12, soft=4, off=3.0 + a * 0.3)
         bedraw('riverside', '553489', a, b, 0.06, soft=4, off=60.0 + a * 0.3)
         place(fade(hum(b - a + 0.3, 50, 118, wob=0.003), 0.25), a, 0.4 * 0.04)
+    for a, b in PLACES['flat']:       # the artist's studio flat: a quiet room, the street faint through the window, a fridge-like hum
+        bedraw('classroom', '410561', a, b, 0.08, soft=3, off=55.0)
+        bedraw('riverside', '553489', a, b, 0.03, soft=4, off=20.0 + a * 0.3)
+        place(fade(hum(b - a + 0.3, 50, 104, wob=0.003), 0.25), a, 0.4 * 0.03)
     for a, b in PLACES['diagram']:    # the drawn diagram: a quiet low room tone and a soft hum, a soft data blip now and then
         bedraw('classroom', '410561', a, b, 0.05, soft=4, off=30.0)
         place(fade(hum(b - a + 0.3, 50, 96, wob=0.003), 0.25), a, 0.4 * 0.035)
