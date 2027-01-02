@@ -61,6 +61,6 @@ with tempfile.TemporaryDirectory() as d:
     note.write_text("# Title\nThe Goalie\n\nLines are dramatised. The characters in this video are 3D illustrations and aren't accurate likenesses of the real people involved.\nSources: a.\nCar by B, CC BY 4.0\n**Thumbnail:** 065-a-thumbnail.jpg"); rv = Path(good, 'review.md'); verd = lambda v: 'Reference: x.mp4\n' + ''.join(f'{k}: {v} because\n' for k in R.SIDE); rv.write_text(verd('level')); ok('good note', R.check(good, note) == [], R.check(good, note))
     note.write_text(note.read_text().split('**Thumbnail')[0]); late = ep('episodes/078-g', page, 'x'); thumb = lambda out: any('Thumbnail:' in t for t in out)
     ok('thumbnail line', thumb(fails(R.check(late, note))), R.check(late, note)); got = R.check(good, note); ok('thumbnail only warns before 078', thumb([t for _, t in got]) and not fails(got), got)
-    side = lambda out: any('review.md' in t for t in out); far = ep('episodes/085-j', page, 'x'); ok('side by side needed from 085', side(fails(R.check(far, note))))
+    side = lambda out: any('review.md' in t for t in out); far = ep('episodes/085-k', page, 'x'); ok('side by side needed from 085', side(fails(R.check(far, note))))
     Path(far, 'review.md').write_text(verd('theirs')); ok('side by side lost', side(fails(R.check(far, note)))); Path(far, 'review.md').write_text(verd('ours')); ok('side by side done', not side([t for _, t in R.check(far, note)])); ok('side by side only warns before 085', not side(fails(R.check(late, note))))
 print(f'{n} rule tests passed')
