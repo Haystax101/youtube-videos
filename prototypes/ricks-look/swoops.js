@@ -7,6 +7,16 @@
 //         same = both stand in one place. o: len (s), at (share of the move before T), lift, shape 'arc'|'over'|'back', side -1|1 (which way a big turn goes), zoom
 //   camOf(shot, ownTime) -> { p, l, fov, roll, w, dof }     render(shot, ownTime, cam)     SW.at(t) -> swoop or null     SW.draw(t) -> true if it drew the frame
 // Between two places that are not connected the camera zooms forward out of one and forward into the other, blended at the fastest moment.
+// swoopList: the list for a page with a shot array S. mode 'mix' (the default way to use this): swoops, but a plain cut wherever the camera would have to spin
+// more than SPIN degrees; 'all': a swoop everywhere; 'off': no swoops. set: { 'from-to': { ...o, cut: true|false } } overrides one join. cuts: voice lines cut out later
+export const SPIN = 120;
+export function swoopList({ S, dur, mode = 'mix', set = {}, cuts = [], toCut = (t) => t }) { if (mode === 'off') return [];
+  const end = (i) => S[i + 1]?.t ?? dur, seen = S.map((s, i) => i).filter(i => !cuts.some(([a, b]) => S[i].t >= a - 0.05 && end(i) <= b + 0.05)), list = [];
+  const dir = (c) => c.l.clone().sub(c.p);
+  for (let k = 1; k < seen.length; k++) { const a = seen[k - 1], b = seen[k], T = toCut(S[b].t), o = set[a + '-' + b] || {}, same = S[a].place === S[b].place, turn = same ? dir(S[a].camf(1)).angleTo(dir(S[b].camf(0))) * 180 / Math.PI : 0;
+    if (o.cut ?? (mode === 'mix' && turn > SPIN)) continue;
+    const f = { a, b, T, offA: end(a) - T, offB: S[b].t - T, same, turn, ...o }, gap = b - a > 1 && cuts.find(([x, y]) => y > S[a].t && x < S[b].t + 0.05); if (gap) { f.offA = gap[0] - T; f.offB = gap[1] - T; } list.push(f); }
+  return list; }
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, smoother = (x) => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
 export function makeSwoops({ THREE, list, camOf, W, H, gl, render, min = 12, max = 48, step = 6 }) {
   for (const f of list) { f.len ??= 0.55; f.at ??= 0.5; f.t0 = f.T - f.len * f.at; f.t1 = f.t0 + f.len; f.lift ??= 0; f.mid = (f.t0 + f.t1) / 2; f.mix = f.same ? 0.09 : 0.11; }
