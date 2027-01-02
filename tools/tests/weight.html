@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>weight check fixture</title>
+<!-- Movement with and without weight for tools/check_weight.cjs, one case every 2 seconds. Run: node tools/tests/weight_test.cjs -->
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { makeSticky } from '../../prototypes/ricks-look/sticky.js';
+import { E, track, carry, heavy, spring } from '../../prototypes/ricks-look/weight.js';
+const V = (x, y, z) => new THREE.Vector3(x, y, z), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1080 / 1920, 0.05, 100), c = makeSticky(THREE, { seed: 4 }), R = heavy(THREE, c); c.root.name = 'man'; scene.add(c.root);
+const go = track([[0.3, -0.5], [0.9, 0.5]]), down = track([[0.3, 0], [0.7, -0.35], [1.1, 0]]), still = { still: true }; let seat = null, carried = [], miss = 0;
+const crouch = (u, dy) => { const r = R.pose(cam, u, 'neutral', { at: V(0, 0, 0), dy, feet: [V(-0.15, 0, 0), V(0.15, 0, 0)] }); miss = Math.max(miss, r.fl, r.fr); };
+// [name, dead stops expected, act(u)]
+const CASES = [
+  ['slides and freezes', 1, (u) => c.place(cam, V(go(u), 0, 0), 0, 'attention', 'neutral', u, still)],
+  ['the same slide with carry()', 0, (u) => { c.place(cam, V(go(u), 0, 0), 0, 'attention', 'neutral', u, still); carry(c, u, (q) => ({ x: go(q), z: 0 })); }],
+  ['the same, turned sideways', 0, (u) => { c.place(cam, V(go(u), 0, 0), 1.2, 'attention', 'neutral', u, still); carry(c, u, (q) => ({ x: go(q), z: 0 })); }],
+  ['gets up and freezes', 1, (u) => crouch(u, down(u))],
+  ['gets up through a spring', 0, (u) => crouch(u, spring(down, u))],
+  ['sits on something that moves', 0, (u) => { c.place(cam, V(go(u), 0, 0), 0, 'sit', 'neutral', u, still); seat = scene; }],
+  ['carried by a lift', 0, (u) => { c.place(cam, V(0, go(u), 0), 0, 'attention', 'neutral', u, still); carried = ['man']; }],
+];
+window.CASES = CASES.map(([n, w]) => [n, w]); window.DURATION = 2 * CASES.length; window.SHOTS = CASES.map((_, i) => 2 * i); window.MISS = () => miss;
+window.QA = { scene, camera: cam, actors: () => [{ name: 'man', root: c.root, head: c.head, seat }], carried: () => carried };
+window.renderFrame = (t) => { const i = Math.min(CASES.length - 1, Math.floor(t / 2 + 1e-6)); seat = null; carried = []; cam.position.set(0, 1.3, 6); cam.lookAt(0, 1, 0); CASES[i][2](t - 2 * i); cam.updateMatrixWorld(true); };
+window.renderFrame(0); window.READY = true;
+</script>

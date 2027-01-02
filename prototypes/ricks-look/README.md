@@ -227,6 +227,20 @@ function `before` is what not to do). Everything is a pure function of time, so 
 - **Check:** `node tools/check_weight.cjs EP/page.html` lists every person who moves 15 cm or more and then freezes. It follows heads only, so look at props, hands and hits yourself.
   People moved by a car, lift or boat: `seat` in `window.QA.actors`, or `window.QA.carried = () => ['name']`.
 
+## Cinematic bar (every new Short since 2 Jan 2027)
+Worked example: `episodes/083-bodyline-bowled-at-batsmen` (`bowl.html`, `shots_a.js`). All of it is a pure function of time.
+- **Impacts:** `impact.js`. In a shot: `X.im('turf', T, () => point, { dir, size })`, types turf, scuff, dust, thump, sweat, crack; `X.trail({ a, b, pos, w, len })` for a fast
+  ball. A ball into the ground: turf 1.7 about 1.7 m in front of the person, so the clods fly past the lens. A ball into a body: thump, a kick (no 'sweat': against the sky the drops read as floating pills) of 9-11, camera in by 0.5-0.9 m in
+  a quarter second. A running foot: scuff 0.8-1.1. Thin lines only: thick outlined rays hid the face. Never the old `fx(..., 'impact' | 'dust')` stickers.
+- **No floating specks:** set `dust: 0` in every LOOK except a room with a visible sunbeam (george, 2 Jan). A strolling foot, a desk slam or a stamp throws nothing up: use a kick.
+- **Impact sound:** `pipeline/hits.py` stacks a gunshot, a punch, a bass thump and debris. Cues in `EP/hits.json`, laid over the finished mix.
+- **Ground:** `turf.js` `makeTurf` (painted ground plus real blades near the camera; call `update(cam, origin, t)`), `trees` for leafy crowns. Crowd: `crowd2d.js` `drawnCrowd`,
+  24 drawn spectators who sit, cheer, get angry and gasp. Whole cricket ground: `oval1933.js`.
+- **Clothes:** `spec.trousers` (full-width legs), `sleeveR`, `sleeveTo`, `handR`, `costume.knit` (cable sweater) in `sticky.js`; `flannels()` in `bodyline1933.js` sets them together.
+- **Light and lens:** sun at about 30 degrees from the side, exposure 0.80, bloom only above 1.7, blur at about a fifth of the old amount (`DOFK`). Faces are unlit cards: give them a tint above 1 or they go grey.
+- **Camera:** 0.3-0.8 m high for action, looking slightly up, 2.3-3.3 m away; punch in on the hit. Wides are for one beat at most and still keep a person big in front.
+- In `heavy().pose`, `feet` is [left, right] in the person's own frame: swapped feet look like crossed legs.
+
 ## Studio finish (every new Short since 29 Dec 2026)
 `studio.js` puts scanned textures, wear, window sun with real shadows, soft window light, beams, dust, contact shade and a glossy floor on a set that already
 exists; `face2.js` is the richer face (`makeSticky(THREE, { ..., rich: drawRichFace })`, 22 expressions that move through a blink). Both are off unless a page asks, and `tools/check_rules.py` fails a new Short whose page doesn't.

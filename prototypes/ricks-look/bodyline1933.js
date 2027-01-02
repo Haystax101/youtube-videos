@@ -91,6 +91,8 @@ export function namePlate(T, text) { const g = new T.Group(); g.name = 'name pla
 // ---------------------------------------------------------------- people
 const WHITE = '#f4f1e8', GREEN = '#1f5a34', NAVY = '#1f2f5a';
 const whites = (seed, o = {}) => ({ bean: true, seed, hat: 'flatcap', hatC: NAVY, hair: '#4a2c18', hairStyle: 'side', brows: 'thick', costume: { base: WHITE, collar: WHITE, buttons: '#d8d2c2', trousers: WHITE, seed }, sleeve: WHITE, legC: WHITE, shoe: '#f0ece2', ...o });
+// dressed properly (2 Jan 2027): cream flannel trousers on full-width legs, long sleeves, a cable-knit sweater striped in the team's colours
+export const flannels = (spec, knit) => ({ ...spec, limbC: '#dccac8', handR: 1.9, trousers: { c: '#e4dbc4' }, sleeve: '#efe8d8', sleeveR: 0.034, sleeveTo: 0.86, costume: { ...spec.costume, buttons: undefined, trousers: undefined, collar: undefined, base: '#ece3cd', ...(knit ? { knit } : {}) } });
 export const ausSpec = (i = 0, o = {}) => whites(8301 + i, { hatC: GREEN, hair: ['#2a1a12', '#5a3a1a', '#7a4a22', '#1f1512'][i % 4], tache: i % 3 === 2, tacheC: '#2a1a12', ...o });
 export const engSpec = (i = 0, o = {}) => whites(8320 + i, { hatC: NAVY, hair: ['#3a2416', '#c08a3a', '#1f1512', '#7a4420', '#5a3a2a'][i % 5], tache: i % 4 === 1, tacheC: '#3a2416', ...o });
 export const jardineSpec = (o = {}) => whites(8340, { hatC: '#7a2248', hair: '#2a1a12', brows: 'thick', browC: '#1a120c', wide: 0.94, costume: { base: WHITE, collar: WHITE, cravat: '#c8a040', buttons: '#d8d2c2', trousers: WHITE, seed: 8340 }, ...o });
