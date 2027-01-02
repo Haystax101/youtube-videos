@@ -214,7 +214,7 @@ const inkK = (t) => 0.25 + 0.65 * ease(0, B.b0 + 0.05, t);   // the hook: ink li
     posterUp(t); waitress(t);
     if (t < arr) walkLin(CUSTOMER, CA, CB, lin(a - 0.1, arr, t), 2.05 / 1.75, Math.atan2(CB.x - CA.x, CB.z - CA.z), 'happy', t, { k2cam: 0.3 });
     else stand(CUSTOMER, CB, lerp(Math.atan2(CB.x - CA.x, CB.z - CA.z), -2.9, ease(arr, arr + 0.4, t)) + lerp(0, 3.3, ease(T.offer1 - 0.3, T.offer1 + 0.1, t)), 'idle', [[-9, 'surprised'], [T.offer1 - 0.1, 'grin']], t, { look: lerp(0.2, 0.9, ease(T.offer1 - 0.3, T.offer1, t)) });
-    walker(QUEUE[4], t, a - 2, b + 2, sw(-12.5, 0, 2.9), sw(-3.0, 0, 3.1), 1.2, 'focus'); }, O({ place: 'street77', half: 6, xf: true, focusOn: CUSTOMER, dofType: 'ws' }));
+    walker(QUEUE[4], t, a - 2, b + 2, sw(-12.5, 0, 2.9), sw(-3.0, 0, 3.1), 1.2, 'focus'); }, O({ place: 'street77', half: 6, xf: true, focusOn: CUSTOMER, dofType: 'ws', expMul: 0.85, ambMul: 0.55 }));
   // A1b: beside the poster: he points at it ('logo'), then taps his forearm ('tattooed')
   const HP = sw(-6.8, 0, 0.62), HY = 0.42;
   shot(b, 'street', camT(b, (t) => dolly(sw, t, b, c, [-6.2, 1.52, 2.5], [-6.4, 1.5, 2.25], [-7.05, 1.35, 0.3], [-7.05, 1.36, 0.3], 40)), (u, t) => {

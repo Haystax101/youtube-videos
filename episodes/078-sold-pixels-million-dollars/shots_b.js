@@ -53,6 +53,13 @@ const W3 = (W, v) => W(v.x, v.y, v.z);
 X.INSIDE = X.INSIDE || [];
 if (X.LOOK) { const L = PX.lookFor(THREE); for (const [k, q] of Object.entries(L)) if (!X.LOOK[k]) X.LOOK[k] = q; if (X.makeEnv) X.makeEnv(); }
 const ENV = (k, alt) => (X.LOOK && X.LOOK[k] ? k : alt);
+// the playground, darker (check_bright, 1 Jan: the wide bag shot read washed out): lower exposure, deeper shade and ambient, so the asphalt
+// and walls drop and real darks come back under the people
+if (X.LOOK && X.LOOK.yard05 && !X.LOOK.yard05d) { const Y = X.LOOK.yard05, m = (c, k) => c.map(v => v * k);
+  X.LOOK.yard05d = { ...Y, key: undefined, exp: 0.8, amb: [m(Y.amb[0], 0.72), m(Y.amb[1], 0.6)], sun: m(Y.sun, 0.92), cast: { ...Y.cast, shade: m(Y.cast.shade, 0.85) }, dust: 0 }; if (X.makeEnv) X.makeEnv(); }
+// the hacker's room for the wide B10a only, a touch lifted: at 1.06 over 60 % of the frame sat under luma 22 (qa black/dark check)
+if (X.LOOK && X.LOOK.hack05 && !X.LOOK.hack05w) { const H = X.LOOK.hack05, m = (c, k) => c.map(v => v * k);
+  X.LOOK.hack05w = { ...H, key: undefined, exp: 1.3, fog: ['#11241c', 8, 34], amb: [m(H.amb[0], 2.4), m(H.amb[1], 2.6)] }; if (X.makeEnv) X.makeEnv(); }
 // A's page painter (the GRID), so every screen of mine shows the same page as A's
 const painter = PA.page || (Z && Z.pagePainter) || null; if (painter) PX.setPage(painter);
 
@@ -175,7 +182,7 @@ const walkers = (t) => { WK.forEach((w, i) => { const f = clamp((t - (T8 - 0.2))
     owner(t, [[0, 'happy'], [t8.selling, 'grin'], [t8.school, 'smug'], [t8.bag, 'laugh']]); kid3(t, [[0, 'happy'], [t8.bag, 'grin']]); buyer(t, [[0, 'kind'], [t8.bag, 'happy']], { look: 0.5 });
   }, O({ place: 'b_yard', xf: true, focusOn: OWNER, post: yardProps })); }
 { const a = t8.one - 0.04, b = T9 - 0.02;
-  shot(a, ENV('yard05', 'day'), camT(a, (t) => pullC(lerpCam(YW, t, t8.while - 0.15, t8.past, [0.42, 1.0, 1.6], [0.3, 0.92, 0.3], [0.45, 1.55, 4.3], [0.05, 1.2, -2.6], 40, 46), 1.3, 0.1), 'ms'), (u, t) => {
+  shot(a, ENV('yard05d', 'day'), camT(a, (t) => pullC(lerpCam(YW, t, t8.while - 0.15, t8.past, [0.42, 1.0, 1.6], [0.3, 0.92, 0.3], [0.45, 1.55, 4.3], [0.05, 1.2, -2.6], 40, 46), 1.3, 0.1), 'ms'), (u, t) => {
     YARD.userData.set({ t }); walkers(t);
     owner(t, [[0, 'laugh'], [PRESS, 'grin'], [HAND, 'happy'], [t8.world, 'smug']]); kid3(t, [[0, 'happy'], [HAND, 'grin']]); buyer(t, [[0, 'focus'], [PRESS, 'grin'], [t8.while, 'happy']]);
   }, O({ place: 'b_yard', focusOn: OWNER, dofSeq: [[a, 'ms'], [t8.while + 0.2, 'wide']], post: yardProps }));
@@ -219,7 +226,7 @@ const hacker = (t, ex, o = {}) => { const ty = (s) => 0.012 * Math.max(0, Math.s
   HACKER.setTalk && HACKER.setTalk(o.talk ? X.talk('hacker') : null);
   sit(HACKER, HP, HY, SEATH, ex, t, { L: kl.clone().lerp(aim, pt), R: kr, look: o.look ?? 0.8, grip: lerp(0.45, 0.85, pt), seatObj: CHAIR }); };
 { const a = T10 - 0.02, b = t10.or - 0.04;
-  shot(a, ENV('hack05', 'night'), camT(a, (t) => arcC(HW, t, a, b, [0.15, 1.45, -1.4], [0.6, 1.1, 1.5], 0.18, 0.12, { fov: 44 }), 'ms'), (u, t) => {
+  shot(a, ENV('hack05w', 'night'), camT(a, (t) => arcC(HW, t, a, b, [0.15, 1.45, -1.4], [0.6, 1.1, 1.5], 0.18, 0.12, { fov: 44 }), 'ms'), (u, t) => {
     hackSet(t); hacker(t, [[0, 'focus'], [t10.demanded, 'smug'], [t10.money, 'grit']], { look: lerp(0.3, 0.9, smooth(t10.demanded, t10.money, t)) });
   }, O({ place: 'b_hack', xf: true, focusOn: HACKER })); }
 // [10b] the page goes out square by square
