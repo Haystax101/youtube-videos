@@ -48,18 +48,14 @@ Usage: python3 mixep.py EP_DIR -> EP_DIR/audio.mix.wav (+ audio.sfx.wav, audio.m
 # follows a re-voiced timeline.
 # places: room (his bedroom at night, the laptop), office (the company's tech floor), diagram (the drawn explainer and the
 #         payoff board, a quiet bed), street (the analogy: a residential street, the letterbox)
-SCENES = [
-    (0.00, 'room'),                              # hook: he clicks buy, google.com is his
-    (('stakes', None, 1, -0.05), 'office'),      # messages meant for the company landing in his inbox
-    (('setting', None, 1, -0.05), 'room'),       # late one night, browsing names; typed in google dot com
-    (('trick', None, 1, -0.05), 'room'),         # card details, clicked buy, "Wait, what?", the control panel opens
-    (('trick', 'Over', 1, -0.05), 'office'),     # the company notices: "Who just bought our website?"
-    (('trick', 'One', 1, -0.05), 'room'),        # one minute later: cancelled, refunded
-    (('mystery', None, 1, -0.05), 'room'),       # how could the biggest website be sold for a sandwich?
-    (('see', None, 1, -0.05), 'diagram'),        # You see: a glitch in its own shop
-    (('analogy', None, 1, -0.05), 'street'),     # a home address: whoever owns it gets the post
-    (('payoff', None, 1, -0.05), 'diagram'),     # the reward board: 6,006.13 spells google; charity doubled
-    (('cta', None, 1, -0.05), 'room'),           # Honest hero, or just lucky?
+SCENES = [   # aligned to shots.js shot starts (2 Jan)
+    (0.00, 'room'),      # hook, inbox close-ups (stakes are in his room too)
+    (26.87, 'office'),   # company floor: alert, mug, "Who just bought our website?"
+    (30.60, 'room'),     # cancelled, refunded; mystery; sandwich
+    (38.47, 'diagram'),  # shop and glitch boards
+    (45.45, 'street'),   # postman, letterbox, door opens on letters
+    (52.17, 'diagram'),  # cheque board, squint
+    (59.60, 'room'),     # charity box, cards
 ]
 HUSH = 0.012    # bed/effect level in the near-silence (the music goes to zero); gap RMS target <= -60 dBFS
 import sys, os, re, json, traceback, numpy as np, soundfile as sf
