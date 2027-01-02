@@ -70,11 +70,11 @@ export async function build(X) {
   const LIT = J.litter(THREE, 10); BR.add(LIT);
   // ---------------------------------------------------------------- cast
   const RICH = X.RICH, mkC = (s) => X.addCast(makeSticky(THREE, { rich: RICH, ...s }));
-  const ART = mkC({ seed: 601, costume: { base: '#2a7f9a', collar: '#f6f2ea', buttons: '#ffd23a', trousers: '#2a3048' }, sleeve: '#2a7f9a', legC: '#2a3048', hat: 'beanie', hatC: '#e8a23a', hair: '#6a3a1e', hairStyle: 'side', stubble: true, brows: 'thick' });
+  const ART = mkC({ steam: false, seed: 601, costume: { base: '#2a7f9a', collar: '#f6f2ea', buttons: '#ffd23a', trousers: '#2a3048' }, sleeve: '#2a7f9a', legC: '#2a3048', hat: 'beanie', hatC: '#e8a23a', hair: '#6a3a1e', hairStyle: 'side', stubble: true, brows: 'thick' });
   const DRV = mkC({ seed: 602, rich: J.withTache(RICH, { color: '#d4cec4', dark: '#8a847c' }), costume: { base: '#8a5a3a', collar: '#e8e0d0', buttons: '#3a2a1e', trousers: '#3a3a44' }, sleeve: '#8a5a3a', legC: '#3a3a44', hat: 'flatcap', hatC: '#5e5248', hatK: [1.102, 1.102, 1.102, 0.045], hair: '#c4c0b8', hairStyle: 'side', brows: 'bushy', browC: '#9a948c', stubble: true, steam: false });
-  const TCH = mkC({ seed: 603, costume: { base: '#b04a6a', collar: '#f4f0e6', buttons: '#ffd23a', trousers: '#3a3048' }, sleeve: '#b04a6a', legC: '#3a3048', hat: 'none', hair: '#3a2416', hairStyle: 'bun', glasses: true });
-  const WK1 = mkC({ seed: 604, costume: { base: '#f0a030', collar: '#ffffff', trousers: '#2a2e3a' }, sleeve: '#f0a030', legC: '#2a2e3a', hat: 'none', hair: '#2a1a14', hairStyle: 'bowl' });
-  const WK2 = mkC({ seed: 605, costume: { base: '#5a9ad8', collar: '#ffffff', trousers: '#3a3040' }, sleeve: '#5a9ad8', legC: '#3a3040', hat: 'none', hair: '#c88a3a', hairStyle: 'bob', glasses: true });
+  const TCH = mkC({ steam: false, seed: 603, costume: { base: '#b04a6a', collar: '#f4f0e6', buttons: '#ffd23a', trousers: '#3a3048' }, sleeve: '#b04a6a', legC: '#3a3048', hat: 'none', hair: '#3a2416', hairStyle: 'bun', glasses: true });
+  const WK1 = mkC({ steam: false, seed: 604, costume: { base: '#f0a030', collar: '#ffffff', trousers: '#2a2e3a' }, sleeve: '#f0a030', legC: '#2a2e3a', hat: 'none', hair: '#2a1a14', hairStyle: 'bowl' });
+  const WK2 = mkC({ steam: false, seed: 605, costume: { base: '#5a9ad8', collar: '#ffffff', trousers: '#3a3040' }, sleeve: '#5a9ad8', legC: '#3a3040', hat: 'none', hair: '#c88a3a', hairStyle: 'bob', glasses: true });
   DRV.root.scale.setScalar(0.72); X.carried = [DRV];
   DRV.setTalk(talk('driver')); ART.setTalk(talk('artist'));
   const SCARF = J.scarf(THREE, { color: '#e8402a', stripe: '#ffd23a' }); ART.body.add(SCARF); SCARF.position.set(0, 1.3, 0.0);
@@ -272,7 +272,7 @@ export async function build(X) {
     add(d, e, 'cabin', cabCam(sM, [0.47, 1.07, 0.31], [-0.42, 0.84, -0.2], 86, { push: 0.08, arc: 3 }), (u, t) => {
       const sl = act(t, he + 0.02, 0, 1, { wind: 0.45, wt: 0.22, go: 0.08, over: 0.15, settle: 0.25 }) * (1 - k01(he + 0.5, he + 0.7, t)), wv = k01(fo - 0.1, fo + 0.1, t) * (1 - k01(fo + 0.6, fo + 0.8, t)), shake = ring(t, he + 0.1, 5, 0.18);
       drv(t, [[0, 'sceptical'], [d + 0.2, 'surprised'], [d + 0.5, 'shock'], [he - 0.15, 'angry'], [he + 0.2, 'angry'], [he + 0.45, 'stern'], [fo - 0.05, 'angry'], [fo + 0.4, 'sceptical'], [ro - 0.2, 'angry'], [ro + 0.3, 'stern']], { k2cam: 0.85, ry: -0.45, roll: -0.06 + 0.04 * shake, hz: 0.05 * Math.sin(t * 6) + 0.06 * shake, hx: -0.05 * sl, lean: 0.1 + 0.08 * sl,
-        wr: sl > 0.01 ? grip('r').add(V(0, 0.22 * (1 - sl), 0.08 * (1 - sl))) : wv > 0 ? Cb(-0.18, lerp(0.9, 1.15, wv), -0.15 + 0.06 * Math.sin(t * 12) * wv) : undefined }); }, S_('bridge', { ...sM, live: 0, focusOn: DRV, dofType: 'fs', half: 2.6, wag: false, kicks: [[he + 0.04, 3]], speed: () => 8, nav: (t) => nav(t, { red: 1, card: 1, route: 1, turn: yk(t) }),
+        wr: sl > 0.01 ? grip('r').add(V(0, 0.22 * (1 - sl), 0.08 * (1 - sl))) : wv > 0 ? Cb(-0.18, lerp(0.9, 1.15, wv), -0.15 + 0.06 * Math.sin(t * 12) * wv) : undefined }); }, S_('bridge', { ...sM, live: 0, focusOn: DRV, dofType: 'fs', half: 2.6, wag: false, speed: () => 8, nav: (t) => nav(t, { red: 1, card: 1, route: 1, turn: yk(t) }),
       bkAt: (t) => ({ key: [-95 + 3 * (t - d), 1.2, 2] }), cast: () => { const B = X.LOOK.cabin.cast; return { ...B, tint: [B.tint[0] * 1.05, B.tint[1] * 0.96, B.tint[2] * 0.96], rim: '#ffa090' }; } }));
     // N: the office: he pulls the wagon along the pavement right past the map company's door; a worker inside looks up
     const sN = (t) => 0.85 * (t - e), pN = line(0.2, -4.95, 1);
@@ -302,7 +302,7 @@ export async function build(X) {
       if (chin > 0 || tap > 0) handsTo(ART, t, 'idle', {}, WG.localToWorld(gripLocal(0)), chin > tap ? ART.head.localToWorld(V(0.05, -0.28, 0.2)).lerp(ART.root.localToWorld(V(0.3, 0.9, 0.2)), 1 - chin) : WG.localToWorld(V(0.3, 0.62, 0.1)).lerp(ART.root.localToWorld(V(0.3, 0.9, 0.2)), 1 - tap));
       fitGrip('l', null, R_.sc); },
       S_('bridge', { xf: true, focusOn: ART, dofType: 'ms', lightAt: Bp(-1.5, 0.8, 2), half: 4, screens: (t) => wscreens(t, () => 1, () => 1), bkAt: () => ({ key: [-2.2, 1.0, 2.0], r: 7 }), cast: glowCast('bridge', 0.7, 1) }));
-    breath(ART, a, b, 1.3, 0.2); }
+    }   // no breath: face-on
 
   // ================================================================ 5 see: the board: the map counts phones, not cars; slow dots together = red road
   { const a = T(5, 'You') - 0.1, ca = T(5, 'cars'), ph = T(5, 'phones'), b = T(5, 'When') - 0.1, cr = T(5, 'crawl'), c = T(5, 'it', 2) - 0.1, st = T(5, 'stuck'), pa = T(5, 'paints'), d = T(6, "It's") - 0.08;
@@ -354,15 +354,15 @@ export async function build(X) {
   // ================================================================ 8 cta: on the bridge, GENIUS ART in one hand, DANGEROUS PRANK in the other, the wagon beside him
   { const a = T(8, 'Genius') - 0.08, pr = T(8, 'dangerous'), te = T(8, 'Tell'), end = X.DUR;
     const pC = line(0, 2.0, -1);
-    add(a, end, 'bridge', hold(a, camG(BR, [-0.6, 1.5, 6.4], [-0.7, 1.15, 2.4], 50), [{ T: te - 0.1, f: 12, w: camG(BR, [-0.62, 1.5, 6.1], [-0.7, 1.18, 2.4], 48).w }], { push: 0.002, type: 'ms' }), (u, t) => {
+    add(a, end, 'bridge', hold(a, camG(BR, [-0.6, 1.5, 6.4], [-0.7, 1.15, 2.4], 58), [{ T: te - 0.1, f: 12, w: camG(BR, [-0.62, 1.5, 6.1], [-0.7, 1.18, 2.4], 56).w }], { push: 0.002, type: 'ms' }), (u, t) => {
       cartAt(BR, 2.1, pC, 0.01 * Math.sin(t * 2), 0, { handle: -0.55 });
       const p = Bp(-0.6, 0, 2.7), g = act(t, a + 0.08, 0, 1, { wind: 0.15, go: 0.2, over: 0.15, settle: 0.35 }), i = act(t, pr - 0.05, 0, 1, { wind: 0.15, go: 0.2, over: 0.15, settle: 0.35 }), bo = Math.sin((t - te) * 6) * k01(te, te + 0.2, t);
       pl(ART, p, face(p), 'idle', [[0, 'happy'], [a + 0.15, 'grin'], [a + 0.5, 'smug'], [pr, 'worried'], [pr + 0.35, 'sceptical'], [te, 'grin'], [te + 0.4, 'laugh'], [te + 0.8, 'grin']], t, { still: false, k2cam: 0.9 });
       carry(ART, t, () => ({ x: p.x, z: p.z })); ART.head.rotation.z += 0.1 * (g - i) * (1 - k01(te, te + 0.3, t));
-      const hl = ART.root.localToWorld(V(-0.38, lerp(0.95, 1.42, g) - 0.18 * (i - 0) * (1 - k01(te, te + 0.2, t)) + 0.04 * bo, 0.35)), hr = ART.root.localToWorld(V(0.38, lerp(0.95, 1.42, i) - 0.0 + 0.04 * -bo, 0.35));
+      const hl = ART.root.localToWorld(V(-0.33, lerp(0.95, 1.42, g) - 0.18 * (i - 0) * (1 - k01(te, te + 0.2, t)) + 0.04 * bo, 0.35)), hr = ART.root.localToWorld(V(0.33, lerp(0.95, 1.42, i) - 0.0 + 0.04 * -bo, 0.35));
       handsTo(ART, t, 'idle', {}, hl, hr); SCARF.userData.flap(t, 0.35);
       inHand(CG, ART, 'l', [0, 0, 0.08], 1.0, [0, 0.15, 0.03]); inHand(CP, ART, 'r', [0, 0, -0.08], 1.0, [0, 0.15, 0.03]); const cw = cam.position.clone(); CG.lookAt(cw); CP.lookAt(cw); CG.rotateZ(0.08 - 0.1 * g); CP.rotateZ(-0.08 + 0.1 * i); },
       S_('bridge', { xf: true, focusOn: ART, dofType: 'ms', lightAt: Bp(-1, 1, 2.2), half: 4, bkAt: () => ({ key: [-1.2, 1.1, 2.2], r: 7 }), screens: (t) => wscreens(t, () => 1, () => 1), cast: glowCast('bridge', 0.3, 1) }));
-    breath(ART, a, end, 1.5, 0.3); }
+    }   // no breath: face-on
   X.labelAt = { 3: 'walked', 7: 'whether' };
 }

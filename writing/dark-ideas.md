@@ -14,7 +14,7 @@ Next three are the story_form test (george's yes, 1 Jan 2027): one likeable pers
 - ASOS "hacked" push alert (Oct 2026): only if more is public
 
 ## Made (posted or ready)
-- 033 (building 2 Jan 2027) Google Maps wagon: an artist pulls a little red wagon of 99 phones slowly down an empty Berlin street and Google Maps shows a huge traffic jam; cars get rerouted away; he even walks it past Google's own office; Google says it welcomes creative uses (Simon Weckert, 2020; Vice, ABC News/GMA 4 Feb 2020, Business Insider, 9to5Google, Android Authority with Google's statement, Hyperallergic). Trick is visible in the first second.
+- 033 (delivered 2 Jan 2027) Google Maps wagon: an artist pulls a little red wagon of 99 phones slowly down an empty Berlin street and Google Maps shows a huge traffic jam; cars get rerouted away; he even walks it past Google's own office; Google says it welcomes creative uses (Simon Weckert, 2020; Vice, ABC News/GMA 4 Feb 2020, Business Insider, 9to5Google, Android Authority with Google's statement, Hyperallergic). Trick is visible in the first second.
 - 032 Two hackers switched off a reporter's car on a St. Louis highway from miles away, through its radio's phone connection; 1.4m cars recalled (Miller and Valasek, Jeep 2015; PBS NewsHour, IEEE Spectrum, Kaspersky, Reuters), 1 Jan 2027
 - 031 One phone call to a help desk shut down a giant Las Vegas casino's slots and room keys; the casino next door paid $15m, this one refused and lost ~$100m; an Illinois teen accused (MGM/Caesars 2023, Scattered Spider; TechCrunch, KLAS 2025, The Register, MGM 8-K), 31 Dec 2026
 - 026-030 cheese photo, jail hack, bitcoin couple, hotel TV hack, million friends (MySpace worm), 29-30 Dec 2026

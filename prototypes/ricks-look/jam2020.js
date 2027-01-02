@@ -187,7 +187,7 @@ export function drawPayoff(x, w, h, o = {}) { const t = o.t ?? 0; const g = x.cr
     if (k === 'car') carIcon(x, 0, -w * 0.01, w * 0.2, '#4a8ad8'); else if (k === 'cart') cartIcon(x, 0, 0, w * 0.18, t); else camelIcon(x, -w * 0.01, 0, w * 0.2);
     txt(x, w * 0.045, INK, k.toUpperCase(), 0, w * 0.14); pin(x, w * 0.09, -w * 0.1, w * 0.06); x.restore(); }); }
 export function drawCard(x, w, h, word, bg = GREEN) { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.lineWidth = w * 0.035; x.strokeStyle = INK; x.strokeRect(w * 0.03, h * 0.045, w * 0.94, h * 0.91);
-  const parts = word.split(' '); const s = h * 0.3; parts.forEach((p, i) => outl(x, s, '#ffffff', p, w / 2, h * (0.44 + (i - (parts.length - 1) / 2) * 0.34) + s * 0.35, 'center', 0.14)); }
+  const parts = word.split(' '); const L = Math.max(...parts.map((q) => q.length)); const s = Math.min(h * 0.3, w * 1.45 / Math.max(1, L)); parts.forEach((p, i) => outl(x, s, '#ffffff', p, w / 2, h * (0.44 + (i - (parts.length - 1) / 2) * 0.34) + s * 0.35, 'center', 0.14)); }
 
 // ------------------------------------------------------------------ 3D props
 const C = (T, col, o = {}) => new T.MeshStandardMaterial({ color: col, roughness: 0.75, ...o });
