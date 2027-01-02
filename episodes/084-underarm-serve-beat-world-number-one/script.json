@@ -1,0 +1,233 @@
+{
+  "channel": "world_of_how",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "chatterbox",
+  "tail": 0.1,
+  "music": {
+    "mood": "none"
+  },
+  "title": "The Cheekiest Underarm Serve That Beat World Number One",
+  "voices": {
+    "narrator": "am_michael",
+    "chang": "am_puck",
+    "lendl": "bm_george",
+    "umpire": "bm_lewis"
+  },
+  "speed": 1.2,
+  "cb_speed": 1.2,
+  "label": "*17* V WORLD NO. 1",
+  "pronounce": {},
+  "experiment": {
+    "vars": {
+      "number_kind": "none",
+      "lighting": "scene_light",
+      "finish": "studio",
+      "music": "none",
+      "sound": "sfx_only",
+      "idea_format": "rule_twist",
+      "open_action": "action_0_5s",
+      "transitions": "glides_xf",
+      "ending_form": "cta_question",
+      "narrator": "chatterbox_michael",
+      "narrator_ab": "Michael",
+      "format": "no_gary",
+      "premise": "true_history",
+      "ending": "better",
+      "look": "ricks",
+      "structure": "ricks_spine",
+      "camera": "ricks_glides",
+      "style": "set3d",
+      "channel": "world_of_how",
+      "theme": "everyday_thing_undone_by_loophole",
+      "ending_cta": "would_you",
+      "speed": 1.2,
+      "hook_form": "statement",
+      "post_time": "19:00",
+      "title_form": "superlative",
+      "character": "flat",
+      "audience": "global",
+      "followup_of": "052-most-hated-ball-cricket",
+      "length_s": 59.9,
+      "quiet_pct": 16.9,
+      "thumb_s": 58.7
+    },
+    "ending_cta": "would_you",
+    "openings_considered": [
+      "This seventeen-year-old served underarm against the best player in the world. (chosen: statement arm; the boy's racket scoops the ball up from below in the first half second, clear on mute)",
+      "He could barely walk, so he served like a kid in the park, against the world number one.",
+      "The best player in the world got beaten by a serve a child could return.",
+      "Serving underarm in a big final sounds like a joke. This teenager did it on purpose, and it worked."
+    ],
+    "hypothesis": "Follow-up to 052 (a legal underarm trick that wins and outrages): same shape, new sport, twist that tennis never banned it. Michael narrator arm; would_you ending; superlative title.",
+    "scores": {
+      "fact": 5,
+      "arc": 4,
+      "hook": 4,
+      "pace": 4,
+      "craft": 4
+    },
+    "dramatised": "Michael Chang's, Ivan Lendl's and the umpire's lines are dramatised, not real quotes.",
+    "facts": [
+      {
+        "claim": "1989 French Open (Roland-Garros), fourth round: Michael Chang, 17, beat world number one and top seed Ivan Lendl 4-6, 4-6, 6-3, 6-3, 6-3 in 4 hours 37 minutes, coming back from two sets down.",
+        "source": "rolandgarros.com 'RG archives: epic match Chang v Lendl 1989 fourth round'; AP 'AP Was There: Chang, 17, overcomes cramps, Lendl in Paris' (5 June 1989, reprinted by KSL); Wikipedia 'Michael Chang'"
+      },
+      {
+        "claim": "Chang began cramping late in the fourth set; he could barely run, drank water between points and was warned for delay of game / time-wasting in the fifth set.",
+        "source": "AP 1989 (via KSL): 'warned for time-wasting', 'drank as much water as he could'; rolandgarros.com archive: 'began to cramp', warning for 'delay of game' after going to the back of the court for water; Sky Sports (Chang: 'Toward the end of the fourth set, I started to cramp')"
+      },
+      {
+        "claim": "In the fifth set, serving at 4-3, 15-30, Chang served underarm; a surprised Lendl got to it but his return was weak and Chang won the point; the crowd went wild. (One Roland-Garros feature places the serve in the fourth set; the match archive, Sky Sports and Wikipedia say the fifth. Narration says only 'in the final set'.)",
+        "source": "rolandgarros.com archive ('Serving at 4-3, 15-30, he pulled out an underarm serve... The crowd went wild'); Sky Sports 'The underarm serve: Nick Kyrgios and Daniil Medvedev have refined the shot Michael Chang created'; AP 1989 ('won the point when a bewildered Lendl volleyed wide')"
+      },
+      {
+        "claim": "On match point Chang moved up to stand near the service line to return Lendl's serve; Lendl double-faulted.",
+        "source": "AP 1989 ('moving up to the service line to confuse Lendl... Lendl double-faulted'); rolandgarros.com archive ('standing just a couple of feet from the service line... the double-fault')"
+      },
+      {
+        "claim": "The underarm (underhand) serve is legal: the rules only require the ball to be struck by the racket before it touches the ground, whatever the toss. It has not been banned; players such as Nick Kyrgios still use it.",
+        "source": "USTA 'Is underhand serve allowed?' (ITF Rules of Tennis, rule 16, Friend at Court); Sky Sports (Kyrgios, Medvedev still using it)"
+      },
+      {
+        "claim": "Chang went on to win the 1989 French Open, beating Stefan Edberg in the final, and became the youngest man ever to win a Grand Slam singles title (17 years, 3 months), a record he still holds.",
+        "source": "rolandgarros.com 'Michael Chang remembers 1989 Roland-Garros triumph' ('the youngest man ever to win a Grand Slam, a record he still holds today'); Wikipedia 'Michael Chang' (17 years 110 days)"
+      },
+      {
+        "claim": "Cricket banned the underarm ball after the 1981 incident (contrast with 052).",
+        "source": "episodes/052-most-hated-ball-cricket facts (ESPNcricinfo; ICC playing conditions)"
+      },
+      {
+        "claim": "Not used: the brief's 'it was booed'. No source found that the crowd booed Chang's underarm serve (the crowd cheered him); dropped.",
+        "source": "checked AP 1989, rolandgarros.com, Sky Sports, Wikipedia"
+      }
+    ]
+  },
+  "beats": [
+    {
+      "id": "hook",
+      "hold": 0.05,
+      "hook": true,
+      "label": "*17* V WORLD NO. 1",
+      "lines": [
+        {
+          "text": "This seventeen-year-old served underarm against the best player in the world."
+        },
+        {
+          "text": "And his legs had almost stopped working."
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "hold": 0.05,
+      "label": "PARIS, 1989",
+      "lines": [
+        {
+          "text": "It's a huge tournament on red clay. The boy is playing the world number one, and he's losing two sets to nothing."
+        }
+      ]
+    },
+    {
+      "id": "comeback",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Somehow he fights back and wins the next two sets. Then his legs start to cramp."
+        },
+        {
+          "speaker": "chang",
+          "text": "My legs are locking up!",
+          "style": "gasping in pain, desperate",
+          "cb_exaggeration": 0.7
+        }
+      ]
+    },
+    {
+      "id": "cramp",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Every step hurts. Between points he gulps down water, so slowly that the umpire warns him."
+        },
+        {
+          "speaker": "umpire",
+          "text": "Time violation, Mister Chang!",
+          "style": "stern, loud, impatient",
+          "cb_exaggeration": 0.65
+        }
+      ]
+    },
+    {
+      "id": "serve",
+      "hold": 0.05,
+      "label": "FINAL SET",
+      "lines": [
+        {
+          "text": "So in the final set, he tosses the ball, and scoops it over the net from below."
+        },
+        {
+          "speaker": "lendl",
+          "text": "What is he doing?",
+          "style": "stunned, outraged",
+          "cb_exaggeration": 0.7
+        },
+        {
+          "text": "The world number one rushes in, his return is weak, and the boy wins the point."
+        }
+      ]
+    },
+    {
+      "id": "question",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "So why didn't the umpire stop it?"
+        }
+      ]
+    },
+    {
+      "id": "yousee",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "You see, the rules only say you must hit the ball before it bounces. They never say how."
+        },
+        {
+          "text": "Cricket banned its famous underarm trick. Tennis never did, and it's still legal today."
+        }
+      ]
+    },
+    {
+      "id": "like",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "It's like a goalkeeper waiting for a rocket, and the penalty just rolls in."
+        }
+      ]
+    },
+    {
+      "id": "payoff",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Then on match point, he stands right up near the service line. The world number one double faults."
+        },
+        {
+          "text": "A week later, the boy who could barely run is champion, the youngest man ever to win one of tennis's biggest titles."
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Would you have served underarm?"
+        }
+      ]
+    }
+  ]
+}
