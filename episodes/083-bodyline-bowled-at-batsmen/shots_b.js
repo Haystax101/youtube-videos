@@ -57,8 +57,8 @@ const HIT6 = T.fractures6 + 0.05;
         const Hh = p.clone().add(V(0, 1.6 - 0.24 * sink, 0)).addScaledVector(d, 0.1 + 0.08 * sink);
         hv(OLD).pose(cam, t, [[-99, 'shock'], [HIT6 + 0.5, 'pain']], { at: p, ry: 0, dy: -0.15 * sink, fwd: 0.3 * sink, lean: rock, tilt: 0.1 * sink + rock, nod: -0.1 * sink, feet: [p.clone().addScaledVector(side, 0.2), p.clone().addScaledVector(side, -0.2)],
           hands: [Hh.clone().addScaledVector(side, 0.2), Hh.clone().addScaledVector(side, -0.2)], o: { k2cam: 0.75 } }); DB.trackPads(OLD, cam);
-        const s = t - HIT6 - 0.55, bp = p.clone().addScaledVector(side, -0.55).addScaledVector(d, 0.4); BAT[0].visible = true; const y = fall(s, 0.95, 0.05, [0.08]), ang = lerp(0.2, PI / 2, clamp(s / 0.42));
-        const top = bp.clone().add(V(0, y, 0)), dir = V(0, -Math.cos(ang), 0).addScaledVector(side, Math.sin(ang)); DB.holdBat(BAT[0], top, top.clone().add(dir), cam); BAT[0].updateMatrixWorld(true); }
+        const s = t - HIT6 - 0.55, bp = p.clone().addScaledVector(side, -0.62).addScaledVector(d, 0.3); BAT[0].visible = true; const y = fall(s, 0.95, 0.05, [0.08]), ang = lerp(0.2, PI / 2, clamp(s / 0.42));
+        const top = bp.clone().add(V(0, y, 0)), dir = V(0, -Math.cos(ang), 0).addScaledVector(side, -Math.sin(ang)); DB.holdBat(BAT[0], top, top.clone().add(dir), cam); BAT[0].updateMatrixWorld(true); }
       const at = t < HIT6 ? delivery(t, HIT6 - 0.7, HIT6 - 0.08, BP.z + 1.9, p.clone().add(V(0.3, 1.05, 0.5)), (s) => p.clone().add(V(0.3, 1.05, 0.5)).lerp(head, s / 0.08), HIT6 - 0.26) : t < HIT6 + 0.5 ? head : dropOff(head, d, t - HIT6 - 0.5, 0.072); if (at) ballAt(at, t * 30);
       keeper(t, { expr: t > HIT6 ? 'shock' : 'focus' }); crouch(FE[0], legP(0), t, [[-99, 'focus'], [HIT6 + 0.1, 'shock'], [HIT6 + 1, 'worried']], { ph: 0.6, up: ease(HIT6 + 0.2, HIT6 + 0.8, t) }); },
     S_('adel33', { focusOn: OLD, dofType: 'ms', xf: true, kicks: [[HIT6, 11]], ...gs({ crowd: 0.7, mood: (t) => (t > HIT6 + 0.6 ? 'stand' : 'idle'), board: BOARD({ total: 183, wkts: 6, rows: [['OLDFIELD', 41]], day: 3 }) }) }));
@@ -164,8 +164,8 @@ const SRV = [0.7, 0, -11.2], RCV = [-0.6, 0, 7.2];
 const BD = GM.board, BDW = (x, y, z) => GW(BD.x + x, y, BD.z + z);
 const BOARD10 = () => ({ title: 'THE ASHES 1932-33', total: 4, wkts: 1, rows: [['ENGLAND', 4], ['AUSTRALIA', 1]], day: 5 });
 { const t0 = T.b10, t1 = T.Bradmans10 - 0.1, team = [JAR, LAR, FE[0], FE[1], FE[2]];
-  shot(t0, 'adel', raw(t0, (t) => { const k = lin(t0, t1, t); return { p: BDW(1.6 - 1.2 * k, 0.45, 19.2 - 0.9 * k), l: BDW(0.1, 2.15, 12), fov: 50 }; }, 'fs'),
-    (u, t) => { team.forEach((c, i) => { const p = BDW(-2.6 + i * 1.3, 0, 13.2 + (i % 2) * 0.9), j = act(t, t0 + 0.35 + i * 0.12, 0, 1, { over: 0.28, settle: 0.5 }), hop = Math.max(0, Math.sin((t - t0 - 0.5 - i * 0.1) * 7)) * 0.18 * j;
+  shot(t0, 'adel', raw(t0, (t) => { const k = lin(t0, t1, t); return { p: BDW(1.6 - 1.2 * k, 0.45, 21.4 - 0.9 * k), l: BDW(0.1, 2.15, 14), fov: 50 }; }, 'fs'),
+    (u, t) => { team.forEach((c, i) => { const p = BDW(-2.6 + i * 1.3, 0, 15.4 + (i % 2) * 0.9), j = act(t, t0 + 0.35 + i * 0.12, 0, 1, { over: 0.28, settle: 0.5 }), hop = Math.max(0, Math.sin((t - t0 - 0.5 - i * 0.1) * 7)) * 0.18 * j;
         c.place(cam, p.clone().add(V(0, hop, 0)), facing(p), 'idle', i === 0 ? 'smug' : 'laugh', t, { k2cam: 0.85, still: true, hl: [-0.36, lerp(1.0, 1.95, j), 0.2], hr: [0.36, lerp(1.0, 1.95, j) + 0.05 * Math.sin(t * 9 + i), 0.2] }); c.body.rotation.z = 0.06 * Math.sin(t * 5 + i) + 0.08 * ring(t, t0 + 0.55 + i * 0.12, 1.4, 0.4); c.body.rotation.x = -0.1 * ring(t, t0 + 0.6 + i * 0.12, 1.2, 0.4); }); },
     S_('adel33', { focusOn: JAR, dofType: 'fs', xf: true, ...gs({ crowd: 0.85, mood: 'cheer', board: BOARD10 }) }));
   GFX.push({ a: T.England10 + 0.2, b: t1, draw: (ctx, k) => pill(ctx, 'ENGLAND 4  AUSTRALIA 1', X.W / 2, 350, k, '#ffd23a') }); }

@@ -39,7 +39,7 @@ import { drawRichFace } from '../../prototypes/ricks-look/face2.js';
 import { castLight } from '../../prototypes/ricks-look/scenelight.js';
 import * as TONE from '../../prototypes/ricks-look/tone.js';
 import * as A from '../../prototypes/ricks-look/assets.js';
-const TL = await (await fetch('./timeline.json')).json();
+const TL = await (await fetch('./timeline.full.json')).json();
 const SCRIPT = await (await fetch('./script.json')).json();
 const W = 1080, H = 1920, DUR = TL.beats.at(-1).words.at(-1).e + 0.35;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -246,14 +246,17 @@ function renderShot(si, t) {
 const OVL = document.getElementById('ovl'), OVX = OVL.getContext('2d');
 Object.keys(ENV).forEach(envMapFor);   // every env map built up front: frames render out of order
 window.renderFrame = (t) => {
-  const si = shotAt(t), xa = si > 0 && !window.NODRAW ? XF.alpha(S[si], t) : 0;
+  const si = shotAt(t), xa = si > 0 && !window.NODRAW && !CUTS.some(([a, b]) => S[si - 1].t >= a - 0.05 && S[si - 1].t < b - 0.05) ? XF.alpha(S[si], t) : 0;
   if (xa > 0) { renderShot(si - 1, t); XF.grab(); }
   renderShot(si, t); XF.show(xa); if (window.DBGP) console.error('dbg', t, si, cam.position.toArray().map(v => v.toFixed(1)).join(','), cam.fov.toFixed(1));
   caption(t); labels(t); OVX.clearRect(0, 0, W, H); if (X.ovl) X.ovl(OVX, t);
 };
 window.QA = { scene, camera: cam, THREE, inside: () => INSIDE.map(f => f()).filter(Boolean), actors: () => { const skip = new Set(); if (!window.contactProbe) X.touching.forEach(g => g.slice(1).forEach(c => skip.add(c)));
   return CAST.map((c, i) => ({ name: c.qaName || c.qa || 'c' + i, root: c.root, head: c.head, seat: [SEAT.get(c), ...X.touching.filter(g => g.includes(c)).flat().filter(q => q !== c).map(q => q.root)].filter(Boolean), touch: c.qaTouch || [], i })).filter(a => a.root.visible && !skip.has(CAST[a.i])); } };
-window.DURATION = DUR; window.SHOTS = S.map(s => s.t); window.CREDITS = A.creditLines();
+// lines cut after the voice was made (cuts.json, in full-timeline seconds): everything above runs on the full timeline, the outside world sees the cut one
+const CUTS = await (await fetch('./cuts.json')).json(), toFull = (t) => { for (const [a, b] of CUTS) if (t >= a - 1e-6) t += b - a; return t; }, toCut = (t) => { let k = 0; for (const [a, b] of CUTS) k += clamp(t - a, 0, b - a); return t - k; };
+{ const full = window.renderFrame; window.renderFull = full; window.renderFrame = (t) => full(toFull(t)); }
+window.DURATION = toCut(DUR); window.SHOTS = [...new Set(S.filter((s, i) => !CUTS.some(([a, b]) => s.t >= a - 0.05 && (S[i + 1]?.t ?? DUR) <= b + 0.05)).map(s => +toCut(s.t).toFixed(4)))]; window.CREDITS = A.creditLines();
 CAST.forEach(c => c.head.traverse(o => { const m = o.material; if (m && m.map && m.alphaTest > 0) m.userData.preCut = 0.5; }));
 const HEADBACK = CAST.flatMap(c => { const out = []; c.head.traverse(o => { if (o.isMesh && o.material && o.material.alphaTest > 0 && Math.abs(o.rotation.y - Math.PI) < 1e-6) out.push(o); }); return out; }), HN = V(0, 0, 0), HP = V(0, 0, 0), HQ = V(0, 0, 0);
 if (HEADBACK.length !== CAST.length) throw new Error('head back cards ' + HEADBACK.length + ' for ' + CAST.length);

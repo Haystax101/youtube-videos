@@ -130,7 +130,7 @@ const delivery = (t, tRel, tHit, bz, to, after, tbIn) => { if (t < tRel) return 
   return after ? after(t - tHit) : null; };
 // the ball struck something at point A: it drops off with gravity and a little roll toward dir
 const dropOff = (A, dir, s, y0 = 0.072) => { const q = A.clone().addScaledVector(dir, s * 1.6 - s * s * 0.5); q.y = fall(s, A.y, y0, [0.28, 0.12, 0.05]); return q; };
-const FIELD_LEG = [[1.6, -9.3], [1.9, -7.5], [1.9, -11.2], [2.9, -9.0], [0.95, -12.3]];   // the leg trap round the batter (set-local x, z)
+const FIELD_LEG = [[1.6, -9.3], [1.9, -7.5], [1.9, -11.2], [2.9, -9.0], [1.5, -12.6]];   // the leg trap round the batter (set-local x, z)
 const FIELD_OFF = [[-7, -2], [-9, -8], [-5.5, 4], [-2.5, 12], [-11, -13]];   // where they stood on the off side before
 const legP = (i, k = 1) => GW(lerp(FIELD_OFF[i][0], FIELD_LEG[i][0], k), 0, lerp(FIELD_OFF[i][1], FIELD_LEG[i][1], k));
 const legTrap = (t, expr = 'focus', o = {}) => FE.forEach((c, i) => { if (o.skip && o.skip.includes(i)) return; crouch(c, legP(i), t, Array.isArray(expr) ? expr : expr, { ph: i * 1.3, up: o.up ? o.up(i) : 0 }); });
@@ -198,7 +198,7 @@ const ballFx = (c, T0rel, TB_, THIT, bz, toF, o = {}) => { X.im('turf', TB_, () 
   GFX.push({ a: T.stumps0 - 0.1, b: t1, draw: (ctx, k) => { const A = pr(GW(0, 0.4, -H)); ring2d(ctx, [A[0], A[1]], 120, 190, k); } }); }
 // A0b ('England' - 'one'): among the ring: Jardine big in the foreground waves his men in; they run across behind him and drop into a crouch round
 // Bradman, who looks from one to the next. The camera starts at knee height by the pitch and cranes up over them
-const ONE = T.one0 - 0.16, RNG = (i) => GW(...[[1.15, 0, -7.9], [1.75, 0, -9.7], [2.15, 0, -8.5], [2.6, 0, -10.8], [0.95, 0, -11.4]][i]), LEGF = (i) => RNG(i).add(V(3.4, 0, 1.2));   // they run in from the deep on the leg side
+const ONE = T.one0 - 0.16, RNG = (i) => GW(...[[1.15, 0, -7.9], [1.75, 0, -9.7], [2.15, 0, -8.5], [2.6, 0, -10.8], [1.3, 0, -12.2]][i]), LEGF = (i) => RNG(i).add(V(3.4, 0, 1.2));   // they run in from the deep on the leg side
 { const t0 = T.England0 - 0.1, t1 = ONE;
   shot(t0, 'adel', raw(t0, (t) => { const k = ease(t0, t1, t), q = lin(t0, t1, t); return { p: GW(lerp(-0.6, 0.35, q), lerp(0.55, 1.9, k), lerp(-3.7, -3.3, q)), l: GW(lerp(-0.12, 0.92, k), lerp(1.35, 0.9, k), -9.0), fov: 47 }; }, 'fs'),
     (u, t) => { const p = BATW(); batter(BRAD, BAT[0], p, t, [[-99, 'worried'], [t0 + 0.9, 'panic'], [t0 + 1.9, 'worried']]); BRAD.head.rotation.y = 0.35 * Math.sin((t - t0) * 2.6); keeper(t);
@@ -284,12 +284,12 @@ const ONE = T.one0 - 0.16, RNG = (i) => GW(...[[1.15, 0, -7.9], [1.75, 0, -9.7],
 // A3b ('Then' - beat 4): high over the batter's end: five fielders run across from the off side into a ring round the batter on 'pack ...
 // close'; on 'fend' a short ball comes in, Bradman fends it off his ribs and it loops to short leg, who dives and holds it, then leaps up
 { const t0 = T.Then3 - 0.08, t1 = T.b4, FD = T.fend3 + 0.02;
-  shot(t0, 'adel', raw(t0, (t) => { const k = lin(t0, t1, t); return { p: GW(lerp(-1.5, 0.5, k), lerp(4.2, 2.1, k), lerp(-1.9, -3.5, k)), l: GW(lerp(1.0, 0.95, k), lerp(0.6, 0.85, k), -9.0), fov: 48 }; }, 'ws'),
+  shot(t0, 'adel', raw(t0, (t) => { const k = lin(t0, t1, t); return { p: GW(lerp(-1.5, 0.5, k), lerp(4.2, 2.1, k), lerp(-1.9, -3.5, k)), l: GW(lerp(1.15, 1.2, k), lerp(0.6, 0.85, k), -9.0), fov: 50 }; }, 'ws'),
     (u, t) => { const p = BATW(); FE.forEach((c, i) => { const j0 = T.pack3 - 0.05 + i * 0.16, j1 = j0 + 1.35;
-        if (t < j1 || i !== 0 || t <= FD + 0.05) { if (i === 0 && t > FD + 0.05) {} else { runCrouch(c, legP(i, 0), legP(i, 1), t, j0, j1, 'focus', { ph: i, expr2: t > FD ? 'grin' : 'focus' }); return; } }
+        if (t < j1 || i !== 0 || t <= FD + 0.05) { if (i === 0 && t > FD + 0.05) {} else { runCrouch(c, legP(i).add(V(3.4, 0, 1.2)), legP(i, 1), t, j0, j1, 'focus', { ph: i, ry: -PI * 0.35, expr2: t > FD ? 'grin' : 'focus' }); return; } }
         if (i === 0 && t > FD + 0.05) { const dv = act(t, FD + 0.12, 0, 1, { wind: 0.1, wt: 0.1, go: 0.16, over: 0.15, settle: 0.3 }), upA = act(t, FD + 1.0, 0, 1, { wind: 0.1, wt: 0.15, go: 0.25, over: 0.25, settle: 0.4 }), pp = legP(0).add(V(-0.35 * dv, 0, 0.2 * dv));
           const ry = facing(pp, 0.2), sd = V(Math.cos(ry), 0, -Math.sin(ry)), hop = Math.max(0, Math.sin(clamp((t - FD - 1.1) / 0.4) * Math.PI)) * 0.12;
-          hvy(c).pose(cam, t, [[-99, 'focus'], [FD + 0.1, 'surprised'], [FD + 0.7, 'laugh']], { at: pp, ry, dy: -0.14 - 0.06 * dv * (1 - upA) + 0.14 * upA + hop, fwd: 0.26 + 0.25 * dv * (1 - upA) - 0.28 * upA, tilt: 0.05 * Math.sin(t * 5) * upA,
+          hvy(c).pose(cam, t, [[-99, 'focus'], [FD + 0.1, 'surprised'], [FD + 0.7, 'laugh']], { at: pp, ry, dy: Math.max(-0.17, -0.14 - 0.06 * dv * (1 - upA) + 0.14 * upA + hop), fwd: 0.26 + 0.1 * clamp(dv) * (1 - upA) - 0.24 * upA, tilt: 0.05 * Math.sin(t * 5) * upA,
             feet: [pp.clone().addScaledVector(sd, -0.2).add(V(0, hop, 0)), pp.clone().addScaledVector(sd, 0.2).add(V(0, hop, 0))], o: { k2cam: 0.6, hl: [-0.2 - 0.15 * upA, 0.95 + 0.3 * dv + 0.8 * upA, 0.45 - 0.2 * upA], hr: [0.12 + 0.2 * upA, 0.95 + 0.35 * dv + 0.8 * upA, 0.5 - 0.2 * upA] } });
           carry(c, t, (q) => { const d2 = act(q, FD + 0.12, 0, 1); return { x: legP(0).x - 0.35 * d2, z: legP(0).z + 0.2 * d2 }; }); }
       });
@@ -331,9 +331,9 @@ const HIT4 = T.smashes4 + 0.08;
 
 // ================= BEAT 5: "Fifty thousand fans nearly riot. So when England's manager comes to say sorry, Woodfull tells him," woodfull: "There are two teams out there. One is trying to play cricket, the other is not."
 // A5a (beat start - 'So'): the fans at the front of the stand on their feet, shaking fists, waving hats; the whole stand up and heaving
-const FANP = (i) => { const a = 1.6 + (i - 1) * 0.02; return GW(Math.sin(a) * (35 + 1.05), 0, Math.cos(a) * (35 + 1.05)); };
+const FANP = (i) => { const a = 1.6 + (i - 1) * 0.031; return GW(Math.sin(a) * (35 + 1.05), 0, Math.cos(a) * (35 + 1.05)); };
 { const t0 = T.b5, t1 = T.So5 - 0.08, C = FANP(1), out = V(-Math.sin(1.6), 0, -Math.cos(1.6));
-  shot(t0, 'adel', raw(t0, (t) => { const k = lin(t0, t1, t), d = 5.4 - 0.5 * k, sd = V(out.z, 0, -out.x); return { p: C.clone().addScaledVector(out, d).addScaledVector(sd, lerp(-0.9, 0.9, k)).add(V(0, 0.45, 0)), l: C.clone().add(V(0, 1.55, 0)), fov: 46 }; }, 'fs'),
+  shot(t0, 'adel', raw(t0, (t) => { const k = lin(t0, t1, t), d = 6.3 - 0.6 * k, sd = V(out.z, 0, -out.x); return { p: C.clone().addScaledVector(out, d).addScaledVector(sd, lerp(-0.9, 0.9, k)).add(V(0, 0.45, 0)), l: C.clone().add(V(0, 1.55, 0)), fov: 46 }; }, 'fs'),
     (u, t) => { FANS.forEach((c, i) => { const p = FANP(i), sh = Math.sin(t * (8 + i) + i * 2), up = act(t, t0 + 0.25 + i * 0.22, 0, 1);
         c.place(cam, p, facing(p), i === 1 ? 'raise' : 'idle', [[-99, 'angry'], [t0 + 0.9 + i * 0.3, i === 2 ? 'shock' : 'angry']], t, { k2cam: 0.8, still: true, hr: [0.32, lerp(1.1, 1.85, up) + 0.12 * sh, 0.28], hl: i === 0 ? [-0.32, lerp(1.1, 1.8, up) - 0.1 * sh, 0.28] : [-0.3, 0.9, 0.2] });
         c.body.rotation.z = 0.08 * sh; c.body.rotation.x = -0.06 * up; c.talkLevel(0.5 + 0.5 * Math.sin(t * 11 + i)); }); },
