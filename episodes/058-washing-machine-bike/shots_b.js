@@ -19,9 +19,8 @@
 // countdown, toaster, cake, trophy). The velodrome, the hero, the rival, the bikes and the riding pose are agent A's
 // (X.P058 from shots_a.js / obree1993.js); until A's module is there, stand-ins from obree1993b.js keep the page running.
 import * as OB from '../../prototypes/ricks-look/obree1993b.js';
-import { whites } from '../../prototypes/ricks-look/wimbledon2010.js';
 export async function build(X) {
-const { THREE, V, clamp, lerp, ease, WT, TB, wp, shot, fx, DUR, cam, P3, FLY } = X;
+const { THREE, V, clamp, lerp, ease, WT, TB, wp, shot, fx, DUR, cam, FLY } = X;
 try { await document.fonts.load('800 100px Poppins'); } catch (e) { /* canvas falls back */ }
 X.P058 = X.P058 || {};
 const wt = (b, w, frac, n = 1) => { try { return WT(b, w, n); } catch (e) { const a = TB(b), z = b + 1 < X.TL.beats.length ? TB(b + 1) : DUR; return a + frac * (z - a); } };
@@ -39,7 +38,7 @@ const FWD = (yaw) => V(Math.sin(yaw), 0, Math.cos(yaw)), RIGHT = (yaw) => V(-Mat
 const P0 = (c) => { c.head.rotation.set(0, 0, 0); c.body.rotation.set(0, 0, 0); if (c.puppet && c.puppet.head) c.puppet.head.rotation.set(0, 0, 0); };
 const showSpr = (sp, pos, q) => { sp.visible = q > 0.01; sp.position.copy(pos); sp.scale.copy(sp.userData.base).multiplyScalar(Math.max(1e-3, q)); };
 const lastShot = () => X.S[X.S.length - 1];
-const fz = (h) => (h && h[2] > 0.02 ? [h[0], h[1], h[2] * 0.55] : h);   // seated: people3d reads the sticky's flat hand depth (x 1/0.55)
+const fz = (h) => h;   // flat cast: hand targets are true points in the person's frame, seated or not (the old people3d depth fix is gone)
 // a sprite locked to the lens: py = pixel row of its centre (1920 tall), px = pixel column; d metres in front
 const lensAt = (px, py, d = 1.6) => { const f = cam.getWorldDirection(V(0, 0, 0)), up = V(0, 1, 0).applyQuaternion(cam.quaternion), rt = V(1, 0, 0).applyQuaternion(cam.quaternion), hh = d * Math.tan(cam.fov * Math.PI / 360), hw = hh * X.W / X.H;
   return cam.position.clone().addScaledVector(f, d).addScaledVector(up, hh * (1 - 2 * py / X.H)).addScaledVector(rt, hw * (2 * px / X.W - 1)); };
@@ -50,16 +49,11 @@ X.INSIDE = X.INSIDE || [];
 
 // ---------------- agent A's velodrome, hero, rival, bikes and riding pose (X.P058, obree1993.js) or stand-ins ----------------
 const PA = X.P058, OA = PA.OB || null, HA = PA.helpers || null;   // OA: agent A's obree1993.js, HA: its shot helpers (onTrack, trackCam, board, raw, SPEED)
-const FB = { hero: ['Male_Adult_03', 1.0], official: ['Business_Male_04', 1.0], offL: ['Business_Female_01', 1.0], offR: ['Business_Male_03', 1.0], rider2: ['Male_Adult_06', 1.0], rider3: ['Male_Adult_17', 1.0],
-  baker: ['Female_Adult_08', 1.0], judgeA: ['Business_Female_03', 1.0], judgeB: ['Male_Adult_09', 1.0], mum: ['Female_Adult_12', 1.0], kid: ['Male_Child_02', 1.0] };
-const heroModel = PA.HERO ? PA.HERO.name : FB.hero[0], rivalModel = PA.RIVAL ? PA.RIVAL.name : 'Male_Adult_06';
-await P3.load(THREE, [...new Set([...Object.values(FB).map(v => v[0]), heroModel, rivalModel])]);
-const spec = (seed) => ({ bean: true, seed, hat: 'none', hair: '#3a2a22', hairStyle: 'side', costume: { base: '#3f5a7a' } });
-let seedN = 5800; const mine = (role, o = {}) => { const [n, sc] = o.model ? [o.model, 1] : FB[role], seed = ++seedN; const c = X.addCast(P3.person(THREE, X.makeSticky(THREE, spec(seed)), n, { seed, scale: o.scale ?? sc })); c.role = role; c.qaName = role; if (o.paint) whites(THREE, c, o.paint, n + role); return c; };
-const HERO = PA.HERO || mine('hero', { paint: '#2a5ad8' });
-const HEROG = OA ? X.addCast(OA.person(THREE, X.makeSticky, P3, 'hero', { paint: '#ffc21c' })) : mine('heroGold', { model: heroModel, paint: '#ffc21c' });   // the champion: same man, plain gold kit
+// flat cast (stick figures, FLATSPEC in shots_a.js; World of How is stick figures only)
+const mine = (role) => PA.flat(role);
+const HERO = PA.HERO, HEROG = PA.flat('heroGold');   // the champion: same man, plain gold kit
 HEROG.qaName = 'heroGold';
-const OFF = mine('official'), OFFL = mine('offL'), OFFR = mine('offR'), R2 = mine('rider2', { paint: '#d8261c' }), R3 = mine('rider3', { paint: '#1f8a4a' });
+const OFF = mine('chief'), OFFL = mine('offL'), OFFR = mine('offR'), R2 = mine('rider2'), R3 = mine('rider3');
 const BAKER = mine('baker'), JA = mine('judgeA'), JB = mine('judgeB'), MUM = mine('mum'), KID = mine('kid');
 
 // ---------------- sets ----------------
@@ -100,7 +94,7 @@ const rideStandIn = (c, bike, t, x0, v, mode) => { const p = HW(x0 + v * t, 0, -
   P0(c); const seat = p.clone().add(V(-0.1, 0.87, 0)), bars = p.clone().add(V(mode === 'superman' ? 0.75 : 0.5, mode === 'superman' ? 0.95 : 0.85, 0));
   c.body.rotation.x = mode === 'upright' ? 0.3 : 1.1; c.place(cam, seat.clone().add(V(0, -0.45, 0)), Math.PI / 2, 'sit', 'grit', t, { seat: 0.45, k2cam: 0, look3d: 0.25, hl: loc(seat, Math.PI / 2, bars.clone().add(V(0, 0, 0.12))), hr: loc(seat, Math.PI / 2, bars.clone().add(V(0, 0, -0.12))) }); };
 const SB1 = HA ? null : P_(OB.standInBike(THREE)), SB2 = HA ? null : P_(OB.standInBike(THREE));
-const RIVAL = PA.RIVAL || mine('rival', { model: 'Male_Adult_06', paint: '#17121c' });
+const RIVAL = PA.RIVAL;
 const SPD = HA ? HA.SPEED : 9, rawC = (t0, fn, type) => { const f = (sec) => fn(t0 + sec); f.sec = true; f.type = type; return f; };
 const reset0 = () => { if (HA) HA.props0(); };
 // B1a1: the rival on the sleek carbon bike, tracked from up the bank in front of him
@@ -145,14 +139,15 @@ const offB2 = (t, ex) => { const b = bookB2(t), k = smooth(Tstepped + 0.15, Tste
   shot(t0, 'in', camT(t0, (t) => arcC(HW, t, t0 - 0.2, t1 + 0.2, [TB_.x - 0.25, 1.42, TB_.z - 0.6], [TB_.x + 0.85, 1.62, TB_.z + 2.5], 0.5, 0.3), 'ms'),
     (u, t) => { const b = bookB2(t); Y_(BOOK, b.p, b.rx, 0, 0); offB2(t, [[0, 'smug'], [Tstepped, 'angry']]);
       const look = smooth(Tstepped, Tstepped + 0.3, t); jury(t, [[0, 'bored'], [Tstepped + 0.05, 'surprised']], [[0, 'focus'], [Tstepped + 0.08, 'surprised']], { lookL: lerp(0.3, 0.1, look), lookR: lerp(0.35, 0.1, look) });
-      OFFL.puppet.head.rotation.y = 0.5 * look; OFFR.puppet.head.rotation.y = -0.5 * look; },
+      OFFL.puppet.head.rotation.y = 0.15 * look; OFFR.puppet.head.rotation.y = -0.15 * look; },   // flat cast: painted heads only glance (a big turn shows the back of the card)
     O({ place: 'b_hall', xf: true, focusOn: OFF, crowd: { cheer: 0.1 } })); }
 // B2b: close on the photo of the tuck; the stamp slams BANNED on 'banned'
 { const t0 = THis - 0.03, t1 = Tand8 - 0.3;
   shot(t0, 'in', camT(t0, (t) => arcC(HW, t, t0 - 0.2, t1 + 0.2, [TB_.x - 0.15, 1.22, TB_.z - 0.5], [TB_.x + 0.6, 1.5, TB_.z + 1.6], -0.4, 0.25), 'ms'),
     (u, t) => { Y_(BOOK, BOOKREST, -Math.PI / 2, 0.3, 0); Y_(PH_T, PHT, 0, 0.12, 0); PH_T.userData.set({ k: t >= Tbanned ? 1 : 0 });
       const sp = stampAt(PHT, t, Tbanned); Y_(STAMP, sp, 0, 0.15, 0); const knob = sp.clone().add(V(0, 0.12, 0));
-      P0(OFF); OFF.place(cam, ST, STY, 'idle', [[0, 'focus'], [Tbanned - 0.1, 'angry']], t, { k2cam: 0, look3d: 0.35, hl: loc(ST, STY, knob), ...{ hr: handsOnTable(ST, STY).hr } }); OFF.puppet.head.rotation.x = 0.25; },
+      jury(t, 'surprised', 'surprised', { lookL: 0.1, lookR: 0.1 });   // flat cast: the jury is in this frame too, so pose it here (was left stale from B2a)
+      P0(OFF); OFF.place(cam, ST, STY, 'idle', [[0, 'focus'], [Tbanned - 0.1, 'angry']], t, { k2cam: 0, look3d: 0.35, hl: loc(ST, STY, knob), ...{ hr: handsOnTable(ST, STY).hr } }); OFF.body.rotation.x += 0.16; OFF.puppet.head.rotation.x = 0.25; STAMP.position.add(OFF.handWorld('l').sub(knob)); },   // flat cast: the stamp rides in the real hand
     O({ place: 'b_hall', focusOn: OFF, dofType: 'cu', crowd: { cheer: 0.1 } }));
   fx(Tbanned, 'impact', () => PHT.clone().add(V(0, 0.02, 0)), 0.6); }
 // B2c1: by the track, the hero reads the note; his face falls on 'found out'
@@ -207,7 +202,7 @@ const Tbanned2 = wt(10, 'banned', 0.07), Traces = wt(10, 'races', 0.34), Triders
   shot(t0, 'in', camT(t0, (t) => arcC(HW, t, t0 - 0.2, t1 + 0.2, [TB_.x - 0.05, 1.22, TB_.z - 0.5], [TB_.x - 0.7, 1.5, TB_.z + 1.6], 0.38, 0.25), 'ms'),
     (u, t) => { Y_(BOOK, BOOKREST, -Math.PI / 2, 0.3, 0); Y_(PH_T, PHT, 0, 0.12, 0); PH_T.userData.set({ k: 1 }); Y_(PH_S, PHS, 0, -0.1, 0); PH_S.userData.set({ k: t >= Tbanned2 ? 1 : 0 });
       const sp = stampAt(PHS, t, Tbanned2, { up: 0.3 }); Y_(STAMP, sp, 0, -0.1, 0); const knob = sp.clone().add(V(0, 0.12, 0));
-      P0(OFF); OFF.place(cam, ST, STY, 'idle', [[0, 'smug'], [Tbanned2 - 0.1, 'angry'], [Tbanned2 + 0.4, 'smug']], t, { k2cam: 0, look3d: 0.4, hl: loc(ST, STY, knob), hr: handsOnTable(ST, STY).hr }); OFF.puppet.head.rotation.x = 0.22; },
+      P0(OFF); OFF.place(cam, ST, STY, 'idle', [[0, 'smug'], [Tbanned2 - 0.1, 'angry'], [Tbanned2 + 0.4, 'smug']], t, { k2cam: 0, look3d: 0.4, hl: loc(ST, STY, knob), hr: handsOnTable(ST, STY).hr }); OFF.body.rotation.x += 0.16; OFF.puppet.head.rotation.x = 0.22; },
     O({ place: 'b_hall', focusOn: OFF, dofType: 'cu', crowd: { cheer: 0.1 } }));
   fx(Tbanned2, 'impact', () => PHS.clone().add(V(0, 0.02, 0)), 0.6); }
 // B4b: the head official upright, wagging a finger on 'riders'
@@ -216,14 +211,14 @@ const tablePhotos = () => { Y_(BOOK, BOOKREST, -Math.PI / 2, 0.3, 0); Y_(PH_T, P
 { const t0 = Traces - 0.05, t1 = Tnot - 0.05;
   shot(t0, 'in', camT(t0, (t) => arcC(HW, t, t0 - 0.2, t1 + 0.2, [TB_.x, 1.5, TB_.z - 0.8], [TB_.x + 1.0, 1.6, TB_.z + 2.1], -0.34, 0.24), 'ms'),
     (u, t) => { tablePhotos(); const k = smooth(Traces - 0.1, Triders - 0.15, t);
-      P0(OFF); OFF.place(cam, ST, STY, 'idle', [[0, 'sceptical'], [Triders - 0.1, 'angry']], t, { k2cam: 0.2, look3d: 0.85, hl: loc(ST, STY, wagHand(t, k)), hr: handsOnTable(ST, STY).hr });
+      P0(OFF); OFF.place(cam, ST, STY, 'idle', [[0, 'sceptical'], [Triders - 0.1, 'angry']], t, { k2cam: 0.2, look3d: 0.85, hl: loc(ST, STY, wagHand(t, k)), hr: handsOnTable(ST, STY).hr }); OFF.body.rotation.x += 0.16;
       OFF.puppet.head.rotation.z = 0.08 * Math.sin((t - Triders) * 2 * Math.PI * 1.1) * k; jury(t, 'focus', 'smug', { lookL: 0.2, lookR: 0.25 }); },
     O({ place: 'b_hall', focusOn: OFF, crowd: { cheer: 0.1 } })); }
 // B4c: closer, from the other side: he jabs the Superman photo on 'inventions'
 { const t0 = Tnot - 0.05, t1 = T11 + 0.16;
   shot(t0, 'in', camT(t0, (t) => arcC(HW, t, t0 - 0.2, t1 + 0.2, [TB_.x + 0.05, 1.25, TB_.z - 0.55], [TB_.x - 0.95, 1.5, TB_.z + 1.3], 0.32, 0.26), 'cu'),
     (u, t) => { tablePhotos(); const jab = smooth(Tinv - 0.3, Tinv, t) * (1 - 0.6 * smooth(Tinv + 0.35, Tinv + 0.7, t)), tap = PHS.clone().add(V(0, 0.05 + 0.04 * Math.abs(Math.sin((t - Tinv) * 9)) * (t > Tinv ? 1 : 0), 0));
-      const hand = wagHand(t, 1).lerp(tap, jab); P0(OFF); OFF.place(cam, ST, STY, 'idle', [[0, 'angry'], [Tinv + 0.1, 'smug']], t, { k2cam: 0.2, look3d: 0.8, hl: loc(ST, STY, hand), hr: handsOnTable(ST, STY).hr }); },
+      const hand = wagHand(t, 1).lerp(tap, jab); P0(OFF); OFF.place(cam, ST, STY, 'idle', [[0, 'angry'], [Tinv + 0.1, 'smug']], t, { k2cam: 0.2, look3d: 0.8, hl: loc(ST, STY, hand), hr: handsOnTable(ST, STY).hr }); OFF.body.rotation.x += 0.16; },
     O({ place: 'b_hall', focusOn: OFF, dofType: 'cu', crowd: { cheer: 0.1 } })); }
 
 // [11] "You see, the rules had never said how you had to sit on a bike. Obree just asked why not."
@@ -234,13 +229,13 @@ const OPENP = HW(TB_.x + 0.05, 0.762, TB_.z - 0.22);
   shot(t0, 'in', camT(t0, (t) => arcC(HW, t, t0 - 0.2, t1 + 0.2, [TB_.x, 1.15, TB_.z - 0.5], [TB_.x + 0.7, 1.55, TB_.z + 1.7], 0.3, 0.25), 'ms'),
     (u, t) => { Y_(OPEN, OPENP, 0, 0, 0); Y_(PH_T, PHT.clone().add(V(-0.25, 0, 0.05)), 0, 0.12, 0); PH_T.userData.set({ k: 1 }); Y_(PH_S, PHS.clone().add(V(0.38, 0, 0.0)), 0, -0.1, 0); PH_S.userData.set({ k: 1 });
       const run = smooth(Trules, Thow, t), fing = OPENP.clone().add(V(-0.13, 0.03, lerp(-0.12, 0.1, run)));
-      P0(OFF); OFF.place(cam, ST, STY, 'idle', [[0, 'focus'], [Tnever, 'sceptical']], t, { k2cam: 0, look3d: 0.45, hl: loc(ST, STY, fing), hr: loc(ST, STY, OPENP.clone().add(V(0.2, 0.03, 0.05))) }); OFF.puppet.head.rotation.x = 0.12; },
+      P0(OFF); OFF.place(cam, ST, STY, 'idle', [[0, 'focus'], [Tnever, 'sceptical']], t, { k2cam: 0, look3d: 0.45, hl: loc(ST, STY, fing), hr: loc(ST, STY, OPENP.clone().add(V(0.2, 0.03, 0.05))) }); OFF.body.rotation.x += 0.16; OFF.puppet.head.rotation.x = 0.12; },
     O({ place: 'b_hall', focusOn: OFF, crowd: { cheer: 0.1 } })); }
 // B5a2: top-down onto the page: HOW TO SIT, and nothing under it. A '?' pops on 'sit'
 { const t0 = Thow - 0.06, t1 = TObree - 0.05, PG = OPENP.clone().add(V(0.13, 0, 0)), L = [PG.x - HALL.position.x, 0.77, PG.z];
   shot(t0, 'in', camT(t0, (t) => { const k = clamp((t - t0 + 0.2) / (t1 - t0 + 0.4)); return { p: HW(L[0] + lerp(0.12, 0.08, k), lerp(1.42, 1.22, k), L[2] + lerp(0.32, 0.22, k)), l: HW(L[0] + lerp(0.0, 0.0, k), 0.77, L[2] - lerp(0.0, 0.02, k)) }; }, 'insert'),
     (u, t) => { Y_(OPEN, OPENP, 0, 0, 0); const q = pop(Tsit, t, 0.2) * (1 + 0.04 * Math.sin(t * 6)); showSpr(Q1, PG.clone().add(V(0.05, 0.1, 0.07)), q * 0.15); },
-    O({ place: 'b_hall', focusOn: null, dofType: 'insert', crowd: { cheer: 0.05 } })); }
+    O({ place: 'b_hall', focusOn: null, dofType: 'insert', crowd: { cheer: 0.05 }, expMul: 0.5 })); }   // expMul: the white rule page read washed out (check_bright)
 // B5b: the hero by the track, hands on hips: a shrug and a grin on 'why not'
 { const t0 = TObree - 0.05, t1 = T12;
   shot(t0, 'in', camT(t0, (t) => arcC(HW, t, t0 - 0.2, t1 + 0.2, [HM.wait.x, 1.35, HM.wait.z], [HM.wait.x + 1.4, 1.5, HM.wait.z + 2.4], 0.4, 0.28), 'ms'),
@@ -262,12 +257,12 @@ const tentProps = (t) => { Y_(TOAST, TOASTP, 0, 0, 0); TOAST.userData.set({ pop:
 { const t0 = T12, t1 = Tcake - 0.1;
   shot(t0, 'in', camT(t0, (t) => arcC(TW, t, t0 - 0.2, t1 + 0.2, [TM.bench.x - 0.05, 1.25, TM.bench.z - 0.5], [TM.bench.x - 1.0, 1.7, TM.bench.z + 2.0], -0.36, 0.22), 'fs'),
     (u, t) => { tentProps(t); bakerAct(t, [[0, 'happy'], [Tbaking, 'grin']], { look: 0.6 }); },
-    O({ place: 'b_tent', xf: true, focusOn: BAKER, dofType: 'fs' })); }
+    O({ place: 'b_tent', xf: true, focusOn: BAKER, dofType: 'fs', expMul: 0.48 })); }   // expMul: the pale tent read washed out (check_bright)
 // B6b: closer: the toaster pops, a cake rises out of the slot on 'toaster' and she lifts it up, proud
 { const t0 = Tcake - 0.1, t1 = Tjudges - 0.15;
   shot(t0, 'in', camT(t0, (t) => arcC(TW, t, t0 - 0.2, t1 + 0.2, [TM.bench.x + 0.15, 1.2, TM.bench.z - 0.3], [TM.bench.x - 0.55, 1.45, TM.bench.z + 1.75], -0.32, 0.25), 'ms'),
     (u, t) => { tentProps(t); bakerAct(t, [[0, 'focus'], [Tpop, 'surprised'], [Tlift0 + 0.1, 'laugh']], { look: lerp(0.25, 0.75, smooth(Tlift0, Tlift1, t)) }); },
-    O({ place: 'b_tent', focusOn: BAKER }));
+    O({ place: 'b_tent', focusOn: BAKER, expMul: 0.48 }));   // expMul: washed out (check_bright)
   fx(Tpop + 0.05, 'steam', () => TOASTP.clone().add(V(0, 0.3, 0)), 0.5); fx(Tlift1, 'sparkle', () => COOK.clone().add(V(0.12, 1.45, 0.42)), 0.5); }
 // B6c: the judges gasp; the standing judge slams BANNED onto the toaster-cake card on 'banning'
 const JS = TM.jstand.clone().add(TENT.position), JSY = Math.PI, JT = TM.judges, PHKP = TW(JT.x + 0.32, 0.762, JT.z + 0.1), T2P = TW(JT.x - 0.05, 0.76, JT.z + 0.05);

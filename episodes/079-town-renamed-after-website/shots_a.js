@@ -203,7 +203,7 @@ const coverK = (t) => 0.14 + 0.86 * ease(0, 0.82, t), comK = (t) => lin(0.9, 2.0
     const tip = BOARD.localToWorld(BOARD.userData.pen(st)), away = BP.clone().add(V(0, 1.45, 0)).addScaledVector(rightOf(yaw), -0.3).addScaledVector(fwdOf(yaw), 0.3), pt = tip.lerp(away, k2);
     put(MARKER, pt.clone().add(V(0, 0, 0.004))); MARKER.quaternion.setFromUnitVectors(V(0, 1, 0), V(0.5, -0.2, 1).normalize()); MARKER.updateMatrixWorld(true);
     stand(FOUNDER, BP, yaw, 'idle', [[-9, 'focus'], [T.famous1, 'happy'], [T.fast1 + 0.3, 'grin']], t, { R: MARKER.localToWorld(V(0, 0.075, 0)), L: BP.clone().add(V(0, 0.95, 0)).addScaledVector(rightOf(yaw), 0.24).addScaledVector(fwdOf(yaw), 0.05 + 0.1 * k2), look: 0.6 + 0.35 * k2, grip: 0.7, k2cam: lerp(0.5, 0.8, k2) }); },
-    O({ place: 'office79', half: 3, focusOn: FOUNDER }));
+    O({ place: 'office79', half: 3, focusOn: FOUNDER, expMul: 0.72 }));   // expMul: the pale whiteboard wall read washed out (check_bright)
 }
 
 // ================================================================ [2] he finds Halfway: the map, then the valley

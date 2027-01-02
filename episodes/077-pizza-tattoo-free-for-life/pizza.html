@@ -237,6 +237,7 @@ function renderShot(si, t) {
   renderer.toneMappingExposure = Q.exp * (1 + 0.16 * fl) * (s.expMul || 1);
   // a strike lights everything from above for a moment; fire lights the face it sits on
   const mixA = (a, b, k) => a.map((v, i) => lerp(v, b[i], k)), P = { ...Q, dir, sun: mixA(Q.sun, [4.6, 5.0, 6.4], fl * 0.8), amb: [mixA(Q.amb[0], [1.15, 1.25, 1.6], fl * 0.8), mixA(Q.amb[1], [0.5, 0.52, 0.7], fl * 0.7)], floorY: G.userData.floorY ?? (s.floorY || 0.02), ao: 1.1, dirt: 0.5, windows: Q.windows && Q.windows.map(w => ({ ...w, col: w.col.map(v => v * (1 + 2.6 * fl)) })), mirror: G.userData.mirror.length > 0 };
+  if (s.ambMul) P.amb = P.amb.map(a => a.map(v => v * s.ambMul));   // per-shot: a lower fill brings the shadows (and the colour) back in a shot that reads washed out
   P.dust = Q.dust ? { box: [[c.l.x - G.position.x - 2, c.l.y - 1.2, c.l.z - 2], [c.l.x - G.position.x + 2, c.l.y + 1.6, c.l.z + 1.8]], n: 160, k: Q.dust, base: 0.03 } : null;
   if (G.userData.view) G.userData.view.material.color.setScalar(1 + 1.4 * fl);
   for (const ch of CAST) { if (!ch.root.visible) continue; const C = Q.cast, hot = ch.fire || 0, lk = { ...C, tint: mixA(C.tint, [1.0, 1.02, 1.10], fl * 0.85), lit: mixA(C.lit, [1.6, 1.64, 1.85], fl) }; let d = dir.clone();
