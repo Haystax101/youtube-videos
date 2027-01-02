@@ -1,0 +1,215 @@
+{
+  "channel": "world_of_how",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "zonos",
+  "tail": 0.1,
+  "music": {
+    "mood": "none"
+  },
+  "title": "Why This Defender Lies Down At Every Free Kick",
+  "voices": {
+    "narrator": "Jett",
+    "striker": {
+      "design": "A cocky young football striker, loud, smug and mocking, with a big nasal laugh"
+    },
+    "captain": {
+      "design": "A furious older football captain, deep, gravelly and hoarse from shouting, red in the face"
+    },
+    "defender": {
+      "design": "A wiry young defender, high-pitched and breathless, roaring in triumph"
+    }
+  },
+  "speed": 1.12,
+  "cb_speed": 1.12,
+  "label": "WHY IS HE *LYING DOWN?*",
+  "pronounce": {},
+  "experiment": {
+    "vars": {
+      "number_kind": "countdown",
+      "lighting": "scene_light",
+      "finish": "studio",
+      "music": "none",
+      "sound": "sfx_only",
+      "idea_format": "odd_habit",
+      "open_action": "action_0_5s",
+      "transitions": "glides",
+      "ending_form": "cta_question",
+      "narrator": "zonos_jett",
+      "narrator_ab": "Jett",
+      "format": "no_gary",
+      "premise": "made_up_match",
+      "ending": "better",
+      "look": "ricks",
+      "structure": "sport_pacing",
+      "camera": "ricks_glides",
+      "style": "set3d",
+      "channel": "world_of_how",
+      "theme": "everyday_thing_undone_by_loophole",
+      "ending_cta": "pick_side",
+      "speed": 1.12,
+      "hook_form": "question",
+      "post_time": "15:30",
+      "title_form": "story",
+      "character": "flat",
+      "audience": "global",
+      "subject": "sport",
+      "story_kind": "odd_habit",
+      "story_truth": "made_up_match"
+    },
+    "ending_cta": "pick_side",
+    "openings_considered": [
+      "The free kick is seconds away, so why is this defender lying down on the grass? (chosen: question arm; frame 1 is the defender already flat on his belly behind the wall, the ball on its spot beyond them, and he slaps himself down on the turf by 0.5 s)",
+      "It's a free kick in a huge match, and this defender has decided to lie down.",
+      "His team is about to face a free kick, and this defender just lay down behind the wall.",
+      "Everyone in the wall is jumping, but this defender is lying on the floor behind them."
+    ],
+    "hypothesis": "S2 odd_habit in a made-up cup final (story_kind test), three kicks under a shrinking clock (three minutes, two minutes, ten seconds) with a laugh or a shout after each; explanation during the last run-up; block at about 88%; the true Inter v Barcelona block as the last line; Jett arm at speed 1.12, story title.",
+    "scores": {
+      "fact": 5,
+      "arc": 4,
+      "hook": 5,
+      "pace": 4,
+      "craft": 4
+    },
+    "dramatised": "The final, both teams and everyone in it are made up; the striker's, captain's and defender's lines are invented for it. The habit and the Brozovic block are real.",
+    "facts": [
+      {
+        "claim": "Defensive walls jump at free kicks to stop shots going over them, so takers began shooting low under the jumping wall; teams answered by putting a player on the ground behind the wall to block the low shot.",
+        "source": "ESPN, 'How Ronaldinho free kicks helped spark a trend taking soccer by storm' (2023), as reported in search results and in AOL/Yahoo Sports 'World Cup mystery solved: Why players lie down to defend free kicks' (2022): defenders 'began jumping to add a couple feet to the wall's height', then takers 'began to sneak shots under a jumping wall'"
+      },
+      {
+        "claim": "The habit was around before 2018: a photo of Brazilian player Ricardinho lying behind his wall in 2013 went viral. So we do not say anyone invented it.",
+        "source": "AOL/Yahoo Sports (as above): Ricardinho 'stood behind the wall, then dropped to the ground' as Jorge Valdivia took a free kick; ESPN (as above), via search results"
+      },
+      {
+        "claim": "Marcelo Brozovic lay down behind Inter's wall at Camp Nou and blocked Luis Suarez's low free kick, aimed under the jumping wall, with his back; it went behind for a corner.",
+        "source": "BBC Sport, 'Marcelo Brozovic: Inter Milan midfielder hides behind wall to stop Luis Suarez free-kick' (Oct 2018, via search results; page would not load here); Sports Mole, 'Watch: Brozovic has a lie down to thwart Barcelona' (25 Oct 2018): Brozovic 'dropped to the ground and blocked the shot with his back'; Calciomercato"
+      },
+      {
+        "claim": "Barcelona still won the match 2-0 (Rafinha, Jordi Alba): Champions League group B, Camp Nou, 24 October 2018.",
+        "source": "Inter.it, 'Inter beaten 2-0 by Barcelona at Camp Nou' (24 Oct 2018); Sky Sports match report; FourFourTwo 'Barcelona 2 Inter 0'; BBC Sport (as above): 'Goals from Rafinha and Jordi Alba gave the Liga giants victory'"
+      },
+      {
+        "claim": "It is legal: the Laws only say defenders must be at least 9.15 m (10 yards) from the ball at a free kick; a player lying down behind the wall is further away than that.",
+        "source": "IFAB Laws of the Game, Law 13 (Free kicks)"
+      },
+      {
+        "claim": "The final in the video is made up: invented teams and kits, striker, captain and defender; its three free kicks and clock are dramatisation.",
+        "source": "n/a (story_truth made_up_match; stated in the description)"
+      }
+    ]
+  },
+  "beats": [
+    {
+      "id": "hook",
+      "hook": true,
+      "hold": 0.05,
+      "label": "WHY IS HE *LYING DOWN?*",
+      "lines": [
+        {
+          "text": "The free kick is seconds away, so why is this defender lying down on the grass?"
+        }
+      ]
+    },
+    {
+      "id": "stakes",
+      "hold": 0.05,
+      "label": "ONE GOAL = *NO CUP*",
+      "lines": [
+        {
+          "text": "Because his team leads the final one nil, and one goal now would throw the whole cup away."
+        }
+      ]
+    },
+    {
+      "id": "try1",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "So the striker curls it over the jumping wall, the keeper just tips it wide, and he never even moves."
+        },
+        {
+          "speaker": "striker",
+          "text": "Ha! Wake up, sleepy, you missed it!",
+          "style": "laughing loudly, mocking"
+        }
+      ]
+    },
+    {
+      "id": "try2",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "But with two minutes left they win another free kick, so down he goes again, and it smacks off the wall."
+        },
+        {
+          "speaker": "captain",
+          "text": "Get up! What are you doing down there?",
+          "style": "screaming, furious"
+        }
+      ]
+    },
+    {
+      "id": "try3",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "So with ten seconds left, the striker smirks at the man on the grass and aims low."
+        },
+        {
+          "speaker": "striker",
+          "text": "Sleep tight, mate!",
+          "style": "smug, sing-song, mocking"
+        }
+      ]
+    },
+    {
+      "id": "yousee",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "You see, the wall always jumps to stop a shot going over, but that opens a gap under their feet."
+        },
+        {
+          "text": "So clever takers go low, and one man lying down fills the gap."
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "hold": 0.05,
+      "label": "*BLOCKED*",
+      "lines": [
+        {
+          "text": "The ball fires under the jumping wall, and smacks straight into his back."
+        },
+        {
+          "speaker": "defender",
+          "text": "Who's sleeping now?",
+          "style": "roaring in triumph"
+        }
+      ],
+      "labelAt": "smacks"
+    },
+    {
+      "id": "twist",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "And it's real: Marcelo Brozovic blocked Luis Suarez like this, but Inter still lost two nil."
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Genius, or just lazy?"
+        }
+      ]
+    }
+  ]
+}

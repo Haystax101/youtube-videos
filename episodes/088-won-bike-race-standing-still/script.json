@@ -1,0 +1,201 @@
+{
+ "channel": "world_of_how",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "zonos",
+ "tail": 0.1,
+ "music": {
+  "mood": "none"
+ },
+ "title": "He Won A Bike Race By Standing Still",
+ "voices": {
+  "narrator": "Jett",
+  "rival": {"design": "A cocky young track sprinter, loud, smug and mocking, with a big barking laugh"},
+  "commentator": {"design": "An excitable elderly race commentator, high and crackly, giggling with delight"}
+ },
+ "speed": 1.28,
+ "cb_speed": 1.28,
+ "label": "WHY *STOP?*",
+ "pronounce": {},
+ "experiment": {
+  "vars": {
+   "number_kind": "countdown",
+   "lighting": "scene_light",
+   "finish": "studio",
+   "music": "none",
+   "sound": "sfx_only",
+   "idea_format": "odd_habit",
+   "open_action": "action_0_5s",
+   "transitions": "glides",
+   "ending_form": "cta_question",
+   "narrator": "zonos_jett",
+   "narrator_ab": "Jett",
+   "format": "no_gary",
+   "premise": "made_up_match",
+   "ending": "better",
+   "look": "ricks",
+   "structure": "sport_pacing",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "channel": "world_of_how",
+   "theme": "everyday_thing_undone_by_loophole",
+   "ending_cta": "pick_side",
+   "speed": 1.28,
+   "hook_form": "he_statement",
+   "post_time": "12:00",
+   "title_form": "story",
+   "character": "flat",
+   "audience": "global",
+   "subject": "sport",
+   "story_kind": "odd_habit",
+   "story_truth": "made_up_match"
+  },
+  "ending_cta": "pick_side",
+  "openings_considered": [
+   "He's one of the fastest cyclists in the world, and he's just stopped dead. (chosen: he_statement arm; one sprinter in a red skinsuit brakes to a dead stop on the banked boards in the first half second, front wheel twisted, rocking to keep his balance)",
+   "These are the fastest cyclists in the world, and they've just stopped. (the shortlist draft: two people in the first frame, and no single face to read)",
+   "He's racing for a gold medal, and he's standing completely still on his bike.",
+   "His bike has no brakes, and he's balancing perfectly still on it, in the middle of a race. (true, but two odd things at once is too much to parse)"
+  ],
+  "hypothesis": "S5 odd_habit sport Short in a made-up sprint final (story_kind test): three tries under a shrinking countdown (thirty-second standstill clock, laps left), a laugh after each, the slipstream explanation just before the result at about 90%, stop three seconds after it. Jett arm, speed 1.28, he_statement hook, story title.",
+  "scores": {
+   "fact": 5,
+   "arc": 4,
+   "hook": 5,
+   "pace": 5,
+   "craft": 4
+  },
+  "dramatised": "The sprint final, the riders and the commentator are made up, and their lines are invented for it. The standstill habit, the slipstream and the thirty-second rule are real.",
+  "facts": [
+   {
+    "claim": "Match sprinters are the fastest track cyclists: the flying 200 m that seeds the sprint has been ridden at about 79 km/h (Lavreysen, 9.088 s, Paris 2024) and since under 9 seconds (Richardson, 8.857 s, 2025).",
+    "source": "Cycling Weekly, 'Matthew Richardson breaks flying 200m world record to become fastest cyclist of all time' (2025); Free Malaysia Today / AFP, 'Dutch rider Lavreysen sets new 200m flying lap world record' (7 Aug 2024)"
+   },
+   {
+    "claim": "The sprint is a two-rider race (3 laps of a 250 m track); riders often stop still in a 'track stand' to force the rival to the front to lead out the sprint.",
+    "source": "Cycling Weekly, 'Track events at the UCI Track World Championships: All the races explained'; Wikipedia, 'Sprint (track cycling)'"
+   },
+   {
+    "claim": "UCI rule: at most two standstills a race, each at most 30 seconds; then the starter tells the leading rider to continue, and if he does not, the race is stopped and the other rider wins the heat.",
+    "source": "UCI Cycling Regulations Part 3 Track Races, article 3.2.039 bis (memorandum 'Regulations amendments applying on 01.08.23', UCI, Aigle); same text in 3.2.039 since 2002-2011 amendments. Narration says 'the rules only allow thirty seconds' and the leader 'has to roll on'."
+   },
+   {
+    "claim": "The rider behind rides in the leader's slipstream and has much less air resistance: up to about 49% less drag directly behind in CFD and wind-tunnel work, 27-66% measured on the road depending on position; the leader gains only 1-2.5%.",
+    "source": "Blocken, Defraeye, Koninckx, Carmeliet, Hespel, 'CFD simulations of the aerodynamic drag of two drafting cyclists', Computers & Fluids (2013); Spoelstra et al., 'On-site drag analysis of drafting cyclists', TU Delft (2021). Narration: 'doing far less work'."
+   },
+   {
+    "claim": "In the sprint the trailing rider drafts behind the leader, then pulls out of the slipstream just before the finish and, with fresher legs, can overtake before the line.",
+    "source": "Wikipedia, 'Sprint (track cycling)' ('the rider who manages to stay just behind their opponent can draft, expending less effort'); Cycling Weekly guide (as above)"
+   },
+   {
+    "claim": "Track bikes have no brakes and riders keep balance in a standstill by turning the front wheel and balancing on the pedals; riding backwards (rocking back) is not allowed.",
+    "source": "Wikipedia, 'Track stand' and 'Sprint (track cycling)' ('it is not permissible to go backwards in a track stand'). Shown, not narrated."
+   },
+   {
+    "claim": "Before the limits, standstills could last very long: at the Tokyo 1964 Olympics, semi-finalists Giovanni Pettenella and Pierre Trentin are recorded as standing still for 21 minutes 57 seconds.",
+    "source": "Wikipedia, 'Cycling at the 1964 Summer Olympics - Men's sprint' and 'Giovanni Pettenella', citing the official report of the Tokyo 1964 Organizing Committee (Olympedia's write-up does not mention it). Used only in the description, softened to 'reportedly about twenty-two minutes'."
+   },
+   {
+    "claim": "The race in the video is made up: invented riders, skinsuits, commentator and venue. The two standstills, the crawl up the bank and the rival's wobble are dramatisation of real sprint tactics.",
+    "source": "n/a (story_truth made_up_match; stated in the description)"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "hook": true,
+   "hold": 0.05,
+   "label": "WHY *STOP?*",
+   "lines": [
+    {
+     "text": "He's one of the fastest cyclists in the world, and he's just stopped dead."
+    }
+   ]
+  },
+  {
+   "id": "stakes",
+   "hold": 0.05,
+   "label": "FINAL: *GOLD*",
+   "lines": [
+    {
+     "text": "It's the final for gold, and his rival has stopped dead right behind him, waiting."
+    }
+   ]
+  },
+  {
+   "id": "try1",
+   "hold": 0.05,
+   "label": "STANDSTILL: *30 S*",
+   "lines": [
+    {
+     "text": "But the rules only allow thirty seconds, so when the clock runs out, he has to roll on in front."
+    },
+    {
+     "speaker": "rival",
+     "text": "Off you go, then, mate!",
+     "style": "laughing loudly, mocking"
+    }
+   ]
+  },
+  {
+   "id": "try2",
+   "hold": 0.05,
+   "label": "LAPS LEFT: *2*",
+   "lines": [
+    {
+     "text": "So he crawls up the steep bank, begging his rival to go past, but the rival just follows, grinning."
+    },
+    {
+     "speaker": "commentator",
+     "text": "This is the slowest race I've ever seen!",
+     "style": "giggling, delighted"
+    }
+   ]
+  },
+  {
+   "id": "try3",
+   "hold": 0.05,
+   "label": "LAST *STANDSTILL*",
+   "lines": [
+    {
+     "text": "So with one lap left, he stops dead again, and this time the rival wobbles and has to pedal past."
+    },
+    {
+     "speaker": "rival",
+     "text": "Oh no, not now!",
+     "style": "panicking, wailing"
+    }
+   ]
+  },
+  {
+   "id": "yousee",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, the rider in front has to shove the air aside, and the one behind rides in his wake, doing far less work."
+    }
+   ]
+  },
+  {
+   "id": "result",
+   "hold": 0.05,
+   "label": "*GOLD*",
+   "lines": [
+    {
+     "text": "So on the final bend he swings out, slingshots past, and wins by half a wheel."
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Genius, or the most boring race in sport?"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,208 @@
+{
+  "channel": "world_of_how",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "chatterbox",
+  "tail": 0.1,
+  "music": {
+    "mood": "none"
+  },
+  "title": "The Greatest Goalkeeper Cheat Sheet Was A Water Bottle",
+  "voices": {
+    "narrator": "am_michael",
+    "swiss_fan": "am_fenrir",
+    "england_fan": "bf_emma"
+  },
+  "speed": 1.2,
+  "cb_speed": 1.2,
+  "label": "HE'S *READING* HIS BOTTLE",
+  "pronounce": {
+    "Pickford": "Pick-ford"
+  },
+  "experiment": {
+    "vars": {
+      "number_kind": "countdown",
+      "lighting": "scene_light",
+      "finish": "studio",
+      "music": "none",
+      "sound": "sfx_only",
+      "idea_format": "true_story",
+      "open_action": "action_0_5s",
+      "transitions": "glides",
+      "ending_form": "cta_question",
+      "narrator": "chatterbox_michael",
+      "narrator_ab": "Michael",
+      "format": "no_gary",
+      "premise": "true_history",
+      "ending": "better",
+      "look": "ricks",
+      "structure": "sport_pacing",
+      "camera": "ricks_glides",
+      "style": "set3d",
+      "channel": "world_of_how",
+      "theme": "everyday_thing_undone_by_loophole",
+      "ending_cta": "would_you",
+      "speed": 1.2,
+      "hook_form": "statement",
+      "post_time": "19:00",
+      "title_form": "superlative",
+      "character": "flat",
+      "audience": "global",
+      "subject": "sport",
+      "story_kind": "true_story",
+      "story_truth": "real_match"
+    },
+    "ending_cta": "would_you",
+    "openings_considered": [
+      "Before every single penalty, this goalkeeper stops and reads the side of his water bottle. (chosen: statement arm; frame 1 is the keeper on his goal line tilting the bottle up to his face and squinting at it, by 0.4 s)",
+      "This goalkeeper is about to face a penalty, and he's reading his water bottle.",
+      "His whole country is watching, and this goalkeeper is busy reading his drink.",
+      "This goalkeeper's water bottle knows where every penalty is going."
+    ],
+    "hypothesis": "First S3 true_story sport Short (story_kind test): a real shoot-out with its real order (save, miss-by-ignoring, two goals, the winner); a mocking fan after the save and after the goal, a nervous fan before the winner; the 'useless bottle' proved right in the 7-second explanation just before the result; result at about 88%; Michael arm, would_you ending.",
+    "scores": {
+      "fact": 5,
+      "arc": 4,
+      "hook": 4,
+      "pace": 4,
+      "craft": 4
+    },
+    "dramatised": "The fans' lines are invented for the video. The shoot-out order, the results and the notes on the bottle are real.",
+    "facts": [
+      {
+        "claim": "Euro 2024 quarter-final, England v Switzerland, Dusseldorf, 6 July 2024: 1-1 after extra time (Embolo 75, Saka 80), England won the shoot-out 5-3.",
+        "source": "UEFA.com match report 'England 1-1 Switzerland (aet, 5-3 pens): Pickford and Saka lead England through'; Wikipedia 'UEFA Euro 2024 knockout stage' (venue Merkur Spiel-Arena, attendance 46,907); Sky Sports match report"
+      },
+      {
+        "claim": "Shoot-out order: Palmer scored (1-0), Akanji saved by Pickford diving to his left, Bellingham scored (2-0), Schar scored (2-1), Saka scored (3-1), Shaqiri scored (3-2), Toney scored (4-2), Amdouni scored (4-3), Alexander-Arnold scored (5-3). So England went first and the save was Switzerland's first kick.",
+        "source": "PA Media via The Irish News, 'How England's Euro 2024 penalty shootout win against Switzerland unfolded' (kick by kick); Sky Sports: Pickford thwarted 'Akanji, Switzerland's first taker'"
+      },
+      {
+        "claim": "Pickford's water bottle carried notes on each Swiss penalty taker; the one for Akanji read 'AKANJI: DIVE LEFT', and he dived left and saved it.",
+        "source": "Sky Sports report image caption: \"'Akanji, dive left' - Jordan Pickford's water bottle had his penalty notes on it!\"; GOAL, 'Akanji - dive left!'; FourFourTwo, 'Jordan Pickford penalty shootout secret weapon revealed' (a crib sheet 'telling him which way to dive for every member of the Switzerland squad')"
+      },
+      {
+        "claim": "For Schar the note read 'FAKE RIGHT - DIVE LEFT'; Pickford faked left and dived right, and Schar scored to his left.",
+        "source": "FourFourTwo, 'Jordan Pickford should've saved two penalties after water bottle blunder vs Switzerland' (July 2024); Yahoo Sport UK, 'Jordan Pickford's secret penalty cheat sheet revealed'"
+      },
+      {
+        "claim": "Shaqiri's note said dive left and Pickford dived left, but the shot was too powerful; Amdouni rolled his down the middle after Pickford committed. We say only that the next two Swiss kicks went in.",
+        "source": "Yahoo Sport UK (as above); PA Media via The Irish News (as above)"
+      },
+      {
+        "claim": "The notes are England's homework on where each taker shoots: in 2018 Pickford said he studied Colombia's takers with goalkeeping coach Martyn Margetson, and the list was printed on his bottle. We say 'England study where every taker likes to shoot'.",
+        "source": "FourFourTwo (calls the notes 'England's homework'); Joe.co.uk and the Mirror (2018, Margetson gave Pickford the bottle with Colombia's takers and their preferred sides)"
+      },
+      {
+        "claim": "Alexander-Arnold scored the winning fifth penalty into the top corner.",
+        "source": "Sky Sports match report ('Alexander-Arnold's blast into the top corner'); PA Media via The Irish News"
+      },
+      {
+        "claim": "The fans' lines are dramatised paraphrases, not real quotes; the fans are invented. Kits and the stadium are plain inventions in the two countries' colours, no real logos or badges.",
+        "source": "n/a (stated in the description)"
+      }
+    ]
+  },
+  "beats": [
+    {
+      "id": "hook",
+      "hook": true,
+      "hold": 0.05,
+      "label": "HE'S *READING* HIS BOTTLE",
+      "lines": [
+        {
+          "text": "Before every single penalty, this goalkeeper stops and reads the side of his water bottle."
+        }
+      ]
+    },
+    {
+      "id": "stakes",
+      "hold": 0.05,
+      "label": "QUARTER-FINAL *SHOOT-OUT*",
+      "lines": [
+        {
+          "text": "Because he's Jordan Pickford, in a quarter-final shoot-out, and one wrong dive sends England home."
+        }
+      ]
+    },
+    {
+      "id": "try1",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "So England score first, and as the first Swiss taker walks up, he checks his bottle again."
+        },
+        {
+          "speaker": "swiss_fan",
+          "text": "Ha ha, he's reading his drink!",
+          "style": "laughing loudly, mocking",
+          "cb_exaggeration": 0.7
+        },
+        {
+          "text": "It says two words for this player, dive left, so he dives left, and he saves it!"
+        }
+      ]
+    },
+    {
+      "id": "try2",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "But on the very next kick he dives right instead, and the ball flies in to his left."
+        },
+        {
+          "speaker": "swiss_fan",
+          "text": "Your bottle is useless, goalie!",
+          "style": "howling with laughter, jeering",
+          "cb_exaggeration": 0.75
+        }
+      ]
+    },
+    {
+      "id": "try3",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Then two more Swiss kicks fly past him, so one more English goal will win it."
+        },
+        {
+          "speaker": "england_fan",
+          "text": "I can't look, I can't look!",
+          "style": "panicking, terrified, breathless",
+          "cb_exaggeration": 0.7
+        }
+      ]
+    },
+    {
+      "id": "yousee",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "You see, the bottle was never useless, because England study where every taker likes to shoot."
+        },
+        {
+          "text": "And for that second kick, it said dive left, but he didn't listen."
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "So the last English taker smashes it into the top corner, and England win, five three."
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "hold": 0.05,
+      "lines": [
+        {
+          "text": "Would you trust a water bottle?"
+        }
+      ]
+    }
+  ]
+}
