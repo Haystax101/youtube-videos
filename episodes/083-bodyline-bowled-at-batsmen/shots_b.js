@@ -120,7 +120,7 @@ const UPOS = () => GW(GM.umpire.x - 0.4, 0, GM.umpire.z - 1.0), UL = () => { con
 { const t0 = T.Bouncing8 - 0.1, t1 = T.putting8 - 0.12, HB = T.fine8 - 0.25, BP = GM.bat;
   shot(t0, 'adel', raw(t0, (t) => arcC(GW, t, t0, t1, [BP.x + 0.1, 1.2, BP.z + 0.2], [BP.x + 1.9, 0.4, BP.z + 3.0], 0.22, 0.14, { fov: 44 }), 'fs'),
     (u, t) => { const p = BATW(), sway = act(t, HB - 0.15, 0, 1, { wind: 0.05, wt: 0.1, go: 0.14, over: 0.2, settle: 0.5 }) * (1 - ease(HB + 0.7, HB + 1.2, t));
-      batter(BRAD, BAT[0], p, t, [[-99, 'focus'], [HB - 0.25, 'panic'], [HB + 0.5, 'worried']], { ang: lerp(STANCE, 1.4, sway), lean: 0.2 * sway, place: { k2cam: 0.6 } }); BRAD.body.position.x = -0.16 * sway;
+      batter(BRAD, BAT[0], p, t, [[-99, 'focus'], [HB - 0.25, 'panic'], [HB + 0.5, 'worried']], { ang: lerp(STANCE, 1.4, sway), lean: 0.34 * sway, place: { k2cam: 0.6 } });
       const to = p.clone().add(V(0.28, 1.6, 0.1)), q = delivery(t, HB - 0.7, HB, BP.z + 1.8, to, (s) => (s > 0.8 ? null : to.clone().add(V(0.2 * s, 0.9 * s - 2 * s * s, -15 * s))), HB - 0.18); if (q) ballAt(q, t * 30);
       keeper(t, { expr: t > HB ? 'surprised' : 'focus' }); legTrap(t, 'focus', { skip: [3, 4] }); },
     S_('adel33', { focusOn: BRAD, dofType: 'fs', kicks: [[HB - 0.18, 4]], ...gs({ crowd: 0.7 }) }));
