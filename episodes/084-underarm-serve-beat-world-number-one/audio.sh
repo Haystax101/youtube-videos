@@ -2,10 +2,9 @@
 # Soundtrack for 084 "The Cheekiest Underarm Serve That Beat World Number One" (clay court, Paris 1989; NO music). Cues: mixep.py "084" block.
 # underarm serve, cramp, rule book, penalty analogy, double fault, trophy; NO music):
 # voice -> silent music stem -> recorded sfx + ambience mix (runner library, release sfx-v1; SFX_ROOT overrides assets/sfx) -> two-pass loudnorm.
-# A packed 1982 concrete bowl (crowd bed 264377 + cheers 678541 / 480755), the kick-off thump, ball catches and hand slaps on each
-# sideways throw, pads and helmets colliding, cleats on turf, the marching band's instruments jostled (single drum hits, cymbal crashes,
-# brass clatter; a trombone honk when he is flattened; never a tune), pea whistles, the press box (room tone, a big wooden desk), the
-# scoreboard buzzer, the replay rewind, fans arguing (chatter 651364 slowed and muffled: no words).
+# A packed 1989 clay show court: crowd bed 264377 + cheers 678541 / 480755, flags flapping (f0_flag 434079), racket hits and swishes, clay
+# bounces and slides (f3_sand), grunts, gasps (f6_gasp), press cameras (f7_camera), the bottle's gulps and the water poured over his head,
+# page turns, the umpire's mic knock, the analogy's football ground. No music.
 set -euo pipefail
 export SFX_ROOT="${SFX_ROOT:-/tmp/sfxrun/assets/sfx}"   # the runners' CC0 library copy
 export SFX_EXTRA="${SFX_EXTRA:-/tmp/sfx057:/tmp/sfx081:/tmp/sfx079:/tmp/sfx078:/tmp/sfx077:/tmp/sfx076:/tmp/sfx075:/tmp/sfx074:/tmp/sfx073:/tmp/sfx072:/tmp/sfx071:/tmp/sfx069:/tmp/sfx065:/tmp/sfx061:/tmp/sfx060:/tmp/sfx059:/tmp/sfx058:/tmp/sfx057:/tmp/sfx056:/tmp/sfx047}"   # extras, colon-separated:

@@ -139,6 +139,10 @@ function courtTex(T) { return cache(T, 'courtCL', () => { const W = 1024, H = 20
   x.fillStyle = CLAY; x.fillRect(0, 0, W, H);
   // brushed swirls (the court is dragged with a net between sets): long soft arcs of lighter and darker clay
   for (let i = 0; i < 160; i++) { const cx = r() * W, cy = r() * H, rr = 60 + r() * 260; x.strokeStyle = r() < 0.5 ? 'rgba(214,112,64,0.16)' : 'rgba(120,44,20,0.14)'; x.lineWidth = 6 + r() * 18; x.beginPath(); x.arc(cx, cy, rr, r() * TAU, r() * TAU); x.stroke(); }
+  // brushed-clay streaks: the drag mat pulled in long lanes along the court leaves straight, slightly wavy bands of lighter and darker clay
+  for (let lane = 0; lane < 34; lane++) { const x0 = (lane + r() * 0.4) / 34 * W, bw = 10 + r() * 20;
+    for (let j = 0; j < 7; j++) { const ox = x0 + (r() - 0.5) * bw * 2; x.strokeStyle = r() < 0.55 ? 'rgba(232,132,84,0.16)' : 'rgba(112,40,18,0.15)'; x.lineWidth = 1.5 + r() * 5; x.beginPath();
+      for (let y = 0; y <= H; y += 64) x.lineTo(ox + 5 * Math.sin(y * 0.004 + lane) + (r() - 0.5) * 2, y); x.stroke(); } }
   // grit: dense speckle of light and dark granules
   for (let i = 0; i < 60000; i++) { const k = r(); x.fillStyle = k < 0.45 ? 'rgba(92,32,14,.35)' : k < 0.9 ? 'rgba(226,128,78,.35)' : 'rgba(250,220,190,.35)'; x.fillRect(r() * W, r() * H, 1 + r() * 2, 1 + r() * 2); }
   // worn baselines: paler, scraped clay behind each baseline, slide marks
@@ -205,7 +209,7 @@ export function clayCourt(T, o = {}) { const M = mats(T), root = new T.Group(); 
     for (let i = 0; i < 3; i++) { k.cyl(0.035, 0.035, 0.24, M.bottle, -7.25, 0.12, z + sd * 0.42 - i * 0.09 * sd, { seg: 10 }); k.cyl(0.02, 0.02, 0.04, M.cap, -7.25, 0.26, z + sd * 0.42 - i * 0.09 * sd, { seg: 8 }); }
     k.box(0.45, 0.35, 0.32, M.purple, -7.0, 0.18, z + sd * 0.72, { r: 0.03 }); k.box(0.46, 0.04, 0.33, M.green, -7.0, 0.37, z + sd * 0.72, { r: 0.01 }); }
   // line judges' chairs at the far corners and ball kids' spots (marks)
-  chair(EX - 0.6, -HZ - 2.2, -Math.PI / 2 - 0.5); chair(-EX + 0.6, HZ + 2.2, Math.PI / 2 - 0.5);
+  const JUDGES = [[EX - 0.6, -HZ - 0.25, -Math.PI / 2], [-EX + 0.6, HZ + 0.25, Math.PI / 2], [EX - 0.6, -3.4, -Math.PI / 2], [-EX + 0.6, -HZ - 0.25, Math.PI / 2]]; for (const [x, z, ry] of JUDGES) chair(x, z, ry);   // line judges' chairs (seat faces the court)
   // ---- stands ----
   const SD = { D: 0.8, DY: 0.42 };
   const list = [], R = K.rng(77);
@@ -245,7 +249,7 @@ export function clayCourt(T, o = {}) { const M = mats(T), root = new T.Group(); 
   mergeStatic(T, root);
   const marks = { centre: V(0, 0, 0), serveA: V(-0.7, 0, -HZ - 0.25), serveB: V(0.7, 0, HZ + 0.25), umpire: V(UX, UPLAT + 0.04, 0.03), chairA: V(-6.7, 0, -1.35), chairB: V(-6.7, 0, 1.35), seatY: 0.55, gate: V(-EX + 0.4, 0, -6),
     board: V(SBX, SBY, SBZ), standX: V(EX + 0.65, 0.35, 0),
-    kids: [V(-NX - 0.2, 0, 0.6), V(NX + 0.2, 0, -0.6), V(-HX - 0.6, 0, -HZ - 3.0), V(HX + 0.6, 0, -HZ - 3.0)], judges: [V(EX - 0.6, 0, -HZ - 2.2), V(-EX + 0.6, 0, HZ + 2.2)], netY };
+    kids: [V(-NX - 0.2, 0, 0.6), V(NX + 0.2, 0, -0.6), V(-HX - 0.6, 0, -HZ - 3.0), V(HX + 0.6, 0, -HZ - 3.0)], judges: JUDGES, netY };
   const board = { set: face.set };
   root.userData = Object.assign(root.userData, { marks, kind: 'clayCourt', crowd: CROWD, skipTone: skip, cam: null, board, indoors: false, floorY: 0, mirror: [], wind: [],
     classes: { soil: [root.userData.courtM], cloth: [M.canvas, M.towel, M.towelP], stone: [M.stone, M.cream], metal: [M.steel], paint: [M.green, M.greenD, M.purple, M.seat, M.seatD, M.roof], wood: [M.wood, M.woodD] },

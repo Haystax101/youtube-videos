@@ -67,7 +67,7 @@ voice = dehiss(voice)
 def pad(x): return np.pad(x, (0, max(0, N - len(x))))[:N]
 fx = np.zeros(N + 12 * SR)
 DUCK = 0.38   # 081: how far the effects dip under the narrator's words (0.38 = -4.2 dB)
-CUE = 1.0  # all cue gains (082: 1.0 with the word duck for ~9 LU voice over effects on this Michael take; 081: 1.85 with the per-beat trims and the word duck (DUCK) for ~9.5 LU voice over effects (QA-style) on this Jett take; 074: 1.45 with the per-beat trims for ~8.5 LU voice over effects on this Jett take; 073: 1.6 with the per-beat trims for ~8.5 LU voice over effects on this Jett take; 072: 1.5 with the per-beat trims for ~8.5 LU voice over effects on this Jett take; 071: 1.12 with the per-beat trims for ~8.5 LU voice over effects on this Jett take; 069: 1.5 for ~8.5 LU voice over effects (QA-style) on the louder Jett take (1.05 on Michael); 065: 0.92 tuned for ~8.5 LU voice over effects; 061: 0.86 for ~9 LU on the Chatterbox take); tools/qa.py wants the voice >= 8 LU over music + effects
+CUE = 0.72  # all cue gains (082 v2: 0.72 for QA's >= 8 LU (the QA meter read 7.1 LU at 1.0); 082: 1.0 with the word duck for ~9 LU voice over effects on this Michael take; 081: 1.85 with the per-beat trims and the word duck (DUCK) for ~9.5 LU voice over effects (QA-style) on this Jett take; 074: 1.45 with the per-beat trims for ~8.5 LU voice over effects on this Jett take; 073: 1.6 with the per-beat trims for ~8.5 LU voice over effects on this Jett take; 072: 1.5 with the per-beat trims for ~8.5 LU voice over effects on this Jett take; 071: 1.12 with the per-beat trims for ~8.5 LU voice over effects on this Jett take; 069: 1.5 for ~8.5 LU voice over effects (QA-style) on the louder Jett take (1.05 on Michael); 065: 0.92 tuned for ~8.5 LU voice over effects; 061: 0.86 for ~9 LU on the Chatterbox take); tools/qa.py wants the voice >= 8 LU over music + effects
 def place(clip, at, g=1.0):
     if clip is None or at is None: return
     clip = np.asarray(clip)
@@ -1154,6 +1154,7 @@ pits78(0.0, TTH + X0, 0.8, 0.0, 0.6, 0.3); idle(0.0, TTH, 0.35, 13.0)
 for j, t_ in enumerate(BL0):
     rev(t_, 0.75 - 0.15 * (j == 2), j, 1.2 - 0.5 * (j == 2)); whine(t_ + 0.05, t_ + (1.4 if j < 2 else 0.6), 0.45, 1.15, 4.0 + 3 * j); suck(t_ + 0.12, 0.8 - 0.2 * (j == 2))
 whoosh(W(0, 'giant', 0.28) - 0.03, 0.12, 0, 0.35, 3000)   # snap in
+for j, t_ in enumerate(BL0): flutter(t_ + 0.1, 0.5, 0.9, j)   # loose papers blown off the floor by the fan
 pits78(TTH - 0.04 - X0, T[1] + X0, 1.0, 40.0, 1.0, 0.0); whoosh(TTH - 0.1, 0.15, 1, 0.5, 3000)
 passby(TTH + 0.75, 0.75, 0); whine(TTH + 0.45, TTH + 1.2, 0.3, 1.3, 9.0); stones(TTH + 0.7, 0.55, 5, 0.6, 0)   # the fan car screams past, grit
 passby(TTH + 0.75 + 42 / 36, 0.45, 2)   # the green car, far behind
@@ -1187,7 +1188,7 @@ whine(TSAID - 0.1, TBUT2, 0.08, 0.7, 12.0)
 for p_ in (TSAID + 0.35, TCOOL - 0.05, TCOOL + 0.35): carpat(p_, 0.8)   # palm pats on the deck
 whoosh(TBUT2 - 0.05, 0.12, 2, 0.5, 3000)
 for j, t_ in enumerate((TREV - 0.05, TSQ - 0.05)):
-    rev(t_, 0.7, 2 + j, 1.1); whine(t_ + 0.05, t_ + 1.2, 0.4, 1.15, 14.0 + 2 * j); suck(t_ + 0.1, 0.8); hitf('sheets', '435290', t_ + 0.15, 0.25, 0.3, 200, 3500, nth=j, pre=0.03)   # mechanics jump back
+    rev(t_, 0.7, 2 + j, 1.1); whine(t_ + 0.05, t_ + 1.2, 0.4, 1.15, 14.0 + 2 * j); suck(t_ + 0.1, 0.8); hitf('sheets', '435290', t_ + 0.15, 0.25, 0.3, 200, 3500, nth=j, pre=0.03); flutter(t_ + 0.1, 0.45, 0.8, j + 2)   # mechanics jump back; papers blown away
 whoosh(TSO2 - 0.09, 0.12, 1, 0.5, 3000); steps(TSO2, TLEAN - 0.05, 0.4, 0, 5.0, 1.0, 'footsteps_hard')   # the boss walks round
 hitf('sheets', '435290', TLEAN, 0.3, 0.35, 200, 3500, nth=3, pre=0.03); place(knock(260, 0.1), TLEAN + 0.15, 0.25)   # leans on the cockpit rim
 cue(T[2], 'beat 2: A2a pats %.2f/%.2f/%.2f; A2b BLIPS %.2f / %.2f (revs, whine, squat thumps); A2c %.2f boss walks, leans %.2f; boss line %.2f-%.2f ducked' % (TSAID + 0.35, TCOOL - 0.05, TCOOL + 0.35, TREV - 0.05, TSQ - 0.05, TSO2, TLEAN, BO[0][0] if BO else 0, BO[-1][1] if BO else 0))
@@ -1210,7 +1211,7 @@ cue(T[3], 'beat 3: A3a grid idle 181187, LIGHTS %.2f / OUT %.2f, GO (rev, wheels
 # A4b (T_ITS - 0.75): the thumbnail hold in the pit lane, then the rival's line (ducked); A4c (T_LAUDA4 - 0.08): the chequered flag, the crew leaps on the wall
 TDRV = T[4] - 0.04; TSPR = W(4, 'spraying', 0.35); TSTN = W(4, 'stones', 0.45); TITS = W(4, "it's", 0.52); TL4 = W(4, 'lauda', 0.78); TTHIRTY = W(4, 'thirty', 0.9)
 pits78(TDRV - X0, TITS - 0.75 + X0, 0.7, 110.0, 0.8, 0.0); ff('f2_f1', '478546', TDRV, TITS - 0.75, 0.5, 40, 4000, 20.0, 0.15); whine(TDRV, TITS - 0.75, 0.25, 1.35, 16.0)
-stones(TSPR - 0.2, 0.6, 7, 1.0, 1); stones(TSTN - 0.1, 0.55, 6, 0.9, 2); hitn('f82_gravel', '798394', TSTN + 0.02, 0.55, 0.3, 300, 4500, nth=0, pre=0.005)   # grit; the stone HIT
+stones(TSPR - 0.2, 0.6, 7, 1.0, 1); [place(clink(2600 + 300 * j, 0.2), TSTN - 0.05 + 0.13 * j, 0.06) for j in range(3)]; place(knock(700, 0.05), TSTN + 0.02, 0.35); stones(TSTN - 0.1, 0.55, 6, 0.9, 2); hitn('f82_gravel', '798394', TSTN + 0.02, 0.55, 0.3, 300, 4500, nth=0, pre=0.005)   # grit; the stone HIT
 pits78(TITS - 0.75 - X0, TL4 + X0, 0.8, 130.0, 0.6, 0.3); whoosh(TITS - 0.8, 0.12, 1, 0.5, 3000); idle(TITS - 0.75, TL4, 0.18, 17.0)
 pits78(TL4 - 0.08 - X0, T[5] + X0, 1.1, 150.0, 1.3, 0.0); whoosh(TL4 - 0.13, 0.15, 2, 0.5, 3000)
 passby(TL4 + 25 / 34 + 0.1, 0.6, 0); ff('f82_flag', '572258', TL4, T[5], 0.45, 150, 3500, 70.0, 0.2)   # the finish, the chequered flag waved

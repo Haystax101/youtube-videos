@@ -1,4 +1,4 @@
-// READY: makeCar78 makeHelmet78 driverSpec78 bossSpec78 rivalSpec78 mechSpec78 vacuum78 rug78 rulebook78
+// READY: makeCar78 makeHelmet78 driverSpec78 bossSpec78 rivalSpec78 mechSpec78 vacuum78 rug78 rulebook78 pitdress78 papers78
 // fancar1978.js: ep 082 "The Most Unbeatable Fan Car, Banned After One Race" (Swedish Grand Prix, 17 June 1978).
 // A procedural late-1970s Formula One car (flat wedge tub, low sidepods with sliding skirts, small nose wings, fat rear slicks, tall roll
 // hoop, open cockpit) in an INVENTED plain livery (no team name, logo or sponsor). With { fan: true } it carries a big round fan in a
@@ -39,6 +39,11 @@ function gloves(c, col = '#f3f1ec') { if (c.f78Gloves) return; c.f78Gloves = tru
 
 function numberTex(number, body, trim) { return canv(256, 256, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = INK; x.beginPath(); x.arc(128, 128, 122, 0, TAU); x.fill(); x.fillStyle = '#f7f4ea'; x.beginPath(); x.arc(128, 128, 110, 0, TAU); x.fill();
   x.fillStyle = INK; x.font = FONT(String(number).length > 1 ? 130 : 170); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(number), 128, 140); }); }
+function blurTex(col) { return canv(256, 256, (x, w, h) => { x.clearRect(0, 0, w, h); const g = x.createRadialGradient(w / 2, h / 2, 14, w / 2, h / 2, 124); g.addColorStop(0, 'rgba(60,60,66,0.9)'); g.addColorStop(0.25, col); g.addColorStop(0.9, col); g.addColorStop(1, 'rgba(0,0,0,0)'); x.globalAlpha = 0.55; x.fillStyle = g; x.beginPath(); x.arc(w / 2, h / 2, 124, 0, TAU); x.fill();
+    x.globalAlpha = 0.35; x.strokeStyle = '#2a2830'; for (let i = 0; i < 10; i++) { x.lineWidth = 3 + (i % 3) * 2; x.beginPath(); x.arc(w / 2, h / 2, 40 + i * 8.5, 0, TAU); x.stroke(); } }); }
+let TYRE = null; function tyreTex() { if (TYRE) return TYRE; TYRE = canv(512, 512, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#ffffff'; x.font = FONT(40); x.textAlign = 'center'; x.textBaseline = 'middle';
+    for (const [word, a0] of [['ROADSTAR', -Math.PI / 2], ['ROADSTAR', Math.PI / 2]]) { const chars = word.split(''), R = 214, step = 0.115; chars.forEach((ch, i) => { const a = a0 + (i - (chars.length - 1) / 2) * step; x.save(); x.translate(w / 2 + R * Math.cos(a), h / 2 + R * Math.sin(a)); x.rotate(a + Math.PI / 2); x.fillText(ch, 0, 0); x.restore(); }); }
+    x.strokeStyle = 'rgba(255,255,255,0.5)'; x.lineWidth = 3; x.beginPath(); x.arc(w / 2, h / 2, 180, 0, TAU); x.stroke(); }); return TYRE; }
 function stripeTex(body, trim, accent) { return canv(512, 128, (x, w, h) => { x.fillStyle = body; x.fillRect(0, 0, w, h); x.fillStyle = trim; x.fillRect(0, 40, w, 30); x.fillStyle = accent; x.fillRect(0, 76, w, 12); }); }
 
 let BLOB = null; function shadowBlob() { if (!BLOB) BLOB = canv(128, 128, (x) => { x.filter = 'blur(13px)'; x.fillStyle = '#000'; x.fillRect(26, 26, 76, 76); });
@@ -52,7 +57,14 @@ export async function makeCar78(X, o = {}) { const S = { body: '#1f55b8', trim: 
   // ---- tub: a side profile extruded across the car (the wedge nose, the scuttle, the cockpit dip, the engine cover)
   const GLOW = new THREE.MeshBasicMaterial({ color: '#ffb02a', transparent: true, opacity: 0, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending });
   const prof = (pts) => { const sh = new THREE.Shape(); pts.forEach(([a, b], i) => i ? sh.lineTo(a, b) : sh.moveTo(a, b)); sh.closePath(); return sh; };
-  k.ext(prof([[2.18, 0.1], [2.18, 0.2], [1.55, 0.33], [0.9, 0.46], [0.5, 0.56], [0.42, 0.52], [-0.38, 0.52], [-0.4, 0.62], [-1.6, 0.6], [-1.72, 0.52], [-1.72, 0.1]]), 0.66, M.paint, 0, 0, 0, { bevel: 0.03 });
+  const soft = (shape, depth, bev = 0.04, taper = null) => { const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 3, curveSegments: 16 }); g.translate(0, 0, -depth / 2);
+    if (taper) { const a = g.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, taper(a.getX(i), a.getY(i), a.getZ(i))); g.computeVertexNormals(); } return g; };
+  // the tub: a wedge nose tapering to a narrow tip in plan, a hollow cockpit (floor 0.3, thin side walls), the engine bay tapering to the gearbox
+  const tubW = (x) => x > 0.45 ? lerp(1, 0.36, ss(0.45, 2.2, x)) : x < -1.15 ? lerp(1, 0.78, ss(-1.15, -1.75, x)) : 1;
+  k.mesh(soft(prof([[2.2, 0.1], [2.22, 0.17], [1.55, 0.31], [0.9, 0.44], [0.5, 0.55], [0.44, 0.3], [-0.36, 0.3], [-0.4, 0.6], [-1.6, 0.58], [-1.74, 0.5], [-1.74, 0.1]]), 0.62, 0.045, (x, y, z) => z * tubW(x)), M.paint, 0, 0, 0);
+  for (const s of [1, -1]) k.mesh(soft(prof([[0.46, 0.28], [0.46, 0.5], [0.2, 0.53], [-0.38, 0.55], [-0.38, 0.28]]), 0.03, 0.012), M.paint, 0, 0, s * 0.37);   // cockpit side walls (flush with the tub sides)
+  k.mesh(new THREE.SphereGeometry(1, 24, 14, 0, TAU, 0, Math.PI / 2).scale(0.42, 0.2, 0.25), M.paint, -0.78, 0.56, 0);   // curved engine cover / airbox hump behind the hoop
+  k.mesh(new THREE.SphereGeometry(0.09, 16, 10).scale(1.6, 0.6, 1), M.paint, 2.2, 0.15, 0);   // rounded nose tip
   // stripe band along both sides of the tub (trim + accent), the number roundel on the nose and both sides
   const stripe = new THREE.MeshStandardMaterial({ map: stripeTex(S.body, S.trim, S.accent), roughness: 0.45, polygonOffset: true, polygonOffsetFactor: -2 });
   for (const s of [1, -1]) k.mesh(new THREE.PlaneGeometry(3.4, 0.2), stripe, 0.35, 0.3, s * 0.366, { ink: 'none', cast: false, rot: [0, s > 0 ? 0 : Math.PI, 0] });
@@ -60,18 +72,19 @@ export async function makeCar78(X, o = {}) { const S = { body: '#1f55b8', trim: 
   k.mesh(new THREE.CircleGeometry(0.15, 32), NT, 1.55, 0.345, 0, { ink: 'none', cast: false, rot: [-Math.PI / 2 + 0.2, 0, -Math.PI / 2] });
   for (const s of [1, -1]) k.mesh(new THREE.CircleGeometry(0.17, 32), NT, -0.95, 0.43, s * 0.372, { ink: 'none', cast: false, rot: [0, s > 0 ? 0 : Math.PI, 0] });
   // cockpit: dark opening, seat back, small screen
-  k.box(0.78, 0.04, 0.5, M.seat, 0.02, 0.5, 0, { r: 0.01, cast: false });
+  k.box(0.78, 0.04, 0.6, M.seat, 0.04, 0.31, 0, { r: 0.01, cast: false });   // cockpit floor
   k.box(0.08, 0.34, 0.46, M.seat, -0.34, 0.5, 0, { r: 0.02 });
   const scr = new THREE.MeshPhysicalMaterial({ color: '#6a8ab0', transparent: true, opacity: 0.4, roughness: 0.05, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide });
   k.mesh(new THREE.PlaneGeometry(0.32, 0.12), scr, 0.52, 0.62, 0, { ink: 'none', cast: false, rot: [0, Math.PI / 2, -0.45] }).userData.noDepth = true;
   // sidepods with the sliding skirts underneath (the seal that holds the low pressure under the car)
-  for (const s of [1, -1]) { k.ext(prof([[0.55, 0.08], [0.55, 0.3], [0.2, 0.36], [-1.0, 0.38], [-1.2, 0.3], [-1.2, 0.08]]), 0.42, M.paint, 0, 0, s * 0.55, { bevel: 0.02 });
+  for (const s of [1, -1]) { k.mesh(soft(prof([[0.6, 0.08], [0.6, 0.24], [0.3, 0.35], [-0.9, 0.38], [-1.2, 0.3], [-1.22, 0.08]]), 0.36, 0.05, (x, y, z) => { const zin = -0.18 * s; return zin + (z - zin) * lerp(1, 0.4, ss(0.0, 0.6, x)); }), M.paint, 0, 0, s * 0.55);
+    for (let i = 0; i < 5; i++) k.box(0.02, 0.1, 0.3, M.dark, 0.36 - i * 0.05, 0.2, s * 0.56, { r: 0.004, cast: false });   // radiator inlet slats
     k.box(1.72, 0.03, 0.44, M.trim, -0.32, 0.35, s * 0.55, { r: 0.008 });
     const sk = k.box(1.78, 0.08, 0.025, M.skirt, -0.33, 0.055, s * 0.775, { r: 0.006 }); sk.userData.skirt = true;
     const gl = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.13, 0.06), GLOW); gl.position.set(-0.33, 0.06, s * 0.78); mark(gl, { noInk: true, noDepth: true, noCheck: true, noFit: true, noContact: true, noTone: true }); gl.renderOrder = 7; chassis.add(gl); }
   // (GLOW: the skirts light up for the explanation)
   // nose wings with end plates
-  for (const s of [1, -1]) { k.box(0.42, 0.025, 0.42, M.accent, 1.95, 0.17, s * 0.52, { r: 0.006, rot: [0, 0, -0.12] }); k.box(0.34, 0.14, 0.018, M.dark, 1.95, 0.17, s * 0.735, { r: 0.004 }); }
+  for (const s of [1, -1]) { k.box(0.46, 0.03, 0.5, M.accent, 1.98, 0.17, s * 0.5, { r: 0.012, rot: [0.0, s * 0.18, -0.14] }); k.box(0.38, 0.16, 0.022, M.dark, 1.96, 0.18, s * 0.76, { r: 0.01 }); k.box(0.3, 0.02, 0.36, M.trim, 1.9, 0.225, s * 0.52, { r: 0.008, rot: [0, s * 0.18, -0.24] }); }
   // roll hoop and mirrors
   k.tube([[-0.42, 0.55, 0.16], [-0.42, 0.95, 0.1], [-0.42, 0.98, 0], [-0.42, 0.95, -0.1], [-0.42, 0.55, -0.16]], 0.026, M.metal, { segs: 20 });
   for (const s of [1, -1]) { k.tube([[0.5, 0.5, s * 0.3], [0.52, 0.66, s * 0.44]], 0.01, M.dark, { segs: 4 }); k.box(0.04, 0.07, 0.12, M.paint, 0.52, 0.68, s * 0.47, { r: 0.01 }); }
@@ -82,14 +95,15 @@ export async function makeCar78(X, o = {}) { const S = { body: '#1f55b8', trim: 
   k.box(0.6, 0.26, 0.5, M.metal, -1.85, 0.28, 0, { r: 0.03 });
   for (const s of [1, -1]) k.tube([[-1.5, 0.36, s * 0.24], [-1.8, 0.4, s * 0.3], [-2.05, 0.3, s * 0.3]], 0.03, M.metal, { segs: 10 });
   // rear: the fan in its round shroud (fan car) or a rear wing
-  let FANG = null, BLADES = null;
+  let FANG = null, BLADES = null, BLM = null, BLUR = null, BLURD = null;
   if (S.fan) { FANG = new THREE.Group(); FANG.position.set(...FAN); chassis.add(FANG); const kf = makeKit(THREE, FANG);
     kf.cyl(FANR + 0.06, FANR + 0.06, 0.2, M.paint, 0, 0, 0, { rot: [0, 0, Math.PI / 2], seg: 40, open: true }).material.side = THREE.DoubleSide;
     kf.mesh(new THREE.TorusGeometry(FANR + 0.06, 0.035, 10, 40), M.trim, -0.1, 0, 0, { rot: [0, Math.PI / 2, 0] });
     kf.mesh(new THREE.TorusGeometry(FANR + 0.06, 0.02, 8, 40), M.dark, 0.1, 0, 0, { rot: [0, Math.PI / 2, 0] });
     kf.mesh(new THREE.CircleGeometry(FANR + 0.05, 40), new THREE.MeshStandardMaterial({ color: '#1c1b22', roughness: 0.8, side: THREE.DoubleSide }), 0.09, 0, 0, { ink: 'none', rot: [0, -Math.PI / 2, 0] });   // the dark inside behind the blades
     BLADES = new THREE.Group(); FANG.add(BLADES); BLADES.position.x = -0.02;
-    for (let i = 0; i < 6; i++) { const b = new THREE.Group(); b.rotation.x = i / 6 * TAU; BLADES.add(b); const m = new THREE.Mesh(new THREE.BoxGeometry(0.012, FANR * 0.82, 0.13), M.accent); m.position.y = FANR * 0.5; m.rotation.y = 0.5; b.add(m); }
+    BLM = phys(S.accent, { transparent: true }); for (let i = 0; i < 10; i++) { const b = new THREE.Group(); b.rotation.x = i / 10 * TAU; BLADES.add(b); const m = new THREE.Mesh(new THREE.BoxGeometry(0.01, FANR * 0.84, 0.085), BLM); m.position.y = FANR * 0.52; m.rotation.y = 0.62; b.add(m); }
+    BLUR = new THREE.MeshBasicMaterial({ map: blurTex(S.accent), transparent: true, opacity: 0, depthWrite: false }); { const d = new THREE.Mesh(new THREE.CircleGeometry(FANR + 0.02, 48), BLUR); d.position.x = -0.06; d.rotation.y = -Math.PI / 2; mark(d, { noInk: true, noCheck: true, noContact: true, noFit: true, noDepth: true }); d.renderOrder = 6; FANG.add(d); BLURD = d; }
     { const hub = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 10), M.metal); hub.scale.set(0.6, 1, 1); BLADES.add(hub); }
     for (let i = 0; i < 4; i++) { const g = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 2 * (FANR + 0.05)), M.grille); g.position.set(-0.11, (i - 1.5) * 0.15, 0); FANG.add(g); }   // a guard grille
     FANG.traverse(q => { if (q.isMesh) { q.castShadow = true; q.userData.noCheck = true; } });
@@ -97,13 +111,18 @@ export async function makeCar78(X, o = {}) { const S = { body: '#1f55b8', trim: 
     k.box(0.9, 0.05, 0.8, M.grille, -1.35, 0.64, 0, { r: 0.01 }); for (let i = 0; i < 9; i++) k.box(0.86, 0.012, 0.012, M.dark, -1.35, 0.668, -0.36 + i * 0.09, { r: 0, cast: false }); }
   else { k.box(0.34, 0.03, 1.02, M.accent, -2.05, 0.92, 0, { r: 0.008, rot: [0, 0, 0.18] }); for (const s of [1, -1]) k.box(0.42, 0.34, 0.02, M.paint, -2.05, 0.84, s * 0.52, { r: 0.005 }); k.box(0.06, 0.4, 0.06, M.dark, -1.98, 0.62, 0, { r: 0.01 }); }
   // ---- wheels (period: narrow fronts, fat rear slicks), yaw groups for steering
-  const W = [];
+  const W = []; let LW = null;
   for (const [x, z, r, w, front] of [[FXW, FYW, FRR, 0.25, true], [RXW, RYW, RRR, 0.42, false]]) for (const s of [-1, 1]) { const yaw = new THREE.Group(); yaw.position.set(x, r, s * z); root.add(yaw); const roll = new THREE.Group(); yaw.add(roll);
-    const kw = makeKit(THREE, roll); kw.cyl(r, r, w, M.tyre, 0, 0, 0, { rot: [Math.PI / 2, 0, 0], seg: 30 }); kw.cyl(r * 0.6, r * 0.6, w + 0.01, M.rim, 0, 0, 0, { rot: [Math.PI / 2, 0, 0], seg: 24 });
+    const kw = makeKit(THREE, roll); { const h = w / 2, P = [[r * 0.6, -h], [r - 0.06, -h], [r - 0.02, -h + 0.02], [r - 0.003, -h + 0.06], [r, -h + 0.09], [r, h - 0.09], [r - 0.003, h - 0.06], [r - 0.02, h - 0.02], [r - 0.06, h], [r * 0.6, h]];
+      kw.lathe(P, M.tyre, 0, 0, 0, { rot: [Math.PI / 2, 0, 0], seg: 36 });
+      const lm = new THREE.MeshBasicMaterial({ map: tyreTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, color: '#d8d4c8' });
+      const lw = new THREE.Mesh(new THREE.CircleGeometry(r * 0.97, 40), lm); LW = lw; lw.position.z = s * (h + 0.002); if (s < 0) lw.rotation.y = Math.PI; mark(lw, { noInk: true, noCheck: true, noContact: true, noFit: true }); roll.add(lw); } kw.cyl(r * 0.6, r * 0.6, w + 0.01, M.rim, 0, 0, 0, { rot: [Math.PI / 2, 0, 0], seg: 24 });
     for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; kw.box(0.04, 0.04, w + 0.02, M.dark, Math.cos(a) * r * 0.42, Math.sin(a) * r * 0.42, 0, { r: 0.005, cast: false }); }   // wheel nuts / spokes: they show the roll
-    roll.traverse(q => { q.userData.noCheck = true; }); W.push({ yaw, roll, r, front, s });
+    roll.traverse(q => { q.userData.noCheck = true; }); W.push({ yaw, roll, r, front, s, lw: LW });
     // suspension arms from the tub to the upright
-    k.tube([[x, r + 0.02, s * 0.32], [x, r + 0.02, s * (z - w / 2)]], 0.015, M.dark, { segs: 3 }); }
+    const ze = s * (z - w / 2 - 0.02), zi = s * 0.3;
+    for (const [dy, rr] of [[-0.07, 0.013], [0.09, 0.012]]) { k.tube([[x + 0.2, r + dy, zi], [x, r + dy * 0.8, ze]], rr, M.dark, { segs: 3 }); k.tube([[x - 0.2, r + dy, zi], [x, r + dy * 0.8, ze]], rr, M.dark, { segs: 3 }); }
+    k.tube([[x, r - 0.06, ze - s * 0.03], [x + 0.05, r + 0.24, zi]], 0.01, M.metal, { segs: 3 }); }
   const blob = shadowBlob(); root.add(blob);
   // ---- stones and grit out of the fan: a pure function of t
   const NS = 46, rs = (() => { let q = 917; return () => (q = (q * 16807) % 2147483647) / 2147483647; })(), SEED = [...Array(NS)].map(() => [rs(), rs(), rs(), rs()]);
@@ -118,13 +137,13 @@ export async function makeCar78(X, o = {}) { const S = { body: '#1f55b8', trim: 
   const ASEED = [...Array(NA)].map(() => [rs(), rs(), rs()]);
   const airflow = (kk, t = 0) => { AIR.visible = kk > 0.01; AM.opacity = 0.9 * kk; if (!AIR.visible) return; ASEED.forEach(([a, b, c], i) => { const u = ((t * 0.9 + a) % 1), under = i % 2 === 0, m = AIRS[i];
     if (under) m.position.set(lerp(1.4, -1.7, u), 0.05 + 0.03 * c, (b - 0.5) * 1.3); else m.position.set(FAN[0] - 0.3 - u * 2.4, FAN[1] + (b - 0.5) * 0.45, (c - 0.5) * 0.5); m.scale.x = 0.4 + Math.sin(Math.PI * u); }); };
-  const spin = (dist, speed) => { for (const w of W) { const rate = Math.abs(speed) / w.r / 30, A = rate > 0.25 ? 0.25 * 30 * (dist / Math.max(0.01, Math.abs(speed))) : dist / w.r; w.roll.rotation.z = -A; } };
+  const spin = (dist, speed) => { for (const w of W) { const rate = Math.abs(speed) / w.r / 30, A = rate > 0.25 ? 0.25 * 30 * (dist / Math.max(0.01, Math.abs(speed))) : dist / w.r; w.roll.rotation.z = -A; if (w.lw) { const o = 1 - clamp((rate - 0.015) / 0.03); w.lw.material.opacity = o; w.lw.visible = o > 0.01; } } };   // the sidewall letters only while the wheel barely turns (turning text strobes)
   let st = 0; const steer = (a = 0) => { st = a; for (const w of W) if (w.front) w.yaw.rotation.y = a; swG.rotation.x = -a * 2.2; };
   const grip = (s, v = new THREE.Vector3()) => swG.localToWorld(v.set(-0.012, 0.03, s * 0.125));
   const U = root.userData; Object.assign(U, { spec: S, seat: new THREE.Vector3(...SEAT), chassis, mats: M, wheels: W, steer, grip, shadow: blob, fanAt: new THREE.Vector3(...FAN), rearAt: new THREE.Vector3(-3.2, 0.4, 0), airflow, stones,
     drive(t, q = {}) { const v = q.speed ?? 0; spin(q.dist ?? 0, v); steer(q.steer ?? 0); const sq = clamp(q.squat ?? 0), sh = (q.shake ?? 0) * 0.004 + Math.min(1, Math.abs(v) / 40) * 0.003;
       chassis.position.y = -0.085 * sq + sh * (Math.sin(t * 47) + Math.sin(t * 31 + 1)); chassis.rotation.z = (q.pitch ?? 0) + sh * 0.5 * Math.sin(t * 23); chassis.rotation.x = -(q.steer ?? 0) * Math.min(1, v / 30) * 0.04;
-      if (BLADES) BLADES.rotation.x = q.fan ?? t * 7.9;   // under 0.27 rad a frame even at full speed: the blades never strobe
+      if (BLADES) { BLADES.rotation.x = q.fan ?? t * 7.9; const bk = Math.max(clamp(((q.fanV ?? 0) - 4) / 14), clamp((Math.abs(v) - 4) / 14)); BLUR.opacity = 0.92 * bk; BLURD.visible = bk > 0.01; BLURD.rotation.x = (q.fan ?? t * 7.9) * 0.1; BLM.opacity = clamp(1 - 1.6 * bk); BLM.depthWrite = bk < 0.3; BLADES.visible = BLM.opacity > 0.02; }   // fast blades would strobe: the blur disc takes over
       M.skirt.emissiveIntensity = 2.2 * clamp(q.skirt ?? 0); GLOW.opacity = 1.0 * clamp(q.skirt ?? 0); GLOW.visible = GLOW.opacity > 0.01; stones(t, q.stones ?? 0); if (q.air !== undefined) airflow(q.air, t); else airflow(0); },
     sitIn(c, t, expr = 'focus', q = {}) { gloves(c, q.gloves); const cam = q.cam || X.cam; root.updateMatrixWorld(true); const yaw = Math.atan2(root.matrixWorld.elements[0], root.matrixWorld.elements[2]) + (q.look || 0), R = c.root, T3 = THREE;
       const p = chassis.localToWorld(new T3.Vector3(SEAT[0] + (q.lean || 0) * 0.5, 0, 0)); R.visible = true; R.position.copy(p); R.rotation.set(0, yaw, 0);
@@ -166,3 +185,36 @@ export function rulebook78(T) { const g = new T.Group(); g.name = 'rulebook78'; 
   const pm = new T.MeshStandardMaterial({ map: page, roughness: 0.8 }); for (const s of [-1, 1]) k.mesh(new T.PlaneGeometry(W - 0.02, D - 0.04), pm, s * W / 2, H * 0.72 + 0.012, 0, { ink: 'none', cast: false, rot: [-Math.PI / 2, 0, 0] });
   const sm = new T.MeshBasicMaterial({ map: stamp, transparent: true, opacity: 0, depthWrite: false }); const st = k.mesh(new T.PlaneGeometry(0.3, 0.15), sm, W / 2, H * 0.72 + 0.016, 0, { ink: 'none', cast: false, rot: [-Math.PI / 2, 0, 0.2] });
   g.traverse(q => { q.userData.noCheck = true; }); g.userData.cls = 'paper'; g.userData.set = ({ stamp: sk = 0 } = {}) => { sm.opacity = clamp(sk); st.scale.setScalar(1 + 0.6 * (1 - ss(0, 1, sk))); }; g.userData.set({}); return g; }
+
+// ---------- pit dressing (082 v2): layered detail at every distance round the hero box / garage ----------
+// pitdress78(T, items) -> Group in the pits1998 set's own coordinates (add it to the set). items: [[kind, x, y, z, ry]] with kind
+// 'tyres' (a stack of 4 slicks with invented sidewall letters), 'cart' (a red tool cart with drawers and tools), 'fuel' (a fuel rig:
+// tall drum on a trolley with a hose), 'jack' (a trolley jack), 'bottle' (an air bottle on a stand), 'bench' (a low parts bench with
+// a gearbox on it), 'boards' (a pit board leaning on a stand).
+export function pitdress78(T, items) { const g = new T.Group(); g.name = 'pitdress78'; const k = makeKit(T, g);
+  const red = phys('#d42a22'), dk = std('#24232b'), tyre = std('#222129', { roughness: 0.9 }), chrome = phys('#c8ccd4', { metalness: 0.7, roughness: 0.25 }), yel = phys('#f2c21a'), wood = std('#8a6238'), grey = phys('#7a7e88', { metalness: 0.5, roughness: 0.4 });
+  const tl = new T.MeshBasicMaterial({ map: tyreTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, color: '#d8d4c8' });
+  for (const [kind, x, y, z, ry = 0] of items) { const q = k.group(x, y, z, ry, g), kq = makeKit(T, q);
+    if (kind === 'tyres') for (let i = 0; i < 4; i++) { const r = 0.33, w = 0.38, h = w / 2, yy = h + i * (w + 0.005), P = [[r * 0.55, -h], [r - 0.06, -h], [r - 0.02, -h + 0.02], [r, -h + 0.08], [r, h - 0.08], [r - 0.02, h - 0.02], [r - 0.06, h], [r * 0.55, h]];
+      kq.lathe(P, tyre, 0, yy, 0, { seg: 32 }); const d = new T.Mesh(new T.CircleGeometry(r * 0.97, 36), tl); d.rotation.x = -Math.PI / 2; d.position.y = yy + h + 0.002; d.rotation.z = i * 0.9; d.userData.noInk = true; q.add(d); }
+    else if (kind === 'cart') { kq.box(0.7, 0.8, 0.45, red, 0, 0.5, 0, { r: 0.02 }); for (let i = 0; i < 5; i++) kq.box(0.66, 0.012, 0.01, dk, 0, 0.2 + i * 0.15, 0.228, { r: 0, cast: false }); for (let i = 0; i < 5; i++) kq.box(0.14, 0.02, 0.02, chrome, 0, 0.27 + i * 0.15, 0.24, { r: 0.006 });
+      kq.box(0.74, 0.03, 0.49, dk, 0, 0.915, 0, { r: 0.008 }); for (const [sx, sz] of [[-0.3, -0.18], [0.3, -0.18], [-0.3, 0.18], [0.3, 0.18]]) kq.cyl(0.045, 0.045, 0.04, dk, sx, 0.045, sz, { rot: [Math.PI / 2, 0, 0] });
+      kq.box(0.26, 0.03, 0.05, chrome, -0.12, 0.95, 0.05, { r: 0.01, rot: [0, 0.4, 0] }); kq.box(0.22, 0.025, 0.04, yel, 0.15, 0.945, -0.06, { r: 0.01, rot: [0, -0.3, 0] }); kq.tube([[-0.38, 0.7, -0.2], [-0.45, 0.85, -0.2], [-0.45, 0.85, 0.2], [-0.38, 0.7, 0.2]], 0.012, chrome, { segs: 10 }); }
+    else if (kind === 'fuel') { kq.cyl(0.26, 0.26, 1.2, grey, 0, 0.75, 0, { seg: 28 }); kq.cyl(0.27, 0.27, 0.04, red, 0, 1.0, 0, { seg: 28 }); kq.cyl(0.27, 0.27, 0.04, red, 0, 0.5, 0, { seg: 28 }); kq.cyl(0.08, 0.08, 0.08, dk, 0, 1.38, 0);
+      kq.box(0.7, 0.05, 0.6, dk, 0, 0.12, 0, { r: 0.01 }); for (const sx of [-0.28, 0.28]) kq.cyl(0.07, 0.07, 0.05, dk, sx, 0.07, 0.3, { rot: [Math.PI / 2, 0, 0] }); kq.tube([[0, 1.38, 0], [0.2, 1.55, 0.1], [0.45, 1.2, 0.2], [0.5, 0.5, 0.25], [0.35, 0.2, 0.32]], 0.03, dk, { segs: 24 }); }
+    else if (kind === 'jack') { kq.box(0.7, 0.08, 0.26, red, 0, 0.1, 0, { r: 0.02 }); kq.tube([[-0.35, 0.14, 0], [-0.8, 0.75, 0]], 0.02, chrome, { segs: 4 }); kq.box(0.08, 0.04, 0.3, dk, -0.82, 0.77, 0, { r: 0.01 }); for (const sz of [-0.11, 0.11]) kq.cyl(0.05, 0.05, 0.04, dk, 0.28, 0.05, sz, { rot: [Math.PI / 2, 0, 0] }); }
+    else if (kind === 'bottle') { kq.cyl(0.11, 0.11, 1.1, phys('#2a5ad0'), 0, 0.65, 0, { seg: 20 }); kq.sph(0.11, phys('#2a5ad0'), 0, 1.2, 0); kq.cyl(0.03, 0.03, 0.1, chrome, 0, 1.33, 0); kq.box(0.3, 0.06, 0.3, dk, 0, 0.05, 0, { r: 0.01 }); kq.tube([[0, 1.35, 0], [0.15, 1.2, 0.1], [0.2, 0.3, 0.15], [0.05, 0.05, 0.3]], 0.015, dk, { segs: 16 }); }
+    else if (kind === 'bench') { kq.box(1.2, 0.05, 0.6, wood, 0, 0.75, 0, { r: 0.01 }); for (const [sx, sz] of [[-0.55, -0.25], [0.55, -0.25], [-0.55, 0.25], [0.55, 0.25]]) kq.box(0.05, 0.75, 0.05, dk, sx, 0.375, sz, { r: 0.005 });
+      kq.box(0.45, 0.3, 0.32, grey, -0.15, 0.93, 0, { r: 0.04 }); kq.cyl(0.08, 0.08, 0.2, grey, 0.15, 0.9, 0, { rot: [0, 0, Math.PI / 2] }); kq.box(0.3, 0.02, 0.2, chrome, 0.35, 0.79, 0.1, { r: 0.005 }); }
+    else if (kind === 'boards') { kq.box(0.05, 1.3, 0.05, dk, 0, 0.65, 0, { r: 0.01 }); kq.box(0.6, 0.45, 0.03, dk, 0, 1.1, 0.04, { r: 0.01 }); kq.box(0.5, 0.1, 0.01, yel, 0, 1.22, 0.06, { r: 0 }); kq.box(0.5, 0.1, 0.01, phys('#f4f1e6'), 0, 1.06, 0.06, { r: 0 }); kq.box(0.5, 0.06, 0.01, yel, 0, 0.94, 0.06, { r: 0 }); } }
+  g.traverse(q => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; q.userData.noCheck = true; } }); g.userData.cls = 'paint'; return g; }
+
+// loose papers on the pit floor that the fan blows away: papers78(T, n) -> Group; userData.set(t, origin (Vector3, world), dir (Vector3, unit,
+// the way the fan blows), blows [times]) : each blip lifts them, they tumble away along dir and settle (a pure function of t).
+export function papers78(T, n = 6) { const g = new T.Group(); g.name = 'papers78'; const tex = canv(128, 180, (x, w, h) => { x.fillStyle = '#f4efe2'; x.fillRect(0, 0, w, h); x.fillStyle = '#9a948a'; for (let i = 0; i < 9; i++) x.fillRect(14, 18 + i * 17, w - 28 - (i % 3) * 18, 5); });
+  const m = new T.MeshStandardMaterial({ map: tex, roughness: 0.85, side: T.DoubleSide }); let q = 411; const rr = () => (q = (q * 16807) % 2147483647) / 2147483647;
+  const P = [...Array(n)].map(() => { const s = new T.Mesh(new T.PlaneGeometry(0.21, 0.297), m); s.userData.noInk = s.userData.noCheck = s.userData.noContact = s.userData.noFit = true; s.castShadow = true; g.add(s); return { s, a: rr(), b: rr(), c: rr(), d: rr() }; });
+  g.userData.set = (t, o, dir, blows = []) => { const side = new T.Vector3(-dir.z, 0, dir.x);
+    P.forEach(({ s, a, b, c, d }, i) => { let dist = 0, lift = 0, spin = 0; for (const T0 of blows) { const u = t - T0 - 0.05 - 0.08 * a; if (u <= 0) continue; const k = 1 - Math.exp(-u / 0.55); dist += (0.7 + 0.8 * b) * k; lift = Math.max(lift, (0.5 + 0.6 * c) * Math.sin(Math.PI * Math.min(1, u / (0.9 + 0.4 * d))) * (u < 0.9 + 0.4 * d ? 1 : 0)); spin += (3 + 5 * d) * k; }
+      const p = o.clone().addScaledVector(dir, (a - 0.5) * 0.5 + dist).addScaledVector(side, (b - 0.5) * 0.9 + 0.25 * Math.sin(spin * 0.5)); p.y = 0.004 + 0.001 * i + lift; s.position.copy(p);
+      s.rotation.set(-Math.PI / 2 + (lift > 0.01 ? Math.sin(spin) * 1.1 : 0), (a - 0.5) * 3 + spin * 0.6, lift > 0.01 ? Math.cos(spin * 0.8) * 0.7 : 0); }); g.updateMatrixWorld(true); }; return g; }

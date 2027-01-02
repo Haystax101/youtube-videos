@@ -49,7 +49,12 @@ const OFF = mk(BR.officialSpec(0), 'official');
 const BOSSES = [1, 2, 3].map(i => mk(F78.rivalSpec78(i), 'rboss' + i));
 const MAN = mk({ bean: true, seed: 7861, hat: 'none', hair: '#8a5a2a', hairStyle: 'side', brows: 'thick', tache: true, tacheC: '#6a3a1a', costume: { base: '#e8b83a', collar: '#8a3a1a', trousers: '#5a4636', seed: 7861 }, sleeve: '#e8b83a', legC: '#5a4636', shoe: '#2a1a14' }, 'man');
 const EXTRA = [0, 1].map(i => mk(F78.driverSpec78({ color: i ? '#e07a1c' : '#c8281e', trim: '#f4f1e6', rest: { seed: 7870 + i } }), 'drv' + i));   // drivers of the red and orange cars
-const ALL = [LAUDA, BOSS, RIVAL, RED, ...MECH, OFF, ...BOSSES, MAN, ...EXTRA];
+const BGC = [3, 4].map(i => mk(F78.mechSpec78(i), 'bgmech' + i));   // background crew walking in the neighbouring garages (life at every distance)
+const ALL = [LAUDA, BOSS, RIVAL, RED, ...MECH, OFF, ...BOSSES, MAN, ...EXTRA, ...BGC];
+// layered pit dressing round the hero box and inside the garages (tyre stacks, tool carts, fuel rigs, jacks, air bottles, a parts bench, pit boards)
+if (!PITS.getObjectByName('pitdress78')) PITS.add(F78.pitdress78(THREE, [['tyres', 8.9, 0, 11.8], ['tyres', 15.2, 0, 11.9], ['cart', 14.2, 0, 11.95, 0], ['fuel', 16.3, 0, 11.6], ['bottle', 8.2, 0, 11.9],
+  ['tyres', 2.9, 0, 11.8], ['cart', 4.6, 0, 12.2, 0.3], ['jack', 7.3, 0, 12.4, 1.2], ['tyres', 21.0, 0, 11.8], ['fuel', 19.8, 0, 12.2], ['boards', 17.6, 0, 11.5, 0], ['tyres', 22.0, 0, 12.0],
+  ['bench', 14.7, 0.03, 17.3, -1.57], ['tyres', 9.6, 0.03, 17.3], ['cart', 14.6, 0.03, 16.3, -1.57], ['bottle', 9.4, 0.03, 13.0], ['tyres', 0.4, 0, 11.9], ['cart', -2.3, 0, 12.1, -0.2], ['fuel', -4.0, 0, 11.7]]));
 
 // ---------------------------------------------------------------- cars and props
 const carOf = async (o) => { const g = await F78.makeCar78(X, o); g.traverse(q => { if (q.isMesh) q.userData.noFit = true; }); return X.addProp(g); };
@@ -61,16 +66,20 @@ const CARS = [CAR, GREEN, REDC, ORNG];
 const P_ = (o) => { o.traverse(q => (q.userData.noCheck = true)); return X.addProp(o); };
 const HELM = P_(F78.makeHelmet78(X, '#f2ecd8', { trim: '#1f55b8', accent: '#ffc21f' })), HELMG = P_(F78.makeHelmet78(X, '#1e7a3e', { trim: '#f4f1e6' })), HELMR = P_(F78.makeHelmet78(X, '#c8281e', { trim: '#f4f1e6' })), HELMO = P_(F78.makeHelmet78(X, '#e07a1c', { trim: '#1a1a1e' }));
 const HELMH = P_(F78.makeHelmet78(X, '#f2ecd8', { trim: '#1f55b8', accent: '#ffc21f' }));   // Lauda's helmet in his hand (round rest shape)
+const PAP = P_(F78.papers78(THREE, 6));
 const VAC = P_(F78.vacuum78(THREE)), RUG = P_(F78.rug78(THREE)), BOOK = P_(F78.rulebook78(THREE));
 const TROPHY = P_(BR.trophy(THREE, 0)), CLIP = P_(BR.papers(THREE));
-const MYPROPS = [HELM, HELMG, HELMR, HELMO, HELMH, VAC, RUG, BOOK, TROPHY, CLIP];
+const MYPROPS = [HELM, HELMG, HELMR, HELMO, HELMH, VAC, RUG, BOOK, TROPHY, CLIP, PAP];
 X.INSIDE = X.INSIDE || [];
 
 const reset = () => { for (const c of ALL) { c.setTalk(null); c.turn = null; c.root.rotation.set(0, 0, 0, 'XYZ'); c.body.rotation.set(0, 0, 0); c.body.position.set(0, 0, 0); c.head.rotation.set(0, 0, 0); }
   for (const p of MYPROPS) { p.rotation.set(0, 0, 0); p.scale.setScalar(1); }
   for (const g of CARS) { g.rotation.set(0, 0, 0); g.userData.steer(0); }
   HELMH.userData.rest(); HELMG.userData.rest(); RUG.userData.pull(0); BOOK.userData.set({}); PITS.userData.setLights(0); PITS.userData.marshalFlag(null); };
-const shot = (t0, env, camf, act_, opts) => shot0(t0, env, camf, (u, t) => { reset(); return act_(u, t); }, opts);
+const bgLoop = (c, a, b, per, ph, t, ex) => { const q = (t + ph * per) / per, n = Math.floor(q), f = q - n, go = n % 2 === 0, t0 = t - f * per, p0 = go ? a : b, p1 = go ? b : a, d = p1.clone().sub(p0);
+  c.walkTo(cam, p0, p1, t, t0 + 0.15 * per, t0 + 0.92 * per, Math.atan2(-d.x, -d.z), 'idle', E(ex), t, { ry0: Math.atan2(d.x, d.z) }); carry(c, t, (qq) => { const k = ease(t0 + 0.15 * per, t0 + 0.92 * per, qq); return { x: lerp(p0.x, p1.x, k), z: lerp(p0.z, p1.z, k) }; }); };
+const bg = (t) => { bgLoop(BGC[0], pw(3.6, 0, 11.1), pw(7.0, 0, 11.1), 3.4, 0.2, t, 'focus'); bgLoop(BGC[1], pw(18.0, 0, 11.1), pw(21.0, 0, 11.1), 3.0, 0.7, t, 'happy'); };
+const shot = (t0, env, camf, act_, opts) => shot0(t0, env, camf, (u, t) => { reset(); const r = act_(u, t); if (env === 'swe') bg(t); return r; }, opts);
 const camT = (t0, fn, type = 'ms') => { const f = (s) => { const c = fn(t0 + s); c.fov = c.fov ?? 40; return c; }; f.sec = true; f.type = type; return f; };
 const O = (o = {}) => ({ dofType: 'ms', noDutch: true, noFit: true, live: 0, ...o });
 const dolly = (W, t, ta, tb, pa, pb, la, lb, fov = 40) => { const k = ease(ta, tb, t) * 0.6 + lin(ta, tb, t) * 0.4; return { p: W(lerp(pa[0], pb[0], k), lerp(pa[1], pb[1], k), lerp(pa[2], pb[2], k)), l: W(lerp(la[0], lb[0], k), lerp(la[1], lb[1], k), lerp(la[2], lb[2], k)), fov }; };
@@ -93,7 +102,8 @@ const cl = (g, x, y, z) => { g.updateMatrixWorld(true); return g.localToWorld(V(
 const B = PM.heroBox, BW = (x, y, z) => pw(B.x + x, y, B.z + z);   // around the hero box (car nose +x, so car space = set space offset by B)
 // the fan car's squat: 0 up, 1 sucked down; every blip drops it through a damped spring (late start, overshoot, settle)
 const squatK = (t, blips, hold = 0.55) => spring((q) => blips.reduce((a, T) => Math.max(a, q >= T && q < T + hold ? 1 : 0), 0), t, { f: 2.2, z: 0.35 });
-const fanSpin = (t, blips, base = 1.4) => { let a = base * t; for (const T of blips) { const s = Math.max(0, t - T); a += 6.5 * Math.min(s, 0.6) + 3.2 * Math.max(0, Math.min(s, 1.6) - 0.6); } return a; };   // spins up on a blip, coasts down
+const fanSpin = (t, blips, base = 1.4) => { let a = base * t; for (const T of blips) { const s = Math.max(0, t - T); a += 18 * Math.min(s, 0.6) + 14 * Math.max(0, Math.min(s, 1.6) - 0.6); } return a; };
+const fanVel = (t, blips, base = 1.4) => (fanSpin(t + 0.02, blips, base) - fanSpin(t - 0.02, blips, base)) / 0.04;   // spins up on a blip, coasts down
 
 // ================================================================ [0] THE HOOK: the driver blips, the fan howls, the car sucks itself down
 const T_GIANT = wt(0, 'giant', 0.28), T_SUCKED = wt(0, 'sucked', 0.45), T_THIS = wt(0, 'This', 0.66), T_WON0 = wt(0, 'won', 0.8), T_HALF = wt(0, 'half', 0.86);
@@ -101,9 +111,9 @@ const CHIPS = [];
 { const BL = [0.22, T_SUCKED - 0.05, T_SUCKED + 0.75];
   // A0a FRAME 1 (ONE person, one object, action by 0.5 s): low at the rear quarter; the driver blips at 0.22 s, the fan spins up and the car drops
   shot(0, 'swe', camT(0, (t) => { const c = dolly(BW, t, 0, T_THIS, [-5.0, 1.4, -3.4], [-4.6, 1.35, -3.1], [-1.1, 0.68, -0.1], [-1.05, 0.68, -0.1], 52); return snap(c, t, T_GIANT, 4); }), (u, t) => {
-    const sq = squatK(t, BL); drive(CAR, LAUDA, HELM, t, BW(0, 0, 0), { squat: sq, fan: fanSpin(t, BL), shake: sq, ex: [[-9, 'grin'], [0.2, 'focus'], [0.5, 'laugh'], [T_SUCKED, 'grin']], sit: { look: 1.0 + 0.15 * ease(0.6, 0.9, t) } });
+    PAP.visible = true; PAP.userData.set(t, BW(-2.7, 0, -0.2), V(-1, 0, -0.25).normalize(), BL); const sq = squatK(t, BL); drive(CAR, LAUDA, HELM, t, BW(0, 0, 0), { squat: sq, fan: fanSpin(t, BL), fanV: fanVel(t, BL), shake: sq, ex: [[-9, 'grin'], [0.2, 'focus'], [0.5, 'laugh'], [T_SUCKED, 'grin']], sit: { look: 1.0 + 0.15 * ease(0.6, 0.9, t) } });
     for (let i = 0; i < 2; i++) { const p = BW(-2.9 + i * 0.9, 0, 1.6 + 0.5 * i); stand(MECH[i], p, fc(p), [[-9, 'focus'], [0.35 + 0.1 * i, 'shock'], [1.2, 'surprised'], [T_SUCKED + 0.2, 'shock']], t, { fwd: -0.12 * act(t, 0.32 + 0.08 * i, 0, 1, { settle: 0.5 }), still: true }); } },
-    O({ place: 'swe78', half: 5, focusOn: LAUDA, crowd: 0.4, kicks: [[0.3, 3], [T_SUCKED, 3], [T_SUCKED + 0.8, 2]] }));
+    O({ place: 'swe78', half: 5, focusOn: LAUDA, crowd: 0.4, kicks: [[0.3, 3], [T_SUCKED, 3]] }));
   fx(0.34, 'dust', () => BW(-1.0, 0.08, -0.95), 0.75); fx(0.36, 'dust', () => BW(0.6, 0.06, -0.95), 0.6); fx(T_SUCKED + 0.08, 'dust', () => BW(-0.4, 0.08, -0.95), 0.75); fx(T_SUCKED + 0.86, 'dust', () => BW(0.3, 0.08, -0.95), 0.6);
   // A0b: on the track, flat out: low beside the pit wall as the fan car blasts past the chequered flag, grit spraying out of the fan
   const x0b = (t) => -34 + 38 * (t - T_THIS);
@@ -123,11 +133,11 @@ const pushX = track([[PUSH0, -7.0], [PUSH1, -6.96, EZ.in], [PUSH1 + 0.6, -5.6, E
 const carPushX = (t) => pushX(t) + 0.03 * ring(t, STOP, 2.2, 0.25);
 { // A1a (crossfade, chip SWEDEN 1978): medium from the pit lane: the mechanics lean on the back of the car, strain, then it rolls; push to the fan on 'fan'
   const pushers = (t) => { const x = carPushX(t), D = V(1, 0, 0), S = V(0, 0, 1), s = Math.max(0, x + 7.0), q = ease(STOP - 0.3, STOP + 0.4, t), tr = strain(t, PUSH0, PUSH1 + 0.2, 0.02);
-    [[0, -2.0, -0.32, PI / 2], [1, -2.0, 0.36, PI / 2], [2, -0.15, 1.05, Math.PI]].forEach(([i, cx, cz, ry]) => { const c = MECH[i], back = Math.abs(ry - PI / 2) < 0.01;
+    [[0, -2.0, -0.4, PI / 2], [1, -2.0, 0.44, PI / 2], [2, -0.15, 1.05, Math.PI]].forEach(([i, cx, cz, ry]) => { const c = MECH[i], back = Math.abs(ry - PI / 2) < 0.01;
       const hands = back ? [BW(x + cx + 0.05, 0.5, cz - 0.12), BW(x + cx + 0.05, 0.52, cz + 0.12)] : [BW(x + cx + 0.05, 0.38, 0.82), BW(x + cx + 0.4, 0.38, 0.82)];
       const at = back ? BW(x + cx - 0.55, 0, cz) : BW(x + cx + 0.2, 0, cz), feet = back ? stepFeet(BW(-7.0 + cx - 0.62, 0, cz), D, S, s, 0.55) : stepFeet(BW(-7.0 + cx + 0.2, 0, cz + 0.05), D, D.clone().set(0, 0, 0), s, 0.55).map((f, j) => f.add(V(j ? 0.13 : -0.13, 0, 0)));
       H(c).pose(cam, t, [[-9, 'focus'], [PUSH0 + 0.05, 'pain'], [PUSH1 + 0.3, 'grin'], [STOP + 0.2, 'happy']], { at, ry, fwd: lerp(back ? 0.5 : 0.25, 0.05, q) + tr, dy: -0.06 * (1 - q), nod: 0.15 * (1 - q), feet: q > 0.9 ? null : feet, hands: q > 0.6 ? [null, null] : hands }); }); };
-  shot(T_IN, 'swe', camT(T_IN, (t) => { const k = ease(T_FAN1 - 0.1, T_TAIL + 0.1, t), x = carPushX(t); const a = { p: BW(x + 2.0, 1.25, -5.2), l: BW(x - 0.6, 0.6, 0), fov: 44 }, b = { p: BW(x - 3.6, 0.95, -2.4), l: BW(x - 1.9, 0.5, 0), fov: 40 };
+  shot(T_IN, 'swe', camT(T_IN, (t) => { const k = ease(T_FAN1 - 0.1, T_TAIL + 0.1, t), x = carPushX(t); const a = { p: BW(x + 2.0, 1.25, -4.5), l: BW(x - 0.6, 0.6, 0), fov: 46 }, b = { p: BW(x - 3.6, 0.95, -2.4), l: BW(x - 1.9, 0.5, 0), fov: 40 };
     return { p: a.p.clone().lerp(b.p, k), l: a.l.clone().lerp(b.l, k), fov: lerp(a.fov, b.fov, k) }; }), (u, t) => {
     const x = carPushX(t); drive(CAR, LAUDA, HELM, t, BW(x, 0, 0), { dist: x + 7, speed: 1.5, fan: 0.6 * t, ex: [[-9, 'happy'], [T_FAN1, 'grin']], sit: { look: 0.5 } }); pushers(t);
     stand(BOSS, BW(1.2, 0, -1.9), fc(BW(1.2, 0, -1.9)), [[-9, 'smug'], [T_HUGE, 'scheme']], t, { pose: 'hips' }); },
@@ -159,7 +169,7 @@ const LP = BW(0.12, 0, -1.02);
   // A2b: very low at the sidepod: every blip sucks the car down onto the ground; the mechanics jump back
   const BL2 = [T_REVVED - 0.05, T_SQUAT - 0.05];
   shot(T_BUT2, 'swe', camT(T_BUT2, (t) => dolly(BW, t, T_BUT2, T_SO2, [0.6, 0.34, -3.0], [0.1, 0.36, -2.8], [-0.4, 0.34, 0], [-0.5, 0.34, 0], 42)), (u, t) => {
-    const sq = squatK(t, BL2, 0.7); drive(CAR, LAUDA, HELM, t, BW(0, 0, 0), { squat: sq, fan: fanSpin(t, BL2), shake: sq, ex: [[-9, 'focus'], [T_REVVED, 'laugh'], [T_SQUAT, 'grin']], sit: { look: 0.6 } });
+    PAP.visible = true; PAP.userData.set(t, BW(-2.9, 0, -0.5), V(-1, 0, 0), BL2); const sq = squatK(t, BL2, 0.7); drive(CAR, LAUDA, HELM, t, BW(0, 0, 0), { squat: sq, fan: fanSpin(t, BL2), fanV: fanVel(t, BL2), shake: sq, ex: [[-9, 'focus'], [T_REVVED, 'laugh'], [T_SQUAT, 'grin']], sit: { look: 0.6 } });
     [[0, -2.2, -1.3, 0], [1, 1.5, -1.5, 0.12]].forEach(([i, x, z, dl]) => { const j = act(t, BL2[0] + 0.1 + dl, 0, 1, { settle: 0.45 }), j2 = act(t, BL2[1] + 0.1 + dl, 0, 1, { settle: 0.45 });
       const p = BW(x - 0.25 * (j + j2) * Math.sign(x), 0, z - 0.2 * (j + j2)); stand(MECH[i], p, fc(p), [[-9, 'focus'], [BL2[0] + 0.12, 'shock'], [BL2[0] + 0.8, 'surprised'], [BL2[1] + 0.12, 'shock']], t, { fwd: -0.18 * Math.max(j, j2), still: true }); }); },
     O({ place: 'swe78', half: 4, focusOn: LAUDA, crowd: 0.35, kicks: BL2.map(T => [T + 0.08, 3]) }));
@@ -174,9 +184,9 @@ const LP = BW(0.12, 0, -1.02);
     O({ place: 'swe78', half: 5, focusOn: BOSS, crowd: 0.35 }));
   // A2d: close over the cockpit: the boss jabs his finger: "Don't rev the engine in the pits!"; the driver shrinks and nods
   shot(T_DONT - 0.12, 'swe', camT(T_DONT - 0.12, (t) => snap(dolly(BW, t, T_DONT - 0.12, TB(3), [2.5, 1.5, -2.9], [2.3, 1.45, -2.65], [0.15, 1.1, -0.75], [0.15, 1.1, -0.75], 40), t, T_PITS, 4)), (u, t) => {
-    drive(CAR, LAUDA, HELM, t, BW(0, 0, 0), { fan: 0.6 * t, ex: [[-9, 'worried'], [T_PITS, 'sad']], sit: { look: 0.75, lean: -0.08 * ease(T_DONT, T_DONT + 0.3, t) } });
+    drive(CAR, LAUDA, HELM, t, BW(0, 0, 0), { fan: 0.6 * t, ex: [[-9, 'worried'], [T_DONT + 0.25, 'shock'], [wt(2, 'engine', 0.88, 2), 'worried'], [T_PITS, 'sad'], [T_PITS + 0.4, 'resigned']], sit: { look: 0.75, lean: -0.08 * ease(T_DONT, T_DONT + 0.3, t) } });
     const jab = [T_DONT + 0.05, wt(2, 'engine', 0.88, 2), T_PITS].reduce((a, T) => a + act(t, T, 0, 1, { wind: 0.2, settle: 0.25 }) * (t < T + 0.5 ? 1 : 0), 0), k = clamp(jab);
-    BOSS.setTalk(X.talk('boss')); H(BOSS).pose(cam, t, 'angry', { pose: 'point', at: LP, ry: PI * 0.92, fwd: 0.4 + 0.08 * k, dy: -0.04, nod: 0.12 + 0.06 * k, tilt: 0.04 * Math.sin(t * 7), feet: [LP.clone().add(V(-0.14, 0, -0.04)), LP.clone().add(V(0.16, 0, 0.02))], hands: [BW(0.05, 0.58, -0.4), BW(0.1 + 0.08 * k, 1.05 - 0.08 * k, -0.62)] }); },
+    BOSS.setTalk(X.talk('boss')); H(BOSS).pose(cam, t, [[-9, 'stern'], [T_DONT, 'angry'], [T_PITS + 0.35, 'stern']], { pose: 'point', at: LP, ry: PI * 0.92, fwd: 0.4 + 0.08 * k, dy: -0.04, nod: 0.12 + 0.06 * k, tilt: 0.04 * Math.sin(t * 7), feet: [LP.clone().add(V(-0.14, 0, -0.04)), LP.clone().add(V(0.16, 0, 0.02))], hands: [BW(0.05, 0.58, -0.4), BW(0.1 + 0.08 * k, 1.05 - 0.08 * k, -0.62)] }); },
     O({ place: 'swe78', half: 3, focusOn: BOSS, crowd: 0.35 }));
 }
 
@@ -189,18 +199,18 @@ const VX = 34;
   shot(T_THEN3, 'swe', camT(T_THEN3, (t) => dolly(pw, t, T_THEN3, T_NIKI, [-2.0, 0.6, -3.0], [-2.6, 0.62, -3.1], [-9.0, 0.7, -2.6], [-7.0, 0.7, -2.6], 44)), (u, t) => {
     PITS.userData.setLights(t < T_BEGAN - 0.5 ? 3 : t < T_BEGAN ? 5 : 0); GRID.forEach(([g, c, h, x, z], i) => { const d = gx(t, i); drive(g, c, h, t, pw(x + d, 0, z), { speed: 15 * Math.max(0, t - T_BEGAN), dist: d, squat: g === CAR ? 0.6 : 0, shake: 0.8, ex: [[-9, 'focus'], [T_BEGAN, 'angry']] }); }); },
     O({ place: 'swe78', half: 10, focusOn: LAUDA, crowd: 0.9, kicks: [[T_BEGAN + 0.05, 2]] }));
-  fx(T_BEGAN + 0.08, 'smoke', () => pw(-9.4, 0.3, -1.2), 0.9); fx(T_BEGAN + 0.15, 'smoke', () => pw(-9.8, 0.3, -5.0), 0.8);
+  fx(T_BEGAN + 0.08, 'smoke', () => pw(-9.4, 0.3, -1.2), 0.9); fx(T_BEGAN + 0.15, 'smoke', () => pw(-9.8, 0.3, -5.0), 0.8); fx(T_BEGAN + 0.2, 'smoke', () => pw(-17.4, 0.3, -1.4), 0.8); fx(T_BEGAN + 0.26, 'smoke', () => pw(-17.8, 0.3, -5.2), 0.8); fx(T_BEGAN + 0.1, 'dust', () => pw(-9.6, 0.1, -3.2), 0.9);
   // A3b: tracking low alongside: the green leader wobbles, the fan car sits right behind, flat on the road
-  const xb = (t) => -60 + VX * (t - T_NIKI);
+  const xb = (t) => 6 + 14 * (t - T_NIKI);   // past the finish line (no grid slots), the camera at 14 m/s: the ground never pops between frames
   shot(T_NIKI, 'swe', camT(T_NIKI, (t) => { const x = xb(t); return { p: pw(x + 2.2, 0.55, 2.2 - 0.4 * lin(T_NIKI, T_SWEPT, t)), l: pw(x + 0.6, 0.6, -2.2), fov: 44 }; }), (u, t) => {
     const x = xb(t), wob = 0.12 * Math.sin(t * 6.3), gl = ease(T_GLUED - 0.1, T_GLUED + 0.3, t);
-    drive(GREEN, RIVAL, HELMG, t, pw(x + 4.6, 0, -2.2 + wob), { ry: -0.05 * Math.cos(t * 6.3), speed: VX, dist: x, steer: 0.1 * Math.cos(t * 6.3), shake: 1, ex: 'angry' });
-    drive(CAR, LAUDA, HELM, t, pw(x, 0, -2.0), { speed: VX, dist: x, squat: 0.85 + 0.15 * gl, ex: [[-9, 'focus'], [T_GLUED, 'grin']] }); },
+    drive(GREEN, RIVAL, HELMG, t, pw(x + 4.6, 0, -2.2 + wob), { ry: -0.05 * Math.cos(t * 6.3), speed: VX, dist: VX * t, steer: 0.1 * Math.cos(t * 6.3), shake: 1, ex: 'angry' });
+    drive(CAR, LAUDA, HELM, t, pw(x, 0, -2.0), { speed: VX, dist: VX * t, squat: 0.85 + 0.15 * gl, ex: [[-9, 'focus'], [T_GLUED, 'grin']] }); },
     O({ place: 'swe78', half: 8, focusOn: LAUDA, crowd: 0.8 }));
   // A3c: the camera holds by the wall as the fan car pulls out and sweeps past the leader
   const xc = (t) => -14 + VX * (t - T_SWEPT);
   shot(T_SWEPT - 0.12, 'swe', camT(T_SWEPT - 0.12, (t) => ({ p: pw(-6 + 2 * lin(T_SWEPT, TB(4), t), 0.55, 1.2), l: pw(clamp(xc(t) + 2, -16, 6), 0.6, -3.2), fov: 44 })), (u, t) => {
-    const x = xc(t), k = ease(T_SWEPT - 0.1, T_SWEPT + 0.5, t); drive(GREEN, RIVAL, HELMG, t, pw(x + 4.5 - 7.0 * k, 0, -2.2), { speed: VX - 6 * k, dist: x, shake: 1, ex: [[-9, 'angry'], [T_SWEPT + 0.35, 'shock']] });
+    const x = xc(t), k = ease(T_SWEPT - 0.1, T_SWEPT + 0.5, t); drive(GREEN, RIVAL, HELMG, t, pw(x + 4.5 - 7.0 * k, 0, -2.2), { speed: VX - 6 * k, dist: x, shake: 1, ex: [[-9, 'angry'], [T_SWEPT + 0.35, 'shock'], [T_SWEPT + 0.75, 'angry'], [T_SWEPT + 1.15, 'pain']] });
     drive(CAR, LAUDA, HELM, t, pw(x, 0, lerp(-2.2, -5.2, ease(T_SWEPT - 0.15, T_SWEPT + 0.2, t))), { ry: 0.12 * Math.sin(PI * lin(T_SWEPT - 0.15, T_SWEPT + 0.3, t)), speed: VX, dist: x, squat: 1, stones: 0.7, ex: 'laugh' }); },
     O({ place: 'swe78', half: 10, focusOn: LAUDA, crowd: 0.9 }));
 }
@@ -211,16 +221,16 @@ const T_DRIVERS = TB(4) - 0.04, T_SPRAY = wt(4, 'spraying', 0.35), T_STONES = wt
   const vx = 30, xa = (t) => -40 + vx * (t - T_DRIVERS);
   shot(T_DRIVERS, 'swe', camT(T_DRIVERS, (t) => { const x = xa(t); return { p: pw(x - 7.5, 1.0, -0.8), l: pw(x - 1.5, 0.55, -2.6), fov: 42 }; }), (u, t) => {
     const x = xa(t); drive(CAR, LAUDA, HELM, t, pw(x, 0, -2.6), { speed: vx, dist: x, squat: 1, stones: 1, ex: 'grin' });
-    const duck = ease(T_SPRAY - 0.2, T_SPRAY + 0.1, t); drive(REDC, RED, HELMR, t, pw(x - 4.2, 0, -2.5 + 0.1 * Math.sin(t * 5)), { speed: vx, dist: x, shake: 1, ex: [[-9, 'angry'], [T_SPRAY, 'shock'], [T_STONES, 'pain']], sit: { lean: -0.25 * duck, hl: duck > 0.5 ? [-0.3, 1.75, 0.35] : undefined } }); },
+    const duck = ease(T_SPRAY - 0.2, T_SPRAY + 0.1, t); drive(REDC, RED, HELMR, t, pw(x - 4.2, 0, -2.5 + 0.1 * Math.sin(t * 5)), { speed: vx, dist: x, shake: 1, ex: [[-9, 'angry'], [T_SPRAY, 'shock'], [T_STONES, 'pain'], [T_STONES + 0.45, 'angry']], sit: { lean: -0.25 * duck, hl: duck > 0.5 ? [-0.3, 1.75, 0.35] : undefined } }); },
     O({ place: 'swe78', half: 8, focusOn: RED, crowd: 0.8, kicks: [[T_STONES, 2]] }));
   fx(T_STONES + 0.02, 'impact', () => pw(xa(T_STONES + 0.02) - 3.3, 0.9, -2.5), 0.6);
   // A4b THUMBNAIL (held still 0.5 s before he speaks): in the pit lane, the leader's driver by the fan, furious, pointing at it: "It's like a giant vacuum cleaner!"
   const TH0 = T_ITS - 0.75, RP = BW(-2.15, 0, -1.32);
-  shot(TH0, 'swe', camT(TH0, (t) => (t < T_ITS - 0.05 ? { p: BW(-4.1, 1.2, -3.0), l: BW(-2.0, 1.0, -0.7), fov: 44 } : dolly(BW, t, T_ITS - 0.05, T_LAUDA4, [-4.1, 1.2, -3.0], [-3.9, 1.2, -2.8], [-2.0, 1.0, -0.7], [-2.0, 1.0, -0.7], 44))), (u, t) => {
-    drive(CAR, LAUDA, HELM, t, BW(0, 0, 0), { fan: 1.2 * t, ex: 'smug', sit: { look: 0.3 } });
+  shot(TH0, 'swe', camT(TH0, (t) => (t < T_ITS - 0.05 ? { p: BW(-4.1, 1.2, -3.0), l: BW(-2.0, 1.0, -0.7), fov: 44 } : dolly(BW, t, T_ITS - 0.05, T_LAUDA4, [-4.1, 1.2, -3.0], [-3.3, 1.42, -2.35], [-2.0, 1.0, -0.7], [-2.1, 1.3, -1.2], 44))), (u, t) => {
+    drive(CAR, LAUDA, HELM, t, BW(0, 0, 0), { fan: 1.2 * t, ex: [[-9, 'smug'], [T_ITS + 0.5, 'grin'], [T_LAUDA4 - 0.45, 'smug']], sit: { look: 0.3 } });
     const held = t < T_ITS - 0.05, j = act(t, T_ITS, 0, 1, { wind: 0.25, settle: 0.3 }), j2 = act(t, wt(4, 'vacuum', 0.65), 0, 1, { wind: 0.2, settle: 0.3 });
     if (!held) RIVAL.setTalk(X.talk('rival'));
-    H(RIVAL).pose(cam, t, 'angry', { pose: 'point', at: RP, ry: -PI * 0.78, fwd: held ? 0.1 : 0.1 + 0.08 * j2, lean: held ? -0.05 : -0.05 + 0.06 * Math.sin(t * 4), nod: held ? 0 : 0.05 * j, tilt: held ? 0.08 : 0.08 - 0.05 * j2, feet: [RP.clone().add(V(-0.12, 0, 0.08)), RP.clone().add(V(0.14, 0, -0.06))], hands: [held ? null : BW(-2.55 + 0.1 * j2, 1.1 + 0.2 * j, -1.6), BW(-1.75 - 0.08 * j, 1.05 + 0.06 * j, -0.9)] });
+    H(RIVAL).pose(cam, t, [[-9, 'angry'], [T_ITS + 0.3, 'shock'], [wt(4, 'vacuum', 0.65), 'angry'], [wt(4, 'vacuum', 0.65) + 0.5, 'stern']], { pose: 'point', at: RP, ry: -PI * 0.78, fwd: held ? 0.1 : 0.1 + 0.08 * j2, lean: held ? -0.05 : -0.05 + 0.06 * Math.sin(t * 4), nod: held ? 0 : 0.05 * j, tilt: held ? 0.08 : 0.08 - 0.05 * j2, feet: [RP.clone().add(V(-0.12, 0, 0.08)), RP.clone().add(V(0.14, 0, -0.06))], hands: [held ? null : BW(-2.55 + 0.1 * j2, 1.1 + 0.2 * j, -1.6), BW(-1.75 - 0.08 * j, 1.05 + 0.06 * j, -0.9)] });
     put(HELMG, RIVAL.handWorld('l', V()).add(V(0, -0.05, 0.05)), [0.2, 0.6, 0]); },
     O({ place: 'swe78', half: 3, focusOn: RIVAL, crowd: 0.4 }));
   // A4c: from the pit wall: the fan car takes the chequered flag alone; the crew leaps up on the wall
@@ -241,7 +251,7 @@ const GAR = PM.heroGarage, GW = (x, y, z) => pw(GAR.x + x, y, GAR.z + z);
     carAt(CAR, GW(-0.3, 0, 0.4), 0, t, { fan: 0.3 * t });
     const sh = act(t, T_NEVER, 0, 1, { settle: 0.35 }) * (1 - ease(T_AGAIN5 + 0.4, T_AGAIN5 + 0.8, t)), P = GW(0.9, 0, -1.2);
     H(LAUDA).pose(cam, t, [[-9, 'sad'], [T_NEVER - 0.1, 'sceptical'], [T_AGAIN5, 'resigned']], { pose: sh > 0.2 ? 'shrug' : 'idle', at: P, ry: fc(P, 0.3), tilt: 0.1 * sh, nod: 0.04 * Math.sin(t * 2), feet: [P.clone().add(V(-0.13, 0, 0)), P.clone().add(V(0.13, 0, 0))], hands: [null, sh > 0.2 ? null : LAUDA.root.localToWorld(V(0.34, 0.95, 0.2))] });
-    if (sh <= 0.2) put(HELMH, LAUDA.handWorld('r', V()).add(V(0.02, 0.0, 0.08)), [0, -0.3, 0]); else put(HELMH, GW(0.45, 0.31, -0.7), [0, 0.4, 0]);
+    put(HELMH, cl(CAR, -0.55, 0.62, -0.55), [0, 0.4, 0]);   // the helmet rests on the sidepod all shot (no jump from the hand)
     stand(MECH[0], GW(-1.9, 0, -0.9), fc(GW(-1.9, 0, -0.9)), 'bored', t, { pose: 'hips' }); },
     O({ place: 'swe78', half: 5, xf: true, focusOn: LAUDA, crowd: 0.3 }));
   fx(T_AGAIN5 + 0.05, 'sparkle', () => GW(0.9, 2.2, -1.2), 0.6);
@@ -252,17 +262,17 @@ const T_YOU = TB(6) - 0.04, T_PULLED = wt(6, 'pulled', 0.1), T_FLAPS = wt(6, 'Fl
 const ARROWS = { on: 0, pts: null, k: 0 };
 { // A6a (crossfade): low side view in the pit lane: the air streaks in under the car and out of the fan
   shot(T_YOU, 'swe', camT(T_YOU, (t) => dolly(BW, t, T_YOU, T_FLAPS, [-1.3, 0.75, -5.4], [-1.9, 0.7, -4.7], [-1.6, 0.3, 0], [-2.0, 0.3, 0], 66)), (u, t) => {
-    drive(CAR, LAUDA, HELM, t, BW(0, 0, 0), { fan: 7.0 * t, squat: 0.6 * ease(T_PULLED, T_PULLED + 0.5, t), air: ease(T_YOU + 0.1, T_PULLED + 0.1, t), ex: 'focus', sit: { look: 0.7 } });
+    drive(CAR, LAUDA, HELM, t, BW(0, 0, 0), { fan: 7.0 * t, fanV: 16, squat: 0.6 * ease(T_PULLED, T_PULLED + 0.5, t), air: ease(T_YOU + 0.1, T_PULLED + 0.1, t), ex: 'focus', sit: { look: 0.7 } });
     stand(MECH[2], BW(-3.4, 0, -1.2), fc(BW(-3.4, 0, -1.2), 0.5), [[-9, 'focus'], [T_PULLED, 'surprised']], t, { pose: 'point' }); },
     O({ place: 'swe78', half: 4, xf: true, focusOn: null, crowd: 0.3 }));
   // A6b: very low along the sidepod: the sliding flaps glow where they seal against the ground
   shot(T_FLAPS - 0.05, 'swe', camT(T_FLAPS - 0.05, (t) => dolly(BW, t, T_FLAPS - 0.05, T_FASTER1 - 0.1, [1.6, 0.22, -1.9], [1.3, 0.2, -1.75], [-1.0, 0.08, -0.78], [-1.2, 0.08, -0.78], 40)), (u, t) => {
-    drive(CAR, LAUDA, HELM, t, BW(0, 0, 0), { fan: 7.0 * t, squat: 0.6, skirt: ease(T_FLAPS, T_SEALED, t) * (0.8 + 0.2 * Math.sin(t * 9)), air: 0.6, ex: 'focus' }); },
+    drive(CAR, LAUDA, HELM, t, BW(0, 0, 0), { fan: 7.0 * t, fanV: 16, squat: 0.6, skirt: ease(T_FLAPS, T_SEALED, t) * (0.8 + 0.2 * Math.sin(t * 9)), air: 0.6, ex: 'focus' }); },
     O({ place: 'swe78', half: 3, focusOn: null, crowd: 0.3 }));
   // A6c: front three-quarter: the faster the fan spins, the lower the car goes; big arrows press it down
   const RUN = (t) => ease(T_FASTER1 - 0.1, T_SUCKED6 + 0.2, t);
   shot(T_FASTER1 - 0.1, 'swe', camT(T_FASTER1 - 0.1, (t) => dolly(BW, t, T_FASTER1 - 0.1, T_FASTER2, [3.0, 1.05, -3.2], [1.9, 0.8, -2.4], [-0.3, 0.45, 0], [-0.5, 0.4, 0], 42)), (u, t) => {
-    const k = RUN(t); drive(CAR, LAUDA, HELM, t, BW(0, 0, 0), { fan: 3 * t + 14 * k * (t - T_FASTER1), squat: 0.2 + 0.85 * k + 0.12 * k * Math.sin(t * 8.5), shake: k, air: 0.4 + 0.6 * k, ex: [[-9, 'focus'], [T_HARDER, 'grin']] });
+    const k = RUN(t); drive(CAR, LAUDA, HELM, t, BW(0, 0, 0), { fan: 3 * t + 14 * k * (t - T_FASTER1), fanV: 3 + 28 * k, squat: 0.2 + 0.85 * k + 0.12 * k * Math.sin(t * 8.5), shake: k, air: 0.4 + 0.6 * k, ex: [[-9, 'focus'], [T_HARDER, 'grin']] });
     ARROWS.on = 1; ARROWS.k = k; ARROWS.pts = [cl(CAR, 1.0, 1.35, 0), cl(CAR, -0.9, 1.35, 0)]; },
     O({ place: 'swe78', half: 4, focusOn: LAUDA, crowd: 0.3 }));
   // A6d: on the track: flat out, nose down, grit flying, the camera running with it
@@ -308,9 +318,9 @@ const T_WIN8 = TB(8) - 0.04, T_LEGAL = wt(8, 'legal', 0.2), T_BUT8 = wt(8, 'But'
   fx(T_WIN8 + 0.55, 'sparkle', () => WP.clone().add(V(0, 2.0, 0.1)), 0.7);
   // A8b: three rival team bosses storm up the pit lane at the boss, jabbing fingers
   const BP8 = BW(1.0, 0, -1.7);
-  shot(T_BUT8 - 0.04, 'swe', camT(T_BUT8 - 0.04, (t) => dolly(BW, t, T_BUT8 - 0.04, T_SO8, [1.9, 1.5, -5.5], [1.8, 1.45, -5.3], [1.85, 1.0, -1.4], [1.8, 1.0, -1.4], 58)), (u, t) => {
+  shot(T_BUT8 - 0.04, 'swe', camT(T_BUT8 - 0.04, (t) => snap(dolly(BW, t, T_BUT8 - 0.04, T_SO8, [1.9, 1.5, -5.5], [1.6, 1.5, -4.6], [1.85, 1.0, -1.4], [1.4, 1.3, -1.6], 58), t, T_FURIOUS, 8, 0.18)), (u, t) => {
     carAt(CAR, BW(0, 0, 0), 0, t, { fan: 0.3 * t });
-    H(BOSS).pose(cam, t, [[-9, 'smug'], [T_FURIOUS - 0.1, 'worried'], [T_FURIOUS + 0.4, 'panic']], { at: BP8, ry: fc(BP8, 0.4), fwd: -0.12 * act(t, T_FURIOUS, 0, 1), feet: [BP8.clone().add(V(-0.13, 0, 0)), BP8.clone().add(V(0.13, 0, 0))] });
+    H(BOSS).pose(cam, t, [[-9, 'smug'], [T_FURIOUS - 0.1, 'stern'], [T_FURIOUS + 0.35, 'sceptical'], [T_FURIOUS + 0.75, 'bored']], { at: BP8, ry: fc(BP8, 0.4), fwd: -0.12 * act(t, T_FURIOUS, 0, 1), feet: [BP8.clone().add(V(-0.13, 0, 0)), BP8.clone().add(V(0.13, 0, 0))] });
     BOSSES.forEach((c, j) => { const a = BW(5.4 + 0.5 * j, 0, -3.6 + 1.1 * j), b = BW(2.2 + 0.4 * j, 0, -2.0 + 0.62 * j), t0 = T_BUT8 + 0.05 * j, t1 = T_FURIOUS - 0.05 + 0.1 * j;
       if (t < t1) walk(c, a, b, t0, t1, t, 'angry', { ryEnd: -PI / 2 - 0.3, gain: 1.3 });
       else { const jab = act(t, t1 + 0.15 + 0.12 * j, 0, 1, { wind: 0.2, settle: 0.25 }) + act(t, t1 + 0.6 + 0.12 * j, 0, 1, { wind: 0.2, settle: 0.25 }) * 0.8;
