@@ -64,7 +64,7 @@ const ff = (a) => spawnSync('ffmpeg', ['-y', '-loglevel', 'error', ...a], { stdi
     while (todo.length) { const i = todo.shift(); const [f0, f1] = chunkSpan(i); const tmp = cfile(i) + '.part.mp4';
       const enc = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', ...ENC, tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
       const closed = new Promise(r => enc.on('close', r));
-      const guard = makeGuard(w.p, () => w.p.screenshot({ type: 'jpeg', quality: 92, timeout: 600000 }));   // retries black-tile glitches
+      const guard = makeGuard(w.p, async () => { for (let k = 0; ; k++) try { return await w.p.screenshot({ type: 'jpeg', quality: 92, timeout: 600000 }); } catch (e) { if (k > 4) throw e; console.log('screenshot retry', e.message.split('\n')[0]); await new Promise(r => setTimeout(r, 1500)); } });   // retries black-tile glitches
       for (let f = f0; f < f1; f++) { const buf = await guard.frame(f / FPS);
         if (!enc.stdin.write(buf)) await new Promise(r => enc.stdin.once('drain', r)); }
       enc.stdin.end(); await closed; fs.writeFileSync(gfile(i), JSON.stringify(guard.log)); fs.renameSync(tmp, cfile(i)); done++;

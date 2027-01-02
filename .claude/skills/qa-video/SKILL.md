@@ -40,6 +40,7 @@ Set-video renders on GitHub run it in the join job and attach `qa.json`, `contac
 | continuity | move the walk path / seat anchor, re-run until 0 on-screen problems |
 | contact | a leg goes through a seat, sheet, wall or floor, or something sticks out of what it was put into: open `qa/faults.jpg` (ringed close-ups) and move the person or the prop. Sitting: `{ seat: height, edge: hips to the front of the seat }`, and sit people near the front edge. In bed: `{ tuck: true }` hides legs that are under the sheet. Feet sunk in a mound or bank: raise the person to the ground there. Contents: shrink, lower or turn the item, or open the lid. Never silence it with `noContact`; `wade` is only for water, deep snow and long grass |
 | motion | nothing happens for too long: open `quiet.jpg` (pink = what it saw moving), give the people or props in the listed stretches something to do (make-set-video, "Motion that counts") and re-render them |
+| weight | people make a big move and freeze: give them `carry`, `act` or `spring` from `weight.js` ("Movement with weight" in `prototypes/ricks-look/README.md`) at the listed times and re-render those seconds. Look yourself at props and hits: things fall with gravity, loads lag, a hit gets a frozen beat |
 | rules | a RULEBOOK.md rule is broken; the message says which. Fix the script, page or mix. Never edit the check to pass |
 | vanish | a label, card or prop blinks out for a frame (often every other frame): look at `qa/vanish.jpg`; often a GPU-accelerated 2D overlay canvas that fails to present a cleared frame in headless chunk renders, leaving a stale card on every other frame (use `getContext('2d', { willReadFrequently: true })` and a tiny pixel fill after `clearRect`, as episodes/dark/004-stuxnet does); otherwise two overlays on the same plane fighting (give labels `depthTest: false` and a `renderOrder`), a label toggled by a rounding test on the frame time, or a DOM overlay redrawn late; fix and re-render those seconds |
 | flicker | a big one-frame pop = a surface vanishing (z-fighting) or a character jumping: apply "No glitching in motion" in make-set-video (MSAA composer target, near >= 0.05 / tighter far or log depth, texel-snapped shadow camera, slower shake and wheel spin) and re-render those chunks |
@@ -71,6 +72,11 @@ miss how legs interact with objects - like bedsheets, chairs or walls" and objec
 every tile ask: do the legs bend over the seat, not through it? Are both feet there and on the ground? Do legs in bed stay under the
 sheet? Does anything cut through a leg? Then look at every bag, box, cup, drawer and car in the contact sheet: is what is inside
 really inside? Animals, crowds and flat 2D card pages are not covered by the automatic check, so look harder there.
+
+**Then compare it with a top creator's Short** (george, 2 Jan 2027): `python3 tools/side_by_side.py EP_DIR/video.mp4 --out EP_DIR/qa/side`. Open every `hook-N.jpg` and
+`side-N.jpg`, ours on top, theirs below, and answer its six questions as a viewer choosing which one to keep watching. Look at anything marked LOOK. Write `EP_DIR/review.md`:
+`Reference: <file>`, then one line each for FACES, CAMERA, SET, LIGHT, IMPACT, BODIES: `ours`, `level` or `theirs`, and why. Fix what you can of the "theirs" lines and render
+those seconds again. Never commit the sheets or the reference videos (the repo is public).
 
 Zoom in on anything doubtful by pulling the full-size frame at that time. Then add your verdict to
 `EP_DIR/qa/qa.json` as `"review": {"result": "PASS" | "FAIL", "notes": [...]}`. FAIL means fix and re-run.

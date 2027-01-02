@@ -1,0 +1,250 @@
+{
+ "channel": "world_of_how",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "zonos",
+ "tail": 0.1,
+ "music": {
+  "mood": "none"
+ },
+ "title": "Bodyline: The Cricket Team That Bowled At The Batsmen",
+ "voices": {
+  "narrator": "Jett",
+  "jardine": {
+   "design": "A cold, very posh upper-class English gentleman, coldly delighted and smug, sharp clipped voice"
+  },
+  "woodfull": {
+   "design": "A wounded Australian man in his thirties, furious and shaking with bitter anger, deep rough voice"
+  },
+  "official": {
+   "design": "An old Australian official with a croaky voice, spluttering in outraged disbelief"
+  }
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "label": "AIMING AT *YOU*",
+ "pronounce": {},
+ "experiment": {
+  "vars": {
+   "narrator_ab": "Jett",
+   "number_kind": "none",
+   "lighting": "scene_light",
+   "finish": "studio",
+   "music": "none",
+   "sound": "sfx_only",
+   "idea_format": "rule_twist",
+   "open_action": "action_0_5s",
+   "transitions": "blur_flights",
+   "ending_form": "cta_question",
+   "narrator": "zonos_jett",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "better",
+   "look": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "channel": "world_of_how",
+   "theme": "everyday_thing_undone_by_loophole",
+   "ending_cta": "pick_side",
+   "speed": 1.12,
+   "hook_form": "dare",
+   "post_time": "15:30",
+   "title_form": "story",
+   "character": "flat",
+   "audience": "uk_aus_cricket",
+   "length_s": 74.9, "quiet_pct": 15.5, "followup_of": "052-most-hated-ball-cricket"
+  },
+  "ending_cta": "pick_side",
+  "openings_considered": [
+   "Try batting when the bowler is aiming at your body, not the stumps. England did it on purpose, for a whole series, to stop one man. (chosen: dare arm; a fast ball rears at a capless batsman's chest in the first half second)",
+   "England couldn't get this batsman out, so they aimed at his body instead.",
+   "This bowler wasn't trying to hit the stumps. He was trying to hit the batsman.",
+   "Imagine a cricket team where the plan was to hit you, not to get you out."
+  ],
+  "hypothesis": "Third follow-up of 052 (legal cricket trick that outraged a nation, then banned); dare hook; Jett arm of the narrator A/B; real period figures speak dramatised lines.",
+  "scores": {
+   "fact": 5,
+   "arc": 5,
+   "hook": 4,
+   "pace": 4,
+   "craft": 4
+  },
+  "dramatised": "Jardine's, Woodfull's and the official's lines are dramatised from accounts of what they said, not real recordings.",
+  "facts": [
+   {
+    "claim": "Bradman scored 974 runs at 139.14 in the 1930 Ashes in England; by 1932-33 his Test average was about 100, roughly double other top batsmen.",
+    "source": "Wikipedia 'Bodyline' citing Frith, Bodyline Autopsy (2002); ESPNcricinfo Bradman statistics"
+   },
+   {
+    "claim": "England captain Douglas Jardine planned with Harold Larwood and Bill Voce (and Arthur Carr) to bowl on leg stump, rising into the body, with a packed leg-side field: 'fast leg theory'.",
+    "source": "Wikipedia 'Bodyline' citing Frith; Douglas, Douglas Jardine: Spartan Cricketer"
+   },
+   {
+    "claim": "The tactic broke no law at the time; Wisden called it 'strictly within the law'. Batsmen wore no helmets (they came into Test cricket in the 1970s).",
+    "source": "Wikipedia 'Bodyline' quoting Wisden 1934; ESPNcricinfo 'A dummy's guide to Bodyline'"
+   },
+   {
+    "claim": "Third Test, Adelaide, 14 January 1933 (day two): a ball from Larwood hit Australian captain Bill Woodfull over the heart; Jardine said 'Well bowled, Harold' and then set the leg-side field; the crowd of about 50,000 nearly rioted.",
+    "source": "Wikipedia 'Bodyline' and 'Third Test, 1932-33 Ashes series'; Scroll.in (2016); ESPNcricinfo 'A near riot at Adelaide Oval'"
+   },
+   {
+    "claim": "When England manager Pelham Warner visited to sympathise, Woodfull told him: 'There are two teams out there. One is trying to play cricket and the other is not.' (the wording varies a little between accounts; our line is a dramatisation)",
+    "source": "Wikipedia 'Bodyline' citing Warner's account; ESPNcricinfo"
+   },
+   {
+    "claim": "The next day a Larwood ball fractured wicketkeeper Bert Oldfield's skull when he mistimed a hook (to a normal field; Oldfield said it was his own fault).",
+    "source": "Wikipedia 'Bodyline'; ESPNcricinfo 'A dummy's guide to Bodyline'"
+   },
+   {
+    "claim": "On 18 January 1933 the Australian Board of Control cabled the MCC calling the bowling 'unsportsmanlike'; the row reached PM Joseph Lyons and the British Dominions Secretary J. H. Thomas, with fears for trade.",
+    "source": "Wikipedia 'Bodyline' citing Frith and Sissons & Stoddart, Cricket and Empire (1984)"
+   },
+   {
+    "claim": "England won the series 4-1; Bradman made 396 runs at 56.57.",
+    "source": "ESPNcricinfo Bradman statistics (season 1932/33); ESPNcricinfo (2008)"
+   },
+   {
+    "claim": "In 1935 the MCC made 'direct attack' bowling unfair, with umpires told to stop it; from 1957 no more than two fielders may stand behind square on the leg side.",
+    "source": "Wikipedia 'Bodyline' citing MCC Laws history"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "hook": true,
+   "hold": 0.05,
+   "label": "AIMING AT *YOU*",
+   "lines": [
+    {
+     "text": "Try batting when the bowler is aiming at your body, not the stumps."
+    },
+    {
+     "text": "England did it on purpose, for a whole series, just to stop one man."
+    }
+   ]
+  },
+  {
+   "id": "bradman",
+   "hold": 0.05,
+   "label": "AUSTRALIA 1932",
+   "lines": [
+    {
+     "text": "And Australia had Don Bradman, who scored runs like nobody in history."
+    }
+   ],
+   "labelAt": "And"
+  },
+  {
+   "id": "plan",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So England's captain, Douglas Jardine, made a plan with his fastest bowler, Harold Larwood."
+    }
+   ]
+  },
+  {
+   "id": "field",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Bowl short and fast, straight at the body. Then pack fielders close on one side, waiting for the batsman to fend it off."
+    }
+   ]
+  },
+  {
+   "id": "heart",
+   "hold": 0.05,
+   "label": "ADELAIDE",
+   "lines": [
+    {
+     "text": "In Adelaide, a ball smashes into Australia's captain, Bill Woodfull, right over the heart."
+    },
+    {
+     "speaker": "jardine",
+     "text": "Well bowled, Harold!",
+     "style": "coldly delighted, clipped and smug"
+    }
+   ]
+  },
+  {
+   "id": "riot",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Fifty thousand fans nearly riot. So when England's manager comes to say sorry, Woodfull tells him,"
+    },
+    {
+     "speaker": "woodfull",
+     "text": "There are two teams out there. One is trying to play cricket, the other is not.",
+     "style": "shaking with bitter fury"
+    }
+   ]
+  },
+  {
+   "id": "cable",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The next day, a ball fractures the wicketkeeper's skull. Australia's cricket bosses send a furious telegram to London."
+    },
+    {
+     "speaker": "official",
+     "text": "This bowling is unsportsmanlike!",
+     "style": "spluttering with outrage"
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So was any of this even allowed?"
+    }
+   ]
+  },
+  {
+   "id": "yousee",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, nothing in the rules said a bowler had to aim at the stumps. Bouncing it at the batsman was fine, and so was putting most of your fielders on one side. And there were no helmets yet."
+    }
+   ]
+  },
+  {
+   "id": "like",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like a tennis player who stops aiming at the court, and starts serving at your face."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It worked. England won four matches to one, and Bradman's average fell from about a hundred to fifty-six."
+    },
+    {
+     "text": "Then the rules changed. Aiming at the body became unfair, and only two fielders could stand behind the batsman on that side."
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Smart tactics, or just plain cheating?"
+    }
+   ]
+  }
+ ]
+}

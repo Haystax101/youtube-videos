@@ -16,8 +16,10 @@ MICHAEL = ('chatterbox', 'am_michael')
 JETT = ('zonos', 'Jett')   # george's pick, 29 Dec: tools/short_voice.py
 ACTORS = tuple(json.loads((Path(__file__).resolve().parent.parent / 'voices/characters/presets.json').read_text()))
 CHANNELS = ('world_of_how', 'moss_films', 'sluth')
+WEIGHT_FROM = {'episodes': 82, 'dark': 33}   # movement with weight (george, 1 Jan 2027)
 FROM = {'episodes': 65, 'dark': 31}
 STUDIO_FROM = {'episodes': 70, 'dark': 31}   # studio finish on every new Short (george, 29 Dec 2026); 065 and 069 were already being built
+SPORT_FROM = 85   # World of How leans into sport: subject and story_kind recorded (george, 2 Jan 2027)
 THUMB_FROM = {'episodes': 78, 'dark': 32}   # a clean still as the thumbnail (30 Dec 2026)
 MONTHS = 'january|february|march|april|june|july|august|september|october|november|december'
 YEAR = r'\b(?:(?:sixteen|seventeen|eighteen|nineteen) (?:hundred|oh|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b|twenty (?:oh|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b|two thousand (?:and )?\w+)'
@@ -27,12 +29,21 @@ SOFT_HOOK = re.compile(r'^\s*(?:did you know|have you ever|imagine\b|little did)
 words = lambda t: re.findall(r"[\w'’-]+", t)
 
 
+SIDE_FROM = {'episodes': 85, 'dark': 34}   # reviewed side by side with a top creator's Short (george, 2 Jan 2027)
+SIDE = ('FACES', 'CAMERA', 'SET', 'LIGHT', 'IMPACT', 'BODIES')
+
+
 def where(ep):
     """('episodes' | 'dark', number) for a numbered Short, else None"""
     p = Path(ep).resolve(); m = re.match(r'(\d{3})-', p.name)
     if not m or p.parent.name not in FROM: return None
     if p.parent.name == 'dark' and p.parent.parent.name != 'episodes': return None
     return p.parent.name, int(m.group(1))
+
+
+def weighted(ep):
+    """does the weight standard hold this Short back, or only warn?"""
+    w = where(ep); return bool(w) and w[1] >= WEIGHT_FROM[w[0]]
 
 
 def enforced(ep):
@@ -93,6 +104,20 @@ def script_problems(s, dark=False):
     return out
 
 
+STEP_BACK = re.compile(r'\b(?:(?:minutes|hours|days|weeks|months|years|laps) (?:earlier|ago|before)|(?:started|began) \w+ \w+ ago|it all (?:started|began))\b', re.I)
+
+
+def subject_problems(s):
+    """[(level, text)]: World of How records what kind of story it is, so sport can be judged against the rest"""
+    v = (s.get('experiment') or {}).get('vars') or {}; out = []
+    for k, arms in (('subject', ('sport', 'other')), ('story_kind', ('odd_habit', 'true_story'))):
+        if v.get(k) not in arms: out.append(('FAIL', f'experiment.vars.{k} must be {" or ".join(arms)} (RULEBOOK.md section 9)'))
+    told = [ln['text'] for b in s.get('beats', []) for ln in b.get('lines', []) if (ln.get('text') or '').strip()]
+    back = next((t for t in told[1:8] if STEP_BACK.search(t) or DATE.search(t)), None)
+    if v.get('subject') == 'sport' and back: out.append(('WARN', f'the story steps back in time after the opening; go forwards only (RULEBOOK.md section 9): "{back}"'))
+    return out
+
+
 def code_of(path):
     """source without Python or JavaScript comment text (enough to ignore "never use 160423" notes)"""
     t = path.read_text(errors='ignore')
@@ -116,6 +141,8 @@ def file_problems(ep, s):
             w = where(ep); lvl = 'FAIL' if w and w[1] >= STUDIO_FROM[w[0]] else 'WARN'
             if not re.search(r'makeStudio\(', src): out.append((lvl, 'the sets have no studio finish (textures, shaped light, air): use makeStudio from prototypes/ricks-look/studio.js (RULEBOOK.md section 6)'))
             if 'drawRichFace' not in src and 'people3d.js' not in src: out.append((lvl, 'plain faces: give makeSticky rich: drawRichFace from prototypes/ricks-look/face2.js (RULEBOOK.md section 6)'))
+        if 'makeSticky(' in src and not ('weight.js' in src and re.search(r'\b(?:carry|heavy|spring|act|drag)\(', src)):
+            out.append(('FAIL' if weighted(ep) else 'WARN', 'movement has no weight (wind-up, lag, settle): use carry, heavy, act or spring from prototypes/ricks-look/weight.js (RULEBOOK.md section 6)'))
         if s.get('channel') == 'world_of_how' and (re.search(r'people3d', src) or s.get('experiment', {}).get('vars', {}).get('character') == 'model3d'):
             out.append(('FAIL', 'World of How uses the stick-figure cast only: no realistic 3D people (people3d.js / character model3d). RULEBOOK.md section 6'))
         if 'inside' not in src: out.append(('WARN', 'window.QA.inside is missing: list everything the story puts into something, so the contact check can test it'))
@@ -126,6 +153,7 @@ def notes_problems(ep, s, text, dark=False):
     """[(level, text)] for the upload note that goes to george with the file"""
     out = []; ep = Path(ep); src = '\n'.join(f.read_text(errors='ignore') for f in [*ep.glob('*.html'), *ep.glob('*.js')])
     if not re.search(r'\bSources?:', text): out.append(('FAIL', 'the description has no "Sources:" line'))
+    if ((s.get('experiment') or {}).get('vars') or {}).get('story_truth') == 'made_up_match' and not re.search(r'made.up|fictional', text, re.I): out.append(('FAIL', 'the match is made up: say so in the description (RULEBOOK.md section 9)'))
     speaks = any(ln.get('speaker') not in (None, 'narrator') for b in s.get('beats', []) for ln in b.get('lines', []))
     if speaks and not re.search(r'dramati[sz]ed|paraphras|not (?:real|exact) quot', text, re.I): out.append(('FAIL', 'characters speak: say in the description that their lines are dramatised, not real quotes'))
     if 'people3d.js' in src and not re.search(r"accurate likeness", text, re.I): out.append(('FAIL', '3D people: the description needs the "aren\'t accurate likenesses" line (RULEBOOK.md)'))
@@ -133,6 +161,10 @@ def notes_problems(ep, s, text, dark=False):
     m = re.search(r'^#+\s*(?:Suggested )?title[^\n]*\n+([^\n]+)', text, re.I | re.M) or re.search(r'^\W*(?:Suggested )?title\W*[:：]\W*([^\n]+)', text, re.I | re.M)
     w = where(ep)
     if not re.search(r'^\W*Thumbnail\W*[:：]\W*\S', text, re.I | re.M): out.append(('FAIL' if w and w[1] >= THUMB_FROM[w[0]] else 'WARN', 'the note has no "Thumbnail:" line: make the still with tools/thumb_still.cjs (RULEBOOK.md section 8)'))
+    side = ep / 'review.md'; rv = side.read_text() if side.exists() else ''; verdict = {k: re.search(rf'^\W*{k}\W+(ours|level|theirs)\b', rv, re.I | re.M) for k in SIDE}
+    gaps = [k for k in SIDE if not verdict[k]] + ([] if re.search(r'^\W*Reference\W*[:：]\W*\S', rv, re.I | re.M) else ['Reference']); lost = [k for k in SIDE if verdict[k] and verdict[k].group(1).lower() == 'theirs']; lv = 'FAIL' if w and w[1] >= SIDE_FROM[w[0]] else 'WARN'
+    if gaps: out.append((lv, f'review.md: no side-by-side verdict for {", ".join(gaps)}. Run tools/side_by_side.py and write it (RULEBOOK.md section 8)'))
+    elif len(lost) > 2: out.append((lv, f'review.md: the top creator still wins on {", ".join(lost)}. Fix the worst before delivering (RULEBOOK.md section 8)'))
     if not m: out.append(('WARN', 'no title found in the note'))
     elif '#' in m.group(1): out.append(('FAIL', f'no hashtags in the title: "{m.group(1).strip()}"'))
     if re.search(r'^#+\s*title', text, re.I | re.M) and m and re.search(r'No Such Thing As A Fish|Darknet Diaries', m.group(1), re.I): out.append(('FAIL', 'never name a podcast in the title'))
@@ -145,6 +177,7 @@ def check(ep, notes=None, files=True):
     if not w or not f.exists(): return None
     s = json.loads(f.read_text()); dark = w[0] == 'dark'
     out = script_problems(s, dark) + (file_problems(ep, s) if files else [])
+    if not dark and s.get('channel') == 'world_of_how' and w[1] >= SPORT_FROM: out += subject_problems(s)
     if notes: out += notes_problems(ep, s, Path(notes).read_text(), dark)
     return out if enforced(ep) else [('WARN', t) for _, t in out]
 

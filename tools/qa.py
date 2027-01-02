@@ -36,6 +36,8 @@ Checks (each one PASS / WARN / FAIL):
   overlap    tools/check_overlap.cjs on the same page (needs window.QA): characters through each other, heads
              or bodies inside props and furniture, from any camera that films them; FAIL if found, and FAIL
              if a set page has neither hook (then nothing checked it)
+  weight     tools/check_weight.cjs on the page: people who make a big move and freeze instead of settling (george, 1 Jan 2027). FAIL from
+             episodes/082 and episodes/dark/033 on, WARN before
   contact    tools/check_contact.cjs on the same page: legs and arms through seats, sheets, walls, floors, and things that stick
              out of what they were put into (george, 28 Dec); close-ups of every fault in EP/qa/faults.jpg and of the
              legs in every shot in EP/qa/legs.jpg for the Claude review
@@ -265,6 +267,10 @@ if page:
             close_ups([(f['t'], f['x'], f['y'], 0.36, f"{f['level']} {f['t']:.1f}s", True) for f in res['faults'][:40]], 'faults.jpg')
             close_ups([(v['t'], (v['x0'] + v['x1']) / 2, (v['y0'] + v['y1']) / 2, min(1.0, max(0.3, 1.0 * max((v['x1'] - v['x0']) / 2, (v['y1'] - v['y0']) / 2 * H / W))), f"{v['t']:.1f}s {v['who']}", False) for v in res['views'][:60]], 'legs.jpg')
             add('contact', 'FAIL' if bad else ('WARN' if look else 'PASS'), (' | '.join(line(f) for f in (bad or look)[:8]) + f' ({len(bad)} fault(s), {len(look)} to look at) -> close-ups in qa/faults.jpg, full list in qa/touching.json') if res['faults'] else 'legs and arms stay out of things, and things stay inside their containers')
+
+    if H > W and ep:
+        w = run(['node', os.path.join(ROOT, 'tools', 'check_weight.cjs'), os.path.abspath(page)], env=nenv)
+        if w.returncode != 2: add('weight', 'FAIL' if w.returncode and check_rules.weighted(ep) else 'WARN' if w.returncode or 'WARN:' in w.stdout else 'PASS', tail(w.stdout or w.stderr, 10))
 
     if 'people3d.js' in open(page).read():
         g = run(['node', os.path.join(ROOT, 'tools', 'check_steady.cjs'), os.path.abspath(page)], env=nenv)

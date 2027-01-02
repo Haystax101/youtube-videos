@@ -1,0 +1,219 @@
+{
+ "channel": "world_of_how",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "tail": 0.1,
+ "music": {
+  "mood": "none"
+ },
+ "title": "The Most Unbeatable Fan Car, Banned After One Race",
+ "voices": {
+  "narrator": "am_michael",
+  "boss": "bm_george",
+  "rival": "am_adam"
+ },
+ "speed": 1.28,
+ "cb_speed": 1.24,
+ "label": "WHY A *FAN*?",
+ "pronounce": {},
+ "experiment": {
+  "vars": {
+   "number_kind": "none",
+   "lighting": "scene_light",
+   "finish": "studio",
+   "music": "none",
+   "sound": "sfx_only",
+   "idea_format": "rule_twist",
+   "open_action": "action_0_5s",
+   "transitions": "blur_flights",
+   "ending_form": "cta_question",
+   "narrator": "chatterbox_michael",
+   "narrator_ab": "Michael",
+   "format": "no_gary",
+   "premise": "true_history",
+   "ending": "better",
+   "look": "ricks",
+   "structure": "ricks_spine",
+   "camera": "ricks_glides",
+   "style": "set3d",
+   "channel": "world_of_how",
+   "theme": "everyday_thing_undone_by_loophole",
+   "ending_cta": "would_you",
+   "speed": 1.28,
+   "hook_form": "question",
+   "post_time": "12:00",
+   "title_form": "superlative",
+   "character": "flat",
+   "audience": "global",
+   "length_s": 65.3,
+   "quiet_pct": 13.1
+  },
+  "ending_cta": "would_you",
+  "openings_considered": [
+   "What if a racing car had a giant fan that sucked it onto the road? This one did, and it won by half a minute. (chosen: question arm; a mechanic revs the engine and the car squats onto the ground in the first half second, fan spinning)",
+   "This racing car had a giant fan on the back, and it sucked itself to the road.",
+   "Try winning a motor race with a giant fan stuck on the back of your car.",
+   "This car won its very first race, and was never allowed to race again."
+  ],
+  "hypothesis": "Follow-up 2 of 3 to 052 (legal trick wins, outrages, then banned); F1 like 053/072; Michael arm of the narrator A/B; question hook; superlative title.",
+  "scores": {
+   "fact": 5,
+   "arc": 4,
+   "hook": 4,
+   "pace": 4,
+   "craft": 4
+  },
+  "dramatised": "The team boss's and the rival driver's lines are dramatised from reported remarks, not real recordings.",
+  "facts": [
+   {
+    "claim": "The Brabham BT46B had a large fan at the back, driven by the engine; the team said it was for cooling, but it also pulled air from under the car, and sliding skirts sealed the sides so the low pressure stayed under it.",
+    "source": "Wikipedia 'Brabham BT46' citing Alan Henry, Brabham, the Grand Prix Cars (Osprey, 1985) pp. 181-183; Motor Sport magazine, '1978 Brabham BT46B fan car' (Feb 2025)"
+   },
+   {
+    "claim": "It raced once, at the Swedish Grand Prix, Anderstorp, 17 June 1978.",
+    "source": "Wikipedia '1978 Swedish Grand Prix'; Motor Sport July 1978 race report"
+   },
+   {
+    "claim": "The downforce grew with engine speed, so the car visibly squatted when the throttle was blipped; the drivers were warned not to rev it in the pits. Watson recalls Ecclestone leaning into the cockpit: 'Don't rev the engine when you're sitting in the pits!' (the boss's line is a shortened paraphrase).",
+    "source": "Wikipedia 'Brabham BT46'; The Race, 'Nine things you may not know about Brabham's iconic F1 fan car'; RACER, 'Won and done: the Brabham BT46B fan car' (2021)"
+   },
+   {
+    "claim": "Niki Lauda followed Mario Andretti's Lotus for 38 laps, took the lead when Andretti made an error, and won by over half a minute (about 34 seconds) from Riccardo Patrese.",
+    "source": "Motor Sport, '75 greatest Grands Prix: 1978 Swedish GP'; Wikipedia '1978 Swedish Grand Prix' results table (+34.019 s)"
+   },
+   {
+    "claim": "Andretti called it 'like a bloody great vacuum cleaner' that 'throws muck and rubbish at you'; rivals claimed it threw dirt and stones out the back (designer Gordon Murray disputed this). The rival's line is a paraphrase.",
+    "source": "The Times, 17 June 1978 p. 22, cited by Wikipedia 'Brabham BT46'; Motorsport.com, 'Banned tech: Brabham BT46B'"
+   },
+   {
+    "claim": "The stewards and the governing body accepted the car as legal, so the win stood; rival team bosses in FOCA, led by Colin Chapman, pressed Ecclestone, and Brabham withdrew the car after one race. The rules were then changed so fan cars were not allowed.",
+    "source": "Wikipedia 'Brabham BT46' citing Terry Lovell, Bernie's Game (2004) p. 103 and Henry (1985) pp. 186-187; The Race (rule wording changed for 1979); Motor Sport May 1998 'Vacuum clean-up'"
+   },
+   {
+    "claim": "It is the only Formula One car with a one-hundred-percent win record: one race, one win.",
+    "source": "Motorsport.com, 'Banned tech: Brabham BT46B'"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "hold": 0.05,
+   "hook": true,
+   "label": "WHY A *FAN*?",
+   "lines": [
+    {
+     "text": "What if a racing car had a giant fan that sucked it onto the road?"
+    },
+    {
+     "text": "This one did, and it won by half a minute."
+    }
+   ]
+  },
+  {
+   "id": "start",
+   "hold": 0.05,
+   "label": "SWEDEN 1978",
+   "lines": [
+    {
+     "text": "In nineteen seventy-eight, one team rolled out a car with a huge fan on its tail, at a Grand Prix in Sweden."
+    }
+   ]
+  },
+  {
+   "id": "pits",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The team said it just kept the engine cool. But every time the engine revved, the whole car squatted down onto the ground."
+    },
+    {
+     "text": "So the team boss, Bernie Ecclestone, leaned into the cockpit."
+    },
+    {
+     "speaker": "boss",
+     "text": "Don't rev the engine in the pits!",
+     "style": "furious hissed shout",
+     "cb_exaggeration": 0.75
+    }
+   ]
+  },
+  {
+   "id": "race",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Then the race began. Niki Lauda sat right behind the leader, glued to the road in every corner, and swept past."
+    }
+   ]
+  },
+  {
+   "id": "rivals",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Drivers behind him said the fan was spraying dirt and stones at them."
+    },
+    {
+     "speaker": "rival",
+     "text": "It's like a giant vacuum cleaner!",
+     "style": "outraged shouting",
+     "cb_exaggeration": 0.75
+    },
+    {
+     "text": "Lauda won by more than thirty seconds."
+    }
+   ]
+  },
+  {
+   "id": "question",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "So why did a car that won so easily never race again?"
+    }
+   ]
+  },
+  {
+   "id": "yousee",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "You see, the fan pulled the air out from under the car. Flaps along the sides sealed it against the road, so the faster the engine spun, the harder the car was sucked down, and the faster it took every corner."
+    }
+   ]
+  },
+  {
+   "id": "like",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "It's like a vacuum cleaner stuck to the carpet. Try lifting it while it's running."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "The win stood, because the car was legal that day. But the other team bosses were furious, so Ecclestone pulled it out after one race, and the rules were changed to keep fans like it out for good."
+    },
+    {
+     "text": "It raced once, and it won once."
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "hold": 0.05,
+   "lines": [
+    {
+     "text": "Would you have banned the fan car?"
+    }
+   ]
+  }
+ ]
+}
