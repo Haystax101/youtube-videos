@@ -29,6 +29,10 @@ SOFT_HOOK = re.compile(r'^\s*(?:did you know|have you ever|imagine\b|little did)
 words = lambda t: re.findall(r"[\w'’-]+", t)
 
 
+SIDE_FROM = {'episodes': 85, 'dark': 34}   # reviewed side by side with a top creator's Short (george, 2 Jan 2027)
+SIDE = ('FACES', 'CAMERA', 'SET', 'LIGHT', 'IMPACT', 'BODIES')
+
+
 def where(ep):
     """('episodes' | 'dark', number) for a numbered Short, else None"""
     p = Path(ep).resolve(); m = re.match(r'(\d{3})-', p.name)
@@ -157,6 +161,10 @@ def notes_problems(ep, s, text, dark=False):
     m = re.search(r'^#+\s*(?:Suggested )?title[^\n]*\n+([^\n]+)', text, re.I | re.M) or re.search(r'^\W*(?:Suggested )?title\W*[:：]\W*([^\n]+)', text, re.I | re.M)
     w = where(ep)
     if not re.search(r'^\W*Thumbnail\W*[:：]\W*\S', text, re.I | re.M): out.append(('FAIL' if w and w[1] >= THUMB_FROM[w[0]] else 'WARN', 'the note has no "Thumbnail:" line: make the still with tools/thumb_still.cjs (RULEBOOK.md section 8)'))
+    side = ep / 'review.md'; rv = side.read_text() if side.exists() else ''; verdict = {k: re.search(rf'^\W*{k}\W+(ours|level|theirs)\b', rv, re.I | re.M) for k in SIDE}
+    gaps = [k for k in SIDE if not verdict[k]] + ([] if re.search(r'^\W*Reference\W*[:：]\W*\S', rv, re.I | re.M) else ['Reference']); lost = [k for k in SIDE if verdict[k] and verdict[k].group(1).lower() == 'theirs']; lv = 'FAIL' if w and w[1] >= SIDE_FROM[w[0]] else 'WARN'
+    if gaps: out.append((lv, f'review.md: no side-by-side verdict for {", ".join(gaps)}. Run tools/side_by_side.py and write it (RULEBOOK.md section 8)'))
+    elif len(lost) > 2: out.append((lv, f'review.md: the top creator still wins on {", ".join(lost)}. Fix the worst before delivering (RULEBOOK.md section 8)'))
     if not m: out.append(('WARN', 'no title found in the note'))
     elif '#' in m.group(1): out.append(('FAIL', f'no hashtags in the title: "{m.group(1).strip()}"'))
     if re.search(r'^#+\s*title', text, re.I | re.M) and m and re.search(r'No Such Thing As A Fish|Darknet Diaries', m.group(1), re.I): out.append(('FAIL', 'never name a podcast in the title'))
