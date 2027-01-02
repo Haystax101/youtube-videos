@@ -1,0 +1,184 @@
+{
+  "channel": "sluth",
+  "title": "His NULL Number Plate Got Him $12,000 In Tickets",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "chatterbox",
+  "voices": {
+    "narrator": "am_michael",
+    "hacker": "am_echo"
+  },
+  "speed": 1.2,
+  "cb_speed": 1.15,
+  "tail": 0.3,
+  "pronounce": {},
+  "music": {
+    "mood": "sluth"
+  },
+  "label": "NUMBER PLATE: NULL<br>*$12,000 IN TICKETS*",
+  "beats": [
+    {
+      "id": "hook",
+      "hook": true,
+      "label": "NUMBER PLATE: NULL<br>*$12,000 IN TICKETS*",
+      "lines": [
+        {
+          "text": "He put the word null on his number plate, and got twelve thousand dollars of tickets."
+        }
+      ]
+    },
+    {
+      "id": "stakes",
+      "lines": [
+        {
+          "text": "And almost none of them were his, because they belonged to cars he had never even seen."
+        }
+      ]
+    },
+    {
+      "id": "setting",
+      "lines": [
+        {
+          "text": "He was a computer security expert in California, and he thought he'd found a clever joke."
+        },
+        {
+          "text": "In computer code, null means empty, as if nothing is there at all."
+        }
+      ]
+    },
+    {
+      "id": "trick",
+      "label": "THE *JOKE*",
+      "lines": [
+        {
+          "text": "He hoped the ticket computers would read his plate as blank, and skip right over his car."
+        },
+        {
+          "speaker": "hacker",
+          "text": "Null! Good luck finding that in your system!",
+          "style": "smug, delighted with himself, tapping the plate",
+          "cb_exaggeration": 0.75
+        },
+        {
+          "text": "Then he paid one small parking ticket, and his address got linked to the word null."
+        },
+        {
+          "text": "And soon, envelopes full of tickets for strangers' cars started piling up at his door."
+        },
+        {
+          "speaker": "hacker",
+          "text": "Whose car is this? That's not even mine!",
+          "style": "outraged, baffled, waving a fistful of tickets",
+          "cb_exaggeration": 0.85
+        }
+      ]
+    },
+    {
+      "id": "mystery",
+      "lines": [
+        {
+          "text": "So why did every stranger's ticket end up with him?"
+        }
+      ]
+    },
+    {
+      "id": "see",
+      "lines": [
+        {
+          "text": "You see, when a warden couldn't read a car's plate, the computer often filled the gap with the word null."
+        },
+        {
+          "text": "Now a real plate said null, so every one of those tickets matched his."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "lines": [
+        {
+          "text": "It's like naming your dog Nobody, then getting blamed every time someone says nobody ate the cake."
+        }
+      ]
+    },
+    {
+      "id": "payoff",
+      "label": "*STILL NULL*",
+      "lines": [
+        {
+          "text": "He could have just changed his plate."
+        },
+        {
+          "text": "But he kept it, and the tickets kept on coming."
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "lines": [
+        {
+          "text": "Genius joke, or terrible idea? Tell me in the comments."
+        }
+      ]
+    }
+  ],
+  "experiment": {
+    "vars": {
+      "hook_form": "paradox",
+      "title_form": "story",
+      "story_form": "likeable_trick",
+      "cta": "pick_side",
+      "topic": "null_plate",
+      "ending": "backfire_kept",
+      "finish": "studio",
+      "sets": "blender_baked",
+      "weight": "weight_js",
+      "look_bar": "cinematic"
+    },
+    "openings_considered": [
+      {
+        "text": "He put the word null on his number plate, and got twelve thousand dollars of tickets.",
+        "picked": true
+      },
+      {
+        "text": "This man tried to make his car invisible to computers, and it backfired badly."
+      },
+      {
+        "text": "His number plate said nothing at all, and now every stranger's ticket comes to him."
+      },
+      {
+        "text": "He thought one word on his car would beat the system. It made him pay for everyone."
+      }
+    ],
+    "facts": [
+      {
+        "claim": "Security researcher Joseph Tartaro ('Droogie') got the California vanity plate NULL in 2016 as a joke, hoping it might make him invisible to ticketing systems",
+        "source": "DEF CON 27 talk Aug 2019 (IOActive event page); Schneier on Security Aug 2019; Newser Aug 2019"
+      },
+      {
+        "claim": "After he paid one legitimate parking ticket, the system associated the NULL plate with all tickets recorded with no plate",
+        "source": "Newser Aug 2019 citing Wired; Slashgear 2019"
+      },
+      {
+        "claim": "Tickets written with an unreadable or missing plate were entered as 'NULL' by clerks or plate-reading failures",
+        "source": "Schneier on Security Aug 2019; Slashgear 2019; IOActive 'How a NULL license plate landed one hacker in ticket hell'"
+      },
+      {
+        "claim": "The total reached about $12,000 ($12,049 reported)",
+        "source": "Newser Aug 2019 (Wired figures); Slashgear 2019"
+      },
+      {
+        "claim": "He kept the plate and said he still had tickets associated with him",
+        "source": "Newser Aug 2019; IOActive article 2019"
+      }
+    ],
+    "scores": {
+      "fact": 5,
+      "arc": 4,
+      "hook": 5,
+      "pace": 4,
+      "craft": 4
+    },
+    "hypothesis": "story_form likeable_trick: a clever joke against the ticket computer that backfires, number plates everyone knows; beats the usual 1.2-1.5k day one."
+  }
+}

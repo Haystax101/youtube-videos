@@ -1,0 +1,144 @@
+{
+ "title": "The Sneakiest Casino Trick Ever",
+ "channel": "dark-stories",
+ "style": "set",
+ "look": "woh_ricks (World of How Ricks look, A/B test)",
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 1.0,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {
+  "Ivey": "Ivy",
+  "Borgata": "Borgahta"
+ },
+ "label": "HE NEVER *TOUCHED A CARD*",
+ "experiment": {
+  "vars": {
+   "look": "woh_ricks",
+   "hook_form": "you_challenge",
+   "length": "tight",
+   "title_form": "superlative",
+   "format": "sluth",
+   "cta": "would_you"
+  },
+  "hypothesis": "First A/B Short (george 27 Dec). All four new arms, as sluth-experiments.json assigns the least-tested arms first: World of How Ricks look, a hook that puts the viewer in it, a tight ~1:30 cut, a superlative title. Story in the video-poker mould: a casino, a trick anyone can follow (tiny flaw on the card backs, turn the good cards 'for luck', a machine that never turns them back), a US mainstream setting (Atlantic City) plus London, a turn (the casinos refuse to pay and sue) and an ironic payoff (he never touched a card, and that is what made it cheating). Hero prop: the baccarat table and the card backs with the flaw.",
+  "darknet_diaries": "none",
+  "facts": [
+   {
+    "claim": "Borgata, Atlantic City, 2012: Phil Ivey and Cheung Yin Sun won about $9.6 million at mini-baccarat over four visits; requests included a Mandarin-speaking dealer, purple Gemaco cards and an automatic shuffler; Sun used edge sorting, getting the dealer to turn certain cards; Judge Noel Hillman ruled in December 2016 that they breached their contract and must repay $10.1 million",
+    "source": "https://www.pokerlistings.com/news/borgata-lawsuit-shows-how-phil-ivey-won-9-6m-edge-sorting-in-baccarat-48125 ; https://www.boston.com/news/national-news/2016/12/19/poker-pro-friend-must-repay-10-1-million-to-atlantic-city-casino/ (AP) ; https://www.courthousenews.com/poker-pro-ordered-to-pay-back-10-1-million-in-winnings/"
+   },
+   {
+    "claim": "Crockfords, Mayfair, London, August 2012: Ivey won 7.7 million pounds at Punto Banco with Sun's edge sorting; the croupier was persuaded to rotate the valuable cards on a pretext of superstition; Crockfords refused to pay and returned his stake; Ivey sued; the High Court (2014), Court of Appeal (2016) and the UK Supreme Court (25 October 2017, Ivey v Genting Casinos [2017] UKSC 67) ruled for the casino, holding that it was cheating",
+    "source": "https://www.supremecourt.uk/cases/uksc-2016-0213.html ; https://www.pinsentmasons.com/out-law/news/casino-wins-right-to-withhold-77-million-of-winnings-from-card-game-cheat ; https://theweek.com/uk/89317/why-edge-sorting-is-illegal-in-casinos"
+   },
+   {
+    "claim": "Edge sorting: some card backs are printed with a pattern that is not symmetrical, so a card turned around looks very slightly different along its edge",
+    "source": "https://en.wikipedia.org/wiki/Edge_sorting ; https://www.casino.org/blog/edge-sorting/"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "label": "HE NEVER *TOUCHED A CARD*",
+   "hook": true,
+   "hold": 0.2,
+   "lines": [
+    {
+     "text": "You could win millions at a casino without ever touching a card. One of the best poker players alive did exactly that, and a judge still called it cheating."
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "label": "THE *TRICK*",
+   "lines": [
+    {
+     "text": "Look closely at the back of some playing cards. The tiny pattern along one edge is printed slightly off, so a card turned around looks a little different."
+    },
+    {
+     "text": "His friend could spot that difference from across the table, on cards lying face down."
+    }
+   ]
+  },
+  {
+   "id": "setup",
+   "label": "THE *REQUESTS*",
+   "lines": [
+    {
+     "text": "So in twenty twelve, Phil Ivey walked into the Borgata in Atlantic City with some very strange requests."
+    },
+    {
+     "text": "A dealer who spoke Mandarin. One exact brand of purple cards. And a shuffling machine, because he said he was superstitious."
+    }
+   ]
+  },
+  {
+   "id": "turn_cards",
+   "label": "FOR *LUCK*",
+   "lines": [
+    {
+     "text": "Every time a good card came up, his friend asked the dealer, in Mandarin, to turn it around for luck."
+    },
+    {
+     "text": "The machine shuffled the cards but never turned them back. Hand after hand, the good cards were marked."
+    }
+   ]
+  },
+  {
+   "id": "run",
+   "label": "THE *WINS*",
+   "lines": [
+    {
+     "text": "Now they could tell the strong cards before they were flipped, and they bet big only when one was coming. Over four trips, they walked out with nine point six million dollars."
+    },
+    {
+     "text": "That same summer, the same trick won another fortune in London."
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "label": "THE *CATCH*",
+   "lines": [
+    {
+     "text": "But the London casino refused to pay. They studied the tapes, saw the cards being turned, and kept every penny of his winnings."
+    },
+    {
+     "text": "Ivey sued them, sure he had done nothing wrong. He lost, all the way up to the Supreme Court."
+    }
+   ]
+  },
+  {
+   "id": "court",
+   "label": "PAY IT *BACK*",
+   "lines": [
+    {
+     "text": "Then the Borgata sued him too. A judge ordered him to hand back ten point one million dollars."
+    },
+    {
+     "text": "Not for fraud, the judge said, but for breaking the one rule of the game: nobody is meant to know the next card."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "label": "NEVER *TOUCHED A CARD*",
+   "lines": [
+    {
+     "text": "He never touched a single card. He just got the casino to do it for him."
+    },
+    {
+     "text": "Would you have asked the dealer to turn the cards?"
+    }
+   ]
+  }
+ ]
+}

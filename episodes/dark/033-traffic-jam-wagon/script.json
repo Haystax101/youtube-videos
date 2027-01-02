@@ -1,0 +1,195 @@
+{
+  "channel": "sluth",
+  "title": "He Made A Fake Traffic Jam With A Wagon",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "chatterbox",
+  "voices": {
+    "narrator": "am_michael",
+    "artist": "am_puck",
+    "driver": "am_fenrir"
+  },
+  "speed": 1.2,
+  "cb_speed": 1.15,
+  "tail": 0.3,
+  "pronounce": {},
+  "music": {
+    "mood": "sluth"
+  },
+  "label": "EMPTY STREET<br>*HUGE TRAFFIC JAM*",
+  "beats": [
+    {
+      "id": "hook",
+      "hook": true,
+      "label": "EMPTY STREET<br>*HUGE TRAFFIC JAM*",
+      "lines": [
+        {
+          "text": "This man pulled a wagon down an empty street, and the map showed a huge traffic jam."
+        }
+      ]
+    },
+    {
+      "id": "stakes",
+      "lines": [
+        {
+          "text": "And drivers checking their phones were sent the other way, around a jam that wasn't there."
+        }
+      ]
+    },
+    {
+      "id": "setting",
+      "lines": [
+        {
+          "text": "He was an artist in Berlin, and his wagon was full of ninety-nine phones."
+        },
+        {
+          "text": "Every phone had its own card, and every one was running the same map app."
+        }
+      ]
+    },
+    {
+      "id": "trick",
+      "label": "THE *WAGON*",
+      "lines": [
+        {
+          "text": "He walked slowly up and down a bridge, and on the map the road turned from green to red."
+        },
+        {
+          "speaker": "driver",
+          "text": "A traffic jam? Here? Forget it, I'm going round!",
+          "style": "grumpy, annoyed, slapping the steering wheel",
+          "cb_exaggeration": 0.8
+        },
+        {
+          "text": "So he took the wagon right past the map company's own office."
+        },
+        {
+          "speaker": "artist",
+          "text": "Wow, terrible traffic out here today!",
+          "style": "cheerful, mock-serious, trying not to laugh",
+          "cb_exaggeration": 0.75
+        }
+      ]
+    },
+    {
+      "id": "mystery",
+      "lines": [
+        {
+          "text": "So how can one little wagon fool the biggest map in the world?"
+        }
+      ]
+    },
+    {
+      "id": "see",
+      "lines": [
+        {
+          "text": "You see, the map doesn't count cars at all. It counts phones."
+        },
+        {
+          "text": "When lots of phones crawl slowly along a road together, it guesses they're stuck in traffic, and paints the road red."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "lines": [
+        {
+          "text": "It's like a teacher counting school bags instead of children, so ninety-nine bags looks like a full class."
+        }
+      ]
+    },
+    {
+      "id": "payoff",
+      "label": "*CAR, CART OR CAMEL*",
+      "lines": [
+        {
+          "text": "And the company wasn't even angry."
+        },
+        {
+          "text": "It said it loved creative uses of its maps, whether by car, cart, or camel."
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "lines": [
+        {
+          "text": "Genius art, or a dangerous prank? Tell me in the comments."
+        }
+      ]
+    }
+  ],
+  "experiment": {
+    "vars": {
+      "hook_form": "paradox",
+      "title_form": "story",
+      "story_form": "likeable_trick",
+      "cta": "pick_side",
+      "topic": "map_trick",
+      "ending": "company_laughs",
+      "finish": "studio",
+      "sets": "blender_baked",
+      "weight": "weight_js",
+      "quiet_pct": 11.9,
+      "length_s": 59.0
+    },
+    "openings_considered": [
+      {
+        "text": "This man pulled a wagon down an empty street, and the map showed a huge traffic jam.",
+        "picked": true
+      },
+      {
+        "text": "He made a traffic jam on the map with no cars at all, just a wagon."
+      },
+      {
+        "text": "Ninety-nine phones in a toy wagon fooled the biggest map in the world."
+      },
+      {
+        "text": "This road is empty, but your phone says it's the worst traffic jam in town."
+      }
+    ],
+    "facts": [
+      {
+        "claim": "Berlin artist Simon Weckert pulled a handcart/wagon of 99 smartphones through Berlin streets in early 2020 and Google Maps showed a traffic jam",
+        "source": "9to5Google 4 Feb 2020 (Ben Schoon); Vice 3 Feb 2020 (Matthew Gault); ABC News/GMA 4 Feb 2020"
+      },
+      {
+        "claim": "The streets were otherwise practically empty; Maps turned the road from green to red",
+        "source": "ABC News/GMA 4 Feb 2020"
+      },
+      {
+        "claim": "The virtual traffic navigates cars on another route (artist's statement); other drivers using Maps were re-routed",
+        "source": "Vice 3 Feb 2020; 9to5Google 4 Feb 2020"
+      },
+      {
+        "claim": "Each phone had its own SIM card and was running Google Maps navigation",
+        "source": "Vice 3 Feb 2020 (99 SIM cards); 9to5Google update 4 Feb 2020 citing FAZ"
+      },
+      {
+        "claim": "He walked back and forth on each spot, including a bridge (An der Schillingbruecke over the Spree)",
+        "source": "Vice 3 Feb 2020; ABC News/GMA 4 Feb 2020"
+      },
+      {
+        "claim": "He took the phones right outside Google's Berlin offices",
+        "source": "9to5Google 4 Feb 2020"
+      },
+      {
+        "claim": "Google Maps traffic uses aggregated anonymized location data from phones; many devices in one place read as a jam",
+        "source": "Google statement in ABC News/GMA and 9to5Google 4 Feb 2020"
+      },
+      {
+        "claim": "Google: 'Whether via car or cart or camel, we love seeing creative uses of Google Maps'",
+        "source": "9to5Google 4 Feb 2020; ABC News/GMA 4 Feb 2020"
+      }
+    ],
+    "scores": {
+      "fact": 5,
+      "arc": 4,
+      "hook": 5,
+      "pace": 4,
+      "craft": 4
+    },
+    "hypothesis": "story_form likeable_trick: a harmless, likeable trick on an app everyone uses, visible in the first second, beats the usual 1.2-1.5k day one."
+  }
+}

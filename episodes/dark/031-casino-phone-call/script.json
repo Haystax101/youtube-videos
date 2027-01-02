@@ -1,0 +1,239 @@
+{
+  "channel": "sluth",
+  "title": "How One Phone Call Shut Down A Giant Casino",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "chatterbox",
+  "voices": {
+    "narrator": "am_michael",
+    "caller": "am_puck",
+    "helpdesk": "af_nova",
+    "guest": "am_fenrir",
+    "detective": "am_onyx"
+  },
+  "speed": 1.2,
+  "cb_speed": 1.15,
+  "tail": 0.3,
+  "pronounce": {},
+  "music": {
+    "mood": "sluth"
+  },
+  "label": "ONE PHONE CALL<br>*CASINO DOWN*",
+  "beats": [
+    {
+      "id": "hook",
+      "hook": true,
+      "label": "ONE PHONE CALL<br>*CASINO DOWN*",
+      "lines": [
+        {
+          "text": "You could switch off the slot machines in a giant casino with one phone call."
+        }
+      ]
+    },
+    {
+      "id": "stakes",
+      "lines": [
+        {
+          "text": "And the police say one of the gang behind it was just fifteen."
+        }
+      ]
+    },
+    {
+      "id": "setting",
+      "lines": [
+        {
+          "text": "Picture one of the biggest casinos in Las Vegas, with thousands of workers and cameras everywhere."
+        },
+        {
+          "text": "But when a worker forgets their password, they ring the help desk."
+        }
+      ]
+    },
+    {
+      "id": "trick",
+      "label": "THE *HELP DESK*",
+      "lines": [
+        {
+          "text": "The hackers later bragged that they found a real worker's name online, rang the help desk, and pretended to be him."
+        },
+        {
+          "speaker": "caller",
+          "text": "Hi, I'm locked out. Can you reset my login?",
+          "style": "fake grown-up voice, too casual, smirking",
+          "cb_exaggeration": 0.6
+        },
+        {
+          "speaker": "helpdesk",
+          "text": "No problem! Here's your new password!",
+          "style": "bright, cheerful, far too helpful",
+          "cb_exaggeration": 0.7,
+          "speed": 0.95
+        }
+      ]
+    },
+    {
+      "id": "inside",
+      "lines": [
+        {
+          "text": "With that one password, they crept from computer to computer, deeper and deeper inside."
+        },
+        {
+          "text": "To throw them out, the casino started switching its own systems off."
+        }
+      ]
+    },
+    {
+      "id": "chaos",
+      "label": "*SLOTS DOWN*",
+      "lines": [
+        {
+          "text": "The slot machines went dark, the cash machines stopped, and staff went back to pen and paper."
+        },
+        {
+          "text": "Even the room keys stopped working, so guests were stuck in the corridors."
+        },
+        {
+          "speaker": "guest",
+          "text": "My key doesn't work! Again!",
+          "style": "furious, red-faced, shouting at the door",
+          "cb_exaggeration": 0.8,
+          "speed": 0.95
+        }
+      ]
+    },
+    {
+      "id": "demand",
+      "label": "*$15,000,000*",
+      "lines": [
+        {
+          "text": "Then the hackers asked for money, and the casino next door, hit the same way, paid them fifteen million dollars."
+        },
+        {
+          "text": "But this casino refused to pay a penny."
+        }
+      ]
+    },
+    {
+      "id": "mystery",
+      "lines": [
+        {
+          "text": "So how did one phone call get past all that security?"
+        }
+      ]
+    },
+    {
+      "id": "see",
+      "lines": [
+        {
+          "text": "You see, the locks were strong, but the help desk was there to let people back in."
+        },
+        {
+          "text": "Its whole job was to be helpful, so the easiest way in was simply to ask."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "lines": [
+        {
+          "text": "It's like a bank vault where the guard hands the key to anyone who says they forgot theirs."
+        }
+      ]
+    },
+    {
+      "id": "caught",
+      "label": "*ARRESTED*",
+      "lines": [
+        {
+          "text": "Detectives followed the trail for two years, and found laptops hidden in a teenager's home."
+        },
+        {
+          "speaker": "detective",
+          "text": "We know it was you.",
+          "style": "cold, slow, certain, leaning in",
+          "cb_exaggeration": 0.5
+        },
+        {
+          "text": "He turned himself in, and he's now banned from the internet except for school while his case goes on."
+        }
+      ]
+    },
+    {
+      "id": "payoff",
+      "label": "*$100,000,000*",
+      "lines": [
+        {
+          "text": "And the casino that refused to pay? The attack cost it about a hundred million dollars."
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "lines": [
+        {
+          "text": "Pay the hackers, or refuse? Tell me in the comments."
+        }
+      ]
+    }
+  ],
+  "experiment": {
+    "vars": {
+      "channel": "sluth",
+      "look": "woh_goalie",
+      "finish": "studio",
+      "sets": "blender_baked",
+      "speakers": "narrator_plus_characters",
+      "hook_form": "you_challenge",
+      "length": "free",
+      "title_form": "story",
+      "format": "sluth",
+      "cta": "pick_side",
+      "music": "sluth_existing",
+      "topic": "casino_social_engineering",
+      "ending": "accused",
+      "quiet_pct": 12.2,
+      "length_s": 86.2
+    },
+    "openings_considered": [
+      "You could switch off the slot machines in a giant casino with one phone call. (picked: you_challenge arm; a plain act plus contradiction a 10-year-old gets, and casinos did well)",
+      "These hackers shut down a giant casino without touching a single computer. They just asked nicely.",
+      "One phone call to a help desk turned off every slot machine in a casino.",
+      "A fifteen-year-old is accused of helping to switch off a whole casino from his bedroom."
+    ],
+    "hypothesis": "First you_challenge hook and back to a story title, on a casino topic (george: casino ones did well). Studio finish, people moving in every hold. The caller is not named (juvenile, unconvicted): police allegations stay 'police say'; the help-desk method is the hackers' own claim as reported. Character lines are dramatised.",
+    "facts": [
+      {
+        "claim": "In September 2023 MGM Resorts shut down large parts of its network after a cyberattack; guests reported slot machines and ATMs out of order, digital room key cards and electronic payments down, and staff using pen and paper.",
+        "source": "TechCrunch, 'Hackers claim MGM cyberattack as outage drags into fourth day' (14 Sep 2023); ABC7/AP 'Cyberattackers hit Caesars Entertainment, as MGM Resorts still reeling' (Sep 2023)"
+      },
+      {
+        "claim": "The hacking group Scattered Spider said it got into MGM by finding an employee on LinkedIn and calling the help desk to get access to their account (the hackers' own claim, via vx-underground).",
+        "source": "TechCrunch (14 Sep 2023), citing vx-underground; Fortune (13 Sep 2023)"
+      },
+      {
+        "claim": "Caesars Entertainment was hit in the same campaign and paid the hackers about $15 million, roughly half of a $30 million demand; MGM did not pay.",
+        "source": "WSJ via TechCrunch (14 Sep 2023); Clark County prosecutor Summer Clarke in court, KLAS 8 News Now (24 Sep 2025): 'Caesars paid the alleged hackers $15 million'"
+      },
+      {
+        "claim": "MGM said in an SEC filing that the attack cost it about $100 million in the third quarter of 2023 (later about $110 million in total).",
+        "source": "MGM Resorts Form 8-K (5 Oct 2023), reported by Reuters/CNBC; KLAS 8 News Now (24 Sep 2025) on the SEC filing figure"
+      },
+      {
+        "claim": "On 17 Sep 2025 an Illinois teenager, accused of taking part when he was 15, turned himself in to Las Vegas police over the Aug-Oct 2023 casino intrusions police linked to Scattered Spider; charges include extortion and unlawful acts regarding computers; search warrants in Dec 2023 and Feb 2025 found multiple laptops hidden in his home.",
+        "source": "KLAS 8 News Now via Yahoo News (24 Sep 2025); The Register (22 Sep 2025)"
+      },
+      {
+        "claim": "A juvenile court judge released him to his parents with no internet access except for school; prosecutors want him tried as an adult; the case is ongoing and he has not been convicted.",
+        "source": "KLAS 8 News Now via Yahoo News (24 Sep 2025)"
+      }
+    ],
+    "scores": {
+      "fact": 5,
+      "arc": 4,
+      "hook": 4,
+      "pace": 4,
+      "craft": 4
+    }
+  }
+}

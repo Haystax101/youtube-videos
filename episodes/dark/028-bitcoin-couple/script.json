@@ -1,0 +1,45 @@
+{
+  "title": "The Billionaire Who Couldn't Spend A Penny",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "chatterbox",
+  "voices": {"narrator": "am_michael", "ilya": "am_eric", "heather": "af_nicole", "agent": "am_onyx"},
+  "speed": 1.2,
+  "cb_speed": 1.15,
+  "tail": 0.3,
+  "pronounce": {"Bitfinex": "Bitfinnex", "Lichtenstein": "Lickten-stine", "Razzlekhan": "Razzlecahn", "Ilya": "Illya"},
+  "label": "BILLIONS.<br>*CAN'T SPEND IT*",
+  "beats": [
+    {"id": "hook", "hook": true, "label": "BILLIONS.<br>*CAN'T SPEND IT*", "lines": [{"text": "This man was sitting on billions of dollars, and he couldn't spend any of it."}]},
+    {"id": "stakes", "lines": [{"text": "Because every single coin could lead the police straight to his door."}]},
+    {"id": "hack", "label": "2016", "lines": [{"text": "In twenty sixteen, a hacker broke into a bitcoin exchange called Bitfinex, and walked off with nearly a hundred and twenty thousand bitcoin."}]},
+    {"id": "who", "lines": [{"text": "Years later, he admitted who the hacker was: Ilya Lichtenstein, a tech guy in New York."}, {"speaker": "ilya", "text": "I'm rich!", "cb_exaggeration": 0.7, "speed": 0.92}]},
+    {"id": "problem", "label": "*TRACEABLE*", "lines": [{"text": "But there was a problem. Bitcoin keeps a public record of every coin, forever."}]},
+    {"id": "launder", "lines": [{"text": "So he moved it in tiny pieces, through fake accounts, a dark web market, and bitcoin cash machines."}]},
+    {"id": "heather", "lines": [{"text": "His wife, Heather Morgan, helped. Online she rapped as Razzlekhan."}, {"speaker": "heather", "text": "Shake it!", "cb_exaggeration": 0.75, "speed": 0.92}, {"text": "And some of the money became gold coins, which she buried."}]},
+    {"id": "grew", "label": "*$4.5 BILLION*", "lines": [{"text": "Meanwhile bitcoin's price kept rising. By twenty twenty two, the stash was worth four and a half billion dollars."}]},
+    {"id": "mystery", "lines": [{"text": "So how do you find a fortune that lives on a computer?"}]},
+    {"id": "see", "lines": [{"text": "You see, to move bitcoin you need secret keys, like passwords. And he'd saved them in a file in his online storage."}, {"speaker": "agent", "text": "Got it.", "cb_exaggeration": 0.55, "speed": 0.92}]},
+    {"id": "analogy", "lines": [{"text": "It's like stealing a famous painting. You own it, but the second you try to sell it, everyone knows."}]},
+    {"id": "seized", "label": "*SEIZED*", "lines": [{"text": "Agents took back more than three and a half billion dollars of it, the biggest seizure in the Justice Department's history."}]},
+    {"id": "payoff", "lines": [{"text": "He got five years, and she got eighteen months. He stole one of the biggest fortunes in history, and was too scared to touch it."}]},
+    {"id": "cta", "lines": [{"text": "Would you have given the bitcoin back?"}]}
+  ],
+  "experiment": {
+    "vars": {"look": "woh_goalie", "sets": "blender_baked", "speakers": "narrator_plus_characters", "hook_form": "plain_act", "length": "free", "title_form": "story", "format": "sluth", "cta": "would_you", "music": "sluth_existing"},
+    "openings_considered": [
+      "This man was sitting on billions of dollars, and he couldn't spend any of it. (picked)",
+      "This rapper's husband stole billions, and she buried some of it in the ground.",
+      "This couple had billions of stolen dollars, and kept the password in the cloud."
+    ],
+    "hypothesis": "Third Sluth Short in the goalie style: paradox of being rich but unable to spend. Character lines are dramatised, not quotes.",
+    "facts": [
+      {"claim": "In 2016 a hacker stole about 119,754 bitcoin from Bitfinex (worth about $71m then); Ilya Lichtenstein pleaded guilty in August 2023 to the hack-related money laundering conspiracy and admitted carrying out the hack.", "source": "DOJ Office of Public Affairs, 'Bitfinex Hacker and Wife Plead Guilty' (3 Aug 2023)"},
+      {"claim": "The funds were laundered through fictitious identities, AlphaBay, bitcoin ATMs, chain hopping and conversion to gold coins; Morgan buried some of the gold coins.", "source": "DOJ 2023 plea release; Reuters/AFP on the plea hearing (Aug 2023)"},
+      {"claim": "Arrested 8 Feb 2022; agents decrypted files in an online account of Lichtenstein's holding the private keys to the wallet; about 94,000-95,000 bitcoin seized, valued then at about $3.6bn, the largest financial seizure in DOJ history; the stolen funds were worth about $4.5bn at the time of arrest.", "source": "DOJ, 'Two Arrested for Alleged Conspiracy to Launder $4.5 Billion in Stolen Cryptocurrency' (8 Feb 2022)"},
+      {"claim": "Heather Morgan performed as rapper 'Razzlekhan'.", "source": "NPR, Feb 2022; NBC News"},
+      {"claim": "Lichtenstein sentenced to 5 years (14 Nov 2024); Morgan to 18 months (Nov 2024).", "source": "DOJ USAO-DC sentencing release (Nov 2024); Fortune, Axios"}
+    ]
+  }
+}

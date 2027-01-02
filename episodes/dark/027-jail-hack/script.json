@@ -1,0 +1,42 @@
+{
+  "title": "He Hacked A Jail To Free His Friend",
+  "style": "set3d",
+  "look": "ricks",
+  "noGary": true,
+  "narrator_engine": "chatterbox",
+  "voices": {"narrator": "am_michael", "hacker": "am_puck", "clerk": "af_bella", "guard": "am_onyx"},
+  "speed": 1.2,
+  "cb_speed": 1.15,
+  "tail": 0.3,
+  "pronounce": {"Washtenaw": "Washtenaw", "Voits": "Voyts", "Konrads": "Konrads"},
+  "label": "JAILBREAK<br>BY *PHONE*",
+  "beats": [
+    {"id": "hook", "hook": true, "label": "JAILBREAK<br>BY *PHONE*", "lines": [{"text": "This man tried to break his friend out of jail with a phone call."}]},
+    {"id": "stakes", "lines": [{"text": "He never went near the jail. He just needed its computers to say his friend's time was up."}]},
+    {"id": "setup", "label": "MICHIGAN, 2017", "lines": [{"text": "Michigan, twenty seventeen. His friend was locked up in the county jail."}]},
+    {"id": "site", "label": "*W* OR *VV*?", "lines": [{"text": "First, he built a fake copy of the county's website. The real address had a w in it. His used two v's instead."}]},
+    {"id": "call", "lines": [{"text": "Then he phoned jail staff, pretending to be the county's computer support."}, {"speaker": "hacker", "text": "Hi, it's eye tee. Can you open this website for me?", "cb_exaggeration": 0.45, "speed": 0.95}, {"speaker": "clerk", "text": "Sure, no problem!", "cb_exaggeration": 0.6, "speed": 0.95}]},
+    {"id": "inside", "label": "*INSIDE*", "lines": [{"text": "One click put his program on their computer. Now he could read search warrants, staff files, and every inmate's record."}]},
+    {"id": "change", "label": "RELEASE: *EARLY*", "lines": [{"text": "He found his friend's file, and changed the release date to early."}]},
+    {"id": "mystery", "lines": [{"text": "So how do you catch a hacker when the computer says everything is fine?"}]},
+    {"id": "see", "label": "*PAPER*", "lines": [{"text": "You see, before letting anyone go, the jail staff checked the date against their own records, written by hand."}, {"speaker": "guard", "text": "Wait. That's not right.", "cb_exaggeration": 0.55, "speed": 0.92}]},
+    {"id": "analogy", "lines": [{"text": "It's like changing your grade on the school computer, when your teacher wrote it down in pen."}]},
+    {"id": "caught", "lines": [{"text": "They called the eff bee eye. Nobody got out early, and the hacker was a man called Konrads Voits."}]},
+    {"id": "payoff", "label": "*7 YEARS*", "lines": [{"text": "He got seven years in federal prison. He tried to get his friend out of a cell, and ended up in one himself."}]},
+    {"id": "cta", "lines": [{"text": "Would you have opened the website for I T?"}]}
+  ],
+  "experiment": {
+    "vars": {"look": "woh_goalie", "sets": "blender_baked", "speakers": "narrator_plus_characters", "hook_form": "plain_act", "length": "free", "title_form": "story", "format": "sluth", "cta": "would_you", "music": "sluth_existing"},
+    "openings_considered": [
+      "This man tried to break his friend out of jail with a phone call. (picked)",
+      "This man hacked a jail to set his friend free, and it worked, almost.",
+      "He changed one date on a computer to open a jail cell."
+    ],
+    "hypothesis": "Second Sluth Short in the goalie style. Plain one-act opening; character lines are dramatised, not quotes.",
+    "facts": [
+      {"claim": "Konrads Voits of Ypsilanti/Ann Arbor, Michigan, set up the phishing domain ewashtenavv.org (double v for w) in January 2017, then phoned Washtenaw County staff posing as county IT and got them to visit it, installing malware that gave him access to the county network, including XJail records, search warrants and personal details of about 1,600 employees.", "source": "US Attorney ED Michigan, 'Ann Arbor Man Pleads Guilty in Computer Intrusion Case' (Dec 2017); CBS Detroit; Sophos Naked Security"},
+      {"claim": "He altered the electronic record of at least one inmate to get them released early; jail staff found the change by checking the electronic dates against hand-kept records, the FBI was alerted, and nobody was released early.", "source": "US Attorney ED Michigan sentencing release (Apr 2018); The Register 30 Apr 2018"},
+      {"claim": "Sentenced to 87 months (about seven years) in federal prison and restitution of about $235,000.", "source": "US Attorney ED Michigan, 'Ypsilanti Man Sentenced in Computer Intrusion Case' (Apr 2018); CBS Detroit"}
+    ]
+  }
+}

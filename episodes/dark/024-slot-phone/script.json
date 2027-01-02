@@ -1,0 +1,120 @@
+{
+ "title": "He Beat The Slot Machines With His Phone",
+ "channel": "dark-stories",
+ "style": "set",
+ "look": "sticky (007 courthouse family)",
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 1.0,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {
+  "Bliev": "Bleeyev",
+  "Murat": "Mooraht"
+ },
+ "label": "HE JUST *WAITED FOR THE BUZZ*",
+ "experiment": {
+  "vars": {
+   "look": "sticky-007",
+   "format": "sluth",
+   "cta": "story_question"
+  },
+  "hypothesis": "Casino trick in the video-poker mould (the channel's best Short): paradox hook (beat slot machines by staring at a phone), the trick on screen in the hook and explained by 0:25 (the machine follows a pattern; film it, St Petersburg works out the timing, the phone buzzes a quarter second early), the lab (Russia's 2009 ban, machines bought and cracked), the money and the mystery (no tools, just a phone), the turn (the tell: finger frozen above the button), arrest on his return, ironic payoff (beat it by being patient, caught for being too patient). Hero props: the slot machine screen and the phone app.",
+  "darknet_diaries": "none",
+  "facts": [
+   {
+    "claim": "US Attorney, Eastern District of Missouri: four Russian nationals indicted for conspiring to cheat at least 10 casinos in Missouri, California and Illinois using electronic devices against Aristocrat Mark VI slot machines",
+    "source": "https://www.justice.gov/usao-edmo/pr/four-russian-nationals-indicted-fraud-charges"
+   },
+   {
+    "claim": "Lumiere Place, St. Louis, early June 2014: several older Aristocrat slots paid out more than they took in over two days; the player held an iPhone near the screen, left and returned to win; over $21,000 in two days; he hovered a finger over Spin before pressing; tracked through rental cars; returned in December 2014 and was arrested with three others at Hollywood Casino St. Louis; Bliev, Gudalov and Larenov pleaded guilty, two years in federal prison",
+    "source": "https://www.wired.com/2017/02/russians-engineer-brilliant-slot-machine-cheat-casinos-no-fix/ (Brendan Koerner, Wired, Feb 2017; summarised by https://www.legaluspokersites.com/news/russian-casino-cheats-targeted-slot-machines-in-us-casinos-in-2014/7201/)"
+   },
+   {
+    "claim": "Method: phone video of the machine sent to a St. Petersburg team who worked out the pseudorandom number generator's state; an app vibrated about 0.25 s before the moment to press spin; followed by deportation after prison; Russia's 2009 gambling ban left machines to be bought and reverse-engineered; no easy technical fix",
+    "source": "https://www.newser.com/story/237998/no-easy-fix-for-russian-hack-that-scams-casinos.html ; https://www.forumdaily.com/en/kak-rossiyane-nauchilis-obmanyvat-igrovye-avtomaty-v-kazino-po-vsemu-miru/ (both summarising Wired)"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "label": "PHONE BUZZES. *HE WINS*",
+   "lines": [
+    {
+     "text": "A man beat a casino's slot machines just by staring at his phone. Every time it buzzed, he pressed the button, and he won."
+    }
+   ],
+   "hook": true,
+   "hold": 0.2
+  },
+  {
+   "id": "who",
+   "label": "THE *PLAYER*",
+   "lines": [
+    {
+     "text": "Meet Murat Bliev, a Russian who flew to America with a plain smartphone and a plan. In June two thousand and fourteen, he sat down at an old slot machine in a casino in Saint Louis, and held his phone up close to the screen."
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "label": "THE *TRICK*",
+   "lines": [
+    {
+     "text": "Here's the trick. A slot machine looks random, but it isn't. Inside is a little program that picks its numbers in a pattern, and if you know the pattern, you know what's coming. So he filmed the machine as it spun, and sent the video to a team in Saint Petersburg. They worked out where the machine was in its pattern, and sent back a timing. His phone would buzz a quarter of a second before the perfect moment, and he pressed spin."
+    }
+   ]
+  },
+  {
+   "id": "lab",
+   "label": "THE *LAB*",
+   "lines": [
+    {
+     "text": "But how did they know the pattern? Back in Russia, most gambling had been banned, and old slot machines were sold off cheap. A group in Saint Petersburg bought them, took them apart, and cracked them."
+    }
+   ]
+  },
+  {
+   "id": "run",
+   "label": "THE *WINS*",
+   "lines": [
+    {
+     "text": "In two days, he walked away with more than twenty one thousand dollars, then flew home. The casino's accountants noticed something strange. Their machines were paying out more than they took in. That's not supposed to happen. So security pulled the tapes. But the video showed no tools, no wires, no hacking. Just a man with a phone. So how do you catch a cheater who never touches the inside of the machine?"
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "label": "THE *TELL*",
+   "lines": [
+    {
+     "text": "You see, he looked normal, but he didn't press like a normal player. Normal players just hit spin. He'd raise his finger, freeze above the button, and wait for the buzz. Once you see it, you can't unsee it. The casino sent the video to others, and they found him on their tapes too. In December, his crew sent him back to America, not knowing he'd been spotted. He walked into another Saint Louis casino with three friends, and this time security spotted him."
+    }
+   ]
+  },
+  {
+   "id": "court",
+   "label": "*CAUGHT*",
+   "lines": [
+    {
+     "text": "Three of them pleaded guilty, and were sentenced to two years in prison, then sent home to Russia."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "label": "*NO EASY FIX*",
+   "lines": [
+    {
+     "text": "Years later, reports said copycat crews were still out there, because those old machines can't easily be fixed. He beat the casino by being patient, and got caught for being too patient. Would you have spotted him at the machine?"
+    }
+   ]
+  }
+ ]
+}

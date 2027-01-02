@@ -1,0 +1,354 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 800; src: url("/node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;inset:0}
+#cap{position:absolute;left:0;right:0;top:1286px;text-align:center}
+#xf{opacity:0;pointer-events:none}
+#lab,#chip,#cap{z-index:5}
+#cap span{display:inline-block;font:800 100px Poppins;color:#fff;-webkit-text-stroke:16px #17121c;paint-order:stroke fill;transform-origin:50% 60%;text-shadow:0 8px 0 rgba(0,0,0,.3)}
+#lab{position:absolute;left:60px;right:60px;top:250px;text-align:center;font:800 92px/1.08 Poppins;color:#fff;-webkit-text-stroke:15px #17121c;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#lab b{color:#ff3b30}
+#chip{position:absolute;left:0;right:0;top:300px;text-align:center}
+#chip span{display:inline-block;font:800 64px Poppins;color:#17121c;background:#ffd23a;padding:10px 34px;border-radius:22px;border:7px solid #17121c;box-shadow:0 8px 0 rgba(0,0,0,.3);transform-origin:50% 50%}
+#chip span b{color:#d8261c}
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><canvas id="xf" width="1080" height="1920"></canvas><canvas id="ovl" width="1080" height="1920"></canvas><div id="lab"></div><div id="chip"><span></span></div><div id="cap"><span></span></div></div>
+<script type="module">
+// Sluth 025 "The Sneakiest Casino Trick Ever" (Phil Ivey, edge sorting, 2012-2017). First Sluth Short in the World of How
+// Ricks look (A/B look test, george 27 Dec): the 023 chain (sRGB, world ink, lens DOF, two-tone light, Ricks characters,
+// held shots with slow pushes and snap bursts, 5 f crossfades on place changes, fx sprites), with Sluth's calm camera
+// (no whips, shots >= 1.5 s) and a hero prop that shows the trick (the card back's edge, magnified).
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { makeLook, inkClass } from '../../../prototypes/ricks-look/look.js';
+import { makeSticky, mouthTrack, wordsTrack } from '../../../prototypes/ricks-look/sticky.js';
+import * as K from '../../../prototypes/ricks-look/kit.js';
+import * as PR from '../../../prototypes/ricks-look/props.js';
+import * as CAM from '../../../prototypes/ricks-look/cam.js';
+import { makeFX } from '../../../prototypes/ricks-look/fx.js';
+import * as TONE from '../../../prototypes/ricks-look/tone.js';
+import * as CA from '../../../prototypes/ricks-look/casino.js';
+import * as CT from '../../../prototypes/ricks-look/courts.js';
+
+const Q = new URLSearchParams(location.search);
+const TL = await (await fetch('./timeline.json')).json();
+const SCRIPT = await (await fetch('./script.json')).json();
+const W = 1080, H = 1920, DUR = TL.beats.at(-1).words.at(-1).e + 1.0;
+const V = (x, y, z) => new THREE.Vector3(x, y, z), VA = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const WORDS = TL.beats.flatMap((b, bi) => b.words.map(w => ({ ...w, bi })));
+const clean = w => w.replace(/[^A-Za-z0-9'-]/g, '');
+const WT = (bi, word, n = 1) => { let c = 0; for (const w of WORDS) if (w.bi === bi && clean(w.w).toLowerCase() === word.toLowerCase() && ++c === n) return w.s; throw new Error(`no word ${word} ${n} in beat ${bi}`); };
+const TB = (bi) => TL.beats[bi].start;
+const D2R = Math.PI / 180;
+
+// ---------- renderer (023 chain) ----------
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.03, 4000);
+const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass }, exposure: 1.0, sat: 1.08, warm: 0.0, bloom: 0.32, srgb: true, ink: true, lens: true, grade: 'neutral' });
+const renderer = L.renderer; L.bloomPass.threshold = 0.96; L.bloomPass.strength = 0.28; PR.setInk(true);
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9), sun = new THREE.DirectionalLight('#ffffff', 2.4), fill = new THREE.DirectionalLight('#9cc0ff', 0.4);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); { const sc = sun.shadow.camera; sc.near = 1; sc.far = 200; sc.left = sc.bottom = -10; sc.right = sc.top = 10; } sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.028;
+fill.position.set(30, 20, 40); scene.add(hemi, sun, sun.target, fill);
+const SKY = K.skyDome(THREE, {}); scene.add(SKY); inkClass(SKY, 'hidden');
+const TN = TONE.makeTone(THREE);
+scene.fog = new THREE.Fog('#4a2448', 22, 90);
+
+// ---------- sets: each in its own corner of the world (group rotation 0, so world = offset + local) ----------
+const PIT = CA.buildBaccaratPit(THREE, { variant: 'atlantic' }); PIT.position.set(0, 0, 0);
+const LON = CA.buildBaccaratPit(THREE, { variant: 'london' }); LON.position.set(80, 0, 0);
+const SUR = CA.buildSurveillance(THREE, {}); SUR.position.set(160, 0, 0);
+const UK = CT.ukSupremeCourt(THREE, {}); UK.position.set(240, 0, 0);
+const US = CT.usFederalCourt(THREE, {}); US.position.set(320, 0, 0);
+const SETS = { pit: PIT, lon: LON, sur: SUR, uk: UK, us: US };
+Object.values(SETS).forEach(g => { scene.add(g); g.updateMatrixWorld(true); });
+const wp = (G, a) => G.localToWorld(Array.isArray(a) ? VA(a) : a.clone());
+const AP = PIT.userData.anchors, AL = LON.userData.anchors, AS = SUR.userData.anchors;
+
+// ---------- characters ----------
+const IVEY = makeSticky(THREE, { seed: 7, costume: { base: '#2a2a34', coat: '#2a2a34', shirt: '#3a3a44', buttons: '#1a1a20' }, hat: 'flatcap', hatC: '#3a3a42', stubble: true });
+const SUN = makeSticky(THREE, { seed: 8, costume: { base: '#b8262c', vest: '#2a2630' }, hat: 'none', hair: '#1a1416', hairStyle: 'bob' });
+const DEAL = makeSticky(THREE, { seed: 3, costume: { base: '#f4f0e8', vest: '#2a2630', buttons: '#f2c24a', cravat: '#b8262c' }, hat: 'none', hair: '#1a1416', hairStyle: 'side' });
+const CROUP = makeSticky(THREE, { seed: 13, costume: { base: '#f4f0e8', vest: '#1e3a2a', buttons: '#e0b84a', cravat: '#1e1a22' }, hat: 'none', hair: '#8a5a2a', hairStyle: 'side' });
+const BOSS = makeSticky(THREE, { seed: 30, costume: { base: '#2a2630', coat: '#2a2630', shirt: '#f2efe8', cravat: '#2f4f9a' }, hat: 'none', hair: '#d8d2c6', hairStyle: 'side' });
+const MGR = makeSticky(THREE, { seed: 31, costume: { base: '#f2efe8', coat: '#1e2a22', trim: '#c8a050', buttons: '#c8a050', cravat: '#7a1a2a' }, hat: 'none', hair: '#e0dcd2', hairStyle: 'side', tache: true });
+const OPS = [0, 1].map(i => makeSticky(THREE, { seed: 40 + i, costume: { base: ['#2f4f9a', '#3a3a44'][i], shirt: '#f2efe8' }, hat: 'none', hair: ['#3a2416', '#8a5a2a'][i], hairStyle: ['side', 'bob'][i] }));
+const GUESTS = [0, 1, 2, 3, 4, 5].map(i => makeSticky(THREE, { seed: 20 + i, costume: { base: ['#2f4f9a', '#3f8a5a', '#c86a2a', '#6a4a9a', '#2f7a8a', '#a83a5a'][i], vest: '#f2ece0' }, hat: ['none', 'none', 'bowler', 'none', 'flatcap', 'none'][i], hair: ['#3a2416', '#8a5a2a', '#1a1416', '#d8b060', '#5a3a24', '#1a1416'][i], longHair: i === 1 || i === 5 }));
+const JUST = [0, 1, 2, 3, 4].map(i => makeSticky(THREE, { seed: 50 + i, costume: { base: '#f2efe8', coat: ['#2a2a34', '#3a3036', '#22283a', '#2a2a34', '#34302a'][i], cravat: ['#7a1a2a', '#2f4f9a', '#c8a050', '#3a6a3a', '#7a1a2a'][i] }, hat: 'none', hair: ['#d8d2c6', '#8a8680', '#3a2a1e', '#c8c2b6', '#5a4a3a'][i], longHair: i === 3, glasses: i === 1 }));
+const JUDGE = makeSticky(THREE, { seed: 60, costume: { base: '#1e1a22', coat: '#1e1a22', cravat: '#f2efe8' }, hat: 'none', hair: '#8a8680', glasses: true });
+const LAWA = makeSticky(THREE, { seed: 61, costume: { base: '#f2efe8', coat: '#2a3048', cravat: '#b8262c' }, hat: 'none', hair: '#3a2416', hairStyle: 'side' });
+const LAWB = makeSticky(THREE, { seed: 62, costume: { base: '#f2efe8', coat: '#3a3a42', cravat: '#2f4f9a' }, hat: 'none', hair: '#c8a060', longHair: true });
+const CAST = [IVEY, SUN, DEAL, CROUP, BOSS, MGR, ...OPS, ...GUESTS, ...JUST, JUDGE, LAWA, LAWB];
+CAST.forEach(c => { scene.add(c.root); c.root.visible = false; inkClass(c.root, 'occluder'); });
+const SEATOF = new Map();
+IVEY.setTalk(wordsTrack(WORDS, 'ivey')); SUN.setTalk(wordsTrack(WORDS, 'sun'));
+const NAMES = new Map([[IVEY, 'ivey'], [SUN, 'sun'], [DEAL, 'dealer'], [CROUP, 'croupier'], [BOSS, 'boss'], [MGR, 'manager'], [JUDGE, 'judge'], [LAWA, 'lawA'], [LAWB, 'lawB']]);
+OPS.forEach((c, i) => NAMES.set(c, 'op' + i)); GUESTS.forEach((c, i) => NAMES.set(c, 'guest' + i)); JUST.forEach((c, i) => NAMES.set(c, 'justice' + i));
+
+// ---------- cards (the hero prop) ----------
+const mkCard = (G, face = null) => { const c = G.userData.makeCard(face); c.traverse(m => (m.userData.noCheck = true)); scene.add(c); c.visible = false; return c; };
+// PIT player box: card 0 normal, card 1 turns 180 on 'turned' (the edge difference); banker box face up
+const PC = [mkCard(PIT), mkCard(PIT), mkCard(PIT)], BC = [mkCard(PIT, 'KH'), mkCard(PIT, '9S'), mkCard(PIT, '4D')];
+const LC = [mkCard(LON), mkCard(LON), mkCard(LON, 'QD'), mkCard(LON, '8C')];
+const CARDS = [...PC, ...BC, ...LC];
+function layCards(G, list, spots, o = {}) { list.forEach((c, i) => { const s = spots[i % spots.length]; c.position.copy(wp(G, s)); c.rotation.set(0, (o.ry || [])[i] || 0, 0); c.visible = true; }); }
+const GAVEL = CT.gavel ? CT.gavel(THREE) : null; if (GAVEL) GAVEL.traverse(m => (m.userData.noCheck = true));
+
+// ---------- lighting per set (the set's own preset, as sets-test indoor()) ----------
+let litOn = '';
+const WRAP_SKIP = [SKY, ...CAST.map(c => c.root)]; Object.values(SETS).forEach(g => WRAP_SKIP.push(...(g.userData.skipTone || [])));
+function lightSet(key) { const G = SETS[key], P = G.userData.light, E = P.env; Object.entries(SETS).forEach(([k, g]) => (g.visible = k === key));
+  if (litOn === key) return; litOn = key; TN.set(P);
+  hemi.color.set(E.hemi[0]); hemi.groundColor.set(E.hemi[1]); hemi.intensity = E.hemi[2]; sun.color.set(E.sun[0]); sun.intensity = E.sun[1]; fill.intensity = E.fill;
+  scene.fog.color.set(E.fog[0]); scene.fog.near = E.fog[1]; scene.fog.far = E.fog[2];
+  (G.userData.lamps || []).forEach(l => (l.intensity = E.lamps * (l.userData.k || 4))); (G.userData.glowMats || []).forEach(m => (m.emissiveIntensity = 2.5 * E.lamps));
+  const dir = G.userData.sunDir.clone().normalize(), ctr = G.position.clone().add(V(0, 2, 0)); sun.target.position.copy(ctr); sun.position.copy(ctr).addScaledVector(dir, 60); SKY.material.userData.set({ sunDir: dir });
+  G.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) o.material.envMapIntensity = E.envI ?? 0.3; }); }
+
+// ---------- camera helpers (023) ----------
+function frame(tg, width, yaw, elev = 8, fov = 38) { const hf = 2 * Math.atan(Math.tan(fov * D2R / 2) * W / H), d = width / 2 / Math.tan(hf / 2);
+  const dir = V(Math.sin(yaw * D2R) * Math.cos(elev * D2R), Math.sin(elev * D2R), Math.cos(yaw * D2R) * Math.cos(elev * D2R)); return { p: tg.clone().addScaledVector(dir, d), l: tg.clone(), fov }; }
+function fromCam(G, c, wMul = 1, fov) { fov = fov ?? c.fov ?? 40; const p = wp(G, c.p), l = wp(G, c.l), d = p.clone().sub(l), D = d.length(), hf = 2 * Math.atan(Math.tan(fov * D2R / 2) * W / H);
+  return { tg: l, w: 2 * D * Math.tan(hf / 2) * wMul, yaw: Math.atan2(d.x, d.z) / D2R, elev: Math.asin(d.y / D) / D2R, fov }; }
+const HEADUP = -0.08 * 16 / 9;
+const hold = (t0, base, bursts = [], o = {}) => { const type = o.type || CAM.autoType(base.w);
+  const f = CAM.camPath(THREE, frame, [{ oy: (type === 'cu' || type === 'ms') && !o.noUp ? HEADUP : 0, ...base }, ...bursts], { push: o.push ?? 0.0018, zin: o.zin || 0, t0 });
+  f.sec = true; f.type = type; return f; };
+const S = [];
+const shot = (t, place, camf, act, o = {}) => S.push({ t, place, camf, act, ...o });
+const FX = makeFX(THREE, scene);
+function place(c, p, ry = 0, pose = 'idle', expr = 'neutral', t = 0, o = {}) { c.place(cam, p, ry, pose, expr, t, o); }
+function walkTo(c, a, b, u, u0, u1, ry, pose, expr, t, o = {}) { c.walkTo(cam, a, b, u, u0, u1, ry, pose, expr, t, o); }
+const headOf = (c) => c.head.getWorldPosition(V(0, 0, 0));
+
+// ---------- staging helpers ----------
+const ST = (G, i) => G.userData.anchors.seats[i];
+function seat(G, c, i, expr, t, o = {}) { const s = ST(G, i); place(c, wp(G, s.p), s.ry, o.pose || 'sit', expr, t, { seat: s.seatY, ph: i, ...o }); SEATOF.set(c, G); }
+function stand(G, c, p, ry, pose, expr, t, o = {}) { place(c, wp(G, p), ry, pose, expr, t, o); SEATOF.delete(c); }
+// the table: Ivey seat 3 (index 2), Sun seat 4 (index 3), two other players, the dealer, the pit boss and floor life
+function tableLife(G, t, o = {}) { const A = G.userData.anchors, atl = G === PIT;
+  seat(G, IVEY, 2, o.ivey || 'smug', t, o.iveyO || {}); seat(G, SUN, 3, o.sun || 'focus', t, o.sunO || {});
+  if (!o.noGuests) { seat(G, GUESTS[0], 0, 'happy', t); seat(G, GUESTS[1], 5, 'grin', t); }
+  if (!o.noDealer) place(o.dealer || (atl ? DEAL : CROUP), wp(G, A.dealer.p), A.dealer.ry, o.dealPose || 'idle', o.dealExpr || 'kind', t, o.dealO || {});
+  if (!o.noFloor) { stand(G, atl ? BOSS : MGR, A.standSpots[0], -2.6, 'hips', 'sceptical', t); stand(G, GUESTS[2], A.standSpots[3], 2.8, 'idle', 'grin', t, { ph: 2 }); stand(G, GUESTS[3], A.standSpots[4], -2.4, 'idle', 'neutral', t, { ph: 3 });
+    stand(G, GUESTS[4], A.standSpots[6], 0.3, 'idle', 'neutral', t, { ph: 4 }); stand(G, GUESTS[5], A.standSpots[7], -0.4, 'drink', 'happy', t, { ph: 5 }); } }
+// chip stacks the hero pushes in: a group of short coloured cylinders that grows with the wins
+const CHIPS = new THREE.Group(); { const cols = ['#d8261c', '#1f5fae', '#2a9a4a', '#f2c24a', '#17121c', '#7a3ab0'];
+  for (let s = 0; s < 6; s++) for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.006, 18), new THREE.MeshStandardMaterial({ color: cols[s], roughness: 0.5 })); m.position.set((s % 3) * 0.045, i * 0.0062, Math.floor(s / 3) * 0.045); m.userData.i = i; m.userData.noCheck = true; CHIPS.add(m); } }
+scene.add(CHIPS); CHIPS.visible = false;
+function chips(G, k, spot = [0.12, 0.764, 0.42]) { CHIPS.visible = true; CHIPS.position.copy(wp(G, spot)); CHIPS.children.forEach(m => (m.visible = m.userData.i < Math.round(3 + k * 11))); }
+
+// ---------- shots ----------
+const P = PIT.userData.cams, PL = LON.userData.cams, PS = SUR.userData.cams, PU = UK.userData.cams, PN = US.userData.cams;
+const CW = (G, a) => wp(G, a);
+// 1. cold open: Ivey and Sun at the high-limit table, chips going in, he never touches a card
+shot(0, 'pit', hold(0, { ...fromCam(PIT, P.playerPair, 1.12), oy: 0.12 }, [{ T: WT(0, 'card') + 0.07, f: 22, wMul: 0.8 }]), (u, t) => { tableLife(PIT, t, { ivey: 'smug', sun: 'focus' }); chips(PIT, 0.6); layCards(PIT, PC.slice(0, 2), AP.cardSpots.player); },
+  { focusOn: IVEY, label: true });
+// 2. the dealer turns a card for them: one of the best poker players alive
+shot(WT(0, 'One'), 'pit', hold(WT(0, 'One'), fromCam(PIT, P.overDealer, 1.0), [{ T: WT(0, 'best') + 0.07, f: 26, wMul: 0.86 }]), (u, t) => { tableLife(PIT, t, { ivey: 'grin', sun: 'smug', dealPose: 'offer' }); chips(PIT, 0.7); layCards(PIT, PC.slice(0, 2), AP.cardSpots.player); },
+  { focusOn: IVEY });
+// 3. a judge calls it cheating (US court)
+shot(WT(0, 'and'), 'us', hold(WT(0, 'and'), fromCam(US, PN.bench, 1.0), [{ T: WT(0, 'cheating') + 0.07, f: 18, wMul: 0.78 }]), (u, t) => { judgeBench(t, 'angry', WT(0, 'cheating')); },
+  { focusOn: JUDGE, xf: true, fx: [[WT(0, 'cheating') + 0.05, 'impact', () => gavelHead(), 0.8]], kicks: [[WT(0, 'cheating') + 0.05, 0.6]] });
+// 4. the card backs: look closely ... printed slightly off ... a card turned around
+const T4 = TB(1), TTURN = WT(1, 'turned');
+shot(T4, 'pit', hold(T4, fromCam(PIT, P.cardsClose, 1.12), [{ T: WT(1, 'tiny') + 0.07, f: 30, wMul: 0.86 }], { type: 'insert', noUp: true }), (u, t) => { layCards(PIT, PC.slice(0, 2), AP.cardSpots.player); PC[1].rotation.y = Math.PI * ease(TTURN, TTURN + 0.5, t); place(DEAL, wp(PIT, AP.dealer.p), 0, 'idle', 'kind', t); },
+  { xf: true, mag: { from: WT(1, 'pattern') - 0.1, rotAt: TTURN + 0.4, to: WT(1, 'His') - 0.05 }, fx: [[TTURN + 0.45, 'sparkle', () => wp(PIT, AP.cardSpots.player[1]).add(V(0, 0.02, 0)), 0.35]] });
+// 5. his friend could spot that difference
+shot(WT(1, 'His'), 'pit', hold(WT(1, 'His'), sunFace(), [{ T: WT(1, 'difference') + 0.07, f: 24, wMul: 0.82 }]), (u, t) => { tableLife(PIT, t, { sun: 'focus', ivey: 'neutral', noFloor: true, noDealer: true }); layCards(PIT, PC.slice(0, 2), AP.cardSpots.player); },
+  { focusOn: SUN });
+// 6. from across the table, on cards lying face down: the turned ones glow
+shot(WT(1, 'from'), 'pit', hold(WT(1, 'from'), fromCam(PIT, P.cardsBoth, 1.0), [{ T: WT(1, 'face') + 0.07, f: 26, wMul: 0.84 }], { type: 'insert', noUp: true }), (u, t) => { layFaceDown(PIT, t); place(DEAL, wp(PIT, AP.dealer.p), 0, 'idle', 'kind', t); },
+  { rings: { from: WT(1, 'face'), G: 'pit' } });
+// 7. 2012: Phil Ivey walks into the casino (Atlantic City), the pit boss greets him
+const T7 = TB(2), ENT = AP.entrance;
+shot(T7, 'pit', hold(T7, fromCam(PIT, P.establishing, 1.0), [{ T: WT(2, 'Borgata') + 0.07, f: 40, wMul: 0.82, ox: 0.4 }]), (u, t) => {
+  const k0 = T7, k1 = WT(2, 'City'); const a = wp(PIT, [-0.6, 0, 3.4]), b = wp(PIT, [-2.2, 0, 1.75]);
+  walkTo(IVEY, a, b, t, k0, k1, -2.37, 'idle', 'smug', t); walkTo(SUN, a.clone().add(V(0.7, 0, 0.3)), b.clone().add(V(0.7, 0, 0.45)), t, k0 + 0.3, k1 + 0.3, -2.37, 'idle', 'happy', t);
+  seat(PIT, GUESTS[0], 0, 'happy', t); seat(PIT, GUESTS[1], 5, 'grin', t); place(DEAL, wp(PIT, AP.dealer.p), 0, 'idle', 'kind', t);
+  stand(PIT, BOSS, AP.standSpots[0], -2.6, 'hips', 'happy', t); stand(PIT, GUESTS[4], AP.standSpots[6], 0.3, 'idle', 'neutral', t); stand(PIT, GUESTS[5], AP.standSpots[7], -0.4, 'drink', 'happy', t); }, { xf: true, focusOn: IVEY });
+// 8. some very strange requests: Ivey at the table, the pit boss listening
+shot(WT(2, 'in', 2), 'pit', hold(WT(2, 'in', 2), fromCam(PIT, P.playerPair, 1.45), [{ T: WT(2, 'strange') + 0.07, f: 26, wMul: 0.8, ox: 0.15 }]), (u, t) => {
+  seat(PIT, IVEY, 2, 'smug', t, { pose: 'sit', hr: [0.24, 1.3, 0.38] }); seat(PIT, SUN, 3, 'happy', t); stand(PIT, BOSS, [1.62, 0, 1.75], -2.6, 'nod', 'happy', t); chips(PIT, 0.2);
+  seat(PIT, GUESTS[1], 5, 'grin', t); }, { focusOn: IVEY });
+// 9. a dealer who spoke Mandarin
+shot(WT(2, 'A'), 'pit', hold(WT(2, 'A'), { tg: wp(PIT, AP.dealer.p).add(V(0, 1.63, 0)), w: 1.6, yaw: 8, elev: 4, fov: 38 }, [{ T: WT(2, 'Mandarin') + 0.07, f: 20, wMul: 0.85 }]), (u, t) => { place(DEAL, wp(PIT, AP.dealer.p), 0, 'nod', 'happy', t); stand(PIT, BOSS, AP.standSpots[0], -2.6, 'hips', 'happy', t); layCards(PIT, PC.slice(0, 2), AP.cardSpots.player); }, { focusOn: DEAL });
+// 10. one exact brand of purple cards (the shoe)
+shot(WT(2, 'One'), 'pit', hold(WT(2, 'One'), fromCam(PIT, P.shoe, 1.1), [{ T: WT(2, 'purple') + 0.07, f: 24, wMul: 0.82 }], { type: 'insert', noUp: true }), (u, t) => { layCards(PIT, PC.slice(0, 2), AP.cardSpots.player); place(DEAL, wp(PIT, AP.dealer.p), 0, 'idle', 'kind', t); },
+  { fx: [[WT(2, 'purple') + 0.05, 'sparkle', () => wp(PIT, AP.shoe).add(V(0, 0.06, 0)), 0.4]] });
+// 11. and a shuffling machine, because he said he was superstitious
+shot(WT(2, 'And'), 'pit', hold(WT(2, 'And'), fromCam(PIT, P.shuffler, 1.1), [{ T: WT(2, 'superstitious') + 0.07, f: 30, wMul: 1.5, dElev: 4 }], { type: 'insert', noUp: true }), (u, t) => { PIT.userData.shuffle(0, t); tableLife(PIT, t, { ivey: 'smug', sun: 'happy' }); }, { focusOn: null });
+// 12. every time a good card came up, his friend asked the dealer, in Mandarin
+const T12 = TB(3);
+shot(T12, 'pit', hold(T12, fromCam(PIT, P.playerPair, 1.08), [{ T: WT(3, 'asked') + 0.07, f: 26, wMul: 0.84 }]), (u, t) => { tableLife(PIT, t, { sun: 'grin', sunO: { pose: 'sit', hr: [0.2, 1.25, 0.35] }, ivey: 'neutral' }); layCards(PIT, PC.slice(0, 2), AP.cardSpots.player); chips(PIT, 0.3); },
+  { focusOn: SUN });
+// 13. to turn it around, for luck (the card spins 180 on the felt)
+const TT2 = WT(3, 'turn');
+shot(WT(3, 'in'), 'pit', hold(WT(3, 'in'), fromCam(PIT, P.cardsClose, 1.05), [{ T: TT2 + 0.07, f: 22, wMul: 0.88 }], { type: 'insert', noUp: true }), (u, t) => { layCards(PIT, PC.slice(0, 2), AP.cardSpots.player); PC[0].rotation.y = Math.PI * ease(TT2, TT2 + 0.6, t); place(DEAL, wp(PIT, AP.dealer.p), 0, 'idle', 'kind', t); },
+  { fx: [[WT(3, 'luck'), 'sparkle', () => wp(PIT, AP.cardSpots.player[0]).add(V(0, 0.02, 0)), 0.4]] });
+// 14. the machine shuffled the cards but never turned them back
+const TSH = WT(3, 'machine');
+shot(WT(3, 'The', 2), 'pit', hold(WT(3, 'The', 2), fromCam(PIT, P.shuffler, 1.0), [{ T: WT(3, 'never') + 0.07, f: 26, wMul: 0.8 }], { type: 'insert', noUp: true }), (u, t) => { PIT.userData.shuffle(ease(TSH, WT(3, 'back') - 0.1, t), t); place(DEAL, wp(PIT, AP.dealer.p), 0, 'idle', 'kind', t); });
+// 15. hand after hand, the good cards were marked
+shot(WT(3, 'Hand'), 'pit', hold(WT(3, 'Hand'), fromCam(PIT, P.cardsBoth, 1.0), [{ T: WT(3, 'marked') + 0.07, f: 22, wMul: 0.82 }], { type: 'insert', noUp: true }), (u, t) => { layFaceDown(PIT, t); place(DEAL, wp(PIT, AP.dealer.p), 0, 'idle', 'kind', t); },
+  { rings: { from: WT(3, 'marked') - 0.05, G: 'pit' } });
+// 16. now they could tell the strong cards before they were flipped
+const T16 = TB(4);
+shot(T16, 'pit', hold(T16, iveyFace(), [{ T: WT(4, 'flipped') + 0.07, f: 22, wMul: 0.84 }]), (u, t) => { tableLife(PIT, t, { ivey: 'smug', sun: 'smug', noFloor: true, noDealer: true }); chips(PIT, 0.4); }, { focusOn: IVEY });
+// 17. they bet big only when one was coming
+shot(WT(4, 'and'), 'pit', hold(WT(4, 'and'), fromCam(PIT, P.playerPair, 1.15), [{ T: WT(4, 'big') + 0.07, f: 20, wMul: 0.8 }]), (u, t) => { tableLife(PIT, t, { ivey: 'grin', iveyO: { pose: 'sit', hr: [0.22, 1.02, 0.42] }, sun: 'smug' }); chips(PIT, ease(WT(4, 'bet'), WT(4, 'big') + 0.3, t)); layCards(PIT, PC.slice(0, 2), AP.cardSpots.player); },
+  { focusOn: IVEY, fx: [[WT(4, 'big') + 0.05, 'impact', () => CHIPS.position.clone().add(V(0.04, 0.06, 0.02)), 0.4]] });
+// 18. over four trips ... nine point six million dollars
+shot(WT(4, 'Over'), 'pit', hold(WT(4, 'Over'), fromCam(PIT, P.wide, 1.0), [{ T: WT(4, 'nine') + 0.07, f: 30, wMul: 0.72 }]), (u, t) => { tableLife(PIT, t, { ivey: 'laugh', sun: 'happy', dealExpr: 'surprised' }); chips(PIT, 1); layCards(PIT, BC, AP.cardSpots.banker, { ry: [0, 0, Math.PI / 2] }); BC.forEach(c => c.userData.setFaceUp(1)); },
+  { focusOn: IVEY, fx: [[WT(4, 'nine'), 'sparkle', () => headOf(IVEY).add(V(0, 0.3, 0)), 0.8], [WT(4, 'million'), 'sparkle', () => CHIPS.position.clone().add(V(0, 0.1, 0)), 0.6]] });
+// 19. that same summer, London (crossfade); held through the hush before the turn
+const T19 = WT(4, 'That');
+shot(T19, 'lon', hold(T19, fromCam(LON, PL.wide, 1.0), [{ T: WT(4, 'London') + 0.07, f: 60, wMul: 0.8 }], { push: 0.003 }), (u, t) => { tableLife(LON, t, { ivey: 'smug', sun: 'focus', dealer: CROUP }); chips(LON, 0.8); layCards(LON, LC.slice(0, 2), AL.cardSpots.player); }, { xf: true, focusOn: IVEY });
+// 20. but the London casino refused to pay
+const T20 = TB(5);
+shot(T20, 'lon', hold(T20, { tg: wp(LON, [1.12, 1.5, 1.4]), w: 2.1, yaw: 205, elev: 7, fov: 38 }, [{ T: WT(5, 'refused') + 0.07, f: 20, wMul: 0.84 }]), (u, t) => { seat(LON, IVEY, 2, 'shock', t); seat(LON, SUN, 3, 'worried', t); seat(LON, GUESTS[1], 5, 'surprised', t); stand(LON, MGR, [1.5, 0, 1.8], -2.37, 'stop', 'angry', t); layCards(LON, LC.slice(0, 2), AL.cardSpots.player); },
+  { focusOn: IVEY, kicks: [[WT(5, 'refused') + 0.04, 0.4]] });
+// 21. they studied the tapes, saw the cards being turned (hero monitor: tape, then paused and zoomed)
+const T21 = WT(5, 'They');
+shot(T21, 'sur', hold(T21, fromCam(SUR, PS.heroMonitor, 1.04), [{ T: WT(5, 'turned') + 0.07, f: 24, wMul: 0.8 }], { type: 'insert', noUp: true }), (u, t) => { const tp = WT(5, 'turned'); SUR.userData.setHero(t, t < tp ? 'tape' : 'paused', { rotate: clamp((t - WT(5, 'saw')) / 0.8) }); SUR.userData.jog(t * 0.4); },
+  { xf: true });
+// 22. and kept every penny of his winnings (the manager and the operators at the wall)
+shot(WT(5, 'and'), 'lon', hold(WT(5, 'and'), { ...fromCam(LON, PL.table, 1.2), oy: 0.1 }, [{ T: WT(5, 'penny') + 0.07, f: 26, wMul: 0.92 }]), (u, t) => { tableLife(LON, t, { ivey: 'shock', sun: 'worried', dealer: MGR, dealPose: 'hips', dealExpr: 'smug', noFloor: true }); chips(LON, 1 - ease(WT(5, 'kept'), WT(5, 'winnings'), t), [0.12, 0.764, -0.2]); }, { xf: true, focusOn: MGR });
+// 23. Ivey sued them, sure he had done nothing wrong (UK top court)
+const T23 = WT(5, 'Ivey');
+shot(T23, 'uk', hold(T23, fromCam(UK, PU.counsel, 1.0), [{ T: WT(5, 'nothing') + 0.07, f: 24, wMul: 0.84 }]), (u, t) => { ukCourt(t, 'neutral'); stand(UK, IVEY, UK.userData.marks.counselA, Math.PI, 'shrug', 'smug', t); stand(UK, LAWB, UK.userData.marks.counselB, Math.PI, 'idle', 'neutral', t); },
+  { xf: true, focusOn: IVEY });
+// 24. he lost, all the way up to the Supreme Court
+shot(WT(5, 'He', 2), 'uk', hold(WT(5, 'He', 2), fromCam(UK, PU.wide, 1.0), [{ T: WT(5, 'Supreme') + 0.07, f: 30, wMul: 0.78 }]), (u, t) => { ukCourt(t, 'sceptical'); stand(UK, IVEY, UK.userData.marks.counselA, Math.PI, 'slump', 'sad', t); stand(UK, LAWB, UK.userData.marks.counselB, Math.PI, 'idle', 'worried', t); },
+  { focusOn: null });
+// 25. then the Borgata sued him too (US federal court, crossfade)
+const T25 = TB(6);
+shot(T25, 'us', hold(T25, fromCam(US, PN.counsel, 1.0), [{ T: WT(6, 'sued') + 0.07, f: 22, wMul: 0.84 }]), (u, t) => { usCourt(t); stand(US, LAWA, US.userData.marks.counselA, Math.PI, 'point', 'angry', t); stand(US, IVEY, US.userData.marks.counselB, Math.PI, 'idle', 'worried', t); },
+  { xf: true, focusOn: LAWA });
+// 26. a judge ordered him to hand back ten point one million dollars
+shot(WT(6, 'A'), 'us', hold(WT(6, 'A'), fromCam(US, PN.bench, 1.1), [{ T: WT(6, 'ordered') + 0.07, f: 18, wMul: 0.8 }]), (u, t) => { judgeBench(t, 'angry', WT(6, 'ordered')); },
+  { focusOn: JUDGE, fx: [[WT(6, 'ordered') + 0.05, 'impact', () => gavelHead(), 0.8]], kicks: [[WT(6, 'ordered') + 0.05, 0.7]] });
+// 27. not for fraud, the judge said, but for breaking the one rule of the game
+shot(WT(6, 'Not'), 'us', hold(WT(6, 'Not'), fromCam(US, PN.bench, 0.8), [{ T: WT(6, 'rule') + 0.07, f: 22, wMul: 0.86 }]), (u, t) => { judgeBench(t, 'sceptical', 1e9); }, { focusOn: JUDGE });
+// 28. nobody is meant to know the next card (one face-down card)
+shot(WT(6, 'game'), 'pit', hold(WT(6, 'game'), fromCam(PIT, P.cardsClose, 1.2), [{ T: WT(6, 'next') + 0.07, f: 26, wMul: 0.82 }], { type: 'insert', noUp: true }), (u, t) => { layCards(PIT, [PC[2]], [AP.cardSpots.player[0]]); place(DEAL, wp(PIT, AP.dealer.p), 0, 'idle', 'kind', t); },
+  { xf: true, qmark: WT(6, 'nobody') });
+// 29. he never touched a single card: he just got the casino to do it for him
+const T29 = TB(7);
+shot(T29, 'pit', hold(T29, fromCam(PIT, P.overDealer, 1.05), [{ T: WT(7, 'him') + 0.07, f: 24, wMul: 0.82 }]), (u, t) => { tableLife(PIT, t, { ivey: 'smug', iveyO: { pose: 'sit', hl: [-0.22, 1.62, -0.05], hr: [0.22, 1.62, -0.05] }, sun: 'grin', dealPose: 'offer', dealExpr: 'kind' }); chips(PIT, 1); layCards(PIT, PC.slice(0, 2), AP.cardSpots.player); PC[1].rotation.y = Math.PI * ease(WT(7, 'do'), WT(7, 'do') + 0.6, t); },
+  { xf: true, focusOn: IVEY });
+// 30. would you have asked the dealer to turn the cards?
+shot(WT(7, 'Would'), 'pit', hold(WT(7, 'Would'), fromCam(PIT, P.playerPair, 1.0), [{ T: WT(7, 'cards') + 0.07, f: 26, wMul: 0.84 }]), (u, t) => { tableLife(PIT, t, { ivey: 'smug', sun: 'smug' }); chips(PIT, 1); layCards(PIT, PC.slice(0, 2), AP.cardSpots.player); }, { focusOn: IVEY });
+
+// ---- shot helpers that need the sets ----
+function sunFace() { const s = ST(PIT, 3); return { tg: wp(PIT, s.p).add(V(0, 1.45, 0)), w: 1.5, yaw: s.ry / D2R, elev: 2, fov: 36 }; }
+function iveyFace() { const s = ST(PIT, 2); return { tg: wp(PIT, s.p).add(V(0, 1.45, 0)), w: 1.5, yaw: s.ry / D2R - 10, elev: 2, fov: 36 }; }
+function layFaceDown(G, t) { // a fan of face-down cards on the felt: four normal, three turned (the good ones)
+  const A = G.userData.anchors, sp = [...A.cardSpots.player, ...A.cardSpots.banker].slice(0, 6); const list = G === PIT ? [...PC, ...BC] : LC;
+  list.forEach((c, i) => { if (i >= sp.length) return; c.position.copy(wp(G, sp[i])); c.rotation.set(0, (i === 2 || i === 5) ? Math.PI / 2 : 0, 0); c.userData.setFaceUp && c.userData.setFaceUp(0); c.visible = true; }); }
+const RINGED = [1, 3, 4];   // which of the face-down cards are 'turned' (the good ones)
+function seatMesh(G, p) { let best = null, d = 1e9; for (const st of (G.userData.seats || [])) { const q = VA(Array.isArray(st.p) ? st.p : [st.p.x, st.p.y, st.p.z]), dd = q.distanceTo(p); if (dd < d) { d = dd; best = st.mesh; } } return d < 0.5 ? best : null; }
+function sitAt(G, c, m, ry, expr, t, seatY, ph = 0) { const p = m.clone ? m : VA(m); place(c, wp(G, p), ry, 'sit', expr, t, { seat: seatY, ph }); SEATOF.set(c, seatMesh(G, p) || G); }
+function judgeBench(t, expr, tGavel) { const m = US.userData.marks; sitAt(US, JUDGE, m.judge, 0, expr, t, m.seatY);
+  if (GAVEL) { if (US.userData.props.gavel) US.userData.props.gavel.visible = false; JUDGE.hand('r').add(GAVEL); GAVEL.position.set(0, 0, 0); const dt = t - tGavel, sw = dt > -0.3 && dt < 0 ? -(dt + 0.3) / 0.3 * 0.9 : dt >= 0 ? -0.9 * Math.exp(-dt * 10) : 0; CT.holdInHand(GAVEL, JUDGE, sw); }
+  usCourtGallery(t); }
+function gavelHead() { return GAVEL && GAVEL.parent ? GAVEL.localToWorld(V(0, 0, 0.32)) : wp(US, US.userData.marks.judge).add(V(0, 1.1, 0.4)); }
+function usCourtGallery(t) { const g = US.userData.marks.gallery || []; [GUESTS[2], GUESTS[3], GUESTS[4]].forEach((c, i) => { if (g[i * 2 + 1]) sitAt(US, c, g[i * 2 + 1], US.userData.facing.gallery ?? Math.PI, 'neutral', t, US.userData.marks.galleryY ?? 0.46, i); }); }
+function usCourt(t) { judgeBench(t, 'sceptical', 1e9); }
+function ukCourt(t, expr) { const m = UK.userData.marks, F = UK.userData.facing.judges; (m.judges || []).forEach((p, i) => { if (JUST[i]) sitAt(UK, JUST[i], p, F[i], i === 2 ? expr : 'neutral', t, m.seatY, i); }); }
+
+// ---------- captions (numbers as digits; money as a figure) ----------
+const capEl = document.querySelector('#cap span'), labEl = document.getElementById('lab'), chipEl = document.querySelector('#chip span');
+const NUMS = [[WT(2, 'twenty'), WT(2, 'Phil') - 0.02, '2012'], [WT(4, 'nine'), WT(4, 'That') - 0.05, '$9.6 MILLION'], [WT(6, 'ten'), WT(6, 'Not') - 0.05, '$10.1 MILLION'], [WT(4, 'four'), WT(4, 'trips') - 0.01, '4']];
+function caption(t) { for (const [a, b, s] of NUMS) if (t >= a - 0.08 && t < b) { capEl.textContent = s; capEl.style.opacity = 1; const k = clamp((t - a + 0.08) / 0.09); capEl.style.transform = `scale(${0.82 + 0.18 * k})`; capEl.style.color = s.startsWith('$') ? '#ffd23a' : '#ffffff'; return; }
+  let ci = -1; WORDS.forEach((w, i) => { if (t >= w.s - 0.08 && t < w.e + 0.12) ci = i; }); if (ci < 0) { capEl.textContent = ''; return; }
+  capEl.textContent = clean(WORDS[ci].w); capEl.style.color = '#ffffff'; const k = clamp((t - WORDS[ci].s + 0.08) / 0.09); capEl.style.transform = `scale(${0.82 + 0.18 * k})`; capEl.style.opacity = 1; }
+const HOOKL = (SCRIPT.beats[0].label || '').replace(/\*(.+?)\*/g, '<b>$1</b>');
+const LABT = { 2: WT(2, 'requests') - 0.1, 3: WT(3, 'luck') - 0.2, 4: WT(4, 'nine') - 0.1, 5: WT(5, 'refused') - 0.1, 6: WT(6, 'ordered') - 0.1, 7: 1e9 };
+function labels(t) { const b1 = TL.beats[1];
+  if (t < b1.start - 0.1) { if (labEl.innerHTML !== HOOKL) labEl.innerHTML = HOOKL; const k = clamp(t / 0.18); labEl.style.opacity = 1; labEl.style.transform = `scale(${0.7 + 0.3 * k})`; } else labEl.style.opacity = 0;
+  let txt = '', k = 0; TL.beats.forEach((b, i) => { const lb = SCRIPT.beats[i] && SCRIPT.beats[i].label, st = LABT[i] ?? b.start, ln = 1.9;
+    if (i > 0 && lb && t >= st - 0.05 && t < st + ln) { txt = lb; k = clamp((t - st + 0.05) / 0.15) * clamp((st + ln - t) / 0.2); } });
+  const html = txt.replace(/\*(.+?)\*/g, '<b>$1</b>'); if (chipEl.innerHTML !== html) chipEl.innerHTML = html; chipEl.style.opacity = txt ? 1 : 0; chipEl.style.transform = `scale(${0.6 + 0.4 * k})`; }
+
+// ---------- 2D overlays: the edge magnifier, red rings on the marked cards, the question mark ----------
+const ovl = document.getElementById('ovl').getContext('2d'), MAG = document.createElement('canvas'); MAG.width = MAG.height = 520;
+const proj = (p) => { const q = p.clone().project(cam); return [(q.x + 1) / 2 * W, (1 - q.y) / 2 * H]; };
+function overlays(t, s) { ovl.clearRect(0, 0, W, H); if (!s) return; const ink = '#17121c';
+  if (s.mag && t >= s.mag.from && t < s.mag.to) { const k = CAM.smoother(clamp((t - s.mag.from) / 0.25)), rot = t >= s.mag.rotAt; const mx = MAG.getContext('2d');
+    mx.clearRect(0, 0, 520, 520); PIT.userData.drawEdgeCloseup(mx, 520, 520, rot, clamp((t - s.mag.from - 0.2) / 0.4), { label: true });
+    const cx = 540, cy = 980, r = 250 * (0.6 + 0.4 * k); ovl.save(); ovl.globalAlpha = k; ovl.beginPath(); ovl.arc(cx, cy, r, 0, 7); ovl.closePath(); ovl.save(); ovl.clip(); ovl.drawImage(MAG, cx - r, cy - r, 2 * r, 2 * r); ovl.restore();
+    ovl.lineWidth = 22; ovl.strokeStyle = ink; ovl.stroke(); ovl.lineWidth = 12; ovl.strokeStyle = '#f2c24a'; ovl.stroke(); ovl.restore(); }
+  if (s.rings && t >= s.rings.from) { const G = SETS[s.rings.G], list = G === PIT ? [...PC, ...BC] : LC; RINGED.forEach((i, j) => { const c = list[i]; if (!c || !c.visible) return; const k = CAM.smoother(clamp((t - s.rings.from - j * 0.12) / 0.2));
+      const [x, y] = proj(c.getWorldPosition(V(0, 0, 0))); ovl.save(); ovl.globalAlpha = k; ovl.lineWidth = 14; ovl.strokeStyle = ink; ovl.beginPath(); ovl.ellipse(x, y, 120 * (1.4 - 0.4 * k), 150 * (1.4 - 0.4 * k), 0, 0, 7); ovl.stroke(); ovl.lineWidth = 8; ovl.strokeStyle = '#ff3b30'; ovl.stroke(); ovl.restore(); }); }
+  if (s.qmark && t >= s.qmark) { const k = CAM.smoother(clamp((t - s.qmark) / 0.2)); const [x, y] = proj(PC[2].getWorldPosition(V(0, 0, 0))); ovl.save(); ovl.translate(x, y - 40); ovl.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k); ovl.globalAlpha = k;
+    ovl.font = '900 360px Poppins'; ovl.textAlign = 'center'; ovl.lineWidth = 30; ovl.strokeStyle = ink; ovl.strokeText('?', 0, 120); ovl.fillStyle = '#ffd23a'; ovl.fillText('?', 0, 120); ovl.restore(); } }
+
+// ---------- per frame ----------
+const shotAt = (t) => { let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k].t) i = k; return i; };
+S.forEach((s, i) => { s.len = (S[i + 1] ? S[i + 1].t : DUR) - s.t; const f = s.camf; s.dofType = s.dofType || f.type; s.camf = (un) => f(un * s.len);
+  (s.fx || []).forEach(([T, type, at, size]) => FX.add({ T, type, at, size, shot: i })); });
+// extra effect sprites on actions (Ricks runs ~22 a minute): chips landing, card flicks, the shuffler, gavel dust, steps
+{ const AT = (si) => S.findIndex((s, i) => i === si); const at = (T) => shotAt(T);
+  const E = [[WT(0, 'millions'), 'sparkle', () => wp(PIT, [0.15, 0.85, 0.42]), 0.5], [WT(0, 'touching'), 'glow', () => wp(PIT, AP.cardSpots.player[0]).add(V(0, 0.03, 0)), 0.4],
+    [WT(1, 'Look'), 'sparkle', () => wp(PIT, AP.cardSpots.player[0]).add(V(0, 0.02, 0)), 0.3], [WT(1, 'edge'), 'glow', () => wp(PIT, AP.cardSpots.player[1]).add(V(0, 0.02, 0)), 0.3],
+    [WT(2, 'walked') + 0.3, 'dust', () => IVEY.root.position.clone().add(V(0, 0.05, 0)), 0.4], [WT(2, 'Atlantic'), 'dust', () => SUN.root.position.clone().add(V(0, 0.05, 0)), 0.4],
+    [WT(2, 'shuffling'), 'steam', () => wp(PIT, AP.shuffler).add(V(0, 0.12, 0)), 0.4], [WT(3, 'shuffled'), 'steam', () => wp(PIT, AP.shuffler).add(V(0, 0.12, 0)), 0.45], [WT(3, 'cards', 1) + 0.6, 'sparkle', () => wp(PIT, AP.shuffler).add(V(0, 0.1, 0)), 0.4],
+    [WT(3, 'Hand'), 'flash', () => wp(PIT, AP.cardSpots.player[1]).add(V(0, 0.03, 0)), 0.3], [WT(3, 'good', 2), 'glow', () => wp(PIT, AP.cardSpots.banker[0]).add(V(0, 0.03, 0)), 0.3],
+    [WT(4, 'strong'), 'glow', () => headOf(IVEY).add(V(0.2, 0.2, 0)), 0.4], [WT(4, 'walked') , 'sparkle', () => CHIPS.position.clone().add(V(0, 0.1, 0)), 0.5], [WT(4, 'fortune'), 'sparkle', () => wp(LON, [0.15, 0.85, 0.42]), 0.5],
+    [WT(5, 'pay') , 'impact', () => wp(LON, [1.5, 1.2, 1.8]), 0.5], [WT(5, 'tapes'), 'flash', () => wp(SUR, [0, 1.62, -2.8]), 0.5], [WT(5, 'kept'), 'impact', () => wp(SUR, [0, 1.62, -2.8]), 0.4],
+    [WT(5, 'sued'), 'impact', () => wp(UK, UK.userData.marks.counselA).add(V(0, 1.2, 0)), 0.5], [WT(5, 'lost'), 'dust', () => wp(UK, UK.userData.marks.counselA).add(V(0, 0.05, 0)), 0.6],
+    [WT(6, 'sued'), 'impact', () => wp(US, US.userData.marks.counselA).add(V(0, 1.3, 0)), 0.5], [WT(6, 'ten'), 'sparkle', () => wp(US, US.userData.marks.judge).add(V(0, 1.4, 0.6)), 0.6],
+    [WT(6, 'fraud'), 'dust', () => wp(US, US.userData.marks.judge).add(V(0, 0.9, 0.7)), 0.4], [WT(7, 'single'), 'glow', () => wp(PIT, AP.cardSpots.player[0]).add(V(0, 0.03, 0)), 0.4],
+    [WT(7, 'casino'), 'sparkle', () => CHIPS.position.clone().add(V(0, 0.1, 0)), 0.5], [WT(7, 'turn'), 'sparkle', () => headOf(IVEY).add(V(0.25, 0.25, 0)), 0.4]];
+  E.forEach(([T, type, fn, size]) => FX.add({ T, type, at: fn, size, shot: at(T) })); }
+// a crossfade only where the place changes (Sluth rule); same-place cuts are straight cuts between held shots
+S.forEach((s, i) => { s.xf = i > 0 && S[i - 1].place !== s.place; });
+CAM.limitWhips(S, 0);
+const KICKS = S.flatMap(s => s.kicks || []);
+const XF = CAM.crossfader(document.getElementById('xf'), document.getElementById('gl'));
+function renderShot(si, t) {
+  const s = S[si], u = t - s.t, un = clamp(u / s.len);
+  CAST.forEach(c => { c.root.visible = false; }); CARDS.forEach(c => (c.visible = false)); CHIPS.visible = false; SEATOF.clear(); if (GAVEL && GAVEL.parent) GAVEL.parent.remove(GAVEL);
+  lightSet(s.place); const G = SETS[s.place];
+  const c = s.camf(Math.max(0, u / s.len)); const tg = typeof c.l === 'function' ? c.l() : c.l;
+  cam.position.copy(c.p); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.lookAt(tg); if (c.roll) cam.rotateZ(c.roll);
+  CAM.applyKick(cam, CAM.kickAt(t, KICKS));
+  s.act(un, t);
+  FX.update(t, si);
+  G.userData.update && G.userData.update(t);
+  const fwd = cam.getWorldDirection(V(0, 0, 0)), eye = s.focusOn && s.focusOn.root.visible ? headOf(s.focusOn) : tg;
+  CAM.dofCall(L, Math.max(0.2, eye.clone().sub(cam.position).dot(fwd)), CAM.DOFPX[s.dofType] ?? 0, 0);
+  SKY.position.copy(cam.position);
+  const head = G.userData.light.head || 'interior', sdir = G.userData.sunDir;
+  CAST.forEach(ch => { if (ch.root.visible) ch.setLight(head, { sun: sdir, lit: true }); });
+  renderer.toneMappingExposure = (G.userData.light.exp ?? 1) * (s.expMul || 1);
+  scene.updateMatrixWorld(true);
+  window.SHOT = si;
+  if (window.NODRAW) return;
+  L.render();
+}
+window.renderFrame = (t) => {
+  const si = shotAt(t), xa = si > 0 && !window.NODRAW ? XF.alpha(S[si], t) : 0;
+  if (xa > 0) { renderShot(si - 1, t); XF.grab(); }
+  renderShot(si, t); XF.show(xa);
+  caption(t); labels(t); overlays(t, S[si]);
+};
+// the cards in shot positions use the camera: frame() targets can be functions (a character's head) -> resolve at render
+window.QA = { scene, camera: cam, THREE, actors: () => CAST.map(c => ({ name: NAMES.get(c) || 'c', root: c.root, head: c.head, seat: SEATOF.get(c) || null })).filter(a => a.root.visible) };
+window.DBG = { cam, S, UK, US, PIT, LON, IVEY, SUN, JUDGE, wp, V }; window.DURATION = DUR; window.SHOTS = S.map(s => s.t);
+window.TONE_WRAPPED = TN.wrapScene(scene, { skip: WRAP_SKIP });
+scene.environment = K.envFrom(THREE, renderer, SKY);
+console.error('fx per minute', FX.perMinute(DUR).toFixed(1), 'shots', S.length);
+renderFrame(Q.has('t') ? +Q.get('t') : 0); window.READY = true; window.DONE = true;
+</script></body></html>

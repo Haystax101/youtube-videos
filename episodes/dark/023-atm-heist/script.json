@@ -1,0 +1,121 @@
+{
+ "title": "They Robbed Cash Machines All Over The World In One Night",
+ "channel": "dark-stories",
+ "style": "set",
+ "look": "sticky (007 courthouse family)",
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael"
+ },
+ "speed": 1.12,
+ "cb_speed": 1.12,
+ "tail": 1.0,
+ "music": {
+  "mood": "suspense"
+ },
+ "pronounce": {
+  "Findikoglu": "Fundukolu",
+  "Ercan": "Erjan",
+  "Mercedes": "Mersaydeez",
+  "Broadway": "Broadway"
+ },
+ "label": "THE ONE-NIGHT *HEIST*",
+ "experiment": {
+  "vars": {
+   "look": "sticky-007",
+   "format": "sluth",
+   "cta": "story_question"
+  },
+  "hypothesis": "Jackpot-style heist (video poker won on a cash-out trick): paradox hook (robbed cash machines everywhere, never broke one), the trick on screen by 0:20 (delete the limits on prepaid cards, send the numbers to crews), the big night (card in, pin in, repeat; Broadway; live dashboard), the mystery (cash leaves no trail), the turn (they could not stop showing off: photos, watches, a Mercedes, ATM cameras, a diner arrest, the mastermind's cash selfie), ironic payoff (beat the computers, caught by their own photos). Hero props: the live withdrawal dashboard and the ATM screens/cash.",
+  "darknet_diaries": "none",
+  "facts": [
+   {
+    "claim": "Findikoglu (nicknames Segate, Predator, Oreon) led three worldwide ATM cyberattacks causing $55m losses; hackers removed withdrawal limits on prepaid debit card accounts and sent card numbers and PINs to associates worldwide who encoded magnetic-stripe cards; Feb 2013 operation ~36,000 withdrawals in 24 countries, ~$40m; New York cashers ~3,000 withdrawals, ~$2.4m in about 10 hours; pleaded guilty; sentenced 10 Feb 2017 to 8 years; arrested in Germany 2013, extradited 2015",
+    "source": "https://www.secretservice.gov/press/releases/2017/02/leader-three-worldwide-cyberattacks-sentenced-8-years-computer-intrusion-and ; https://cyberscoop.com/ercan-findikoglu-sentence-55m-atm-hacker-scheme/"
+   },
+   {
+    "claim": "Recruited gangs online; watched the withdrawals to know who took how much; Broadway's many ATMs; 'put the card in, put your pin in, take out the limit'; one gang member arrested at a New York diner carrying almost $1 million; Findikoglu posed with a pile of cash on his chest; most of the money never recovered",
+    "source": "https://www.cbsnews.com/news/turkish-hacker-convicted-of-intricate-atm-robberies-netting-55-milion"
+   },
+   {
+    "claim": "New York suspects photographed themselves with cash and bought Rolex watches and a Mercedes; filmed by ATM cameras",
+    "source": "https://www.nytimes.com/2013/05/11/nyregion/atm-robbery-suspects-may-have-caused-own-undoing.html (via Wikipedia, 2013 $45-million ATM looting)"
+   },
+   {
+    "claim": "December 2012 ($5m) and February 2013 ($40m) operations; prepaid cards chosen to avoid customer-account alarms",
+    "source": "https://en.wikipedia.org/wiki/2013_$45-million_ATM_looting"
+   },
+   {
+    "claim": "Alleged New York cell leader Alberto Yusi Lajud-Pena was found dead in the Dominican Republic in April 2013; New York crew members pleaded guilty",
+    "source": "https://www.nytimes.com/2013/05/10/nyregion/eight-charged-in-45-million-global-cyber-bank-thefts.html (via Wikipedia, 2013 $45-million ATM looting)"
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "label": "ONE NIGHT. *NO BREAK-IN*",
+   "lines": [
+    {
+     "text": "One night, a gang robbed cash machines all over the world. And they never broke into a single one."
+    }
+   ],
+   "hook": true,
+   "hold": 0.2
+  },
+  {
+   "id": "who",
+   "label": "THE *PREDATOR*",
+   "lines": [
+    {
+     "text": "Meet Ercan Findikoglu, a hacker in Turkey who went by the name Predator. From a computer at home, he planned one of the biggest bank robberies in history, and he never once set foot inside a bank."
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "label": "THE *TRICK*",
+   "lines": [
+    {
+     "text": "His trick was simple. Prepaid debit cards come with a limit, so you can only take out so much money. He hacked the companies that ran those cards, and quietly deleted the limits. Now one card could pay out again and again, forever. He sent the card numbers and pins to gangs he had recruited online, in cities all around the world. They copied them onto blank plastic cards, and waited for his signal. He had already tried it twice before, on smaller nights, and nobody had caught him."
+    }
+   ]
+  },
+  {
+   "id": "run",
+   "label": "THE *BIG NIGHT*",
+   "lines": [
+    {
+     "text": "Then came the big night. In about ten hours, his crews made thirty six thousand withdrawals. Card in, pin in, take the cash, and do it again. In New York, they walked up Broadway at night, hitting machine after machine, filling backpacks. Back in Turkey, he watched it all live on his screen, keeping count of exactly who took what. By morning, they had taken forty million dollars. And cash leaves no trail. So how do you catch a gang that has already vanished?"
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "label": "SHOWING *OFF*",
+   "lines": [
+    {
+     "text": "You see, cash can't be traced, but people can't stop showing off. The New York crew posed for photos with piles of money, and spent it on fancy watches and a Mercedes. The cash machine cameras had filmed them at work. Police arrested one of them at a diner, carrying almost a million dollars. And the man behind it all had taken a photo with a pile of cash on his chest. He was arrested in Germany, and sent to America."
+    }
+   ]
+  },
+  {
+   "id": "court",
+   "label": "*GUILTY*",
+   "lines": [
+    {
+     "text": "Back in New York, the crew pleaded guilty one by one. Their alleged leader never made it to court. He was found dead in the Dominican Republic. Predator pleaded guilty too, and in two thousand and seventeen, a judge sent him to prison for eight years."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "label": "*GONE*",
+   "lines": [
+    {
+     "text": "Most of the money was never found. The gang beat the banks' computers in a single night, and then got caught by their own photos. Would you have hidden the cash, or spent it?"
+    }
+   ]
+  }
+ ]
+}
