@@ -18,4 +18,4 @@ Reference: three top Shorts kept privately in the project folder (two Ricks Clip
 - IMPACT: ours. Clods, dust, picture shake and layered hit sounds on each ball; nothing floats without a source.
 - BODIES: theirs. The reference fighters twist and lunge; our batters mostly stand upright between balls. To fix in the next Short: bigger poses before and after each hit.
 
-Fixed because of this review: labels over the umpire's face, pads coming off the legs when the batter sways (two shots), flat neon grass on the tennis court, colour too strong and darks too black.
+Also caught by the checks: the tennis lawn flashing. Fixed because of this review: labels over the umpire's face, pads coming off the legs when the batter sways (two shots), flat neon grass on the tennis court, colour too strong and darks too black.
