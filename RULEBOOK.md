@@ -94,6 +94,11 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
   like a studio made it". Real textures on floors, walls and ground; one shaped light with hard shadows and darker corners; air that fits the place (dust in a
   sunbeam, rain, mist), not everywhere; small set dressing. Faces are the richer ones: real eyelids, brows, teeth, and a new expression every 0.3-0.5 s in a
   reaction, then a hold. How: "Studio finish" in `prototypes/ricks-look/README.md`. It doubles render time. A Short already being built may finish without it.
+- **The cinematic bar** (george, 2 Jan 2027: "the very top shorts are more cinematic, less blocky, better lit, better sfx and vfx (gunshot bangs, scuffed turf, etc)").
+  Measured against three top Shorts, ours were too bright (middle brightness 150 against 102-112) with about half the detail. So: a low sun or one strong lamp, long shadows and real
+  darks; ground with real texture, never a flat colour; a background that is full and nearly sharp, with a crowd or passers-by that react; people in real clothes with
+  full-width trousers and sleeves, not bare beans on sticks; cameras from ankle to chest height that move in on the hit; and every hit, step and fall throws something
+  up (turf, dust, sweat, splinters), shakes the picture and sounds big. How: "Cinematic bar" in `prototypes/ricks-look/README.md`. Example: `episodes/083`.
 - **Characters are lit by their scene** (george chose it for all new Shorts, 29 Dec) *(check)*: tinted by the place, one darker side, a thin bright edge on
   the light's side only, a real cast shadow, never pure white. Replace the template's `setLight` line with `castLight` ("Scene light" in
   `prototypes/ricks-look/README.md`). A Short already being built keeps its light.
@@ -127,6 +132,10 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 ## 8. Before george sees it
 - `python3 tools/check_rules.py EP` before the voice is made, overlap and contact checks at 0 before the full render, `python3 tools/qa.py EP --fix` with no
   FAIL after it, then look at `contact.jpg`, `legs.jpg` and `faults.jpg` yourself (`qa-video` skill). List everything put into something in `window.QA.inside`.
+- **Side by side with a top Short** (george, 2 Jan 2027: "you must view, during the review process, each short as if directly comparing to a top ricks clips (or
+  other creator we've examined) video. facial expressions, camera movements, scene detail, it's all super important") *(check: FAIL from `episodes/085` and
+  `episodes/dark/034`)*. Run `python3 tools/side_by_side.py VIDEO.mp4`, open every sheet, and write `EP/review.md`: a `Reference:` line, then FACES, CAMERA, SET, LIGHT,
+  IMPACT and BODIES, each `ours`, `level` or `theirs` and why. Be harsh. Every "theirs" is fixed first if it can be; more than two and it doesn't go out.
 - **Upload note:** title, description, 3-5 hashtags in the description only (never in the title), suggested slot. Description: the closing question,
   "Sources:", the disclaimers above, and the credits from `A.creditLines()` plus, by hand, those of models baked into a set.
   `python3 tools/check_rules.py EP --notes NOTE.md` checks it.

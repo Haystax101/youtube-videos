@@ -73,6 +73,11 @@ every tile ask: do the legs bend over the seat, not through it? Are both feet th
 sheet? Does anything cut through a leg? Then look at every bag, box, cup, drawer and car in the contact sheet: is what is inside
 really inside? Animals, crowds and flat 2D card pages are not covered by the automatic check, so look harder there.
 
+**Then compare it with a top creator's Short** (george, 2 Jan 2027): `python3 tools/side_by_side.py EP_DIR/video.mp4 --out EP_DIR/qa/side`. Open every `hook-N.jpg` and
+`side-N.jpg`, ours on top, theirs below, and answer its six questions as a viewer choosing which one to keep watching. Look at anything marked LOOK. Write `EP_DIR/review.md`:
+`Reference: <file>`, then one line each for FACES, CAMERA, SET, LIGHT, IMPACT, BODIES: `ours`, `level` or `theirs`, and why. Fix what you can of the "theirs" lines and render
+those seconds again. Never commit the sheets or the reference videos (the repo is public).
+
 Zoom in on anything doubtful by pulling the full-size frame at that time. Then add your verdict to
 `EP_DIR/qa/qa.json` as `"review": {"result": "PASS" | "FAIL", "notes": [...]}`. FAIL means fix and re-run.
 
