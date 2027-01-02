@@ -55,18 +55,21 @@ Usage: python3 mixep.py EP_DIR -> EP_DIR/audio.mix.wav (+ audio.sfx.wav, audio.m
 # follows a re-voiced timeline.
 # places: street (the sunny suburb, his car), house (inside by his front door), garage (his garage/driveway), city (a city
 #         street with parking meters, the wardens), diagram (the drawn explainer), kitchen (the analogy: the dog and the cake)
-SCENES = [
-    (0.00, 'street'),                            # hook: the plate screwed on, twelve thousand dollars of tickets
-    (('stakes', None, 1, -0.05), 'house'),       # none of them his: envelopes at the door
-    (('setting', None, 1, -0.05), 'garage'),     # a computer security expert in California; null means empty
-    (('trick', None, 1, -0.05), 'garage'),       # he hoped the computers would skip his car; "Null! Good luck..."
-    (('trick', 'Then', 1, -0.05), 'city'),       # he paid one small parking ticket; address linked to null
-    (('trick', 'And', 3, -0.05), 'house'),       # envelopes piling up at his door; "Whose car is this?"
-    (('mystery', None, 1, -0.05), 'house'),      # why did every stranger's ticket end up with him?
-    (('see', None, 1, -0.05), 'diagram'),        # You see: the warden couldn't read a plate, the computer wrote null
-    (('analogy', None, 1, -0.05), 'kitchen'),    # a dog called Nobody; nobody ate the cake
-    (('payoff', None, 1, -0.05), 'street'),      # he kept the plate; the tickets kept on coming
-    (('cta', None, 1, -0.05), 'garage'),         # Genius joke, or terrible idea?
+SCENES = [   # aligned to the shots in shots.js (2 Jan)
+    (0.00, 'street'),     # hook: the plate screwed on at his drive
+    (2.15, 'house'),      # envelopes through the slot
+    (8.52, 'garage'),     # security expert in his garage
+    (10.44, 'street'),    # out front, California
+    (13.14, 'garage'),    # laptop: null means empty
+    (16.99, 'city'),      # the joke; the warden; he pays one ticket
+    (28.46, 'house'),     # envelopes pile up; "Whose car is this?"; mystery
+    (38.62, 'city'),      # You see: warden's handheld writes NULL
+    (43.51, 'street'),    # his real plate says NULL
+    (45.08, 'city'),      # every ticket matched his
+    (48.05, 'kitchen'),   # a dog called Nobody
+    (53.36, 'street'),    # he kept the plate
+    (55.92, 'house'),     # the tickets kept on coming
+    (57.46, 'street'),    # Genius joke, or terrible idea?
 ]
 HUSH = 0.012    # bed/effect level in the near-silence (the music goes to zero); gap RMS target <= -60 dBFS
 import sys, os, re, json, traceback, numpy as np, soundfile as sf
