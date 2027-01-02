@@ -100,11 +100,17 @@ def script_problems(s, dark=False):
     return out
 
 
+STEP_BACK = re.compile(r'\b(?:(?:minutes|hours|days|weeks|months|years|laps) (?:earlier|ago|before)|(?:started|began) \w+ \w+ ago|it all (?:started|began))\b', re.I)
+
+
 def subject_problems(s):
     """[(level, text)]: World of How records what kind of story it is, so sport can be judged against the rest"""
     v = (s.get('experiment') or {}).get('vars') or {}; out = []
     for k, arms in (('subject', ('sport', 'other')), ('story_kind', ('odd_habit', 'true_story'))):
         if v.get(k) not in arms: out.append(('FAIL', f'experiment.vars.{k} must be {" or ".join(arms)} (RULEBOOK.md section 9)'))
+    told = [ln['text'] for b in s.get('beats', []) for ln in b.get('lines', []) if (ln.get('text') or '').strip()]
+    back = next((t for t in told[1:8] if STEP_BACK.search(t) or DATE.search(t)), None)
+    if v.get('subject') == 'sport' and back: out.append(('WARN', f'the story steps back in time after the opening; go forwards only (RULEBOOK.md section 9): "{back}"'))
     return out
 
 

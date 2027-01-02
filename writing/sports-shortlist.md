@@ -9,6 +9,8 @@ Why: on Stick Wicket (28 cricket Shorts, 11.1M views in 40 days, read 2 Jan) the
 of two of our stories, told as named history, are among his weakest: the underarm ball 28,000 and the Timeless Test 38,000. Those were early uploads, so this is a lead to test, not proof.
 On ours since 4 Dec: 15 sport Shorts have a middle value of 1,747 views, 11 others 1,275. Don't copy his stories, wording or drawings; cricket stays one sport among many.
 
+**Pacing** (timed 2 Jan; rules in RULEBOOK.md section 9): best fits for three tries and a countdown are S3 (kick after kick), S2, S5, S6 and S8. S1 works as a made-up race that ends on the true 2024 case.
+
 ## SPORT FIRST (2 Jan; facts checked at the sources listed, open points marked CHECK)
 | # | Kind | Title idea | Opening line (draft) | How it goes, and the question held | Sources |
 |---|---|---|---|---|---|
