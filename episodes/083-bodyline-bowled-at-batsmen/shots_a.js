@@ -188,7 +188,7 @@ const ballFx = (c, T0rel, TB_, THIT, bz, toF, o = {}) => { X.im('turf', TB_, () 
     (u, t) => { bowler(LAR, t, REL0B, { run: 1.3, expr: 'angry' }); const to = GW(0.15, 0.75, H - 3.1), s = (t - REL0B) / 0.15; if (s >= 0) ballAt(REL().lerp(to, Math.min(1.4, s)), t * 40); umpire(t); },
     S_('adel33', { focusOn: LAR, dofType: 'ms', kicks: [[REL0B - 0.12, 4]], ...gs({ crowd: 0.8, mood: 'cheer', board: BOARD({ total: 57, wkts: 2, rows: [['BRADMAN', 8]] }) }) }));
   for (const [q, s] of [[1.24, 0.9], [1.42, 1.0], [1.58, 1.1], [REL0B - 0.12, 1.9]]) X.im(s > 1.5 ? 'turf' : 'scuff', q, () => GW(RUNB[0] + (s % 0.2 > 0.05 ? 0.14 : -0.14), 0.02, q < 1.5 ? lerp(RUNA[1], RUNB[1], ease(REL0B - 1.3, REL0B - 0.24, q)) : RUNB[1] - 0.2), { dir: V(0.15, 0, -1), size: s }); }
-{ const t0 = 2.0, t1 = T.England0 - 0.1, BP = GM.bat, bz = BP.z + 1.7, T0rel = REL0B, hitP = () => chest(BRAD, BATW(), 1.06);
+{ const t0 = 2.0, t1 = T.England0 - 0.1, BP = GM.bat, bz = BP.z + 1.7, T0rel = REL0B, hitP = () => chest(BRAD, BATW(), 1.2);
   shot(t0, 'adel', raw(t0, (t) => { const k = ease(HIT0B, HIT0B + 0.3, t), s = lin(t0, t1, t); return { p: GW(BP.x - 1.25 + 0.5 * s, lerp(0.34, 0.5, k), BP.z + lerp(3.3, 2.75, k)), l: GW(BP.x + 0.12, lerp(0.98, 1.02, k), BP.z), fov: 46 }; }, 'ms'),
     (u, t) => { const p = BATW(); bodyHit(BRAD, BAT[0], p, t, HIT0B, { rec: 3.15, pre: [[-99, 'panic']], ex: [[3.3, 'angry']] }); const ch = hitP();
       const at = t < HIT0B ? delivery(t, T0rel, HIT0B, bz, ch, null, BNC0B) : t < HIT0B + 0.4 ? ch : dropOff(ch, V(-0.5, 0, 0.6).normalize(), t - HIT0B - 0.4); if (at) ballAt(at, t * 30);
