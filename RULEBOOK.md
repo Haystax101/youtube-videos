@@ -66,8 +66,11 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 - No toilet topics, no "times died" counter, never repeat a story. Say "Gary" only if he is in the video.
 
 ## 5. Voices
-- **Narrator on World of How and Moss Films: Jett** *(check)* (george, 29 Dec: "jett is probably best for now. others are too monotone and low energy"):
-  `"narrator_engine": "zonos"`, `voices.narrator` `"Jett"`. Shorts already voiced by Michael finish as they are. Any new voice has to have energy and varied pitch.
+- **Narrator on World of How: A/B test, Jett v Michael** *(check)* (george, 1 Jan 2027: "lets A/B jett and michael as jett is kinda annoying i
+  cant lie so let's see if there's any measurable difference"). Each Short records `experiment.vars.narrator_ab` ("Jett" or "Michael") and is voiced
+  that way: Jett = `"narrator_engine": "zonos"`, `voices.narrator` `"Jett"`; Michael = `"narrator_engine": "chatterbox"`, `voices.narrator` `"am_michael"`.
+  New Shorts take the arm `pipeline/experiments.py assign` gives; finished ones go up with the file named in writing/experiments.json
+  (`narrator_ab.queued`). **Moss Films stays on Jett.** Any new voice has to have energy and varied pitch.
 - **Narrator on Sluth: Chatterbox "michael"** *(check)*: `"narrator_engine": "chatterbox"`, `voices.narrator` `"am_michael"`. Kokoro is only a draft voice.
 - **Characters contrast with the narrator and each other** (george, 29 Dec: "contrasting voices for characters are nice"): big, acted, different in age and
   tone. He liked `furious_coach` and `angry_goalie`; the mildly baffled cashier was "a bit lame". Describe a strong emotion, never a mild one. With Jett, use a saved voice or `{"design": "..."}` *(check)*. Never copy a real person's voice.
@@ -78,8 +81,8 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 
 ## 6. The picture
 - **The Ricks look, built the way 045 (goalie mask) is, on every channel** *(check)*. Copy the newest template: `episodes/067-struck-by-lightning-seven-times`
-  (`storm.html`: flat cast, studio finish, nine kinds of light). For 3D people, or a Sluth page, start from it too and take what is missing from
-  `episodes/058-washing-machine-bike` or `episodes/dark/027-jail-hack`. Not 023 or dark/026, which are old.
+  (`storm.html`: flat cast, studio finish, nine kinds of light). For a Sluth page, start from it too and take what is missing from
+  `episodes/dark/027-jail-hack`. Not 023 or dark/026, which are old.
 - **Sets as detailed as Ricks Clips:** baked in Blender (`prototypes/blender-sets/`), or built from the 166-model pack; reuse before you build.
   Dense, angular, bright, layered at every distance. Very detailed models are fine; anything that looks wrong or unfinished is not. No real car
   brands or company logos.
@@ -101,8 +104,17 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 - **Characters move all the time** and act; they never stand like statues.
 - **Camera:** glides between subjects, 5-frame crossfades for a new time or place, snap zooms on key words. No whip cuts, ever *(check)*. **Blurred
   flights** between connected places are approved "if careful": a few per Short, at least 0.5 s, under 30 degrees of turn, then hold on the action.
+- **Not too bright** *(check)*: no shot lit so brightly that it looks faded (george, 1 Jan 2027, on 074's college and pitch shots: "too
+  bright makes stuff look faded"). Keep real darks in every frame and strong colour; tame white walls, skies and glowing boards. `tools/check_bright.py`
+  (run by qa.py) FAILs from episodes/082, WARNs before.
+- **Everything has weight, on every channel** (george, 1 Jan 2027, on the chest clip `cartoon-cast-studio/weight-timing-before-after.mp4`: "that's way better. let's set this
+  quality of heavy animation as standard from now on") *(check: FAIL from `episodes/082` and `episodes/dark/033`)*. People wind up before a big move and settle after it, never ease to a
+  dead stop. Loads strain before they lift, lag behind the body and swing. Planted feet stay put. Dropped things fall with gravity. A hit gets a short frozen beat, then the reaction.
+  Head, body and arms never all start and stop together. How: `weight.js`, "Movement with weight" in `prototypes/ricks-look/README.md`. 3D people follow the same rule, by eye.
 - **Faces:** pearly, taking the scene's colour, never dazzling, never blurred. Hats over hair. Masks, glasses and helmets are fitted with `fit.js`, never by hand.
-- **3D people** are an A/B test (`character`), not the default: modern stories only, generic faces. The description must carry *(check)*: "The characters
+- **World of How uses the stick-figure cast only** (sticky.js, flat cast) *(check)*. Never realistic 3D people (people3d.js) on World of How. george,
+  1 Jan 2027: "it's meant to be stick figures, not realistic 3D characters, we keep making this error. If we're having good success with the stick
+  figures, we should stick with it." The 3D-people test is over. If another channel ever uses 3D people, its description must say: "The characters
   in this video are 3D illustrations and aren't accurate likenesses of the real people involved."
 
 ## 7. Sound
@@ -154,9 +166,9 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 
 ## 12. Retired: don't bring these back
 Second person and Gary as the default; "at least one survives" and "one absurd, one life change a day"; HOW LONG UNTIL YOU DIE hooks; rewinds; "You
-survived / You died"; length targets of 25-31 s, 55-60 s or 1:50-2:10; music on World of How; Kokoro or Qwen narration; Thaddeus and Wyatt as narrators, and Michael on new World of How and Moss Films Shorts; the lowpoly, cel, storybook, paper,
+survived / You died"; length targets of 25-31 s, 55-60 s or 1:50-2:10; music on World of How; Kokoro or Qwen narration; Thaddeus and Wyatt as narrators, and Michael on new Moss Films Shorts; the lowpoly, cel, storybook, paper,
 noir, news, smol, vivid-card, plain sticky and noir-toon looks for Shorts; the Fish list as the only source; US-mainstream sport first; the pause at 5 (or 3)
-unposted; "up to 3 a day"; evenly lit characters; flat untextured sets and plain faces (since 29 Dec); generic calls to action; generated thumbnails.
+unposted; "up to 3 a day"; evenly lit characters; flat untextured sets and plain faces (since 29 Dec); generic calls to action; generated thumbnails; realistic 3D people on World of How (1 Jan 2027).
 
 ## 13. Changing a rule
 1. george says something new: change the rule HERE, in place, with the date and his words if they are short. Delete what it replaces and add it to section 12.

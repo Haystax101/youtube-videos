@@ -16,10 +16,13 @@
 //     in; a blur flight in through the roller door to the rows of desks and printers; A5c ('printers') a printer pours out tickets.
 // [6] A6a he punches the air as the first cheque slams down on 'Jackpot'; A6b cheques slam one after another, the counter climbs;
 //     A6c the board fills, the counter lands on 14 on 'times'.
+// Cast: flat stick figures (World of How is stick figures only, george 1 Jan 2027): makeSticky with rich faces; flatcast.js keeps the old
+// place / walkTo calls, hands are world points solved after the act (or when a prop reads c.handWorld first).
 // Registered on X.P065 for shots_b.js: { L (module), sets { WH, FL, LG, ST }, names, cast { MANDEL, WIFE, CHILD, FRIENDS [3], INVESTORS [2],
 //   HELPERS [6], OFFICIAL, CHECKER, LOSERS [5], all }, props { ... }, helpers { raw, lin, arcC, aim, loc, pop, S_, wt, sitAt, writeHands,
 //   penIn, atHand, props0, fwdOf }, T, bounds }
 import * as L from '../../prototypes/ricks-look/lotto1992.js';
+import { flatify } from '../../prototypes/ricks-look/flatcast.js';
 
 export async function build(X) {
 const { THREE, V, clamp, lerp, ease, WT, TB, wp, shot, cam, DUR, FLY, fx } = X;
@@ -28,6 +31,7 @@ X.P065 = X.P065 || {}; X.P065.L = L;
 const wt = (b, w, frac, n = 1) => { try { return WT(b, w, n); } catch (e) { const a = TB(b), z = b + 1 < X.TL.beats.length ? TB(b + 1) : DUR; return a + frac * (z - a); } };
 const lin = (a, b, t) => clamp((t - a) / (b - a));
 const raw = (t0, fn, type = 'ws') => { const f = (sec) => fn(t0 + sec); f.sec = true; f.type = type; return f; };
+const pullC = (c, k = 1, dy = 0) => { c.p.sub(c.l).multiplyScalar(k).add(c.l); c.p.y += dy; c.l.y += dy; return c; };   // flat cast: back off / lift for the big heads
 const S_ = (place, o = {}) => ({ place, noFit: true, ...o });
 const pop = (T0, t, d = 0.22) => { const k = clamp((t - T0) / d); return k <= 0 ? 0 : k < 1 ? k * (1 + 0.35 * Math.sin(k * Math.PI)) : 1; };
 // arcC (057): the eye circles the look point L by dAz radians over [ta, tb] (linear in t), pushing in by `push`
@@ -48,12 +52,38 @@ const WW = (x, y, z) => wp(WH, V(x, y, z)), FW = (x, y, z) => wp(FL, V(x, y, z))
 const WM = WH.userData.marks, FM = FL.userData.marks, LM = LG.userData.marks, SM = ST.userData.marks;
 X.P065.sets = { WH, FL, LG, ST }; X.P065.names = { warehouse: 'warehouse', flat60: 'flat60', lounge: 'lounge', street: 'street' };
 
-// ---------------- cast (3D people, generic, not likenesses) ----------------
-await L.loadCast(THREE, X.P3, ['mandel', 'wife', 'child', 'friend:*', 'investor:*', 'helper:*', 'official', 'checker', 'loser:*']);
-const mkp = (role, o) => X.addCast(L.person(THREE, X.makeSticky, X.P3, role, o));
+// ---------------- cast (flat stick figures, rich faces; invented, generic people, not likenesses) ----------------
+const K_ = (seed, base, o = {}) => ({ seed, hat: 'none', brows: 'thick', costume: { base, seed, ...(o.costume || {}) }, sleeve: o.sleeve || base, legC: o.legC || '#2a2a34', shoe: o.shoe || '#2a1e1a', ...o.rest });
+const FLATSPEC = {
+  // MANDEL: 30s-50s, dark side-parted hair, moustache, glasses, brown cardigan over a white shirt
+  mandel: () => K_(651, '#f4f2ea', { costume: { coat: '#7a5232', lapels: '#5a3a20', buttons: '#d8c07a' }, sleeve: '#7a5232', legC: '#3a3440', rest: { hair: '#2a1a12', hairStyle: 'side', tache: true, tacheC: '#2a1a12', glasses: true, wide: 1.04 } }),
+  wife: () => K_(652, '#c8507a', { costume: { apron: '#f4f1ea' }, rest: { hair: '#5a3620', hairStyle: 'bun', wide: 0.94 } }),
+  child: () => K_(653, '#3a7ad8', { costume: { stripes: '#f2c230' }, legC: '#3a4458', shoe: '#eeeee8', rest: { hair: '#2a1a12', hairStyle: 'bowl', wide: 0.92, sc: 0.75 } }),
+  friend: (i) => [K_(654, '#5a6e3a', { costume: { patch: '#3a4a2a' }, legC: '#3a3440', rest: { hat: 'flatcap', hatC: '#4a3a2a', hair: '#7a4a2c', hairStyle: 'side', stubble: true, wide: 1.06 } }),
+    K_(655, '#b8502a', { legC: '#2a2a30', rest: { hair: '#1a1214', hairStyle: 'side', wide: 1.0 } }),
+    K_(656, '#2c8c8a', { costume: { collar: '#f4f2ea' }, rest: { hair: '#c89858', hairStyle: 'bob', wide: 0.94 } })][i % 3],
+  investor: (i) => [K_(658, '#f4f2ea', { costume: { coat: '#22345c', lapels: '#182646', neckerchief: '#c8302e', buttons: '#d8c07a' }, sleeve: '#22345c', legC: '#22283a', shoe: '#1a1416', rest: { hair: '#8a8680', hairStyle: 'side', wide: 1.1 } }),
+    K_(659, '#f4f2ea', { costume: { coat: '#4a4e58', lapels: '#3a3e48', neckerchief: '#2a6a4a', buttons: '#2a2a2e' }, sleeve: '#4a4e58', legC: '#3a3e48', shoe: '#1a1416', rest: { hair: '#3a2416', hairStyle: 'side', glasses: true, wide: 1.04 } })][i % 2],
+  helper: (i) => [['#e8a62a', '#3c5478', 'none', '#1a1214', 'side', 1.04], ['#8a9098', '#3a3a44', 'beanie', '#7a4a2c', 'side', 1.08], ['#e86a8a', '#2a2a34', 'none', '#a8582a', 'bob', 0.94],
+    ['#3a6ab8', '#2a2a30', 'flatcap', '#3a2416', 'side', 1.02], ['#9ad08a', '#3a4458', 'none', '#d8b070', 'bun', 0.94], ['#c84a3a', '#3a3a48', 'none', '#2a1a12', 'bowl', 1.06]].map(([b, l, h, hair, hs, w], j) =>
+    K_(660 + j, b, { legC: l, shoe: ['#f2f2ec', '#2a1e1a'][j % 2], rest: { hat: h, hatC: ['#2a4a7a', '#4a3a2a'][j % 2], hair, hairStyle: hs, wide: w, stubble: j === 1 } }))[i % 6],
+  official: () => K_(666, '#f4f2ea', { costume: { coat: '#5a5e68', lapels: '#4a4e58', neckerchief: '#8a1a2a', buttons: '#2a2a2e' }, sleeve: '#5a5e68', legC: '#4a4e58', shoe: '#1a1416', rest: { hair: '#b8b4ac', hairStyle: 'side', brows: 'bushy', browC: '#8a8680', glasses: true, wide: 1.12 } }),
+  checker: () => K_(667, '#f4f2ea', { costume: { coat: '#2a4a3a', lapels: '#1f3a2c', buttons: '#d8c07a' }, sleeve: '#2a4a3a', legC: '#2a2e3a', rest: { hair: '#2a1a14', hairStyle: 'bun', glasses: true, wide: 0.94 } }),
+  loser: (i) => [['#7a3a6a', 'none', '#3a2416', 'bob'], ['#4a6a9a', 'flatcap', '#8a8a88', 'side'], ['#f2c230', 'none', '#1a1214', 'side'], ['#6a6e78', 'beanie', '#a8582a', 'side'], ['#2f8a4a', 'none', '#c89858', 'bun']].map(([b, h, hair, hs], j) =>
+    K_(670 + j, b, { rest: { hat: h, hatC: ['#3a3a40', '#d8322e'][j % 2], hair, hairStyle: hs, wide: [0.94, 1.08, 1.02, 1.06, 0.94][j], tache: j === 1, tacheC: '#7a7470' } }))[i % 5],
+  // shots_b.js: the lottery clerk and the TV presenter, the two investors in the office, the ticket seller, a kid
+  clerk: () => K_(6501, '#f4f2ea', { costume: { coat: '#8a1a2a', lapels: '#6a1020', neckerchief: '#d8b040', buttons: '#d8c07a' }, sleeve: '#8a1a2a', rest: { hair: '#a8582a', hairStyle: 'bob', wide: 0.94 } }),
+  presenter: () => K_(6502, '#3ab0a0', { costume: { coat: '#2a8a80', lapels: '#1e6a62', buttons: '#e8d8a0' }, sleeve: '#2a8a80', rest: { hair: '#d8b070', hairStyle: 'bun', wide: 0.94 } }),
+  invA: () => K_(6503, '#f4f2ea', { costume: { coat: '#2a2f5a', lapels: '#1e2246', neckerchief: '#d8b040', buttons: '#d8c07a' }, sleeve: '#2a2f5a', legC: '#22283a', shoe: '#1a1416', rest: { hair: '#1a1214', hairStyle: 'side', wide: 1.08 } }),
+  invB: () => K_(6504, '#f4f2ea', { costume: { coat: '#6a4a2a', lapels: '#4a3018', neckerchief: '#2a4a8a', buttons: '#2a2a2e' }, sleeve: '#6a4a2a', legC: '#3a3040', shoe: '#1a1416', rest: { hair: '#c8c4bc', hairStyle: 'side', brows: 'bushy', tache: true, tacheC: '#b8b4ac', wide: 1.12 } }),
+  seller: () => K_(6505, '#e86a8a', { costume: { apron: '#3a7ad8' }, rest: { hair: '#2a1a12', hairStyle: 'bun', glasses: true, wide: 0.96 } }),
+  kid: () => K_(6506, '#f2c230', { costume: { stripes: '#2f8a4a' }, legC: '#3a4458', shoe: '#eeeee8', rest: { hair: '#7a4a2c', hairStyle: 'bowl', wide: 0.92, sc: 0.75 } }) };
+const flat = (role, i = 0) => { const { sc = 1, ...sp } = FLATSPEC[role](i), c = flatify(THREE, X.makeSticky(THREE, { bean: true, rich: X.RICH, ...sp }), { cam }); c.root.scale.setScalar(sc); c.role = role; c.qaName = role + (i ? i : ''); return X.addCast(c); };
+X.P065.flat = flat;
+const mkp = (role, o = {}) => flat(role, o.i || 0);
 const MANDEL = mkp('mandel'), WIFE = mkp('wife'), CHILD = mkp('child'), FRIENDS = [0, 1, 2].map(i => mkp('friend', { i })), INVESTORS = [0, 1].map(i => mkp('investor', { i }));
 const HELPERS = [0, 1, 2, 3].map(i => mkp('helper', { i })), OFFICIAL = mkp('official'), CHECKER = mkp('checker'), LOSERS = [0, 1, 2, 3, 4].map(i => mkp('loser', { i }));
-HELPERS.push(mkp('helper', { i: 4, model: 'Female_Adult_01' }), mkp('helper', { i: 5, model: 'Male_Adult_17' }));
+HELPERS.push(mkp('helper', { i: 4 }), mkp('helper', { i: 5 }));
 const CASTL = [MANDEL, WIFE, CHILD, ...FRIENDS, ...INVESTORS, ...HELPERS, OFFICIAL, CHECKER, ...LOSERS];
 X.P065.cast = { MANDEL, WIFE, CHILD, FRIENDS, INVESTORS, HELPERS, OFFICIAL, CHECKER, LOSERS, all: CASTL };
 
@@ -69,7 +99,7 @@ const FLY_T = P(L.flutter(THREE, 40)), SCRAPS = P(L.flutter(THREE, 70, { w: 0.05
 X.P065.props = { PEN_R, PEN_L, BOOK, HELD, ODDS, PROFIT, COUNTER, BAL, SACK, TSTACK, TAG, TIN, COINS, WIN, CASES, BRICKS, SLAMS, BOXES, HALVES, FLY_T, SCRAPS };
 
 // ---------------- helpers ----------------
-const props0 = () => { for (const c of CASTL) { if (c.setTalk) c.setTalk(null);
+const props0 = () => { for (const c of X.CAST) { if (c.setTalk) c.setTalk(null); c.turn = null;
     // clear what other shots (incl. shots_b.js) leave on a person, so a pose never depends on the frame rendered before (QA steady order check)
     if (c.head) c.head.rotation.set(0, 0, 0); if (c.body) c.body.rotation.set(0, 0, 0); if (c.puppet && c.puppet.head) c.puppet.head.rotation.set(0, 0, 0); c.seat = null; }
   WH.userData.fill(1); WH.userData.showCheques(0); FL.userData.bulb.userData.glow(0); FL.userData.bulb.userData.light.intensity = 1.6; FL.userData.door.userData.set(0); FL.userData.papers.visible = true; FL.userData.papers.userData.slide(1);
@@ -77,7 +107,7 @@ const props0 = () => { for (const c of CASTL) { if (c.setTalk) c.setTalk(null);
 const SEAT = 0.46;
 // a person sat on a chair at mark p facing yaw; o.hands { l, r } world palm targets (l = the person's RIGHT hand), o.grip
 const sitAt = (c, p, yaw, t, o = {}) => { c.place(cam, p, yaw, 'sit', o.expr || 'focus', t, { seat: o.seat ?? SEAT, k2cam: o.k2cam ?? 0, look3d: o.look ?? 0.3, still: true, ...(o.extra || {}) }); if (o.obj) c.seat = o.obj;
-  if (o.hands) L.reach(c, o.hands, { grip: o.grip ?? 0.45, pole: o.pole }); };
+  if (o.hands) c._hw = { L: o.hands.l || null, R: o.hands.r || null }; };   // flat: world palm targets, solved by flatcast's settle
 // two hands scribbling over a table spot (world centre m, facing yaw): fast small loops, a pure function of t
 const writeHands = (m, yaw, t, o = {}) => { const fw = fwdOf(yaw), lf = V(Math.cos(yaw), 0, -Math.sin(yaw)), sp = o.speed ?? 1, a = o.amp ?? 1;
   const hand = (side, ph) => { const sx = side === 'l' ? -1 : 1, wx = 0.035 * a * Math.sin(t * 13 * sp + ph) + 0.05 * a * Math.sin(t * 2.3 * sp + ph * 2), wz = 0.018 * a * Math.cos(t * 13 * sp + ph);
@@ -160,9 +190,9 @@ const chequePop = (t) => WH.userData.showCheques((i) => pop(HW[i] - 0.06, t, 0.1
 { const t0 = B0[3], t1 = B0[4], MP = WW(TX + 0.4, 0, TZ + 0.95), MY = -0.55, OA = WW(TX - 2.1, 0, TZ + 1.7), OB = WW(TX - 0.48, 0, TZ + 1.08), Tarr = t0 + 0.75;
   shot(t0, 'in', raw(t0, (t) => arcC(WW, t, t0 - 0.2, t1 + 0.2, [TX + 0.0, 1.28, TZ + 0.95], [TX + 0.35, 1.5, TZ + 4.3], -0.8, 0.25, { fov: 40, dof: DOF.ms }), 'ms'),
     (u, t) => { props0(); WH.userData.showCheques(14); printerSpray(t);
-      const oy = Math.atan2(OB.x - OA.x, OB.z - OA.z);
+      const oy = Math.atan2(OB.x - OA.x, OB.z - OA.z);   // flat cast: he stops facing oy + 0.05 (not + 0.25): the camera's arc would swing him past the back-view turn (126 deg)
       if (t < Tarr) L.footPose(OFFICIAL, t, 'walk', { cam, a: OA, b: OB, t0: t0 - 0.9, t1: Tarr, expr: 'angry', look: 0.1 });
-      else { const r = ease(Tarr, Tarr + 0.35, t), hand = MP.clone().add(V(0, 1.25, 0)).lerp(OB.clone().add(V(0.3, 1.3, 0)), 0.45); OFFICIAL.place(cam, OB, oy + 0.25, 'idle', 'angry', t, { k2cam: 0, look3d: 0.15, hl: loc(OB, oy + 0.25, OB.clone().add(V(0.25, 1.05, 0.1)).lerp(hand, r)), grip: 0.1 }); }
+      else { const r = ease(Tarr, Tarr + 0.35, t), hand = MP.clone().add(V(0, 1.25, 0)).lerp(OB.clone().add(V(0.3, 1.3, 0)), 0.45); OFFICIAL.place(cam, OB, oy + 0.05, 'idle', 'angry', t, { k2cam: 0, look3d: 0.15, hl: loc(OB, oy + 0.05, OB.clone().add(V(0.25, 1.05, 0.1)).lerp(hand, r)), grip: 0.1 }); }
       const sh = ease(T.nobody0 - 0.1, T.nobody0 + 0.25, t), bookW = MP.clone().add(V(-0.12, 1.42 + 0.05 * Math.sin(t * 2.4), 0.25)), rise = ease(t0 - 0.1, t0 + 0.35, t);
       MANDEL.place(cam, MP, MY, sh > 0.4 ? 'shrug' : 'idle', [[0, 'smug'], [T.nobody0, 'grin']], t, { k2cam: 0.2, look3d: 0.4, hr: loc(MP, MY, MP.clone().add(V(0.15, 0.95, 0.12)).lerp(bookW, rise)), grip: 0.3 });
       atHand(BOOK, MANDEL, 'r', [0, 0.02, 0.03], MY - 0.3); },
@@ -221,7 +251,7 @@ const childPlay = (t) => { const p = FW(FM.child.x, 0, FM.child.z), yaw = -2.4, 
     S_('flat60', { xf: true, focusOn: MANDEL, dofType: 'ws' })); }
 // A2b ('economist' - 'Stefan'): close on Mandel scribbling sums, a sheet pushed aside on 'Romania'; slow arc
 { const t0 = B2[1], t1 = B2[2];
-  shot(t0, 'in', raw(t0, (t) => arcC(FW, t, t0 - 0.2, t1 + 0.2, [0.02, 1.0, -0.42], [-0.75, 1.32, 1.05], 0.5, 0.18, { fov: 40, dof: DOF.ms }), 'ms'),
+  shot(t0, 'in', raw(t0, (t) => pullC(arcC(FW, t, t0 - 0.2, t1 + 0.2, [0.02, 1.0, -0.42], [-0.75, 1.32, 1.05], 0.5, 0.18, { fov: 40, dof: DOF.ms }), 1.25, 0.12), 'ms'),
     (u, t) => { props0(); FL.userData.papers.userData.slide(1 - 0.6 * ease(T.Romania2 - 0.1, T.Romania2 + 0.4, t)); mandelFlat(t, { speed: 1.3, expr: 'focus', look: 0.05 }); wifeCook(t); },
     S_('flat60', { focusOn: MANDEL, dofType: 'ms' })); }
 // A2c ('Stefan' - beat 3): low and close, the bulb above him in frame: on 'spotted' he stops dead, looks up, eyes wide; the bulb flares
@@ -290,8 +320,8 @@ const FRS = [{ p: FW(-0.58, 0, -0.62), yaw: 0.75, drop: () => T.friends4 + 0.1 }
   fx(T.won4 + 0.15, 'sparkle', () => FW(-0.55, 2.05, -0.7), 0.6); fx(T.won4 + 0.05, 'flash', () => FW(-0.55, 1.9, -0.65), 0.4); }
 // A4c ('move' - beat 5): the family carry their suitcases across the room and out through the open door; the camera pans with them
 { const t0 = B4[2], t1 = B4[3], v = 1.15, legs = [[MANDEL, [0.55, 0.95], t0 - 0.55, 0], [WIFE, [-0.45, 0.85], t0 - 0.5, 1], [CHILD, [-1.15, 1.05], t0 - 0.62, -1]];
-  const walkOf = ([c, a, ts]) => { const A = FW(a[0], 0, a[1]), B = FW(3.7, 0, 1.12), d = A.distanceTo(B); return { a: A, b: B, t0: ts, t1: ts + d / (c === CHILD ? 0.95 : v) }; };
-  shot(t0, 'in', raw(t0, (t) => aim(FW, t, t0 - 0.2, t1 + 0.2, [1.95, 1.45, 2.2], [1.55, 1.45, 2.25], [0.1, 1.0, 0.55], [1.3, 1.0, 0.8], 46, DOF.fs), 'fs'),
+  const walkOf = ([c, a, ts]) => { const A = FW(a[0], 0, a[1]), B = FW(3.7, 0, 1.25) /* flat cast: wider of the open door leaf */, d = A.distanceTo(B); return { a: A, b: B, t0: ts, t1: ts + d / (c === CHILD ? 0.95 : v) }; };
+  shot(t0, 'in', raw(t0, (t) => aim(FW, t, t0 - 0.2, t1 + 0.2, [1.95, 1.45, 2.2], [1.55, 1.45, 2.25], [0.1, 1.0, 0.55], [1.3, 1.0, 0.8], 60, DOF.fs), 'fs'),
     (u, t) => { props0(); FL.userData.door.userData.set(1); FL.userData.papers.visible = false;
       legs.forEach((lg, i) => { const [c, , , ci] = lg, w = walkOf(lg); L.footPose(c, t, 'walk', { cam, ...w, expr: i === 2 ? 'happy' : 'kind', look: 0.25, k2cam: 0.1, extra: ci >= 0 ? { hl: [-0.24, 0.78, 0.02], grip: 0.8 } : {} });
         if (ci >= 0) { const cs = CASES[ci]; atHand(cs, c, 'l', [0, 0.015, 0], Math.atan2(w.b.x - w.a.x, w.b.z - w.a.z) + Math.PI / 2); } }); },
@@ -299,14 +329,14 @@ const FRS = [{ p: FW(-0.58, 0, -0.62), yaw: 0.75, drop: () => T.friends4 + 0.1 }
 
 // ================= BEAT 5: "There, he raised money from investors and filled a warehouse with printers and tickets."
 // A5a (beat 5 - 'investors', Australia): in front of his table: an investor in a suit shakes his hand, the other stacks banknotes on the table
-{ const t0 = B5[0], t1 = B5[1], MP = WW(TX - 0.45, 0, TZ + 1.05), IP = WW(TX + 0.42, 0, TZ + 1.08), I2 = WW(TX + 1.05, 0, TZ + 0.75);
+{ const t0 = B5[0], t1 = B5[1], MP = WW(TX - 0.45, 0, TZ + 1.05), IP = WW(TX + 0.42, 0, TZ + 1.08), I2 = WW(TX + 1.08, 0, TZ + 0.6);   // flat cast: up to the table edge (reaches the bricks without a lean into the other investor's head)
   shot(t0, 'in', raw(t0, (t) => arcC(WW, t, t0 - 0.2, t1 + 0.2, [TX + 0.05, 1.3, TZ + 0.95], [TX + 0.2, 1.52, TZ + 4.1], 0.38, 0.14, { fov: 42, dof: DOF.ms }), 'ms'),
     (u, t) => { props0(); WH.userData.fill(0.18); WH.userData.showCheques(1); const shake = 0.035 * Math.sin(t * 15) * (1 - ease(t1 - 0.35, t1, t)), mid = WW(TX - 0.01, 1.02 + shake, TZ + 1.32);
       MANDEL.place(cam, MP, 1.15, 'idle', 'happy', t, { k2cam: 0.25, look3d: 0.45, hl: loc(MP, 1.15, mid.clone().add(V(-0.03, 0, 0))), grip: 0.7 });
       INVESTORS[0].place(cam, IP, -1.15, 'idle', 'smug', t, { k2cam: 0.25, look3d: 0.4, hl: loc(IP, -1.15, mid.clone().add(V(0.03, 0, 0))), grip: 0.7 });
-      const tb = [t0 + 0.15, t0 + 0.6, t0 + 1.05], ry2 = -2.5;
+      const tb = [t0 + 0.15, t0 + 0.6, t0 + 1.05], ry2 = -2.2;   // flat cast: -2.2 not -2.5, so the camera arc never swings him into the back view
       BRICKS.forEach((b, i) => { const land = WW(TX + 0.55 - i * 0.02, TOP + i * 0.036, TZ + 0.22 + i * 0.01), k = ease(tb[i] - 0.3, tb[i], t); b.visible = t > tb[i] - 0.45; b.position.copy(land).add(V(0.15 * (1 - k), 0.18 * (1 - k), 0.2 * (1 - k))); b.rotation.set(0, 0.3 + i * 0.1, 0); });
-      const cur = tb.find(x => t < x + 0.1) ?? tb[2], hk = 1 - Math.abs(((t - cur + 0.45) / 0.55) - 0.5) * 2, hand = WW(TX + 0.62, TOP + 0.17 + 0.12 * clamp(1 - hk), TZ + 0.35);
+      const hk = Math.max(...tb.map((x) => clamp(1 - Math.abs(((t - x + 0.45) / 0.55) - 0.5) * 2))),   /* flat cast: one continuous pulse per brick (no jump between them) */ hand = WW(TX + 0.62, TOP + 0.17 + 0.12 * clamp(1 - hk), TZ + 0.35);
       INVESTORS[1].place(cam, I2, ry2, 'idle', 'focus', t, { k2cam: 0.1, look3d: 0.2, hl: loc(I2, ry2, hand), grip: 0.6 }); },
     S_('warehouse', { xf: true, focusOn: MANDEL, dofType: 'ms' })); }
 // A5b ('investors' - 'printers'): the yard: two helpers carry boxes in through the roller door; a blur flight in through the door to the
@@ -324,7 +354,7 @@ const writersAt = (t) => deskWorkers.forEach(([hi, si]) => { const c = HELPERS[h
   shot(t0, 'in', (() => { const f = (s) => PATH.camAt(t0 + s); f.sec = true; f.type = 'fs'; return f; })(),
     (u, t) => { props0(); WH.userData.fill(lerp(0.3, 0.55, lin(t0, t1, t))); WH.userData.showCheques(2);
       carry(HELPERS[2], t, [1.6, 0, D_.z + 4.2], [0.6, 0, D_.z - 2.0], t0 - 1.2, BOXES[0]); carry(HELPERS[3], t, [2.4, 0, D_.z + 5.6], [1.2, 0, D_.z - 1.0], t0 - 1.0, BOXES[1]); writersAt(t); },
-    S_('warehouse', { fly: PATH, sunT: t0, dofType: 'ws', dofSeq: [[Tf1, 'fs']], focusOn: HELPERS[2] })); }
+    S_('warehouse', { fly: PATH, sunT: t0, dofType: 'ws', dofSeq: [[Tf1, 'fs']], focusOn: HELPERS[2], expMul: 0.7 })); }   // expMul: the pale warehouse read washed out (check_bright)
 // A5c ('printers' - beat 6): close on a printer pouring fan-fold tickets off the desk, the head shuttling; the helper writing beside it
 { const t0 = B5[2], t1 = B5[3], s = WM.deskTop[7];
   shot(t0, 'in', raw(t0, (t) => arcC(WW, t, t0 - 0.2, t1 + 0.2, [s.x + 0.2, 0.98, s.z - 0.1], [s.x + 1.35, 1.3, s.z + 1.15], 0.45, 0.15, { fov: 40, dof: DOF.insert }), 'insert'),

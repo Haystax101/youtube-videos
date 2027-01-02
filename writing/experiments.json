@@ -66,15 +66,41 @@
    "metric": "views",
    "why": "2026-12-27: 040's superlative title drew the most search views of any Short (142) and it is the only one past the first test audience; 039 had the same retention with a story title and stalled. One data point, so test it."
   },
-  "character": {
+  "narrator_ab": {
    "arms": [
-    "flat",
-    "model3d"
+    "Jett",
+    "Michael"
    ],
-   "set_by": "experiment.vars.character: flat = sticky.js figures; model3d = rigged people (prototypes/ricks-look/people3d.js; how-to in prototypes/ricks-look/README.md, '3D people'). One cast per Short, never mixed. If model3d is assigned but the story needs people we don't have (period clothes, hats, team uniforms, lying down), use the flat cast and record flat_only, which counts for neither arm, so the next suitable Short gets model3d.",
-   "since": "2026-12-28",
-   "metric": "views",
-   "why": "george 2026-12-28: 'presumably our characters could be models too? this is worth a/b testing if feasible. have seen other channels do this successfully'. Comparison clip: 043 shots with both casts. george said yes to the test on 2026-12-28 after the clip."
+   "set_by": "experiment.vars.narrator_ab in script.json = the narrator of the file that goes up (World of How only; Sluth stays Michael, Moss Films stays Jett). Jett = \"narrator_engine\": \"zonos\", voices.narrator \"Jett\" (tools/short_voice.py). Michael = \"narrator_engine\": \"chatterbox\", voices.narrator \"am_michael\" (tools/chatterbox_voice.py / the cloud Chatterbox job). Finished Shorts from 046-068 have both files (NNN.mp4 = Michael, NNN-jett.mp4 = Jett): post the one named in queued. New Shorts take the arm pipeline/experiments.py assign gives.",
+   "since": "2027-01-01",
+   "metric": "averageViewPercentage",
+   "secondary": [
+    "views",
+    "viewers kept at 3 s (retention curve)"
+   ],
+   "needs": "at least 6 posted Shorts per voice, 72 h old, by the registry rules; realistically about 10 each to see a 15% difference in average % viewed through the noise in views",
+   "queued": {
+    "072": "Jett",
+    "075": "Jett",
+    "060": "Michael",
+    "077": "Jett",
+    "061": "Michael",
+    "069": "Jett",
+    "078": "Jett",
+    "063": "Michael",
+    "071": "Jett",
+    "079": "Jett",
+    "067": "Michael",
+    "068": "Jett",
+    "051": "Michael",
+    "048": "Jett",
+    "050": "Michael",
+    "047": "Jett",
+    "057": "Michael",
+    "058": "Jett",
+    "065": "Michael"
+   },
+   "why": "george 2027-01-01: \"lets A/B jett and michael as jett is kinda annoying i cant lie so let's see if there's any measurable difference\". Before: Jett chosen by ear on 29 Dec (george chose by ear before any Short was posted, after hearing the goalie Short read by Thaddeus, Jett and Wyatt: 'jett is probably best for now. others are too). Jett measures about 190-240 Hz (a typical woman's range), Michael about 113 Hz (Moss Films thread, 1 Jan). Confound: the queued Michael files are all older-look Shorts (046-068); compare Michael against the older-look Jett files (047, 048, 058, 068) too, and new builds from 082 balance both arms in the new look."
   }
  },
  "content_vars": {
@@ -170,10 +196,17 @@
    "decided": "2026-12-28: ended. george (28 Dec 17:42): \"i thought none of the videos had music to be honest. the baseball one didn't seem to...hence yes let's drop it\". Shorts are sound effects and ambience only from 045 on; set script music.mood \"none\".",
    "winner": "none (sound effects only)"
   },
-  "narrator": {
-   "winner": "Jett",
-   "date": "2026-12-29",
-   "why": "george chose by ear before any Short was posted, after hearing the goalie Short read by Thaddeus, Jett and Wyatt: 'jett is probably best for now. others are too monotone and low energy'. No views were compared. Applies to World of How and Moss Films; Sluth stays on Michael."
+  "character": {
+   "arms": [
+    "flat",
+    "model3d"
+   ],
+   "set_by": "experiment.vars.character: flat = sticky.js figures; model3d = rigged people (prototypes/ricks-look/people3d.js; how-to in prototypes/ricks-look/README.md, '3D people'). One cast per Short, never mixed. If model3d is assigned but the story needs people we don't have (period clothes, hats, team uniforms, lying down), use the flat cast and record flat_only, which counts for neither arm, so the next suitable Short gets model3d.",
+   "since": "2026-12-28",
+   "metric": "views",
+   "why": "george 2026-12-28: 'presumably our characters could be models too? this is worth a/b testing if feasible. have seen other channels do this successfully'. Comparison clip: 043 shots with both casts. george said yes to the test on 2026-12-28 after the clip. | DECIDED 2027-01-01, george: \"In World of How it's meant to be stick figures, not realistic 3D characters, we keep making this error. If we're having good success with the stick figures, we should stick with it.\" World of How uses the flat stick-figure cast only (check_rules FAILs people3d on a World of How page). The model3d Shorts in the queue (057, 058, 065, 075, 077, 078, 079) are being remade flat.",
+   "winner": "flat",
+   "decided": "2027-01-01"
   }
  },
  "backlog": [

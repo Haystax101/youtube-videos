@@ -17,10 +17,13 @@
 // [6] (NORWAY) A7a the first try: he slows, head drops, the board stops short of the record; A7b ('He', hotel) on the bed edge, the
 //     clock flips to morning; A7c ('and') next morning flat out, the board rolls to 51.596 on 'six'; A7d ('A') he sits up, fist up,
 //     the crowd on its feet.
+// Cast: flat stick figures (World of How is stick figures only, george 1 Jan 2027): makeSticky with rich faces, flatcast.js keeps the old
+// place / walkTo calls (hands keyed in the frame they were written for, settled after the act); riders go on their bikes with OB.flatRide.
 // Registered on X.P058 for shots_b.js: { OB, G (velodrome), KF (kitchen), LAB, HOTEL, HERO, RIVAL (lab rider), OFF [2], SCI [2],
 //   BIKE (home-made), CARBON, props { WIND, WIND2, NOTES, SHEET, WALLET, BEARING, POPBIKE }, helpers { onTrack, trackCam, raw, lin,
 //   arcC, loc, board, mmss, offAt, SPEED, ... }, hook { cam(t), u0 }, T, bounds }
 import * as OB from '../../prototypes/ricks-look/obree1993.js';
+import { flatify } from '../../prototypes/ricks-look/flatcast.js';
 const TRK = OB.TRACK, TAU = Math.PI * 2;
 
 export async function build(X) {
@@ -30,6 +33,7 @@ X.P058 = X.P058 || {}; X.P058.OB = OB;
 const wt = (b, w, frac, n = 1) => { try { return WT(b, w, n); } catch (e) { const a = TB(b), z = b + 1 < X.TL.beats.length ? TB(b + 1) : DUR; return a + frac * (z - a); } };
 const lin = (a, b, t) => clamp((t - a) / (b - a));
 const raw = (t0, fn, type = 'ws') => { const f = (sec) => fn(t0 + sec); f.sec = true; f.type = type; return f; };
+const pullC = (c, k = 1, dy = 0) => { c.p.sub(c.l).multiplyScalar(k).add(c.l); c.p.y += dy; c.l.y += dy; return c; };   // flat cast: back off / lift for the big heads
 const S_ = (place, o = {}) => ({ place, noFit: true, ...o });
 const pop = (T0, t, d = 0.22) => { const k = clamp((t - T0) / d); return k <= 0 ? 0 : k < 1 ? k * (1 + 0.35 * Math.sin(k * Math.PI)) : 1; };
 // orbit of the eye P about the look point L (set coords via W): dAz radians across [ta, tb], push = share of the distance closed
@@ -48,8 +52,31 @@ const GM = G.userData.marks, KM = KF.userData.marks, LM = LAB.userData.marks, HM
 Object.assign(X.P058, { G, KF, LAB, HOTEL, names: { velo: 'velo', flat: 'flat', lab: 'lab', hotel: 'hotel' } });
 
 // ---------------- cast ----------------
-await OB.loadCast(THREE, X.P3, ['hero', 'rival', 'official:*', 'sci:*']);
-const mkp = (role, o) => X.addCast(OB.person(THREE, X.makeSticky, X.P3, role, o));
+// flat cast: invented, generic people (no likenesses). The hero in a plain blue racing skinsuit, the rival in black.
+const FLATSPEC = {
+  hero: () => ({ seed: 581, hat: 'none', hair: '#6a3e22', hairStyle: 'side', brows: 'thick', browC: '#4a2a16', stubble: true, wide: 0.96, costume: { base: '#2457c8', collar: '#1a3f96', trim: '#f4f2ea', seed: 581 }, sleeve: '#2457c8', legC: '#1a2a5a', shoe: '#f2f2ec' }),
+  heroGold: () => ({ seed: 581, hat: 'none', hair: '#6a3e22', hairStyle: 'side', brows: 'thick', browC: '#4a2a16', stubble: true, wide: 0.96, costume: { base: '#ffc21c', collar: '#d89a10', trim: '#f4f2ea', seed: 581 }, sleeve: '#ffc21c', legC: '#2a2a30', shoe: '#f2f2ec' }),
+  rival: () => ({ seed: 582, hat: 'none', hair: '#d8b070', hairStyle: 'side', brows: 'thick', browC: '#a88040', wide: 1.0, costume: { base: '#1e1e26', collar: '#e8261c', trim: '#e8261c', seed: 582 }, sleeve: '#1e1e26', legC: '#1e1e26', shoe: '#f2f2ec' }),
+  official: (i) => [{ seed: 583, hat: 'none', hair: '#8a8680', hairStyle: 'side', brows: 'bushy', browC: '#6a6660', glasses: true, wide: 1.1, costume: { base: '#f4f2ea', coat: '#2a3450', lapels: '#1c2440', neckerchief: '#8a1a2a', buttons: '#d8c07a', seed: 583 }, sleeve: '#2a3450', legC: '#2a2e3a', shoe: '#1a1416' },
+    { seed: 584, hat: 'none', hair: '#2a1a12', hairStyle: 'side', brows: 'thick', tache: true, tacheC: '#2a1a12', wide: 1.06, costume: { base: '#f4f2ea', coat: '#4a4e58', lapels: '#3a3e48', neckerchief: '#2a4a8a', buttons: '#2a2a2e', seed: 584 }, sleeve: '#4a4e58', legC: '#3a3e48', shoe: '#1a1416' }][i % 2],
+  sci: (i) => [{ seed: 586, hat: 'none', hair: '#2a1a12', hairStyle: 'bun', brows: 'thick', glasses: true, wide: 0.94, costume: { base: '#f2f4f6', coat: '#f2f4f6', lapels: '#d8dce2', patch: '#3a7ad8', seed: 586 }, sleeve: '#f2f4f6', legC: '#2a2a34', shoe: '#2a1e1a' },
+    { seed: 587, hat: 'none', hair: '#7a4a2c', hairStyle: 'side', brows: 'thick', beard: '#7a4a2c', wide: 1.04, costume: { base: '#f2f4f6', coat: '#f2f4f6', lapels: '#d8dce2', patch: '#e8a62a', seed: 587 }, sleeve: '#f2f4f6', legC: '#3a4458', shoe: '#2a1e1a' }][i % 2],
+  fan: (i) => [{ seed: 590, hat: 'none', hair: '#c89858', hairStyle: 'bob', brows: 'thick', wide: 0.94, costume: { base: '#e86a8a', seed: 590 }, sleeve: '#e86a8a', legC: '#2a2a34', shoe: '#2a1e1a' },
+    { seed: 591, hat: 'flatcap', hatC: '#3a3a40', hair: '#3a2416', hairStyle: 'side', brows: 'thick', stubble: true, wide: 1.04, costume: { base: '#3a7a5a', seed: 591 }, sleeve: '#3a7a5a', legC: '#3a3a44', shoe: '#2a1e1a' }][i % 2],
+  // shots_b.js: the chief official, the two seated jury members, two rival riders, the bake-off baker and judges, a mum and her kid
+  chief: () => ({ seed: 5801, hat: 'none', hair: '#b8b4ac', hairStyle: 'side', brows: 'bushy', browC: '#8a8680', glasses: true, wide: 1.12, costume: { base: '#f4f2ea', coat: '#3a3e48', lapels: '#2a2e38', neckerchief: '#c8302e', buttons: '#d8c07a', seed: 5801 }, sleeve: '#3a3e48', legC: '#2a2e38', shoe: '#1a1416' }),
+  offL: () => ({ seed: 5802, hat: 'none', hair: '#2a1a14', hairStyle: 'bun', brows: 'thick', wide: 0.94, costume: { base: '#f4f2ea', coat: '#22345c', lapels: '#182646', neckerchief: '#d8b040', buttons: '#d8c07a', seed: 5802 }, sleeve: '#22345c', legC: '#22283a', shoe: '#1a1416' }),
+  offR: () => ({ seed: 5803, hat: 'none', hair: '#1a1214', hairStyle: 'side', brows: 'thick', tache: true, tacheC: '#1a1214', wide: 1.08, costume: { base: '#f4f2ea', coat: '#5a3a2a', lapels: '#4a2a1c', neckerchief: '#2a4a8a', buttons: '#2a2a2e', seed: 5803 }, sleeve: '#5a3a2a', legC: '#3a3040', shoe: '#1a1416' }),
+  rider2: () => ({ seed: 5804, hat: 'none', hair: '#1a1214', hairStyle: 'side', brows: 'thick', wide: 1.0, costume: { base: '#d8261c', collar: '#a81a12', trim: '#f4f2ea', seed: 5804 }, sleeve: '#d8261c', legC: '#2a2a30', shoe: '#f2f2ec' }),
+  rider3: () => ({ seed: 5805, hat: 'none', hair: '#a8582a', hairStyle: 'side', brows: 'thick', stubble: true, wide: 1.0, costume: { base: '#1f8a4a', collar: '#166a38', trim: '#f4f2ea', seed: 5805 }, sleeve: '#1f8a4a', legC: '#2a2a30', shoe: '#f2f2ec' }),
+  baker: () => ({ seed: 5806, hat: 'none', hair: '#c89858', hairStyle: 'bob', brows: 'thick', wide: 0.96, costume: { base: '#e86a8a', apron: '#f4f1ea', seed: 5806 }, sleeve: '#e86a8a', legC: '#2a2a34', shoe: '#2a1e1a' }),
+  judgeA: () => ({ seed: 5807, hat: 'none', hair: '#3a2416', hairStyle: 'bun', brows: 'thick', glasses: true, wide: 0.94, costume: { base: '#7a3a6a', coat: '#6a2c5c', lapels: '#4a1e40', buttons: '#e8d8a0', seed: 5807 }, sleeve: '#6a2c5c', legC: '#2a2a34', shoe: '#2a1e1a' }),
+  judgeB: () => ({ seed: 5808, hat: 'none', hair: '#8a8a88', hairStyle: 'side', brows: 'bushy', browC: '#7a7470', beard: '#8a8a88', wide: 1.1, costume: { base: '#3a6ab8', collar: '#f4f2ea', seed: 5808 }, sleeve: '#3a6ab8', legC: '#3a3a44', shoe: '#2a1e1a' }),
+  mum: () => ({ seed: 5809, hat: 'none', hair: '#8a4a2a', hairStyle: 'bob', brows: 'thick', wide: 0.94, costume: { base: '#2c8c8a', seed: 5809 }, sleeve: '#2c8c8a', legC: '#2a2a34', shoe: '#2a1e1a' }),
+  kid: () => ({ seed: 5810, hat: 'none', hair: '#2a1a12', hairStyle: 'bowl', brows: 'thick', wide: 0.92, costume: { base: '#f2c230', stripes: '#d8261c', seed: 5810 }, sleeve: '#f2c230', legC: '#3a4458', shoe: '#eeeee8', sc: 0.78 }) };
+const flat = (role, i = 0) => { const { sc = 1, ...sp } = FLATSPEC[role](i), c = flatify(THREE, X.makeSticky(THREE, { bean: true, rich: X.RICH, ...sp }), { cam }); c.root.scale.setScalar(sc); c.role = role; c.qaName = role + (i ? i : ''); return X.addCast(c); };
+X.P058.flat = flat;
+const mkp = (role, o = {}) => flat(role, o.i || 0);
 const HERO = mkp('hero'), RIVAL = mkp('rival'), OFF = [0, 1].map(i => mkp('official', { i })), SCI = [0, 1].map(i => mkp('sci', { i }));
 Object.assign(X.P058, { HERO, RIVAL, OFF, SCI, cast: [HERO, RIVAL, ...OFF, ...SCI] });
 
@@ -62,15 +89,16 @@ Object.assign(X.P058, { BIKE, CARBON, props: { WIND, WIND2, NOTES, SHEET, WALLET
 
 // ---------------- helpers ----------------
 const SPEED = 14.3;   // m/s: 51.6 km in an hour
-const props0 = () => { for (const c of X.P058.cast) { c.body.rotation.set(0, 0, 0); if (c.puppet && c.puppet.head) c.puppet.head.rotation.set(0, 0, 0); if (c.setTalk) c.setTalk(null); }
+const props0 = () => { for (const c of X.CAST) { c.turn = null; c.head.rotation.set(0, 0, 0); c.body.rotation.set(0, 0, 0); if (c.puppet && c.puppet.head) c.puppet.head.rotation.set(0, 0, 0); if (c.setTalk) c.setTalk(null); }
   KF.userData.washer.userData.set({}); KF.userData.washer.userData.bearingG.visible = true; KF.userData.frame.visible = true; G.userData.stamps.forEach((s, i) => { s.position.set(i ? 0.95 : -0.2, 0.79, i ? -0.15 : 0.1); s.rotation.set(0, 0, 0); }); };
 // the hero (or another rider) on the track at u; the bike is placed first, the pose reads its cranks
 const onTrack = (t, u, o = {}) => { const bike = o.bike || BIKE, who = o.who || HERO, q = OB.ride(bike, G, u, o.v ?? 0.3, u);
-  OB.riderPose(who, bike, t, o.mode || 'tuck', { cam, look: o.look ?? 0, drop: o.drop ?? 0, expr: o.expr || 'focus', raise: o.raise, raiseK: o.raiseK, hands: o.hands }); return q; };
+  OB.flatRide(who, bike, t, o.mode || 'tuck', { cam, look: o.look ?? 0, drop: o.drop ?? 0, expr: o.expr || 'focus', raise: o.raise, raiseK: o.raiseK, hands: o.hands }); return q; };
 // a camera in the rider's moving frame: [ahead, out (metres up the bank from his line; < 0 toward the infield), up (above the boards)]
 const trackCam = (u, eye, look, fov = 38, dof) => { const at = (o) => { const q = OB.trackAt(u + o[0], 0.3 + o[1]); return V(q.p[0], q.p[1] + o[2], q.p[2]); };
   if (window.DBGC) return { p: G.localToWorld(at(window.DBGC[0])), l: G.localToWorld(at(window.DBGC[1])), fov: window.DBGC[2] || fov, dof: 0 };   // debug: INIT='window.DBGC=[[a,o,u],[a,o,u],fov]'
-  return { p: G.localToWorld(at(eye)), l: G.localToWorld(at(look)), fov, dof }; };
+  // flat cast: the big painted head rides ~0.3 m higher than the old 3D rider's, so every track camera looks 0.2 m higher and backs off 25%
+  const l = G.localToWorld(at(look)).add(V(0, 0.2, 0)), p = G.localToWorld(at(eye)).add(V(0, 0.2, 0)); p.sub(l).multiplyScalar(1.25).add(l); return { p, l, fov, dof }; };
 const board = (st) => G.userData.board.set(st);
 const clockSec = (s) => G.userData.clock.set(s);
 const mmss = (sec) => { sec = Math.max(0, sec); const m = Math.floor(sec / 60), s = Math.floor(sec % 60); return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); };
@@ -115,7 +143,7 @@ const offAt = (t, i, slamT, o = {}) => { const tg = G.userData.table, st = G.use
   // stamp path in table space: lifted high before the slam, down on the sheet at slamT, then up a little
   const up = slamT === null ? 0 : ease(slamT - 0.55, slamT - 0.2, t) * (1 - ease(slamT - 0.06, slamT, t)) + 0.6 * ease(slamT + 0.12, slamT + 0.45, t) + 0.5 * (1 - ease(slamT - 0.7, slamT - 0.35, t)), sx = i ? -0.3 : 0.3, sz = -0.38;   // each in front of his own chair: official[i] sits at world z = table.z + (i ? -0.6 : 0.6) = table-local x
   st.position.set(sx, 0.79 + 0.22 * up, sz); st.rotation.set(0, i ? 0.3 : -0.2, 0); tg.updateMatrixWorld(true); const hw = st.localToWorld(V(0, 0.11, 0));
-  OFF[i].place(cam, pos, yaw, 'sit', o.expr || [[0, 'focus'], [slamT ?? 99, 'angry']], t, { seat: 0.48, k2cam: 0.1, look3d: o.look ?? 0.3, still: true, ...(() => { const h = loc(pos, yaw, hw.clone().add(V(0, 0.18, 0))), rest = [-Math.sign(h[0]) * 0.2, 1.1, 0.32]; return h[0] < 0 ? { hl: h, hr: rest } : { hr: h, hl: rest }; })(), grip: 0.8 }); OFF[i].seat = tg;
+  OFF[i].place(cam, pos, yaw, 'sit', o.expr || [[0, 'focus'], [slamT ?? 99, 'angry']], t, { seat: 0.48, k2cam: 0.1, look3d: o.look ?? 0.3, still: true, ...(() => { const h = loc(pos, yaw, hw.clone().add(V(0, 0.18, 0))), rest = [-Math.sign(h[0]) * 0.2, 1.1, 0.32]; return h[0] < 0 ? { hl: h, hr: rest } : { hr: h, hl: rest }; })(), grip: 0.8 }); OFF[i].seat = tg; OFF[i].settle();
   // the IK hand lands near, not exactly on, the handle: put the stamp in the palm that holds it (base 0.11 below the palm, never under the top)
   { const side = loc(pos, yaw, hw)[0] < 0 ? 'l' : 'r', pw = tg.worldToLocal(OFF[i].handWorld(side)); st.position.set(pw.x, Math.max(0.79, pw.y - 0.11), pw.z); tg.updateMatrixWorld(true); } };   // the stamp in the near-side hand, the other flat on the table
 { const t0 = B0[2], t1 = B0[3];
@@ -145,7 +173,7 @@ const offAt = (t, i, slamT, o = {}) => { const tg = G.userData.table, st = G.use
 
 // ================= BEAT 2: "Big teams spent fortunes chasing it. Carbon bikes, wind tunnels, scientists."
 const labRider = (t, o = {}) => { CARBON.visible = true; CARBON.position.copy(LW(0, 0.12, 0)); CARBON.rotation.set(0, Math.PI, 0); CARBON.userData.ride(t * 12); CARBON.updateMatrixWorld(true);
-  OB.riderPose(RIVAL, CARBON, t, { a: 'upright', b: 'tuck', k: 0.75 }, { cam, look: o.look ?? 0, expr: 'focus', hands: 'tuck' }); };
+  OB.flatRide(RIVAL, CARBON, t, { a: 'upright', b: 'tuck', k: 0.75 }, { cam, look: o.look ?? 0, expr: 'focus', hands: 'tuck' }); };
 const sciAt = (t, o = {}) => SCI.forEach((c, i) => { const p = wp(LAB, LM.sci[i]), yaw = Math.PI / 2 + (i ? -0.35 : 0.3);   // at the desk facing +x (their laptops), turning to us on 'scientists'
   c.place(cam, p, yaw, 'idle', i ? [[0, 'focus'], [o.turn ?? 99, 'smug']] : [[0, 'neutral'], [o.turn ?? 99, 'happy']], t, { k2cam: o.k2cam ?? 0, look3d: o.look ?? 0.2, still: true }); });
 const smokeOn = (t, k) => { WIND2.visible = true; WIND2.position.copy(CARBON.position); WIND2.quaternion.copy(CARBON.quaternion); WIND2.userData.set(t, k); };
@@ -159,7 +187,7 @@ const smokeOn = (t, k) => { WIND2.visible = true; WIND2.position.copy(CARBON.pos
 // A3b ('Carbon' - 'scientists'): arc round the carbon bike in the smoke lines
 { const t0 = B2[1], t1 = B2[2];
   shot(t0, 'in', raw(t0, (t) => { const k = lin(t0 - 0.2, t1 + 0.2, t), a = lerp(-0.9, 0.35, k), r = lerp(2.4, 3.2, k), L = V(lerp(0.0, 0.15, k), lerp(0.95, 1.2, k), lerp(0.1, 0.25, k));
-    return { p: LW(L.x * 0.4 + r * Math.sin(a) + 0.6, lerp(1.25, 1.45, k), r * Math.cos(a) * 0.9 + 0.5), l: LW(L.x, L.y, L.z), fov: 38, dof: 0 }; }, 'ms'),
+    return pullC({ p: LW(L.x * 0.4 + r * Math.sin(a) + 0.6, lerp(1.25, 1.45, k), r * Math.cos(a) * 0.9 + 0.5), l: LW(L.x, L.y, L.z), fov: 38, dof: 0 }, 1.15, 0.3); }, 'ms'),
     (u, t) => { props0(); labRider(t); smokeOn(t, 1); sciAt(t, { turn: T.scientists2, k2cam: t > T.scientists2 ? 0.5 : 0, look: t > T.scientists2 ? 0.7 : 0.15 }); },
     S_('lab', { focusOn: RIVAL, dofType: 'ms' })); }
 // A3c ('scientists' - beat 3): from behind the control desk, front three-quarter on the two scientists at their laptops, the tunnel
@@ -174,7 +202,7 @@ const smokeOn = (t, k) => { WIND2.visible = true; WIND2.position.copy(CARBON.pos
 // his kitchen table, an open wallet in his hands: empty on 'money'.
 const heroAtTable = (t, o = {}) => { const p = wp(KF, KM.chair), yaw = Math.PI, hands = { hl: [-0.1, 0.86, 0.34], hr: [0.1, 0.86, 0.34] };
   HERO.place(cam, p, yaw, 'sit', o.expr || 'neutral', t, { seat: 0.47, k2cam: 0.15, look3d: o.look ?? 0.25, still: true, ...hands, grip: 0.4 }); HERO.seat = KF.userData.chair;
-  if (HERO.puppet.head) HERO.puppet.head.rotation.x = o.down ?? 0.3; WALLET.visible = true; WALLET.position.copy(HERO.root.localToWorld(V(0.0, 0.84, 0.36))); WALLET.quaternion.copy(HERO.root.quaternion); WALLET.rotateX(-0.9); WALLET.userData.open(o.open ?? 1); };
+  if (HERO.puppet.head) HERO.puppet.head.rotation.x = o.down ?? 0.3; WALLET.visible = true; HERO.settle(); WALLET.position.copy(HERO.toW3([0.0, 0.84, 0.36])); WALLET.rotation.set(0, yaw, 0); WALLET.rotateX(-0.9); WALLET.userData.open(o.open ?? 1); };
 { const t0 = B3[0], t1 = B3[1], Tf0 = clamp(T.had3 - 0.55, t0 + 0.75, t1 - 1.3), Tf1 = Tf0 + 0.62, O = KM.outside, WC = KM.windowC;
   const hold0 = (t) => { const k = lin(t0 - 0.3, Tf0 + 0.4, t); return { p: KW(lerp(O.x - 0.85, O.x - 0.9, k), lerp(O.y - 0.2, O.y - 0.05, k), lerp(O.z, O.z + 1.4, k)), l: KW(WC.x + 0.05, WC.y - 0.1, WC.z), fov: 40, dof: 0 }; };
   const hold1 = (t) => { const k = lin(Tf1 - 0.4, t1 + 0.3, t); return { p: KW(lerp(-0.3, -0.12, k), lerp(1.55, 1.5, k), lerp(-1.62, -1.6, k)), l: KW(lerp(-0.62, -0.56, k), 0.98, -0.3), fov: 48, dof: X.CAM.DOFPX.ms }; };
@@ -185,13 +213,13 @@ const heroAtTable = (t, o = {}) => { const p = wp(KF, KM.chair), yaw = Math.PI, 
 // A4b ('So' - beat 4): back at the table he saws a steel tube for the frame (strokes 0.62 s), steadying it with his other hand; the
 // camera arcs across in front of him from the window side.
 const SAW = KF.userData.saw, TUBE = X.addProp((() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.7, 14), new THREE.MeshStandardMaterial({ color: '#b8c0c8', roughness: 0.3, metalness: 0.7 })); m.castShadow = true; m.rotation.z = Math.PI / 2; const g = new THREE.Group(); g.add(m); g.traverse(q => (q.userData.noCheck = true)); return g; })());
-const sawing = (t, k = 1) => { const p = wp(KF, KM.chair), yaw = Math.PI, ph = Math.sin(t * TAU / 0.62), cut = KW(KM.chair.x + 0.08, 0.777, -0.74);
+const sawing = (t, k = 1) => { const p = wp(KF, KM.chair).add(V(0, 0, 0.1)),   /* flat cast: 0.1 m back, the big head clears the lamp */ yaw = Math.PI, ph = Math.sin(t * TAU / 0.62), cut = KW(KM.chair.x + 0.08, 0.777, -0.74);
   TUBE.visible = true; TUBE.position.copy(cut); TUBE.rotation.set(0, 0, 0);
   const hp = cut.clone().add(V(0, 0.055, 0.2 + 0.09 * ph * k)); SAW.position.copy(KF.worldToLocal(hp.clone())); SAW.rotation.set(0, Math.PI / 2, 0); SAW.updateMatrixWorld(true);
   HERO.place(cam, p, yaw, 'sit', [[0, 'focus']], t, { seat: 0.47, k2cam: 0.1, look3d: 0.3, still: true, hr: loc(p, yaw, hp.clone().add(V(0, 0.0, 0.0))), hl: loc(p, yaw, cut.clone().add(V(-0.2, 0.03, 0))), grip: 0.85 }); HERO.seat = KF.userData.chair;
   HERO.body.rotation.x = 0.2; if (HERO.puppet.head) HERO.puppet.head.rotation.x = 0.12; };
 { const t0 = B3[1], t1 = B3[2], C = KM.chair;
-  shot(t0, 'in', raw(t0, (t) => arcC(KW, t, t0 - 0.2, t1 + 0.2, [C.x + 0.05, 0.95, C.z - 0.3], [C.x + 1.0, 1.35, C.z - 1.05], 0.4, 0.1, { fov: 44, dof: X.CAM.DOFPX.ms }), 'ms'),
+  shot(t0, 'in', raw(t0, (t) => pullC(arcC(KW, t, t0 - 0.2, t1 + 0.2, [C.x + 0.05, 0.95, C.z - 0.3], [C.x + 1.0, 1.35, C.z - 1.05], 0.4, 0.1, { fov: 44, dof: X.CAM.DOFPX.ms }), 1.3, 0.15), 'ms'),
     (u, t) => { props0(); KF.userData.saw.visible = true; sawing(t); },
     S_('flat', { focusOn: HERO, dofType: 'ms' }));
   fx(T.built3 + 0.1, 'dust', () => KW(KM.chair.x + 0.08, 0.8, -0.74), 0.3); }
@@ -201,18 +229,18 @@ const WM = KF.userData.washer;
 const drumFrontW = () => WM.userData.drumG.localToWorld(V(0, 0, 0.21));
 const kneel = (t, o = {}) => { const p = wp(KF, KM.kneel), yaw = Math.PI / 2; WM.updateMatrixWorld(true); const d = drumFrontW();
   const hl = d.clone().add(V(0, 0.12, 0.14)), hr = o.hr || d.clone().add(V(0, 0.12, -0.14));
-  HERO.place(cam, p, yaw, 'kneel', o.expr || 'focus', t, { k2cam: 0.15, look3d: o.look ?? 0.25, still: true, hl: loc(p, yaw, hl), hr: loc(p, yaw, hr), grip: 0.8 }); HERO.seat = WM; };   // hands in the drum: the machine is what he touches
+  HERO.place(cam, p, yaw, 'kneel', o.expr || 'focus', t, { k2cam: 0.15, look3d: o.look ?? 0.25, still: true, hl: loc(p, yaw, hl), hr: loc(p, yaw, hr), grip: 0.8, q: 0.85, fr: [0.11, 0.4, -0.68] }); HERO.seat = WM; };   // flat kneel: shin flat on the rug (as 057, +4 cm for the rug)   // hands in the drum: the machine is what he touches
 // A5a (beat 4 - 'washing'): kneeling at the open machine he hauls the drum out
 { const t0 = B4[0], t1 = B4[1];
-  shot(t0, 'in', raw(t0, (t) => arcC(KW, t, t0 - 0.2, t1 + 0.2, [KM.kneel.x + 0.3, 0.62, KM.kneel.z], [KM.kneel.x + 0.5, 1.2, KM.kneel.z + 1.15], -0.2, 0.12, { fov: 52, dof: X.CAM.DOFPX.ms }), 'ms'),
+  shot(t0, 'in', raw(t0, (t) => pullC(arcC(KW, t, t0 - 0.2, t1 + 0.2, [KM.kneel.x + 0.3, 0.62, KM.kneel.z], [KM.kneel.x + 0.5, 1.2, KM.kneel.z + 1.15], -0.2, 0.12, { fov: 52, dof: X.CAM.DOFPX.ms }), 1.0, 0.12), 'ms'),
     (u, t) => { props0(); const dr = ease(t0 + 0.1, t1 - 0.1, t); WM.userData.set({ door: 1, drum: 0.1 + 0.35 * dr }); kneel(t, { expr: [[0, 'grit']] }); HERO.body.rotation.x = 0.15 - 0.2 * dr; },
     S_('flat', { focusOn: HERO, dofType: 'ms' })); }
 // A5b ('washing' - 'The'): still kneeling, he lifts the bearing out of the drum and holds it up to the lens: it glints
 { const t0 = B4[1], t1 = B4[2];
-  shot(t0, 'in', raw(t0, (t) => arcC(KW, t, t0 - 0.2, t1 + 0.2, [KM.kneel.x + 0.3, 0.8, KM.kneel.z + 0.05], [KM.kneel.x + 0.6, 0.98, KM.kneel.z + 1.2], 0.0, 0.15, { dl: [0, 0.2, 0], rise: 0.12, fov: 46, dof: X.CAM.DOFPX.cu }), 'cu'),
+  shot(t0, 'in', raw(t0, (t) => pullC(arcC(KW, t, t0 - 0.2, t1 + 0.2, [KM.kneel.x + 0.3, 0.8, KM.kneel.z + 0.05], [KM.kneel.x + 0.6, 0.98, KM.kneel.z + 1.2], 0.0, 0.15, { dl: [0, 0.2, 0], rise: 0.12, fov: 46, dof: X.CAM.DOFPX.cu }), 1.0, 0.1), 'cu'),
     (u, t) => { props0(); const lift = ease(t0 + 0.05, t0 + 0.6, t), p = wp(KF, KM.kneel); WM.userData.set({ door: 1, drum: 0.45, bearing: 0 }); WM.userData.bearingG.visible = false; WM.updateMatrixWorld(true);
       const from = drumFrontW().add(V(-0.04, 0, 0)), to = p.clone().add(V(0.3, 0.92, 0.22)), bw = from.clone().lerp(to, lift); BEARING.visible = true; BEARING.position.copy(bw); BEARING.rotation.set(0, -0.9 + 0.5 * lift, 0);
-      kneel(t, { hr: bw.clone().add(V(0.0, -0.05, 0.0)), expr: [[0, 'focus'], [t0 + 0.5, 'happy']], look: 0.35 });
+      kneel(t, { hr: bw.clone().add(V(0.0, -0.05, 0.0)), expr: [[0, 'focus'], [t0 + 0.5, 'happy']], look: 0.35 }); HERO.settle();
       { const pw = HERO.handWorld('r'), tc = cam.position.clone().sub(pw).normalize(); BEARING.position.copy(pw.addScaledVector(tc, 0.05).add(V(0, 0.04, 0))); BEARING.lookAt(cam.position); } },   // in his fingers, face to the lens
     S_('flat', { dofType: 'cu', focusOn: HERO }));
   fx(T.washing4 + 0.55, 'sparkle', () => BEARING.position.clone(), 0.5); }
@@ -258,7 +286,7 @@ const kneel = (t, o = {}) => { const p = wp(KF, KM.kneel), yaw = Math.PI / 2; WM
     S_('velo', { focusOn: HERO, dofType: 'ms', crowd: { cheer: 0.0, fill: 0.85 } })); }
 // A7b ('He' - 'and', hotel): night, sitting on the bed edge, head down; the clock flips to the morning on 'morning', the room warms,
 // he looks up, set.
-const hotelSit = (t, o = {}) => { const p = wp(HOTEL, HM.bedEdge), yaw = -Math.PI / 2; HERO.place(cam, p, yaw, 'sit', o.expr, t, { seat: 0.55, k2cam: 0.2, look3d: o.look ?? 0.2, still: true, hl: [-0.17, 0.62, 0.36], hr: [0.17, 0.62, 0.36], grip: 0.3 });
+const hotelSit = (t, o = {}) => { const p = wp(HOTEL, HM.bedEdge), yaw = -Math.PI / 2; HERO.place(cam, p, yaw, 'sit', o.expr, t, { seat: 0.62, edge: 0.12, k2cam: 0.2, look3d: o.look ?? 0.2, still: true, hl: [-0.17, 0.62, 0.36], hr: [0.17, 0.62, 0.36], grip: 0.3 });
   HERO.seat = HOTEL; if (HERO.puppet.head) HERO.puppet.head.rotation.x = o.down ?? 0; };
 { const t0 = B6[1], t1 = B6[2], E = HM.bedEdge;
   shot(t0, 'in', raw(t0, (t) => arcC(HW, t, t0 - 0.2, t1 + 0.2, [E.x - 0.2, 0.95, E.z], [E.x - 1.75, 1.3, E.z - 1.3], 0.4, 0.15, { fov: 48, dof: X.CAM.DOFPX.ms }), 'ms'),

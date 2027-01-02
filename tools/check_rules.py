@@ -76,8 +76,10 @@ def script_problems(s, dark=False):
     voices = s.get('voices') or {}
     who_reads = (s.get('narrator_engine'), voices.get('narrator')); acted = who_reads == JETT
     if dark and who_reads != MICHAEL: bad('Sluth is narrated by Chatterbox "michael": "narrator_engine": "chatterbox", voices.narrator "am_michael"')
-    elif not dark and who_reads == MICHAEL: look('new Shorts are narrated by Jett: "narrator_engine": "zonos", voices.narrator "Jett" (Michael is fine if this one was already voiced)')
-    elif not dark and not acted: bad('the narrator is Jett: "narrator_engine": "zonos", voices.narrator "Jett"')
+    elif not dark and (s.get('experiment', {}).get('vars', {}).get('narrator_ab') == 'Michael' and s.get('channel') == 'world_of_how'):
+        if who_reads != MICHAEL: bad('this Short is in the Michael arm of the narrator test: "narrator_engine": "chatterbox", voices.narrator "am_michael"')
+    elif not dark and who_reads == MICHAEL: look('narrated by Michael but not marked experiment.vars.narrator_ab "Michael" (World of How narrator test; Moss Films is Jett)')
+    elif not dark and not acted: bad('the narrator is Jett (or Michael in the World of How narrator test): "narrator_engine": "zonos", voices.narrator "Jett"')
     who = {ln['speaker'] for _, ln in lines if ln.get('speaker') and ln['speaker'] != 'narrator'}
     for w in sorted(who):
         if not voices.get(w): bad(f'speaker "{w}" has no voice in "voices"')
@@ -114,6 +116,8 @@ def file_problems(ep, s):
             w = where(ep); lvl = 'FAIL' if w and w[1] >= STUDIO_FROM[w[0]] else 'WARN'
             if not re.search(r'makeStudio\(', src): out.append((lvl, 'the sets have no studio finish (textures, shaped light, air): use makeStudio from prototypes/ricks-look/studio.js (RULEBOOK.md section 6)'))
             if 'drawRichFace' not in src and 'people3d.js' not in src: out.append((lvl, 'plain faces: give makeSticky rich: drawRichFace from prototypes/ricks-look/face2.js (RULEBOOK.md section 6)'))
+        if s.get('channel') == 'world_of_how' and (re.search(r'people3d', src) or s.get('experiment', {}).get('vars', {}).get('character') == 'model3d'):
+            out.append(('FAIL', 'World of How uses the stick-figure cast only: no realistic 3D people (people3d.js / character model3d). RULEBOOK.md section 6'))
         if 'inside' not in src: out.append(('WARN', 'window.QA.inside is missing: list everything the story puts into something, so the contact check can test it'))
     return out
 

@@ -25,6 +25,8 @@ Checks (each one PASS / WARN / FAIL):
   motion     tools/check_still.py on Shorts: share of the time when no person or prop moves and the camera does not travel (george, 29 Dec:
              count characters and props, "not just camera"); aim under 20 %, WARN above it or on a quiet stretch over 3 s, FAIL above 30 % on
              Shorts from the rulebook on (thresholds are Claude's, from 21 of our videos); the quiet moments are drawn in EP/qa/quiet.jpg
+  bright     tools/check_bright.py on Shorts: shots lit so brightly they look faded (lifted blacks, weak colour, or big blown-white
+             areas) for 1 s+ (george, 1 Jan 2027, on 074); FAIL from episodes/082 and on Sluth, WARN before; frames in EP/qa/bright.jpg
   rules      tools/check_rules.py: the RULEBOOK.md rules a script, page or mix can break (opening, sources, ending, voices, music,
              banned recordings, moving mouths); FAIL from episodes/065 and episodes/dark/031 on, WARN before
   continuity tools/set_check.cjs on the page (--page, or the one .html in EP_DIR; needs window.SETCHECK)
@@ -207,6 +209,14 @@ if ep and H > W and check_rules.where(ep):
         add('motion', 'WARN' if v_ == 'FAIL' and not new_short else v_, f"nothing happens for {r_['quiet_pct']}% of the time (aim under {check_still.AIM}, at most {check_still.LIMIT}), longest quiet stretch {r_['longest']} s: record as experiment.vars.quiet_pct"
             + ('' if v_ == 'PASS' else '; make someone or something move at ' + ', '.join(f'{a_}-{b_}s' for a_, b_ in r_['runs'][:6]) + ' (quiet.jpg)'))
     except ImportError: add('motion', 'FAIL' if new_short else 'WARN', 'not measured: pip install opencv-python-headless (setup.sh does it)')
+    try:
+        import check_bright
+        w_ = check_rules.where(ep); bright_fail = bool(w_) and (w_[0] == 'dark' or w_[1] >= 82)
+        runs_b, F_b = check_bright.check(video_for_rest)
+        if runs_b: check_bright.sheet(video_for_rest, runs_b, F_b, os.path.join(out_dir, 'bright.jpg'))
+        add('bright', ('FAIL' if bright_fail else 'WARN') if runs_b else 'PASS',
+            ('lit so brightly it looks faded at ' + ', '.join(f"{r['start']}-{r['end']}s ({r['why']})" for r in runs_b[:6]) + ' -> bright.jpg; lower that shot\'s exposure or env light, darken a white wall or sky') if runs_b else 'no washed-out shots')
+    except Exception as e_: add('bright', 'WARN', f'not measured: {e_}')
     broken = check_rules.check(ep)
     add('rules', 'FAIL' if any(l_ == 'FAIL' for l_, _ in broken or []) else ('WARN' if broken else 'PASS'), ' | '.join(t_ for _, t_ in broken) if broken else 'follows every RULEBOOK.md rule the script, page and mix can be checked for')
 

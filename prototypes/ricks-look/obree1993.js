@@ -361,6 +361,37 @@ function applyRide(c, r) { const T = c.root.position.constructor, Q = c.root.qua
   // the head marker people3d uses (DOF focus, overlap check) follows the head bone
   root.updateMatrixWorld(true); c.head.position.copy(root.worldToLocal(B.Head.localToWorld(V(9, 3, 0)))); c.head.updateMatrixWorld(true); }
 
+// ================================================================ FLAT RIDER (World of How: stick figures only) ================================================================
+// OB.flatRide(c, bike, t, mode, o): the same call as riderPose for a flat makeSticky figure wrapped by flatcast.js. The figure sits
+// square on the bike (root = the bike's frame, leaning with the bank), hips on the saddle, the torso pitched forward about the hips
+// (tuck / superman far, upright a little), the ankles on the pedals (planted every frame from the crank angle), the hands on the bars
+// (solved by flatcast's settle), and only the head turned toward the lens so the painted face reads from the side. Same o: { cam, look,
+// drop, expr, raise ('l' | 'r': that fist punched up), raiseK, hands (bar set) }. c.seat = bike.
+const FMODE = { upright: { lean: 0.32, hands: 'upright' }, tuck: { lean: 0.9, hands: 'tuck' }, superman: { lean: 1.2, hands: 'superman' } };
+export function flatRide(c, bike, t, mode = 'tuck', o = {}) { const T = c.root.position.constructor, Q = c.root.quaternion.constructor, V = (x = 0, y = 0, z = 0) => new T(x, y, z);
+  bike.updateMatrixWorld(true); const geo = bike.userData.geo, mw = bike.matrixWorld, W = (v) => v.clone().applyMatrix4(mw), cam = o.cam;
+  const md = typeof mode === 'string' ? FMODE[mode] : { lean: lerp(FMODE[mode.a].lean, FMODE[mode.b].lean, mode.k), hands: mode.k < 0.5 ? FMODE[mode.a].hands : FMODE[mode.b].hands };
+  const pos = V(), qb = new Q(), sc = V(); mw.decompose(pos, qb, sc); const fwd = V(0, 0, 1).applyQuaternion(qb), up = V(0, 1, 0).applyQuaternion(qb), yaw = Math.atan2(fwd.x, fwd.z);
+  const sad = geo.saddle, rootL = V(0, 0, sad.z + 0.1), rootW = W(rootL), seat = sad.y + 0.01;   // flat legs are plain tubes from the hips: perch on the nose so the thighs drop in front of the saddle, not through it
+  // the painted face's turn: a 3/4 cheat toward the lens (the head itself is turned to it below)
+  if (cam) { const to = Math.atan2(cam.position.x - rootW.x, cam.position.z - rootW.z), d = Math.atan2(Math.sin(yaw - to), Math.cos(yaw - to)); c.turn = Math.abs(d) > 2.2 ? 0 : 0.35 * Math.sin(d) / Math.max(0.3, Math.abs(Math.sin(d))) * Math.min(1, Math.abs(d) * 2); }
+  c.place(cam || null, rootW, yaw, 'sit', o.expr || 'focus', t, { seat, k2cam: 0, fk: 0, still: true });
+  const root = c.root, body = c.body, head = c.head; root.position.copy(rootW); root.quaternion.copy(qb); root.updateMatrixWorld(true);
+  const hipY = c.legs[0].hip.y, a = md.lean * (1 - 0.35 * (o.drop ?? 0));
+  const bend = () => { body.rotation.x += a; body.position.y += hipY * (1 - Math.cos(a)); body.position.z -= hipY * Math.sin(a); head.rotation.x -= a * 0.75 - 0.5 * (o.drop ?? 0); root.updateMatrixWorld(true);
+    if (cam) { const lc = body.worldToLocal(cam.position.clone()).sub(head.position); head.rotation.y = clamp(Math.atan2(lc.x, lc.z), -1.35, 1.35) * 0.92; } root.updateMatrixWorld(true); };
+  bend();
+  // ankles onto the pedals (body space, the sticky's foot depth is stored / 0.55), then the same pose again with them
+  const foot = (side) => { const b = body.worldToLocal(W(bike.userData.pedal(side)).addScaledVector(up, 0.035)); return [b.x, b.y + 0.028, b.z / 0.55]; };
+  const fa = foot('l'), fb = foot('r'), fl = fa[0] < fb[0] ? fa : fb, fr = fa[0] < fb[0] ? fb : fa;
+  c.pose('sit', t, { seat, fl, fr, still: true }); bend();
+  // hands on the bars (or one fist punched up), world points: flatcast's settle solves them after the act
+  const H = geo.hands[o.hands || md.hands] || geo.hands.upright || geo.hands.tuck, hw = [W(H.l), W(H.r)], rk = o.raiseK ?? 1;
+  let L = hw[0].clone(), R = hw[1].clone(); { const lb = body.worldToLocal(L.clone()), rb = body.worldToLocal(R.clone()); if (lb.x > rb.x) { const q = L; L = R; R = q; } }
+  if (o.raise && rk > 0) { const s = o.raise === 'l' ? 'l' : 'r', sh = body.localToWorld(c.arms[s].sh.clone()), top = sh.clone().addScaledVector(up, 0.55).addScaledVector(fwd, 0.1);
+    if (s === 'l') L.lerp(top, sstep(0, 1, rk)); else R.lerp(top, sstep(0, 1, rk)); }
+  c._hw = { L, R }; c.seat = bike; return c; }
+
 // ================================================================ PROPS ================================================================
 export function stamp(T, o = {}) { const M = mats(T), g = new T.Group(); g.name = 'stamp'; const k = makeKit(T, g);
   k.box(0.1, 0.025, 0.065, S({ color: '#6a3a20', roughness: 0.6 }), 0, 0.0125, 0, { r: 0.006 }); k.box(0.094, 0.008, 0.06, S({ color: '#b01818', roughness: 0.8 }), 0, 0.004, 0, { r: 0.002 });

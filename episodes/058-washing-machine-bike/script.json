@@ -172,7 +172,7 @@
       "hook_form": "question",
       "post_time": "19:00",
       "title_form": "story",
-      "character": "model3d",
+      "character": "flat",
       "music": "none",
       "sound": "sfx_only",
       "idea_format": "rule_twist",
@@ -189,7 +189,8 @@
       "camera": "ricks_glides",
       "style": "set3d",
       "still_pct": 17.6,
-      "length_s": 73.5
+      "length_s": 73.5,
+      "narrator_ab": "Jett"
     },
     "ending_cta": "pick_side",
     "openings_considered": [
@@ -223,5 +224,6 @@
         "source": "National Museums Scotland, 'Graeme Obree's Old Faithful bicycle'"
       }
     ]
-  }
+  },
+  "channel": "world_of_how"
 }

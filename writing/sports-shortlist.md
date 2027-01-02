@@ -20,6 +20,14 @@ one plain sentence (RULEBOOK.md section 3); one question is held to the end. Bes
 Reserves: Disco Demolition Night 1979 (Wikipedia; NYT 2009), the 1919 Stanley Cup with no winner (SI 2017; Boston Globe 2020).
 Used already: 040 longest baseball game, 043 baseball rubbing mud, 044 3,100-mile race, 045 Plante's goalie mask, 050 the 1904 Olympic marathon, 051 Barbados v Grenada own goal.
 
+## FOLLOW-UPS FOR 052 (1 Jan): "The Most Hated Ball In Cricket History" (underarm 1981) reached 3,488 views in 24 h (take-off ~3,600). Build these the day it crosses. Same kind: a legal trick that wins and outrages, then gets banned.
+
+| # | Story | Opening line (draft) | Question held | Sources |
+|---|---|---|---|---|
+| F4 | Brabham BT46B "fan car", Swedish GP 1978 | "This racing car had a giant fan on the back, and it sucked itself to the road." | Why did it never race again? (won by over 30 s; team said the fan was for cooling; rivals revolted, withdrawn after one race, fans then banned) | Wikipedia "Brabham BT46" citing Alan Henry 1985, The Times 17 Jun 1978, Lovell 2004 |
+| F5 | Bodyline, Ashes 1932-33 | "England couldn't get this batsman out, so they aimed at his body instead." | Was it even allowed? (legal "fast leg theory"; Woodfull hit over the heart, Oldfield's skull fractured; board cables, PM involved; England won 4-1; law changed 1935, leg-side limit 1957) | Wikipedia "Bodyline" citing Frith, Bodyline Autopsy; Cricinfo; BBC |
+| F6 | Michael Chang's underarm serve v Lendl, French Open 1989 | "This 17-year-old served underarm against the world number one." | Did it work? (cramping, he served underarm at 4-3 in the fifth, stood on the service line to return; won, then won the title, youngest men's champion) | Wikipedia "1989 French Open"; check ATP / NYT 1989 / Roland-Garros for the serve details |
+
 ## FOLLOW-UPS FIRST (30 Dec): 055 "He Paid For Planes With Puddings" hit 2,702 views in 16 h and 3,531 in 26 h (normal ~1.3k). Build these three next, F1 first.
 Same kind of story (an ordinary shopper buys a cheap everyday thing in bulk to win something huge), each with a new twist. Check every source before scripting.
 | # | Story | Opening line (draft) | Question held | Sources to check |
