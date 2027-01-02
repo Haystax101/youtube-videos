@@ -111,6 +111,9 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 - **Characters move all the time** and act; they never stand like statues.
 - **Camera:** glides between subjects, 5-frame crossfades for a new time or place, snap zooms on key words. No whip cuts, ever *(check)*. **Blurred
   flights** between connected places are approved "if careful": a few per Short, at least 0.5 s, under 30 degrees of turn, then hold on the action.
+- **Swoops between shots, for now** (george asked for a test on 083, 2 Jan 2027: "smooth camera swoops between shots rather than cuts"; the same day, before he had watched it: "if you need that
+  decision, go with what feels right"). Default on new Shorts is the mix: a smooth blurred swoop of 0.5 s or more at each join, a plain cut where the camera would spin more than 120 degrees. One word
+  in `swoops.json` switches a Short back (`mix`, `all`, `off`). Provisional until george has compared the versions. The "few per Short" and 30 degree limits above are for blurred flights, not these.
 - **Not too bright** *(check)*: no shot lit so brightly that it looks faded (george, 1 Jan 2027, on 074's college and pitch shots: "too
   bright makes stuff look faded"). Keep real darks in every frame and strong colour; tame white walls, skies and glowing boards. `tools/check_bright.py`
   (run by qa.py) FAILs from episodes/082, WARNs before.

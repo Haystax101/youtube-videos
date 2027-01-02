@@ -114,6 +114,25 @@ runners a 2 s chunk took 3-10 minutes, and the one with the pull-back over the f
 - *Local and GitHub chunks in one video:* contrast stepped at the joins (full-range against TV-range colour). Fixed in `pipeline/render_set.cjs`.
 - *Pose changes during a flight* show as a ghost. Start the new move from the last pose (the boy's take-off in the example).
 
+## Swoops between shots (test, 2 Jan 2027; provisional default)
+`swoops.js` turns the cuts of a finished page into continuous blurred camera moves. Shots, acting, captions and sound stay as they are. Working example: `episodes/083` (`bowl.html`).
+**Switch:** `swoops.json` beside the page: `{ "mode": "mix", "set": {} }`. `mix` = swoops, but a plain cut where the camera would spin over 120 degrees; `all`; `off` (also when the file is missing).
+`INIT="window.SWOOPS='off'" node EP/rend.cjs ...` overrides it for one run.
+
+**In a template page** (067 or later, or 083's page, which has all of it):
+1. `import { makeSwoops, swoopList } from '../../prototypes/ricks-look/swoops.js';`
+2. `renderShot(si, t, camO = null)`: use `camO || <the shot's own camera>`, `camO ? c.roll : <own roll>`, and `camO ? c.dof : CAM.DOFPX[dofT] ?? 0` in `CAM.dofCall`.
+3. Move the caption, label and overlay drawing at the end of `renderFrame` into `overlays(t)`.
+4. Copy the block that starts with `// swoops.json { mode` from 083's page. Without cut voice lines, leave out `cuts` and `toCut`.
+5. `window.renderFrame = (t) => { if (SW && SW.draw(t)) { XF.show(0); overlays(t); } else usual(t); }`.
+
+**Tune a join** in `set`, keyed by shot numbers: `"15-16": { "len": 0.65, "lift": 1.7, "bulge": [3, 0], "at": 0.5, "cut": true }`. `len` seconds (0.5 or more), `lift` metres up in the middle,
+`bulge` metres sideways, `at` share of the move before the old cut point. Two swoops may not overlap (the page stops and says which).
+- Plan shots so the camera faces roughly the same way from one to the next: then most joins can swoop. Shots under 0.8 s leave almost no hold between two swoops.
+- The path runs straight between two cameras: lift or bulge it round anyone standing in between. Draft every swoop as 7 stills with `INIT="window.NOBLUR=true"` and look for heads and posts in the lens.
+- Places that aren't connected get a zoom out of one and into the other with a short blend.
+- **Render:** swoop frames are 12-48 renders each. 75 s took about 15 min on the Mac (`METAL=1`, 4 workers), over an hour on 16 GitHub machines.
+
 ## Things people wear: masks, helmets, glasses, hats (george, 28 Dec 2026: "the masks just don't fit the face")
 Our heads are wide flat ovals, and on a turn the face slides while the outline stays. A model made for a human head never fits by scaling it, so
 **never put a worn model on a head by hand (position + scale). Use `fit.js`:**
