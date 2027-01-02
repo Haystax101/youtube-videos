@@ -9,6 +9,7 @@
 //   drawNightCity(x, w, h, o)              a night skyline for behind a window (lit windows, a few blinking masts)
 //   drawShopBoard(x, w, h, o)              "You see" board 1: the company's own shop selling names. o { t, k 0..1 }
 //   drawGlitchBoard(x, w, h, o)            board 2: the shop's list; google.com flickers TAKEN -> AVAILABLE. o { t, g 0..1 (glitch), free 0..1 }
+//   drawChequePaper(x, w, h, o)            the same cheque face filling a paper prop; drawAdminScreen(x, w, h, o): the shop's list on a monitor
 //   drawCheque(x, w, h, o)                 the reward. o { amt 0..1 (counting up), morph 0..1 (digits -> letters), squint 0..1, t }
 //   drawCharity(x, w, h, o)                the charity box front. o { dbl 0..1, t }
 //   drawCard(x, w, h, word, bg)            a CTA card, text measured to fit
@@ -205,18 +206,7 @@ export function drawGlitchBoard(x, w, h, o = {}) { const t = o.t ?? 0, g = o.g ?
 const GL = { '6': 'G', '0': 'O', '1': 'L', '3': 'E' };
 export function drawCheque(x, w, h, o = {}) { const t = o.t ?? 0, amt = o.amt ?? 1, mo = o.morph ?? 0, sq = o.squint ?? 0, u = w / 1080; boardBg(x, w, h, t);
   outl(x, 72 * u, '#ffffff', 'THE REWARD', w / 2, 300 * u);
-  x.save(); x.translate(w / 2, 900 * u); x.rotate(-0.04 + 0.01 * Math.sin(t * 1.3)); const cw = 940 * u, ch = 480 * u;
-  rr(x, -cw / 2 + 10 * u, -ch / 2 + 16 * u, cw, ch, 24 * u, 'rgba(0,0,0,0.35)'); rr(x, -cw / 2, -ch / 2, cw, ch, 24 * u, '#f6f0da', INK, 8 * u);
-  x.strokeStyle = 'rgba(23,163,154,0.35)'; x.lineWidth = 3 * u; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(-cw / 2 + 20 * u, -ch / 2 + 40 * u + i * 48 * u); x.bezierCurveTo(-cw / 4, -ch / 2 + 20 * u + i * 48 * u, cw / 4, -ch / 2 + 60 * u + i * 48 * u, cw / 2 - 20 * u, -ch / 2 + 40 * u + i * 48 * u); x.stroke(); }
-  txt(x, 30 * u, '#4a4a5a', 'PAY TO THE FINDER', -cw / 2 + 40 * u, -ch / 2 + 70 * u, 'left', 700); txt(x, 26 * u, '#4a4a5a', 'REWARD', cw / 2 - 40 * u, -ch / 2 + 70 * u, 'right', 700);
-  x.fillStyle = '#4a4a5a'; x.fillRect(-cw / 2 + 40 * u, ch / 2 - 90 * u, 360 * u, 4 * u); txt(x, 22 * u, '#6a6a7a', 'signed: the company', -cw / 2 + 40 * u, ch / 2 - 56 * u, 'left', 600);
-  // amount
-  const full = 6006.13, v = full * sm(0, 1, amt), s = '$' + Math.floor(v).toLocaleString('en-US') + '.' + String(Math.round((v % 1) * 100)).padStart(2, '0');
-  const show = amt >= 1 ? '$6,006.13' : s; const chars = show.split(''); font(x, 150 * u, '#000'); const widths = chars.map(c => x.measureText(c).width), TW = widths.reduce((a, b) => a + b, 0); let cx = -TW / 2;
-  const blur = sq * (1 - sm(0.2, 0.7, mo)); if (blur > 0.01) x.filter = `blur(${(8 * blur * u).toFixed(1)}px)`;
-  chars.forEach((c, i) => { const L = GL[c], k = L ? sm(i * 0.08, i * 0.08 + 0.4, mo) : 0, gone = !L && c !== '$' ? sm(0.1, 0.5, mo) : (c === '$' ? sm(0.1, 0.5, mo) : 0), wc = widths[i];
-    x.save(); x.translate(cx + wc / 2, 70 * u); x.globalAlpha = 1 - gone; if (k < 1) { x.save(); x.scale(1, 1 - k); txt(x, 150 * u, INK, c, 0, 52 * u, 'center'); x.restore(); }
-    if (L && k > 0) { x.globalAlpha = 1; x.save(); x.scale(1, k); txt(x, 150 * u, '#d8261c', L, 0, 52 * u, 'center'); x.restore(); } x.restore(); cx += wc; });
+  x.save(); x.translate(w / 2, 900 * u); x.rotate(-0.04 + 0.01 * Math.sin(t * 1.3)); chequeFace(x, 940 * u, 480 * u, u, o, true);
   x.filter = 'none'; x.restore();
   if (sq > 0) { const k = sm(0, 0.3, sq) * (1 - sm(0.6, 1, mo)); x.save(); x.globalAlpha = k; x.translate(w / 2, 1236 * u); x.scale(0.84, 0.84); x.fillStyle = '#ffd23a'; x.beginPath(); x.arc(0, 0, 80 * u, 0, 7); x.fill(); x.lineWidth = 7 * u; x.strokeStyle = INK; x.stroke();
     x.lineWidth = 9 * u; x.lineCap = 'round'; for (const sd of [-1, 1]) { x.beginPath(); x.moveTo(sd * 46 * u, -14 * u); x.lineTo(sd * 18 * u, -4 * u); x.stroke(); } x.beginPath(); x.arc(0, 30 * u, 20 * u, 0.2, Math.PI - 0.2); x.stroke(); x.restore(); outl(x, 48 * u, '#ffffff', 'SQUINT...', w / 2, 1346 * u); }
@@ -227,6 +217,35 @@ export function drawCharity(x, w, h, o = {}) { const d = o.dbl ?? 0, t = o.t ?? 
   const amt = d < 0.5 ? '$6,006.13' : '$12,012.26'; const s2 = fit(x, h * 0.15, amt, w * 0.84); const pop = 1 + 0.2 * Math.sin(Math.PI * cl((d - 0.5) / 0.3)) * (d > 0.5 && d < 0.8 ? 1 : 0); x.save(); x.translate(w / 2, h * 0.86); x.scale(pop, pop); outl(x, s2, d < 0.5 ? '#ffffff' : YEL, amt, 0, 0, 'center', 0.12); x.restore(); }
 export function drawCard(x, w, h, word, bg = GREEN) { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.lineWidth = w * 0.035; x.strokeStyle = INK; x.strokeRect(w * 0.04, h * 0.06, w * 0.92, h * 0.88);
   const parts = word.split(' '), n = parts.length; let s = h * 0.34; for (const p of parts) s = Math.min(s, fit(x, h * 0.34, p, w * 0.8)); parts.forEach((p, i) => outl(x, s, '#ffffff', p, w / 2, h * (0.5 + (i - (n - 1) / 2) * 0.38) + s * 0.36, 'center', 0.13)); }
+// the cheque itself, centred on the origin (cw x ch, u = size unit): used by the board and by the paper cheque in his hands
+function chequeFace(x, cw, ch, u, o = {}, shadow = false) { const amt = o.amt ?? 1, mo = o.morph ?? 0, sq = o.squint ?? 0;
+  if (shadow) rr(x, -cw / 2 + 10 * u, -ch / 2 + 16 * u, cw, ch, 24 * u, 'rgba(0,0,0,0.35)'); rr(x, -cw / 2, -ch / 2, cw, ch, 24 * u, '#f6f0da', INK, 8 * u);
+  x.strokeStyle = 'rgba(23,163,154,0.35)'; x.lineWidth = 3 * u; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(-cw / 2 + 20 * u, -ch / 2 + 40 * u + i * 48 * u); x.bezierCurveTo(-cw / 4, -ch / 2 + 20 * u + i * 48 * u, cw / 4, -ch / 2 + 60 * u + i * 48 * u, cw / 2 - 20 * u, -ch / 2 + 40 * u + i * 48 * u); x.stroke(); }
+  txt(x, 30 * u, '#4a4a5a', 'PAY TO THE FINDER', -cw / 2 + 40 * u, -ch / 2 + 70 * u, 'left', 700); txt(x, 26 * u, '#4a4a5a', 'REWARD', cw / 2 - 40 * u, -ch / 2 + 70 * u, 'right', 700);
+  x.fillStyle = '#4a4a5a'; x.fillRect(-cw / 2 + 40 * u, ch / 2 - 90 * u, 360 * u, 4 * u); txt(x, 22 * u, '#6a6a7a', 'signed: the company', -cw / 2 + 40 * u, ch / 2 - 56 * u, 'left', 600);
+  const full = 6006.13, v = full * sm(0, 1, amt), s = '$' + Math.floor(v).toLocaleString('en-US') + '.' + String(Math.round((v % 1) * 100)).padStart(2, '0');
+  const show = amt >= 1 ? '$6,006.13' : s; const chars = show.split(''); font(x, 150 * u, '#000');
+  const goneOf = (c) => GL[c] ? 0 : sm(0.1, 0.5, mo), widths = chars.map(c => x.measureText(GL[c] && mo > 0.3 ? GL[c] : c).width * (1 - goneOf(c))), TW = widths.reduce((a, b) => a + b, 0); let cx = -TW / 2;
+  const blur = sq * (1 - sm(0.2, 0.7, mo)); if (blur > 0.01) x.filter = `blur(${(8 * blur * u).toFixed(1)}px)`;
+  chars.forEach((c, i) => { const L = GL[c], k = L ? sm(i * 0.08, i * 0.08 + 0.4, mo) : 0, gone = goneOf(c), wc = widths[i];
+    x.save(); x.translate(cx + wc / 2, 70 * u); x.globalAlpha = 1 - gone; if (k < 1) { x.save(); x.scale(1, 1 - k); txt(x, 150 * u, INK, c, 0, 52 * u, 'center'); x.restore(); }
+    if (L && k > 0) { x.globalAlpha = 1; x.save(); x.scale(1, k); txt(x, 150 * u, '#d8261c', L, 0, 52 * u, 'center'); x.restore(); } x.restore(); cx += wc; });
+  x.filter = 'none'; }
+// the paper cheque in his hands: the same face filling the canvas (canvas about 2:1). o as drawCheque
+export function drawChequePaper(x, w, h, o = {}) { const u = w / 940; x.fillStyle = '#f6f0da'; x.fillRect(0, 0, w, h); x.save(); x.translate(w / 2, h / 2); x.scale(1, h / (480 * u)); chequeFace(x, 940 * u, 480 * u, u, o); x.restore(); }
+// the company's own shop, on the engineer's big monitor: its list of names for sale. google.com flickers TAKEN -> AVAILABLE on g, then a $12 tag on free
+//   o { t, scroll (px wobble), g 0..1 (glitch), free 0..1 }
+export function drawAdminScreen(x, w, h, o = {}) { const t = o.t ?? 0, g = o.g ?? 0, fr = o.free ?? 0; const { top, u } = browser(x, w, h, 'nameshop.example/admin/names-for-sale', 'NameShop admin');
+  rr(x, 0, top, w, 70 * u, 0, INDD); globe(x, 40 * u, top + 35 * u, 16 * u, '#8ad8d0'); txt(x, 30 * u, '#ffffff', 'NameShop', 66 * u, top + 46 * u, 'left', 800); txt(x, 22 * u, '#c8ccf0', 'Names for sale', w - 30 * u, top + 44 * u, 'right', 700);
+  const rows = [['sleepybear.net', 9], ['moonbakery.com', 12], ['google.com', 0], ['bluefox.io', 11], ['paperboat.org', 14]], X0 = 24 * u, RW = w - 48 * u, RH = (h - top - 90 * u) / rows.length, y0 = top + 80 * u + (o.scroll ?? 0) * u;
+  rows.forEach(([nm, pr], i) => { const yy = y0 + i * RH, hero = nm === 'google.com'; const flick = hero && g > 0 && g < 1 ? (Math.sin(t * 37) + Math.sin(t * 23 + 1) > 0.2) : hero && g >= 1;
+    rr(x, X0, yy + 4 * u, RW, RH - 10 * u, 14 * u, hero ? '#ffffff' : (i % 2 ? '#ffffff' : '#f4f5fa'), hero ? IND : '#d4d8ea', hero ? 5 * u : 2 * u);
+    if (hero && g > 0 && g < 1) { for (let b = 0; b < 4; b++) { const by = yy + hash(b + Math.floor(t * 20)) * (RH - 14 * u); x.fillStyle = b % 2 ? 'rgba(255,60,200,0.35)' : 'rgba(40,220,255,0.35)'; x.fillRect(X0 + (hash(b * 7 + Math.floor(t * 20)) - 0.5) * 24 * u, by, RW, 8 * u); } }
+    const ty = yy + RH / 2 + 14 * u; txt(x, fit(x, 40 * u, nm, RW * 0.3), '#1c1e34', nm, X0 + 20 * u, ty); const PX = X0 + RW * 0.36;
+    const av = hero ? flick : true, lab = hero ? (av ? 'AVAILABLE' : 'TAKEN') : 'FOR SALE', col = hero ? (av ? GREEN : '#c8342c') : '#d4f2de';
+    rr(x, PX, yy + RH / 2 - 28 * u, 230 * u, 52 * u, 26 * u, col); txt(x, fit(x, 28 * u, lab, 206 * u), hero ? '#fff' : '#1f8a48', lab, PX + 115 * u, yy + RH / 2 + 10 * u, 'center');
+    if (!hero) txt(x, 30 * u, '#24263e', '$' + pr, PX + 250 * u, ty, 'left', 800);
+    if (hero && fr > 0) { const k = sm(0, 0.3, fr); x.save(); x.globalAlpha = k; x.translate(PX + 300 * u, yy + RH / 2); x.rotate(-0.1); x.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k); rr(x, -54 * u, -30 * u, 108 * u, 60 * u, 12 * u, YEL, INK, 4 * u); txt(x, 34 * u, INK, '$12', 0, 12 * u, 'center'); x.restore(); } }); }
 export function drawEnvelope(x, w, h, o = {}) { x.fillStyle = '#f6f1e4'; x.fillRect(0, 0, w, h); x.strokeStyle = '#c8bca0'; x.lineWidth = w * 0.02; x.strokeRect(w * 0.01, h * 0.01, w * 0.98, h * 0.98);
   x.beginPath(); x.moveTo(0, 0); x.lineTo(w / 2, h * 0.5); x.lineTo(w, 0); x.stroke(); rr(x, w * 0.78, h * 0.1, w * 0.16, h * 0.26, 2, '#d8402a'); x.fillStyle = '#3a3a4a'; x.fillRect(w * 0.3, h * 0.6, w * 0.42, h * 0.05); x.fillRect(w * 0.3, h * 0.72, w * 0.32, h * 0.05);
   txt(x, h * 0.16, '#24264a', 'google.com', w * 0.3, h * 0.55, 'left', 700); }

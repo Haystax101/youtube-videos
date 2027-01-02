@@ -27,7 +27,7 @@ export async function build(X) {
     const off = o.off || 0.004; m.position.set(c[0] + n[0] * off, c[1] + n[1] * off, c[2] + n[2] * off); G.add(m); G.updateMatrixWorld(true); m.lookAt(G.localToWorld(V(c[0] + n[0], c[1] + n[1], c[2] + n[2]))); m.userData.noInk = m.userData.noCheck = m.userData.noFit = true; m.userData.noTone = true;
     let last = null; return { m, s, draw(key, fn) { if (key === last) return; last = key; fn(s.x, s.c.width, s.c.height); s.t.needsUpdate = true; } }; };
   HD.children.filter(c => /^glow_scrw_glowscr/.test(c.name)).forEach(c => (c.visible = false));
-  const HA = plate(HD, [0.279, 1.075, -1.346], [0.520, 0, -0.854], 0.55, 0.32, 640, { off: 0.006 }), HB = plate(HD, [0.283, 1.060, -1.684], [0.921, 0, -0.390], 0.49, 0.29, 512, { off: 0.006 });
+  const HA = plate(HD, [0.279, 1.075, -1.346], [0.520, 0, -0.854], 0.55, 0.32, 1024, { off: 0.006 }), HB = plate(HD, [0.283, 1.060, -1.684], [0.921, 0, -0.390], 0.49, 0.29, 512, { off: 0.006 });
   const OTH = [[-2.269, 1.075, -1.595, 0.476, -0.880], [-1.131, 1.075, -3.545, -0.476, -0.880], [1.669, 1.075, -3.595, -0.476, -0.880]].map(([x, y, z, nx, nz]) => plate(HD, [x, y, z], [nx, 0, nz], 0.55, 0.32, 384, { off: 0.006 }));
   const WALLS = [[1.98, -1.55], [1.98, -2.67], [1.98, -3.79], [1.32, -1.55], [1.32, -2.67], [1.32, -3.79]].map(([y, z]) => plate(HD, [-3.331, y, z], [1, 0, 0], 0.96, 0.53, 480, { off: 0.006 }));
   // night view behind his window (the baked sunny street is hidden at night)
@@ -55,9 +55,9 @@ export async function build(X) {
   const BAG = prop(D.mailbag(THREE), 'cloth'), LET = prop(D.letters(THREE, 110), 'paper'), BOX = prop(D.charityBox(THREE), 'paper');
   const BCARD = prop(card(THREE, { w: 0.085, h: 0.054, px: 256, back: '#1f3a8a', glow: 0.15 }), 'paper');
   BCARD.userData.draw((x, w, h) => { const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#2a4aa8'); g.addColorStop(1, '#6a3aa8'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#e0b040'; x.fillRect(w * 0.1, h * 0.32, w * 0.16, h * 0.24); x.fillStyle = '#ffffff'; x.font = `700 ${h * 0.13}px Poppins`; x.fillText('\u2022\u2022\u2022\u2022  4821', w * 0.1, h * 0.8); }, 'c');
-  const CHQ = prop(card(THREE, { w: 0.6, h: 0.27, px: 768, back: '#e8e0c4', glow: 0.2 }), 'paper');
-  CHQ.userData.draw((x, w, h) => { x.fillStyle = '#f6f0da'; x.fillRect(0, 0, w, h); x.strokeStyle = '#17121c'; x.lineWidth = 10; x.strokeRect(5, 5, w - 10, h - 10); x.fillStyle = '#4a4a5a'; x.font = `700 ${h * 0.1}px Poppins`; x.fillText('PAY TO THE FINDER', w * 0.06, h * 0.2);
-    x.fillStyle = '#17121c'; x.font = `800 ${h * 0.34}px Poppins`; x.textAlign = 'center'; x.fillText('$6,006.13', w / 2, h * 0.72); }, 'q');
+  const CHQ = prop(card(THREE, { w: 0.6, h: 0.3, px: 940, back: '#e8e0c4', glow: 0.2 }), 'paper');
+  const chq = (o = {}) => CHQ.userData.draw((x, w, h) => D.drawChequePaper(x, w, h, o), 'q' + Math.round((o.amt ?? 1) * 60) + '|' + Math.round((o.morph ?? 0) * 30) + '|' + Math.round((o.squint ?? 0) * 20)); chq();
+  const ENV = prop(card(THREE, { w: 0.64, h: 0.34, px: 640, back: '#e8e0c8', glow: 0.15 }), 'paper'); ENV.userData.draw((x, w, h) => D.drawEnvelope(x, w, h), 'e');
   const CG = prop(card(THREE, { w: 0.38, h: 0.24, px: 512, back: '#2fc060', glow: 0.25 }), 'paper'), CL = prop(card(THREE, { w: 0.38, h: 0.24, px: 512, back: '#e8a21c', glow: 0.25 }), 'paper');
   CG.userData.draw((x, w, h) => D.drawCard(x, w, h, 'HONEST HERO', '#25b05a'), 'g'); CL.userData.draw((x, w, h) => D.drawCard(x, w, h, 'JUST LUCKY', '#e8861c'), 'l');
   // ---------------------------------------------------------------- helpers
@@ -100,7 +100,7 @@ export async function build(X) {
   const scr = (key, st) => LAP.userData.draw(key, (x, w, h) => D.drawLaptop(x, w, h, st));
   // ---------------------------------------------------------------- per-set updates
   APT.userData.update = (t, s) => { const day = !!s.day; FAR.visible = day; NIGHT.visible = NIGHTD.visible = !day; DOOR.userData.open(s.door ? s.door(t) : 0); DOOR.userData.flap(s.flap ? s.flap(t) : 0); if (s.screen) s.screen(t); };
-  HD.userData.update = (t, s) => { const k = s.alarm ? s.alarm(t) : 0; HA.draw('a' + r15(t) + '|' + Math.round(k * 20), (x, w, h) => D.drawAlert(x, w, h, { k, t, seed: 1, big: true })); HB.draw('b' + r15(t) + '|' + Math.round(k * 20), (x, w, h) => D.drawAlert(x, w, h, { k: k > 0 ? clamp(k - 0.1) : 0, t, seed: 2 }));
+  HD.userData.update = (t, s) => { const k = s.alarm ? s.alarm(t) : 0; if (s.mon) s.mon(t); else HA.draw('a' + r15(t) + '|' + Math.round(k * 20), (x, w, h) => D.drawAlert(x, w, h, { k, t, seed: 1, big: true })); HB.draw('b' + r15(t) + '|' + Math.round(k * 20), (x, w, h) => D.drawAlert(x, w, h, { k: k > 0 ? clamp(k - 0.1) : 0, t, seed: 2 }));
     OTH.forEach((p, i) => p.draw('o' + r15(t) + '|' + Math.round(k * 10), (x, w, h) => D.drawAlert(x, w, h, { k: clamp(k * 1.3 - 0.15 * i), t: t + i, seed: 3 + i })));
     WALLS.forEach((p, i) => { const ki = clamp((k * 1.6) - (i % 3) * 0.18 - Math.floor(i / 3) * 0.1); p.draw('w' + r15(t) + '|' + Math.round(ki * 10), (x, w, h) => D.drawAlert(x, w, h, { k: ki, t: t + i * 0.3, seed: 10 + i, big: true })); }); };
   const PB = plate(PLT, [0, 1.6, 0], [0, 0, 1], 2.4, 4.27, 1080);
@@ -240,12 +240,36 @@ export async function build(X) {
       SAND.visible = true; SAND.position.copy(HERO.handWorld('r', V(0, 0, 0)).add(V(0, -0.02, 0))); SAND.rotation.set(-1.2 * k, 2.4 - 1.0 * k, 0.2 * k); SAND.scale.setScalar(1 + 0.6 * k); },
       S_('apt', { focusOn: HERO, dofType: 'ms', lightAt: A(-1.6, 1, -2.7), half: 2.4, cast: scrCast('room', 0.9) })); }
 
-  // ================================================================ 5 see: the boards
-  { const a = T(5, 'You') - 0.05, gl = T(5, 'glitch'), b = gl - 0.55, fr = T(5, 'free'), c = T(6, 'A') - 0.05;
-    const B1 = (t) => PB.draw('s' + r15(t), (x, w, h) => D.drawShopBoard(x, w, h, { t, k: k01(T(5, 'company') - 0.1, T(5, 'itself'), t) }));
-    add(a, b, 'board', hold(a, { oy: 0, tg: Pp(0, 1.5, 0), w: 2.42, yaw: 0, elev: 0, fov: 34 }, [{ T: T(5, 'sells') - 0.1, f: 14, w: 2.34, tg: Pp(0, 1.35, 0) }], { push: 0, type: 'insert' }), (u, t) => {}, S_('plate', { live: 0, xf: true, dofType: 'insert', arc: 0, lightAt: Pp(0, 1.5, 0), board: B1 }));
-    const B2 = (t) => PB.draw('g' + r15(t) + Math.round(t * 20), (x, w, h) => D.drawGlitchBoard(x, w, h, { t, g: k01(gl - 0.1, T(5, 'listed') + 0.2, t) >= 1 ? 1 : k01(gl - 0.1, T(5, 'listed') + 0.2, t), free: k01(fr - 0.1, fr + 0.3, t) }));
-    add(b, c, 'board', hold(b, { oy: 0, tg: Pp(0, 1.55, 0), w: 2.42, yaw: 0, elev: 0, fov: 34 }, [{ T: gl, f: 12, w: 2.2, tg: Pp(0, 1.4, 0) }, { T: fr - 0.1, f: 12, w: 2.0, tg: Pp(0, 1.35, 0) }], { push: 0, type: 'insert' }), (u, t) => {}, S_('plate', { live: 0, dofType: 'insert', arc: 0, lightAt: Pp(0, 1.5, 0), board: B2 })); }
+  // ================================================================ 5 see: on the engineer's big monitor at the company: the shop's own list; google.com glitches TAKEN -> AVAILABLE
+  { const a = T(5, 'You') - 0.05, sl = T(5, 'sells') - 0.08, gl = T(5, 'glitch'), b = T(5, 'a') - 0.05, li = T(5, 'listed'), fr = T(5, 'free'), c = T(6, 'A') - 0.05;
+    const HC = V(0.279, 1.075, -1.346), HN = V(0.52, 0, -0.854), RT = V(-0.854, 0, -0.52);   // the big monitor: centre, the way it faces, the viewer's right
+    const hp = (d, r, y, f = 0) => { const q = HC.clone().addScaledVector(HN, d).addScaledVector(RT, r); q.y = y; return [q.x, q.y, q.z]; };
+    const HCH2 = H(0.76, 0, -2.27), gk = (t) => k01(gl - 0.08, gl + 0.5, t), frK = (t) => k01(fr - 0.1, fr + 0.3, t);
+    const mon = (t) => HA.draw('ad' + r15(t) + '|' + Math.round(gk(t) * 20) + '|' + Math.round(frK(t) * 10), (x, w, h) => D.drawAdminScreen(x, w, h, { t, g: gk(t), free: frK(t), scroll: 0 }));
+    const mugDesk = () => { MUG.visible = true; MUG.position.copy(H(1.02, 0.745, -1.36)); MUG.rotation.set(0, 0.5, 0); MUG.scale.setScalar(1); SPL.visible = false; };
+    const eng = (t, ex, o = {}) => { pl(ENG, HCH2.clone().add(V(0, 0, -(o.back ?? 0))), face(HCH2, 0) * 0 + Math.atan2(-HN.x, -HN.z) + (o.ry ?? 0), 'sit', ex, t, { seat: 0.51, edge: 0.06, tuck: true, still: true, k2cam: o.k2cam ?? 0.3 });
+      ENG.body.rotation.x += o.lean ?? 0.08; ENG.head.rotation.x += o.hx ?? 0; ENG.head.rotation.z += o.hz ?? 0; ENG.root.updateMatrixWorld(true); X.SEAT.set(ENG, atlas(HD, 'c')); };
+    const mouse = (t, k = 1) => H(0.98 + 0.015 * Math.sin(t * 3.1) * k, 0.77, -1.66 + 0.012 * Math.sin(t * 2.3) * k), keys = H(0.6, 0.78, -1.66);
+    const floorS = (o) => S_('desk', { focusOn: ENG, dofType: 'ms', lightAt: H(0.55, 1.1, -1.8), half: 2.4, mon, cast: scrCast('floor', 0.9, '#cfe0ff'), ...o });
+    // R: over his shoulder: the company's own shop fills the monitor, he scrolls the names it sells
+    add(a, sl, 'floor', hold(a, camG(HD, [1.52, 1.52, -2.26], [0.32, 1.04, -1.4], 38), [], { push: 0.002, type: 'ms' }), (u, t) => {
+      mugDesk(); eng(t, rx(a, ['bored', 'focus', 'sceptical', 'focus'], 0.4), { lean: 0.1, hx: 0.04 * Math.sin(t * 1.7) });
+      reach(ENG, t, 'sit', { seat: 0.51, edge: 0.06 }, keys, mouse(t)); }, floorS({ xf: true, focusAt: () => HA.m.getWorldPosition(V(0, 0, 0)), dofType: 'insert' }));
+    // S: his face beside the glowing monitor edge: he leans in, squints ("sells website names itself")
+    const lean1 = (t) => act(t, T(5, 'names') - 0.2, 0, 1, { wind: 0.08, go: 0.35, over: 0.1, settle: 0.35 });
+    add(sl, b, 'floor', hold(sl, camG(HD, [1.62, 1.25, -0.72], [0.72, 1.3, -2.2], 40), [{ T: T(5, 'itself') - 0.1, f: 12, w: 1.55 }], { push: 0.002, type: 'cu' }), (u, t) => {
+      mugDesk(); eng(t, [[sl, 'bored'], [sl + 0.4, 'focus'], [T(5, 'names') - 0.1, 'sceptical'], [T(5, 'itself') - 0.1, 'focus'], [T(5, 'itself') + 0.3, 'sceptical']], { lean: 0.08 + 0.05 * lean1(t), k2cam: 0.45, ry: 0.3, back: 0.14, hz: 0.06 * lean1(t), hx: 0.08 * lean1(t) });
+      reach(ENG, t, 'sit', { seat: 0.51, edge: 0.06 }, keys, mouse(t, 0.4)); }, floorS({ focusOn: ENG, dofType: 'cu', half: 1.8 }));
+    // T: low close insert of the list: google.com glitches, flips TAKEN -> AVAILABLE
+    add(b, li - 0.1, 'floor', hold(b, camG(HD, [0.93, 0.98, -1.74], [0.39, 1.06, -1.31], 46), [], { push: 0.0012, type: 'insert' }), (u, t) => {
+      mugDesk(); eng(t, 'focus', { lean: 0.2 }); reach(ENG, t, 'sit', { seat: 0.51, edge: 0.06 }, keys, mouse(t, 0)); }, floorS({ dofType: 'insert', focusAt: () => HA.m.getWorldPosition(V(0, 0, 0)), half: 1.4 }));
+    // U: over his other shoulder, face turned to us: horror, rubs his eyes, looks again: still AVAILABLE, $12
+    const rub = (t) => act(t, li + 0.15, 0, 1, { wind: 0.06, go: 0.25, over: 0.05, settle: 0.2 }) * (1 - act(t, T(5, 'com') - 0.05, 0, 1, { wind: 0.04, go: 0.3, over: 0.1, settle: 0.3 }));
+    add(li - 0.1, c, 'floor', hold(li - 0.1, camG(HD, [1.58, 1.22, -0.78], [0.74, 1.3, -2.2], 40), [{ T: fr - 0.05, f: 10, w: 1.45 }], { push: 0.0015, type: 'ms' }), (u, t) => {
+      mugDesk(); const r = rub(t);
+      eng(t, [[li - 0.1, 'panic'], [li + 0.15, 'shock'], [li + 0.35, 'pain'], [T(5, 'com') - 0.05, 'surprised'], [T(5, 'com') + 0.25, 'panic'], [fr - 0.05, 'shock'], [fr + 0.35, 'panic']], { lean: 0.14 + 0.1 * (1 - r), k2cam: 0.55, hx: 0.1 * r });
+      const eyeL = ENG.head.localToWorld(V(-0.09 + 0.02 * Math.sin(t * 16), 0.02, 0.22)), eyeR = ENG.head.localToWorld(V(0.09 - 0.02 * Math.sin(t * 16), 0.02, 0.22));
+      reach(ENG, t, 'sit', { seat: 0.51, edge: 0.06 }, keys.clone().lerp(eyeL, r), mouse(t, 0).lerp(eyeR, r)); }, floorS({ dofType: 'ms', focusOn: ENG })); }
 
   // ================================================================ 6 analogy: his front door in daylight: the postman posts the company's letters through HIS letterbox; the door opens on a pile
   { const a = T(6, 'A') - 0.05, ad = T(6, 'address'), po = T(6, 'post'), b = T(6, 'whoever') - 0.15, c = T(6, 'company\'s') - 0.3, d = T(7, 'Then') - 0.05;
@@ -285,16 +309,40 @@ export async function build(X) {
 
   // ================================================================ 7 payoff: the reward cheque board; digits morph to letters; into the charity box, doubled
   { const a = T(7, 'Then') - 0.05, six = T(7, 'six'), ce = T(7, 'cents'), sq = T(7, 'Squint'), sp = T(7, 'spell'), b = sq - 0.1, c = T(7, 'He') - 0.1, ch = T(7, 'charity'), db = T(7, 'doubled'), d = T(8, 'Honest') - 0.05;
-    const B3 = (t) => PB.draw('c' + r15(t), (x, w, h) => D.drawCheque(x, w, h, { t, amt: k01(six - 0.05, ce + 0.3, t), morph: 0, squint: 0 }));
-    add(a, b, 'board', hold(a, { oy: 0, tg: Pp(0, 1.5, 0), w: 2.42, yaw: 0, elev: 0, fov: 34 }, [{ T: six - 0.1, f: 12, w: 2.1, tg: Pp(0, 1.15, 0) }], { push: 0, type: 'insert' }), (u, t) => {}, S_('plate', { live: 0, xf: true, dofType: 'insert', arc: 0, lightAt: Pp(0, 1.5, 0), board: B3 }));
-    const B4 = (t) => PB.draw('m' + r15(t), (x, w, h) => D.drawCheque(x, w, h, { t, amt: 1, squint: k01(sq - 0.1, sq + 0.3, t), morph: k01(T(7, 'they') - 0.1, sp + 0.5, t) }));
-    add(b, c, 'board', hold(b, { oy: 0, tg: Pp(0, 1.15, 0), w: 2.1, yaw: 0, elev: 0, fov: 34 }, [{ T: sp - 0.1, f: 12, w: 1.9, tg: Pp(0, 1.05, 0) }], { push: 0, type: 'insert' }), (u, t) => {}, S_('plate', { live: 0, dofType: 'insert', arc: 0, lightAt: Pp(0, 1.5, 0), board: B4 }));
+    // O: the reward arrives at his desk: he slides the cheque out of the envelope under the lamp
+    const sent = T(7, 'sent'), rw = T(7, 'reward'), e7 = six - 0.15, they = T(7, 'they'), goo = T(7, 'google');
+    const pull = (t) => act(t, sent - 0.1, 0, 1, { wind: 0.1, wt: 0.15, go: 0.45, over: 0.08, settle: 0.3 });
+    const front = (lx, ly, lz) => HERO.root.localToWorld(V(lx, ly, lz));
+    const faceCam = (m) => { m.updateMatrixWorld(true); m.lookAt(cam.position); m.updateMatrixWorld(true); };
+    // the cheque (and envelope) held in front of his chest, turned to us; both hands on it
+    const holdChq = (t, c0, tilt = 0) => { CHQ.visible = true; CHQ.position.copy(c0); CHQ.scale.setScalar(1); faceCam(CHQ); CHQ.rotateZ(tilt); CHQ.updateMatrixWorld(true); return [CHQ.localToWorld(V(-0.28, -0.03, 0.01)), CHQ.localToWorld(V(0.28, -0.03, 0.01))]; };
+    add(a, e7, 'room', hold(a, bz(APT, [-1.66, 1.02, -2.8], 1.3, 12, 3, 40), [{ T: rw - 0.1, f: 12, w: 1.18 }], { push: 0.002, type: 'ms' }), (u, t) => {
+      desk(t); scr('ch' + r15(t), { mode: 'inbox', t, n: 6 }); chq({ amt: 0 }); const k = pull(t);
+      sitHero(t, [[a, 'focus'], [a + 0.4, 'sceptical'], [sent - 0.1, 'focus'], [rw - 0.15, 'surprised'], [rw + 0.3, 'happy'], [e7 - 0.3, 'surprised']], { k2cam: 0.7, lean: 0.1 + 0.05 * k,
+        hands: (t) => { const ec = front(0.02, 0.88, 0.4); ENV.visible = true; ENV.position.copy(ec); ENV.scale.setScalar(1); faceCam(ENV);
+          const cc = ENV.localToWorld(V(0.02, 0.0 + 0.15 * k, -0.012)); CHQ.visible = true; CHQ.position.copy(cc); CHQ.quaternion.copy(ENV.quaternion); CHQ.scale.setScalar(0.96); CHQ.updateMatrixWorld(true);
+          return [ENV.localToWorld(V(-0.3, -0.04, 0.01)), CHQ.localToWorld(V(0.2, 0.12, 0.01))]; } }); },
+      S_('apt', { xf: true, focusOn: HERO, dofType: 'ms', lightAt: A(-1.6, 1.1, -2.7), half: 2.4, cast: scrCast('room', 0.6, '#ffe0b0', 1) }));
+    // P: the cheque big in both hands beside his face; the amount counts up; his eyes widen
+    const amt = (t) => k01(six - 0.05, ce + 0.3, t), lift = (t) => act(t, e7, 0, 1, { wind: 0.06, go: 0.3, over: 0.08, settle: 0.3 });
+    add(e7, b, 'room', hold(e7, bz(APT, [-1.66, 1.12, -2.8], 1.2, 6, 2, 40), [{ T: T(7, 'dollars') - 0.1, f: 14, w: 1.05 }], { push: 0.002, type: 'ms' }), (u, t) => {
+      desk(t); scr('ch' + r15(t), { mode: 'inbox', t, n: 6 }); chq({ amt: amt(t) }); const l = lift(t);
+      sitHero(t, [[e7, 'surprised'], [six + 0.1, 'shock'], [T(7, 'thousand') + 0.1, 'greedy'], [T(7, 'dollars') - 0.1, 'shock'], [T(7, 'thirteen'), 'surprised'], [ce, 'grin'], [ce + 0.35, 'shock']], { k2cam: 0.75, lean: 0.12 - 0.06 * l,
+        hands: (t) => holdChq(t, front(0.02, 1.0 + 0.1 * l, 0.42 + 0.03 * l), 0.03 * Math.sin(t * 2.1)) }); },
+      S_('apt', { focusOn: HERO, dofType: 'ms', lightAt: A(-1.6, 1.1, -2.7), half: 2.4, cast: scrCast('room', 0.6, '#ffe0b0', 1) }));
+    // Q0: he squints, tilts his head: on the paper the digits turn into letters (6 G, 0 O, 0 O, 6 G, 1 L, 3 E)
+    const tiltK = (t) => act(t, sq - 0.15, 0, 1, { wind: 0.06, go: 0.35, over: 0.1, settle: 0.35 });
+    add(b, c, 'room', hold(b, bz(APT, [-1.66, 1.12, -2.8], 1.15, 0, 2, 40), [{ T: T(7, 'spell') - 0.1, f: 14, w: 1.04 }], { push: 0.0015, type: 'ms' }), (u, t) => {
+      desk(t); scr('ch' + r15(t), { mode: 'inbox', t, n: 6 }); const mo = k01(they - 0.1, sp + 0.5, t); chq({ amt: 1, squint: k01(sq - 0.1, sq + 0.3, t), morph: mo }); const tk = tiltK(t);
+      sitHero(t, [[b, 'grin'], [sq - 0.1, 'sceptical'], [sq + 0.3, 'focus'], [they - 0.1, 'sceptical'], [sp, 'realise'], [goo, 'laugh'], [goo + 0.3, 'grin']], { k2cam: 0.8, lean: 0.12 + 0.08 * tk, hz: 0.16 * tk * (1 - mo * 0.6), hx: 0.05 * tk,
+        hands: (t) => holdChq(t, front(0.02, 1.03, 0.44), -0.05 * tk) }); },
+      S_('apt', { focusOn: HERO, dofType: 'ms', lightAt: A(-1.6, 1.1, -2.7), half: 2.2, cast: scrCast('room', 0.6, '#ffe0b0', 1) }));
     // Q: in his room, he drops the big cheque into the charity box; the box's amount doubles
     const BXP = A(0.05, 0, -2.95), drop = (t) => act(t, ch - 0.15, 0, 1, { wind: 0.15, wt: 0.2, go: 0.25, over: 0.08, settle: 0.3 });
     add(c, d, 'room', hold(c, bz(APT, [-0.25, 1.22, -2.75], 2.05, 18, 3, 42), [{ T: db - 0.1, f: 10, w: 1.9 }], { push: 0.002, type: 'ms' }), (u, t) => {
       const p = A(-0.6, 0, -2.6), k = drop(t); pl(HERO, p, face(p, 0.5), 'idle', [[c, 'happy'], [ch - 0.2, 'kind'], [ch + 0.3, 'happy'], [db - 0.1, 'surprised'], [db + 0.3, 'laugh'], [db + 0.7, 'grin']], t, { still: true, k2cam: 0.7 });
       carry(HERO, t, () => ({ x: p.x, z: p.z })); HERO.body.rotation.x += 0.18 * (k - act(t, ch + 0.4, 0, 1, { wind: 0.05, go: 0.35, over: 0.18, settle: 0.45 })); HERO.root.updateMatrixWorld(true);
-      BOX.visible = true; BOX.position.copy(BXP); BOX.rotation.set(0, face(BXP, 0) * 0 - 0.35, 0); BOX.scale.setScalar(1); BOX.updateMatrixWorld(true); BOX.userData.draw('d' + Math.round(k01(db - 0.05, db + 0.4, t) * 10) + r15(t), { dbl: k01(db - 0.05, db + 0.4, t), t });
+      chq({ amt: 1 }); BOX.visible = true; BOX.position.copy(BXP); BOX.rotation.set(0, face(BXP, 0) * 0 - 0.35, 0); BOX.scale.setScalar(1); BOX.updateMatrixWorld(true); BOX.userData.draw('d' + Math.round(k01(db - 0.05, db + 0.4, t) * 10) + r15(t), { dbl: k01(db - 0.05, db + 0.4, t), t });
       const slot = BOX.localToWorld(V(0, 0.62, 0)); const hold0 = HERO.root.localToWorld(V(0.32, 1.25, 0.32)), dropK = clamp(k);
       const hr = hold0.clone().lerp(slot.clone().add(V(0, 0.25, 0)), dropK);
       reach(HERO, t, 'idle', {}, HERO.root.localToWorld(V(-0.3, 1.0 + 0.3 * (t > db ? act(t, db, 0, 1) : 0), 0.25)), hr);
