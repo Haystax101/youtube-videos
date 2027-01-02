@@ -91,14 +91,16 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
   under 20% and is never over 30%, and a quiet stretch over 3 s needs a reason (ours) *(check)*. Parts of the frame may stand still. Holds still get a slow arc, push or
   track, about 5 degrees a second, but a drifting camera alone doesn't count: someone has to do something.
 - **The studio finish, on all new Shorts, every channel** (george, 29 Dec, after 067) *(check: FAIL from `episodes/070` and `episodes/dark/031`)*: "feel genuinely
-  like a studio made it". Real textures on floors, walls and ground; one shaped light with hard shadows and darker corners; air that fits the place (dust in a
-  sunbeam, rain, mist), not everywhere; small set dressing. Faces are the richer ones: real eyelids, brows, teeth, and a new expression every 0.3-0.5 s in a
+  like a studio made it". Real textures on floors, walls and ground; one shaped light with hard shadows and darker corners; air that fits the place (rain, mist, dust
+  only inside a sunbeam you can see), and none at all where it has no source; small set dressing. Faces are the richer ones: real eyelids, brows, teeth, and a new expression every 0.3-0.5 s in a
   reaction, then a hold. How: "Studio finish" in `prototypes/ricks-look/README.md`. It doubles render time. A Short already being built may finish without it.
 - **The cinematic bar** (george, 2 Jan 2027: "the very top shorts are more cinematic, less blocky, better lit, better sfx and vfx (gunshot bangs, scuffed turf, etc)").
   Measured against three top Shorts, ours were too bright (middle brightness 150 against 102-112) with about half the detail. So: a low sun or one strong lamp, long shadows and real
   darks; ground with real texture, never a flat colour; a background that is full and nearly sharp, with a crowd or passers-by that react; people in real clothes with
   full-width trousers and sleeves, not bare beans on sticks; cameras from ankle to chest height that move in on the hit; and every hit, step and fall throws something
-  up (turf, dust, sweat, splinters), shakes the picture and sounds big. How: "Cinematic bar" in `prototypes/ricks-look/README.md`. Example: `episodes/083`.
+  up (turf, dust, sweat, splinters), shakes the picture and sounds big. george on the 083 test clip, same day: "amazing".
+  **Particles need a real source you can see** (george, 2 Jan 2027: "be careful on floating particles - only employ them when they realistically make sense, they
+  aren't always needed"): clods where a ball or boot tears the ground, dust from that spot, rain, snow, smoke from a fire. No specks drifting in open air, none off a desk or a book. How: "Cinematic bar" in `prototypes/ricks-look/README.md`. Example: `episodes/083`.
 - **Characters are lit by their scene** (george chose it for all new Shorts, 29 Dec) *(check)*: tinted by the place, one darker side, a thin bright edge on
   the light's side only, a real cast shadow, never pure white. Replace the template's `setLight` line with `castLight` ("Scene light" in
   `prototypes/ricks-look/README.md`). A Short already being built keeps its light.

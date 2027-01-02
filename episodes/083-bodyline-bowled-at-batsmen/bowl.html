@@ -260,7 +260,7 @@ if (HEADBACK.length !== CAST.length) throw new Error('head back cards ' + HEADBA
 // ---------- studio finish ----------
 const FLC = new THREE.Color('#e8f0ff'); let cur_ = null;
 const ST = await makeStudio(THREE, { L, scene, cam, sun, Pass, FullScreenQuad }), lightCast = castLight(THREE, { width: 0.009, taper: true });
-L.setGrade({ lift: [0.004, 0.002, 0.012], gain: 1.0, gamma: 0.97, satS: 1.06, satM: 1.10, satH: 1.02, tintS: [-0.004, 0.0, 0.016], tintH: [0.016, 0.006, -0.014], vig: 0.22 });
+L.setGrade({ lift: [0.004, 0.002, 0.012], gain: 1.0, gamma: 0.97, satS: 0.94, satM: 0.90, satH: 0.92, tintS: [-0.004, 0.0, 0.016], tintH: [0.016, 0.006, -0.014], vig: 0.22 });
 L.ink.set({ strength: 0.42, color: '#1e1824', widthNear: 1.7, widthFar: 1.0 });
 for (const g of Object.values(SETS)) ST.wrap(g, { skip: g.userData.skipTone, classes: g.userData.classes, mirror: g.userData.mirror });
 ST.wrap(IM.group, { cls: 'soil' });
