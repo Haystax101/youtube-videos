@@ -2,6 +2,7 @@
 // (through P.helpers.shot). Weight: walkers carry(), hits freeze then react (heavy), actions through act(). New here: the office cast
 // (board official, two politicians), the telegram, phones and name plates (bodyline1933.js), the rule book, and the grass tennis court
 // (wimbledon2010.js grassCourt with two flat 1930s players) for the analogy.
+import { makeTurf } from '../../prototypes/ricks-look/turf.js';
 import * as DB from '../../prototypes/ricks-look/durban1939.js';
 import * as BL from '../../prototypes/ricks-look/bodyline1933.js';
 import * as WB from '../../prototypes/ricks-look/wimbledon2010.js';
@@ -17,8 +18,11 @@ const { BRAD, WOOD, OLD, LAR, JAR, FE, UMP } = P.cast, { BAT } = P.props, GFX = 
 Object.assign(X.LOOK, { court33: { base: 'day', sky: ['#2a62c0', '#5f98dc', '#b8d2ea', '#f4ecd8'], fog: ['#b8cadc', 80, 700], exp: 0.86, dir: vn(0.45, 0.7, 0.55), sun: [3.5, 3.1, 2.4], amb: [[0.46, 0.52, 0.72], [0.28, 0.26, 0.2]], haze: 0,
   cast: { tint: [0.99, 0.94, 0.86], amb: '#9c94c0', rim: '#ffe8b8', lit: [1.42, 1.3, 1.08], shade: [0.52, 0.47, 0.68], side: 0.3, form: 0.95 }, clouds: 'day', dust: 0, mist: '#ffffff' } });
 X.makeEnv && X.makeEnv();
-const COURT = X.SETS.court33 || X.addSet('court33', WB.grassCourt(THREE)); COURT.userData.cam = cam; const CW = (x, y, z) => wp(COURT, V(x, y, z));
-{ const up0 = COURT.userData.update; COURT.userData.update = (t, s) => { if (up0) up0(t, { ...s, crowd: { cheer: 0.3, fill: 0.9 } }); if (COURT.userData.board && COURT.userData.board.set) COURT.userData.board.set({ names: ['HOME', 'AWAY'], sets: [1, 1], games: [4, 3], serve: 0, t }); }; }
+// the court's own grass (turf.js), worn brown behind both baselines, over the flat painted lawn
+const WORN = (x, z) => clamp(1.25 - Math.hypot(x / 3.6, (Math.abs(z) - 11.9) / 1.25)), CTF = makeTurf(THREE, { size: 40, res: 2560, seed: 12, stripe: 2.4, height: 0.032, colA: '#3c5220', colB: '#4a622a', bare: (x, z) => Math.abs(x) > 9.5 || Math.abs(z) > 18.2 ? 1 : WORN(x, z),
+  macro: (x, px, r, blob) => { for (const s of [-1, 1]) for (let i = 0; i < 90; i++) { const X = (r() + r() + r() - 1.5) * 2.6, Z = s * 11.9 + (r() + r() - 1) * 1.3; blob(X * px, Z * px, (0.25 + r() * 0.6) * px, r() < 0.5 ? 'rgba(168,132,82,1)' : 'rgba(132,100,58,1)', 0.35); } } });
+const COURT = X.SETS.court33 || (() => { const g = WB.grassCourt(THREE); g.traverse(o => { if (o.geometry && o.geometry.type === 'PlaneGeometry' && o.geometry.parameters.width > 19 && o.geometry.parameters.height > 36) o.visible = false; }); g.add(CTF.group); g.userData.classes = { ...g.userData.classes, soil: CTF.classes.soil, paper: CTF.classes.paper }; return X.addSet('court33', g); })(); COURT.userData.cam = cam; const CW = (x, y, z) => wp(COURT, V(x, y, z));
+{ const up0 = COURT.userData.update; COURT.userData.update = (t, s) => { CTF.update(cam, COURT.position, t); if (up0) up0(t, { ...s, crowd: { cheer: 0.3, fill: 0.9 } }); if (COURT.userData.board && COURT.userData.board.set) COURT.userData.board.set({ names: ['HOME', 'AWAY'], sets: [1, 1], games: [4, 3], serve: 0, t }); }; }
 
 // ---------------------------------------------------------------- more cast and props
 const mk = (spec, name, kind) => { const c = X.addCast(makeSticky(THREE, { rich: X.RICH, ...spec })); c.qaName = name; if (kind) DB.dress(X, c, kind); return c; };
@@ -111,7 +115,7 @@ const UPOS = () => GW(GM.umpire.x - 0.4, 0, GM.umpire.z - 1.0), UL = () => { con
   shot(t0, 'adel', raw(t0, (t) => { const up = UPOS(), { d } = { d: V(0, 0, 1) }, b = up.clone().add(V(0.1, 1.15, 0.4)); return { p: b.clone().add(V(0.3, 0.42 - 0.06 * lin(t0, t1, t), 1.6 - 0.2 * lin(t0, t1, t))), l: b.clone().add(V(0, 0.22, 0)), fov: 40 }; }, 'insert'),
     (u, t) => { const flip = lin(T.rules8 - 0.1, T.rules8 + 0.25, t); holdBook(UMP, UPOS(), t, [[-99, 'sceptical'], [T.stumps8, 'surprised']], { book: { page: flip > 0.5 ? 'bowler' : 'laws' }, tilt: 0.55 + 0.25 * Math.sin(flip * PI), s: 0.9, nod: 0.12 }); },
     S_('adel33', { focusOn: UMP, dofType: 'insert', expMul: 0.86, ...gs({ crowd: 0.45 }) }));
-  GFX.push({ a: T.said8, b: t1, draw: (ctx, k) => { pill(ctx, 'AIM AT THE STUMPS?', X.W / 2, 520, k, '#ffffff'); pill(ctx, 'NOT IN THE RULES', X.W / 2, 680, clamp(k * 1.5 - 0.5), '#ffd23a', '#17121c', 'no'); } }); }
+  GFX.push({ a: T.said8, b: t1, draw: (ctx, k) => { pill(ctx, 'AIM AT THE STUMPS?', X.W / 2, 190, k, '#ffffff'); pill(ctx, 'NOT IN THE RULES', X.W / 2, 330, clamp(k * 1.5 - 0.5), '#ffd23a', '#17121c', 'no'); } }); }
 // B8b ('Bouncing' - 'putting'): from square: a bouncer rears past Bradman's chin as he sways away; BOUNCERS: OK
 { const t0 = T.Bouncing8 - 0.1, t1 = T.putting8 - 0.12, HB = T.fine8 - 0.25, BP = GM.bat;
   shot(t0, 'adel', raw(t0, (t) => arcC(GW, t, t0, t1, [BP.x + 0.1, 1.2, BP.z + 0.2], [BP.x + 1.9, 0.4, BP.z + 3.0], 0.22, 0.14, { fov: 44 }), 'fs'),
