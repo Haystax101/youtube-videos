@@ -274,7 +274,7 @@ const ONE = T.one0 - 0.16, RNG = (i) => GW(...[[1.15, 0, -7.9], [1.75, 0, -9.7],
   for (let i = 0; i < 3; i++) X.im(i === 2 ? 'turf' : 'scuff', t0 + 0.04 + i * 0.12, () => GW(RUNB[0] + (i % 2 ? 0.14 : -0.14), 0.02, RUNB[1] + 0.3 - i * 0.2), { dir: V(-0.1, 0, -1), size: i === 2 ? 1.5 : 1.1 });
   shot(CUTB, 'adel', raw(CUTB, (t) => { const k = lin(CUTB, t1, t), q = ease(HITB - 0.05, HITB + 0.25, t); return { p: GW(lerp(0.95, 0.6, k), lerp(0.4, 0.62, q), GM.bat.z + lerp(3.9, 3.1, k)), l: GW(lerp(0.05, -0.1, q), lerp(1.05, 1.2, q), GM.bat.z), fov: 43 }; }, 'ms'),
     (u, t) => { const p = BATW(), sway = act(t, HITB - 0.12, 0, 1, { wind: 0.05, wt: 0.1, go: 0.14, over: 0.2, settle: 0.5 }) * (1 - ease(HITB + 0.8, HITB + 1.4, t));
-      batter(BRAD, BAT[0], p, t, [[-99, 'focus'], [HITB - 0.2, 'panic'], [HITB + 0.5, 'worried']], { ang: lerp(STANCE, 1.5, sway), lean: 0.2 * sway, place: { k2cam: 0.5 } }); BRAD.body.position.x = -0.15 * sway;
+      batter(BRAD, BAT[0], p, t, [[-99, 'focus'], [HITB - 0.2, 'panic'], [HITB + 0.5, 'worried']], { ang: lerp(STANCE, 1.5, sway), lean: 0.34 * sway, place: { k2cam: 0.5 } });
       const to = p.clone().add(V(0.35, 1.25, 0.1)), q = delivery(t, RELB, HITB, GM.bat.z + 1.8, to, (s) => (s > 0.9 ? null : to.clone().add(V(0.3 * s, 0.6 * s - 2.5 * s * s, -14 * s))), HITB - 0.14);
       if (q) ballAt(q, t * 30); keeper(t, { expr: t > HITB ? 'surprised' : 'focus' }); },
     S_('adel33', { focusOn: BRAD, dofType: 'ms', kicks: [[TB3, 4]], ...gs({ crowd: 0.7 }) }));
