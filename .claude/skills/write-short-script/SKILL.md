@@ -35,6 +35,8 @@ Measured on 20 Ricks Clips Shorts (10-35M views each); 14 of them turn on "You s
 | 9 | Payoff | 8-16 | Turns the opening around |
 | 10 | Question | 4-12 | `would_you` or `pick_side`, about this story |
 
+- **World of How sport Shorts** follow "Pacing for sport Shorts" in RULEBOOK.md section 9 instead of the order above: act, stakes, three tries with a countdown and a laugh after each, a 7-second
+  explanation beside the result, then the question and out. Write the tries and the countdown first; if the true story has only one try, keep the result back as long as it honestly can be.
 - Present tense, forwards in time after the opening. "But", "Then" and "So" chain the lines; one idea a line.
 - At most two sentences under 6 words, as punchlines. No verbless fragments: each sentence is voiced on its own.
 - Labels never give away the held question. Banned filler: "things get worse", "little did you know".

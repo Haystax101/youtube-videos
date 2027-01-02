@@ -146,6 +146,17 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 - **Two kinds of sport story, compared as a test** *(check, from `episodes/085`)*: `experiment.vars.story_kind` is `odd_habit` (a strange thing players really do, shown in one tense moment, laughed at, then
   explained) or `true_story`; `experiment.vars.subject` is `sport` or `other`. Build about half of each until 8 of each have been up 72 hours, then compare middle views. An odd habit may
   sit in a made-up match, if the trick is real, nobody in it is a real person, `story_truth` is `made_up_match` and the description says the match is made up *(check)*.
+- **Pacing for sport Shorts** (ours, 2 Jan 2027: six Stick Wicket Shorts timed, plus our own viewer curves; george: "it's more to do with ideas and potentially cadence of the story").
+  It applies to both kinds and wins over the section 4 spine where they differ. Patterns from a small sample, so judge them with the `story_kind` test:
+  1. **Strange act in the first line and frame, stakes by about 0:10.** Then only forwards: no date, place or "minutes earlier" after the opening *(check: WARN)*. Ours that stepped back kept 63-67% of
+     viewers at 20 s (046, 049, 053); 040 and 055 kept 83%.
+  2. **About three tries under a shrinking countdown** ("six off three", "two to go"): it fails, fails worse, then works, with the score back on screen after each. Pick true stories that already hold
+     repeated tries; never add one that didn't happen. Only a made-up match may invent them.
+  3. **Somebody laughs or doubts after each try**, 2-4 s, and is then proved wrong.
+  4. **The result waits until about 85-95% of the way through.** In his weakest it was known by 68%.
+  5. **The explanation takes about 7 s**, just before or after the result. Ours has started 17-29 s from the end.
+  6. **Stop within about 6 s of the result**, closing question included.
+  7. Linked sentences of 11-17 words ("so", "but", "and") at 3.5-4.1 words a second. Call people "the captain" or "the keeper" unless the name matters.
 - Title test: would a stranger get it, and want it, from the title alone? One impossible moment, one held question.
 - Keep at least 6 checked stories ahead in `writing/sports-shortlist.md`; check `episodes/` and `writing/fish-used.md` so nothing repeats.
 - Take the arms from `python3 pipeline/experiments.py assign N` and record them in `experiment.vars` with `channel`, `length_s`, `quiet_pct` and the
