@@ -223,7 +223,8 @@ function tree(T, k, x, z, s, M) { k.cyl(0.2 * s, 0.28 * s, 3.4 * s, M.trunk, x, 
 export function grassCourt(T, o = {}) { const M = mats(T), root = new T.Group(); root.name = 'grassCourt'; const k = makeKit(T, root), V = (x, y, z) => new T.Vector3(x, y, z), skip = [], upd = [];
   const { HX, HXS, HZ, SL, EX, EZ, WALL, SIDE } = COURT;
   // ---- ground: the grass enclosure (painted), surround gravel and lawn ----
-  { const g = new T.PlaneGeometry(2 * EX, 2 * EZ); g.rotateX(-Math.PI / 2); k.mesh(g, S({ map: courtTex(T), roughness: 0.95 }), 0, 0, 0, { ink: 'none', cast: false, cls: 'silhouette' }); }
+  if (!o.noGround) { const g = new T.PlaneGeometry(2 * EX, 2 * EZ);   // noGround: the page lays its own grass (turf.js)
+    g.rotateX(-Math.PI / 2); k.mesh(g, S({ map: courtTex(T), roughness: 0.95 }), 0, 0, 0, { ink: 'none', cast: false, cls: 'silhouette' }); }
   k.box(140, 0.1, 140, M.leafD, 0, -0.06, 0, { r: 0, ink: 'none', cast: false });
   // ---- lines (crisp boxes) ----
   const LW = 0.05, ln = (x0, z0, x1, z1, w = LW) => { const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, lx = Math.abs(x1 - x0) || w, lz = Math.abs(z1 - z0) || w; k.box(lx + (x0 === x1 ? 0 : w), 0.006, lz + (z0 === z1 ? 0 : w), M.line, cx, 0.004, cz, { r: 0, ink: 'none', cast: false }); };
