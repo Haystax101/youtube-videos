@@ -5,7 +5,6 @@ Prefer big, plain topics (dark web, hackers, heists, casinos, scams); niche ones
 
 ## Queue
 Next three are the story_form test (george's yes, 1 Jan 2027): one likeable person, one simple trick on something everyone knows, one big system, trick on screen by 0:20. Set experiment.vars.story_form "likeable_trick".
-- 034 He bought google.com for $12: a former Google worker browsing domains late at night finds google.com for sale at $12, buys it, and for a minute owns Google (gets its webmaster messages) before the sale is cancelled; Google's reward is $6,006.13 (spells "Google"), he gives it to charity, Google doubles it (Sanmay Ved, Sep/Oct 2015; CNBC 13 Oct 2015, Sophos, Business Insider, NBC News and Fortune 29 Jan 2016 on Google's security blog figure).
 - 035 NULL number plate: a hacker picks the plate NULL hoping computers will skip his car for tickets; instead every ticket written with no plate lands on him, over $12,000 (Joseph Tartaro "Droogie", California 2016, DEF CON 27 Aug 2019; Newser, Schneier on Security, IOActive, Slashgear). Ironic payoff built in.
 - Reserve: geologist who cracked Ontario's tic-tac-toe scratch cards by reading the visible numbers, and told the lottery (Mohan Srivastava, 2003; check CBC/Globe sources, Wired is blocked).
 - Carna botnet: an anonymous researcher hijacks 420,000 devices to map the whole internet (Darknet Diaries 13)
@@ -14,6 +13,7 @@ Next three are the story_form test (george's yes, 1 Jan 2027): one likeable pers
 - ASOS "hacked" push alert (Oct 2026): only if more is public
 
 ## Made (posted or ready)
+- 034 (building 2 Jan 2027) He bought google.com for $12: a former Google worker browsing domains late at night finds google.com for sale at $12, buys it, and for a minute owns Google (gets its webmaster messages) before the sale is cancelled; Google's reward is $6,006.13 (spells "Google"), he gives it to charity, Google doubles it (Sanmay Ved, Sep/Oct 2015; CNBC 13 Oct 2015, Sophos, Business Insider, NBC News and Fortune 29 Jan 2016 on Google's security blog figure).
 - 033 (delivered 2 Jan 2027) Google Maps wagon: an artist pulls a little red wagon of 99 phones slowly down an empty Berlin street and Google Maps shows a huge traffic jam; cars get rerouted away; he even walks it past Google's own office; Google says it welcomes creative uses (Simon Weckert, 2020; Vice, ABC News/GMA 4 Feb 2020, Business Insider, 9to5Google, Android Authority with Google's statement, Hyperallergic). Trick is visible in the first second.
 - 032 Two hackers switched off a reporter's car on a St. Louis highway from miles away, through its radio's phone connection; 1.4m cars recalled (Miller and Valasek, Jeep 2015; PBS NewsHour, IEEE Spectrum, Kaspersky, Reuters), 1 Jan 2027
 - 031 One phone call to a help desk shut down a giant Las Vegas casino's slots and room keys; the casino next door paid $15m, this one refused and lost ~$100m; an Illinois teen accused (MGM/Caesars 2023, Scattered Spider; TechCrunch, KLAS 2025, The Register, MGM 8-K), 31 Dec 2026
