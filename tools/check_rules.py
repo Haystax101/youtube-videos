@@ -19,6 +19,7 @@ CHANNELS = ('world_of_how', 'moss_films', 'sluth')
 WEIGHT_FROM = {'episodes': 82, 'dark': 33}   # movement with weight (george, 1 Jan 2027)
 FROM = {'episodes': 65, 'dark': 31}
 STUDIO_FROM = {'episodes': 70, 'dark': 31}   # studio finish on every new Short (george, 29 Dec 2026); 065 and 069 were already being built
+SPORT_FROM = 85   # World of How leans into sport: subject and story_kind recorded (george, 2 Jan 2027)
 THUMB_FROM = {'episodes': 78, 'dark': 32}   # a clean still as the thumbnail (30 Dec 2026)
 MONTHS = 'january|february|march|april|june|july|august|september|october|november|december'
 YEAR = r'\b(?:(?:sixteen|seventeen|eighteen|nineteen) (?:hundred|oh|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b|twenty (?:oh|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b|two thousand (?:and )?\w+)'
@@ -103,6 +104,20 @@ def script_problems(s, dark=False):
     return out
 
 
+STEP_BACK = re.compile(r'\b(?:(?:minutes|hours|days|weeks|months|years|laps) (?:earlier|ago|before)|(?:started|began) \w+ \w+ ago|it all (?:started|began))\b', re.I)
+
+
+def subject_problems(s):
+    """[(level, text)]: World of How records what kind of story it is, so sport can be judged against the rest"""
+    v = (s.get('experiment') or {}).get('vars') or {}; out = []
+    for k, arms in (('subject', ('sport', 'other')), ('story_kind', ('odd_habit', 'true_story'))):
+        if v.get(k) not in arms: out.append(('FAIL', f'experiment.vars.{k} must be {" or ".join(arms)} (RULEBOOK.md section 9)'))
+    told = [ln['text'] for b in s.get('beats', []) for ln in b.get('lines', []) if (ln.get('text') or '').strip()]
+    back = next((t for t in told[1:8] if STEP_BACK.search(t) or DATE.search(t)), None)
+    if v.get('subject') == 'sport' and back: out.append(('WARN', f'the story steps back in time after the opening; go forwards only (RULEBOOK.md section 9): "{back}"'))
+    return out
+
+
 def code_of(path):
     """source without Python or JavaScript comment text (enough to ignore "never use 160423" notes)"""
     t = path.read_text(errors='ignore')
@@ -138,6 +153,7 @@ def notes_problems(ep, s, text, dark=False):
     """[(level, text)] for the upload note that goes to george with the file"""
     out = []; ep = Path(ep); src = '\n'.join(f.read_text(errors='ignore') for f in [*ep.glob('*.html'), *ep.glob('*.js')])
     if not re.search(r'\bSources?:', text): out.append(('FAIL', 'the description has no "Sources:" line'))
+    if ((s.get('experiment') or {}).get('vars') or {}).get('story_truth') == 'made_up_match' and not re.search(r'made.up|fictional', text, re.I): out.append(('FAIL', 'the match is made up: say so in the description (RULEBOOK.md section 9)'))
     speaks = any(ln.get('speaker') not in (None, 'narrator') for b in s.get('beats', []) for ln in b.get('lines', []))
     if speaks and not re.search(r'dramati[sz]ed|paraphras|not (?:real|exact) quot', text, re.I): out.append(('FAIL', 'characters speak: say in the description that their lines are dramatised, not real quotes'))
     if 'people3d.js' in src and not re.search(r"accurate likeness", text, re.I): out.append(('FAIL', '3D people: the description needs the "aren\'t accurate likenesses" line (RULEBOOK.md)'))
@@ -161,6 +177,7 @@ def check(ep, notes=None, files=True):
     if not w or not f.exists(): return None
     s = json.loads(f.read_text()); dark = w[0] == 'dark'
     out = script_problems(s, dark) + (file_problems(ep, s) if files else [])
+    if not dark and s.get('channel') == 'world_of_how' and w[1] >= SPORT_FROM: out += subject_problems(s)
     if notes: out += notes_problems(ep, s, Path(notes).read_text(), dark)
     return out if enforced(ep) else [('WARN', t) for _, t in out]
 
