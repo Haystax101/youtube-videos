@@ -107,6 +107,10 @@ From 28 of the biggest and 30 of the weakest Shorts on four channels (28 Dec), p
 - **Not too bright** *(check)*: no shot lit so brightly that it looks faded (george, 1 Jan 2027, on 074's college and pitch shots: "too
   bright makes stuff look faded"). Keep real darks in every frame and strong colour; tame white walls, skies and glowing boards. `tools/check_bright.py`
   (run by qa.py) FAILs from episodes/082, WARNs before.
+- **Everything has weight, on every channel** (george, 1 Jan 2027, on the chest clip `cartoon-cast-studio/weight-timing-before-after.mp4`: "that's way better. let's set this
+  quality of heavy animation as standard from now on") *(check: FAIL from `episodes/082` and `episodes/dark/033`)*. People wind up before a big move and settle after it, never ease to a
+  dead stop. Loads strain before they lift, lag behind the body and swing. Planted feet stay put. Dropped things fall with gravity. A hit gets a short frozen beat, then the reaction.
+  Head, body and arms never all start and stop together. How: `weight.js`, "Movement with weight" in `prototypes/ricks-look/README.md`. 3D people follow the same rule, by eye.
 - **Faces:** pearly, taking the scene's colour, never dazzling, never blurred. Hats over hair. Masks, glasses and helmets are fitted with `fit.js`, never by hand.
 - **World of How uses the stick-figure cast only** (sticky.js, flat cast) *(check)*. Never realistic 3D people (people3d.js) on World of How. george,
   1 Jan 2027: "it's meant to be stick figures, not realistic 3D characters, we keep making this error. If we're having good success with the stick
