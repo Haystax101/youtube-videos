@@ -235,7 +235,7 @@ const OPENP = HW(TB_.x + 0.05, 0.762, TB_.z - 0.22);
 { const t0 = Thow - 0.06, t1 = TObree - 0.05, PG = OPENP.clone().add(V(0.13, 0, 0)), L = [PG.x - HALL.position.x, 0.77, PG.z];
   shot(t0, 'in', camT(t0, (t) => { const k = clamp((t - t0 + 0.2) / (t1 - t0 + 0.4)); return { p: HW(L[0] + lerp(0.12, 0.08, k), lerp(1.42, 1.22, k), L[2] + lerp(0.32, 0.22, k)), l: HW(L[0] + lerp(0.0, 0.0, k), 0.77, L[2] - lerp(0.0, 0.02, k)) }; }, 'insert'),
     (u, t) => { Y_(OPEN, OPENP, 0, 0, 0); const q = pop(Tsit, t, 0.2) * (1 + 0.04 * Math.sin(t * 6)); showSpr(Q1, PG.clone().add(V(0.05, 0.1, 0.07)), q * 0.15); },
-    O({ place: 'b_hall', focusOn: null, dofType: 'insert', crowd: { cheer: 0.05 } })); }
+    O({ place: 'b_hall', focusOn: null, dofType: 'insert', crowd: { cheer: 0.05 }, expMul: 0.5 })); }   // expMul: the white rule page read washed out (check_bright)
 // B5b: the hero by the track, hands on hips: a shrug and a grin on 'why not'
 { const t0 = TObree - 0.05, t1 = T12;
   shot(t0, 'in', camT(t0, (t) => arcC(HW, t, t0 - 0.2, t1 + 0.2, [HM.wait.x, 1.35, HM.wait.z], [HM.wait.x + 1.4, 1.5, HM.wait.z + 2.4], 0.4, 0.28), 'ms'),
@@ -257,12 +257,12 @@ const tentProps = (t) => { Y_(TOAST, TOASTP, 0, 0, 0); TOAST.userData.set({ pop:
 { const t0 = T12, t1 = Tcake - 0.1;
   shot(t0, 'in', camT(t0, (t) => arcC(TW, t, t0 - 0.2, t1 + 0.2, [TM.bench.x - 0.05, 1.25, TM.bench.z - 0.5], [TM.bench.x - 1.0, 1.7, TM.bench.z + 2.0], -0.36, 0.22), 'fs'),
     (u, t) => { tentProps(t); bakerAct(t, [[0, 'happy'], [Tbaking, 'grin']], { look: 0.6 }); },
-    O({ place: 'b_tent', xf: true, focusOn: BAKER, dofType: 'fs' })); }
+    O({ place: 'b_tent', xf: true, focusOn: BAKER, dofType: 'fs', expMul: 0.48 })); }   // expMul: the pale tent read washed out (check_bright)
 // B6b: closer: the toaster pops, a cake rises out of the slot on 'toaster' and she lifts it up, proud
 { const t0 = Tcake - 0.1, t1 = Tjudges - 0.15;
   shot(t0, 'in', camT(t0, (t) => arcC(TW, t, t0 - 0.2, t1 + 0.2, [TM.bench.x + 0.15, 1.2, TM.bench.z - 0.3], [TM.bench.x - 0.55, 1.45, TM.bench.z + 1.75], -0.32, 0.25), 'ms'),
     (u, t) => { tentProps(t); bakerAct(t, [[0, 'focus'], [Tpop, 'surprised'], [Tlift0 + 0.1, 'laugh']], { look: lerp(0.25, 0.75, smooth(Tlift0, Tlift1, t)) }); },
-    O({ place: 'b_tent', focusOn: BAKER }));
+    O({ place: 'b_tent', focusOn: BAKER, expMul: 0.48 }));   // expMul: washed out (check_bright)
   fx(Tpop + 0.05, 'steam', () => TOASTP.clone().add(V(0, 0.3, 0)), 0.5); fx(Tlift1, 'sparkle', () => COOK.clone().add(V(0.12, 1.45, 0.42)), 0.5); }
 // B6c: the judges gasp; the standing judge slams BANNED onto the toaster-cake card on 'banning'
 const JS = TM.jstand.clone().add(TENT.position), JSY = Math.PI, JT = TM.judges, PHKP = TW(JT.x + 0.32, 0.762, JT.z + 0.1), T2P = TW(JT.x - 0.05, 0.76, JT.z + 0.05);

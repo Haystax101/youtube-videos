@@ -213,7 +213,7 @@ const CALW = CAL.position.clone().add(CLUB.position);
         let best = -1; for (let n = j; n < 8; n += 4) { const T = Tc0 + (n + 1) * FLIP; if (t >= T - 0.02 && t < T + 0.75) best = n; } pg.visible = best >= 0; if (best < 0) return;
         const T = Tc0 + (best + 1) * FLIP, k = clamp((t - T) / 0.75); pg.children[0].material.map = CAL.userData.pageTex(2010 + best); pg.children[0].material.needsUpdate = true;
         const side = (best % 2 ? 1 : -1) * (0.4 + 0.15 * (best % 3)); pg.position.copy(CALW).add(V(side * k * 1.4, 0.35 * Math.sin(k * 2.2) - 0.6 * k * k, 0.06 + 0.9 * k)); pg.rotation.set(-0.6 * k - 0.2, side * 2.5 * k, side * 1.6 * k); pg.scale.setScalar(1); }); },
-    O({ place: 'b_club', dofType: 'ms', focusOn: null })); }
+    O({ place: 'b_club', dofType: 'ms', focusOn: null, expMul: 0.6 })); }   // expMul: the white calendar pages read blown out (check_bright)
 // B4c: the official by the TV (the 2018 marathon, 26-24, still going): he puts the book down on 'finally' and shrugs on 'gave in'
 const TVP = KW(1.55, 0.89, -2.3), OFP2 = KW(0.6, 0, -1.8), OFY2 = 0.35;   // flat cast: backed up to the sideboard so the book goes down at his side
 const tvPaint = (t) => TV.userData.paint('m' + Math.floor(t * 8), (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2a6a3a'); g.addColorStop(1, '#4fae46'); x.fillStyle = g; x.fillRect(0, 0, w, h);

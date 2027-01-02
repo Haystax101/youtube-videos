@@ -198,7 +198,7 @@ const leftRest = () => BKP.clone().add(V(-0.3, 0.06, 0.06));
     (u, t) => { let hand; if (t < tf) { bookAct(1); const run = smooth(t0 + 0.05, tf - 0.25, t), finger = BOOK.localToWorld(V(PW_ * 0.55, 0.07, lerp(-0.1, 0.11, run))); hand = finger.lerp(edgeW(0), smooth(tf - 0.25, tf, t)); }
       else { const q = flipAt(t, tf - 0.72 * 0.35, 0.72); bookAct(1 + q.flip); hand = q.turning ? edgeW(q.f) : edgeW(1).lerp(edgeW(0), q.hand).add(V(0, 0.05 * Math.sin(PI * q.hand), 0)); }
       invAAct(t, { hl: hand, hr: leftRest(), ex: [[0, 'focus']], headX: 0.35 }); invBAct(t, { look: 0.1 }); },
-    O({ place: 'b_office', focusOn: null, dofType: 'insert' })); }
+    O({ place: 'b_office', focusOn: null, dofType: 'insert', expMul: 0.7 })); }   // expMul: the white binder pages blew out (check_bright)
 // B4c: he straightens up and shrugs; B shakes his head ('nothing illegal')
 { const t0 = TSo - 0.15, t1 = Tand10 - 0.05, L = [-0.2, 1.4, -1.4];
   shot(t0, 'in', camT(t0, (t) => arcC(FW, t, t0 - 0.2, t1 + 0.2, L, [0.15, 1.65, 2.0], -0.8, 0.36, { fov: 40 }), 'ms'),
@@ -272,7 +272,7 @@ const officialAct = (t, o = {}) => { P0(OFFICIAL);
 { const t0 = Thit - 0.3, t1 = TAnd12 - 0.08, L = [FM.board.x - 0.45, FM.board.y - 0.45, FM.board.z + 0.3];
   shot(t0, 'in', camT(t0, (t) => arcC(FW, t, t0 - 0.2, t1 + 0.2, L, [L[0] + 1.0, L[1] + 0.05, L[2] + 2.7], -0.3, 0.2, { fov: 40 }), 'ms'),
     (u, t) => { OFF.userData.set({ rule5: smooth(Thit - 0.01, Thit + 0.2, t) }); officialAct(t, { look: 0.45 }); },
-    O({ place: 'b_office', focusOn: OFFICIAL }));
+    O({ place: 'b_office', focusOn: OFFICIAL, expMul: 0.55 }));   // expMul: the white rules board blew out (check_bright)
   fx(Thit + 0.02, 'impact', () => HIT.clone().add(V(0, 0, 0.05)), 0.4); fx(Thit + 0.05, 'dust', () => HIT.clone().add(V(0, -0.05, 0.05)), 0.35); }
 // B6c: the island: Mandel in the lounger, sips his coconut on 'retired', raises it on 'island'
 const CHP = W3(BW, BM.chair.p), CHY = BM.chair.yaw, DRINK = BM.drink;

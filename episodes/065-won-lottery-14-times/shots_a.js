@@ -354,7 +354,7 @@ const writersAt = (t) => deskWorkers.forEach(([hi, si]) => { const c = HELPERS[h
   shot(t0, 'in', (() => { const f = (s) => PATH.camAt(t0 + s); f.sec = true; f.type = 'fs'; return f; })(),
     (u, t) => { props0(); WH.userData.fill(lerp(0.3, 0.55, lin(t0, t1, t))); WH.userData.showCheques(2);
       carry(HELPERS[2], t, [1.6, 0, D_.z + 4.2], [0.6, 0, D_.z - 2.0], t0 - 1.2, BOXES[0]); carry(HELPERS[3], t, [2.4, 0, D_.z + 5.6], [1.2, 0, D_.z - 1.0], t0 - 1.0, BOXES[1]); writersAt(t); },
-    S_('warehouse', { fly: PATH, sunT: t0, dofType: 'ws', dofSeq: [[Tf1, 'fs']], focusOn: HELPERS[2] })); }
+    S_('warehouse', { fly: PATH, sunT: t0, dofType: 'ws', dofSeq: [[Tf1, 'fs']], focusOn: HELPERS[2], expMul: 0.7 })); }   // expMul: the pale warehouse read washed out (check_bright)
 // A5c ('printers' - beat 6): close on a printer pouring fan-fold tickets off the desk, the head shuttling; the helper writing beside it
 { const t0 = B5[2], t1 = B5[3], s = WM.deskTop[7];
   shot(t0, 'in', raw(t0, (t) => arcC(WW, t, t0 - 0.2, t1 + 0.2, [s.x + 0.2, 0.98, s.z - 0.1], [s.x + 1.35, 1.3, s.z + 1.15], 0.45, 0.15, { fov: 40, dof: DOF.insert }), 'insert'),
