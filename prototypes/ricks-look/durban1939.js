@@ -72,7 +72,7 @@ export const HALF = 10.06, BOUND = 62, PAV_X = 70, BAL_Y = 4.2, ROLL_R = 0.62, B
 // ================================================================ MATERIALS ==========================================
 let T0 = null;
 const S = (o) => new T0.MeshStandardMaterial({ roughness: 0.78, ...o });
-function mats(T) { T0 = T; return cache(T, 'mats', () => {
+export function mats(T) { T0 = T; return cache(T, 'mats', () => {
   const tex = (w, h, draw, o = {}) => { const p = K.paint(T, w, h, draw, o); return { map: p.map, normalMap: p.normalMap, normalScale: new T.Vector2(K.NORMAL_SCALE, K.NORMAL_SCALE) }; };
   const boards = (base, seed, o = {}) => tex(512, 512, (x, hx, w, h) => { const r = K.rng(seed); x.fillStyle = base; x.fillRect(0, 0, w, h); K.blotch(x, w, h, r, 60, [sh(base, 0.9), sh(base, 1.07)], 0.06, 0.12, 20, 90);
     const n = o.n ?? 8; for (let i = 0; i <= n; i++) { const v = i * h / n; x.fillStyle = 'rgba(30,20,14,.32)'; x.fillRect(0, v, w, 3); hx.fillStyle = '#404040'; hx.fillRect(0, v, w, 4); }
@@ -131,7 +131,7 @@ function crowdMesh(T, seats) { const M = mats(T), n = seats.length, g = new T.Gr
   g.userData.set(0.4, 'idle', 0, 0); return g; }
 
 // ================================================================ SCOREBOARD =========================================
-function scoreboard(T, k, root) { const M = mats(T), g = k.group(-22, 0, BOARD_Z, 0.3), kk = makeKit(T, g), BW = 14, BH = 8.5, Y0 = 3.2;
+export function scoreboard(T, k, root, at = [-22, BOARD_Z, 0.3, 1]) { const M = mats(T), g = k.group(at[0], 0, at[1], at[2]), kk = makeKit(T, g), BW = 14, BH = 8.5, Y0 = 3.2;
   for (const x of [-6, -2, 2, 6]) kk.box(0.4, Y0 + BH, 0.4, M.woodD, x, (Y0 + BH) / 2, -0.4, { r: 0.03 });
   kk.box(BW + 0.6, BH + 0.6, 0.35, M.black, 0, Y0 + BH / 2, 0, { r: 0.04 }); kk.box(BW + 1.2, 0.5, 0.9, M.woodG, 0, Y0 + BH + 0.5, 0, { r: 0.03 }); kk.box(BW + 1.6, 0.18, 1.3, M.tin, 0, Y0 + BH + 0.85, 0, { r: 0.02 });
   kk.box(BW + 0.8, 0.12, 0.7, M.woodW, 0, Y0 - 0.1, 0.3, { r: 0.02 }); kk.box(BW, 2.8, 0.25, M.woodG, 0, 1.6, -0.1, { r: 0.02 }); kk.box(0.9, 2.0, 0.08, M.woodD, 3, 1.0, 0.05, { r: 0.02 });
@@ -164,7 +164,7 @@ function scoreboard(T, k, root) { const M = mats(T), g = k.group(-22, 0, BOARD_Z
     // flip: the plate turns over about its top edge toward the lens and shows the next number on its back (upright: the back is turned with rotation.x = PI)
     const f = clamp(o.flip ?? 0); const th = Math.PI * sstep(0, 1, f); plate.rotation.x = -th; plate.position.z = 0.22 + 1.9 * Math.sin(th); pb.rotation.set(Math.PI, 0, 0); };
   g.userData.set({ total: 0, wkts: 0, day: 1 });
-  g.updateMatrixWorld(true);
+  g.scale.setScalar(at[3]); g.updateMatrixWorld(true);
   return { g, ladderStep, faceAt: () => face.getWorldPosition(new T.Vector3()), plateAt: () => plate.getWorldPosition(new T.Vector3()), yaw: 0.3 }; }
 
 // ================================================================ STANDS =============================================
@@ -183,12 +183,12 @@ function stand(T, k, M, phi, span, o, seats, signs) { const R0 = o.r0 ?? BOUND +
       q.box(w + 0.02, 0.55, 0.1, o.red ? M.woodG : M.woodW, 0, fy + 0.05, frontD - 0.65, { r: 0.01 }); } }
   if (o.sign) { const a = phi, d = R0 + (o.roof ? 0.1 : -0.12), p = new T.Vector3(Math.sin(a) * d, o.roof ? 0.6 + rows * rise + 2.25 : 0.35, Math.cos(a) * d); signs.push({ text: o.sign, p, yaw: a + Math.PI, w: o.roof ? 6 : 4.2, h: o.roof ? 0.52 : 0.5, y: o.roof ? 0 : 0 }); }
   return g; }
-function paintedSign(T, s) { const tex = canvasTex(T, 1024, Math.round(1024 * s.h / s.w), (x, w, h) => { x.fillStyle = s.bg || '#2f6a4a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#f2e6c8'; x.lineWidth = 8; x.strokeRect(8, 8, w - 16, h - 16);
+export function paintedSign(T, s) { const tex = canvasTex(T, 1024, Math.round(1024 * s.h / s.w), (x, w, h) => { x.fillStyle = s.bg || '#2f6a4a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#f2e6c8'; x.lineWidth = 8; x.strokeRect(8, 8, w - 16, h - 16);
     x.fillStyle = s.fg || '#f6f2e6'; x.textAlign = 'center'; x.textBaseline = 'middle'; fitText(x, s.text, w - 60, Math.round(h * 0.7)); x.fillText(s.text, w / 2, h / 2 + 4); });
   const m = new T.Mesh(new T.PlaneGeometry(s.w, s.h), new T.MeshStandardMaterial({ map: tex, roughness: 0.75 })); m.position.copy(s.p); m.rotation.y = s.yaw; m.translateZ(0.09); m.userData.noCheck = true; return m; }
 
 // ================================================================ PAVILION ===========================================
-function pavilion(T, k, M, signs) { const g = k.group(-PAV_X, 0, 0, Math.PI / 2), q = makeKit(T, g), W_ = 30, D = 11, H1 = BAL_Y - 0.25, H2 = 3.6; g.updateMatrixWorld(true);   // local +z faces the field
+export function pavilion(T, k, M, signs, PX = PAV_X) { const g = k.group(-PX, 0, 0, Math.PI / 2), q = makeKit(T, g), W_ = 30, D = 11, H1 = BAL_Y - 0.25, H2 = 3.6; g.updateMatrixWorld(true);   // local +z faces the field
   q.box(W_, H1, D, M.brick, 0, H1 / 2, -D / 2, { r: 0.03 }); q.box(W_ - 4, H2, D - 1, M.brick, 0, H1 + 0.25 + H2 / 2, -D / 2 - 0.5, { r: 0.03 });
   // ground floor: doors and windows facing the field, steps, a members' enclosure of benches in front
   for (let i = -6; i <= 6; i++) { if (i === 0) { q.box(2.2, 2.7, 0.1, M.woodG, 0, 1.35, 0.03, { r: 0.02 }); continue; } q.box(1.4, 1.7, 0.08, M.glass, i * 2.1, 1.7, 0.02, { r: 0.02 }); q.box(1.6, 0.12, 0.2, M.white, i * 2.1, 0.8, 0.08, { r: 0.01 }); }

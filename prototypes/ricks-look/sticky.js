@@ -88,6 +88,11 @@ function costumeTex(THREE, c) {
   if (collar && !c.neckerchief) { x.fillStyle = collar; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(cx, 6); x.lineTo(cx + s * 62, 0); x.lineTo(cx + s * 50, 64); x.closePath(); x.fill(); ink(4, 0.6); x.stroke(); } }
   if (c.neckerchief) { x.fillStyle = c.neckerchief; x.beginPath(); x.moveTo(cx - 100, 0); x.lineTo(cx + 100, 0); x.lineTo(cx, 130); x.closePath(); x.fill(); ink(4, 0.5); x.stroke(); }
   if (c.cravat) { x.fillStyle = c.cravat; x.beginPath(); x.ellipse(cx, 50, 46, 60, 0, 0, 7); x.fill(); ink(3, 0.35); x.stroke(); x.beginPath(); x.ellipse(cx, 130, 30, 44, 0, 0, 7); x.fill(); x.stroke(); }
+  if (c.knit) { const [a, b] = c.knit;   // cream cable-knit cricket sweater: V neck and hem striped in the team colours
+    x.lineCap = 'round'; for (let u = 96; u < S - 80; u += 42) { for (let v = 0; v < 440; v += 26) { x.strokeStyle = 'rgba(96,74,48,.42)'; x.lineWidth = 5; x.beginPath(); x.moveTo(u - 9, v); x.quadraticCurveTo(u + 12, v + 8, u + 9, v + 24); x.stroke(); x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = 3; x.beginPath(); x.moveTo(u - 5, v - 2); x.quadraticCurveTo(u + 15, v + 7, u + 13, v + 20); x.stroke(); } x.fillStyle = 'rgba(96,74,48,.20)'; x.fillRect(u + 20, 0, 4, 440); }
+    for (let u = 0; u < S; u += 11) { x.fillStyle = 'rgba(96,74,48,.25)'; x.fillRect(u, 446, 4, 66); } x.fillStyle = a; x.fillRect(0, 404, S, 17); x.fillStyle = b; x.fillRect(0, 425, S, 13); ink(3, 0.45); x.strokeRect(-4, 402, S + 8, 38);
+    const vee = (w, col, d) => { x.strokeStyle = col; x.lineWidth = w; x.lineJoin = 'miter'; x.beginPath(); x.moveTo(cx - 92 - d, -10); x.lineTo(cx, 168 + d * 1.5); x.lineTo(cx + 92 + d, -10); x.stroke(); }; x.fillStyle = '#fbf8f0'; x.beginPath(); x.moveTo(cx - 92, -10); x.lineTo(cx, 168); x.lineTo(cx + 92, -10); x.fill(); vee(46, INK, 16); vee(38, a, 16); vee(13, b, 20); vee(5, INK, -4);
+    x.fillStyle = '#f2ecdf'; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(cx, 30); x.lineTo(cx + s * 78, -6); x.lineTo(cx + s * 58, 86); x.closePath(); x.fill(); ink(6, 0.9); x.stroke(); } }
   // soft hem shadow
   const gr = x.createLinearGradient(0, S - 60, 0, S); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.22)'); x.fillStyle = gr; x.fillRect(0, S - 60, S, 60);
   // painted edge shading (drawn figures): the visible front spans u 0.28-0.72; a soft dark band down the right edge,
@@ -461,7 +466,7 @@ export function makeSticky(THREE, spec = {}) {
     g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.55, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); G.shadowTex = new THREE.CanvasTexture(c); }
   const footShadow = () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.2), new THREE.MeshBasicMaterial({ map: G.shadowTex, color: '#1a1420', transparent: true, opacity: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
     m.rotation.x = -Math.PI / 2; m.renderOrder = 1; m.userData.noCheck = m.userData.noDepth = m.userData.noInk = true; root.add(m); return m; };
-  const legs = [-1, 1].map((s) => ({ s, hip: new THREE.Vector3(s * (0.058 + (BW / tw - 0.135) * 0.16) * tw, HIP + 0.04, 0), tube: tube(0.0085 * LR, 0.0078 * LR, legM),
+  const legs = [-1, 1].map((s) => ({ s, hip: new THREE.Vector3(s * (0.058 + (BW / tw - 0.135) * 0.16) * tw, HIP + 0.04, 0), tube: spec.trousers ? tube(spec.trousers.r0 ?? 0.06, spec.trousers.r1 ?? 0.05, twoTone({ color: new THREE.Color(spec.trousers.c) }), INKM) : tube(0.0085 * LR, 0.0078 * LR, legM),
     boot: spec.boots ? tube(0.0135 * Math.sqrt(LR), 0.012 * Math.sqrt(LR), shoeM, INKM) : null,
     shoe: inked(add(new THREE.Mesh(shoeG, shoeM), 0, 0, 0)), shadow: footShadow() }));
   const sleeveM = spec.sleeve ? cloth(THREE, spec.sleeve) : null;
@@ -471,7 +476,7 @@ export function makeSticky(THREE, spec = {}) {
     const c = new THREE.Color().setRGB(d[0] / 255, d[1] / 255, d[2] / 255, THREE.SRGBColorSpace); return new THREE.MeshToonMaterial({ color: c.clone().multiplyScalar(0.35), emissive: c.clone().multiplyScalar(0.95), gradientMap: step2 }); };
   const capG = new THREE.SphereGeometry(0.028, 14, 10).scale(1.0, 0.9, 0.6);
   const arms = {}; for (const s of ['l', 'r']) { const sg = s === 'l' ? -1 : 1;
-    const tb = tube(0.0068 * LR, 0.0064 * LR, legM), sl = sleeveM ? tube(0.02, 0.017, sleeveM, INKM) : null;
+    const tb = tube(0.0068 * LR, 0.0064 * LR, legM), sl = sleeveM ? tube(spec.sleeveR ?? 0.02, (spec.sleeveR ?? 0.02) * 0.85, spec.trousers ? twoTone({ color: new THREE.Color(spec.sleeve) }) : sleeveM, INKM) : null;
     const hand = inked(add(new THREE.Mesh(handG, legM), 0, 0, 0), limbInk); const grip = new THREE.Group(); hand.add(grip);
     const shY = HIP + 0.85 * (TOP - HIP), sh = new THREE.Vector3(sg * (torsoR(shY) - 0.01), shY, 0);
     const cap = inked(add(new THREE.Mesh(capG, capMat(sg > 0 ? 0.75 : 0.25)), sh.x + sg * 0.004, sh.y, 0));   // a small rounded shoulder cap so the arm joins the jacket on purpose
@@ -530,7 +535,7 @@ export function makeSticky(THREE, spec = {}) {
   const armOut = BW - 0.135 * tw;   // the wider torso pushes side-held hands out by the same amount
   function arm(s, hand, pole = [0, -0.6, -0.6]) { const A = arms[s]; T3.set(hand[0] * 0.8 + Math.sign(hand[0]) * armOut * Math.min(1, Math.abs(hand[0]) / 0.2), handY(hand[1]), hand[2] * FZ); P3.set(pole[0] + A.sg * 0.45, pole[1], pole[2]).normalize();
     const end = ik2(THREE, A.sh, T3, UP, LO, P3, mid); E3.copy(end); M2.copy(mid);
-    A.tube.userData.tube.update(A.sh, M2, E3); if (A.sleeve) A.sleeve.userData.tube.update(A.sh, M2, E3, 0, 0.45); A.hand.position.copy(E3);
+    A.tube.userData.tube.update(A.sh, M2, E3); if (A.sleeve) A.sleeve.userData.tube.update(A.sh, M2, E3, 0, spec.sleeveTo ?? 0.45); A.hand.position.copy(E3);
     tmp.subVectors(E3, M2); A.hand.rotation.z = Math.atan2(tmp.x, -tmp.y) * 0.8; }
   let lastFace = '', fCur = null, fFrom = null, fT0 = 0, fLastT = null, autoTurn = 0, turnDone = NaN;
   let talkSrc = null, oneLevel = null, lvlSet = false, lastTintKey = '';

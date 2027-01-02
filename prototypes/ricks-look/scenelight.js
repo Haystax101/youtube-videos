@@ -42,7 +42,7 @@ export function sceneLight(THREE, c, { width = 0.012, taper = false } = {}) {
     diffuseColor.rgb *= mix(vec3(1.0), uAmb, clamp(f * uForm, 0.0, 1.0)); }\n#include <alphatest_fragment>`); };
     mt.customProgramCacheKey = () => 'sceneLitHead'; mt.needsUpdate = true; }
   // --- 3. near and far limbs
-  const legM = c.legs[0].tube.material; const tone = (k, mix) => { const m = legM.clone(); m.onBeforeCompile = legM.onBeforeCompile; m.customProgramCacheKey = legM.customProgramCacheKey; m.color.multiplyScalar(k).lerp(new THREE.Color('#8a86a8'), mix); return m; };
+  const legM = c.spec?.trousers ? c.arms.l.tube.material : c.legs[0].tube.material; const tone = (k, mix) => { const m = legM.clone(); m.onBeforeCompile = legM.onBeforeCompile; m.customProgramCacheKey = legM.customProgramCacheKey; m.color.multiplyScalar(k).lerp(new THREE.Color('#8a86a8'), mix); return m; };
   const near = tone(0.62, 0), far = tone(1.08, 0.3);
   const q = new THREE.Quaternion(), v = new THREE.Vector3(), col = new THREE.Color(), A0 = { dir: new THREE.Vector3(0.6, 0.6, 0.5), tint: [1, 1, 1], amb: '#a8a4c8', rim: '#ffffff', rimK: 1, side: 0.2, top: 0.12, form: 0.75, lit: [1.5, 1.42, 1.3], shade: [0.62, 0.55, 0.8], shadow: true };
   return { on(v) { rims.forEach(h => (h.visible = v)); },
@@ -50,7 +50,7 @@ export function sceneLight(THREE, c, { width = 0.012, taper = false } = {}) {
       c.TTU.uLit.value.setRGB(...L.lit); c.TTU.uShade.value.setRGB(...L.shade); U.uDir.value.copy(L.dir).normalize(); col.set(L.rim); U.uRim.value.copy(col); U.uK.value = L.rimK; FU.uForm.value = L.form; FU.uAmb.value.set(L.amb);
       c.head.getWorldQuaternion(q).invert(); v.copy(L.dir).normalize().applyQuaternion(q); const l = Math.hypot(v.x, v.y) || 1; FU.uSD.value.set(v.x / l, v.y / l);
       const farS = Math.sin(c.turn ?? 0) >= 0 ? 'l' : 'r', fl = L.far ?? farS;   // which side is further from the camera
-      c.legs.forEach(g => { const f = (g.s < 0 ? 'l' : 'r') === fl; g.tube.material = f ? far : near; }); for (const s of ['l', 'r']) { c.arms[s].tube.material = c.arms[s].hand.material = s === fl ? far : near; } } };
+      if (!c.spec?.trousers) c.legs.forEach(g => { const f = (g.s < 0 ? 'l' : 'r') === fl; g.tube.material = f ? far : near; }); for (const s of ['l', 'r']) { c.arms[s].tube.material = c.arms[s].hand.material = s === fl ? far : near; } } };
 }
 // How each kind of light falls on a character: tint of the whites, colour of the shadow side, bright edge, lit and shaded body.
 export const LIGHTS = {

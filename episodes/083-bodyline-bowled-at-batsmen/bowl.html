@@ -33,6 +33,7 @@ import * as K from '../../prototypes/ricks-look/kit.js';
 import * as CAM from '../../prototypes/ricks-look/cam.js';
 import { makeFX } from '../../prototypes/ricks-look/fx.js';
 import { FullScreenQuad, Pass } from 'three/addons/postprocessing/Pass.js';
+import { makeImpact } from '../../prototypes/ricks-look/impact.js';
 import { makeStudio } from '../../prototypes/ricks-look/studio.js';
 import { drawRichFace } from '../../prototypes/ricks-look/face2.js';
 import { castLight } from '../../prototypes/ricks-look/scenelight.js';
@@ -55,7 +56,7 @@ const D2R = Math.PI / 180, RY = (d) => d * D2R;
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 6000);
 const L = makeLook(THREE, { canvas: document.getElementById('gl'), W, H, scene, cam, addons: { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass }, exposure: 1.0, sat: 1.08, warm: 0.0, bloom: 0.32, srgb: true, ink: true, lens: true, grade: window.GRADE ?? 'neutral' });
-const renderer = L.renderer; L.bloomPass.threshold = 0.96; L.bloomPass.strength = 0.28;
+const renderer = L.renderer; L.bloomPass.threshold = 1.7; L.bloomPass.strength = 0.10;
 const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a6a4a', 0.9); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#ffe3b8', 3.2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025;
 { const sc = sun.shadow.camera; sc.left = sc.bottom = -12; sc.right = sc.top = 12; sc.near = 1; sc.far = 200; } scene.add(sun, sun.target);
@@ -120,6 +121,7 @@ function place(c, p, ry = 0, pose = 'idle', expr = 'neutral', t = 0, o = {}) { c
 function walkTo(c, a, b, u, u0, u1, ry, pose, expr, t, o = {}) { c.walkTo(cam, a, b, u, u0, u1, ry, pose, expr, t, o); }
 const S = [];
 const shot = (t, env, camf, act, o = {}) => S.push({ t, env, camf, act, ...o });
+const DOFK = 0.22;   // the background stays readable, like the top Shorts: a hint of lens blur, never mush
 const HEADUP = -0.08 * 16 / 9;
 const hold = (t0, base, bursts = [], o = {}) => { const type = o.type || CAM.autoType(base.w);
   const f = CAM.camPath(THREE, frame, [{ oy: type === 'cu' || type === 'ms' ? HEADUP : 0, ...base }, ...bursts], { push: o.push ?? 0.0018, zin: o.zin || 0, t0 });
@@ -128,6 +130,7 @@ function fromCam(g, c, fov = 40, wMul = 1) { const p = wp(g, c.p), l = wp(g, c.l
   return { tg: l, w: 2 * D * Math.tan(hf / 2) * wMul, yaw: Math.atan2(d.x, d.z) / D2R, elev: Math.asin(d.y / D) / D2R, fov }; }
 const B2 = 2 / 30;
 const FX = makeFX(THREE, scene);
+const IM = makeImpact(THREE, scene);
 const FXL = [];   // fx belong to the shot pushed just before them; re-indexed after the sort
 const fx = (T, type, atf, size = 1) => { if ((type === 'dust' || type === 'sparkle') && size < 0.46) return;   // small puffs only add clutter (10-20 effects a minute)
   const e = { T, type, at: atf, size, shot: S.length - 1 }; FX.add(e); FXL.push([FX.events.at(-1), S.at(-1)]); };
@@ -147,7 +150,7 @@ const X = window.X_ = { makeEnv, A, MOUTH, ENV, STRIKES, flashAt, LOOK, chipFn: 
   addSet(name, g) { g.userData.mirror ??= []; g.userData.marks ??= {}; g.position.set(SETX, 0, 0); SETX += 4000; SETS[name] = g; scene.add(g); g.updateMatrixWorld(true); return g; },
   addCast(c) { inkClass(c.root, 'occluder'); scene.add(c.root); c.root.visible = false; CAST.push(c); return c; },
   addBeast(b) { b.traverse(o => (o.userData.noCheck = true)); scene.add(b); b.visible = false; BEASTS.push(b); return b; },
-  RICH: drawRichFace, touching: [], touch(...cs) { X.touching.push(cs.flat().filter(Boolean)); },
+  RICH: drawRichFace, im: (type, T, at, o = {}) => IM.add({ type, T, at, shot: S.at(-1), ...o }), trail: (o) => IM.trail({ shot: S.at(-1), ...o }), touching: [], touch(...cs) { X.touching.push(cs.flat().filter(Boolean)); },
   addProp(o) { scene.add(o); o.visible = false; PROPS.push(o); return o; } };
 for (const m of ['./shots_a.js', './shots_b.js']) { let mod = null; if (m === './shots_b.js' && window.SKIP_B) continue; try { mod = await import(m + '?v=' + Date.now()); } catch (e) { if (m === './shots_a.js' || !/Failed to fetch|404|Importing a module script failed/i.test(e.message)) throw e; console.error('skipping', m, e.message); }
   if (mod) await mod.build(X); }
@@ -215,10 +218,11 @@ function renderShot(si, t) {
   cam.updateMatrixWorld(true); (G.userData.wind || []).forEach((f, i) => f(t, i === 2 ? Q.mist : s.wind ?? 1)); if (G.userData.update) G.userData.update(t, s);   // after the camera is set: sets that cull by camera distance must see THIS frame's camera (frames render out of order)
   s.act(un, t); for (const f of (X.afterAct || [])) f(t, s);
   const { flash } = FX.update(t, si) || { flash: 0 };
+  IM.update(t, s, cam);
   L.whip(0, 0);
   const fwd = cam.getWorldDirection(V(0, 0, 0)), who = s.focusOn, eye = who && who.root.visible ? who.head.getWorldPosition(V(0, 0, 0)) : c.l;
   let dofT = s.dofType; if (s.dofSeq) for (const [tt, ty] of s.dofSeq) if (t >= tt) dofT = ty;
-  CAM.dofCall(L, Math.max(0.3, eye.clone().sub(cam.position).dot(fwd)), CAM.DOFPX[dofT] ?? 0, 0);
+  CAM.dofCall(L, Math.max(0.3, eye.clone().sub(cam.position).dot(fwd)), (CAM.DOFPX[dofT] ?? 0) * (s.dofK ?? DOFK), 0);
   const inside = G.userData.indoors; SKY.position.copy(cam.position); CLOUDS.position.set(cam.position.x * 0.9, s.cloudY ?? 0, cam.position.z * 0.9); SKY.visible = !inside; CLOUDS.visible = !inside && !s.noClouds; scene.background = inside ? (G.userData.bg || NAVY_BG) : null;
   const half = s.half || Math.min(14, Math.max(2.6, (c.w || 3) * 1.35)), TP = { shadow: { half, bias: -0.0003, normalBias: 0.02 } }; TONE.applyShadow(sun, TP, half); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.02;
   const dir = (s.sunDir || Q.dir).clone(); if (s.sunSide) dir.x = Math.abs(dir.x) * s.sunSide; const f = snapFocus(c.l.clone(), dir, half); sun.target.position.copy(f); sun.position.copy(f).addScaledVector(dir, inside ? 7 : 60); sun.color.set('#ffffff'); sun.intensity = 1.0;
@@ -256,9 +260,10 @@ if (HEADBACK.length !== CAST.length) throw new Error('head back cards ' + HEADBA
 // ---------- studio finish ----------
 const FLC = new THREE.Color('#e8f0ff'); let cur_ = null;
 const ST = await makeStudio(THREE, { L, scene, cam, sun, Pass, FullScreenQuad }), lightCast = castLight(THREE, { width: 0.009, taper: true });
-L.setGrade({ lift: [0.010, 0.006, 0.020], gain: 1.02, gamma: 1.0, satS: 1.0, satM: 1.08, satH: 1.0, tintS: [0.004, -0.002, 0.012], tintH: [0.010, 0.004, -0.010], vig: 0.34 });
+L.setGrade({ lift: [0.004, 0.002, 0.012], gain: 1.0, gamma: 0.97, satS: 1.06, satM: 1.10, satH: 1.02, tintS: [-0.004, 0.0, 0.016], tintH: [0.016, 0.006, -0.014], vig: 0.22 });
 L.ink.set({ strength: 0.42, color: '#1e1824', widthNear: 1.7, widthFar: 1.0 });
 for (const g of Object.values(SETS)) ST.wrap(g, { skip: g.userData.skipTone, classes: g.userData.classes, mirror: g.userData.mirror });
+ST.wrap(IM.group, { cls: 'soil' });
 PROPS.forEach(o => ST.wrap(o, { cls: o.userData.cls || 'paper' })); BEASTS.forEach(o => ST.wrap(o, { cls: 'cloth' }));
 console.error('fx per minute', FX.perMinute(DUR).toFixed(1), 'shots', S.length);
 renderFrame(0); window.READY = true; window.DONE = true;

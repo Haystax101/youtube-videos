@@ -4,6 +4,7 @@
 // through act()/spring(). Sets: durban1939.js kingsmead (the 1933 ground: scoreboard AUSTRALIA v ENGLAND), gridiron1916.js office16
 // (the committee room), props from bodyline1933.js. Shared setup lives on X.P083 for shots_b.js.
 import * as DB from '../../prototypes/ricks-look/durban1939.js';
+import * as OV from '../../prototypes/ricks-look/oval1933.js';
 import * as BL from '../../prototypes/ricks-look/bodyline1933.js';
 import * as G16 from '../../prototypes/ricks-look/gridiron1916.js';
 import { E as WE, track, ring, drag, fall, act, spring, carry, heavy } from '../../prototypes/ricks-look/weight.js';
@@ -26,27 +27,28 @@ const pop = (T0, t, d = 0.22) => { const k = clamp((t - T0) / d); return k <= 0 
 // ---------------------------------------------------------------- light: a hot, clear Australian summer afternoon (not washed out: exp under 0.9)
 const vn = (x, y, z) => V(x, y, z).normalize();
 Object.assign(X.LOOK, {
-  adel: { base: 'day', sky: ['#2a62c0', '#5f98dc', '#b8d2ea', '#f4ecd8'], fog: ['#b8cadc', 150, 1500], exp: 0.86, dir: vn(0.5, 0.66, 0.56), sun: [3.6, 3.1, 2.4], amb: [[0.46, 0.52, 0.72], [0.28, 0.26, 0.2]], haze: 0,
-    cast: { tint: [0.99, 0.93, 0.84], amb: '#9c94c0', rim: '#ffe8b8', lit: [1.42, 1.28, 1.06], shade: [0.52, 0.47, 0.68], side: 0.3, form: 0.95 }, clouds: 'day', dust: 0.2, mist: '#ffffff' },
+  adel: { base: 'day', sky: ['#1f56b0', '#5b93d6', '#bcd3e6', '#f6e6c4'], fog: ['#b4c6d6', 70, 900], exp: 0.80, dir: vn(0.86, 0.50, 0.10), sun: [3.9, 3.15, 2.15], amb: [[0.34, 0.42, 0.66], [0.22, 0.22, 0.17]], haze: 0,
+    cast: { tint: [1.34, 1.27, 1.17], amb: '#b9b4d6', rim: '#ffe9b0', lit: [1.22, 1.11, 0.94], shade: [0.56, 0.55, 0.74], side: 0.16, form: 0.55 }, clouds: 'day', dust: 0.35, mist: '#ffffff' },
   room33: { base: 'day', fog: ['#2e2620', 20, 80], exp: 0.9, dir: vn(0.8, 0.42, 0.25), sun: [3.0, 2.4, 1.7], amb: [[0.30, 0.26, 0.26], [0.18, 0.13, 0.11]], haze: 0.03, windows: [{ c: [4, 1.75, -0.6], u: [0, 0, 1], v: [0, 1, 0], n: [-1, 0, 0], w: 1.6, h: 1.5, col: [1.15, 1.0, 0.78] }], bounce: { p: [-0.5, 0.4, -1], col: [0.5, 0.35, 0.22] },
     cast: { tint: [0.96, 0.86, 0.76], amb: '#8a7298', rim: '#ffd89a', lit: [1.36, 1.12, 0.9], shade: [0.48, 0.4, 0.58], side: 0.32, form: 0.95 }, dust: 0.45 } });
 X.makeEnv && X.makeEnv();
 
 // ---------------------------------------------------------------- sets
-const GROUND = X.SETS.adel33 || X.addSet('adel33', await DB.kingsmead(THREE, { seed: 33 })); GROUND.userData.cam = cam;
+const GROUND = X.SETS.adel33 || X.addSet('adel33', await OV.oval(THREE, { seed: 33 })); GROUND.userData.cam = cam;
 const GU = GROUND.userData, GM = GU.marks, GW = (x, y, z) => wp(GROUND, V(x, y, z)), H = DB.HALF;
 const ROOM = X.SETS.room33 || X.addSet('room33', await G16.office16(X)); const RW = (x, y, z) => wp(ROOM, V(x, y, z)), RM = ROOM.userData.marks;
 P.sets = { GROUND, ROOM }; P.GW = GW; P.RW = RW;
 
 // ---------------------------------------------------------------- cast (flat sticky people, rich faces)
 const mk = (spec, name, kind) => { const c = X.addCast(makeSticky(THREE, { rich: X.RICH, ...spec })); c.qaName = name; if (kind) DB.dress(X, c, kind); return c; };
-const BRAD = mk(BL.ausSpec(0, { seed: 8310, wide: 0.92, hair: '#2a1a12' }), 'bradman', 'bat');
-const WOOD = mk(BL.ausSpec(1, { seed: 8311, wide: 1.08, brows: 'thick', browC: '#2a1a12' }), 'woodfull', 'bat');
-const OLD = mk(BL.ausSpec(2, { seed: 8312, tache: true, tacheC: '#3a2416' }), 'oldfield', 'bat');
-const LAR = mk(BL.larwoodSpec(), 'larwood');
-const JAR = mk(BL.jardineSpec(), 'jardine', 'cap');
-const FE = [0, 1, 2, 3, 4].map(i => mk(BL.engSpec(i), 'eng' + i, 'cap'));
-const KEEP = mk(BL.engSpec(5, { seed: 8330 }), 'keeper', 'keeper');
+const KA = ['#1f5a34', '#d8a62c'], KE = ['#1f2f5a', '#b3262a'], FL_ = BL.flannels;
+const BRAD = mk(FL_(BL.ausSpec(0, { seed: 8310, wide: 0.92, hair: '#2a1a12' }), KA), 'bradman', 'bat');
+const WOOD = mk(FL_(BL.ausSpec(1, { seed: 8311, wide: 1.08, brows: 'thick', browC: '#2a1a12' }), KA), 'woodfull', 'bat');
+const OLD = mk(FL_(BL.ausSpec(2, { seed: 8312, tache: true, tacheC: '#3a2416' }), KA), 'oldfield', 'bat');
+const LAR = mk(FL_(BL.larwoodSpec()), 'larwood');
+const JAR = mk(FL_(BL.jardineSpec(), KE), 'jardine', 'cap');
+const FE = [0, 1, 2, 3, 4].map(i => mk(FL_(BL.engSpec(i), i % 2 ? null : KE), 'eng' + i, 'cap'));
+const KEEP = mk(FL_(BL.engSpec(5, { seed: 8330 }), KE), 'keeper', 'keeper');
 const UMP = mk(DB.umpireSpec(0), 'umpire', 'ump');
 const WARN = mk(BL.managerSpec(), 'manager');
 const FANS = [0, 1, 2].map(i => mk(DB.fanSpec(i, { seed: 8390 + i }), 'fan' + i));
@@ -101,7 +103,7 @@ const bodyHit = (c, b, p, t, T, o = {}) => { const u = t - T, F = 0.5, H_ = heav
   const fwdA = 0.36 * bend, d = V(cam.position.x - p.x, 0, cam.position.z - p.z).normalize(), side = V(-d.z, 0, d.x);
   const chest = p.clone().add(V(0, 1.18 - 0.28 * bend, 0)).addScaledVector(d, 0.2 + 0.2 * bend);
   const exA = [[-99, 'focus'], [T - 0.04, 'shock'], [T + F, 'pain']].concat(o.ex || []);
-  if (t < T + F) { batter(c, b, p, T + 0.0001, exA, { ang: 1.1, lean: 0.1 + 0.05 * shake, dy: -0.05 }); c.face && 0; return chest; }
+  if (t < T + F) { batter(c, b, p, T + Math.min(u, 0.34) + 0.0001, exA, { ang: 1.1, lean: 0.1 + 0.05 * shake, dy: -0.05 }); c.face && 0; return chest; }
   const Lh = chest.clone().addScaledVector(side, -0.08), R = null;
   H_.pose(cam, t, exA, { at: p, ry: 0, dy: -0.12 * bend + 0.02 * shake, fwd: fwdA, lean: 0.08 * Math.sin(q * 2.2) * bend, tilt: -0.1 * bend + 0.05 * Math.sin(q * 3), nod: -0.16 * drag((s) => (s < T + F ? 0 : act(s, T + F + 0.12, 0, 1)), t, 0.1) * (1 - act(t, rec + 0.3, 0, 1, { wind: 0.05, wt: 0.2, go: 0.3, over: 0.2, settle: 0.5 })),
     feet: [p.clone().addScaledVector(side, 0.17), p.clone().addScaledVector(side, -0.17)], hands: [Lh, R], o: { k2cam: 0.7, hr: [0.36, 0.9 - 0.2 * bend, 0.22] } });
