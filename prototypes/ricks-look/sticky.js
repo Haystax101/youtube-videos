@@ -470,7 +470,7 @@ export function makeSticky(THREE, spec = {}) {
     boot: spec.boots ? tube(0.0135 * Math.sqrt(LR), 0.012 * Math.sqrt(LR), shoeM, INKM) : null,
     shoe: inked(add(new THREE.Mesh(shoeG, shoeM), 0, 0, 0)), shadow: footShadow() }));
   const sleeveM = spec.sleeve ? cloth(THREE, spec.sleeve) : null;
-  const handG = LIMBC ? new THREE.SphereGeometry(0.0165, 12, 8).scale(1, 1.08, 0.8) : new THREE.SphereGeometry(0.021, 12, 8).scale(1, 1.18, 0.72);   // Ricks: tiny round hands ~0.06 W
+  const handG = LIMBC ? new THREE.SphereGeometry(0.0165 * (spec.handR || 1), 12, 8).scale(1, 1.08, 0.8) : new THREE.SphereGeometry(0.021, 12, 8).scale(1, 1.18, 0.72);   // Ricks: tiny round hands ~0.06 W
   // shoulder caps take the costume colour right where they sit on the jacket (sampled from the painted texture)
   const capMat = (u) => { const cv = ctex.image, S = cv.width, d = cv.getContext('2d').getImageData(Math.round(u * S), Math.round(S * (1 - (1 + 0.85 * NP) / (NP + 2))), 1, 1).data;
     const c = new THREE.Color().setRGB(d[0] / 255, d[1] / 255, d[2] / 255, THREE.SRGBColorSpace); return new THREE.MeshToonMaterial({ color: c.clone().multiplyScalar(0.35), emissive: c.clone().multiplyScalar(0.95), gradientMap: step2 }); };

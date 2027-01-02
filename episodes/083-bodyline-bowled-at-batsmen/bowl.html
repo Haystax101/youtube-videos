@@ -62,7 +62,7 @@ const sun = new THREE.DirectionalLight('#ffe3b8', 3.2); sun.castShadow = true; s
 { const sc = sun.shadow.camera; sc.left = sc.bottom = -12; sc.right = sc.top = 12; sc.near = 1; sc.far = 200; } scene.add(sun, sun.target);
 const fill = new THREE.DirectionalLight('#9cc0ff', 0.5); fill.position.set(30, 20, 40); scene.add(fill);
 const SKY = K.skyDome(THREE, {}); scene.add(SKY);
-const CLOUDS = K.cloudSky(THREE, { seed: 26 }); scene.add(CLOUDS);
+const CLOUDS = K.cloudSky(THREE, { seed: 26, maxEl: 34, n: [15, 15, 14] }); scene.add(CLOUDS);
 const TN = TONE.makeTone(THREE);
 scene.fog = new THREE.Fog('#d4e2f0', 120, 2600);
 // ---------- the kinds of light. sky (top, mid, horizon, glow), fog, exposure, the sun as studio.js takes it, and how it falls on people ----------

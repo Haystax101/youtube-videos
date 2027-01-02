@@ -27,7 +27,7 @@ const pop = (T0, t, d = 0.22) => { const k = clamp((t - T0) / d); return k <= 0 
 // ---------------------------------------------------------------- light: a hot, clear Australian summer afternoon (not washed out: exp under 0.9)
 const vn = (x, y, z) => V(x, y, z).normalize();
 Object.assign(X.LOOK, {
-  adel: { base: 'day', sky: ['#1f56b0', '#5b93d6', '#bcd3e6', '#f6e6c4'], fog: ['#b4c6d6', 70, 900], exp: 0.80, dir: vn(0.86, 0.50, 0.10), sun: [3.9, 3.15, 2.15], amb: [[0.34, 0.42, 0.66], [0.22, 0.22, 0.17]], haze: 0,
+  adel: { base: 'day', sky: ['#3c7bcf', '#86b6e6', '#d0e0ec', '#fbe9c6'], fog: ['#b4c6d6', 70, 900], exp: 0.80, dir: vn(0.86, 0.50, 0.10), sun: [3.9, 3.15, 2.15], amb: [[0.34, 0.42, 0.66], [0.22, 0.22, 0.17]], haze: 0,
     cast: { tint: [1.34, 1.27, 1.17], amb: '#b9b4d6', rim: '#ffe9b0', lit: [1.22, 1.11, 0.94], shade: [0.56, 0.55, 0.74], side: 0.16, form: 0.55 }, clouds: 'day', dust: 0.35, mist: '#ffffff' },
   room33: { base: 'day', fog: ['#2e2620', 20, 80], exp: 0.9, dir: vn(0.8, 0.42, 0.25), sun: [3.0, 2.4, 1.7], amb: [[0.30, 0.26, 0.26], [0.18, 0.13, 0.11]], haze: 0.03, windows: [{ c: [4, 1.75, -0.6], u: [0, 0, 1], v: [0, 1, 0], n: [-1, 0, 0], w: 1.6, h: 1.5, col: [1.15, 1.0, 0.78] }], bounce: { p: [-0.5, 0.4, -1], col: [0.5, 0.35, 0.22] },
     cast: { tint: [0.96, 0.86, 0.76], amb: '#8a7298', rim: '#ffd89a', lit: [1.36, 1.12, 0.9], shade: [0.48, 0.4, 0.58], side: 0.32, form: 0.95 }, dust: 0.45 } });
@@ -41,13 +41,13 @@ P.sets = { GROUND, ROOM }; P.GW = GW; P.RW = RW;
 
 // ---------------------------------------------------------------- cast (flat sticky people, rich faces)
 const mk = (spec, name, kind) => { const c = X.addCast(makeSticky(THREE, { rich: X.RICH, ...spec })); c.qaName = name; if (kind) DB.dress(X, c, kind); return c; };
-const KA = ['#1f5a34', '#d8a62c'], KE = ['#1f2f5a', '#b3262a'], FL_ = BL.flannels;
+const KA = ['#1f5a34', '#d8a62c'], KE = ['#1f2f5a', '#b3262a'], FL_ = (sp, k) => ({ ...BL.flannels(sp, k), steam: false });
 const BRAD = mk(FL_(BL.ausSpec(0, { seed: 8310, wide: 0.92, hair: '#2a1a12' }), KA), 'bradman', 'bat');
 const WOOD = mk(FL_(BL.ausSpec(1, { seed: 8311, wide: 1.08, brows: 'thick', browC: '#2a1a12' }), KA), 'woodfull', 'bat');
 const OLD = mk(FL_(BL.ausSpec(2, { seed: 8312, tache: true, tacheC: '#3a2416' }), KA), 'oldfield', 'bat');
-const LAR = mk(FL_(BL.larwoodSpec()), 'larwood');
+const LAR = mk(FL_(BL.larwoodSpec({ brows: 'thick', browC: '#8a5a22' }), KE), 'larwood');
 const JAR = mk(FL_(BL.jardineSpec(), KE), 'jardine', 'cap');
-const FE = [0, 1, 2, 3, 4].map(i => mk(FL_(BL.engSpec(i), i % 2 ? null : KE), 'eng' + i, 'cap'));
+const FE = [0, 1, 2, 3, 4].map(i => mk(FL_(BL.engSpec(i), KE), 'eng' + i, 'cap'));
 const KEEP = mk(FL_(BL.engSpec(5, { seed: 8330 }), KE), 'keeper', 'keeper');
 const UMP = mk(DB.umpireSpec(0), 'umpire', 'ump');
 const WARN = mk(BL.managerSpec(), 'manager');
@@ -79,7 +79,7 @@ const stand = (c, p, t, expr, o = {}) => { c.place(cam, p, o.ry ?? facing(p, o.o
 // crouching close fielder (hands on knees), rocking onto the toes as the ball comes
 const CH = new Map(), hvy = (c) => { if (!CH.has(c)) CH.set(c, heavy(THREE, c)); return CH.get(c); };
 const crouch = (c, p, t, expr, o = {}) => { const up = o.up ?? 0, r = 0.5 + 0.5 * Math.sin(t * 1.9 + (o.ph || 0)), ry = o.ry ?? facing(p, o.off ?? 0.2), d = V(Math.sin(ry), 0, Math.cos(ry)), sd = V(d.z, 0, -d.x);
-  hvy(c).pose(cam, t, expr, { at: p, ry, dy: lerp(-0.14, 0, up) + 0.015 * r, fwd: lerp(0.26, 0.04, up) + 0.03 * r, tilt: 0.06 * Math.sin(t * 1.3 + (o.ph || 0)), feet: [p.clone().addScaledVector(sd, 0.2), p.clone().addScaledVector(sd, -0.2)],
+  hvy(c).pose(cam, t, expr, { at: p, ry, dy: lerp(-0.14, 0, up) + 0.015 * r, fwd: lerp(0.26, 0.04, up) + 0.03 * r, tilt: 0.06 * Math.sin(t * 1.3 + (o.ph || 0)), nod: -0.3, feet: [p.clone().addScaledVector(sd, -0.2), p.clone().addScaledVector(sd, 0.2)],
     o: { k2cam: 0.6, hl: [-0.24, lerp(0.7, 1.1, up) + 0.04 * r, 0.32], hr: [0.24, lerp(0.7, 1.1, up) + 0.04 * r, 0.32] } });
   if (o.path) carry(c, t, o.path, { gain: 0.8, z: 0.3 }); if (o.pads) DB.trackPads(c, cam); };
 // run to a spot, then drop into the crouch: the body dips past the crouch and comes back (act), the lean carries on (carry)
@@ -121,8 +121,8 @@ const bowler = (c, t, tRel, o = {}) => { const a = GW(RUNA[0], 0, RUNA[1]), b = 
   if (u < 0) ballIn(c, 'r'); };
 // the ball of one delivery: leaves the bowler's hand at tRel, bounces at bnc (set-local z) and reaches `to` (world) at tHit; after: fn(s) or gravity
 const REL = () => GW(RUNB[0] - 0.1, 2.25, RUNB[1] - 0.7);
-const delivery = (t, tRel, tHit, bz, to, after) => { if (t < tRel) return null; const rel = REL(), bnc = GW(lerp(RUNB[0], to.x - GROUND.position.x, 0.6), 0.04, bz);
-  const d1 = rel.distanceTo(bnc), d2 = bnc.distanceTo(to), tb = tRel + (tHit - tRel) * d1 / (d1 + d2);
+const delivery = (t, tRel, tHit, bz, to, after, tbIn) => { if (t < tRel) return null; const rel = REL(), bnc = GW(lerp(RUNB[0], to.x - GROUND.position.x, 0.6), 0.04, bz);
+  const d1 = rel.distanceTo(bnc), d2 = bnc.distanceTo(to), tb = tbIn ?? tRel + (tHit - tRel) * d1 / (d1 + d2);
   if (t < tb) { const k = (t - tRel) / (tb - tRel); const q = rel.clone().lerp(bnc, k); q.y += 0.25 * Math.sin(k * PI); return q; }
   if (t <= tHit) { const k = (t - tb) / (tHit - tb); const q = bnc.clone().lerp(to, k); q.y += 0.3 * Math.sin(k * PI) * (1 - k); return q; }
   return after ? after(t - tHit) : null; };
@@ -164,37 +164,47 @@ const T = {
 P.T = T;
 
 // ================= BEAT 0: "Try batting when the bowler is aiming at your body, not the stumps. England did it on purpose, for a whole series, just to stop one man."
-// A0a frame 1 (thumbnail 0.55-0.85 s): Bradman at the crease, a short ball already rearing off the pitch; it thuds into his chest at 0.42 s,
-// a frozen beat on his shocked face with the red ball at his ribs, then he doubles over, straightens at 2.2 s, rubs his chest and glares
-// up the pitch; the close fielders flinch. Front three-quarter MS, slow arc, a kick on the hit.
-const HIT0 = 0.42;
-{ const t0 = 0, t1 = T.England0 - 0.1, BP = GM.bat, L0 = [BP.x + 0.05, 1.3, BP.z];
-  const bz = BP.z + 6.2, T0rel = HIT0 - 0.62;
-  shot(t0, 'adel', raw(t0, (t) => arcC(GW, t, t0, t1, L0, [BP.x + 1.3, 1.5, BP.z + 2.95], -0.3, 0.1, { fov: 40, dl: [0, -0.04, 0] }), 'ms'),
-    (u, t) => { const p = BATW();
-      const ch = bodyHit(BRAD, BAT[0], p, t, HIT0, { rec: 2.15, ex: [[2.55, 'angry']] }) || chest(BRAD, p);
-      if (t > 2.6) { BRAD.body.rotation.x += 0.0; }
-      const at = t < HIT0 ? delivery(t, T0rel, HIT0, bz, chest(BRAD, p), null) : t < HIT0 + 0.5 ? chest(BRAD, p).add(V(0.02 * ring(t, HIT0, 6, 0.1), 0, 0)) : dropOff(chest(BRAD, p), V(0.5, 0, 0.6).normalize(), t - HIT0 - 0.5);
-      if (at) ballAt(at, t * 20);
-      keeper(t, { expr: t < HIT0 ? 'focus' : 'shock' });
-      crouch(FE[0], legP(0), t, [[-99, 'focus'], [HIT0 + 0.05, 'surprised'], [HIT0 + 1.2, 'smug']], { ph: 0, up: ease(HIT0, HIT0 + 0.5, t) * 0.6 });
-      crouch(FE[2], legP(2), t, [[-99, 'focus'], [HIT0 + 0.08, 'shock'], [HIT0 + 1.4, 'grin']], { ph: 1.3, up: ease(HIT0 + 0.05, HIT0 + 0.6, t) * 0.5 }); },
-    S_('adel33', { focusOn: BRAD, dofType: 'ms', kicks: [[HIT0, 5]], ...gs({ crowd: 0.6, board: BOARD({ total: 57, wkts: 2, rows: [['BRADMAN', 8]] }) }) }));
-  fx(HIT0 + 0.01, 'impact', () => chest(BRAD, BATW()), 0.55); fx(HIT0 + 0.5, 'dust', () => BATW().add(V(0.3, 0.05, 0.4)), 0.5);
-  GFX.push({ a: T.body0 - 0.1, b: T.England0 - 0.15, draw: (ctx, k) => { const A = pr(chest(BRAD, BATW())); ring2d(ctx, [A[0] - 60, A[1] + 210], 120, 120, k, '#ff4636'); } }); }
-// A0b ('England' - 'one'): high and wide from behind the bowler's end: Larwood walks back to his mark tossing the ball; Jardine waves the
-// fielders across; three of them jog from the off side into the ring round Bradman and crouch; a slow push in
-const ONE = T.one0 - 0.16;
+// A0a (0 - 'bowler', restaged 2 Jan for the cinematic bar): knee-high beside the pitch: the ball tears a lump out of the turf right in front of the
+// lens (0.13 s), rears up and thuds into Bradman's chest (0.42 s): frozen beat on his shocked face while the camera punches in, then he folds.
+// A0a2 ('bowler' - 'body'): Larwood storms straight at the lens from ankle height, studs kicking up turf, and lets go at 1.86 s.
+// A0a3 ('body' - 'England'): the next one, from low by the stumps: bounce, ribs again; the stumps stand untouched.
+const HIT0 = 0.42, BNC0 = 0.13, REL0B = 1.84, HIT0B = 2.34, BNC0B = 2.17;
+const bncAt = (bz, to) => GW(lerp(RUNB[0], to.x - GROUND.position.x, 0.6), 0.03, bz);
+// the bits every ball into the turf and every blow to the body share: clods toward the batter, dust, a streak, thump and sweat
+const ballFx = (c, T0rel, TB_, THIT, bz, toF, o = {}) => { X.im('turf', TB_, () => bncAt(bz, toF()), { dir: V(0, 0, -1), size: o.turf ?? 1.25 }); X.im('thump', THIT, () => toF(), { size: o.thump ?? 0.95 }); X.im('sweat', THIT + 0.02, () => c.head.getWorldPosition(V(0, 0, 0)).add(V(0, 0.1, 0)), { size: 1.1 });
+  X.trail({ a: Math.max(0, T0rel), b: THIT, pos: (t) => delivery(t, T0rel, THIT, bz, toF(), null, TB_), w: 0.05, len: 0.075, col: '#ffe2cf' }); };
+{ const t0 = 0, t1 = 1.16, BP = GM.bat, bz = BP.z + 1.55, T0rel = -0.3, hitP = () => chest(BRAD, BATW());
+  shot(t0, 'adel', raw(t0, (t) => { const k = act(t, HIT0 + 0.02, 0, 1, { wind: 0, wt: 0.02, go: 0.22, over: 0.05, settle: 0.3 }), s = lin(t0, t1, t), dn = ease(HIT0 + 0.62, t1, t);
+      return { p: GW(BP.x + lerp(0.95, 0.72, k) - 0.16 * s, lerp(0.42, 0.98, k), BP.z + lerp(3.25, 2.3, k)), l: GW(BP.x + 0.06, lerp(1.06, 1.38, k) - 0.14 * dn, BP.z), fov: lerp(44, 40, k) }; }, 'ms'),
+    (u, t) => { const p = BATW(); bodyHit(BRAD, BAT[0], p, t, HIT0, { rec: 9, pre: [[-99, 'panic']] }); const ch = hitP();
+      const at = t < HIT0 ? delivery(t, T0rel, HIT0, bz, ch, null, BNC0) : t < HIT0 + 0.4 ? ch.add(V(0.02 * ring(t, HIT0, 6, 0.1), 0, 0)) : dropOff(ch, V(0.5, 0, 0.6).normalize(), t - HIT0 - 0.4); if (at) ballAt(at, t * 30);
+      keeper(t, { expr: t < HIT0 ? 'focus' : 'shock' }); crouch(FE[0], legP(0), t, [[-99, 'focus'], [HIT0 + 0.05, 'surprised']], { ph: 0, up: ease(HIT0, HIT0 + 0.5, t) * 0.6 }); crouch(FE[2], legP(2), t, [[-99, 'focus'], [HIT0 + 0.08, 'shock']], { ph: 1.3, up: ease(HIT0 + 0.05, HIT0 + 0.6, t) * 0.5 }); },
+    S_('adel33', { focusOn: BRAD, dofType: 'ms', kicks: [[BNC0, 2.5], [HIT0, 9]], ...gs({ crowd: 0.7, mood: (t) => (t > HIT0 + 0.1 ? 'shock' : 'idle'), board: BOARD({ total: 57, wkts: 2, rows: [['BRADMAN', 8]] }) }) }));
+  ballFx(BRAD, T0rel, BNC0, HIT0, bz, hitP, { turf: 1.7, thump: 0.72 }); }
+{ const t0 = 1.16, t1 = 2.0;
+  shot(t0, 'adel', raw(t0, (t) => { const k = lin(t0, t1, t); return { p: GW(lerp(0.35, 0.2, k), lerp(0.3, 0.4, k), H - lerp(2.9, 2.75, k)), l: GW(-0.42, lerp(1.25, 1.42, k), H + 0.6), fov: 46, roll: lerp(0.03, -0.03, k) }; }, 'ms'),
+    (u, t) => { bowler(LAR, t, REL0B, { run: 1.3, expr: 'angry' }); const to = GW(0.15, 0.75, H - 3.1), s = (t - REL0B) / 0.15; if (s >= 0) ballAt(REL().lerp(to, Math.min(1.4, s)), t * 40); umpire(t); },
+    S_('adel33', { focusOn: LAR, dofType: 'ms', kicks: [[REL0B - 0.12, 4]], ...gs({ crowd: 0.8, mood: 'cheer', board: BOARD({ total: 57, wkts: 2, rows: [['BRADMAN', 8]] }) }) }));
+  for (const [q, s] of [[1.24, 0.9], [1.42, 1.0], [1.58, 1.1], [REL0B - 0.12, 1.9]]) X.im(s > 1.5 ? 'turf' : 'scuff', q, () => GW(RUNB[0] + (s % 0.2 > 0.05 ? 0.14 : -0.14), 0.02, q < 1.5 ? lerp(RUNA[1], RUNB[1], ease(REL0B - 1.3, REL0B - 0.24, q)) : RUNB[1] - 0.2), { dir: V(0.15, 0, -1), size: s }); }
+{ const t0 = 2.0, t1 = T.England0 - 0.1, BP = GM.bat, bz = BP.z + 1.7, T0rel = REL0B, hitP = () => chest(BRAD, BATW(), 1.06);
+  shot(t0, 'adel', raw(t0, (t) => { const k = ease(HIT0B, HIT0B + 0.3, t), s = lin(t0, t1, t); return { p: GW(BP.x - 1.25 + 0.5 * s, lerp(0.34, 0.5, k), BP.z + lerp(3.3, 2.75, k)), l: GW(BP.x + 0.12, lerp(0.98, 1.02, k), BP.z), fov: 46 }; }, 'ms'),
+    (u, t) => { const p = BATW(); bodyHit(BRAD, BAT[0], p, t, HIT0B, { rec: 3.15, pre: [[-99, 'panic']], ex: [[3.3, 'angry']] }); const ch = hitP();
+      const at = t < HIT0B ? delivery(t, T0rel, HIT0B, bz, ch, null, BNC0B) : t < HIT0B + 0.4 ? ch : dropOff(ch, V(-0.5, 0, 0.6).normalize(), t - HIT0B - 0.4); if (at) ballAt(at, t * 30);
+      keeper(t, { expr: t < HIT0B ? 'focus' : 'shock' }); crouch(FE[0], legP(0), t, [[-99, 'focus'], [HIT0B + 0.3, 'grin']], { ph: 0 }); crouch(FE[2], legP(2), t, [[-99, 'focus'], [HIT0B + 0.3, 'smug']], { ph: 1.3 }); },
+    S_('adel33', { focusOn: BRAD, dofType: 'ms', kicks: [[BNC0B, 2.5], [HIT0B, 9]], ...gs({ crowd: 0.8, mood: (t) => (t > HIT0B + 0.1 ? 'angry' : 'shock'), board: BOARD({ total: 57, wkts: 2, rows: [['BRADMAN', 8]] }) }) }));
+  ballFx(BRAD, T0rel, BNC0B, HIT0B, bz, hitP, { turf: 1.7, thump: 0.9 });
+  GFX.push({ a: T.stumps0 - 0.1, b: t1, draw: (ctx, k) => { const A = pr(GW(0, 0.4, -H)); ring2d(ctx, [A[0], A[1]], 120, 190, k); } }); }
+// A0b ('England' - 'one'): among the ring: Jardine big in the foreground waves his men in; they run across behind him and drop into a crouch round
+// Bradman, who looks from one to the next. The camera starts at knee height by the pitch and cranes up over them
+const ONE = T.one0 - 0.16, RNG = (i) => GW(...[[1.15, 0, -7.9], [1.75, 0, -9.7], [2.15, 0, -8.5], [2.6, 0, -10.8], [0.95, 0, -11.4]][i]), LEGF = (i) => RNG(i).add(V(3.4, 0, 1.2));   // they run in from the deep on the leg side
 { const t0 = T.England0 - 0.1, t1 = ONE;
-  shot(t0, 'adel', raw(t0, (t) => { const k = lin(t0, t1, t); return { p: GW(lerp(-2.2, -1.6, k), lerp(7.4, 6.3, k), lerp(H + 9.5, H + 6.5, k)), l: GW(1.6, 0.6, lerp(-6.5, -7.5, k)), fov: 44 }; }, 'ws'),
-    (u, t) => { const p = BATW(); batter(BRAD, BAT[0], p, t, [[-99, 'worried'], [t0 + 1.4, 'sceptical']]); keeper(t);
-      FE.forEach((c, i) => { const j0 = t0 + 0.2 + i * 0.28, j1 = j0 + 1.5; if (i < 3) runCrouch(c, legP(i, 0.55), legP(i, 1), t, j0, j1, 'focus', { ph: i, ry: PI * 0.3 });
-        else crouch(c, legP(i), t, 'focus', { ph: i }); });
-      const jp = GW(-1.6, 0, -12.2); JAR.place(cam, jp, facing(jp, 0.3), 'point', [[-99, 'stern'], [t0 + 1.6, 'smug']], t, { k2cam: 0.6 }); JAR.body.rotation.y = 0.2 * Math.sin(t * 2.2);
-      const la = GW(-0.6, 0, H - 1), lb = GW(-1.1, 0, H + 6); walk(LAR, la, lb, t, t0 - 0.2, t1 + 0.6, 0, 'focus', { k2cam: 0.3, ry0: 0 }); const hb = LAR.handWorld('r', V(0, 0, 0)); const tossU = ((t - t0) % 0.9) / 0.9; ballAt(hb.clone().add(V(0, 0.05 + 0.55 * Math.sin(tossU * PI), 0)), t * 8);
-      umpire(t, { expr: 'sceptical' }); },
-    S_('adel33', { focusOn: FE[0], dofType: 'ws', ...gs({ crowd: 0.5, board: BOARD({ total: 57, wkts: 2, rows: [['BRADMAN', 8]] }) }) }));
-  GFX.push({ a: t0 + 1.6, b: t1, draw: (ctx, k) => { const A = pr(GW(2.6, 0.4, -9.6)); ring2d(ctx, [A[0], A[1]], 210, 120, k); } }); }
+  shot(t0, 'adel', raw(t0, (t) => { const k = ease(t0, t1, t), q = lin(t0, t1, t); return { p: GW(lerp(-0.6, 0.35, q), lerp(0.55, 1.9, k), lerp(-3.7, -3.3, q)), l: GW(lerp(-0.12, 0.92, k), lerp(1.35, 0.9, k), -9.0), fov: 47 }; }, 'fs'),
+    (u, t) => { const p = BATW(); batter(BRAD, BAT[0], p, t, [[-99, 'worried'], [t0 + 0.9, 'panic'], [t0 + 1.9, 'worried']]); BRAD.head.rotation.y = 0.35 * Math.sin((t - t0) * 2.6); keeper(t);
+      FE.forEach((c, i) => { const j0 = t0 - 0.3 + i * 0.3, j1 = j0 + 1.25; runCrouch(c, LEGF(i), RNG(i), t, j0, j1, i % 2 ? 'scheme' : 'angry', { ph: i, ry: -PI * 0.35, expr2: i % 2 ? 'grin' : 'focus' }); });
+      const jp = GW(-0.92, 0, -7.0), w = act(t, T.England0 + 0.3, 0, 1, { wind: 0.25, wt: 0.25, go: 0.18, over: 0.15, settle: 0.35 }), w2 = act(t, T.England0 + 1.35, 0, 1, { wind: 0.2, wt: 0.25, go: 0.18, over: 0.15, settle: 0.35 });
+      JAR.place(cam, jp, facing(jp, 0.25), 'idle', [[-99, 'stern'], [T.England0 + 0.7, 'smug'], [T.England0 + 1.9, 'scheme']], t, { k2cam: 0.65, hr: [lerp(0.3, 0.62, w) - 0.12 * w2, lerp(0.95, 1.5, w) - 0.22 * w2, lerp(0.15, 0.35, w)], hl: [-0.27, 0.98, 0.14] }); JAR.body.rotation.z = -0.07 * w + 0.05 * w2; JAR.head.rotation.z = 0.05 * Math.sin(t * 2.3); },
+    S_('adel33', { focusOn: JAR, dofType: 'fs', ...gs({ crowd: 0.7, mood: 'angry', board: BOARD({ total: 57, wkts: 2, rows: [['BRADMAN', 8]] }) }) }));
+  for (let i = 0; i < 4; i++) for (let q = 0; q < 4; q++) { const T_ = t0 - 0.1 + i * 0.3 + q * 0.26; if (T_ > t0) X.im('scuff', T_, () => LEGF(i).lerp(RNG(i), lerp(0.4, 0.98, q / 3)), { dir: V(-0.6, 0, -0.1), size: q === 3 ? 1.5 : 0.8 }); } }
 // A0c ('one' - beat 1): snap onto Bradman: he looks round at the ring closing in, taps his bat, gulps
 { const t0 = ONE, t1 = T.b1, BP = GM.bat, L0 = [BP.x + 0.05, 1.5, BP.z];
   shot(t0, 'adel', raw(t0, (t) => snapIn(arcC(GW, t, t0, t1 + 0.6, L0, [BP.x + 0.7, 1.58, BP.z + 2.2], 0.2, 0.05, { fov: 40 }), t, T.one0, 9, 0.14), 'cu'),
@@ -206,17 +216,25 @@ const ONE = T.one0 - 0.16;
 // the members at the pavilion cheer. The camera backs away in front of them, low
 { const t0 = T.b1, t1 = T.And1 - 0.1, G0 = GM.gate;
   const line = [JAR, LAR, FE[0], FE[1], FE[3]], off = [[0, 0], [-1.5, -1.1], [-2.8, 1.0], [-4.1, -0.5], [-5.2, 1.2]];
-  shot(t0, 'adel', raw(t0, (t) => { const k = lin(t0, t1, t), x = G0.x + 12.5 + 2.6 * k; return { p: GW(x, 1.2, G0.z + 1.6), l: GW(x - 6.5, 1.45, G0.z - 0.2), fov: 42 }; }, 'fs'),
-    (u, t) => { line.forEach((c, i) => { const a = GW(G0.x + off[i][0] + 3.0, 0, G0.z + off[i][1]), b = GW(G0.x + off[i][0] + 12, 0, G0.z + off[i][1] * 1.1); walk(c, a, b, t, t0 - 0.35 - i * 0.1, t1 + 1.2, PI / 2, i === 0 ? 'smug' : i === 1 ? 'focus' : 'grin', { k2cam: 0.5, step: 0.9 }); }); },
-    S_('adel33', { focusOn: JAR, dofType: 'fs', xf: true, expMul: 0.72, ...gs({ crowd: 0.8, mood: 'cheer', board: BOARD({ total: 0, wkts: 0, day: 1 }) }) })); }
-// A1b ('And' - beat 2): Bradman drives, cuts and pulls: three big strokes on 'Bradman', 'runs', 'history'; the board's total races up
-{ const t0 = T.And1 - 0.1, t1 = T.b2, BP = GM.bat, L0 = [BP.x - 0.1, 1.25, BP.z - 0.2], HITS = [T.Bradman1 + 0.1, wt(1, 'runs', 0.78) + 0.05, wt(1, 'history', 0.95) - 0.05];
-  const outs = [V(0.6, 0, 0.8), V(-0.9, 0, 0.45), V(0.95, 0, -0.2)].map(v => v.normalize());
-  shot(t0, 'adel', raw(t0, (t) => arcC(GW, t, t0, t1, L0, [BP.x + 1.5, 1.4, BP.z + 3.7], 0.32, 0.1, { fov: 40, dl: [0, 0.2, 0] }), 'ms'),
-    (u, t) => { const p = BATW(); batter(BRAD, BAT[0], p, t, [[-99, 'focus'], [HITS[0] + 0.15, 'grin'], [HITS[1] - 0.5, 'focus'], [HITS[1] + 0.15, 'happy'], [HITS[2] - 0.5, 'focus'], [HITS[2] + 0.15, 'laugh']], { hits: HITS }); keeper(t, { expr: 'worried' });
-      for (let i = 0; i < 3; i++) { const h = HITS[i], hp = p.clone().add(V(0.3, 0.55, 0.45)); const q = delivery(t, h - 0.7, h, GM.bat.z + 7, hp, (s) => { if (s > 1.0) return null; const r = hp.clone().addScaledVector(outs[i], s * 24); r.y += 7 * s - 4.9 * s * s; if (r.y < 0.07) r.y = 0.07; return r; }); if (q) ballAt(q, t * 30); } },
-    S_('adel33', { focusOn: BRAD, dofType: 'ms', ...gs({ crowd: 0.8, mood: (t) => (t > HITS[0] + 0.2 ? 'cheer' : 'idle'), board: BOARD((t) => ({ total: Math.round(lerp(112, 236, lin(t0, t1, t))), wkts: 2, rows: [['BRADMAN', Math.round(lerp(76, 188, lin(t0, t1, t)))]] })) }) }));
-  HITS.forEach(h => fx(h + 0.01, 'impact', () => BATW().add(V(0.3, 0.6, 0.5)), 0.42)); }
+  shot(t0, 'adel', raw(t0, (t) => { const k = lin(t0, t1, t), x = G0.x + 14.6 + 2.9 * k; return { p: GW(x, lerp(0.38, 0.6, k), G0.z + 1.5), l: GW(x - 5.5, lerp(1.62, 1.5, k), G0.z - 0.1), fov: 44 }; }, 'fs'),
+    (u, t) => { line.forEach((c, i) => { const a = GW(G0.x + off[i][0] + 8.2, 0, G0.z + off[i][1]), b = GW(G0.x + off[i][0] + 15.4, 0, G0.z + off[i][1] * 1.1); walk(c, a, b, t, t0 - 0.9 - i * 0.07, t1 + 1.0, PI / 2, i === 0 ? [[-99, 'stern'], [t0 + 1.1, 'smug']] : i === 1 ? 'angry' : 'scheme', { k2cam: 0.5, step: 0.9 }); }); },
+    S_('adel33', { focusOn: JAR, dofType: 'fs', xf: true, sunDir: vn(0.72, 0.5, 0.48), ...gs({ crowd: 0.9, mood: 'angry', board: BOARD({ total: 0, wkts: 0, day: 1 }) }) }));
+  for (let q = 0; q < 5; q++) X.im('scuff', t0 + 0.12 + q * 0.42, () => JAR.root.getWorldPosition(V(0, 0, 0)).add(V(0.1, 0.02, q % 2 ? 0.14 : -0.14)), { dir: V(1, 0, 0), size: 1.1 }); }
+// A1b ('And' - beat 2): Bradman's three big strokes on 'Bradman', 'runs', 'history', a new low camera for each: a drive from the front, a pull
+// struck straight at the lens, a cut he watches all the way with a grin; the crowd roars, the board races
+{ const BP = GM.bat, HITS = [T.Bradman1 + 0.1, wt(1, 'runs', 0.78) + 0.05, wt(1, 'history', 0.95) - 0.05], TA = T.And1 - 0.1, TE = T.b2, CUT = [TA, HITS[0] + 0.42, HITS[1] + 0.36, TE];
+  const outs = [V(0.75, 0.16, 0.66), V(-0.06, 0.1, 1), V(-0.9, 0.2, 0.42)].map(v => v.normalize()), hp0 = () => BATW().add(V(0.3, 0.55, 0.45));
+  const cams = [(t, a, b) => arcC(GW, t, a, b, [BP.x + 0.1, 1.12, BP.z], [BP.x + 1.35, 0.42, BP.z + 3.3], 0.4, 0.16, { fov: 42, dl: [0, 0.1, 0] }),
+    (t, a, b) => arcC(GW, t, a, b, [BP.x + 0.05, 1.05, BP.z], [BP.x - 0.35, 0.5, BP.z + 3.2], 0.14, 0.2, { fov: 46 }),
+    (t, a, b) => arcC(GW, t, a, b, [BP.x + 0.02, 1.3, BP.z], [BP.x - 1.1, 0.95, BP.z + 2.7], -0.5, 0.25, { fov: 42 })];
+  const flight = (i, s) => { const r = hp0().addScaledVector(outs[i], s * (i === 1 ? 19 : 24)); r.y += 1.2 * s - 4.9 * s * s; if (r.y < 0.07) r.y = 0.07; return r; };
+  for (let i = 0; i < 3; i++) { const a = CUT[i], b = CUT[i + 1], h = HITS[i], bz = BP.z + 2.0, tb = h - 0.13;
+    shot(a, 'adel', raw(a, (t) => cams[i](t, a, b), 'ms'),
+      (u, t) => { batter(BRAD, BAT[0], BATW(), t, [[-99, 'focus'], [HITS[0] - 0.3, 'angry'], [HITS[0] + 0.12, 'grin'], [HITS[1] - 0.45, 'angry'], [HITS[1] + 0.15, 'happy'], [HITS[2] - 0.45, 'angry'], [HITS[2] + 0.15, 'laugh']], { hits: HITS }); keeper(t, { expr: t > h ? 'shock' : 'worried' });
+        const q = delivery(t, h - 0.6, h, bz, hp0(), (s) => (s > 0.8 || (i === 1 && s > 0.15) ? null : flight(i, s)), tb); if (q) ballAt(q, t * 30); },
+      S_('adel33', { focusOn: BRAD, dofType: 'ms', kicks: [[h, 7]], ...gs({ crowd: 0.95, mood: (t) => (t > HITS[0] + 0.1 ? 'cheer' : 'idle'), board: BOARD((t) => ({ total: Math.round(lerp(112, 236, lin(TA, TE, t))), wkts: 2, rows: [['BRADMAN', Math.round(lerp(76, 188, lin(TA, TE, t)))]] })) }) }));
+    X.im('turf', tb, () => bncAt(bz, hp0()), { dir: V(0, 0, -1), size: 1.2 }); X.im('crack', h, hp0, { dir: outs[i].clone(), size: 1.2 });
+    X.trail({ a: h - 0.6, b: h, pos: (t) => delivery(t, h - 0.6, h, bz, hp0(), null, tb), w: 0.045, len: 0.07, col: '#ffe2cf' }); X.trail({ a: h, b: h + 0.5, pos: (t) => flight(i, t - h), w: 0.05, len: 0.09, col: '#ffe2cf' }); } }
 
 // ================= BEAT 2: "Nobody could get him out. So England's captain, Douglas Jardine, made a plan with his fastest bowler, Harold Larwood."
 // A2a (beat start - 'So'): from the bowler's end: an England bowler leaps and appeals, arms up, on 'out'; the umpire shakes his head;
@@ -267,7 +285,7 @@ const ONE = T.one0 - 0.16;
         if (i === 0 && t > FD + 0.05) { const dv = act(t, FD + 0.12, 0, 1, { wind: 0.1, wt: 0.1, go: 0.16, over: 0.15, settle: 0.3 }), upA = act(t, FD + 1.0, 0, 1, { wind: 0.1, wt: 0.15, go: 0.25, over: 0.25, settle: 0.4 }), pp = legP(0).add(V(-0.35 * dv, 0, 0.2 * dv));
           const ry = facing(pp, 0.2), sd = V(Math.cos(ry), 0, -Math.sin(ry)), hop = Math.max(0, Math.sin(clamp((t - FD - 1.1) / 0.4) * Math.PI)) * 0.12;
           hvy(c).pose(cam, t, [[-99, 'focus'], [FD + 0.1, 'surprised'], [FD + 0.7, 'laugh']], { at: pp, ry, dy: -0.14 - 0.06 * dv * (1 - upA) + 0.14 * upA + hop, fwd: 0.26 + 0.25 * dv * (1 - upA) - 0.28 * upA, tilt: 0.05 * Math.sin(t * 5) * upA,
-            feet: [pp.clone().addScaledVector(sd, 0.2).add(V(0, hop, 0)), pp.clone().addScaledVector(sd, -0.2).add(V(0, hop, 0))], o: { k2cam: 0.6, hl: [-0.2 - 0.15 * upA, 0.95 + 0.3 * dv + 0.8 * upA, 0.45 - 0.2 * upA], hr: [0.12 + 0.2 * upA, 0.95 + 0.35 * dv + 0.8 * upA, 0.5 - 0.2 * upA] } });
+            feet: [pp.clone().addScaledVector(sd, -0.2).add(V(0, hop, 0)), pp.clone().addScaledVector(sd, 0.2).add(V(0, hop, 0))], o: { k2cam: 0.6, hl: [-0.2 - 0.15 * upA, 0.95 + 0.3 * dv + 0.8 * upA, 0.45 - 0.2 * upA], hr: [0.12 + 0.2 * upA, 0.95 + 0.35 * dv + 0.8 * upA, 0.5 - 0.2 * upA] } });
           carry(c, t, (q) => { const d2 = act(q, FD + 0.12, 0, 1); return { x: legP(0).x - 0.35 * d2, z: legP(0).z + 0.2 * d2 }; }); }
       });
       const fend = act(t, FD, 0, 1, { wind: 0.1, wt: 0.15, go: 0.12, over: 0.15, settle: 0.4 }) * (1 - ease(FD + 0.8, FD + 1.4, t));
