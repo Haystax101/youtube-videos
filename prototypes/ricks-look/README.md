@@ -230,7 +230,7 @@ function `before` is what not to do). Everything is a pure function of time, so 
 ## Cinematic bar (every new Short since 2 Jan 2027)
 Worked example: `episodes/083-bodyline-bowled-at-batsmen` (`bowl.html`, `shots_a.js`). All of it is a pure function of time.
 - **Impacts:** `impact.js`. In a shot: `X.im('turf', T, () => point, { dir, size })`, types turf, scuff, dust, thump, sweat, crack; `X.trail({ a, b, pos, w, len })` for a fast
-  ball. A ball into the ground: turf 1.7 about 1.7 m in front of the person, so the clods fly past the lens. A ball into a body: thump, sweat, a kick of 9-11, camera in by 0.5-0.9 m in
+  ball. A ball into the ground: turf 1.7 about 1.7 m in front of the person, so the clods fly past the lens. A ball into a body: thump, a kick (no 'sweat': against the sky the drops read as floating pills) of 9-11, camera in by 0.5-0.9 m in
   a quarter second. A running foot: scuff 0.8-1.1. Thin lines only: thick outlined rays hid the face. Never the old `fx(..., 'impact' | 'dust')` stickers.
 - **No floating specks:** set `dust: 0` in every LOOK except a room with a visible sunbeam (george, 2 Jan). A strolling foot, a desk slam or a stamp throws nothing up: use a kick.
 - **Impact sound:** `pipeline/hits.py` stacks a gunshot, a punch, a bass thump and debris. Cues in `EP/hits.json`, laid over the finished mix.

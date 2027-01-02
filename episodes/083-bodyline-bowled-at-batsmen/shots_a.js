@@ -173,7 +173,7 @@ P.T = T;
 const HIT0 = 0.42, BNC0 = 0.13, REL0B = 1.84, HIT0B = 2.34, BNC0B = 2.17;
 const bncAt = (bz, to) => GW(lerp(RUNB[0], to.x - GROUND.position.x, 0.6), 0.03, bz);
 // the bits every ball into the turf and every blow to the body share: clods toward the batter, dust, a streak, thump and sweat
-const ballFx = (c, T0rel, TB_, THIT, bz, toF, o = {}) => { X.im('turf', TB_, () => bncAt(bz, toF()), { dir: V(0, 0, -1), size: o.turf ?? 1.25 }); X.im('thump', THIT, () => toF(), { size: o.thump ?? 0.95 }); X.im('sweat', THIT + 0.02, () => c.head.getWorldPosition(V(0, 0, 0)).add(V(0, 0.1, 0)), { size: 1.1 });
+const ballFx = (c, T0rel, TB_, THIT, bz, toF, o = {}) => { X.im('turf', TB_, () => bncAt(bz, toF()), { dir: V(0, 0, -1), size: o.turf ?? 1.25 }); X.im('thump', THIT, () => toF(), { size: o.thump ?? 0.95 });
   X.trail({ a: Math.max(0, T0rel), b: THIT, pos: (t) => delivery(t, T0rel, THIT, bz, toF(), null, TB_), w: 0.05, len: 0.075, col: '#ffe2cf' }); };
 { const t0 = 0, t1 = 1.16, BP = GM.bat, bz = BP.z + 1.55, T0rel = -0.3, hitP = () => chest(BRAD, BATW());
   shot(t0, 'adel', raw(t0, (t) => { const k = act(t, HIT0 + 0.02, 0, 1, { wind: 0, wt: 0.02, go: 0.22, over: 0.05, settle: 0.3 }), s = lin(t0, t1, t), dn = ease(HIT0 + 0.62, t1, t);

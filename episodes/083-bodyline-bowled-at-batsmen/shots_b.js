@@ -62,7 +62,7 @@ const HIT6 = T.fractures6 + 0.05;
       const at = t < HIT6 ? delivery(t, HIT6 - 0.7, HIT6 - 0.08, BP.z + 1.9, p.clone().add(V(0.3, 1.05, 0.5)), (s) => p.clone().add(V(0.3, 1.05, 0.5)).lerp(head, s / 0.08), HIT6 - 0.26) : t < HIT6 + 0.5 ? head : dropOff(head, d, t - HIT6 - 0.5, 0.072); if (at) ballAt(at, t * 30);
       keeper(t, { expr: t > HIT6 ? 'shock' : 'focus' }); crouch(FE[0], legP(0), t, [[-99, 'focus'], [HIT6 + 0.1, 'shock'], [HIT6 + 1, 'worried']], { ph: 0.6, up: ease(HIT6 + 0.2, HIT6 + 0.8, t) }); },
     S_('adel33', { focusOn: OLD, dofType: 'ms', xf: true, kicks: [[HIT6, 11]], ...gs({ crowd: 0.7, mood: (t) => (t > HIT6 + 0.6 ? 'stand' : 'idle'), board: BOARD({ total: 183, wkts: 6, rows: [['OLDFIELD', 41]], day: 3 }) }) }));
-  X.im('turf', HIT6 - 0.26, () => GW(0.1, 0.03, GM.bat.z + 1.9), { dir: V(0, 0, -1), size: 1.7 }); X.im('thump', HIT6, () => BATW().add(V(0.1, 1.65, 0.2)), { size: 0.85 }); X.im('sweat', HIT6 + 0.02, () => BATW().add(V(0, 1.75, 0.1)), { size: 1.2 }); X.im('dust', HIT6 + 0.97, () => BATW().add(V(-0.4, 0.02, 0.4)), { size: 0.7 }); }
+  X.im('turf', HIT6 - 0.26, () => GW(0.1, 0.03, GM.bat.z + 1.9), { dir: V(0, 0, -1), size: 1.7 }); X.im('thump', HIT6, () => BATW().add(V(0.1, 1.65, 0.2)), { size: 0.85 }); X.im('dust', HIT6 + 0.97, () => BATW().add(V(-0.4, 0.02, 0.4)), { size: 0.7 }); }
 // B6b ("Australia's" - 'This'): the board room: the official at his desk writes the telegram in a fury; he slams his fist on 'furious'; on
 // 'London' he snatches it up
 const DK = RM.desk, offP = () => RW(DK.x - 0.05, 0, DK.z - 0.72);
