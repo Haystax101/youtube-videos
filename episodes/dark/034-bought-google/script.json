@@ -1,192 +1,194 @@
 {
-  "channel": "sluth",
-  "title": "He Bought Google For Just $12",
-  "style": "set3d",
-  "look": "ricks",
-  "noGary": true,
-  "narrator_engine": "chatterbox",
-  "voices": {
-    "narrator": "am_michael",
-    "buyer": "am_liam",
-    "engineer": "am_onyx"
-  },
-  "speed": 1.2,
-  "cb_speed": 1.15,
-  "tail": 0.3,
-  "pronounce": {},
-  "music": {
-    "mood": "sluth"
-  },
-  "label": "TWELVE DOLLARS<br>*FOR GOOGLE*",
-  "beats": [
+ "channel": "sluth",
+ "title": "He Bought Google For Just $12",
+ "style": "set3d",
+ "look": "ricks",
+ "noGary": true,
+ "narrator_engine": "chatterbox",
+ "voices": {
+  "narrator": "am_michael",
+  "buyer": "am_liam",
+  "engineer": "am_onyx"
+ },
+ "speed": 1.2,
+ "cb_speed": 1.15,
+ "tail": 0.3,
+ "pronounce": {},
+ "music": {
+  "mood": "sluth"
+ },
+ "label": "TWELVE DOLLARS<br>*FOR GOOGLE*",
+ "beats": [
+  {
+   "id": "hook",
+   "hook": true,
+   "label": "TWELVE DOLLARS<br>*FOR GOOGLE*",
+   "lines": [
     {
-      "id": "hook",
-      "hook": true,
-      "label": "TWELVE DOLLARS<br>*FOR GOOGLE*",
-      "lines": [
-        {
-          "text": "This man bought google dot com for twelve dollars, and for one minute, he owned it."
-        }
-      ]
-    },
-    {
-      "id": "stakes",
-      "lines": [
-        {
-          "text": "And messages meant for the people who run the world's biggest website started landing in his inbox."
-        }
-      ]
-    },
-    {
-      "id": "setting",
-      "lines": [
-        {
-          "text": "He used to work there, and late one night he was browsing website names for sale."
-        },
-        {
-          "text": "Just for fun, he typed in google dot com, and the shop said it was available."
-        }
-      ]
-    },
-    {
-      "id": "trick",
-      "label": "*AVAILABLE*",
-      "lines": [
-        {
-          "text": "So he put in his card details, and clicked buy."
-        },
-        {
-          "speaker": "buyer",
-          "text": "Wait, what? Did that actually just work?",
-          "style": "stunned, giddy disbelief, half laughing",
-          "cb_exaggeration": 0.8
-        },
-        {
-          "text": "The payment went through, and the control panel for the whole website opened up in front of him."
-        },
-        {
-          "text": "Over at the company, somebody noticed, fast."
-        },
-        {
-          "speaker": "engineer",
-          "text": "Who just bought our website?",
-          "style": "panicked, shouting across the office, spilling coffee",
-          "cb_exaggeration": 0.85
-        },
-        {
-          "text": "One minute later, the sale was cancelled, and his twelve dollars came back."
-        }
-      ]
-    },
-    {
-      "id": "mystery",
-      "lines": [
-        {
-          "text": "So how could the biggest website in the world be sold for the price of a sandwich?"
-        }
-      ]
-    },
-    {
-      "id": "see",
-      "lines": [
-        {
-          "text": "You see, the company sells website names itself, and a glitch in its own shop listed google dot com as free."
-        }
-      ]
-    },
-    {
-      "id": "analogy",
-      "lines": [
-        {
-          "text": "A website name is like a home address: whoever owns it gets the post, so for one minute, the company's post went to him."
-        }
-      ]
-    },
-    {
-      "id": "payoff",
-      "label": "THE *REWARD*",
-      "lines": [
-        {
-          "text": "Then the company sent him a reward of six thousand and six dollars, and thirteen cents."
-        },
-        {
-          "text": "Squint at the numbers, and they spell google."
-        },
-        {
-          "text": "He gave it all to charity, so the company doubled it."
-        }
-      ]
-    },
-    {
-      "id": "cta",
-      "lines": [
-        {
-          "text": "Honest hero, or just lucky? Tell me in the comments."
-        }
-      ]
+     "text": "This man bought google dot com for twelve dollars, and for one minute, he owned it."
     }
-  ],
-  "experiment": {
-    "vars": {
-      "hook_form": "paradox",
-      "title_form": "story",
-      "story_form": "likeable_trick",
-      "cta": "pick_side",
-      "topic": "domain_glitch",
-      "ending": "company_rewards",
-      "finish": "studio",
-      "sets": "blender_baked",
-      "weight": "weight_js",
-      "look_bar": "cinematic"
+   ]
+  },
+  {
+   "id": "stakes",
+   "lines": [
+    {
+     "text": "And messages meant for the people who run the world's biggest website started landing in his inbox."
+    }
+   ]
+  },
+  {
+   "id": "setting",
+   "lines": [
+    {
+     "text": "He used to work there, and late one night he was browsing website names for sale."
     },
-    "openings_considered": [
-      {
-        "text": "This man bought google dot com for twelve dollars, and for one minute, he owned it.",
-        "picked": true
-      },
-      {
-        "text": "For one minute, the whole of Google belonged to a student with twelve dollars."
-      },
-      {
-        "text": "He clicked buy on google dot com, and the checkout said yes."
-      },
-      {
-        "text": "The world's biggest website went on sale for twelve dollars, and this man bought it."
-      }
-    ],
-    "facts": [
-      {
-        "claim": "Sanmay Ved, a former Google employee and Babson MBA student, found google.com available for $12 on Google Domains late at night (29 Sep 2015) and bought it",
-        "source": "CNBC 13 Oct 2015; Business Insider Oct 2015; Sophos Naked Security 13 Oct 2015"
-      },
-      {
-        "claim": "He owned it for about a minute and received webmaster/Search Console messages for google.com",
-        "source": "CNBC 13 Oct 2015; Sophos 13 Oct 2015; NBC News Jan 2016"
-      },
-      {
-        "claim": "Google cancelled the sale and refunded the $12",
-        "source": "CNBC 13 Oct 2015; Business Insider Oct 2015"
-      },
-      {
-        "claim": "Google sells domains through its own registrar service (Google Domains), where the listing appeared",
-        "source": "CNBC 13 Oct 2015; Sophos 13 Oct 2015"
-      },
-      {
-        "claim": "Google's reward was $6,006.13, which spells 'Google' numerically",
-        "source": "Google Security Blog, 2015 rewards year in review (Jan 2016), via NBC News, Fortune 29 Jan 2016, 9to5Google 29 Jan 2016"
-      },
-      {
-        "claim": "He donated the reward to charity (Art of Living India) and Google doubled it",
-        "source": "Google Security Blog via NBC News and Fortune 29 Jan 2016; Global News Oct 2015"
-      }
-    ],
-    "scores": {
-      "fact": 5,
-      "arc": 4,
-      "hook": 5,
-      "pace": 4,
-      "craft": 4
+    {
+     "text": "Just for fun, he typed in google dot com, and the shop said it was available."
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "label": "*AVAILABLE*",
+   "lines": [
+    {
+     "text": "So he put in his card details, and clicked buy."
     },
-    "hypothesis": "story_form likeable_trick: an ordinary ex-employee, one click, the biggest website, a reward that spells its name; beats the usual 1.2-1.5k day one."
+    {
+     "speaker": "buyer",
+     "text": "Wait, what? Did that actually just work?",
+     "style": "stunned, giddy disbelief, half laughing",
+     "cb_exaggeration": 0.8
+    },
+    {
+     "text": "The payment went through, and the control panel for the whole website opened up in front of him."
+    },
+    {
+     "text": "Over at the company, somebody noticed, fast."
+    },
+    {
+     "speaker": "engineer",
+     "text": "Who just bought our website?",
+     "style": "panicked, shouting across the office, spilling coffee",
+     "cb_exaggeration": 0.85
+    },
+    {
+     "text": "One minute later, the sale was cancelled, and his twelve dollars came back."
+    }
+   ]
+  },
+  {
+   "id": "mystery",
+   "lines": [
+    {
+     "text": "So how could the biggest website in the world be sold for the price of a sandwich?"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "lines": [
+    {
+     "text": "You see, the company sells website names itself, and a glitch in its own shop listed google dot com as free."
+    }
+   ]
+  },
+  {
+   "id": "analogy",
+   "lines": [
+    {
+     "text": "A website name is like a home address: whoever owns it gets the post, so for one minute, the company's post went to him."
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "label": "THE *REWARD*",
+   "lines": [
+    {
+     "text": "Then the company sent him a reward of six thousand and six dollars, and thirteen cents."
+    },
+    {
+     "text": "Squint at the numbers, and they spell google."
+    },
+    {
+     "text": "He gave it all to charity, so the company doubled it."
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "lines": [
+    {
+     "text": "Honest hero, or just lucky? Tell me in the comments."
+    }
+   ]
   }
+ ],
+ "experiment": {
+  "vars": {
+   "hook_form": "paradox",
+   "title_form": "story",
+   "story_form": "likeable_trick",
+   "cta": "pick_side",
+   "topic": "domain_glitch",
+   "ending": "company_rewards",
+   "finish": "studio",
+   "sets": "blender_baked",
+   "weight": "weight_js",
+   "look_bar": "cinematic",
+   "quiet_pct": 4.6,
+   "length_s": 66.1
+  },
+  "openings_considered": [
+   {
+    "text": "This man bought google dot com for twelve dollars, and for one minute, he owned it.",
+    "picked": true
+   },
+   {
+    "text": "For one minute, the whole of Google belonged to a student with twelve dollars."
+   },
+   {
+    "text": "He clicked buy on google dot com, and the checkout said yes."
+   },
+   {
+    "text": "The world's biggest website went on sale for twelve dollars, and this man bought it."
+   }
+  ],
+  "facts": [
+   {
+    "claim": "Sanmay Ved, a former Google employee and Babson MBA student, found google.com available for $12 on Google Domains late at night (29 Sep 2015) and bought it",
+    "source": "CNBC 13 Oct 2015; Business Insider Oct 2015; Sophos Naked Security 13 Oct 2015"
+   },
+   {
+    "claim": "He owned it for about a minute and received webmaster/Search Console messages for google.com",
+    "source": "CNBC 13 Oct 2015; Sophos 13 Oct 2015; NBC News Jan 2016"
+   },
+   {
+    "claim": "Google cancelled the sale and refunded the $12",
+    "source": "CNBC 13 Oct 2015; Business Insider Oct 2015"
+   },
+   {
+    "claim": "Google sells domains through its own registrar service (Google Domains), where the listing appeared",
+    "source": "CNBC 13 Oct 2015; Sophos 13 Oct 2015"
+   },
+   {
+    "claim": "Google's reward was $6,006.13, which spells 'Google' numerically",
+    "source": "Google Security Blog, 2015 rewards year in review (Jan 2016), via NBC News, Fortune 29 Jan 2016, 9to5Google 29 Jan 2016"
+   },
+   {
+    "claim": "He donated the reward to charity (Art of Living India) and Google doubled it",
+    "source": "Google Security Blog via NBC News and Fortune 29 Jan 2016; Global News Oct 2015"
+   }
+  ],
+  "scores": {
+   "fact": 5,
+   "arc": 4,
+   "hook": 5,
+   "pace": 4,
+   "craft": 4
+  },
+  "hypothesis": "story_form likeable_trick: an ordinary ex-employee, one click, the biggest website, a reward that spells its name; beats the usual 1.2-1.5k day one."
+ }
 }
